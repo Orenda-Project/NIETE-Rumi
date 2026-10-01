@@ -1026,6 +1026,20 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # and body, plus one quick-reply button. training.feature T1240–T1243 cover the tap and the quiz.
   # @no-mock-driver: the mock lane cannot age the teacher's last message past 24 hours, and the sibling template is
   # not approved on any WABA yet. Executed with Meta mocked in tests/qfix-offers/closed-window-offer.test.js.
+  @e2e @P1 @COA142
+  Scenario: Photos sent together in one go are all kept, and the one prompt counts them all
+    Given the NIETE bot chat is open
+    And the coaching pipeline is waiting for my classroom photos
+    When I pick 2 photos in the gallery and send them together
+    Then each photo gets a 👍
+    And ONE prompt arrives about 5 seconds later: "📸 2 of 3 photos received. Would you like to add another photo?" with "Add another" / "Done"
+    And when I tap "Done", my coaching session has both photos
+    # Same for the coach's /observe photo step (it shares the gate) and for photos sent while the
+    # recording is still being processed (a 📸 on each, both kept). Unit:
+    # tests/meta-bill-cut/fx3-photo-burst-lock.test.js. capture.service appendPhotoLocked: fresh read
+    # under a per-session lock (in-process queue + Redis lock); no Redis / lock held too long →
+    # appended anyway. The photo that is absorbed into the burst shows no "typing…" of its own.
+
   @e2e @wip @draft @config-gated @P1 @COA140 @unit-only
   Scenario: With my window closed, my report arrives once, with the same picture and words, plus "Make a quiz"
     Given I have not written to the bot for more than 24 hours and my coaching report is ready
