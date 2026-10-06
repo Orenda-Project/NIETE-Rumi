@@ -329,15 +329,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # window-closed → UTILITY template (observe_report_* payload);
     # OBSERVE_REVIEW_MODE=operator reroutes to a review number first.
 
-  @e2e @flow @scheduling @edge @known-issue @config-gated @P3
-  Scenario: A scheduled visit cannot be cancelled from the WhatsApp Flow
+  @e2e @flow @scheduling @edge @config-gated @P3 @OBS19
+  Scenario: A scheduled visit can be moved or cancelled from the WhatsApp Flow
     Given a LEADER account with one upcoming scheduled visit
-    When I open the visit Flow and drill into "My schedule" → the scheduled visit → "See the brief"
-    Then the only forward action is "Start observation" — there is NO cancel/reschedule/delete affordance
-    # Verified live on PROD (2026-08-04): "My schedule" → Scheduled-visit dropdown →
-    # See-the-brief → only "Start observation". The Flow "⋮ more options" offers no
-    # cancel. So an upcoming schedule can only be retired by starting the observation
-    # (markDone) — there is no user-facing way to cancel it from WhatsApp. UX gap.
+    When I open the visit Flow and drill into "My schedule" → the scheduled visit
+    Then the visit's action screen offers "Run the observation", "Change the date or time" and "Cancel this visit"
+    # Was @known-issue "cannot be cancelled" (verified on PROD 2026-08-04: only "Start observation"). bd-88krt
+    # added the VISIT_ACTION screen behind OBSERVE_OBS_ACTION (on in sandbox); driven on the mock lane 2026-10-06.
+    # Moving and cancelling notify the teacher: OBS63.
 
   # ═════════════════════════════════ NEGATIVE ══════════════════════════════════
 
