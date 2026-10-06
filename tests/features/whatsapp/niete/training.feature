@@ -2320,6 +2320,15 @@ Feature: NIETE (ICT) Teacher Training
     And my preview link's pages say "FOR TEACHERS" and do not greet me like a child
     # ADDED 2026-10-06: web-quiz.service whoPlayed summary / not_played / hardestQuestion; wq.js teacherLanding + whoPlayed; web-quiz-brand subTeacher. Unit: bot/tests/quiz/web-quiz/web-quiz-who-played.test.js, dashboard/tests/web-quiz-who-played-page.service.test.js, dashboard/tests/web-quiz-teacher-landing.service.test.js. @wip.
 
+  @e2e @wip @draft @web @config-gated @negative @P1 @T249
+  Scenario: With web training off, not listed, or the template failing, Training is the Flow as before
+    # PARKED on staging 2026-12-28 (bd-kbo9h0.34.5): training on the web (training_open_v1) is not on staging yet. The driver records it; live on sandbox.
+    Given "web_training_enabled" is false or absent, or "web_training_teachers" does not include me, or the template send fails
+    When I open Teacher Training
+    Then I get the Teacher Training Flow exactly as before, and no template
+
+  # @T250 moved, id and text unchanged, to the web lane: tests/features/web/training-portal.feature (bd-kbo9h0.31.26).
+
   @api @quiz @wip @draft @P1 @T270 @unit-only
   Scenario: A quiz from a v9 lesson plan is written from that lesson plan, the version I was given
     Given I was sent a K-5 lesson plan from the v9 renders (a version stamped after v8, such as "ch37_2Oct")
