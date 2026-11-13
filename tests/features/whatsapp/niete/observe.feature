@@ -1649,6 +1649,19 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   # bd-fmf24g.66 — the plan the coach attached is read by a job that runs at the same time as the analysis.
   # Unit: tests/coaching/bd-fmf24g.66-late-plan-recompute.test.js (analysis-processor _recomputeIfPlanLanded).
+  @e2e @config-gated @P1 @OBS94
+  Scenario: A coach sends the observation with a plan the teacher made herself
+    Given a coach in the portal_coach_v2 pilot is on Check and send for a teacher who made a plan with Make my own
+    When the coach opens "Their recent plans"
+    Then the teacher's ready plan is listed beside her downloads as "Made by the teacher" (Urdu "ٹیچر کا بنایا ہوا") with its grade, subject and chapter
+    And a plan of hers that failed or is still being written, or another teacher's plan, is not listed
+    When the coach picks it and sends the observation
+    Then her plan's PDF is the observation's lesson plan, read like an attached plan, and the lesson-plan part is scored from it
+
+  # bd-snkn32.45 — the same own plans on the WhatsApp /observe lesson-plan list.
+  # bd-4alcjx: each own row ends with when she made it, by the Pakistan day ("today 8:05 am", "yesterday 9:00 pm",
+  # "12 Nov, 2:40 pm"), so two plans for one lesson differ. Unit: tests/coaching/bd-4alcjx-own-plan-time.test.js.
+  # Unit: tests/coaching/bd-snkn32.45-whatsapp-own-plans.test.js (lp-own-plans, lp-own-selection.handler).
   @e2e @config-gated @P1 @OBS96
   Scenario: A plan that finishes being read while the analysis runs still scores the lesson-plan part
     Given a coach in the portal_coach_v2 pilot sent an observation with a PDF as the teacher's plan
