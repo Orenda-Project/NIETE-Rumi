@@ -1265,6 +1265,17 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
 
   # bd-2zopnc — operator, 16 Nov: Make my own is not live for GB. "teachers" checks the role only, so the region is
   # checked too (users.source / users.region / school region); a failed region read is off. Unit: bd-iceyyu-own-offer.test.js.
+  @e2e @config-gated @P1 @L148
+  Scenario: A Make my own plan for a class of more than 70 fits one period with less to do
+    Given "portal_lp_make_own" is on for me and my Grades 1-5 day plan states its period in minutes
+    When I make my own plan for a class of more than 70 with only the textbook
+    Then the opening, I Do, We Do, You Do and the check each have minutes that add up to exactly that period
+    And You Do is still each child working alone in the book, with at most 2 questions
+    And there is at most one exit check and one homework task, and every check is whole-class, never child by child
+    And the plan has no slates and no more words than my day plan, and keeps its diagrams
+    # bd-snkn32.30 (G3 English tester: "cannot be covered in one class … large number of students").
+    # Unit: tests/lp612/own-period.test.js, tests/lp612/own-fits-one-period.test.js.
+
   @e2e @L26 @config-gated @P1 @unit-only
   Scenario: My own Grades 6-12 plan ends with a "Before they write" step
     Given "portal_lp_make_own" is on for me and I pick a Grades 6-12 lesson
