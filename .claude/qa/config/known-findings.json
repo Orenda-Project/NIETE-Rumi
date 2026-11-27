@@ -14,5 +14,8 @@
   },
   "child-test": {
     "CT28": "/cancel with a child at presence/block answers 'Stopped the test for <child>' and keeps the list open (machine.js cancel(), two-stage since f962fbb42b); the spec expects 'Child test closed' — spec-or-bot decision pending (bd-q8wt5e.12)"
+  },
+  "leader-portal": {
+    "LP23": "With no signal after Get ready, the saved schools show without the 'No internet: these are the schools saved on this phone.' note: the page worker (portal/public/assess-sw.js, e67cdf8cf0) answers the schools read from its kept copy, so LeaderAssess.tsx's network-error branch that sets the note never runs (bd-q8wt5e.26)"
   }
 }

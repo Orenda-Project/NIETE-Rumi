@@ -286,7 +286,8 @@ Feature: Teacher lesson plans
   # Covers dashboard/routes/portal-fln-pdf.routes.js, dashboard/services/fln-pdf-sign.js, fln/plan/DownloadPdf.tsx.
   # @draft: needs scripts/fln-pdf/render.js run against the sandbox bucket for the live corpus version first.
   # Pinned by tests/portal/fln-pdf-route.test.js (root) and downloadPdf.test.tsx (portal).
-  @FLNPDF01 @draft @config-gated
+  # @TL03 was @FLNPDF01 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @draft @config-gated @TL03
   Scenario: FLN plan page: Download PDF saves the plan, and the button is hidden when no PDF exists
     Given portal_fln_lessons is on for demo teacher 03000000911
     And the plan's PDF was rendered to the bucket for the live corpus version
@@ -663,7 +664,8 @@ Feature: Teacher lesson plans
   # last page here. Covered by portal/src/portal/teacher/lessons/FeedbackBar.test.tsx + ViewerPage tests (vitest) and
   # tests/portal/lp-feedback-route.test.js, tests/feedback/lp-in-app-feedback*.test.js (one row per teacher per plan,
   # trigger_mode 'in_app', the grades 1-5 column). Checked by hand on sandbox with a test teacher.
-  @LPBAR01 @draft @config-gated
+  # @TL05 was @LPBAR01 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @draft @config-gated @TL05
   Scenario: Teacher app v2: with the survey bar on, a grades 1-5 plan ends with "This plan · Useful · Not useful", and Useful asks In class
     Given the teacher app v2 is on and the survey bar is on for the demo teacher
     And she opens one of her grades 1-5 lesson plans in the viewer
@@ -671,7 +673,8 @@ Feature: Teacher lesson plans
     Then "In class" asks "Taught it today · Planning to · Not yet" in the same place, never as a pop-up
     And tapping "Taught it today" shows "Thanks" and saves one answer for her and this plan
 
-  @LPBAR02 @draft @config-gated @negative
+  # @TL06 was @LPBAR02 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @draft @config-gated @negative @TL06
   Scenario: Teacher app v2: a plan she already answered, in the app or on WhatsApp, shows no survey bar
     Given the survey bar is on for the demo teacher and she has already answered this grades 1-5 plan
     When she opens the plan and reaches its end
@@ -737,7 +740,8 @@ Feature: Teacher lesson plans
   # bd-96f69c.16 (21 Nov, promoted to staging): any plan on the 6-12 lane carries the bar, asked by its render id. A GB
   # grades 1-5 plan opens on that lane too, so it gets the bar (GB scenario from sandbox's bd-m8zwt1.16 block).
   # Pinned by ViewerPage.feedback.test.tsx.
-  @LPBAR03 @draft @config-gated
+  # @TL07 was @LPBAR03 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @draft @config-gated @TL07
   Scenario: Teacher app v2: a GB plan ends with the survey bar, grades 3 or grades 7
     Given the survey bar is on for a GB teacher
     When she opens a grades 3 plan and reaches its end
@@ -747,14 +751,16 @@ Feature: Teacher lesson plans
   # bd-96f69c.16 (21 Nov): the survey bar on grades 6-12 plans, asked per render (kind g612). Opening one tells the bot the
   # survey is in the app, so it sends no WhatsApp survey for that open. Pinned by ViewerPage.feedback.test.tsx,
   # lessonPlansApi.test.ts, own/ChangePage.test.tsx (portal) and tests/portal/lp-feedback-bar-open-survey.test.js.
-  @LPBAR05 @draft @config-gated
+  # @TL09 was @LPBAR05 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @draft @config-gated @TL09
   Scenario: Teacher app v2: a grades 6-12 plan ends with the survey bar, and no WhatsApp survey follows the open
     Given the teacher app v2 is on and the survey bar is on for an ICT grades 9 teacher
     When she opens one of her grades 9 lesson plans and reaches its end
     Then "This plan · Useful · Not useful" is drawn, asked for this plan's render
     And her open is recorded as surveyed in the app, so the bot sends her no WhatsApp survey for it
 
-  @LPBAR06 @draft @config-gated @negative
+  # @TL10 was @LPBAR06 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @draft @config-gated @negative @TL10
   Scenario: Teacher app v2: a grades 6-12 shelf plan or her own made plan shows no survey bar
     Given the survey bar is on for an ICT grades 9 teacher
     When she opens another teacher's plan from the shelf, or a plan she made herself
