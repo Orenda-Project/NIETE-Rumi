@@ -53,7 +53,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   # ═══════════════════════════ POSITIVE (happy path) ═══════════════════════════
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS01
   Scenario: A leader's /observe opens the capture/visit entry point
     Given the NIETE bot chat is open on a LEADER account
     When I send "/observe"
@@ -62,7 +62,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Verified live on PROD (2026-08-04): coach account → visit entry + "Plan my visit".
     # observe-gate.js:70 action 'capture'; observe-command.handler.js:121-177.
 
-  @e2e @first-use @config-gated @P2
+  @e2e @first-use @config-gated @P2 @OBS02
   Scenario: First-ever /observe shows the one-time onboarding
     Given the NIETE bot chat is open on a LEADER account that has never used /observe
     When I send "/observe"
@@ -73,7 +73,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-command.handler.js action 'onboard'; arm from
     # preferences.observe_onboarding_arm; markOnboarded runs FIRST (idempotent).
 
-  @e2e @content-driven @flow @config-gated @P1
+  @e2e @content-driven @flow @config-gated @P1 @OBS03
   Scenario: The visit picker walks school → teacher → brief
     Given the NIETE bot chat is open on a LEADER account with school allocations
     When I open the observation visit Flow via "Plan my visit"
@@ -89,7 +89,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-visit-flow.handler.js: INIT → SELECT_SCHOOL → SELECT_TEACHER (18/page,
     # bd-2431) → BRIEF. Data from observe/assignment/leader-source.js.
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS97
   Scenario: /observe's Start asks for the recording and says a recorder-app file goes as a Document
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I opened the visit planner from /observe and picked a school and a teacher
@@ -100,7 +100,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-strings.js buildVisitCapturePrompt (VISIT_CAPTURE_TEMPLATES + SEND_AS_DOCUMENT), en and ur.
     # Pilot sheet R2 (12 Oct): shared as audio, a lesson from a recorder app never reaches the bot.
 
-  @e2e @flow @scheduling @config-gated @P2
+  @e2e @flow @scheduling @config-gated @P2 @OBS04
   Scenario: The scheduling menu shows live pending-debrief and upcoming counts
     Given the NIETE bot chat is open on a LEADER account
     And OBSERVE_SCHEDULING_UI is enabled
@@ -110,7 +110,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # "My schedule / N upcoming" (went 0→1 after scheduling), "Schedule new observation
     # / Pick a school and teacher". observe-visit-flow.handler.js (v2) MENU live counts.
 
-  @e2e @flow @scheduling @destructive @config-gated @P2
+  @e2e @flow @scheduling @destructive @config-gated @P2 @OBS05
   Scenario: A leader schedules a future observation visit
     Given the NIETE bot chat is open on a LEADER account with OBSERVE_SCHEDULING_UI enabled
     When I open the visit Flow and choose "Schedule new observation"
@@ -124,7 +124,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # @destructive: writes an observation_schedules 'upcoming' row (bd cleanup: no
     # user-facing cancel — see @known-issue below). observe-schedule.service.js saveSchedule.
 
-  @e2e @wip @audio @destructive @config-gated @P1
+  @e2e @wip @audio @destructive @config-gated @P1 @OBS06
   Scenario: A leader's recording is captured without a Yes/No confirmation
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account with a teacher bound (awaiting_audio)
@@ -136,7 +136,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # debrief_status='pending', queues transcription, arms 'analyzing', sends
     # audio_received. Contrast with teacher coaching, which DOES confirm.
 
-  @e2e @wip @draft @audio @destructive @config-gated @P1
+  @e2e @wip @draft @audio @destructive @config-gated @P1 @OBS37
   Scenario: A classroom recording the coach already had analysed is not analysed again
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account
@@ -150,7 +150,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # closes the new row (cancelled, duplicate_of_session_id = prior) before the R2
     # upload and transcription. No time window. Unlike DC, no prior report is resent.
 
-  @e2e @wip @draft @audio @i18n @destructive @config-gated @P2
+  @e2e @wip @draft @audio @i18n @destructive @config-gated @P2 @OBS38
   Scenario: The already-analysed reply is in the coach's own language, not the teacher's
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account whose language is Urdu
@@ -161,7 +161,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # audio-hash-cache.js refuseDuplicateObservation — language is read for
     # observer_user_id, never the row's user_id.
 
-  @e2e @wip @draft @audio @negative @destructive @config-gated @P2
+  @e2e @wip @draft @audio @negative @destructive @config-gated @P2 @OBS39
   Scenario: A recording whose earlier observation was cancelled is analysed normally
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account
@@ -172,7 +172,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # findPriorLeaderObservation excludes cancelled / abandoned / failed priors —
     # a recording that never produced an analysis must not be refused.
 
-  @e2e @wip @content-driven @flow @destructive @config-gated @P1
+  @e2e @wip @content-driven @flow @destructive @config-gated @P1 @OBS07
   Scenario: When analysis is ready the editable FICO form opens pre-filled
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a leader observation has finished analysis
@@ -183,7 +183,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # awaiting_form, sends the FICO Flow (OBSERVE_MEWAKA_FLOW_ID, flowToken
     # observerId:sessionId). buildScreenPrefill:87 binds s_/e_/i_ per domain screen.
 
-  @e2e @wip @content-driven @flow @destructive @config-gated @P1
+  @e2e @wip @content-driven @flow @destructive @config-gated @P1 @OBS98
   Scenario: Every Section B move on the form says why the grader rated it that way
     Given a leader observation has finished analysis with a measured Section B
     When the observer opens the FICO form's Section B screen
@@ -194,7 +194,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # mv_k TextBody line above the fid_e_k box; rescoreFidelityFromEdits compares the box
     # against the same prefill it served, so an untouched box is never an "edit".
 
-  @e2e @wip @flow @destructive @config-gated @P1
+  @e2e @wip @flow @destructive @config-gated @P1 @OBS08
   Scenario: The observer edits ratings then submits the FICO form
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the FICO form is open with the draft pre-filled
@@ -207,7 +207,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # v1→v2 diff, status observer_review_complete) → SUCCESS observe_action:'submitted'.
     # Ack: whatsapp-bot.js:1303-1326 → buildDebriefChoiceButtons (Now/Later).
 
-  @e2e @wip @debrief @destructive @config-gated @P1
+  @e2e @wip @debrief @destructive @config-gated @P1 @OBS09
   Scenario: "Debrief now" delivers the 6-step debrief guide
     Given a submitted FICO observation offering the debrief choice
     When I tap "Debrief now"
@@ -218,7 +218,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # commitment → agree return), hard _redactScores, validateGuide, per-lang
     # buildFallbackGuide → static scaffold. Arms awaiting_debrief_audio.
 
-  @e2e @wip @content-driven @debrief @harm-gate @audio @destructive @config-gated @P1
+  @e2e @wip @content-driven @debrief @harm-gate @audio @destructive @config-gated @P1 @OBS10
   Scenario: A respectful debrief recording yields two wins and one improvement
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief is armed (awaiting_debrief_audio) for an observation
@@ -231,7 +231,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # 2 wins (verbatim quote each) + 1 'try' targeting a rubric key judged FALSE
     # (no-resuggest, bd-2408). Card via observe-coach-card.js (Playwright PNG, niete brand).
 
-  @e2e @wip @destructive @config-gated @P1
+  @e2e @wip @destructive @config-gated @P1 @OBS11
   Scenario: The observer sends the finished report to the teacher
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given an observation with completed observer review and debrief
@@ -242,7 +242,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # processTeacherReport:544 generateHeroReport (brand heroBrandFor(fico)='niete',
     # teacher's market language) → R2 → deliver. FO sees exactly what the teacher gets (D33).
 
-  @e2e @wip @destructive @config-gated @P1
+  @e2e @wip @destructive @config-gated @P1 @OBS99
   Scenario: The send confirm names the teacher the report is going to
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given an observation with completed observer review and debrief
@@ -260,7 +260,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # bidi-isolated for the Urdu RTL line. Proven in
     # bot/tests/observe/bd-r2uzg1-14-confirm-names-school.test.js.
 
-  @e2e @wip @content-driven @P2 @config-gated
+  @e2e @wip @content-driven @P2 @config-gated @OBS12
   Scenario: The FICO report to the teacher carries no score and no accusatory verdicts
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a completed observation is delivered to a teacher
@@ -273,7 +273,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   # ═══════════════════════════════ EDGE cases ══════════════════════════════════
 
-  @e2e @wip @flow @edge @config-gated @P2
+  @e2e @wip @flow @edge @config-gated @P2 @OBS13
   Scenario: BACK on a FICO domain screen re-serves it without losing edits
     Given the FICO form is open past the first domain screen
     When I tap BACK
@@ -281,7 +281,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-mewaka-endpoint.js BACK re-serves; edits buffered in Redis
     # (observe:edits, 2h). Graceful loss → falls back to v1 values.
 
-  @e2e @wip @debrief @edge @config-gated @P2
+  @e2e @wip @debrief @edge @config-gated @P2 @OBS14
   Scenario: A pending debrief is offered the next time the leader opens /observe
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a leader has a submitted observation whose debrief is still pending
@@ -292,7 +292,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pending-list rows observe_debrief_<id> + an observe_new sentinel
     # (whatsapp-bot.js:1651-1677). Row times in Asia/Karachi (bd-2216).
 
-  @e2e @wip @debrief @edge @config-gated @P3
+  @e2e @wip @debrief @edge @config-gated @P3 @OBS15
   Scenario: Tapping "Debrief now" twice re-sends the same guide, no new analysis
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief guide has already been sent for an observation
@@ -301,7 +301,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-debrief.service.js:282 startDebrief double-tap idempotency
     # (re-send stored guide, no new LLM call).
 
-  @e2e @wip @edge @config-gated @P3
+  @e2e @wip @edge @config-gated @P3 @OBS16
   Scenario: A leader with no saved roster is asked for the teacher's name and number
     # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a leader is sending a report and has an empty teacher roster
@@ -312,14 +312,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # PK numbers; roster stored in users.preferences.observe_teachers
     # (observe-roster.js, backfill-once, move-to-front, cap 25).
 
-  @e2e @wip @edge @config-gated @P3
+  @e2e @wip @edge @config-gated @P3 @OBS17
   Scenario: The teacher picker paginates when a school has many teachers
     Given a leader is on the SELECT_TEACHER screen for a large school
     Then teachers are shown 18 per page with a way to page through them
     # observe-visit-flow.handler.js SELECT_TEACHER pagination 18/page (bd-2431);
     # ordering via assignment/prioritise.js.
 
-  @e2e @wip @edge @destructive @config-gated @P2
+  @e2e @wip @edge @destructive @config-gated @P2 @OBS18
   Scenario: A report send outside the 24h window goes via an approved template
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a completed observation whose teacher is outside the 24h WhatsApp window
@@ -341,7 +341,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   # ═════════════════════════════════ NEGATIVE ══════════════════════════════════
 
-  @e2e @wip @negative @config-gated @P1
+  @e2e @wip @negative @config-gated @P1 @OBS20
   Scenario: /observe from a teacher account is denied (and the teacher is unaffected)
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a TEACHER account
@@ -350,7 +350,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-gate.js:64 !isSchoolLeader → action 'deny_role' → role_denied copy
     # (observe-command.handler.js). LEADER_ROLES excludes 'teacher'.
 
-  @e2e @wip @negative @config-gated @P2
+  @e2e @wip @negative @config-gated @P2 @OBS21
   Scenario: /observe is inert when the observation Flow is not configured
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given OBSERVE_MEWAKA_FLOW_ID is unset on the runtime
@@ -359,14 +359,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-gate.js:62 — !OBSERVE_MEWAKA_FLOW_ID → {match:false}; dark-safe, a
     # PK teacher's normal behaviour is unchanged. This is the capability gate.
 
-  @e2e @wip @negative @config-gated @P2
+  @e2e @wip @negative @config-gated @P2 @OBS22
   Scenario: /observe before an account exists reports no account
     Given a WhatsApp number with no NIETE account
     When it sends "/observe" while OBSERVE_MEWAKA_FLOW_ID is set
     Then the bot replies that it could not find the account
     # observe-gate.js:63 !user → action 'deny_no_user' → no_account copy.
 
-  @e2e @wip @negative @harm-gate @destructive @config-gated @P1
+  @e2e @wip @negative @harm-gate @destructive @config-gated @P1 @OBS23
   Scenario: A harmful debrief is gated — a concern, never praise, no card
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief recording where the officer disparaged the teacher or gave the moves themselves
@@ -376,7 +376,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # moves_not_teacher===false → programmatic gate: wins MUST be empty, no
     # praise_line, concern required (never praise cruelty). Card → null → text.
 
-  @e2e @wip @negative @flow @config-gated @P2
+  @e2e @wip @negative @flow @config-gated @P2 @OBS24
   Scenario: The FICO form refuses a session that is not the observer's own
     Given a FICO form token pointing at another leader's observation
     When it is submitted
@@ -384,7 +384,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-mewaka-endpoint.js token load guards: invalid token / not found /
     # not leader_observation / not-owner all refuse (owner-scoped).
 
-  @e2e @negative @audio @config-gated @P1
+  @e2e @negative @audio @config-gated @P1 @OBS25
   Scenario: A leader's long audio with no active state never starts teacher coaching
     Given a LEADER account with no observe state armed
     When I upload a long classroom recording
@@ -394,14 +394,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-audio-router.js routeLeaderAudio — INVARIANT (bd-2409 class): a leader's
     # long audio NEVER starts teacher coaching. routeLeaderAudio runs FIRST.
 
-  @e2e @wip @negative @destructive @config-gated @P2
+  @e2e @wip @negative @destructive @config-gated @P2 @OBS26
   Scenario: A capture whose DB write fails reports a capture failure, not "no account"
     Given a leader uploads a recording but the session row insert fails
     Then the bot reports that the capture failed
     # observe-capture.service.js startFromAudio DB failure → capture_failed
     # (bd-2136: must NOT surface as no_account).
 
-  @e2e @wip @negative @debrief @audio @config-gated @P3
+  @e2e @wip @negative @debrief @audio @config-gated @P3 @OBS27
   Scenario: A too-short debrief recording is refused and stays pending
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief is armed for an observation
@@ -410,7 +410,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-debrief.service.js processDebriefRecording — transcript < MIN →
     # re-arm awaiting_debrief_audio + debrief_too_short (stays pending).
 
-  @e2e @wip @draft @debrief @audio @destructive @config-gated @P1
+  @e2e @wip @draft @debrief @audio @destructive @config-gated @P1 @OBS40
   Scenario: A debrief recording the coach was already coached on is not analysed again
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief recording I sent for one observation has already been analysed
@@ -425,7 +425,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # window. The row keeps debrief_status 'pending', audio_id is cleared so the
     # retry sweep never re-queues it, and awaiting_debrief_audio is re-armed.
 
-  @e2e @wip @draft @debrief @audio @i18n @destructive @config-gated @P2
+  @e2e @wip @draft @debrief @audio @i18n @destructive @config-gated @P2 @OBS41
   Scenario: The debrief already-analysed reply is in the coach's own language
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account whose language is Urdu
@@ -434,7 +434,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When I send that exact same debrief recording file
     Then the bot replies "اس ڈی بریف ریکارڈنگ کا تجزیہ پہلے ہی کیا جا چکا ہے۔"
 
-  @e2e @wip @draft @debrief @audio @negative @destructive @config-gated @P2
+  @e2e @wip @draft @debrief @audio @negative @destructive @config-gated @P2 @OBS42
   Scenario: A debrief recording that was never coached is analysed normally when re-sent
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief recording I sent earlier was too short to be coached
@@ -444,14 +444,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # A prior only counts once observer_debrief.feedback exists — a too-short or
     # failed debrief never produced an analysis and must not block the coach.
 
-  @e2e @wip @negative @destructive @config-gated @P1
+  @e2e @wip @negative @destructive @config-gated @P1 @OBS28
   Scenario: A failed report send is surfaced to the coach with a retry
     Given a completed observation whose delivery to the teacher fails
     Then the bot tells the coach the send failed and offers a one-tap retry
     # observe-send.service.js _handleDeliverFailure (bd-2411): status send_failed,
     # tell the coach, one-tap retry via /observe. No silent drop.
 
-  @e2e @wip @negative @destructive @config-gated @P1
+  @e2e @wip @negative @destructive @config-gated @P1 @OBS65
   Scenario: A report whose written feedback cannot be generated is held, and the coach is offered Regenerate
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a completed observation whose report feedback fails to generate twice
@@ -465,7 +465,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # _handlePreviewUnavailable records send_failed / narrative_unavailable and sends
     # send_preview_failed_fo + button observe_send_retry_<sessionId>.
 
-  @e2e @wip @destructive @config-gated @P1
+  @e2e @wip @destructive @config-gated @P1 @OBS66
   Scenario: Tapping "Regenerate report" rebuilds the same observation's report preview
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the coach was offered "Regenerate report" for an observation
@@ -476,7 +476,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # 1h Redis / FIFO dedupe does not swallow it; the stored analysis is reused, nothing is re-scored.
     # A tap after the report was sent answers send_already_sent and queues nothing.
 
-  @e2e @wip @draft @negative @config-gated @P1
+  @e2e @wip @draft @negative @config-gated @P1 @OBS29
   Scenario: A cancelled observation stays cancelled whichever old button is tapped
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I cancelled an observation after its recording was accepted
@@ -489,7 +489,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # guard; a status read precedes every write and the write itself excludes
     # cancelled/abandoned. Copy: ux-strings coachingSessionCancelled.
 
-  @e2e @wip @draft @negative @config-gated @P1
+  @e2e @wip @draft @negative @config-gated @P1 @OBS30
   Scenario: Reopening a cancelled observation's form names the real reason, once
     Given I cancelled an observation whose FICO form had already been sent to me
     When I open that form from the old message
@@ -502,7 +502,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Redis key. The Flow itself still shows Meta's generic "Something went wrong" until the
     # Flow JSON gains a terminal REFUSED screen and is re-published (scheduled on bd-rw4so).
 
-  @e2e @wip @known-fail @config-gated @P2
+  @e2e @wip @known-fail @config-gated @P2 @OBS31
   Scenario: The FICO report total reflects the real 148-point maximum
     Given a completed FICO observation (37 indicators, scale 1–4, max 148)
     When the report is rendered
@@ -525,7 +525,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
   # never analysed (row 122, Asifa Ayub, 14 Sep 2026; 544 users on the role
   # family; zero leader self-DC sessions in production since 2026-08-24).
 
-  @e2e @observe @menu @config-gated @P1
+  @e2e @observe @menu @config-gated @P1 @OBS32
   Scenario: The Observe a Teacher menu row opens the same /observe entry
     Given the NIETE bot chat is open
     And my role is "coach"
@@ -535,7 +535,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then I get the same entry I would get from sending "/observe"
     # Delegation, not a second implementation — menu.service.js case 'menu_observe'.
 
-  @e2e @observe @coaching @config-gated @P1
+  @e2e @observe @coaching @config-gated @P1 @OBS33
   Scenario: A principal's OWN lesson recording reaches Digital Coach, not the binding list
     Given the NIETE bot chat is open
     And my role is "principal"
@@ -549,7 +549,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # (conversation_state flow='coaching', step='AWAITING_CLASSROOM_AUDIO'),
     # in a branch placed after the armed-state checks and before park().
 
-  @e2e @observe @config-gated @P1
+  @e2e @observe @config-gated @P1 @OBS34
   Scenario: A principal who HAS started an observation still captures it as an observation
     Given the NIETE bot chat is open
     And my role is "principal"
@@ -559,7 +559,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # An armed observation is the more specific declaration and wins over a
     # stale DC intent — the two armed-state branches return above the new one.
 
-  @e2e @observe @config-gated @P2
+  @e2e @observe @config-gated @P2 @OBS35
   Scenario: A leader recording with nothing declared is still asked whose it is
     Given the NIETE bot chat is open
     And my role is "coach"
@@ -570,7 +570,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # recording never starts teacher coaching. This is the scenario that must
     # keep passing — it is what row 122's fix was carefully placed NOT to break.
 
-  @e2e @observe @edge @config-gated @P3
+  @e2e @observe @edge @config-gated @P3 @OBS36
   Scenario: A coach never reaches her own Digital Coach, even after tapping an old DC row
     Given the NIETE bot chat is open
     And my role is "coach"
@@ -581,7 +581,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # one — the refusal above does not write the state, and the router would
     # ignore it if it somehow existed.
 
-  @e2e @observe @coaching @wip @draft @config-gated @P2
+  @e2e @observe @coaching @wip @draft @config-gated @P2 @OBS100
   Scenario: A principal's second recording after their own lesson was coached is asked whose it is
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
@@ -594,7 +594,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # teacher's coaching state), so a later recording is no longer read as the same declared intent.
     # Before, the six-hour wait outlived the first recording and routed every later one to self-coaching.
 
-  @e2e @observe @coaching @wip @draft @config-gated @P3
+  @e2e @observe @coaching @wip @draft @config-gated @P3 @OBS101
   Scenario: With COACHING_RECORDING_ENDS_WAIT off a principal's second recording goes straight to their own coaching again
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given COACHING_RECORDING_ENDS_WAIT is "off" on the bot service
@@ -605,7 +605,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     And the recording is analysed as MY OWN lesson
     # The behaviour before the recording ended the wait: the six-hour Classroom Coaching intent
     # still stands, so observe-audio-router routes the second recording to self-coaching.
-  @e2e @observe @i18n @wip @draft @P2
+  @e2e @observe @i18n @wip @draft @P2 @OBS102
   Scenario: In Urdu, the observe messages never guess the coach's or the teacher's gender
     Given the NIETE bot chat is open as a coach whose language is Urdu
     When I register as a school leader, start an observation of a named teacher, and reach the debrief and send steps
@@ -620,7 +620,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # a fixed sentence. Proven in tests/language/urdu-gender-neutral-copy.test.js and
     # bot/tests/observe/third-person-teacher.test.js. @wip.
 
-  @e2e @observe @wip @draft @P1
+  @e2e @observe @wip @draft @P1 @OBS103
   Scenario: Picking the teacher's lesson plan from the list asks me to confirm before it is used
     # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open as a coach
@@ -638,7 +638,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # lessonPlan_confirm_prompt with lpconfirm_yes_{asset}_{session} / lpconfirm_no_{session}; the Yes tap
     # re-enters the unchanged link path. Unit: tests/coaching/bd-2c1gj-lp-select-confirm.test.js. @wip.
 
-  @e2e @observe @wip @draft @P1
+  @e2e @observe @wip @draft @P1 @OBS104
   Scenario: Changing the lesson plan links nothing and returns to the lesson-plan list
     # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open as a coach
@@ -667,7 +667,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
   # OBSERVE_TEACHER_NOTIFY_ENABLED; the portal routes reach it through
   # POST /api/internal/observe/notify-teacher.
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS62
   Scenario: The teacher gets the date and time on WhatsApp when a coach books her visit
     Given OBSERVE_TEACHER_NOTIFY_ENABLED is on and the visit-notice templates are approved
     And a coach has a teacher with a WhatsApp number in her patch
@@ -675,7 +675,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the teacher receives a message naming the coach, her school, the date and the time
     And the message is in the teacher's own language, not the coach's
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS63
   Scenario: Moving or cancelling a visit tells the teacher
     Given a teacher has been told about an upcoming visit
     When the coach moves the visit to a different date or time
@@ -683,7 +683,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When the coach cancels the visit
     Then the teacher receives a message that the visit is cancelled
 
-  @e2e @config-gated @negative @P2
+  @e2e @config-gated @negative @P2 @OBS64
   Scenario: Re-saving a visit unchanged, or a teacher with no number, sends nothing
     Given a coach has an upcoming visit booked for a teacher
     When the coach saves the same visit again on the same date and time slot
@@ -697,14 +697,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
   # move or cancel is announced through the same observe-schedule.service
   # announce as a WhatsApp one, via POST /api/internal/observe/notify-teacher.
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS77
   Scenario: A visit booked on the portal sends the coach the same invite and the teacher the same message as one booked in WhatsApp
     Given OBSERVE_CALENDAR_ENABLED covers the coach, she has a work email in the coach directory, and the teacher notice is on
     When the coach books a visit for a teacher in her patch on the portal for a future date
     Then the coach receives one calendar invite for that date and time, and no one else is invited
     And the teacher receives one WhatsApp message naming the coach, her school, the date and the time
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS78
   Scenario: Moving or cancelling a portal visit updates the invite and tells the teacher, as WhatsApp does
     Given a coach has a future visit booked on the portal and holds its calendar invite
     When the coach moves the visit to a new date or time on the portal
@@ -712,7 +712,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When the coach cancels the visit on the portal
     Then the invite is removed from the coach's calendar and the teacher receives a message that the visit is cancelled
 
-  @e2e @config-gated @negative @P2
+  @e2e @config-gated @negative @P2 @OBS79
   Scenario: A portal visit booked or moved into the past sends nothing
     Given a coach is booking on the portal
     When the coach books a visit for a day that has passed, or moves a visit to a day that has passed
@@ -725,7 +725,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
   # the same functions WhatsApp uses (portal-observe.service.js). The row is the
   # WhatsApp capture's row; a portal row is recognised by its R2 key.
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS80
   Scenario: A lesson sent from the portal becomes a bound /observe observation
     Given a coach is in the portal_coach_observation pilot and the teacher is in her patch
     When the coach sends a recording of the teacher's lesson from the portal
@@ -733,7 +733,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     And transcription and analysis run as for a WhatsApp /observe recording
     And the coach receives nothing on WhatsApp — no capture message, no "who did you observe?", no photo or lesson-plan prompt
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS81
   Scenario: The draft of a portal observation is checked in the portal, not in a WhatsApp form
     Given a portal observation whose analysis has finished
     When the coach opens the observation in the portal
@@ -742,7 +742,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When the coach changes a rating and saves
     Then the observation is saved exactly as the review form's submit saves it
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS82
   Scenario: The talk with the teacher and the coach's own feedback happen in the portal
     Given the coach has saved the draft of a portal observation
     When the coach opens the talk, records her conversation with the teacher in the portal and sends it
@@ -750,21 +750,21 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     And her feedback on the talk appears in the portal, and no feedback card or send buttons reach her WhatsApp
     And the report to the teacher can be prepared only after that feedback
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS83
   Scenario: The teacher's report is previewed and sent from the portal and reaches her WhatsApp
     Given the coach has her feedback on a portal observation
     When the coach previews the report in the portal and presses Send
     Then the teacher receives the report on WhatsApp — directly, or through the invite template when her window is closed
     And the coach receives no WhatsApp message about the send
 
-  @e2e @config-gated @negative @P1
+  @e2e @config-gated @negative @P1 @OBS84
   Scenario: A WhatsApp /observe observation is unchanged
     Given a coach records an observation on WhatsApp with /observe
     When the analysis finishes
     Then the review form is sent to her WhatsApp as before
     And the debrief, her feedback card and the send-report steps all happen on WhatsApp as before
 
-  @e2e @config-gated @negative @P2
+  @e2e @config-gated @negative @P2 @OBS85
   Scenario: A failed portal observation is shown in the portal, not announced on WhatsApp
     Given a portal observation whose transcription or analysis fails
     When the failure is recorded
@@ -819,7 +819,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
   # leader family; otherwise "/observe2" falls through like any text. Sandbox only for the pilot.
   # Copy: bot/shared/services/observe/observe2/strings.js. All @wip @draft until driven on sandbox.
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS105
   Scenario: A coach's /observe2 opens the visit planner
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account on sandbox
@@ -827,14 +827,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the bot responds with "Let's plan the /observe2 visit. Pick a school, then a teacher." and a "Plan my visit" CTA
     # observe2/start.js handleObserve2Command: the /observe visit Flow, token <userId>:observe2-visit.
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS106
   Scenario: A visit scheduled from /observe2 points back to /observe2
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I opened the visit planner from /observe2
     When I schedule a visit and finish
     Then the bot confirms the visit and says to tap /observe2 to see my schedule
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS107
   Scenario: After Start, the coach chooses the period length
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I opened the visit planner from /observe2 and picked a school and a teacher
@@ -846,7 +846,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # (record created in observation_field_forms; the teacher is bound exactly as for /observe).
     # A list, not buttons, since 25 joined (FICO pilot sheet R18, 14 Oct): WhatsApp allows three buttons.
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS108
   Scenario: A Friday period of 25 minutes runs the form to minute 25
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I was asked how long the period is
@@ -856,14 +856,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # The ICT lead, 14 Oct: "classes on Fridays are conducted for 25 minutes". The list row arrives as a
     # list_reply with the same obs2_period:<form>:<minutes> id the buttons used; both branches route it.
 
-  @e2e @flow @config-gated @wip @draft @P2
+  @e2e @flow @config-gated @wip @draft @P2 @OBS109
   Scenario: A period button sent before the list still opens the form
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given an older "How long is this period?" message with the three period buttons is in my chat
     When I tap "30 minutes" on it
     Then the bot sends the live form for a 30-minute period
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS110
   Scenario: The period button sends the live form with the steps before the lesson
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I was asked how long the period is
@@ -877,7 +877,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pilot sheet R2 (12 Oct): shared to WhatsApp as audio, a recorder-app lesson is refused on the
     # phone at 16 MB and never reaches the bot. A document can be up to 100 MB.
 
-  @e2e @flow @config-gated @wip @draft @negative @P1
+  @e2e @flow @config-gated @wip @draft @negative @P1 @OBS111
   Scenario: Part 1 refuses a number that cannot be right
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 1
@@ -885,7 +885,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the form stays on Part 1 with "Can't be more than the 32 children present." under "Children who spoke"
     And nothing is saved
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS112
   Scenario: A form reopened after Part 1 continues with Part 2
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 1 of the live form and closed it
@@ -895,7 +895,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # the sandbox E2E, 30 Sep). A form WhatsApp starts afresh opens on "Part 1 is saved" with "Carry on
     # with Part 2: independent practice and the wrap-up, to minute 40." and "Continue" opens Part 2.
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS113
   Scenario: Part 1 is up to and including guided practice, and Part 2 is independent practice and the wrap-up
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 1
@@ -908,7 +908,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # FICO pilot sheet R4 (a coach) and R10 (the ICT lead), 14 Oct: both parts asked about group practice; the
     # 5-step plan is warm-up, explanation, guided practice, independent practice, wrap-up. Form version 5.
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS114
   Scenario: With work of their own, Part 2 asks what the teacher did and what children did when stuck
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 2
@@ -924,7 +924,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # "Asked children one by one" and "Re-explained a common mistake" since form version 6 (pilot sheet R4's
     # comment, round 7).
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS115
   Scenario: The teacher's checking moves during independent practice reach the levels they evidence
     Given the live form is open on Part 2
     When I choose "Every child had a task"
@@ -939,7 +939,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # re-explains"), so C2 is at least 2 and never more from it alone; asking each child is named on C2 and
     # C3 and sets no level. F1 and D5 are untouched; the 17 descriptors and the section sums are unchanged.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS116
   Scenario: Part 1 asks what materials were used, and they are named, not scored
     Given the live form is open on Part 1
     When I choose "The children used them" under "Who used books or materials?"
@@ -950,7 +950,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # scored alike. C8's level is still who used them (its descriptors are the rubric owner's); the kinds
     # are named on the check, in the record (the teacher's portal) and in the brief.
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS117
   Scenario: Part 2 asks what the children's work showed: repeating, or reasoning
     Given the live form is open on Part 2
     Then it asks "What children's work showed" with "Repeated or copied it", "Explained why or how", "Solved a new problem", "Asked a question about it" and "Their own example or link"
@@ -960,7 +960,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # the ticks count toward D1 (reasoning) and D5 (own questions) as a confirmed moment does, and are
     # named on F3 and F4, which the coach picks.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS118
   Scenario: The check and the brief group the thinking indicators as "Thinking"
     Given I ticked "Explained why or how" and "Asked a question about it" in Part 2 and sealed the record
     When I reach the levels in the check
@@ -969,7 +969,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When I submit the check
     Then the brief has a "Children's thinking:" block with what I saw, what the teacher did and what the children did
 
-  @e2e @flow @config-gated @wip @draft @P2 @obsolete
+  @e2e @flow @config-gated @wip @draft @P2 @obsolete @OBS119
   Scenario: A form opened before the parts changed keeps its own Part 2
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -979,7 +979,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the part is saved and the lesson plan screen opens
     # observe2-form-endpoint.js: a part posted with no fv keeps the older fields (FIELDS_V4) and checks.
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS120
   Scenario: A reopened form shows the notes I typed
     Given I typed "8 min: board wiped" in Part 1's "Anything else", saved Part 1 and closed the form
     When WhatsApp starts the form afresh and it opens on "Part 1 is saved"
@@ -987,7 +987,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pilot sheet R13 (Riffat, 14 Oct): typed evidence "disappears after the form is saved". A reopened
     # form cannot go back to Part 1, so CONTINUE lists the notes by part (every form, old Flow or new).
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS121
   Scenario: Going back to Part 1 does not empty Part 2
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 1 and Part 2 of the live form, with a note in Part 2's "Anything else"
@@ -1002,7 +1002,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # refused the string counts on 15 Oct. What sits inside an If ("While they worked, the teacher",
     # "When the work got hard", "How did the switch go?") is not pre-filled (it stays saved).
 
-  @e2e @flow @config-gated @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @wip @draft @P1 @obsolete @OBS122
   Scenario: After Part 2 the coach picks the lesson plan from the teacher's own plans
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1020,7 +1020,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # changed until then. observe2-form-endpoint.js LESSON_PLAN; recent-fidelity-lps.service.js; the row
     # names come from lp-selection-format.js, as in /observe's list.
 
-  @e2e @flow @config-gated @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @wip @draft @P1 @obsolete @OBS123
   Scenario: A plan the teacher read in the app yesterday is in "Which plan?"
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1036,7 +1036,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # pinned at the form by tests/observe2/plan-list-app-plans.test.js (bd-eal7zn.2). The teacher is chosen
     # in the visit planner before the form, so the list is that teacher's own.
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS124
   Scenario Outline: A plan the bot didn't give the teacher is added in the form as photos, a file, or typed text
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 2 of the live form
@@ -1053,7 +1053,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Asked by the operator on 2 Oct: the same ways in as /observe (photo, PDF or Word, typed). Photos and
     # files are stored after the reply; typed text under 40 characters is refused (the extractor's floor).
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS125
   Scenario: An added plan is read and its steps checked after the recording, as /observe does
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1065,7 +1065,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # vision read), applies the same "is this a lesson plan?" check, then the orchestrator's uploaded-plan
     # path grades it. The pages of several photos are read in order as one plan.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS126
   Scenario: A PDF of the teacher's own Rumi plan is graded from that plan's own steps
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1080,7 +1080,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # (niete_lp_assets.content_hash), so it is linked and graded like a pick, never read
     # (observe2/added-plan.js matchRumiPlan; bd-eal7zn.2).
 
-  @e2e @flow @config-gated @wip @draft @P2 @obsolete
+  @e2e @flow @config-gated @wip @draft @P2 @obsolete @OBS127
   Scenario Outline: An added plan that can't be read, or has no lesson steps, is named as such, with what to do next
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1099,7 +1099,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # provided" (debrief form, OBSERVE_FICO_FLOW_HAS_FIDELITY=editable). Both named the wrong state
     # (Rule 24d). observe2/brief.js plan_not_checked; observe-draft.service.js fidelityFallbackCopy.
 
-  @e2e @flow @config-gated @wip @draft @P2
+  @e2e @flow @config-gated @wip @draft @P2 @OBS128
   Scenario: No lesson plan goes on to the photos, then the seal
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 2 of the live form
@@ -1108,7 +1108,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When I choose "No photos" and tap "Next"
     Then "Before you seal" says there was no lesson plan for this lesson, and no photos
 
-  @e2e @flow @config-gated @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @wip @draft @P1 @obsolete @OBS129
   Scenario Outline: Classroom photos are taken now, or uploaded from the ones already on the phone
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1131,7 +1131,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
       | Take photos now     | Take the photos     |
       | Upload saved photos | Upload saved photos |
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS130
   Scenario: Sealing locks the record and the chat says what to do with the recording
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1149,7 +1149,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # change to what was sealed. The photos were added on the step before (2 Oct: up to ten, no cap of
     # three for coaches).
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS131
   Scenario: The coach picks one thing to work on first, up to two more, and can pick the plan's steps
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1164,7 +1164,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # "Also work on" and "And also" are optional and include "Nothing else". The plan's steps are
     # Section B, not a C, D or F indicator (observe2/fico17.js PLAN_FOCUS).
 
-  @e2e @flow @config-gated @wip @draft @negative @P2
+  @e2e @flow @config-gated @wip @draft @negative @P2 @OBS132
   Scenario: The same thing cannot be picked twice
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on "Before you seal"
@@ -1172,7 +1172,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the form stays on "Before you seal" with "That is already your first pick. Choose another, or "Nothing else"." at the bottom
     And nothing is sealed
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS133
   Scenario: The check keeps all three picks, and the brief and the report follow the first
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1189,7 +1189,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # the Flow published before this keeps its own screen. analysis.js focus_area for "plan" is Section B;
     # target-resolver.js resolves it for the report's one target.
 
-  @e2e @flow @config-gated @wip @draft @P1
+  @e2e @flow @config-gated @wip @draft @P1 @OBS134
   Scenario: "Work on first" offers the coaching focus areas coaches asked for, and says what each choice means
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on "Before you seal"
@@ -1203,7 +1203,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # FICO pilot sheet R20 and R21 (two coaches, 16 Oct). The five are coaching focus areas, not scored
     # indicators (fico17.js COACHING_FOCUS): no level, no section sum. Each title fits 30 code points.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS135
   Scenario: A coaching focus area carries through the check, the brief and the teacher's report
     Given I sealed with "Classroom management" first and "Wait time after a question" under "Also work on"
     And the "Check the moments" form is open
@@ -1220,7 +1220,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # sit as isolates. The record's focus_area is {indicator: "manage", domain: "high_leverage_practices"},
     # and target-resolver.js resolves it to the pick, never to the weakest row.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P2 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P2 @obsolete @OBS136
   Scenario: A check opened on the older Flow keeps a sealed coaching focus area it cannot show
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1235,7 +1235,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe2-check-endpoint.js: each published check (no cv, cv 2, cv 3) is pre-filled only with what its
     # lists have; a sealed pick its lists could not show is kept, first, as "Also work on".
 
-  @e2e @audio @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @audio @config-gated @destructive @wip @draft @P1 @obsolete @OBS137
   Scenario: The recording joins the sealed record and its moments come back to check
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1248,7 +1248,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # capture-link.js links the recording to the open form; moments.js reads the timed transcript
     # (one model call) and opens the check because the record is sealed.
 
-  @e2e @audio @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @audio @config-gated @destructive @wip @draft @P1 @obsolete @OBS138
   Scenario: Every moment's words are in the recording, at the minute they were said
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1261,7 +1261,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pilot sheet R5 (14 Oct). quote-check.js (bd-eal7zn.3): what was dropped, repaired or re-timed
     # is stored in rumi_moments.verified and logged as "[observe2] moments checked against the transcript".
 
-  @e2e @audio @config-gated @destructive @wip @draft @P0 @obsolete
+  @e2e @audio @config-gated @destructive @wip @draft @P0 @obsolete @OBS139
   Scenario: A recording sent while the form waits for it always reaches the form, never general chat
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1278,7 +1278,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # of 2 minutes or more (or one that looks like a classroom recording) is taken for it. A recording
     # started from /observe's own planner never joins an /observe2 form.
 
-  @e2e @audio @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @audio @config-gated @destructive @wip @draft @P1 @obsolete @OBS140
   Scenario: A recording that was already analysed is refused and the form keeps waiting
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1290,7 +1290,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the bot says "Recording received" and the moments come back to check
     # audio-hash-cache.refuseDuplicateObservation + capture-link.releaseRefusedRecording.
 
-  @e2e @audio @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @audio @config-gated @destructive @wip @draft @P1 @obsolete @OBS141
   Scenario: A recording sent before the seal waits for it, and the plan attached afterwards is checked
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1302,7 +1302,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # moments.js: the plan is locked by the seal, so a recording that comes first leaves the grading to
     # onSealed (4 Oct: Riffat's PDF was attached after the recording and never checked).
 
-  @e2e @audio @config-gated @destructive @wip @draft @P0 @obsolete
+  @e2e @audio @config-gated @destructive @wip @draft @P0 @obsolete @OBS142
   Scenario: Record first: a lesson recording sent with no form open is saved as its own visit
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1320,7 +1320,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # at capture (visit_context.recorded_first, period from the recording's length) and the capture
     # links it; the who-answer names the teacher on the form and as the observation's owner.
 
-  @e2e @config-gated @destructive @wip @draft @P0 @obsolete
+  @e2e @config-gated @destructive @wip @draft @P0 @obsolete @OBS143
   Scenario: The teacher is not on "Which teacher did you observe?": the coach types the name
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1337,7 +1337,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # (patch-resolver) and records the match exactly as a tap (schedule row, the /observe2 form's
     # teacher, the observation's owner). The wait is its own Redis key, 15 minutes, never the observe state.
 
-  @e2e @config-gated @destructive @wip @draft @P1
+  @e2e @config-gated @destructive @wip @draft @P1 @OBS144
   Scenario: A typed name that fits more than one teacher, or none
     Given I tapped "Someone else" on "Which teacher did you observe?"
     When I type a first name that two teachers in my schools share
@@ -1351,7 +1351,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the bot says I can type the name when I send the report
     And my next message is answered as usual chat
 
-  @e2e @config-gated @wip @draft @P1 @obsolete
+  @e2e @config-gated @wip @draft @P1 @obsolete @OBS145
   Scenario: A command typed while the bot waits for a name is not taken as a name
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1362,7 +1362,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # The same list is asked after a classic /observe capture with no teacher, so classic /observe gets
     # the typed name too; a recording with no /observe2 form only gets the schedule row, as a tap does.
 
-  @e2e @audio @config-gated @destructive @wip @draft @P0 @obsolete
+  @e2e @audio @config-gated @destructive @wip @draft @P0 @obsolete @OBS146
   Scenario: Record first: two lessons back to back, each saved and named on its own
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1374,7 +1374,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then each visit is under its own teacher in "Complete the form"
     # The who-list rows carry the recording's own session id: an exact link, never "the oldest first".
 
-  @e2e @flow @config-gated @destructive @wip @draft @P0 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P0 @obsolete @OBS147
   Scenario: Record first: the form is filled later, from the saved message or "Complete the form"
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1393,14 +1393,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # handleFillButton and sendLiveForm afterLesson, observe2-form-endpoint.js afterLesson. Only screen
     # data changes, so a form opened on the published Flow keeps working (no FORM_VERSION change).
 
-  @e2e @audio @config-gated @wip @draft @P1
+  @e2e @audio @config-gated @wip @draft @P1 @OBS148
   Scenario: Record first is for /observe2 coaches; a coach on classic /observe still gets "whose observation is this?"
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given my latest observation was a classic /observe one
     When I send a 30-minute lesson recording with nothing armed
     Then the bot asks "Whose observation is this?" with my scheduled teachers at the top, as before
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS149
   Scenario: With a picked plan, the check shows each step of the plan pre-rated from the recording
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I picked a lesson plan before sealing, and the "Check the moments" form is open
@@ -1413,7 +1413,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # As /observe's Section B: the same move lists, grader and scorer (fidelity-orchestrator.js,
     # observe-draft.rescoreFidelityFromEdits). Without a graded plan, the levels come straight after the moments.
 
-  @e2e @flow @audio @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @audio @config-gated @destructive @wip @draft @P1 @obsolete @OBS150
   Scenario: Each moment is evidence about the teaching, and says why it was picked
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1430,7 +1430,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pilot sheet R5, R15 (14 Oct). moments.js prompt observe2-moments-v2 (bd-eal7zn.3); the
     # why is in each slot's description (observe2-check-endpoint.js describe), within 300 code points.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS151
   Scenario: A part of the lesson with no moment says so, never a blank question
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1444,7 +1444,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # hidden when a part has no moment. observe2-check-endpoint.js HEARD_INTRO, bound to
     # ${data.<screen>_intro} in evidence-check.flow.js (live once the check Flow is republished).
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS152
   Scenario: The check pre-fills every level and Submit asks about the debrief, as /observe does
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1459,7 +1459,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe2-check-endpoint.js handOver: the session is saved as a submitted /observe form
     # (observer_review_complete, the FICO analysis from the 17 levels and the plan: observe2/analysis.js).
 
-  @e2e @flow @audio @config-gated @destructive @wip @draft @P0 @obsolete
+  @e2e @flow @audio @config-gated @destructive @wip @draft @P0 @obsolete @OBS153
   Scenario: The visit ends as /observe's does: the debrief recording, the coach card, the teacher's report
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1477,7 +1477,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # here". From the check on, /observe's own code runs (observe-debrief, observe-send, observe-completion).
     # "Later" keeps the visit in /observe's list of debriefs to do.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS154
   Scenario: The brief carries every note I typed, by part
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1491,7 +1491,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # WhatsApp message. Notes stay out of the teacher's report: they are the coach's working notes and
     # can name a child or record an incident.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS155
   Scenario: My notes come with the "Record sealed" message, before I talk with the teacher
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1506,14 +1506,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe2-form-endpoint.js sendSealed; the brief's own section (observe2/brief.js notesSection), each
     # note clipped at 400 code points so it stays one message. "Why you changed" is typed later, at the check.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P2
+  @e2e @flow @config-gated @destructive @wip @draft @P2 @OBS156
   Scenario: With no notes typed, the "Record sealed" message is unchanged
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I left every notes box empty
     When I tick the seal box and tap "Seal and send"
     Then the bot's "Record sealed" message has the recording steps and no notes section
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS157
   Scenario: The check's "Work on first" screen shows my notes, read-only, above the picks
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1528,7 +1528,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # evidence-check.flow.js PRIORITY declares notes_v and notes_body. A check opened on the Flow published
     # before this ignores the two keys and keeps its own screen.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @obsolete @OBS158
   Scenario: The teacher's report names the thing I picked to work on first
     # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
@@ -1543,7 +1543,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # title from the pick in code; a pick the coach couldn't judge (NA) still counts; a pick changed at
     # the check wins. Nothing in the debrief step records an area of its own.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS159
   Scenario: Choosing someone else after the report preview shows a new preview for that teacher
     Given I tapped "Send report" and the preview for the observed teacher arrived
     When I tap "Someone else", choose to add a new teacher and type their name and number
@@ -1553,7 +1553,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # (one key per session and phase). coaching-job-queue.service.js queueObserveTeacherReport now
     # tells previews apart by the teacher's number; the same teacher twice is still one job.
 
-  @e2e @flow @config-gated @destructive @wip @draft @negative @P1
+  @e2e @flow @config-gated @destructive @wip @draft @negative @P1 @OBS160
   Scenario: When WhatsApp refuses the list of my teachers, I am asked to type the details instead
     Given I tapped "Someone else" on the report preview
     And WhatsApp refuses the list of my teachers twice
@@ -1567,7 +1567,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Send buttons after the preview become a line saying the report is ready and to pick it from /observe;
     # a refused Regenerate button, the same news with the same way back.
 
-  @e2e @config-gated @wip @draft @negative @P2
+  @e2e @config-gated @wip @draft @negative @P2 @OBS161
   Scenario: A teacher's /observe2 is refused
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a TEACHER account on sandbox
@@ -1575,7 +1575,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the bot responds with "/observe2 is for coaches and school leaders."
     And no Flow is sent
 
-  @e2e @wip @draft @negative @P3
+  @e2e @wip @draft @negative @P3 @OBS162
   Scenario: /observe2 is plain text where its Flows are not configured
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot runs without OBSERVE2_FIELD_FORM_FLOW_ID or OBSERVE2_CHECK_FLOW_ID
@@ -1589,7 +1589,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
   # reached by the portal through POST /api/internal/observe/teacher-edit, run
   # as the coach. School and Remove stay on commitAdd / commitRemovals.
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS86
   Scenario: A coach renames a teacher, sets her teaching levels and her role from the portal
     Given a coach is in the portal_coach_v2 pilot and the teacher is in her patch
     When the coach changes the teacher's name, ticks Primary and Middle, picks Principal and saves
@@ -1597,14 +1597,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     And each change is written to the roster audit with the coach as actor
     And the screen says a principal can observe teachers before she saves
 
-  @e2e @config-gated @negative @P2
+  @e2e @config-gated @negative @P2 @OBS87
   Scenario: Teaching level is Primary, Middle or High, and cannot change twice within 48 hours
     Given a coach is editing a teacher in her patch from the portal
     Then the teaching levels offered are Primary, Middle and High, and Early years is not offered
     When the coach saves a teaching level less than 48 hours after the last change
     Then the change is refused and the screen shows the hours left
 
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS88
   Scenario: A teacher's new number is checked before it is changed
     Given a coach is editing a teacher in her patch from the portal
     When the coach enters a new number and checks it
@@ -1612,14 +1612,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When the coach confirms the change
     Then the teacher's number is changed, her booked visits follow it, and an account with no history on that number is retired, not deleted
 
-  @e2e @config-gated @negative @P1
+  @e2e @config-gated @negative @P1 @OBS89
   Scenario: A number that belongs to a teacher with history is refused
     Given a coach is editing a teacher in her patch from the portal
     When the coach checks a number whose account has certificates, attempts, training progress or coaching sessions
     Then the screen shows "Please wait while we fix your data" and no change can be confirmed
     And the refusal is written to the roster audit as edit_phone_escalated
 
-  @e2e @config-gated @negative @P1
+  @e2e @config-gated @negative @P1 @OBS90
   Scenario: A teacher outside the coach's patch cannot be edited
     Given a coach is in the portal_coach_v2 pilot
     When the coach tries to edit a teacher who is not in her patch, or at a school that is not hers
@@ -1627,7 +1627,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   # bd-fmf24g.66 — the teacher's own lesson plan, attached by the COACH on Check and send in the portal (behind app_settings.portal_coach_v2).
   # Unit: tests/observe/bd-5rz1v.6-portal-observe.test.js (observationView lessonPlan); portal CoachOwnPlan.test.tsx.
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS91
   Scenario: A coach attaches the teacher's own plan as a file and sees what became of it
     Given a coach in the portal_coach_v2 pilot is on Check and send for a visit
     When the coach picks "Their own plan" and chooses a PDF, a Word file or a photo up to 25 MB
@@ -1635,14 +1635,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     And the observation page shows a Lesson plan row that moves from Reading to Read with the topic found in the plan
     And the Feedback Form's lesson-plan part names "Their own plan" and scores each move from it
 
-  @e2e @config-gated @negative @P1
+  @e2e @config-gated @negative @P1 @OBS92
   Scenario: A file that is not a lesson plan, or cannot be read, shows Couldn't read and messages no one
     Given a coach in the portal_coach_v2 pilot sent an observation with a leave letter or an unreadable file as the plan
     When the plan has been read
     Then the observation page shows "Couldn't read" and the lesson-plan part is not scored
     And no WhatsApp message goes to the observed teacher or to the coach about it
 
-  @e2e @config-gated @negative @P2
+  @e2e @config-gated @negative @P2 @OBS93
   Scenario: The plan picker refuses what the reader cannot open
     Given a coach in the portal_coach_v2 pilot is on Check and send
     When the coach chooses a ".doc" file, an image type other than JPG or PNG, or a file over 25 MB
@@ -1650,7 +1650,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   # bd-fmf24g.66 — the plan the coach attached is read by a job that runs at the same time as the analysis.
   # Unit: tests/coaching/bd-fmf24g.66-late-plan-recompute.test.js (analysis-processor _recomputeIfPlanLanded).
-  @e2e @config-gated @P1
+  @e2e @config-gated @P1 @OBS96
   Scenario: A plan that finishes being read while the analysis runs still scores the lesson-plan part
     Given a coach in the portal_coach_v2 pilot sent an observation with a PDF as the teacher's plan
     When the plan finishes being read before the analysis finishes
