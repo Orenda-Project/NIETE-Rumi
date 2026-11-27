@@ -130,5 +130,10 @@ const scenarios = [
   { id: 'TA18', title: 'Teacher makes a grammar-only paper on topics taught', run: grammarTopicsPaper },
   { id: 'TA19', title: 'On a phone, every question type in the drawer can be reached and Done never scrolls away', run: typesDrawerOnPhone },
 ];
+// TA03–TA17 and the @sandbox scenarios (bd-q8wt5e.6.5): hand-written flows, joined here as gen_page_features.py EXTRA does.
+scenarios.push(...require("../flows/teacher-assessment-fde.cjs"));
+scenarios.push(...require("../flows/teacher-assessment-questions.cjs"));
+scenarios.push(...require("../flows/teacher-assessment-papers.cjs"));
+scenarios.push(...require("../flows/teacher-assessment-sandbox.cjs"));
 
 module.exports = { feature: "teacher-assessment", spec: 'tests/features/web/teacher-assessment.feature', scenarios };

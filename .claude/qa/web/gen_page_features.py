@@ -372,8 +372,8 @@ EXTRA['teacher-home'] = [EXTRA['teacher-home'], ('../flows/teacher-home-activity
     "",
 ])]
 
-# The class link card on Home: hand-written scenarios joined onto the generated teacher-home spec. Spec-only so far: the flow
-# module names them and reports each BLOCKED until its driver code is written (flows/teacher-home-class-link.cjs).
+# The class link card on Home: hand-written scenarios joined onto the generated teacher-home spec, driven by
+# flows/teacher-home-class-link.cjs against the run's own bot, database and Redis (bd-q8wt5e.6.5).
 EXTRA['teacher-home'].append(('../flows/teacher-home-class-link.cjs', [
     "  # The class link card on Home (app_settings web_quiz_class_link with web_quiz_challenge_v2 and web_quiz_challenge, and for tonight's",
     "  # line web_quiz_evening_round; all off by default, the bot decides). Home asks GET /api/portal/class-link and draws nothing for a 404.",
@@ -588,6 +588,31 @@ EXTRA['coach-portal'] = [EXTRA['coach-portal'], ('../flows/coach-school-card.cjs
 EXTRA['teacher-lessons'] = [('../flows/teacher-lessons-fln.cjs', []), ('../flows/teacher-lessons-leaders.cjs', []),
                             ('../flows/teacher-lessons-own.cjs', []), ('../flows/teacher-lessons-viewer.cjs', [])]
 EXTRA['leader-portal'] = [('../flows/leader-assess.cjs', [])]
+# bd-4joiqz LDR08 (bd-q8wt5e.6.5): the leader family on the Lesson Plans pages, a principal then a coach, each page healthy.
+EXTRA['portal-smoke'] = ('../flows/portal-smoke-leader-lessons.cjs', [
+    "  # bd-4joiqz — the leader family on the Lesson Plans pages. Written by hand; driven by",
+    "  # .claude/qa/web/flows/portal-smoke-leader-lessons.cjs (bd-q8wt5e.6.5).",
+    "  @LDR08 @draft",
+    "  Scenario: Leader family: the Lesson Plans pages open healthy for a coach and a principal off the teacher app",
+    "    Given the teacher app v2 and the coach app v2 are off",
+    "    And demo principal 0300" "0000902 is signed in",
+    "    When they open /portal/teacher/lessons",
+    "    Then it opens healthy",
+    "    When they open /portal/teacher/lessons/new",
+    "    Then it opens healthy",
+    "    Given the coach app v2 is on",
+    "    And demo coach 0300" "0000901 is signed in",
+    "    When they open /portal/teacher/lessons",
+    "    Then it opens healthy",
+    "    When they open /portal/teacher/lessons/new",
+    "    Then it opens healthy",
+    "",
+])
+
+# teacher-assessment TA03–TA17 and TA23–TA29 (bd-q8wt5e.6.5): hand-written flows. Their Gherkin, and TA18–TA22's driver code,
+# are still hand-written in the spec and the driver and are NOT reproduced here (bd-q8wt5e.22): never re-run this generator
+# over teacher-assessment until that is mirrored. Listed so a regenerated driver at least keeps requiring the flows.
+EXTRA['teacher-assessment'] = [(f'../flows/teacher-assessment-{n}.cjs', []) for n in ('fde', 'questions', 'papers', 'sandbox')]
 
 ROLE_TXT = {'teacher': 'demo teacher 0300' '0000911', 'coach': 'demo coach 0300' '0000901', 'principal': 'demo principal 0300' '0000902'}
 MODE_TXT = {'classic': 'the teacher app v2 and the coach app v2 are off', 'teacherV2': 'the teacher app v2 is on and the coach app v2 is off',
