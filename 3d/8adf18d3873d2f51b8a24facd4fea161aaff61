@@ -3,3 +3,4 @@
 {"ts":"2026-11-29T09:22:51Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan spec_sync=true","sha":"3d8adf18d387","branch":"bd-lrxl1m-43183","user":""}
 {"ts":"2026-11-29T09:32:20Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.7.0","sha":"3d8adf18d387","branch":"bd-lrxl1m-43183","user":""}
 {"ts":"2026-11-29T09:54:32Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"lesson-plan=none-needed (only the portal Make my own worker and request guard changed; no WhatsApp step changes; covered by jest own-k5-keep and own-dedupe)","sha":"3d8adf18d387","branch":"bd-lrxl1m-43183","user":""}
+{"ts":"2026-11-29T09:54:33Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"672f9a12-2a1e-49e6-8184-7193fced64c8","sha":"3d8adf18d387","branch":"bd-lrxl1m-43183","user":""}
