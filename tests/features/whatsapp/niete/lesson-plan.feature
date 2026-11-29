@@ -1156,3 +1156,14 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And a teacher whose school is in the coaching test gets what her group gets, switch on or off
     # bd-zrdvmi.71, queue #343: 82+ "plan too long" rows on the ICT feedback sheet (decision bd-jrarr).
     # Off by default. Unit: tests/lp-v8/lp-card-for-all.test.js.
+
+  @e2e @flow @coverage @no-mock-driver @P2 @L159
+  Scenario: A plan whose download drops once still opens in the teacher app
+    Given my phone's connection drops while a lesson plan is downloading in the teacher app
+    When the connection comes back within a moment
+    Then the app tries the download once more by itself and the plan opens
+    And a plan that is not ready yet, or a download that already waited 2 minutes, is not tried again
+    # bd-zrdvmi.89 (ICT sheet, Lesson Plan row 868 "Open nhi ho rha"): lp_viewer.failed showed ~100 failures in
+    # 14 days, nearly all mid-download (dropped connection, some 502s), none while drawing. @coverage, not a live
+    # drive: no driver can drop a phone's connection mid-download. Executed by
+    # portal/src/portal/lib/lessonPlanOpen.retry.test.ts.
