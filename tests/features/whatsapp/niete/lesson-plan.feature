@@ -595,6 +595,19 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # (tests/lp612/overlay-topup-religious-gate.e2e.test.js), which doubles only supabase, R2, the
     # model and the renderer, and asserts the upload and row-update CALL COUNTS.
 
+  @e2e @flow @content-driven @coverage @no-mock-driver @P1 @L158
+  Scenario: Every lesson a chapter has is listed, even though the whole catalogue is bigger than one read
+    Given the Grades 1-5 catalogue holds more current lessons than the database returns in one read
+    And the database may hand back an unordered read's rows in a different order each time
+    When I open a chapter's lesson list in the LP Flow or the teacher app
+    Then every lesson that chapter has is listed, none missing and none twice
+    # bd-97daxo.18 (queue #437): sandbox 5-6 Nov listed 3,770 of 4,655 lessons and the rest vanished from
+    # the menus. The availability read now pages in a fixed order (lesson_id, id), so its windows cannot
+    # overlap or skip. @coverage, not a live drive: the fault needs the server to reorder rows between
+    # pages, which no driver can force. Executed by tests/lp-v8/bd-97daxo.18-available-ids-ordered.test.js.
+    # Companion (bd-mg0vld): an empty teacher-app list now logs lp.v8.lessons_empty with the branch that
+    # emptied it; a log line only, nothing a teacher sees.
+
   @e2e @flow @negative @P2 @L06
   Scenario: A grade with no lesson plans shows a friendly message
     Given the NIETE bot chat is open
