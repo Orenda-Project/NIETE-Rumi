@@ -1,1 +1,2 @@
 {"ts":"2026-11-29T06:00:54Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks engine=2.7.0","sha":"923895ad636b","branch":"q408-niete-staging","user":""}
+{"ts":"2026-11-29T06:00:54Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks engine=2.7.0","sha":"923895ad636b","branch":"q408-niete-staging","user":""}
