@@ -287,6 +287,20 @@ Feature: Teacher lesson plans
     When she opens a grade 9 plan
     Then there is no Print button
 
+  # bd-9ebg86 — 27-29 Nov re-prints (phone pages) became a day's current version with no stored plan script, so Make my
+  # own answered 404 and the portal showed the could-not-make screen. Written by hand like the blocks above (@draft:
+  # the demo stack cannot turn portal_lp_make_own on). Pinned by tests/lp612/own-k5-source.test.js.
+  @OWN17 @draft @config-gated
+  Scenario: Make my own for grades 1–5 works on a day whose ready plan was re-printed for phones
+    Given Make my own is on for demo teacher 03000000911
+    And she is signed in
+    And a grade 1–5 day's current ready plan is a phone re-print with no stored plan script, and an older version has one
+    When she opens Make my own on that day, answers the steps and reaches the check screen
+    Then her request is accepted and the waiting screen shows, not the could-not-make screen
+    And her plan is written from the day's older stored plan
+    When she opens Make my own on a day where no version has a stored plan script
+    Then the could-not-make screen shows, as before
+
   # bd-snkn32.61 — operator, 20 Nov: "doesnt make sense to show chapters, we can focus on FLN related skills and if
   # teachers want something else, they are free to add those". Written by hand like the blocks above (@draft): the demo
   # stack cannot turn portal_lp_own_goal_start on. Pinned by GoalStep.test.tsx (portal) and tests/lp612/own-goal*.test.js.
