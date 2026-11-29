@@ -3,3 +3,4 @@
 {"ts":"2026-11-29T09:11:17Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features= spec_sync=true","sha":"ec9f14cff5af","branch":"bd-snkn32.58.13-43150","user":""}
 {"ts":"2026-11-29T09:14:24Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"lesson-plan=none-needed (goal start is a teacher-app flow, no WhatsApp surface; the day a goal is written over is pinned by tests/lp612/own-goal-k5-split-days.test.js and a 1,161-topic sweep)","sha":"ec9f14cff5af","branch":"bd-snkn32.58.13-43150","user":""}
 {"ts":"2026-11-29T09:14:24Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"21183711-497d-4233-8bf2-f3cc6abab928","sha":"ec9f14cff5af","branch":"bd-snkn32.58.13-43150","user":""}
+{"ts":"2026-11-29T09:32:22Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.7.0","sha":"ec9f14cff5af","branch":"bd-snkn32.58.13-43150","user":""}
