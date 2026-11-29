@@ -1408,3 +1408,15 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # is dropped, never an unknown one, so the schema gate still catches real drift.
     # @coverage, not a live WhatsApp drive: no driver on this lane can make the model misspell a key.
     # Executed by tests/lp612/key-repair.test.js ("the 27 Nov live case", "any stray near-miss").
+
+  @e2e @negative @content-driven @coverage @no-mock-driver @P2 @L160
+  Scenario: A lesson whose AI draft labels one teaching box as the wrong kind is not scrambled by the repair
+    Given I ask for a Grades 6-12 lesson that is written for me on the spot
+    When the AI's draft labels a practice box as a worked example
+    Then the box's own field names are left as they were, not swapped back and forth
+    And the writing rounds fix the box as usual
+    But a field name no box allows, one letter off a real one, is still corrected once
+    # bd-ehz254.18, live 28 Nov 2026 17:40Z (grade 9 biology) and 10 more times 23-28 Nov: the repair renamed
+    # items to steps and back for all five passes, because each pass saw only the box kinds that refused the
+    # field. A field any box kind allows is now left for the final check. @coverage, not a live drive: no driver
+    # can make the model mislabel a box. Executed by tests/lp612/key-repair-union.test.js (real ajv).
