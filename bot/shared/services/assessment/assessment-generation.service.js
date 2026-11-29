@@ -26,6 +26,7 @@ const { extractJsonFromResponse } = require('./assessment-json.util');
 const { stemsBlock, applyStems } = require('./topics/stem-prompt');
 const { seenCategoryLine, keepSeenCategories } = require('./seen-categories');
 const SeenTypes = require('./seen-types');
+const UnseenFit = require('./unseen-type-fit'); // bd-gwk7wf.1
 const SeenPicked = require('./seen-picked');
 const PaperDiagram = require('./paper-diagram');
 const { capBlooms, appliesToGrade, APPLY_NOTE } = require('./bloom-ceiling');
@@ -306,6 +307,11 @@ ${list}
 const STANDARD_MARKS_LINE = '• Marks: every objective question is 1 mark per answer it asks for (an MCQ 1; an MSQ 1 per correct option; a fill-in 1 per blank; a matching question 1 per pair; at most 5); '
   + 'short / brief answers 2-3 marks; long questions and written work 5-10 marks';
 
+/** bd-gwk7wf.1 — the model renamed types ("Story Writing" for Story Completion); name the keys it must use. */
+function keysLine(types) {
+  return types.length ? `; use exactly these type names as the JSON keys: ${types.map((q) => `"${q.id}"`).join(', ')}` : '';
+}
+
 function buildUserPrompt({ grade, subject, pageContent, pageReference,
                            contentSource, questionCount, questionTypes = [], totalMarks = null,
                            seenCount = null, seenTypes = null, slos = null, standardMarks: askStandard = true, seenPicked = null }) {
@@ -367,7 +373,7 @@ ${askStandard ? STANDARD_MARKS_LINE : '• Include proper marks allocation for e
 • Maintain grade-appropriate language and difficulty
 • Return output in the JSON format specified in the system prompt
 • Where a question type specifies an exact count (e.g. "5 MCQs"), generate EXACTLY that many questions for that type — no more, no less
-• Write only the question types listed above; do not add other types${askedTypes.some((q) => MSQ.test(String(q.id))) ? '' : ' — no MSQs (select-all questions)'}
+• Write only the question types listed above; do not add other types${keysLine(plan.questionTypes)}${askedTypes.some((q) => MSQ.test(String(q.id))) ? '' : ' — no MSQs (select-all questions)'}
 • Every MCQ or other option question (except an MSQ) has exactly one correct option, and its answer is that option exactly as written in "options" — no second option, no explanation after it
 
 ---
@@ -616,6 +622,27 @@ function answerCoverage(examJson) {
   return { questions, answered };
 }
 
+/**
+ * bd-gwk7wf.1 — fit the Unseen half to her types (unseen-type-fit.js) and ask once more, for the
+ * missing types only, when the model dropped one. A failed second call keeps the paper as it is.
+ */
+async function fitUnseenTypes(examJson, plan, { ask, system, grade, subject, pageContent, pageReference, slos }) {
+  if (!plan.questionTypes.length) return;
+  const fit = UnseenFit.fitUnseen(examJson, plan.questionTypes);
+  if (fit.relabelled.length || fit.removed) logToFile('[assessment] unseen types fitted', { relabelled: fit.relabelled, removed: fit.removed });
+  if (!fit.missing.length) return;
+  const missing = fit.missing;
+  try {
+    const user = buildUserPrompt({ grade, subject, pageContent, pageReference, contentSource: 'unseen',
+      questionCount: missing.reduce((s, t) => s + t.count, 0), questionTypes: missing, slos });
+    const res = await ask([system, { role: 'user', content: user }]);
+    const added = UnseenFit.mergeMissing(examJson, extractJsonFromResponse(res?.choices?.[0]?.message?.content || ''), missing);
+    logToFile('[assessment] asked again for missing types', { missing: missing.map((t) => t.id), added });
+  } catch (err) {
+    logToFile('[assessment] missing types not filled', { missing: missing.map((t) => t.id), error: err.message });
+  }
+}
+
 async function generateExam(args) {
   const { grade, subject, pageContent, pageReference,
           contentSource = 'unseen', questionCount, questionTypes = [], includeAnswerKey = false,
@@ -653,13 +680,13 @@ async function generateExam(args) {
     types: plan.questionTypes.map((q) => `${q.count} ${q.id}`), contentChars: (pageContent || '').length,
   });
 
-  const ask = () => getClient().chat.completions.create({
+  const ask = (msgs = messages) => getClient().chat.completions.create({
     model,
     // Names the spender. llm-client records it on api.cost.incurred and strips it
     // before the request goes out, so this job stops being $11.34/day of anonymous spend.
     job,
     ...(model !== ownModel ? { fallbackModel: ownModel } : {}),
-    messages,
+    messages: msgs,
     temperature: 0.7,
     response_format: { type: 'json_object' },
     max_tokens: MAX_OUTPUT_TOKENS,
@@ -727,6 +754,9 @@ async function generateExam(args) {
       raw = choice.message?.content || '';
     }
   }
+
+  // bd-gwk7wf.1 — her Unseen types at her counts, synonyms filed under her name, a dropped type asked once more.
+  await fitUnseenTypes(examJson, plan, { ask, system: messages[0], grade, subject, pageContent, pageReference, slos });
 
   stripImageKeys(examJson);
   normaliseAnswers(examJson);
