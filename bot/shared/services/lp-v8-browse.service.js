@@ -138,17 +138,29 @@ async function listLessons(grade, subjectKey, chapterNumber, userId = null, book
     userId ? V8Delivery.downloadedLessonIds(userId) : Promise.resolve(new Set()),
   ]);
 
+  // bd-mg0vld: sandbox sometimes answered lessons:[] and nothing said which branch emptied it. One line per
+  // empty return, naming the branch and the counts, so the next one is a log search, not a guess.
+  const empty = (reason, extra = {}) => {
+    require('../utils/logger').logWarn('lp.v8.lessons_empty', {
+      reason, grade, subjectKey, chapterNumber, userId,
+      available: available.size, bookKeys: Array.isArray(bookKeys) ? bookKeys.length : null, ...extra,
+    });
+    return [];
+  };
+
   const chapter = V8Catalog.chapterFor(grade, subjectKey, chapterNumber, bookKeys);
-  if (!chapter) return [];
+  if (!chapter) return empty('no_chapter');
 
   // ch3-10 A/B (bd-5o0ay.10.16): group A never sees a lesson it has no August plan for.
   const LpAb = require('./lp-ab-ch310.service');
   const group = await LpAb.groupFor(userId, { grade: Number(grade), chapter: Number(chapterNumber) });
   const listed = (chapter.lessons || []).filter((l) => available.has(l.lesson_id));
+  if (!listed.length) return empty('none_available', { inChapter: (chapter.lessons || []).length });
   const august = await LpAb.augustListable(group, listed.map((l) => l.lesson_id));
+  const shown = listed.filter((l) => !august || august.has(l.lesson_id));
+  if (!shown.length) return empty('ab_filtered', { group, listed: listed.length });
 
-  return listed
-    .filter((l) => !august || august.has(l.lesson_id))
+  return shown
     // A split lesson's two parts share a segment_index; part orders them.
     .sort((a, b) => ((a.segment_index ?? 0) - (b.segment_index ?? 0)) || ((a.part ?? 0) - (b.part ?? 0)))
     .map((l) => ({

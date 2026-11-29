@@ -120,7 +120,11 @@ async function availableLessonIds(catalogVersion = 'v8') {
       .select('lesson_id')
       .eq('catalog_version', catalogVersion)
       .eq('asset_kind', 'lesson')
-      .eq('is_current', true));
+      .eq('is_current', true)
+      // Windows of an unordered read can overlap and skip rows: sandbox 5-6 Nov served 3,770 of 4,655
+      // lessons and hid the rest from the menus (bd-97daxo.18). A fixed order makes the pages disjoint.
+      .order('lesson_id')
+      .order('id'));
   } catch (err) {
     logToFile('LP v8: availableLessonIds threw', { error: err.message });
     return new Set();
