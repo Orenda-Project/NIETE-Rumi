@@ -56,6 +56,22 @@ function at(doc, pointer) {
 }
 
 /**
+ * bd-ehz254.18: for each path that failed a oneOf, every key ANY branch of that union allows. ajv reports a key
+ * as extra only from the branches that refuse it, so without this the repair saw one side of the union per pass.
+ * Needs ajv's `verbose` (e.schema is the branch list); a branch that is not an inline object adds nothing.
+ */
+function allowedByUnion(errors) {
+  const out = new Map();
+  for (const e of errors) {
+    if (e.keyword !== 'oneOf' || !Array.isArray(e.schema)) continue;
+    const keys = out.get(e.instancePath) || new Set();
+    e.schema.forEach((b) => Object.keys((b && b.properties) || {}).forEach((k) => keys.add(k)));
+    out.set(e.instancePath, keys);
+  }
+  return out;
+}
+
+/**
  * Rename near-miss keys in place.
  * @returns {Array<{path: string, from: string, to: string, dropped?: boolean}>} what was renamed or dropped (empty: nothing)
  */
@@ -68,11 +84,15 @@ function repairNearMissKeys(doc) {
     // One (object, key) can be reported by several branches of a union, each allowing different keys.
     // Every candidate from every branch is pooled: a rename happens only when they all agree on one.
     const pooled = new Map();
+    const unionAllows = allowedByUnion(validate.errors || []);
     for (const e of validate.errors || []) {
       if (e.keyword !== 'additionalProperties') continue;
       const bad = e.params && e.params.additionalProperty;
       const obj = at(doc, e.instancePath);
       if (!obj || typeof obj !== 'object' || !(bad in obj)) continue;
+      // bd-ehz254.18: another block type allows this key here, so it is not a typo (renaming it flipped
+      // items<->steps for all five passes on a mistyped block). Left for the schema gate.
+      if ((unionAllows.get(e.instancePath) || new Set()).has(bad)) continue;
       const allowed = Object.keys((e.parentSchema && e.parentSchema.properties) || {});
       const id = `${e.instancePath}\u0000${bad}`;
       const entry = pooled.get(id) || { obj, bad, path: e.instancePath || '/', near: new Set(), present: new Set() };
