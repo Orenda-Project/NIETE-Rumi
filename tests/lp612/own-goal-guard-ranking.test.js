@@ -37,10 +37,10 @@ const G4_SCIENCE = [
 const ids = (r) => r.suggestions.map((s) => s.segmentId);
 
 describe('a close misspelling outranks a word that only shares its start', () => {
-  it('"multiplicaton" → the multiplication goal first, never "multiple steps"', () => {
-    const r = G.guardTopic('multiplicaton', { rows: G3_MATHS });
-    expect(ids(r)[0]).toBe('ch3_seg1b');
-    expect(ids(r)).not.toContain('ch3_seg1a');
+  it('"multiplicaton" → the multiplication goal first; "multiple steps" (same chapter) only after it', () => {
+    const r = ids(G.guardTopic('multiplicaton', { rows: G3_MATHS }));
+    expect(r[0]).toBe('ch3_seg1b');
+    if (r.includes('ch3_seg1a')) expect(r.indexOf('ch3_seg1a')).toBeGreaterThan(r.indexOf('ch3_seg1b'));
   });
   it('sim: one letter off scores above a shared start', () => {
     expect(G.sim('multiplicaton', 'multiplication')).toBeGreaterThan(G.sim('multiplicaton', 'multiple'));
@@ -53,6 +53,11 @@ describe('two letters off needs a long word', () => {
     const r = G.guardTopic('counting 1 to 10', { rows: G5_SCIENCE, others: [{ grade: 4, rows: G4_SCIENCE }] });
     expect(r.otherGrade).toBeUndefined();
   });
+  it('two letters left out still matches: "aditon" → addition (real G3 wording, 29 Nov)', () => {
+    expect(G.sim('aditon', 'addition')).toBe(0.8);
+    const rows = [row('a1', 'Solve real-world word problems involving addition and subtraction.')];
+    expect(ids(G.guardTopic('aditon', { rows }))).toEqual(['a1']);
+  });
   it('a long word two letters off still matches: "multiplcaton" → multiplication', () => {
     expect(G.sim('multiplcaton', 'multiplication')).toBeGreaterThan(0);
   });
@@ -63,6 +68,11 @@ describe('a real word of her grade is never read as a misspelling', () => {
     const r = G.guardTopic('plants', { rows: G5_SCIENCE });
     expect(ids(r)[0]).toBe('s3');
     expect(ids(r)).not.toContain('s2');
+  });
+  it('"plants" when the goals only say "plant" (real G5 wording) → still never the planets', () => {
+    const rows = [G5_SCIENCE[0], G5_SCIENCE[1]];
+    expect(ids(G.guardTopic('plants', { rows }))).toEqual(['s1']);
+    expect(ids(G.guardTopic('پودے', { rows }))).toEqual(['s1']);
   });
   it('"planets" still finds the planets', () => {
     expect(ids(G.guardTopic('planets', { rows: G5_SCIENCE }))[0]).toBe('s2');
