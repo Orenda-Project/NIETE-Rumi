@@ -146,7 +146,7 @@ function planTextFor(entry, opts) {
   live = live || createPlanText({
     resolveSlideScript: (key) => require('./quiz/lp-asset-source.store').resolveSlideScript(key),
     readHtml: async (key) => (await require('../storage/r2').downloadFromR2(key)).toString('utf8'),
-    log: (msg, data) => require('../utils/logger').logToFile(msg, data, 'error'),
+    log: (msg, data) => require('../utils/logger').logWarn(msg, data), // degraded, recovered: the move list answers
   });
   return live.planTextFor(entry, opts);
 }
