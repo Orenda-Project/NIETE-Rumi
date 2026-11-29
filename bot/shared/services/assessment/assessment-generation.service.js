@@ -38,6 +38,17 @@ const { checkMcqAnswers, MSQ, OPTION_LABEL, _norm, _splitOption, _resolveOption 
 const PROMPTS = { ...require('./ict-prompts.json'), ...require('./gk-sst-en-prompts.json') };
 const { sanitizePaper } = require('./paper-sanitize'); // bd-firpy.5
 
+/** bd-5jmnfj.34: the G5 Science key judge's call, on assessment.review with a model of another family than the writer. */
+function _keyJudgeAsk(writer) {
+  const { fallbackForJob } = require('../../config/model-registry');
+  const judgeModel = KeyJudge.reviewer(writer, [resolveModelForJob('assessment.review').model, fallbackForJob('assessment.review')]) || writer;
+  return async (text) => {
+    const out = await getClient().chat.completions.create({ model: judgeModel, job: 'assessment.review', fallbackModel: writer,
+      messages: [{ role: 'user', content: text }], temperature: 0, response_format: { type: 'json_object' }, max_tokens: 4000 });
+    return extractJsonFromResponse(out?.choices?.[0]?.message?.content || '');
+  };
+}
+
 /** One question, one answer: what this family should run right now. */
 function familyModel(family) {
   return resolveModelForJob('assessment.generate', { cfg: configForRequest(), family }).model;
@@ -867,6 +878,7 @@ const { glyphShortfall, glyphNote } = require('./fde-glyph-check'); // bd-5jmnfj
 const { punctuateShortfall, punctuateNote } = require('./fde-punctuate-check'); // bd-5jmnfj.4.58.4
 const { schemeShortfall, schemeNote } = require('./fde-scheme-checks'); // bd-5jmnfj.4.58.7
 const { repeatedPoints, repeatedPointsNote } = require('./fde-science-key-points'); // G5 Science: one idea paid as several marks (v37 round 8)
+const KeyJudge = require('./fde-science-key-judge'); // G5 Science key points judged by another model family, behind a switch (bd-5jmnfj.34)
 const { scienceGiverFlags } = require('./fde-science-giveaway-drop'); // G5 Science: a give-away item never ships (v37 round 8)
 const { settleScienceGivers } = require('./fde-science-mcq-reask'); // a kept Section A giver is re-asked alone (v37r4)
 const { mendG5Urdu, g5UrduShortfall, g5UrduNote } = require('./fde-g5-urdu-mends'); // round 6 G5 Urdu (bd-5jmnfj.4.58.9.1)
@@ -2901,6 +2913,10 @@ async function _writePatternPaper({ grade, subject, pattern, scope = null, pageR
   // Grade 3–4 Maths (bd-5jmnfj.33.2): an MCQ whose stem's arithmetic matches no option sends its section back once.
   const mcqShort = P.g5_rules === false ? mcqArithmetic(firstLaid.examJson, { subject: key }).shortfall : [];
   if (mcqShort.length) logToFile('[assessment] mcq no correct option', { requestId, pattern, items: mcqShort });
+  const judged = await KeyJudge.shortfall({ key, P, examJson: firstLaid.examJson, ask: _keyJudgeAsk(model),
+    isOn: () => require('../../config/feature-flags').isFlagEnabled(KeyJudge.SWITCH_KEY),
+    onError: (err) => logToFile('[assessment] key judge skipped', { requestId, pattern, error: err.message }) });
+  if (judged.length) logToFile('[assessment] key judge flagged', { requestId, pattern, rows: judged });
   const short = firstLaid.shortfall
     .concat(normaliseScheme(JSON.parse(JSON.stringify(firstLaid.examJson))).shortfall)
     .concat(_emptyQuestionParts(firstLaid.examJson))
@@ -2914,6 +2930,7 @@ async function _writePatternPaper({ grade, subject, pattern, scope = null, pageR
     .concat(placeholderShortfall(firstLaid.examJson)) // a stem or key left with a template hole (v27 G5 English Q2, bd-5jmnfj.4.58.3)
     .concat(alternativeShortfall(firstLaid.examJson, P)) // a second listed choice that also fits (v35 round 6, bd-5jmnfj.4.58.9.1)
     .concat(key === 'urdu' ? g5UrduShortfall(firstLaid.examJson) : []) // a «سب سے پہلے» stem keyed with two actions (v37r4 G5 Urdu Q2)
+    .concat(judged)
     .concat(glyphShortfall(firstLaid.examJson)) // a U+FFFD or control character in a printed string (v35 G5 Urdu Q4, bd-5jmnfj.4.58.7.7)
     .concat(P.g5_rules === false ? keyTruthFlags(firstLaid.examJson) : []) // G3/G4 key truth (bd-5jmnfj.33.4)
     .concat(P.g5_rules === false ? meaningKeyShortfall(firstLaid.examJson, P, _keptBookText(loaded.content)) : [])
@@ -2954,7 +2971,7 @@ async function _writePatternPaper({ grade, subject, pattern, scope = null, pageR
       // re-ask (a part with no marking points, a review mark, a religious maxim) takes the second reply whole.
       const topUp = !reviewText && !religious && shortfall.length && shortfall.every((f) => layoutShortSet.has(f.slot));
       // On a top-up the note also names what the slot keeps, and asks for spares.
-      const note = [takenNote(P, b.section, laid.examJson, { topUp: Boolean(topUp), shortfall, held: laid.held }), giveawayNote(shortfall), mcqNote(shortfall, P), lengthNote(shortfall), placeholderNote(shortfall), punctuateNote(shortfall), schemeNote(shortfall), glyphNote(shortfall), repeatedPointsNote(shortfall), g5UrduNote(shortfall), keyTruthNote(shortfall), mcqKeyNote(shortfall), meaningKeyNote(shortfall), mcqStemNote(shortfall), wordBoxNote(shortfall), matchRowsNote(shortfall)]
+      const note = [takenNote(P, b.section, laid.examJson, { topUp: Boolean(topUp), shortfall, held: laid.held }), giveawayNote(shortfall), mcqNote(shortfall, P), lengthNote(shortfall), placeholderNote(shortfall), punctuateNote(shortfall), schemeNote(shortfall), glyphNote(shortfall), repeatedPointsNote(shortfall), KeyJudge.note(shortfall), g5UrduNote(shortfall), keyTruthNote(shortfall), mcqKeyNote(shortfall), meaningKeyNote(shortfall), mcqStemNote(shortfall), wordBoxNote(shortfall), matchRowsNote(shortfall)]
         .filter(Boolean).join('\n\n');
       const second = await writeOne(note
         ? { ...b, messages: _sectionMessages({ system, user: `${b.user}\n\n${note}`, pageContent: b.pageContent, model }) }
