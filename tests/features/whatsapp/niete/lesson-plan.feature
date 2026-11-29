@@ -1557,3 +1557,15 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     Then the reply improves that maths plan and keeps its steps, not a new general plan
     # @no-mock-driver: the mock lane does not open plans in the app, so there is no plan to refer to.
     # Unit: tests/lp-v8/bd-zrdvmi77-3-3-history-since.test.js.
+
+  # ADDED 2026-11-29 (bd-zrdvmi.77.3.4, staging phone check 29 Nov: the plan's opening came back as a generic outline).
+  @e2e @L157 @no-mock-driver @P1
+  Scenario: A question about the plan I have just opened is answered from that plan's own words
+    Given I have just opened the Grade 5 Mathematics chapter 3 day 1 plan in the teacher app
+    When I type "what is the opening question about?"
+    Then the reply is about Bunty's 10,000 balloons at Rs. 4 on page 43
+    And it does not give a general opening such as "recalling multiplication facts"
+    When I type "give me this lesson plan in text form"
+    Then the reply names that plan's own I Do, We Do and You Do work, not five general steps
+    # @no-mock-driver: the mock lane does not open plans in the app, so there is no plan to refer to.
+    # Unit: tests/lp-v8/lp-context-plan-text.test.js, bd-zrdvmi77-3-4-plan-text-in-block.test.js.
