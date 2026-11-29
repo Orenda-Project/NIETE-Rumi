@@ -301,6 +301,20 @@ Feature: Teacher lesson plans
     When she sets the pages back to a valid range, answers the rest and reaches the check screen
     Then the check screen shows the day with her pages, and the plan she gets names those pages in its header
 
+  # bd-9ebg86 — 27-29 Nov re-prints (phone pages) became a day's current version with no stored plan script, so Make my
+  # own answered 404 and the portal showed the could-not-make screen. Written by hand like the blocks above (@draft:
+  # the demo stack cannot turn portal_lp_make_own on). Pinned by tests/lp612/own-k5-source.test.js.
+  @OWN17 @draft @config-gated
+  Scenario: Make my own for grades 1–5 works on a day whose ready plan was re-printed for phones
+    Given Make my own is on for demo teacher 03000000911
+    And she is signed in
+    And a grade 1–5 day's current ready plan is a phone re-print with no stored plan script, and an older version has one
+    When she opens Make my own on that day, answers the steps and reaches the check screen
+    Then her request is accepted and the waiting screen shows, not the could-not-make screen
+    And her plan is written from the day's older stored plan
+    When she opens Make my own on a day where no version has a stored plan script
+    Then the could-not-make screen shows, as before
+
   # bd-snkn32.39 — testers (13 Nov): "the first screen should clearly separate ready-made lesson plans from Make my
   # own". Written by hand like the blocks above; the web driver has no code for it yet (@draft): the demo stack cannot
   # turn portal_lp_make_own on. Pinned by StartChoice.test.tsx (portal). Carry this block over on a regenerate.
