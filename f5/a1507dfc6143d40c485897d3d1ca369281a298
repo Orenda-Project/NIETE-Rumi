@@ -1,0 +1,2 @@
+{"ts":"2026-11-29T10:43:33Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"f5a1507dfc61","branch":"bd-9ebg86-staging","user":""}
+{"ts":"2026-11-29T10:44:01Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"f5a1507dfc61","branch":"bd-9ebg86-staging","user":""}
