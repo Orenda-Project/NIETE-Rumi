@@ -51,6 +51,7 @@ const LPShelfService = require('./lp-shelf.service');
 const V8Catalog = require('./lp-v8-catalog.service');
 const { getVoicenoteScript } = require('./lp-voicenote-script.service');
 const { resolveMoveList } = require('./coaching/fidelity/lp-fidelity-store');
+const { planTextFor } = require('./lp-context-plan-text');
 const AppOpens = require('./quiz/lp-app-opens.store');
 const { logToFile } = require('../utils/logger');
 const { logEvent } = require('../utils/structured-logger');
@@ -59,6 +60,9 @@ const BLOCK_BUDGET_CHARS = 4096;       // RT-6: never starve the voice token bud
 const SCRIPT_CHARS_MAX = 1400;
 const MOVES_MAX = 14;
 const DETAIL_ENTRIES = 2;              // script+steps for the 2 most recent only
+const PLAN_CHARS_NEWEST = 2400;        // bd-zrdvmi.77.3.4: the served plan's own text, newest lesson
+const PLAN_CHARS_EARLIER = 600;        // … and the earlier detailed one, so it stays named in the 4 KB
+const SCRIPT_CHARS_WITH_PLAN = 500;    // the voice note is a summary of a plan already in the block
 const STALE_AFTER_MS = 6 * 3600 * 1000;
 const DOWNLOADS_WINDOW_DAYS = 7;
 const RECENT_ROWS = 6;                 // the last 6 deliveries / the last 6 app opens
@@ -91,7 +95,7 @@ function renderMoves(moves) {
 }
 
 /** Render one entry. Detailed entries get script + steps inside <lesson_reference>. */
-async function renderEntry(entry, { detailed }) {
+async function renderEntry(entry, { detailed, newest = true }) {
   const parts = [`### ${headingFor(entry)}`];
   if (entry._viaApp) parts.push('(opened in the teacher app)');
   else if (entry._fromDownloads) parts.push('(from her download history)');
@@ -113,14 +117,23 @@ async function renderEntry(entry, { detailed }) {
     if (entry.one_screen) {
       inner.push(`The lesson as she received it on her phone:\n${String(entry.one_screen).trim()}`);
     }
+    // bd-zrdvmi.77.3.4: the plan itself, as served (exact version), before the move list. ~1 in 4 current
+    // K-5 versions had no move list and no voice-note text, so the block was a heading and the model invented
+    // an outline. The move list stays the fallback when no plan is stored for her version.
+    const planText = await planTextFor(entry, { maxChars: newest ? PLAN_CHARS_NEWEST : PLAN_CHARS_EARLIER });
+    if (planText) {
+      inner.push(`The lesson plan she has (as written):\n${planText}`);
+    } else {
+      const resolved = await resolveMoveList({ lesson_id: entry.lesson_id, content_hash: entry.content_hash });
+      const movesText = resolved && renderMoves(resolved.moves);
+      if (movesText) inner.push(movesText);
+    }
     const script = await getVoicenoteScript(entry);
     if (script) {
-      const clipped = script.length > SCRIPT_CHARS_MAX ? `${script.slice(0, SCRIPT_CHARS_MAX).trim()}…` : script;
+      const max = planText ? SCRIPT_CHARS_WITH_PLAN : SCRIPT_CHARS_MAX;
+      const clipped = script.length > max ? `${script.slice(0, max).trim()}…` : script;
       inner.push(`The voice note that rides with this lesson (she may quote it back):\n${clipped}`);
     }
-    const resolved = await resolveMoveList({ lesson_id: entry.lesson_id, content_hash: entry.content_hash });
-    const movesText = resolved && renderMoves(resolved.moves);
-    if (movesText) inner.push(movesText);
     if (inner.length) parts.push(`<lesson_reference>\n${inner.join('\n\n')}\n</lesson_reference>`);
   }
 
@@ -361,7 +374,7 @@ async function buildLpContext(userId) {
     const rendered = [];
     for (let i = 0; i < entries.length; i += 1) {
       // eslint-disable-next-line no-await-in-loop
-      rendered.push(await renderEntry(entries[i], { detailed: i < DETAIL_ENTRIES }));
+      rendered.push(await renderEntry(entries[i], { detailed: i < DETAIL_ENTRIES, newest: i === 0 }));
     }
 
     // Budget (bd-91r48, ported with bd-wpupy): the 4 KB is for the LESSON BODY. FRAMING is fixed
