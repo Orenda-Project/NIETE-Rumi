@@ -1,0 +1,2 @@
+{"ts":"2026-11-29T16:24:59Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"8de1e6e35be1","branch":"bd-ehz254.18-68773","user":""}
+{"ts":"2026-11-29T16:25:06Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: lesson-plan owe their Gherkin","sha":"8de1e6e35be1","branch":"bd-ehz254.18-68773","user":""}
