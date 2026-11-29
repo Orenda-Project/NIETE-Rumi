@@ -1,0 +1,1 @@
+{"ts":"2026-11-29T14:03:37Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.7.0 in: impact.py hook_notes.py select_e2e.py spec_sync.py stale_text.py data_writes.py tenants_lite.py check-scenario-coverage.py","sha":"0b615244c562","branch":"bd-u6s1iq-main","user":""}
