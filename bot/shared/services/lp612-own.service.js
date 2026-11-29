@@ -34,6 +34,7 @@ const { dailyLimit, karachiDayStart, changesLeft, bandOf } = require('./lp-own-e
 const { parseExtend, isAdjacentNext } = require('./lp612-own-extend');
 const { parseK5Pages } = require('./lp-k5-own-pages');
 const { check612Pages } = require('./lp612-own-pages');
+const { requestKey, createDedupe } = require('./lp-own-dedupe');
 
 const OWN_TABLE = 'niete_lp612_own_plans';
 const OWN_JOB_TYPE = 'lp612_own';
@@ -106,7 +107,14 @@ function createOwnService(deps) {
     return null;
   }
 
-  async function requestOwn({ userId, segmentId, lessonId, answers, correlationId = null } = {}) {
+  // bd-m8zwt1.18 — the same teacher, day and answers within a minute is one plan: repeats get the first one's id.
+  const once = createDedupe({ now });
+  async function requestOwn(args = {}) {
+    if (!args.userId) return makeOwn(args);
+    return once(requestKey(args), () => makeOwn(args));
+  }
+
+  async function makeOwn({ userId, segmentId, lessonId, answers, correlationId = null } = {}) {
     if (userId && !segmentId && !lessonId && answers && answers.unit && answers.unit.start === 'goals') {
       // bd-snkn32.59.4 (queue #165) — a day of her GOAL unit: no segment, no book day (lp-own-unit-request).
       return require('./lp-own-unit-request').requestGoalUnitDay({ ...d, now }, queue, { userId, answers, correlationId, tv: K5_TV });
