@@ -3,3 +3,4 @@
 {"ts":"2026-11-29T14:20:54Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,portal-smoke spec_sync=true","sha":"02f610c1c43f","branch":"bd-zrdvmi.89-61742","user":""}
 {"ts":"2026-11-29T14:21:12Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan,portal-smoke spec_sync=true","sha":"02f610c1c43f","branch":"bd-zrdvmi.89-61742","user":""}
 {"ts":"2026-11-29T14:21:29Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"6f90fbae-fa23-427f-8c4b-ef81ff20b318","sha":"02f610c1c43f","branch":"bd-zrdvmi.89-61742","user":""}
+{"ts":"2026-11-29T14:25:36Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.7.0","sha":"02f610c1c43f","branch":"bd-zrdvmi.89-61742","user":""}
