@@ -1,2 +1,3 @@
 {"ts":"2026-11-29T14:04:24Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"13dc31a425a8","branch":"bd-u6s1iq-main","user":""}
 {"ts":"2026-11-29T14:04:31Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"13dc31a425a8","branch":"bd-u6s1iq-main","user":""}
+{"ts":"2026-11-29T14:04:36Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.7.0 in: impact.py hook_notes.py select_e2e.py spec_sync.py stale_text.py data_writes.py tenants_lite.py check-scenario-coverage.py","sha":"13dc31a425a8","branch":"bd-u6s1iq-main","user":""}
