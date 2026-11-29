@@ -17,3 +17,4 @@
 {"ts":"2026-11-27T01:57:17Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.4.0","sha":"dbbede2333a3","branch":"bd-fjnrit-main-2","user":""}
 {"ts":"2026-11-28T00:43:28Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"dbbede2333a3","branch":"bd-fjnrit-main-2","user":""}
 {"ts":"2026-11-29T06:00:18Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"dbbede2333a3","branch":"bd-fjnrit-main-2","user":""}
+{"ts":"2026-11-29T06:00:20Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"dbbede2333a3","branch":"bd-fjnrit-main-2","user":""}
