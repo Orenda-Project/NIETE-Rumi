@@ -73,6 +73,11 @@ describe('planTextFor — the exact served version, read in full', () => {
     await expect(createPlanText(d).planTextFor(ENTRY, { maxChars: 2400 })).resolves.toBeNull();
     expect(d.log).toHaveBeenCalled();
   });
+
+  test('a logger that itself throws still ends in null, never a thrown error (it would cost the whole block)', async () => {
+    const d = { resolveSlideScript: async () => { throw new Error('boom'); }, readHtml: async () => HTML, log: () => { throw new TypeError('logWarn is not a function'); } };
+    await expect(createPlanText(d).planTextFor(ENTRY, { maxChars: 2400 })).resolves.toBeNull();
+  });
 });
 
 describe('renderScript / clipLines', () => {

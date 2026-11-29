@@ -110,6 +110,8 @@ function clipLines(lines, maxChars) {
 
 function createPlanText(deps) {
   const d = deps;
+  // A log call must never turn the soft-fail into a thrown error (that would cost the whole lesson block).
+  const warn = (msg, data) => { try { d.log(msg, data); } catch (_) { /* logging only */ } };
   /**
    * @param {{lesson_id:string, version_stamp?:string, content_hash?:string}} entry a context entry (the version she had)
    * @param {{maxChars:number}} opts
@@ -127,14 +129,14 @@ function createPlanText(deps) {
         try {
           script = toK5Script(String(await d.readHtml(src.sourceUrl)), { lessonId: entry.lesson_id });
         } catch (err) {
-          d.log('LP context: served plan HTML unreadable — using the stored digest', { lessonId: entry.lesson_id, error: err.message });
+          warn('LP context: served plan HTML unreadable — using the stored digest', { lessonId: entry.lesson_id, error: err.message });
         }
       }
       const lines = renderScript(script);
       if (lines.length < 2) return null; // a topic alone says nothing the heading does not
       return clipLines(lines, maxChars);
     } catch (err) {
-      d.log('LP context: served plan text failed (soft-fail → move list)', { lessonId: entry && entry.lesson_id, error: err.message });
+      warn('LP context: served plan text failed (soft-fail → move list)', { lessonId: entry && entry.lesson_id, error: err.message });
       return null;
     }
   }
