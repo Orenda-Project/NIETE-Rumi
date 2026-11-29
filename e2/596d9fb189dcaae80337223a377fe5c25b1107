@@ -3,3 +3,4 @@
 {"ts":"2026-11-29T13:44:50Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan spec_sync=true","sha":"e2596d9fb189","branch":"bd-u6s1iq-main","user":""}
 {"ts":"2026-11-29T13:44:58Z","hook":"pre-push","event":"pushed-undriven","switch":"","detail":"bd-u6s1iq-main: E-NOID:lesson-plan","sha":"e2596d9fb189","branch":"bd-u6s1iq-main","user":""}
 {"ts":"2026-11-29T13:44:58Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.7.0 in: impact.py hook_notes.py select_e2e.py spec_sync.py stale_text.py data_writes.py tenants_lite.py check-scenario-coverage.py","sha":"e2596d9fb189","branch":"bd-u6s1iq-main","user":""}
+{"ts":"2026-11-29T13:50:32Z","hook":"pre-push","event":"pushed-undriven","switch":"","detail":"bd-u6s1iq-main: E-NOID:lesson-plan","sha":"e2596d9fb189","branch":"bd-u6s1iq-spec","user":""}
