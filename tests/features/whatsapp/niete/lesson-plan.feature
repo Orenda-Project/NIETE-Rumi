@@ -454,7 +454,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # (tests/lp612/overlay-topup-religious-gate.e2e.test.js), which doubles only supabase, R2, the
     # model and the renderer, and asserts the upload and row-update CALL COUNTS.
 
-  @e2e @flow @content-driven @coverage @no-mock-driver @P1 @L83
+  @e2e @flow @content-driven @coverage @no-mock-driver @P1 @L158
   Scenario: Every lesson a chapter has is listed, even though the whole catalogue is bigger than one read
     Given the Grades 1-5 catalogue holds more current lessons than the database returns in one read
     And the database may hand back an unordered read's rows in a different order each time
