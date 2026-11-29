@@ -1,2 +1,4 @@
 {"ts":"2026-11-29T09:20:53Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"ea6c35ae5c22","branch":"bd-9ebg86-43346","user":""}
 {"ts":"2026-11-29T09:21:02Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"ea6c35ae5c22","branch":"bd-9ebg86-43346","user":""}
+{"ts":"2026-11-29T09:21:27Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features= spec_sync=true","sha":"ea6c35ae5c22","branch":"bd-9ebg86-43346","user":""}
+{"ts":"2026-11-29T09:32:18Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.7.0","sha":"ea6c35ae5c22","branch":"bd-9ebg86-43346","user":""}
