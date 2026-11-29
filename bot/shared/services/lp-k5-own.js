@@ -223,4 +223,4 @@ function checkK5Rewrite(orig, next, { lang, resources, size, noBook = false } = 
   return reasons;
 }
 
-module.exports = { system, k5Messages, parseK5Reply, checkK5Rewrite, missingGrr, SECTIONS, NOT_READY_UR, MAX_GROWTH, MAKE_GROWTH };
+module.exports = { system, k5Messages, parseK5Reply, checkK5Rewrite, missingGrr, usesBoard, SECTIONS, NOT_READY_UR, MAX_GROWTH, MAKE_GROWTH };
