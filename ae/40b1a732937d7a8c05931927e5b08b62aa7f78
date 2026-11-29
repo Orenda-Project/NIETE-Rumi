@@ -1,0 +1,2 @@
+{"ts":"2026-11-29T13:57:51Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"ae40b1a73293","branch":"bd-u6s1iq-spec","user":""}
+{"ts":"2026-11-29T13:57:59Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"ae40b1a73293","branch":"bd-u6s1iq-spec","user":""}
