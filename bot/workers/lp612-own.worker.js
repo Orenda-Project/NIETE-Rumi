@@ -41,6 +41,7 @@ const { addK5Children } = require('../shared/services/lp-k5-own-children');
 const { goalGate } = require('../shared/services/lp-own-goal-check');
 const { goalLabelsK5 } = require('../shared/services/lp-k5-own-goal');
 const { goalDay } = require('../shared/services/lp-own-unit-day');
+const { keepFromDay, plainBookDay } = require('../shared/services/lp-k5-own-keep');
 
 /** A shared lesson takes a median of ~3 min and up to ~10 to write; her fork waits that long for it, then gives up. */
 const PARENT_WAIT_MS = 12 * 60 * 1000;
@@ -142,6 +143,9 @@ function createOwnWorker(deps) {
       out.script = await goalGate(d, { row, band: 'k5', doc: out.script, grade: day.grade, correlationId,
         rewrite: async (s, edit) => { const r = await d.rewriteK5({ ...ask, script: s, edit }); return r && r.script ? r.script : null; } });
     }
+    // bd-lrxl1m — the title (her goal on a goal plan, bd-snkn32.58.11) and, for a plan made from one book day, the ready
+    // plan's exit ticket (bd-snkn32.71) are the given plan's, whatever the reply says.
+    out.script = keepFromDay(script, out.script, { keepExit: !noBook && !startFrom && plainBookDay(row.answers), resources: row.answers && row.answers.resources });
     out.script = addK5Close(out.script, day.lang); // bd-snkn32.52 — "Before they write", after the gate, always
     out.script = addK5Children(out.script, day.lang); // bd-snkn32.53 — a girl's and a boy's name, a local place
     let pdf;
