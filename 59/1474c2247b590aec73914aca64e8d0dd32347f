@@ -2,3 +2,4 @@
 {"ts":"2026-11-29T13:57:08Z","hook":"commit-e2e","event":"driver-missing","switch":"","detail":"not driven: a new scenario has no driver (lesson-plan)","sha":"591474c2247b","branch":"bd-u6s1iq-spec","user":""}
 {"ts":"2026-11-29T13:57:09Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"591474c2247b","branch":"bd-u6s1iq-spec","user":""}
 {"ts":"2026-11-29T13:57:12Z","hook":"pre-push","event":"pushed-undriven","switch":"","detail":"bd-u6s1iq-spec: E-DUPID:lesson-plan","sha":"591474c2247b","branch":"bd-u6s1iq-spec","user":""}
+{"ts":"2026-11-29T14:12:23Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"git-591474c2247b","sha":"591474c2247b","branch":"bd-u6s1iq-staging","user":""}
