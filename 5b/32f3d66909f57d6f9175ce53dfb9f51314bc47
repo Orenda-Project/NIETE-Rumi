@@ -7,3 +7,4 @@
 {"ts":"2026-11-27T13:17:26Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"git-5b32f3d66909","sha":"5b32f3d66909","branch":"bd-g2baes.3-stg","user":""}
 {"ts":"2026-11-28T00:43:29Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"5b32f3d66909","branch":"bd-g2baes.3-stg","user":""}
 {"ts":"2026-11-29T06:00:21Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"5b32f3d66909","branch":"bd-g2baes.3-stg","user":""}
+{"ts":"2026-11-29T06:00:22Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"5b32f3d66909","branch":"bd-g2baes.3-stg","user":""}
