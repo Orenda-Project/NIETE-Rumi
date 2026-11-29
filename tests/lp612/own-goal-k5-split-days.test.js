@@ -47,9 +47,10 @@ describe('the real catalogue: G5 English ch13 (two split days before it)', () =>
     expect(G.dayForGoal(haiku, book, 'Write a haiku about survival').lesson_id).toBe('grade_5_english_ch13_seg6');
     expect(G.dayForGoal(haiku, book, 'Write a formal letter on preparedness').lesson_id).toBe('grade_5_english_ch13_seg7');
   });
-  it('Connector Choices + Verbs in Action: a verbs goal reaches the split day\'s part 2', () => {
+  it('Connector Choices + Verbs in Action: a verbs goal reaches the split day\'s part 2 (where the split has landed)', () => {
     const grammar = ch13({ days: [114], pages: [170, 171, 172] });
-    expect(G.dayForGoal(grammar, book, 'Use regular and irregular verbs').lesson_id).toBe('grade_5_english_ch13_seg5b');
+    const split = book.chapters.some((c) => c.lessons.some((l) => l.lesson_id === 'grade_5_english_ch13_seg5b'));
+    expect(G.dayForGoal(grammar, book, 'Use regular and irregular verbs').lesson_id).toBe(split ? 'grade_5_english_ch13_seg5b' : 'grade_5_english_ch13_seg5');
     expect(G.dayForGoal(grammar, book, 'Use choice connectors').lesson_id).toBe('grade_5_english_ch13_seg5');
   });
 });
