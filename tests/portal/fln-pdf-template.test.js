@@ -107,6 +107,17 @@ describe('renderFlnPlanHtml — an English plan', () => {
     expect(out).toContain('@font-face{font-family:X}');
   });
 
+  // bd-hmv09z — 33 counting runs like "1000...2000...3000..." have no space to break at and ran past the A4 edge
+  // (up to 980px vs 718px). Text that can run long must be allowed to break anywhere, as the portal's plan.css does.
+  test('long unspaced runs may break anywhere, so print never overflows the page', () => {
+    const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
+    const rule = (sel) => {
+      const m = css.match(new RegExp(`(^|[},\\s])${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'm'));
+      return m ? m[2] : '';
+    };
+    expect(rule('body')).toMatch(/overflow-wrap:\s*anywhere/);
+  });
+
   test('the footer names the plan id', () => {
     expect(html).toContain('ID 900003');
   });
