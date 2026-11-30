@@ -370,7 +370,7 @@ describe('one quiz per lesson, whichever door', () => {
     const t = token();
     const tap = await req('POST', `/cq/${t}/make`, { body: { surface: 'portal', shell: 'embed' } });
     expect(tap.status).toBe(303);
-    expect(tap.headers.location).toBe(`/cq/${t}?embed=portal`);
+    expect(tap.headers.location).toMatch(new RegExp(`^/cq/${t}\\?embed=portal&tap=\\d+$`));
     expect(jobs('quiz_offer')).toHaveLength(1);
     expect(jobs('quiz_offer')[0][2]).toEqual(expect.objectContaining({ coachingSessionId: SID, page: true, accepted: true, surface: 'portal' }));
     expect(botEvents('transcript_quiz.page_make_tap')).toEqual([expect.objectContaining({ coachingSessionId: SID, surface: 'portal' })]);
@@ -421,5 +421,84 @@ describe('one quiz per lesson, whichever door', () => {
     const r = await req('POST', `/cq/${token()}/e`, { body: { ev: 'copy', surface: 'portal' } });
     expect(r.status).toBe(204);
     expect(portalEvents('transcript_quiz.page_copy')).toEqual([expect.objectContaining({ surface: 'portal' })]);
+  });
+});
+
+// QF-PB1: the fresh door's make queues the offer job but writes no row; the 303's GET came before the job's row and
+// drew the same held card, which never polls. The redirect now carries the tap's time, and for a minute the portal's
+// block reads a held / none answer as the quiz being made, polling until the job's row moves it.
+describe('a fresh-door tap lands on "Making your quiz…" (QF-PB1)', () => {
+  test.each([
+    ['embed', 'embed=portal'],
+    ['page', 'from=portal'],
+  ])('shell %s: the 303 carries the tap; the page it lands on says making, polls as the portal and offers no second make', async (shell, q) => {
+    seed({ settings: [ON, PORTAL_ON(shell === 'page' ? 'page' : 'inline')], quizzes: FRESH });
+    const { token, req } = await start();
+    const t = token();
+    const tap = await req('POST', `/cq/${t}/make`, { body: { surface: 'portal', shell } });
+    expect(tap.status).toBe(303);
+    expect(tap.headers.location).toMatch(new RegExp(`^/cq/${t}\\?${q}&tap=\\d+$`));
+    // the job has not run: still no row
+    expect(mockDb.tables.quizzes.filter((r) => r.coaching_session_id === SID)).toHaveLength(0);
+    const page = await req('GET', tap.headers.location);
+    expect(page.status).toBe(200);
+    expect(page.body).toContain('role="status"');
+    expect(page.body).toContain(',st="making"');
+    expect(page.body).toContain("/state?surface=portal");
+    expect(page.body).not.toContain(`action="/cq/${t}/make"`);
+  });
+
+  test('a tap older than a minute is the held card again (Make a quiz), so a lost job is not "making" for ever', async () => {
+    seed({ settings: [ON, PORTAL_ON()], quizzes: FRESH });
+    const { token, req } = await start();
+    const t = token();
+    const page = await req('GET', `/cq/${t}?embed=portal&tap=${Date.now() - 61 * 1000}`);
+    expect(page.body).toContain(`<form method="post" action="/cq/${t}/make"`);
+    expect(page.body).not.toContain(',st="making"');
+  });
+
+  test.each([['in the future', () => Date.now() + 10 * 60 * 1000], ['not a number', () => 'abc']])(
+    'a tap %s is ignored: the held card', async (_n, at) => {
+      seed({ settings: [ON, PORTAL_ON()], quizzes: FRESH });
+      const { token, req } = await start();
+      const t = token();
+      const page = await req('GET', `/cq/${t}?embed=portal&tap=${at()}`);
+      expect(page.body).toContain(`<form method="post" action="/cq/${t}/make"`);
+    });
+
+  test('the tap marks only the portal block: the /cq page alone with a tap still shows its /quiz door', async () => {
+    seed({ settings: [ON, PORTAL_ON()], quizzes: FRESH });
+    const { token, req } = await start();
+    const t = token();
+    const page = await req('GET', `/cq/${t}?tap=${Date.now()}`);
+    expect(page.body).not.toContain(',st="making"');
+  });
+
+  test('a tap never hides a real state: a failed page quiz with a fresh tap shows its failure words', async () => {
+    seed({ settings: [ON, PORTAL_ON()], quizzes: [{ ...HELD, status: 'skipped', meta: { step: 'skipped', skip_reason: 'model_failed', made_via: 'page' } }] });
+    const { token, req } = await start();
+    const page = await req('GET', `/cq/${token()}?embed=portal&tap=${Date.now()}`);
+    expect(page.body).not.toContain(',st="making"');
+    expect(page.body).toContain('name="surface" value="portal"');
+  });
+
+  test('a make on a held row (the closed window) also carries the tap and lands on making', async () => {
+    seed({ settings: [ON, PORTAL_ON()] });
+    const { token, req } = await start();
+    const t = token();
+    const tap = await req('POST', `/cq/${t}/make`, { body: { surface: 'portal', shell: 'embed' } });
+    const page = await req('GET', tap.headers.location);
+    expect(page.body).toContain(',st="making"');
+  });
+});
+
+// QF-PB2: the page mode's "Back to my report" was a bare inline link, 18 px tall in English. The bar is 48 px.
+describe('the page mode\'s way back is a 48 px target (QF-PB2)', () => {
+  test.each(['en', 'ur'])('%s: the Back link carries the qback class, and the page styles it at least 48 px tall', async (language) => {
+    seed({ settings: [ON, PORTAL_ON('page')], language });
+    const { token, req } = await start();
+    const r = await req('GET', `/cq/${token()}?from=portal`);
+    expect(r.body).toMatch(new RegExp(`<a class="qback" href="/portal/teacher/coaching/report/${SID}">`));
+    expect(r.body).toMatch(/\.qback\{[^}]*display:inline-flex[^}]*min-height:48px/);
   });
 });
