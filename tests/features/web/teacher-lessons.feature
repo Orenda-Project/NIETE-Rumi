@@ -618,6 +618,26 @@ Feature: Teacher lesson plans
     When she selects We do
     Then the cursor is in the box for her words
 
+  # bd-snkn32.55 — the second silent stop: a part picked, too few words. Unit: ChangePage.test.tsx ("a part but no words").
+  @OWNCH06 @draft @config-gated
+  Scenario: Change this plan with too few words asks for more and sends nothing
+    Given the teacher app v2 is on and Make my own is on for her
+    And she is on "Change this plan" for her own plan on a 360 px phone
+    And she has selected We do
+    When she types "more games" and taps Change my plan
+    Then she is told "Please say a little more about what should change."
+    And the cursor is in the box for her words
+    And no change is sent and her changes left stay the same
+
+  # bd-snkn32.55 — "Change this section" on a section card, grades 6-12 (six parts, the longest list).
+  @OWNCH07 @draft @config-gated
+  Scenario: A grades 6-12 section card opens Change this plan with its part selected and the box on screen
+    Given the teacher app v2 is on and Make my own is on for her
+    And her own grades 6-12 plan is open in the viewer on a 360 px phone
+    When she taps "Change this section" on the Activity card
+    Then Activity is selected
+    And the box for her words and the Change my plan button are on the first screen
+
   # bd-2q8l2u (operator, sandbox 19 Nov: Make my own "shows only chapters 4 onwards"). The app kept one window scroll
   # across screens, so a chapter list opened part-way down when she had scrolled Grade and subject to reach her subject.
   # TeacherPage now opens every new page at its top. Unit: portal/src/portal/teacher/TeacherPage.scroll.test.tsx.
