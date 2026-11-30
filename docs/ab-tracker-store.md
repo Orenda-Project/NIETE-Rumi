@@ -48,7 +48,8 @@ No foreign key, trigger or write reaches an app table. After a launch inserts as
   complete run re-reads from the start instead (weekly: its Monday), in 7-day slices, so rows that landed late are
   counted; it then sets `ab_tracker:v1:full:<date>` and later slots that date use the short window. The upsert
   overwrites, never double-counts. Measures: `plan_fidelity` (day), `teachers_coming_back` (week), `send_failures` (day),
-  `child_quiz_objectives_secured` (day, child level), `child_came_back_7d` (day of first finish, phone_group tests,
+  `child_quiz_objectives_secured` (day, child level; school/teacher tests read a 0–1 share through their teachers,
+  phone_group tests since V1.10.16 read 0–100 points per phone group from `ab_assignment`), `child_came_back_7d` (day of first finish, phone_group tests,
   V1.10.15: 100 if the child finished another quiz in the next 7 days, else 0). A measure with a follow-up
   (`FOLLOW_UP_DAYS`, 7 for `child_came_back_7d`) ends its window 8 days back and the function returns only days whose
   follow-up is over, so a partial value is never written. Any other measure is skipped and counted.
