@@ -77,6 +77,41 @@ async function go(page, ctx, path) {
 }
 const pathOf = (page) => { const u = new URL(page.url()); return u.pathname + u.search; };
 
+// Go to a switch-gated `path` and return where it settles ONLY once the page has had its switches (bd-q8wt5e.32).
+// A gated page (own step=goal, unit/new) draws first and leaves for its fallback only when its /config answer says
+// "off"; while /config is slow the address does not move, so go()'s settle (1.5 s unchanged) can return the gated
+// address before the gate has decided. That made GOAL03/OWN09 FAIL in a loaded full run and PASS alone. Here: wait
+// until the page has drawn `drawn` (a selector) AND every /api/portal/config read this load started has answered
+// (a page hook may read it again after the app's gate did), then settle.
+// Returns { at, configMs, config } (configMs = when the last read answered; config = its features, for `keys`).
+async function goGated(page, ctx, path, drawn, keys = []) {
+  const t0 = Date.now();
+  const isCfg = (r) => new URL(r.url()).pathname === '/api/portal/config';
+  let open = 0, done = 0, last = null;
+  const onReq = (r) => { if (isCfg(r)) open++; };
+  const onEnd = async (r) => {
+    if (!isCfg(r)) return;
+    const res = await r.response().catch(() => null);
+    const j = res ? await res.json().catch(() => null) : null;
+    last = { ms: Date.now() - t0, f: (j && j.features) || {} };
+    open--; done++;
+  };
+  const onFail = (r) => { if (isCfg(r)) { open--; done++; } };
+  page.on('request', onReq); page.on('requestfinished', onEnd); page.on('requestfailed', onFail);
+  try {
+    await page.goto(ctx.baseUrl + path, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector(drawn, { timeout: 30000 });
+    const deadline = Date.now() + 30000;
+    while ((open > 0 || !done || !last) && Date.now() < deadline) await page.waitForTimeout(100);
+    expect(done && open <= 0 && last, path + ': its /api/portal/config read had not answered after 30 s, so its switches cannot be judged');
+    const { settledPath } = require('../lib.cjs');
+    const at = await settledPath(page, '__never__', true);
+    return { at, configMs: last.ms, config: Object.fromEntries(keys.map((k) => [k, last.f[k]])) };
+  } finally {
+    page.off('request', onReq); page.off('requestfinished', onEnd); page.off('requestfailed', onFail);
+  }
+}
+
 // Health: no uncaught page error and no 5xx while the scenario ran, apart from `allow` (paths whose 5xx is the
 // scenario's own subject, e.g. the plan file the demo store does not hold).
 function healthy(page, allow = []) {
@@ -136,4 +171,4 @@ async function flnCorpus(page, ctx) {
 async function viewerWait(page) { return seeText(page, /Download PDF/, 'the viewer', 30000); }
 
 module.exports = { flnCorpus, viewerWait, logMark, logSince, cassetteMiss, DEMO, MODES, expect, asRole, watch, e164, q, userId, withSettings, modeSettings, bodyText, waitText, seeText,
-  noText, menu, inOrder, go, pathOf, healthy, pickGradeSubject, openReadyPlan };
+  noText, menu, inOrder, go, goGated, pathOf, healthy, pickGradeSubject, openReadyPlan };
