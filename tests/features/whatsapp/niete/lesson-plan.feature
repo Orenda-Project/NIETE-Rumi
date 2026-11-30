@@ -1156,3 +1156,44 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And a teacher whose school is in the coaching test gets what her group gets, switch on or off
     # bd-zrdvmi.71, queue #343: 82+ "plan too long" rows on the ICT feedback sheet (decision bd-jrarr).
     # Off by default. Unit: tests/lp-v8/lp-card-for-all.test.js.
+
+  # ADDED 2026-11-28 (bd-zrdvmi.77.3, ICT feedback sheet Lesson Plan rows 936, 937, 942, 951).
+  @e2e @L154 @no-mock-driver @config-gated @P1
+  Scenario: Right after a lesson plan, "give me this in text form" or "improve the lp" is answered from that plan
+    Given "LP_CONTEXT_V2_ENABLED" is on
+    And I have just been sent a Grades 1-5 lesson plan PDF
+    When I type "Give me this lesson plan in text form"
+    Then the reply writes that lesson's steps out as plain text, in my reply language
+    And it does not answer from older chat, ask which lesson, or open the lesson-plan menu
+    When I type "Can you improve the lp", or send a voice note "change something in the given LP"
+    Then the reply is about the plan I was just sent
+    When I type "New lp"
+    Then the lesson-plan menu opens, as before
+    # @no-mock-driver: the mock lane does not render or deliver plans, so there is no delivered plan to refer to.
+    # Unit: tests/lp-v8/bd-zrdvmi77-sheet-rows.test.js, bd-wpupy-followup-context.test.js, bd-wpupy-context-position.test.js.
+
+  # ADDED 2026-11-28 (bd-zrdvmi.77.3.3, staging phone check of rows 936, 937, 942, 951).
+  @e2e @L156 @no-mock-driver @config-gated @P1
+  Scenario: A topic typed earlier does not outrank the plan I have just opened
+    Given "LP_CONTEXT_V2_ENABLED" is on
+    And I typed "Grade 5 Science, topic: transparent, translucent and opaque objects" a few minutes ago
+    And I have just opened the Grade 5 Mathematics chapter 3 day 1 plan in the teacher app
+    When I type "give me this lesson plan in text form"
+    Then the reply writes out the Grade 5 Mathematics chapter 3 day 1 plan
+    And it does not promise a science plan, or say "give me a moment" with nothing after it
+    When I type "improve the lp"
+    Then the reply improves that maths plan and keeps its steps, not a new general plan
+    # @no-mock-driver: the mock lane does not open plans in the app, so there is no plan to refer to.
+    # Unit: tests/lp-v8/bd-zrdvmi77-3-3-history-since.test.js.
+
+  # ADDED 2026-11-29 (bd-zrdvmi.77.3.4, staging phone check 29 Nov: the plan's opening came back as a generic outline).
+  @e2e @L157 @no-mock-driver @P1
+  Scenario: A question about the plan I have just opened is answered from that plan's own words
+    Given I have just opened the Grade 5 Mathematics chapter 3 day 1 plan in the teacher app
+    When I type "what is the opening question about?"
+    Then the reply is about Bunty's 10,000 balloons at Rs. 4 on page 43
+    And it does not give a general opening such as "recalling multiplication facts"
+    When I type "give me this lesson plan in text form"
+    Then the reply names that plan's own I Do, We Do and You Do work, not five general steps
+    # @no-mock-driver: the mock lane does not open plans in the app, so there is no plan to refer to.
+    # Unit: tests/lp-v8/lp-context-plan-text.test.js, bd-zrdvmi77-3-4-plan-text-in-block.test.js.
