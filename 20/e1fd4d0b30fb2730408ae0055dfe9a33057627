@@ -1,1 +1,2 @@
 {"ts":"2026-11-30T03:23:58Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"20e1fd4d0b30","branch":"bd-ehz254.21-09003","user":""}
+{"ts":"2026-11-30T03:40:16Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks engine=2.7.0","sha":"20e1fd4d0b30","branch":"bd-ehz254.21-09003","user":""}
