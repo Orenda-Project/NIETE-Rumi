@@ -52,6 +52,17 @@ describe('an evening round is never owed a send or a report', () => {
     expect(W.verdictFor({ made: 2, sent: 0 }, incidents, 'lp')).not.toBe('stalled');
   });
 
+  // bd-ilfwxy.1 — 30 Nov 2026 14:26/14:41 PKT: 50 rounds made at 14:04. The read stopped at the first 25 ids; the
+  // other 25 rounds (and a recording quiz already sent) were alerted "not confirmed against the DB".
+  test('a batch of rounds bigger than one read is still confirmed in full: no alert', async () => {
+    const rounds = Array.from({ length: 50 }, (_, i) => Q(i + 10));
+    const lifecycle = async (name) => (name === 'lifecycle' ? rounds.map((q) => made(q, 30 * MIN)) : []);
+    const confirm = jest.fn(async (ids) => ids.map((id) => ({ id, status: 'ready', source: 'evening_round' })));
+    const { incidents } = await W.buildReport({ now, env: 'production', dataset: 'niete-logs', cfg: CFG, query: lifecycle, confirm });
+    expect(incidents.filter((i) => i.kind === 'send_stall')).toEqual([]);
+    for (const [ids] of confirm.mock.calls) expect(ids.length).toBeLessThanOrEqual(CFG.confirmMax);
+  });
+
   test('the confirmation read brings back where the quiz came from', async () => {
     const asked = {};
     jest.isolateModules(() => {
