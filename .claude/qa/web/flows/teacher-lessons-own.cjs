@@ -327,15 +327,18 @@ const scenarios = [
 
   { id: 'GOAL03', title: 'A teacher not on the list never sees the goal start',
     run: asTeacher({}, async (page, ctx) => {
-      await L.go(page, ctx, OWN + '?grade=9&subject=Biology&chapter=c05');
+      // goGated: judged only once her /config has answered (bd-q8wt5e.32: a slow /config left the address unmoved)
+      const step1 = await L.goGated(page, ctx, OWN + '?grade=9&subject=Biology&chapter=c05', '[data-testid^="own-"]', ['lpOwnGoalStart']);
       await L.seeText(page, /Mitosis/, 'step 1 of Make my own');
       await L.noText(page, /Start from a learning goal or topic/, 'step 1 for a teacher not on the goal list');
-      const at = await L.go(page, ctx, OWN + '?grade=9&subject=Biology&chapter=c05&step=goal&start=goal');
-      L.expect(!/step=goal/.test(at), 'the goal address opened for her: ' + at);
+      const gs = await L.goGated(page, ctx, OWN + '?grade=9&subject=Biology&chapter=c05&step=goal&start=goal', '[data-testid^="own-"]', ['lpOwnGoalStart']);
+      const at = gs.at;
+      L.expect(!/step=goal/.test(at), 'the goal address opened for her: ' + at + ' (her /config said lpOwnGoalStart='
+        + gs.config.lpOwnGoalStart + ', answered ' + gs.configMs + ' ms after the load)');
       const g = await apiStatus(page, ctx, '/lp612/own/goals?grade=9&subject=Biology');
       const m = await apiStatus(page, ctx, '/lp612/own/goals/match?grade=9&subject=Biology&q=mitosis');
       L.expect(g === 404 && m === 404, 'the goal reads answer ' + g + ' / ' + m + ', not 404');
-      return { goalAddress: at };
+      return { goalAddress: at, lpOwnGoalStart: gs.config.lpOwnGoalStart, configMs: [step1.configMs, gs.configMs] };
     }) },
 
   { id: 'GOAL04', title: 'A listed teacher starts a Grades 1–5 plan from an official learning outcome',
@@ -539,12 +542,16 @@ const scenarios = [
 
   { id: 'OWN09', title: 'With the unit switch off, Make my own is unchanged',
     run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => {
-      await L.go(page, ctx, '/portal/teacher/lessons/new?pick=own');
+      // goGated: judged only once her /config has answered (bd-q8wt5e.32: a slow /config left the address unmoved)
+      const own = await L.goGated(page, ctx, '/portal/teacher/lessons/new?pick=own', '[data-testid="own-start-choice"]', ['lpOwnUnit']);
       await L.seeText(page, /From a textbook chapter/, 'Make my own');
       await L.noText(page, /A whole unit/, 'Make my own with the unit switch off');
-      const at = await L.go(page, ctx, '/portal/teacher/lessons/unit/new?grade=3&subject=math');
-      L.expect(!at.startsWith('/portal/teacher/lessons/unit'), 'the unit address opened: ' + at);
-      return { at };
+      const u = await L.goGated(page, ctx, '/portal/teacher/lessons/unit/new?grade=3&subject=math',
+        '[data-testid="own-start-choice"], [data-testid="unit-new"]', ['lpOwnUnit']);
+      const at = u.at;
+      L.expect(!at.startsWith('/portal/teacher/lessons/unit'), 'the unit address opened: ' + at + ' (her /config said lpOwnUnit='
+        + u.config.lpOwnUnit + ', answered ' + u.configMs + ' ms after the load)');
+      return { at, lpOwnUnit: u.config.lpOwnUnit, configMs: [own.configMs, u.configMs] };
     }) },
 
   { id: 'OWN10', title: 'A whole unit from learning goals has no textbook: her goals become days, review and check days included',
