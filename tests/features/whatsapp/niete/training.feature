@@ -1268,18 +1268,6 @@ Feature: NIETE (ICT) Teacher Training
     # (studentTeacherOnly) and a bare "portal" went to the child tutor. A sentence ("what is a portal") is still the
     # tutor's. Kill switch PORTAL_KEYWORD_ROUTING. Unit: bot/tests/quiz/student-ingress-portal.test.js (real door).
 
-  @quiz @config-gated @no-mock-driver @wip @draft @P2 @T709
-  Scenario: The teacher's quiz home has a way to the portal Home
-    Given app_settings "quiz_teacher_home_portal_link" is true
-    And I am a registered teacher who opened my quiz home from WhatsApp ("quiz", then "Open my quiz home")
-    Then the foot of my quiz home has "Open my portal" (Urdu «اپنا پورٹل کھولیں»)
-    When I tap "Open my portal"
-    Then the portal opens already signed in as me, on my Home
-    And a teacher who opened the quiz home from the portal's own card gets no such link (the browser's back is the way)
-    # ADDED 2026-10-27: teacher-home.routes.js portalHref = PORTAL_URL/go/<app-login-link 'menu'>, the /portal
-    # command's own 24 h link, minted on the server; the switch rides the page read (PAGE_KEYS). Off: the page and its
-    # JSON are today's byte for byte. Unit: bot/tests/first-touch/teacher-home.portal-link.test.js.
-
   @quiz @config-gated @no-mock-driver @wip @draft @P1 @T1178
   Scenario: "Create Quick Quiz" on a Digital Coach report makes the quiz for that lesson, not a list of past sessions
     Given app_settings "quiz_teacher_home_one_lesson" is true
@@ -3126,15 +3114,6 @@ Feature: NIETE (ICT) Teacher Training
     # unit: challenge-read-quality.test.js, web-quiz-book-noise.test.js, dashboard web-quiz-trail-noise-sticker.service.test.js
 
   # ── the class preview that plays (app_settings web_quiz_practice_play) ──
-  @web @quiz @config-gated @wip @draft @P1 @T1176 @no-mock-driver
-  Scenario: With web_quiz_practice_play on, every teacher's quiz home offers "Try it as a student"
-    Given app_settings "web_quiz_practice_play" is true
-    When a teacher who is not a coach opens their quiz home
-    Then the foot offers "Try it as a student", the grade-only practice join that writes nothing
-    And the home's open event says whose home it is, coach or teacher, and never a name
-    But with the switch off or absent only a coach or a leader is offered it, as before
-    # teacher-home.routes.js practiceUrl (the switch read beside the user read) and roleTag.
-    # Unit: bot/tests/first-touch/teacher-home.routes.test.js ("Try it as a student" for every teacher). @wip.
 
   @web @quiz @config-gated @wip @draft @P1 @T1177 @no-mock-driver
   Scenario: With web_quiz_practice_play on, a registered teacher who taps "I want to play" plays the class's grade
