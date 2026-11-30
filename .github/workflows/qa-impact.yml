@@ -144,12 +144,22 @@ jobs:
         # every existing check and executes nothing (bd-bufzl — coaching: 33 @e2e, 15 driven).
         # Enrolment is implicit: an untagged spec reports I-NOTENROLLED and cannot fail, so this is
         # green on arrival and each feature is enrolled deliberately by tagging its scenarios.
+        # An excused scenario (@no-mock-driver / @unit-only) must say why and name its browser-lane driver or unit
+        # test (bd-q8wt5e.40). --excuse-base ratchets only that rule against the base branch: the excuses written
+        # before it print as known, so the check is not red on arrival; driver gaps stay whole-repo as before.
+        env:
+          BASE_REF: ${{ github.base_ref || 'sandbox' }}
         run: |
           set +e
-          python3 "${{ steps.engine.outputs.bin }}/check-scenario-coverage.py"
+          COV="${{ steps.engine.outputs.bin }}/check-scenario-coverage.py"
+          EX=""
+          if grep -q -- '--excuse-base' "$COV" && git rev-parse -q --verify "origin/$BASE_REF" >/dev/null; then
+            EX="--excuse-base origin/$BASE_REF"
+          fi
+          python3 "$COV" $EX
           rc=$?
           if [ "$rc" != "0" ]; then
-            echo "::error::A Gherkin scenario has no driver code, so it can never pass, fail or block — it is absent from every run. Append a stub with scaffold-driver.py --sync and implement it, or declare it @no-mock-driver with a reason."
+            echo "::error::A Gherkin scenario has no driver code, so it can never pass, fail or block — it is absent from every run. Write the driver (scaffold-driver.py --sync, then implement it). Only if the mock lane truly cannot drive it: @no-mock-driver WITH a reason and its browser-lane driver or unit test in the comment above it, or @unit-only with the unit test."
           fi
           exit "$rc"
 
