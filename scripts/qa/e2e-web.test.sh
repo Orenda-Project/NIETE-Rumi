@@ -261,6 +261,36 @@ Promise.resolve(typeof mod.before === 'function' && mod.before(ctx)).then(() =>
   console.log(sqls.some((t) => /ALTER TABLE web_quiz_challenge_runs ADD COLUMN IF NOT EXISTS/.test(t)) ? 'patched' : 'not patched'));
 " 2>&1)" "patched"
 
+# W22 — a failed run keeps its stack's server logs (bd-q8wt5e.21.1): teardown rm -rf'd the run dir, so a scenario that hit a
+#       portal 500 under load left only the browser's status code (TH03, parallel-20261127-122650). On a failure the logs
+#       (portal.log, bot.log, worker.log, the db/ logs …) are copied into the evidence dir first; a passing run keeps none.
+LR=$(mktemp -d); mkdir -p "$LR/run/db" "$LR/run/portal"
+echo "portal says 500" > "$LR/run/portal.log"; echo bot > "$LR/run/bot.log"; echo worker > "$LR/run/worker.log"
+echo rest > "$LR/run/db/postgrest.log"; echo SECRET=1 > "$LR/run/portal/.env"; echo key > "$LR/run/internal-key"
+bash "$SH" --save-logs "$LR/run" "$LR/ev-fail" 1 >/dev/null 2>&1
+chk "W22 a failed run keeps portal.log in its evidence" "$(cat "$LR/ev-fail/server-logs/portal.log" 2>/dev/null)" "portal says 500"
+chk "W22b and the bot, worker and db logs" \
+    "$(cd "$LR/ev-fail/server-logs" 2>/dev/null && ls bot.log worker.log db/postgrest.log 2>/dev/null | tr '\n' ' ')" "bot.log db/postgrest.log worker.log "
+chk "W22c never the run's secrets (portal/.env, internal-key)" \
+    "$(ls "$LR/ev-fail/server-logs/portal/.env" "$LR/ev-fail/server-logs/internal-key" 2>/dev/null | grep -c .)" "0"
+bash "$SH" --save-logs "$LR/run" "$LR/ev-pass" 0 >/dev/null 2>&1
+chk "W22d a passing run keeps no server logs" "$([ -d "$LR/ev-pass/server-logs" ] && echo kept || echo none)" "none"
+rm -rf "$LR"
+# the real teardown saves the logs BEFORE it removes the run dir
+chk "W22e teardown saves the logs before rm -rf of the run dir" \
+    "$(awk '/^# --- down/{d=1} d&&/save_logs /{s=NR} d&&/rm -rf "\$RUN_DIR"/{r=NR} END{print (s && r && s<r) ? "before" : "missing"}' "$SH")" "before"
+
+# W23 — a parallel run builds the portal ONCE (bd-q8wt5e.21.2): with portal/ dirty each child's freshness stamp was
+#       "dirty-<now>", never the parent's, so every child rebuilt at once and npm ci in one portal/node_modules clashed
+#       (ENOTEMPTY, then "vite: command not found": parallel-20261127-141022). The parent hands its stamp down; a child
+#       given it never rebuilds.
+pp=$(bash "$SH" portal-login,teacher-lessons,coach-portal --parallel --print-plan 2>&1)
+chk "W23 no parallel child rebuilds the portal" "$(printf '%s\n' "$pp" | grep -c '^PORTAL_REBUILD=0$')" "3"
+chk "W23b a child handed the parent's build stamp does not rebuild" \
+    "$(E2E_WEB_PORTAL_TREE=dirty-1 bash "$SH" portal-login --print-plan 2>&1 | sed -nE 's/^PORTAL_REBUILD=//p')" "0"
+chk "W23c a single run on its own still checks freshness" \
+    "$(bash "$SH" portal-login --print-plan 2>&1 | grep -c '^PORTAL_REBUILD=[01]$')" "1"
+
 # W5 — wired into npm, like e2e:mock.
 chk "W5 npm run e2e:web" "$(node -p "require('$ROOT/package.json').scripts['e2e:web']" 2>/dev/null)" "bash scripts/qa/e2e-web.sh"
 

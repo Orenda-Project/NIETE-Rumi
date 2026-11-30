@@ -101,6 +101,20 @@ print(json.dumps(row))
 PY
 }
 
+# --- a failed run's server logs (bd-q8wt5e.21): teardown removes the run dir, and with it the only record of what the
+# portal, bot and worker said while a scenario failed. On a failure their logs (never the run's .env or keys) go into
+# the evidence dir first, as server-logs/. A passing run keeps none.
+save_logs() {   # $1 run dir  $2 evidence dir  $3 the run's exit code
+  [ "$3" = 0 ] && return 0
+  [ -d "$1" ] || return 0
+  local f rel n=0
+  while IFS= read -r f; do
+    rel="${f#"$1"/}"; mkdir -p "$2/server-logs/$(dirname "$rel")" && cp "$f" "$2/server-logs/$rel" && n=$((n + 1))
+  done < <(find "$1" -maxdepth 2 -type f -name '*.log' ! -path "$1/src/*" ! -path "$1/portal/*" 2>/dev/null)
+  [ "$n" -gt 0 ] && log "kept $n server log(s) of the failed run: $2/server-logs/"
+  return 0
+}
+
 # --- args ------------------------------------------------------------------------------------------------------
 FEATURE="" SLOT="" ONLY="" REQ_HEADED="" KEEP="" PLAN="" ROW_FROM="" RUN_ID="" COMMIT="" PARALLEL="" SHARD=""
 while [ $# -gt 0 ]; do case "$1" in
@@ -109,7 +123,9 @@ while [ $# -gt 0 ]; do case "$1" in
   --print-plan) PLAN=1; shift;;
   --parallel) PARALLEL=1; shift;;
   --shard) SHARD="$2"; shift 2;;
-  --row-from) ROW_FROM="$2"; shift 2;; --run-id) RUN_ID="$2"; shift 2;; --commit) COMMIT="$2"; shift 2;;
+  --row-from) ROW_FROM="$2"; shift 2;;
+  --run-id) RUN_ID="$2"; shift 2;; --commit) COMMIT="$2"; shift 2;;
+  --save-logs) save_logs "${2:-}" "${3:-}" "${4:-1}"; exit $?;;   # <run dir> <evidence dir> <rc> (the teardown's step)
   -h|--help) sed -n '2,30p' "$0"; exit 0;;
   -*) log "unknown option $1"; exit 2;;
   *) FEATURE="$1"; shift;;
@@ -173,6 +189,13 @@ if [ -n "$PARALLEL" ]; then
   # ONE run: its children share one run id (<this>-<feature>, like run-suite.sh's BASE_ID-<feature>) and commit
   # nothing themselves (E2E_NO_COMMIT=1) — the parent commits every row once, after the last child finishes.
   PRUN="parallel-$(date +%Y%m%d-%H%M%S)"
+  # The build stamp is handed to every child (bd-q8wt5e.21): with portal/ dirty a child's own stamp is "dirty-<now>",
+  # never the one the parent built, so every child rebuilt at once and their npm ci in one portal/node_modules clashed
+  # (ENOTEMPTY, then "vite: command not found" — parallel-20261127-141022). A child given the stamp never rebuilds.
+  DIST="$REPO/dashboard/portal-frontend/dist"
+  want="$(git -C "$REPO" rev-parse HEAD:portal 2>/dev/null)"
+  [ -n "$(git -C "$REPO" status --porcelain -- portal 2>/dev/null)" ] && want="dirty-$(date +%s)"
+  export E2E_WEB_PORTAL_TREE="$want"
 
   if [ -n "$PLAN" ]; then
     echo "PARALLEL=$NPAR"
@@ -193,9 +216,6 @@ if [ -n "$PARALLEL" ]; then
     log "installing headless Chromium (once per machine)…"
     (cd "$REPO/portal" && npx --no-install playwright-core install chromium >&2) || { log "Chromium install failed"; exit 6; }
   fi
-  DIST="$REPO/dashboard/portal-frontend/dist"
-  want="$(git -C "$REPO" rev-parse HEAD:portal 2>/dev/null)"
-  [ -n "$(git -C "$REPO" status --porcelain -- portal 2>/dev/null)" ] && want="dirty-$(date +%s)"
   if [ "$(cat "$DIST/.portal-tree" 2>/dev/null)" != "$want" ]; then
     log "building the portal SPA once for ${#FEATS[@]} parallel runs…"
     (cd "$REPO" && npm ci --prefix portal --no-audit --no-fund >&2 && npm run build --prefix portal >&2 \
@@ -275,8 +295,21 @@ fi
 export WEB_HEADED="$HEADED"
 if [ "$HEADED" = 1 ]; then export WEB_SLOWMO="${WEB_SLOWMO:-600}"; else export WEB_SLOWMO=0; fi
 
+# --- build freshness: rebuild when portal/ is not what the bundle was built from ---------------------------------
+# A parallel child is handed the stamp its parent just built (E2E_WEB_PORTAL_TREE) and never rebuilds: children building
+# at once clash in portal/node_modules.
+DIST="$REPO/dashboard/portal-frontend/dist"
+REBUILD=0
+if [ -n "${E2E_WEB_PORTAL_TREE:-}" ]; then want="$E2E_WEB_PORTAL_TREE"
+else
+  want="$(git -C "$REPO" rev-parse HEAD:portal 2>/dev/null)"
+  [ -n "$(git -C "$REPO" status --porcelain -- portal 2>/dev/null)" ] && want="dirty-$(date +%s)"
+  [ "$(cat "$DIST/.portal-tree" 2>/dev/null)" = "$want" ] || REBUILD=1
+fi
+if [ "$REBUILD" = 1 ]; then export PORTAL_REBUILD=1; else unset PORTAL_REBUILD; fi
+
 if [ -n "$PLAN" ]; then
-  slot_ports "$SLOT"; echo "DATA=$DATA"; echo "RUN_DIR=$RUN_DIR"; echo "EVIDENCE=$EVIDENCE_REL"; echo "FEATURE=$FEATURE"; echo "BASE_URL=$BASE_URL"; echo "HEADED=$HEADED"; echo "MOCK_URL=http://127.0.0.1:$((4010+SLOT))"; echo "ONLY=$ONLY"; echo "SHARD=$SHARD"; echo "DB_POOL_SIZE=$DB_POOL_SIZE"; printf '%s\n' $PORTAL_ENV_OVERRIDES; echo "LEDGER_COMMIT=$([ -n "${E2E_NO_COMMIT:-}" ] && echo off || echo on)"
+  slot_ports "$SLOT"; echo "DATA=$DATA"; echo "RUN_DIR=$RUN_DIR"; echo "EVIDENCE=$EVIDENCE_REL"; echo "FEATURE=$FEATURE"; echo "BASE_URL=$BASE_URL"; echo "HEADED=$HEADED"; echo "MOCK_URL=http://127.0.0.1:$((4010+SLOT))"; echo "ONLY=$ONLY"; echo "SHARD=$SHARD"; echo "DB_POOL_SIZE=$DB_POOL_SIZE"; printf '%s\n' $PORTAL_ENV_OVERRIDES; echo "LEDGER_COMMIT=$([ -n "${E2E_NO_COMMIT:-}" ] && echo off || echo on)"; echo "PORTAL_REBUILD=$REBUILD"
   exit 0
 fi
 
@@ -286,12 +319,6 @@ if ! (cd "$REPO/portal" && node -e "require('fs').accessSync(require('playwright
   log "installing headless Chromium (once per machine)…"
   (cd "$REPO/portal" && npx --no-install playwright-core install chromium >&2) || { log "Chromium install failed"; exit 6; }
 fi
-
-# --- build freshness: rebuild when portal/ is not what the bundle was built from ---------------------------------
-DIST="$REPO/dashboard/portal-frontend/dist"
-want="$(git -C "$REPO" rev-parse HEAD:portal 2>/dev/null)"
-[ -n "$(git -C "$REPO" status --porcelain -- portal 2>/dev/null)" ] && want="dirty-$(date +%s)"
-[ "$(cat "$DIST/.portal-tree" 2>/dev/null)" = "$want" ] || export PORTAL_REBUILD=1
 
 # --- up ----------------------------------------------------------------------------------------------------------
 while IFS= read -r kv; do export "${kv?}"; done < <(slot_ports "$SLOT")
@@ -338,7 +365,9 @@ fi
 if [ -n "$KEEP" ]; then
   log "kept up: http://localhost:$PORTAL_PORT/portal/login · stop with: bash scripts/dev-portal.sh down \"$RUN_DIR\""
 else
-  bash "$REPO/scripts/dev-portal.sh" down "$RUN_DIR" >/dev/null 2>&1; rm -rf "$RUN_DIR"
+  bash "$REPO/scripts/dev-portal.sh" down "$RUN_DIR" >/dev/null 2>&1
+  save_logs "$RUN_DIR" "$EVIDENCE" "$rc"   # after down, so the logs are complete; before rm -rf, so they survive
+  rm -rf "$RUN_DIR"
 fi
 log "evidence: $EVIDENCE_REL/"
 exit $rc
