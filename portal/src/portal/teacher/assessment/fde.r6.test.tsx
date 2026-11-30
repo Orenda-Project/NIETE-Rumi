@@ -456,6 +456,25 @@ describe('the request page with no job in this browser', () => {
     expect(screen.queryByRole('button', { name: C.makeAnother })).toBeNull();
   });
 
+  it('FB20: a reopened board-pattern wait says how long ago it was started, from the status answer\'s created_at', async () => {
+    const asked = new Date(Date.now() - 4 * 60_000 - 5_000).toISOString();
+    portal.getAssessmentStatus.mockResolvedValue({ success: true, status: 'generating', pattern: 'fde_g5_2027', created_at: asked });
+    app(requestPath('req-x'));
+    expect(await screen.findByText(C.elapsed(4))).toBeTruthy();
+    expect(screen.getByText(C.fdeChip)).toBeTruthy();
+    // "~3 min" next to "4 min so far" would contradict it
+    expect(screen.queryByText(C.aboutThreeMin)).toBeNull();
+  });
+
+  it('FB20: the same in Urdu', async () => {
+    await inUrdu(async () => {
+      const asked = new Date(Date.now() - 7 * 60_000 - 5_000).toISOString();
+      portal.getAssessmentStatus.mockResolvedValue({ success: true, status: 'generating', pattern: 'fde_g5_2027', created_at: asked });
+      app(requestPath('req-x'));
+      expect(await screen.findByText(UR.elapsed(7))).toBeTruthy();
+    });
+  });
+
   it('golden: status without pattern → today\'s wait', async () => {
     portal.getAssessmentStatus.mockResolvedValue({ success: true, status: 'generating' });
     app(requestPath('req-x'));
