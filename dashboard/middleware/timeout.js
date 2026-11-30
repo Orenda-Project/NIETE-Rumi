@@ -96,9 +96,20 @@ function createTimeoutMiddleware(options = {}) {
     // Set timeout on the request
     req.setTimeout(timeout);
 
+    // bd-q8wt5e.35 — a response must never be able to end the process. express.static (send)
+    // sets its headers with setHeader and pipes the file in, so until the first chunk is written
+    // res.headersSent is still false and the 503 below can end a response the file is still
+    // streaming into. The file's next chunk then hits res.write after end: ERR_STREAM_WRITE_AFTER_END,
+    // emitted as 'error' on the ServerResponse. With no listener that is an unhandled 'error' event
+    // and Node exits, taking the portal down for every user. Handling it here is enough: the pipe
+    // unpipes on the error and send() destroys the file stream when the response finishes.
+    res.on('error', (err) => {
+      console.warn(`[TIMEOUT] Response error after it ended: ${req.method} ${req.path} (${err && (err.code || err.message)})`);
+    });
+
     // Create a timeout handler
     const timeoutId = setTimeout(() => {
-      if (!res.headersSent) {
+      if (!res.headersSent && !res.writableEnded) {
         console.error(`[TIMEOUT] Request timed out: ${req.method} ${req.path} (${timeout}ms)`);
 
         // Log to Axiom if available
