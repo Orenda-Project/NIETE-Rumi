@@ -169,6 +169,40 @@ BEGIN
       SELECT x.arm, x.unit_id, x.block, 'day' AS period_kind, x.d AS period, count(*) AS n, sum(x.v) AS s, sum(x.v * x.v) AS ss
         FROM x GROUP BY x.arm, x.unit_id, x.block, x.d) r;
 
+  ELSIF p_metric_id = 'child_came_back_7d' THEN
+    -- The ledger row (ab_assignment, unit_id = the child) is written at the end of the child's first finished quiz,
+    -- so d0, the Pakistan day of assigned_at, is the first-finish day. The card's unit is the phone group (block
+    -- 'pg:<32 hex>', or 'st:<child uuid>' when the child has no bound phone): that key is the row's unit_id.
+    WITH a AS (
+      SELECT x.arm, x.unit_id AS student_id, coalesce(x.block, 'st:' || x.unit_id::text) AS block,
+             CASE WHEN x.block ~ '^pg:[0-9a-f]{32}$' THEN substr(x.block, 4)::uuid
+                  WHEN x.block ~ '^st:[0-9a-f-]{36}$' THEN substr(x.block, 4)::uuid
+                  WHEN x.block IS NULL THEN x.unit_id
+                  ELSE md5(x.block)::uuid END AS group_id,
+             (x.assigned_at AT TIME ZONE 'Asia/Karachi')::date AS d0
+        FROM public.ab_assignment x
+       WHERE v_kind = 'phone_group' AND x.test_id = p_test_id
+         AND x.assigned_at >= v_from AND x.assigned_at < v_to
+         AND (x.assigned_at AT TIME ZONE 'Asia/Karachi')::date + 7 < (now() AT TIME ZONE 'Asia/Karachi')::date
+    ), back AS (
+      SELECT DISTINCT a.student_id
+        FROM a JOIN public.quiz_sessions qs ON qs.student_id = a.student_id
+        JOIN public.quizzes q ON q.id = qs.quiz_id
+       WHERE qs.status = 'completed'
+         AND qs.completed_at >= ((a.d0 + 1)::timestamp AT TIME ZONE 'Asia/Karachi')
+         AND qs.completed_at < ((a.d0 + 8)::timestamp AT TIME ZONE 'Asia/Karachi')
+         AND qs.invited_by_student_id IS NULL AND q.teacher_id IS NOT NULL
+         AND (qs.user_id IS NULL OR qs.user_id <> q.teacher_id)
+         AND coalesce(q.meta->>'kind', '') <> 'practice'
+    ), kid AS (
+      SELECT a.arm, a.group_id, a.block, a.d0, CASE WHEN b.student_id IS NULL THEN 0.0 ELSE 1.0 END::double precision AS v
+        FROM a LEFT JOIN back b ON b.student_id = a.student_id
+    )
+    SELECT coalesce(jsonb_agg(r ORDER BY r.unit_id, r.period), '[]'::jsonb) INTO v_out FROM (
+      SELECT min(kid.arm) AS arm, kid.group_id AS unit_id, kid.block, 'day' AS period_kind, kid.d0 AS period, count(*) AS n,
+             100.0 * sum(kid.v) AS s, 10000.0 * sum(kid.v) AS ss
+        FROM kid GROUP BY kid.group_id, kid.block, kid.d0 HAVING count(DISTINCT kid.arm) = 1) r;
+
   ELSE
     RAISE EXCEPTION 'ab_tracker_metric_rows: unknown metric %', p_metric_id;
   END IF;
