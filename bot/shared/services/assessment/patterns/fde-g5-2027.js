@@ -1076,6 +1076,9 @@ const SST = {
           prompt_rule: 'One item: `question` = «پاکستان کا نقشہ», `answer` = the ten places to label (four neighbouring countries, the provinces and territories, the Arabian Sea). The paper prints an empty frame with ten label lines; the teacher pastes a blank outline map.',
           frame: {
             kind: 'map', height_mm: 100, lines: 10, book_page: null, word_bank: false,
+            // The G5 book's own blank outline map of Pakistan, p. 60 in both the Urdu and English books (bd-5jmnfj.20):
+            // the model writes no page for the map, so the pattern names it and no item's page moves it.
+            fixed_page: 60,
             title_en: 'Map of Pakistan (paste or photocopy a blank outline map; label here)',
             title_ur: 'پاکستان کا نقشہ (خالی خاکہ چسپاں یا فوٹو کاپی کریں؛ نشاندہی یہاں کریں)', // needs fluent-Urdu review
             supply_en: 'Map of Pakistan', supply_ur: 'پاکستان کا نقشہ', // ur: needs fluent-Urdu review
