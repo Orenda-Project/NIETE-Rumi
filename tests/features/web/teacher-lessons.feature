@@ -254,6 +254,32 @@ Feature: Teacher lesson plans
     Then /portal/fln/p/<that plan's id>?grade=3 opens
     And Send to teacher and Share link work as before
 
+  # bd-t7zk3t.36 — a filter chosen for one grade or subject is dropped when she picks another, so the new list is
+  # not empty only because of the old filter. Component proof: fln/send/SendPage.test.tsx.
+  @LDR09 @draft @config-gated
+  Scenario: Send a lesson plan: picking another grade or subject clears the filters
+    Given portal_fln_lessons and portal_fln_share are true
+    And demo coach 03000000901 is signed in
+    When they open /portal/fln/send, pick Grade 1 and Reading Hour English, and turn on "Has sounds"
+    And they pick Grade 3
+    Then "Has sounds" is off and the list shows Grade 3's plans
+    When they turn on "Has sounds" and tap Grade 3 again
+    Then "Has sounds" stays on
+    When they pick Numeracy
+    Then "Has sounds" is off and the list shows Grade 3 Numeracy plans
+
+  # bd-5rz1v.29 — classic Lesson Plans page (new UI off): a grade 1-5 answer key that is not there yet names the
+  # answer key, not the lesson. Component proof: pages/PortalCurriculum.viewer.test.tsx.
+  @CUR01 @draft @config-gated
+  Scenario: Classic portal: an answer key that is not ready says the answer key is not ready
+    Given the teacher app v2 and the coach app v2 are off
+    And demo teacher 03000000911 is signed in
+    When she opens /portal/curriculum and picks a grade 1-5 lesson whose answer key is not there yet
+    And she taps Answer key
+    Then a message says "Not ready yet" and that this lesson's answer key isn't ready yet
+    And it does not say the lesson has not been published
+    And the viewer closes and the lesson is still chosen
+
   # bd-s0ccn5.2 — FLN plans download as a PDF (text and pictures, no sound), like the other LPs, instead of WhatsApp.
   # Covers dashboard/routes/portal-fln-pdf.routes.js, dashboard/services/fln-pdf-sign.js, fln/plan/DownloadPdf.tsx.
   # @draft: needs scripts/fln-pdf/render.js run against the sandbox bucket for the live corpus version first.
