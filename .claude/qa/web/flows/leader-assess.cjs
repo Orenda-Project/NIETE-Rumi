@@ -32,6 +32,9 @@ async function ready(ctx) {
     const repo = path.resolve(__dirname, '..', '..', '..', '..');
     await clearDay(ctx); // V1.6.20's check is the narrower one until V1.7.3 widens it: no ':g<N>' row may sit between them
     for (const m of MIGRATIONS) await ctx.sql(fs.readFileSync(path.join(repo, 'infrastructure/supabase/migrations', m + '.sql'), 'utf8'));
+    // the run's REST layer loaded its schema before these columns existed: without a reload every write naming one (the
+    // phone's client_session_id on Present) fails 'not in the schema cache', the session is never bound and its sync 404s
+    await ctx.sql("notify pgrst, 'reload schema'");
     const coach = await L.userId(ctx, L.DEMO.coach);
     const port = new URL(ctx.baseUrl).port;
     const env = ['INTERNAL_API_KEY=' + ctx.internalKey, 'PORTAL_URL=http://localhost:' + port, 'WEB_QUIZ_BASE_URL=https://localhost:' + port,
@@ -344,4 +347,6 @@ const scenarios = [
   }) })),
 ];
 
+// the stack set-up and the list steps, for the child-assess-* drivers (bd-q8wt5e.41): an array keeps its extra keys
+Object.assign(scenarios, { ready, clearDay, openList, SCHOOL, BASE });
 module.exports = scenarios;
