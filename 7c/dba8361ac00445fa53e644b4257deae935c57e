@@ -1,2 +1,4 @@
 {"ts":"2026-11-30T05:16:59Z","hook":"post-commit","event":"armed","switch":"","detail":"features=web-quiz-child-page spec_sync=true","sha":"7cdba8361ac0","branch":"bd-q8wt5e.19-14935","user":"Mah Noor"}
 {"ts":"2026-11-30T05:17:58Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: web-quiz-child-page owe their Gherkin","sha":"7cdba8361ac0","branch":"bd-q8wt5e.19-14935","user":"Mah Noor"}
+{"ts":"2026-11-30T05:19:11Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=web-quiz-child-page spec_sync=true","sha":"7cdba8361ac0","branch":"bd-q8wt5e.19-14935","user":"Mah Noor"}
+{"ts":"2026-11-30T05:47:23Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"web-quiz-child-page=none-needed (7cdba8361a restores what IT01 already specifies: every child-tappable control at least 48x48; no spec names a smaller zoom size)","sha":"7cdba8361ac0","branch":"bd-q8wt5e.19-14935","user":"Mah Noor"}
