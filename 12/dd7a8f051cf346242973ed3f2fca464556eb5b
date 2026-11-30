@@ -1,3 +1,5 @@
 {"ts":"2026-11-30T08:39:48Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"12dd7a8f051c","branch":"bd-o1j8g.13-27055","user":""}
 {"ts":"2026-11-30T08:40:53Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks engine=2.7.0","sha":"12dd7a8f051c","branch":"bd-o1j8g.13-27055","user":""}
 {"ts":"2026-11-30T08:41:02Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"12dd7a8f051c","branch":"bd-o1j8g.13-27055","user":""}
+{"ts":"2026-11-30T08:42:44Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan spec_sync=true","sha":"12dd7a8f051c","branch":"bd-o1j8g.13-27055","user":""}
+{"ts":"2026-11-30T08:43:08Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"d9c0b849-26ec-4a94-933d-a82d069fbb9e","sha":"12dd7a8f051c","branch":"bd-o1j8g.13-27055","user":""}
