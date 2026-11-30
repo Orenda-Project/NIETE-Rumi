@@ -13,6 +13,15 @@ const bootOf = (html) => { const m = html.match(/<script id="boot" type="applica
 const meta = (html, prop) => L.unesc((html.match(new RegExp('<meta (?:property|name)="' + prop.replace(':', '\\:') + '" content="([^"]*)"')) || [])[1] || '');
 
 // Store `value` as web_quiz_brand (null removes the row), then wait until the quiz page's boot names `want`.
+// The brand row is cached 5 minutes by EACH service that reads it: the bot (the payload's key) and the portal edge (the
+// fast first paint names it before the bot answers). A scenario that changed the row puts it back and then waits until
+// every cache read before that has expired, so no scenario after it in the same database sees the other brand.
+let lastChange = 0;
+async function brandBack(ctx, page) {
+  await brandAs(ctx, page, null, 'niete');
+  const until = lastChange + BRAND_WAIT - 60000;   // 5.5 minutes after the last change
+  if (Date.now() < until) await sleep(until - Date.now());
+}
 async function brandAs(ctx, page, value, want) {
   const now = await (await page.request.get(ctx.baseUrl + '/q/' + CODES.OPEN)).text();
   const stored = await L.one(ctx, "select value::text from app_settings where key = 'web_quiz_brand'");
@@ -20,6 +29,7 @@ async function brandAs(ctx, page, value, want) {
   if (stored !== wantStored) {
     if (value === null) await ctx.sql("delete from app_settings where key = 'web_quiz_brand'");
     else await L.base.setSetting(ctx, 'web_quiz_brand', value);
+    lastChange = Date.now();
   } else if ((bootOf(now) || {}).brand && bootOf(now).brand.key === want) return 0;
   const t0 = Date.now();
   let seen = null;
@@ -125,7 +135,7 @@ on('T187', 'off', async (page, ctx) => {
     rumi = await answerColours(page, ctx, code);
     expect(/^#F06E42$/i.test(rumi.notyet.brand), 'the Rumi page\'s --brand is ' + rumi.notyet.brand);
     sameColours(rumi, 'Rumi');
-  } finally { await brandAs(ctx, page, null, 'niete'); }
+  } finally { await brandBack(ctx, page); }
   return { niete, rumi };
 });
 
@@ -149,7 +159,7 @@ on('T186', 'off', async (page, ctx) => {
     expect(!colourWord, 'a help line names a button by its colour: "' + (colourWord || [])[0] + '"');
     // a brand the configuration does not know: the default brand
     unknownMs = await brandAs(ctx, page, '"acme"', 'niete');
-  } finally { await brandAs(ctx, page, null, 'niete'); }
+  } finally { await brandBack(ctx, page); }
   return { head: { site: s.head.site, image: s.head.image, theme: s.head.theme }, bar: s.landing.bar, card: s.card.header.text, count: s.proofAfter, brandWaitMs: waited, unknownFallsBackMs: unknownMs,
     note: 'ORG_NAME / BOT_NAME naming Rumi is the same brandKey() path with no setting stored; this lane cannot restart the bot with another ORG_NAME, so the setting carries it' };
 });

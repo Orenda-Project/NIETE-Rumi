@@ -25,7 +25,9 @@ on('T162', 'off', async (page, ctx) => {
   // a child who gives no class: the code's class stays without a label after the finish
   await L.finishFast(page, ctx, NOLABEL, 'Nolabel' + Math.floor(Math.random() * 1e5), { cls: '' });
   const header = await page.$eval('.wq-scorecard header', (e) => e.innerText.trim());
-  expect(header === 'NIETE', 'the card\'s header reads "' + header + '", not "NIETE" alone');
+  // the brand's name alone, nothing after it (the deployment's brand: NIETE unless web_quiz_brand names another)
+  const brandName = ((await L.boot(page)) || {}).brand ? (await L.boot(page)).brand.name : 'NIETE';
+  expect(header === brandName, 'the card\'s header reads "' + header + '", not "' + brandName + '" alone');
   const cardLines = await page.$eval('.wq-scorecard', (e) => e.innerText.split('\n').map((x) => x.trim()).filter(Boolean));
   const badCard = cardLines.filter((x) => DOT.test(x));
   expect(!badCard.length, 'a card line starts or ends with a dot: ' + JSON.stringify(badCard));
