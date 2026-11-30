@@ -47,7 +47,18 @@ describe('OwnSections on the viewer', () => {
     await waitFor(() => expect(screen.getByTestId('own-sec-we_do')).toBeTruthy());
     expect(screen.getByTestId('own-sec-hook')).toBeTruthy();
     expect(screen.getByTestId('own-grr')).toBeTruthy();
-    expect(screen.queryByTestId('own-change-entry')).toBeNull();
+  });
+  // bd-snkn32.2 — a tester asked how to change her plan from the plan itself: the entry existed, but once the cards
+  // loaded it was gone, and each card's "Change this section" is small link text below the fold. "Change this plan"
+  // now stays, first on her plan and marked out (indigo card), with the cards under it.
+  it('keeps Change this plan first, marked out, when the cards load', async () => {
+    http.get.mockResolvedValue({ data: { success: true, band: 'k5', changed: null, sections: [{ part: 'hook', text: 'Sing' }] } });
+    show();
+    await waitFor(() => expect(screen.getByTestId('own-sec-hook')).toBeTruthy());
+    const entry = screen.getByTestId('own-change-entry');
+    expect(entry.compareDocumentPosition(screen.getByTestId('own-grr')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(entry.className).toMatch(/bg-\[#eef2ff\]/);
+    expect(entry.textContent).toContain('Change this plan (1 left)');
   });
   it('keeps the one Change this plan entry while loading or when the cards cannot load', async () => {
     http.get.mockRejectedValue(new Error('down'));

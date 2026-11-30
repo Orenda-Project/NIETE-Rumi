@@ -567,6 +567,43 @@ Feature: Teacher lesson plans
     When she opens a ready-made plan, or another teacher's plan from the shelf
     Then no "How good was this plan?" card is shown
 
+  # bd-snkn32.2 (q462, 30 Nov) — a tester asked how to change her plan from the plan itself: "Change this plan" existed but
+  # went away once the section cards loaded. Component proof: OwnSections.test.tsx ("keeps Change this plan first").
+  @OWNCH01 @draft @config-gated
+  Scenario: Her own plan shows "Change this plan" first, marked out, above the section cards
+    Given the teacher app v2 and "portal_lp_make_own" are on for her
+    And she has a finished plan of her own with 2 changes left
+    When it opens from its waiting screen
+    Then the first thing under the action row is an indigo card "Change this plan (2 left)"
+    And the section cards follow it, each with "Change this section (2 left)"
+
+  # bd-snkn32.22 (q462) — the same plan reopened by its key or from a lesson row carries what the viewer needs, as Home's
+  # card does (bd-snkn32.21). Component proof: own/openOwn.test.tsx.
+  @OWNCH02 @draft @config-gated
+  Scenario: Her own plan reopened from Recent or a lesson row still offers "Change this plan"
+    Given the teacher app v2 and "portal_lp_make_own" are on for her
+    And she has a finished plan of her own with 1 change left
+    When she opens it from Recent Lesson Plans, or from its lesson's row
+    Then the viewer shows "Change this plan (1 left)"
+    When she opens an ordinary ready-made plan the same way
+    Then no "Change this plan" is shown
+
+  # bd-25gsco (q462) — the app's Urdu name for Make my own is the bot's «اپنا پلان بنائیں» in the app's vocabulary
+  # (plan is «لیسن پلان» on every screen). Component proof: own/copy.test.ts.
+  @OWNCH03 @draft @config-gated
+  Scenario: In Urdu, Make my own is named «اپنا لیسن پلان بنائیں»
+    Given the teacher app v2 and "portal_lp_make_own" are on for her and her app is in Urdu
+    When she opens Lesson Plans
+    Then the Make my own card and its first screen's heading read «اپنا لیسن پلان بنائیں»
+
+  # bd-m8zwt1.14 (q462) — testers saw a "not found" answer on every plan open (slow 3G noise). A plan with nothing to
+  # mark is now a plain yes. Server proof: tests/portal/bd-fmf24g.15-teacher-notices.test.js.
+  @OWNCH04 @draft @config-gated
+  Scenario: Opening a plan never gets a "not found" answer from the notices
+    Given the teacher app v2 is on for her
+    When she opens her own plan, a cached ready-made plan, or a plan she got on WhatsApp
+    Then the app's "she opened it" call is answered yes, never "not found"
+
   # bd-2q8l2u (operator, sandbox 19 Nov: Make my own "shows only chapters 4 onwards"). The app kept one window scroll
   # across screens, so a chapter list opened part-way down when she had scrolled Grade and subject to reach her subject.
   # TeacherPage now opens every new page at its top. Unit: portal/src/portal/teacher/TeacherPage.scroll.test.tsx.
