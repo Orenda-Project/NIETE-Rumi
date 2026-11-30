@@ -1699,6 +1699,8 @@ Feature: NIETE (ICT) Teacher Training
     And when the WhatsApp offer for the same lesson comes due, no second quiz is made
     # report-page-quiz freshForPortal: no row + quizEligibleSession -> held on the portal surface only; the make is
     # the accepted page offer job; a second offer job meets the claim (23505) and makes nothing.
+    # The tap's 303 carries ?tap=<ms>: for a minute the portal reads held / none as making and polls, so the screen shows
+    # "Making your quiz…" before the job writes its row (QF-PB1).
 
   # ─────────────────────── The web child quiz: the bot API (ADDED 2026-10-05) ───────────────────────
   # Children play the class quiz on a web page; the portal forwards to the bot's /api/internal/wq/*
