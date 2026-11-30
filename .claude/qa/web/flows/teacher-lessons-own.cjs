@@ -23,6 +23,13 @@ const K5_DAYS = [OWN + '?grade=3&subject=math&chapter=1&seg=grade_3_math_ch1_seg
 const G9_OWN = OWN + '?grade=9&subject=Biology&chapter=c05&seg=grade_9_biology.c05.p068-068';
 const G9_LESSONS = '/portal/teacher/lessons/lessons?grade=9&subject=Biology&chapter=c05';
 const G9_SEG = 'grade_9_biology.c05.p068-068';
+// The reads a Make my own page draws its content from (bd-q8wt5e.33: judge the content after them, not a fixed wait)
+// (each is matched on path + ?query)
+const LESSONS_612 = /^\/api\/portal\/lp612\/lessons(\?|$)/; // a 6–12 chapter's lessons ("Which lesson?")
+const UNIT_CHAPTERS = /^\/api\/portal\/lp\/own\/unit\/chapters(\?|$)/;
+const UNIT_PACES_35 = /^\/api\/portal\/lp\/own\/unit\/paces\?(.*&)?period=35(&|$)/; // the paces for a 35 min period
+const UNIT_READ = /^\/api\/portal\/lp\/own\/units\/[^/?]+(\?|$)/; // one saved unit's days
+const UNITS_LIST = /^\/api\/portal\/lp\/own\/units(\?|$)/;
 
 async function settings(ctx, extra) {
   const id = await T(ctx);
@@ -406,7 +413,7 @@ const scenarios = [
 
   { id: 'GOAL15', title: 'Try again after her own plan failed takes her back to her own answers',
     run: asTeacher({}, async (page, ctx) => {
-      await L.go(page, ctx, G9_OWN);
+      await L.goFor(page, ctx, G9_OWN, LESSONS_612, 'Make my own');
       await L.seeText(page, /Mitosis/, 'Make my own');
       await walkToCheck(page);
       const answers = L.pathOf(page);
@@ -433,7 +440,7 @@ const scenarios = [
           ids.push(await ctx.sql("insert into niete_lp612_own_plans (user_id, template_version, answers, status, lesson_id) values ("
             + L.q(id) + ", 'qa-daily-limit', '{}'::jsonb, 'ready', 'grade_4_math_ch1_seg1') returning id"));
         }
-        await L.go(page, ctx, G9_OWN);
+        await L.goFor(page, ctx, G9_OWN, LESSONS_612, 'Make my own');
         await L.seeText(page, /Mitosis/, 'Make my own');
         await walkToCheck(page);
         const made = await makePlan(page);
@@ -462,13 +469,18 @@ const scenarios = [
       const id = await T(ctx);
       const since = await ctx.sql('select now()::text');
       try {
-      await L.go(page, ctx, '/portal/teacher/lessons/unit/new?grade=3&subject=math');
+      await L.goFor(page, ctx, '/portal/teacher/lessons/unit/new?grade=3&subject=math', UNIT_CHAPTERS, 'a new unit');
       await page.getByText('Plus and Minus Mysteries').first().click();
-      await page.getByText('Multiplication Mountain: Climbing the Numbers').first().click();
-      await page.getByText('35 min', { exact: true }).first().click();
+      // the paces are read once both chapters and a period are known (her remembered period may already be 35 min)
+      await L.afterRead(page, UNIT_PACES_35, async () => {
+        await page.getByText('Multiplication Mountain: Climbing the Numbers').first().click();
+        await page.getByText('35 min', { exact: true }).first().click();
+      }, 'the paces');
       const t = await L.seeText(page, /Recommended · 21 days/, 'the paces');
       L.expect(/Slower · 25 days/.test(t) && /Faster · 17 days/.test(t), 'the paces read ' + JSON.stringify((t.match(/(Recommended|Slower|Faster) · \d+ days/g) || [])));
-      await page.getByRole('button', { name: /See the days/ }).click();
+      // "Your days" is the page title, drawn before the unit is read: the days are judged once they are on the page
+      await L.afterRead(page, UNIT_READ, () => page.getByRole('button', { name: /See the days/ }).click(), 'the outline');
+      await page.waitForSelector('[data-testid="unit-days"] [data-testid^="unit-day-"]', { timeout: 15000 });
       const days = await L.seeText(page, /Your days/, 'the outline');
       const n = (days.match(/\bDay \d+\b/g) || []).length;
       L.expect(new Set(days.match(/\bDay \d+\b/g)).size === 21, 'the outline shows ' + n + ' day labels, not 21');
@@ -480,12 +492,12 @@ const scenarios = [
       L.expect(new Set(d20.match(/\bDay \d+\b/g)).size === 20, 'after joining, ' + new Set(d20.match(/\bDay \d+\b/g)).size + ' days, not 20');
       await page.getByRole('button', { name: /Save unit/ }).click();
       await page.waitForTimeout(2000);
-      await L.go(page, ctx, '/portal/teacher/lessons/new?pick=own');
+      await L.goFor(page, ctx, '/portal/teacher/lessons/new?pick=own', UNITS_LIST, 'Make my own after saving a unit');
       await L.seeText(page, /My units/, 'Make my own after saving a unit');
-      await page.locator('main a, main button').filter({ hasText: /20 days · 35 min/ }).first().click();
+      await L.afterRead(page, UNIT_READ, () => page.locator('main a, main button').filter({ hasText: /20 days · 35 min/ }).first().click(), 'the reopened unit');
       const again = await L.seeText(page, /Day 20\b/, 'the reopened unit');
       L.expect(new Set(again.match(/\bDay \d+\b/g)).size === 20, 'the reopened unit shows ' + new Set(again.match(/\bDay \d+\b/g)).size + ' days, not 20');
-      await L.go(page, ctx, '/portal/teacher/lessons/unit/new?grade=3&subject=math');
+      await L.goFor(page, ctx, '/portal/teacher/lessons/unit/new?grade=3&subject=math', UNIT_CHAPTERS, 'a new Grade 3 Math unit');
       await L.seeText(page, /How long is your period\?/, 'a new Grade 3 Math unit');
       const picked = await page.locator('[aria-checked="true"], [aria-pressed="true"]').filter({ hasText: /^\s*\d+ min\s*$/ }).allInnerTexts();
       L.expect(picked.map((x) => x.trim()).includes('35 min'), 'a new unit for Grade 3 Math starts with ' + JSON.stringify(picked) + ' chosen, not 35 min');
@@ -579,6 +591,57 @@ const scenarios = [
     return (await madeOr(page, ctx, mark, 'her answers reach Make my plan and Preparing opens'))
       || { blocked: 'her plan was made here; ' + id + '\'s steps after it have no driver code yet' };
   }) })),
+
+  { id: 'OWN17', title: 'Make my own for grades 1–5 works on a day whose ready plan was re-printed for phones',
+    run: asTeacher({}, async (page, ctx) => {
+      // bd-9ebg86: a re-print becomes the day's current lesson version with no stored plan script of its own; Make my own
+      // starts from the newest older version that has one. Made here: on G4_DAY1 (whose seeded version has a script) a
+      // new current version is added with none, the old one is marked not current, and both are put back after.
+      const day = 'grade_4_math_ch5_seg1';
+      const cur = await ctx.sql("select a.id, a.content_hash, a.version_stamp from niete_lp_assets a where a.lesson_id = " + L.q(day)
+        + " and a.asset_kind = 'lesson' and a.is_current");
+      L.expect(cur, day + ' has no current lesson version in the run database');
+      const [curId, curHash, curStamp] = cur.split('|');
+      const has = await ctx.sql('select count(*) from niete_lp_asset_sources where lesson_id = ' + L.q(day)
+        + ' and content_hash = ' + L.q(curHash) + ' and version_stamp = ' + L.q(curStamp));
+      L.expect(Number(has) > 0, day + '\'s current version has no stored plan script, so it cannot stand in for the older version');
+      // a day where NO version has a stored script: another day of the same chapter, listed by the catalogue
+      const list = await (await page.request.get(ctx.baseUrl + '/api/portal/curriculum/lps?grade=4&subject=math&chapter_number=5')).json().catch(() => ({}));
+      const ids = ((list && list.lessons) || []).map((l) => l.lesson_id || l.id).filter((x) => x && x !== day);
+      L.expect(ids.length, 'the catalogue lists no other Grade 4 Math chapter 5 day: ' + JSON.stringify(list).slice(0, 200));
+      const scripted = (await ctx.sql('select distinct lesson_id from niete_lp_asset_sources where lesson_id in (' + ids.map(L.q).join(',') + ')'))
+        .split('\n').filter(Boolean);
+      const bare = ids.find((x) => !scripted.includes(x));
+      L.expect(bare, 'every other Grade 4 Math chapter 5 day has a stored plan script: ' + JSON.stringify(ids));
+      let newId = null;
+      try {
+        await ctx.sql('update niete_lp_assets set is_current = false where id = ' + L.q(curId));
+        newId = await ctx.sql("insert into niete_lp_assets (lesson_id, version_stamp, content_hash, r2_key, bytes, asset_kind, is_current) values ("
+          + L.q(day) + ", 'qa-own17-phone-reprint', 'qa-own17-" + Date.now() + "', 'qa/own17/reprint.pdf', 1, 'lesson', true) returning id");
+        // the re-printed day: accepted, and Preparing opens (before bd-9ebg86 POST /lp612/own answered 404 here)
+        await L.go(page, ctx, G4_DAY1);
+        await page.getByTestId('own-pg-from').waitFor({ timeout: 15000 });
+        await walkToCheck(page);
+        const mark = L.logMark(ctx, 'worker.log');
+        const made = await makePlan(page);
+        L.expect(made.status >= 200 && made.status < 300 && made.preparing, 'on a re-printed day Make my plan answered ' + made.status
+          + ' and settled on ' + made.at + ', not Preparing');
+        const plan = await madeOr(page, ctx, mark, 'the re-printed day\'s request is accepted (' + made.status + ') and Preparing opens');
+        // a day with no stored script in any version: the could-not-make screen, as before
+        await L.go(page, ctx, OWN + '?grade=4&subject=math&chapter=5&seg=' + encodeURIComponent(bare));
+        await page.getByTestId('own-pg-from').waitFor({ timeout: 15000 });
+        await walkToCheck(page);
+        const none = await makePlan(page);
+        L.expect(!none.preparing, 'a day with no stored script (' + bare + ') opened Preparing');
+        await L.seeText(page, /Couldn.t make it/, 'Make my plan on ' + bare + ' (no stored script)');
+        const res = { reprint: made.status, noScript: { day: bare, status: none.status } };
+        if (plan && plan.blocked) return { blocked: plan.blocked + '; and a day with no stored script in any version (' + bare + ') still shows "Couldn\'t make it" (' + none.status + ')', ...res };
+        return res;
+      } finally {
+        if (newId) await ctx.sql('delete from niete_lp_assets where id = ' + L.q(newId));
+        await ctx.sql('update niete_lp_assets set is_current = true where id = ' + L.q(curId));
+      }
+    }) },
 
   { id: 'SHF03', title: 'Someone not listed cannot reach the check',
     run: asTeacher({ portal_lp_own_shelf: true }, async (page, ctx) => L.withSettings(ctx, { portal_lp_own_reviewers: [await L.userId(ctx, L.DEMO.coach)] }, async () => {

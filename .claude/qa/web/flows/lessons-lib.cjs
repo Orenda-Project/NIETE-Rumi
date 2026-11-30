@@ -69,11 +69,33 @@ function inOrder(have, want) {
   return true;
 }
 
-// Go to `path` and wait until it SETTLES (lib.settledPath's rule, with the query).
+// Go to `path` and wait until it SETTLES (lib.settledPath's rule, with the query: the app has drawn and its /config
+// and /me have answered, bd-q8wt5e.33).
 async function go(page, ctx, path) {
+  const { settledPath, track } = require('../lib.cjs');
+  track(page);
   await page.goto(ctx.baseUrl + path, { waitUntil: 'domcontentloaded' });
-  const { settledPath } = require('../lib.cjs');
   return settledPath(page, '__never__', true);
+}
+
+// Do `act` and wait for the API answer the page's content is drawn from (bd-q8wt5e.33): an API path + ?query matching
+// `re` (and `method`, default GET), up to lib.BOOT_MAX_MS. Content that waits on a read is judged after that read, not after
+// a short fixed wait that a loaded machine outruns. Returns { status, ms }.
+async function afterRead(page, re, act, what, method = 'GET') {
+  const { BOOT_MAX_MS } = require('../lib.cjs');
+  const t0 = Date.now();
+  const got = page.waitForResponse((r) => r.request().method() === method && re.test(new URL(r.url()).pathname + new URL(r.url()).search), { timeout: BOOT_MAX_MS })
+    .catch(() => null);
+  await act();
+  const r = await got;
+  expect(r, (what || 'the page') + ': no answer to ' + method + ' ' + re + ' within ' + BOOT_MAX_MS / 1000 + ' s');
+  return { status: r.status(), ms: Date.now() - t0 };
+}
+// go() to `path`, then wait for the read its content is drawn from.
+async function goFor(page, ctx, path, re, what) {
+  let at;
+  const read = await afterRead(page, re, async () => { at = await go(page, ctx, path); }, what || path);
+  return { at, ...read };
 }
 const pathOf = (page) => { const u = new URL(page.url()); return u.pathname + u.search; };
 
@@ -171,4 +193,4 @@ async function flnCorpus(page, ctx) {
 async function viewerWait(page) { return seeText(page, /Download PDF/, 'the viewer', 30000); }
 
 module.exports = { flnCorpus, viewerWait, logMark, logSince, cassetteMiss, DEMO, MODES, expect, asRole, watch, e164, q, userId, withSettings, modeSettings, bodyText, waitText, seeText,
-  noText, menu, inOrder, go, goGated, pathOf, healthy, pickGradeSubject, openReadyPlan };
+  noText, menu, inOrder, go, afterRead, goFor, goGated, pathOf, healthy, pickGradeSubject, openReadyPlan };
