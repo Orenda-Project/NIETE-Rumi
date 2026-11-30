@@ -1,0 +1,2 @@
+{"ts":"2026-11-30T11:17:28Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training,portal-smoke spec_sync=true","sha":"e2c46426ccc9","branch":"bd-tf3tt2-31953","user":"Haroon Yasin"}
+{"ts":"2026-11-30T11:17:31Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: portal-smoke owe their Gherkin","sha":"e2c46426ccc9","branch":"bd-tf3tt2-31953","user":"Haroon Yasin"}
