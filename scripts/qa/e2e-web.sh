@@ -34,6 +34,11 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 FEATURES_DIR="$REPO/.claude/qa/web/features"
 log() { echo "[e2e-web] $*" >&2; }
+# The run row is written by the SHARED engine's ledger.py, borrowed through the .claude/qa/engine link. A fresh clone or
+# worktree has no link until link-engine.sh runs (npm install does it), and the row step then died on "No module named
+# 'ledger'" (bd-q8wt5e.21). Link it first; link-engine.sh never fails a run, and says nothing when there is no engine.
+[ -d "$REPO/.claude/qa/engine/bin" ] || (cd "$REPO" && bash scripts/qa/link-engine.sh --quiet) >/dev/null 2>&1 || true
+[ -d "$REPO/.claude/qa/engine/bin" ] || log "no QA engine linked at .claude/qa/engine (bash scripts/qa/link-engine.sh) — the run row cannot be written"
 
 known_features() { ls "$FEATURES_DIR" 2>/dev/null | sed -n 's/\.cjs$//p' | tr '\n' ' '; }
 

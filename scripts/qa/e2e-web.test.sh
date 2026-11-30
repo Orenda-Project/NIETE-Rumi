@@ -312,6 +312,16 @@ grep -qE 'slot_claim "\$SLOT"' "$SH" && ok "W24e a single run claims its slot be
 grep -qE 'slot_claim "\$n"' "$SH" && grep -qE 'echo "\$!" > "\$SLOT_LOCKS/slot-\$s/pid"' "$SH" \
   && ok "W24f the parallel parent claims each child's slot, then hands it the child's pid" || no "W24f parallel parent claims child slots"
 
+# W25 — a clone or worktree whose engine is not linked yet still records its run (bd-q8wt5e.21): the row step imports
+#       the engine's ledger.py from .claude/qa/engine, and a fresh worktree has no link until link-engine.sh runs —
+#       "ModuleNotFoundError: No module named 'ledger'" / "could not append the run row". The lane links it first.
+LT=$(mktemp -d); mkdir -p "$LT/c/scripts/qa" "$LT/c/.claude/qa/web/features"
+cp "$SH" "$ROOT/scripts/qa/link-engine.sh" "$LT/c/scripts/qa/"; git -C "$LT/c" init -q
+printf '%s' '{"feature":"portal-login","duration_ms":1,"results":[{"id":"PL01","status":"PASS"}]}' > "$LT/res.json"
+chk "W25 an unlinked clone links the engine and writes its row" \
+    "$(E2E_ENGINE="$(cd "$ROOT/.claude/qa/engine" 2>/dev/null && pwd -P)" bash "$LT/c/scripts/qa/e2e-web.sh" --row-from "$LT/res.json" --run-id r1 --commit c1 2>&1 | python3 -c "import json,sys; print(json.load(sys.stdin)['run_id'])" 2>&1 | tail -1)" "r1"
+rm -rf "$LT"
+
 # W5 — wired into npm, like e2e:mock.
 chk "W5 npm run e2e:web" "$(node -p "require('$ROOT/package.json').scripts['e2e:web']" 2>/dev/null)" "bash scripts/qa/e2e-web.sh"
 
