@@ -1,0 +1,2 @@
+{"ts":"2026-11-30T05:19:58Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-assessment,fde-board-pattern,portal-smoke spec_sync=true","sha":"3988208a84f6","branch":"bd-q8wt5e.24-14945","user":"Mah Noor"}
+{"ts":"2026-11-30T05:20:54Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.7.0","sha":"3988208a84f6","branch":"bd-q8wt5e.24-14945","user":"Mah Noor"}
