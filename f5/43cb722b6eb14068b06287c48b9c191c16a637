@@ -4,3 +4,4 @@
 {"ts":"2026-11-30T14:01:06Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.8.0, newer than this machine's engine 2.7.0","sha":"f543cb722b6e","branch":"bd-9nb6s0.25.1-46568","user":""}
 {"ts":"2026-11-30T14:01:25Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features= spec_sync=true","sha":"f543cb722b6e","branch":"bd-9nb6s0.25.1-46568","user":""}
 {"ts":"2026-11-30T14:01:32Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.8.0, newer than this machine's engine 2.7.0","sha":"f543cb722b6e","branch":"bd-9nb6s0.25.1-46568","user":""}
+{"ts":"2026-11-30T14:01:37Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.8.0, newer than this machine's engine 2.7.0","sha":"f543cb722b6e","branch":"bd-9nb6s0.25.1-46568","user":""}
