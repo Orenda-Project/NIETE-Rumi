@@ -1589,6 +1589,23 @@ Feature: NIETE (ICT) Teacher Training
     # reviveHeld moves only a row still skipped for that reason (atomic filter). Events transcript_quiz.skipped
     # {held_path}, transcript_quiz.held_revived. @wip.
 
+  # ── The quiz-page template, named per language (ADDED 2026-11-27, bd-4i9es6) ──
+  # "quiz_offer_closed_window".quiz_page_template is a name or a map {en?, ur?}. The teacher's language is the one
+  # the share template goes in (users.preferred_language, else en). Meta filed the Urdu URL-button versions as
+  # MARKETING, so the production map names en only. Executed with Meta mocked in
+  # tests/qfix-offers/report-page-send.test.js (describe 'quiz_page_template per language').
+  @e2e @quiz @config-gated @wip @draft @no-mock-driver @P1 @T112
+  Scenario: With my window closed, the report that opens the quiz page comes only in a language that has its template
+    Given app_settings "quiz_offer_closed_window" has "report_page" on and names the quiz-page template for English only
+    And I recorded a lesson long enough for a quiz and have not written to the bot for more than 24 hours
+    When my coaching report reaches me and my language is English, or I have none set
+    Then I get one report message whose button opens my report page, where "Make a quiz" is
+    When my language is Urdu instead
+    Then I get today's report template, once, with no quiz-page button, and no quiz row is held for it
+    And if my language cannot be read, I get today's report template, never a template my language may not have
+    # report-page-quiz templateFor(pageTemplate, userId); a plain string keeps its meaning (every language).
+    # The C/D link template (share_dc_report_link_v1) never reads the map. @wip.
+
   # ── The quiz made in the page: when it fails, and when it has closed (ADDED 2026-11-27, bd-pdwwk4.2.8) ──
   # The page the closed-window report opens (/cq, and the block on /cr) makes the quiz with no WhatsApp message at any
   # step. Behind app_settings "quiz_offer_closed_window".report_page (missing = off: the routes 404).
@@ -1601,11 +1618,13 @@ Feature: NIETE (ICT) Teacher Training
     Given I tapped "Make a quiz" in the page my coaching report opens
     And making it failed because the model or a check on its answers failed
     When I open the page again
-    Then it says the quiz could not be made just now and to try again in a few minutes, with a "Try again" button
+    Then it says the quiz could not be made this time and to tap "Try again" to make it once more, with a "Try again" button
     When I tap "Try again"
     Then the page says the quiz is being made, and no WhatsApp message comes
     And the quiz is saved as being made again, with this try counted
     And two quick taps make it once
+    When that try fails too and I open the page again
+    Then it says that try did not work either and to tap "Try again" once more, for the last time
     # report-page-quiz stateOf: failed + reason in RETRY_REASONS + meta.page_remakes < 2 -> retry; retryFromPage
     # moves the row back to held only while its status is unchanged, queues quiz_offer {page, remakes}, and
     # processOffer carries page_remakes onto the revived row. Event transcript_quiz.page_make_tap {retry: true}.
@@ -1615,10 +1634,11 @@ Feature: NIETE (ICT) Teacher Training
     Given I made my quiz in the page and it failed for a fault on our side after I had already tried again twice
     When I open the page
     Then it says it tried a few times and could not make a quiz from this lesson
+    And it points me to /quiz on WhatsApp for another lesson, with the same "Open WhatsApp" button
     And it has no "Try again" button
     When instead making it failed because of the lesson, such as a subject we do not make quizzes for
     Then the page says so and points me to /quiz on WhatsApp for another lesson, with no "Try again"
-    # capped: meta.page_remakes >= 2. Lesson causes (subject_not_allowed, transcript too short, ...) keep
+    # capped: meta.page_remakes >= 2, the /quiz door as for a lesson cause (bd-kjpdq1). Lesson causes (subject_not_allowed, transcript too short, ...) keep
     # qfix_offers_cq_failed_subject / qfix_offers_cq_failed and the /quiz door.
 
   @e2e @quiz @web @config-gated @wip @draft @no-mock-driver @P2 @T115

@@ -34,7 +34,7 @@
 const SETTING = 'quiz_offer_closed_window';
 const HELD_REASON = 'window_closed';
 // The generate job's phone for a quiz made in the page: never a number, so no step sends it anything.
-const PAGE_NO_SEND = 'report_page:no_send';
+const { PAGE_NO_SEND } = require('./page-no-send');
 // A tap on a held row reads as "making" for this long, until the offer job turns the row.
 const TAP_FRESH_MS = 10 * 60 * 1000;
 const LANGS = Object.freeze(['ur', 'en']);
@@ -201,8 +201,9 @@ async function stateOf(d, q) {
   if (page && (q.status === 'failed' || q.status === 'skipped')) {
     const reason = q.status === 'failed' ? failureReasonOf(meta) : (meta.skip_reason || 'generate_failed');
     if (!RETRY_REASONS.has(reason)) return { state: 'failed', page, reason };
-    return (Number(meta.page_remakes) || 0) < MAX_PAGE_RETRIES
-      ? { state: 'failed', page, reason, retry: true } : { state: 'failed', page, reason, capped: true };
+    const remakes = Number(meta.page_remakes) || 0;
+    return remakes < MAX_PAGE_RETRIES
+      ? { state: 'failed', page, reason, retry: true, remakes } : { state: 'failed', page, reason, capped: true };
   }
   return { state: 'none', page };
 }
