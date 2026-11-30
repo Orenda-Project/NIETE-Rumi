@@ -17,6 +17,9 @@
  *                  CT04 present → Urdu script · CT05 three voice notes · CT06 maths strip photo
  *                  · CT15 photo after the next child started · CT16 no photo → force · CT23 voice in the
  *                  wrong state is not claimed · CT28 /cancel and /menu · CT19 Urdu copy
+ *  · Jugnu (bd-q8wt5e.41.6, local database only: portal_child_test_sa is a global switch): CT304 the button and its
+ *                  landing · CT307 every word · CT314 a waiting quiz/video keeps it · CT316 ICT leader off · CT308 teacher
+ *                  · CT309 GB leader off · CT310 no link (PORTAL_URL empty) · CT312 no account, child handset, parent
  *  · marks + check Flow (emulated; needs recorded cassettes for Soniox/OpenRouter and the stored
  *    CHILD_TEST_CHECK_FLOW_ID fixture): CT07 CT08 CT17 CT18 CT27 CT01
  *
@@ -139,7 +142,17 @@ const SCENARIOS = [
   // (blockRest); driven in a browser on sandbox/staging, unit-tested in bot/tests/child-test/sa-any-school.test.js.
   ['CT98', 'A user on sa_any_school sees every live school with its EMIS and sector, and opens today\'s list at one they are not linked to', 'L4'],
   ['CT99', 'Without sa_any_school, or at a test or closed school, nothing changes', 'L4'],
+  // Jugnu (bd-q8wt5e.41.6): a leader's "Jugnu" word and the Learning Assessment button (handlers/jugnu-command.js).
+  ['CT304', 'A leader the Learning Assessment opens for types "Jugnu" and gets one button that opens it, signed in', 'L4'],
+  ['CT307', 'Every Jugnu word, written any of the ways leaders type it, is the same request', 'L4'],
+  ['CT314', 'A question waiting for an answer keeps the word: "Jugnu" is taken as that answer, never as the Learning Assessment', 'L4'],
+  ['CT316', 'An ICT leader the Learning Assessment does not open for gets exactly today\'s reply to "Jugnu"', 'L4'],
+  ['CT308', 'A teacher\'s "Jugnu" is not taken by the Learning Assessment: it is answered exactly as before', 'L4'],
+  ['CT309', 'A Gilgit-Baltistan leader the Learning Assessment does not open for is told so in one line, and no button to a page that would refuse them', 'L4'],
+  ['CT310', 'When the link cannot be made, the leader is told so and where to find the page', 'L4'],
+  ['CT312', 'Someone with no account, a child\'s handset and a parent keep today\'s path for "Jugnu"', 'L4'],
 ];
+const JUGNU_IDS = ['CT304', 'CT307', 'CT314', 'CT316', 'CT308', 'CT309', 'CT310', 'CT312'];
 const NAME = Object.fromEntries(SCENARIOS.map(([id, n]) => [id, n]));
 
 // What each lane puts on the commit (CONTRACT §1). A lane is "landed" when ALL its files exist.
@@ -238,6 +251,275 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
   const t = () => Date.now();
   let s;
 
+  // ── Jugnu door (CT304–CT316) ── jugnu-command.js answers a LEADER's whole-message Jugnu word once nothing else is
+  // waiting for an answer: one Learning Assessment button when it opens for them (the child-test gate AND the portal's
+  // portal_child_test_sa), one "not switched on" line for a Gilgit-Baltistan leader it does not open for, one "couldn't
+  // send the link" line when no link can be made, and today's path for everyone else.
+  const CT21_ENV = { CHILD_TEST_ENABLED: 'true', CHILD_TEST_DRAW_SECRET: env.CHILD_TEST_DRAW_SECRET || 'e2e-mock-lane-only' };
+  const JUGNU_ENV = (extra = {}) => ({ ...CT21_ENV, CHILD_TEST_REGIONS: 'niete,ict,islamabad,federal,sihala,urban,b.k,gilgit-baltistan',
+    CHILD_TEST_COACH_IDS: me.id, ...extra });
+  const J = {   // ux-strings.js appLinkBodyJugnu / appLinkButtonJugnu / jugnuNotOnLeader / jugnuNoLink
+    bodyEn: "Open Jugnu: the NIETE app's Learning Assessment. Pick a school and a grade, then hand the phone to each child in turn.",
+    btnEn: 'Open Jugnu', btnUr: 'جگنو کھولیں',
+    notOnEn: "Jugnu, the NIETE app's Learning Assessment, isn't switched on for your account yet.",
+    notOnUr: /تعلیمی جائزہ، ابھی آپ کے اکاؤنٹ پر دستیاب نہیں/,
+    noLinkEn: "I couldn't send the link. Open the NIETE app and tap Learning Assessment.",
+    any: /Learning Assessment|تعلیمی جائزہ|Open Jugnu|جگنو کھولیں/,
+  };
+  // Where a /go/<token> link lands, read the way /go reads it: the token verified with the bot's OWN key from the run's
+  // src/.env (as observe.cjs landingOfLink), and the leader landing it names. null when it does not verify.
+  const landingOf = (url) => {
+    const token = String(url || '').split('/go/')[1] || '';
+    if (!token || !stack.runDir()) return null;
+    const src = path.join(stack.runDir(), 'src');
+    const first = {}, last = {};
+    try {
+      for (const line of fs.readFileSync(path.join(src, '.env'), 'utf8').split('\n')) {
+        const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
+        if (!m) continue;
+        const v = m[2].replace(/^["']|["']$/g, '');
+        if (!(m[1] in first)) first[m[1]] = v;
+        last[m[1]] = v;
+      }
+    } catch (_) { return null; }
+    const keep = { INTERNAL_API_KEY: process.env.INTERNAL_API_KEY, SUPABASE_URL: process.env.SUPABASE_URL };
+    try {
+      const mod = require(path.join(src, 'bot/shared/services/app-login-link.js'));
+      for (const e of [first, last]) {
+        process.env.INTERNAL_API_KEY = e.INTERNAL_API_KEY || ''; process.env.SUPABASE_URL = e.SUPABASE_URL || '';
+        const p = mod.verifyAppLink(token);
+        if (p) return { forDriver: p.u === me.id, feature: p.f, page: mod.leaderPathFor(p.f) };
+      }
+      return null;
+    } catch (_) { return null; } finally {
+      for (const [k, v] of Object.entries(keep)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    }
+  };
+  // One Jugnu turn: what came back, its app buttons and where the first one lands.
+  const jturn = async (word, a = api) => {
+    const x = await turn(() => a.sendWait(word), a);
+    const ctas = x.items.map((m) => m.cta).filter((c) => c && c.url);
+    return { ...x, ctas, land: ctas[0] ? landingOf(ctas[0].url) : null };
+  };
+  const opened = (x, btn) => x.r && x.r.ok && x.items.length === 1 && x.ctas.length === 1 && x.ctas[0].text === btn
+    && !!x.land && x.land.forDriver && x.land.page === '/portal/leader/assess';
+  // Today's path: no Learning Assessment line and no app link (a registration or chat reply may carry its own buttons).
+  const untouched = (x) => !x.ctas.some((c) => /\/go\//.test(c.url)) && !J.any.test(x.txt);
+  const shape = (x) => ({ sends: x.items.length, button: x.ctas[0] ? x.ctas[0].text : null, landing: x.land,
+    reply: String(x.txt || '').slice(0, 160) });
+  const lessonPlans = async () => (await get(`lesson_plans?select=id&user_id=eq.${me.id}`)).length;
+  const stateOf = async () => { const [u] = await get(`users?select=conversation_state&id=eq.${me.id}`); return (u && u.conversation_state) || null; };
+  const waiting = (flow, payload) => ({
+    conversation_state: { flow, step: 'awaiting_topic', payload, stack: [], version: 1, updated_at: new Date().toISOString() },
+    conversation_state_expires_at: new Date(Date.now() + 3600e3).toISOString(),
+  });
+  const freshPhone = (n) => '9239' + String(Date.now()).slice(-7) + String(n);
+
+  async function driveJugnu() {
+    const ids = JUGNU_IDS.filter((id) => !done.has(id) && want(id));
+    if (!ids.length) return;
+    const blockJ = (reason) => { for (const id of ids) if (!done.has(id)) record(id, ...B(reason)); };
+    if (!fs.existsSync(path.join(root, 'bot/shared/handlers/jugnu-command.js'))) return blockJ('the Jugnu door (bot/shared/handlers/jugnu-command.js) is not on the commit under test');
+    const [who] = await get(`users?select=role,region,preferred_language,source,conversation_state,conversation_state_expires_at&id=eq.${me.id}`);
+    if (!who) return blockJ('the driver user could not be read back');
+    const sw = typeof api.setAppSetting === 'function' ? await api.setAppSetting('portal_child_test_sa', [me.id]) : { ok: false, err: 'no setAppSetting on this api' };
+    if (!sw || !sw.ok) return blockJ('needs portal_child_test_sa (a GLOBAL app_settings row) naming the driver: flipped only on the run\'s own local database (E2E_LOCAL_DB=1); unit-tested in tests/child-test/jugnu-door.test.js. ' + String((sw && sw.err) || '').slice(0, 120));
+    const up = await stack.restart('bot', JUGNU_ENV());
+    if (!up || !up.ok) return blockJ('could not restart the bot with the child-test gate naming the driver: ' + JSON.stringify(up).slice(0, 120));
+    // GB is read from users.region through the region registry (region_features); without the registry row the import
+    // source names GB instead (fde-region GB_SOURCES), exactly as a GB-imported leader.
+    const [gbRow] = await get('region_features?select=region,organization&region=eq.gilgit-baltistan');
+    const GB = gbRow ? { region: 'Gilgit-Baltistan', source: null } : { region: 'Gilgit-Baltistan', source: 'main_rumi_gb' };
+    const ICT = { region: 'Sihala', source: null };
+    const be = (role, where, lang = 'en', extra = {}) => api.setUser({ role, ...where, preferred_language: lang, conversation_state: null, conversation_state_expires_at: null, ...extra });
+    const gbVia = gbRow ? 'users.region (region_features)' : 'users.source main_rumi_gb (no region_features row for gilgit-baltistan)';
+    try {
+      // ── CT304: a leader it opens for → one button, signed in on the Learning Assessment ──
+      if (ids.includes('CT304')) {
+        s = t();
+        await be('coach', GB);
+        const lp0 = await lessonPlans();
+        const en = await jturn('Jugnu');
+        const lp1 = await lessonPlans();
+        await be('principal', ICT);
+        const ict = await jturn('Jugnu');
+        await be('coach', GB);
+        const urTyped = await jturn('جگنو');
+        // «جگنو» sent by a leader who reads Urdu (the scenario's "or sent by a leader who reads Urdu" names «جگنو»)
+        await be('coach', GB, 'ur');
+        const urReader = await jturn('جگنو');
+        record('CT304', ...V(opened(en, J.btnEn) && String(en.items[0].txt || '').includes(J.bodyEn) && lp1 === lp0
+          && opened(ict, J.btnEn) && opened(urTyped, J.btnUr) && opened(urReader, J.btnUr),
+          { gbCoach: shape(en), lessonPlansBefore: lp0, lessonPlansAfter: lp1, ictPrincipal: shape(ict), urduTyped: shape(urTyped), urduReader: shape(urReader), gbVia }), t() - s);
+      }
+
+      // ── CT307: every Jugnu word, any way it is typed, is the same request; a sentence that mentions it is the chat's ──
+      if (ids.includes('CT307')) {
+        s = t();
+        await be('coach', GB);
+        const words = ['jugnu', '/jugnu', 'reading game', 'readinggame', '/readinggame', 'جگنو', 'پڑھنے کا کھیل', 'ریڈنگ گیم',
+          'Jugnu!', '  JUGNU  ', 'Reading  Game.', 'جگنو۔'];
+        const each = [];
+        for (const w of words) {
+          const x = await jturn(w);
+          const btn = /[؀-ۿ]/.test(w) ? J.btnUr : J.btnEn;
+          each.push({ word: w, ok: opened(x, btn), button: x.ctas[0] ? x.ctas[0].text : null, sends: x.items.length, landing: x.land && x.land.page });
+        }
+        const sentence = await jturn('jugnu what is photosynthesis');
+        record('CT307', ...V(each.every((e) => e.ok) && untouched(sentence) && sentence.r.ok,
+          { words: each, sentence: shape(sentence) }), t() - s);
+      }
+
+      // ── CT314: a question waiting for its answer keeps the word ──
+      if (ids.includes('CT314')) {
+        s = t();
+        // The quiz's topic wait is the state QuizOrchestrator._promptForTopic stores (users.conversation_state, quiz /
+        // awaiting_topic): reaching it through /quiz needs a class list with parent numbers and the old /quiz path
+        // (TRANSCRIPT_QUIZ_ENABLED off), so the wait is stored as that step writes it. The video's is reached through /video.
+        await be('coach', GB, 'ur', waiting('quiz', { sessionId: null, language: 'ur', classId: null }));
+        const q = await jturn('جگنو');
+        const qState = await stateOf();
+        const quizTook = !(qState && qState.flow === 'quiz' && qState.step === 'awaiting_topic');
+        const quizEv = { reply: shape(q), quizStateCleared: quizTook };
+        // The lane provisions the Student Videos library, so /video opens it; without STUDENT_VIDEOS_FLOW_ID /video takes
+        // the runtime-generation path that asks for the topic (text-message.handler, "the existing contract").
+        const vUp = await stack.restart('bot', JUGNU_ENV({ VIDEO_GENERATION_ENABLED: 'true', STUDENT_VIDEOS_FLOW_ID: '' }));
+        let vEv = null, vOk = null;
+        if (vUp && vUp.ok) {
+          await be('coach', GB, 'en');
+          const ask = await jturn('/video');
+          const asked = (await stateOf()) || {};
+          if (asked.flow === 'video' && asked.step === 'awaiting_topic') {
+            const v = await jturn('jugnu');
+            const vState = await stateOf();
+            vOk = untouched(v) && !(vState && vState.flow === 'video' && vState.step === 'awaiting_topic');
+            vEv = { ask: String(ask.txt || '').slice(0, 100), reply: shape(v), videoStepAfter: (vState && vState.flow === 'video' && vState.step) || null };
+          } else vEv = { notWaiting: 'the /video turn did not leave the video waiting for its topic', ask: shape(ask), state: asked.flow || null };
+        } else vEv = { notWaiting: 'bot restart with VIDEO_GENERATION_ENABLED=true failed: ' + JSON.stringify(vUp).slice(0, 100) };
+        await stack.restart('bot', JUGNU_ENV());
+        const quizOk = untouched(q) && quizTook;
+        if (!quizOk || vOk === false) record('CT314', 'FAIL', { quiz: quizEv, video: vEv }, t() - s);
+        else if (vOk === null) record('CT314', 'BLOCKED', { reason: 'the video half could not be set up on this lane (see video); the quiz half held', quiz: quizEv, video: vEv }, t() - s);
+        else record('CT314', 'PASS', { quiz: quizEv, video: vEv }, t() - s);
+      }
+
+      // ── CT316: an ICT leader it does not open for → exactly today's path ──
+      if (ids.includes('CT316')) {
+        s = t();
+        const off = await api.setAppSetting('portal_child_test_sa', []);
+        if (!off || !off.ok) record('CT316', ...B('could not turn portal_child_test_sa off for the driver: ' + JSON.stringify(off).slice(0, 120)));
+        else {
+          await be('principal', ICT);
+          const each = [];
+          for (const w of ['جگنو', 'jugnu', 'reading game']) { const x = await jturn(w); each.push({ word: w, ok: untouched(x) && x.r.ok, ...shape(x) }); }
+          record('CT316', ...V(each.every((e) => e.ok), { words: each, offBy: 'portal_child_test_sa does not name the driver',
+            notDriven: '"exactly as before" is held as: a reply came, with no Learning Assessment line and no app link; the chat itself is the lane\'s cassette' }), t() - s);
+          await api.setAppSetting('portal_child_test_sa', [me.id]);
+        }
+      }
+
+      // ── CT308: a teacher's Jugnu is untouched (with the gate naming the driver) ──
+      if (ids.includes('CT308')) {
+        s = t();
+        const each = [];
+        await be('teacher', GB);
+        for (const w of ['Jugnu', 'جگنو', 'reading game']) { const x = await jturn(w); each.push({ where: 'GB', word: w, ok: untouched(x) && x.r.ok, ...shape(x) }); }
+        await be('teacher', ICT);
+        { const x = await jturn('Jugnu'); each.push({ where: 'ICT', word: 'Jugnu', ok: untouched(x) && x.r.ok, ...shape(x) }); }
+        record('CT308', ...V(each.every((e) => e.ok), { words: each, gbVia,
+          notDriven: '"exactly as before" is held as: a reply came, with no Learning Assessment line and no app link' }), t() - s);
+      }
+
+      // ── CT309: a GB leader it does not open for → one "not switched on" line, no button ──
+      if (ids.includes('CT309')) {
+        s = t();
+        const cases = [];
+        const off = await api.setAppSetting('portal_child_test_sa', []);
+        if (off && off.ok) {
+          await be('coach', GB);
+          const a = await jturn('Jugnu');
+          cases.push({ off: 'the portal switch does not name them', ok: a.r.ok && a.items.length === 1 && a.ctas.length === 0 && String(a.items[0].txt || '') === J.notOnEn, ...shape(a) });
+          await be('coach', GB, 'ur');
+          const b = await jturn('جگنو');
+          cases.push({ off: 'the portal switch does not name them (reads Urdu)', ok: b.r.ok && b.items.length === 1 && b.ctas.length === 0 && J.notOnUr.test(String(b.items[0].txt || '')), ...shape(b) });
+          await api.setAppSetting('portal_child_test_sa', [me.id]);
+        } else cases.push({ off: 'portal switch', ok: false, err: JSON.stringify(off).slice(0, 120) });
+        const r2 = await stack.restart('bot', JUGNU_ENV({ CHILD_TEST_COACH_IDS: '00000000-0000-4000-8000-0000000e2e09' }));
+        if (r2 && r2.ok) {
+          await be('coach', GB);
+          const c = await jturn('Jugnu');
+          cases.push({ off: 'not on the pilot list', ok: c.r.ok && c.items.length === 1 && c.ctas.length === 0 && String(c.items[0].txt || '') === J.notOnEn, ...shape(c) });
+        } else cases.push({ off: 'pilot list', ok: false, err: 'restart failed: ' + JSON.stringify(r2).slice(0, 100) });
+        await stack.restart('bot', JUGNU_ENV());
+        record('CT309', ...V(cases.every((c) => c.ok), { cases, gbVia,
+          notDriven: 'a gate that cannot be read needs a failing database read; the lane has no DB fault injection (jugnu-door.test.js "whose gate cannot be read")' }), t() - s);
+      }
+
+      // ── CT310: the deployment cannot make the signed link (no portal address) → one line saying so ──
+      if (ids.includes('CT310')) {
+        s = t();
+        const r0 = await stack.restart('bot', JUGNU_ENV({ PORTAL_URL: '' }));
+        if (!r0 || !r0.ok) record('CT310', ...B('could not restart the bot without PORTAL_URL: ' + JSON.stringify(r0).slice(0, 120)));
+        else {
+          await be('coach', GB);
+          const x = await jturn('Jugnu');
+          record('CT310', ...V(x.r.ok && x.items.length === 1 && x.ctas.length === 0 && String(x.items[0].txt || '') === J.noLinkEn && !x.txt.includes(J.notOnEn),
+            { ...shape(x), deployment: 'PORTAL_URL empty' }), t() - s);
+        }
+        await stack.restart('bot', JUGNU_ENV());
+      }
+
+      // ── CT312: no account, a child's handset and a parent keep today's path ──
+      if (ids.includes('CT312')) {
+        s = t();
+        const parts = {};
+        const stranger = freshPhone(1), childPhone = freshPhone(2);
+        const n = await jturn('jugnu', api.as(stranger));
+        parts.noAccount = { ok: untouched(n), ...shape(n) };
+        // A child's handset: the row a class-quiz join writes (students, phone, no list), read by student-ingress with
+        // STUDENT_MODE_ENABLED on. The verdict is read from the bot's own log (student_ingress.decided).
+        const ins = await write('POST', 'students', { phone: childPhone, student_name: 'E2E Jugnu child', self_reported_class: '3', is_active: true, list_id: null });
+        const rc = ins && ins.ok ? await stack.restart('bot', JUGNU_ENV({ STUDENT_MODE_ENABLED: 'true' })) : null;
+        if (!ins || !ins.ok) parts.child = { ok: null, why: 'could not write the child\'s students row: ' + (ins ? ins.status + ' ' + (await ins.text().catch(() => '')).slice(0, 120) : 'no response') };
+        else if (!rc || !rc.ok) parts.child = { ok: null, why: 'restart with STUDENT_MODE_ENABLED failed: ' + JSON.stringify(rc).slice(0, 100) };
+        else {
+          const log = path.join(stack.runDir(), 'bot.log');
+          let from = 0; try { from = fs.statSync(log).size; } catch (_) { from = 0; }
+          const c = await jturn('jugnu', api.as(childPhone));
+          // The bot's log is pretty-printed: the event's fields follow its header line, one per line.
+          let lines = [];
+          try {
+            const fd = fs.openSync(log, 'r'); const len = fs.statSync(log).size - from; const buf = Buffer.alloc(Math.max(0, len));
+            fs.readSync(fd, buf, 0, buf.length, from); fs.closeSync(fd);
+            const all = buf.toString('utf8').replace(/\x1b\[[0-9;]*m/g, '').split('\n');
+            all.forEach((l, i) => { if (/INFO: student_ingress\.decided/.test(l)) lines.push(all.slice(i, i + 10).filter((x) => /mode:|reason:/.test(x)).map((x) => x.trim()).join(' ')); });
+          } catch (_) { lines = []; }
+          const asChild = lines.some((l) => /mode: "student"/.test(l));
+          parts.child = { ok: asChild ? untouched(c) && c.r.ok : null, decided: lines.map((l) => l.slice(0, 200)).slice(0, 2), ...shape(c),
+            ...(asChild ? {} : { why: 'the handset was not decided a child on this lane (no student_ingress.decided mode student in bot.log)' }) };
+        }
+        await write('DELETE', `students?phone=eq.${childPhone}`);
+        if (rc && rc.ok) await stack.restart('bot', JUGNU_ENV());
+        // An account that is neither a teacher nor a leader: on NIETE users.role allows teacher, principal, coach and
+        // unregistered only (users_role_check), so a parent's account is role unregistered.
+        const nr = await be('unregistered', GB);
+        if (!nr || !nr.ok) parts.neither = { ok: null, why: 'could not set the driver\'s role to unregistered: ' + JSON.stringify(nr).slice(0, 100) };
+        else { const p = await jturn('jugnu'); parts.neither = { ok: untouched(p), role: 'unregistered', ...shape(p) }; }
+        for (const ph of [stranger, childPhone]) await write('DELETE', `users?phone_number=eq.${ph}`);
+        const vals = Object.values(parts).map((x) => x.ok);
+        if (vals.includes(false)) record('CT312', 'FAIL', parts, t() - s);
+        else if (vals.includes(null)) record('CT312', 'BLOCKED', { reason: 'a case could not be set up on this lane (the one with ok:null says why); the others held', ...parts }, t() - s);
+        else record('CT312', 'PASS', { ...parts, notDriven: '"answered by the tutor" is held as: a reply came, with no Learning Assessment line and no app link (bot/tests/first-touch/one-door-child-word.test.js)' }, t() - s);
+      }
+    } finally {
+      await api.setUser({ role: who.role, region: who.region, preferred_language: who.preferred_language, source: who.source,
+        conversation_state: who.conversation_state, conversation_state_expires_at: who.conversation_state_expires_at }).catch(() => null);
+      if (typeof api.restoreAppSettings === 'function') await api.restoreAppSettings().catch(() => null);
+      await stack.restart('bot', CT21_ENV);   // the stack CT21 left, which the /egra chain below starts from
+      blockJ('not reached: an earlier Jugnu step stopped');
+    }
+  }
+
   try {
     await api.resetFlow();
     // ── gate (text) ──
@@ -274,6 +556,13 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
     }
 
     // ── today's list ──
+    // ── Jugnu (CT304–CT316, bd-q8wt5e.41.6): a leader's "Jugnu" word gets one Learning Assessment button ──
+    // bot/shared/handlers/jugnu-command.js. Driven on the run's local stack: the bot restarted with the child-test gate
+    // naming the driver (CHILD_TEST_REGIONS with gilgit-baltistan, CHILD_TEST_COACH_IDS = the driver), the portal's
+    // portal_child_test_sa switch (a GLOBAL app_settings row, so local database only) naming the driver, and the
+    // driver's role/region set per case. Restored to the CT21 stack (CHILD_TEST_ENABLED on) before the chain below.
+    if (want(JUGNU_IDS)) await driveJugnu();
+
     await api.setRole('coach'); await unassignSim(); await assignSim();
     s = t();
     const L1 = await turn(() => api.sendWait('/egra'));

@@ -1284,12 +1284,14 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # opens for gets its link. Driven through the real text handler, the real gate and the real /go router in
   # tests/child-test/jugnu-door.test.js; the roster, the second visit and the region through the coach app's API, the
   # real draw and store in tests/child-test/L3/sa-add-child-empty-roster.test.js, draw-region.test.js and
-  # sa-game-draw-region.test.js. The child-test mock driver drives /egra only (CT01-CT99), so these are @no-mock-driver.
+  # sa-game-draw-region.test.js. The coach app's pages are @no-mock-driver; the WhatsApp Jugnu door is driven on the mock lane.
 
   # ── POSITIVE ──
-  @e2e @wip @draft @config-gated @P1 @CT304 @no-mock-driver
-  # No mock driver: the child-test driver drives the /egra conversation only (CT01-CT99). Asserted through the real text
-  # handler, the real gate and the real /go router in tests/child-test/jugnu-door.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT304
+  # Mock lane: the child-test driver restarts the bot with the gate naming the driver, turns portal_child_test_sa on for
+  # it (local database only), sends the words as a GB coach, an ICT principal and an Urdu reader, and verifies the button's
+  # token lands on /portal/leader/assess for the driver. Also asserted through the real text handler, the real gate and
+  # the real /go router in tests/child-test/jugnu-door.test.js.
   Scenario: A leader the Learning Assessment opens for types "Jugnu" and gets one button that opens it, signed in
     Given the NIETE bot chat is open on a COACH account in Gilgit-Baltistan, with no quiz, video or other question waiting for an answer
     And the child test is on for them: their region is a child-test region, they are on the pilot list, and the coach app's Learning Assessment switch names them
@@ -1313,9 +1315,10 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the ICT school's children are recorded as ICT's, exactly as every list before
     And a school whose region is blank or not a listed region, or whose region cannot be read at that moment, is recorded as ICT's, and the list is still drawn
 
-  @e2e @wip @draft @config-gated @P2 @CT307 @no-mock-driver
-  # No mock driver: the child-test driver drives the /egra conversation only (CT01-CT99). Asserted through the real text
-  # handler, the real gate and the real /go router in tests/child-test/jugnu-door.test.js.
+  @e2e @wip @draft @config-gated @P2 @CT307
+  # Mock lane: the child-test driver sends all twelve forms as a GB coach the page opens for, each must bring the one
+  # button, then the sentence, which must not. Also asserted through the real text handler, the real gate and the real
+  # /go router in tests/child-test/jugnu-door.test.js.
   Scenario: Every Jugnu word, written any of the ways leaders type it, is the same request
     Given the NIETE bot chat is open on a COACH account the Learning Assessment opens for
     When I send each of "jugnu", "/jugnu", "reading game", "readinggame", "/readinggame", «جگنو», «پڑھنے کا کھیل» and «ریڈنگ گیم»
@@ -1323,9 +1326,10 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then each one gets the same single message with the Jugnu button
     And a sentence that only mentions Jugnu, such as "jugnu what is photosynthesis", is answered by the chat as before
 
-  @e2e @wip @draft @config-gated @P1 @CT314 @no-mock-driver
-  # No mock driver: the waiting states are set up by other features' flows. Asserted through the real text handler in
-  # tests/child-test/jugnu-door.test.js ("an open conversation keeps the word").
+  @e2e @wip @draft @config-gated @P1 @CT314
+  # Mock lane: the child-test driver stores the quiz's topic wait as /quiz stores it (users.conversation_state) and
+  # reaches the video's through /video (VIDEO_GENERATION_ENABLED on), as a leader the page opens for. Also asserted
+  # through the real text handler in tests/child-test/jugnu-door.test.js ("an open conversation keeps the word").
   Scenario: A question waiting for an answer keeps the word: "Jugnu" is taken as that answer, never as the Learning Assessment
     Given a teacher or a leader has asked for a quiz and Rumi is waiting for the quiz topic
     When they reply «جگنو»
@@ -1335,27 +1339,30 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   # ── NEGATIVE ──
 
-  @e2e @wip @draft @config-gated @P1 @CT316 @no-mock-driver
-  # No mock driver: the child-test driver drives the /egra conversation only (CT01-CT99). Asserted through the real text
-  # handler in tests/child-test/jugnu-door.test.js ("an ICT leader the Learning Assessment does not open for").
+  @e2e @wip @draft @config-gated @P1 @CT316
+  # Mock lane: the child-test driver sends the three words as an ICT principal the portal switch does not name. Also
+  # asserted through the real text handler in tests/child-test/jugnu-door.test.js ("an ICT leader the Learning
+  # Assessment does not open for").
   Scenario: An ICT leader the Learning Assessment does not open for gets exactly today's reply to "Jugnu"
     Given the NIETE bot chat is open on an ICT principal or coach account the Learning Assessment does not open for
     When I send «جگنو», "jugnu" or "reading game"
     Then the message is answered exactly as it was before this change
     And there is no Learning Assessment line and no button
 
-  @e2e @wip @draft @config-gated @P1 @CT308 @persona:teacher @no-mock-driver
-  # No mock driver: the child-test driver drives the /egra conversation only (CT01-CT99). Asserted through the real text
-  # handler in tests/child-test/jugnu-door.test.js ("a teacher's Jugnu is exactly today's").
+  @e2e @wip @draft @config-gated @P1 @CT308 @persona:teacher
+  # Mock lane: the child-test driver sends the words as a GB and an ICT teacher with the gate naming the driver. Also
+  # asserted through the real text handler in tests/child-test/jugnu-door.test.js ("a teacher's Jugnu is exactly
+  # today's").
   Scenario: A teacher's "Jugnu" is not taken by the Learning Assessment: it is answered exactly as before
     Given the NIETE bot chat is open on a TEACHER account, in Gilgit-Baltistan or in an ICT sector
     When I send "Jugnu", or any other Jugnu word
     Then I get no Learning Assessment button and no Learning Assessment line
     And the message is answered exactly as it was before this change
 
-  @e2e @wip @draft @config-gated @P1 @CT309 @no-mock-driver
-  # No mock driver: the child-test driver drives the /egra conversation only (CT01-CT99). Asserted through the real text
-  # handler, the real gate and the real /go router in tests/child-test/jugnu-door.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT309
+  # Mock lane: the child-test driver turns it off for a GB coach by the portal switch (in English and in Urdu) and by the
+  # pilot list (bot restarted); the unreadable gate needs a failing database read and is asserted only through the real
+  # text handler, the real gate and the real /go router in tests/child-test/jugnu-door.test.js.
   Scenario: A Gilgit-Baltistan leader the Learning Assessment does not open for is told so in one line, and no button to a page that would refuse them
     Given the NIETE bot chat is open on a COACH account in Gilgit-Baltistan, with nothing waiting for an answer
     And the child test is NOT on for them: their region is not a child-test region, or they are not on the pilot list, or the coach app's Learning Assessment switch does not name them
@@ -1365,8 +1372,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And a leader who reads Urdu gets the line in Urdu
     And when the leader's switches cannot be read at that moment, the message is answered as before, never with that line
 
-  @e2e @wip @draft @config-gated @P2 @CT310 @no-mock-driver
-  # No mock driver: needs a deployment with no portal address or signing key. Asserted in tests/child-test/jugnu-door.test.js.
+  @e2e @wip @draft @config-gated @P2 @CT310
+  # Mock lane: the child-test driver restarts the bot with PORTAL_URL empty, then restores it. Also asserted in
+  # tests/child-test/jugnu-door.test.js.
   Scenario: When the link cannot be made, the leader is told so and where to find the page
     Given the Learning Assessment opens for this coach but this deployment cannot make the signed-in link
     When I send "Jugnu"
@@ -1375,9 +1383,10 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
 
   # ── EDGE ──
-  @e2e @wip @draft @P2 @CT312 @no-mock-driver
-  # No mock driver: a child's handset is set up by the quiz join, not the driver's account. Asserted in
-  # tests/child-test/jugnu-door.test.js and bot/tests/first-touch/one-door-child-word.test.js.
+  @e2e @wip @draft @P2 @CT312
+  # Mock lane: the child-test driver sends from a fresh number, from a handset with a quiz-joined child's students row
+  # (STUDENT_MODE_ENABLED on), and as a parent. Also asserted in tests/child-test/jugnu-door.test.js and
+  # bot/tests/first-touch/one-door-child-word.test.js.
   Scenario: Someone with no account, a child's handset and a parent keep today's path for "Jugnu"
     Given a number with no NIETE account, a child's handset, or an account that is neither a teacher nor a leader
     When "Jugnu" is sent
