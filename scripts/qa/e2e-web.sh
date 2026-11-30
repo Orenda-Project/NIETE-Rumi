@@ -34,6 +34,11 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 FEATURES_DIR="$REPO/.claude/qa/web/features"
 log() { echo "[e2e-web] $*" >&2; }
+# The run row is written by the SHARED engine's ledger.py, borrowed through the .claude/qa/engine link. A fresh clone or
+# worktree has no link until link-engine.sh runs (npm install does it), and the row step then died on "No module named
+# 'ledger'" (bd-q8wt5e.21). Link it first; link-engine.sh never fails a run, and says nothing when there is no engine.
+[ -d "$REPO/.claude/qa/engine/bin" ] || (cd "$REPO" && bash scripts/qa/link-engine.sh --quiet) >/dev/null 2>&1 || true
+[ -d "$REPO/.claude/qa/engine/bin" ] || log "no QA engine linked at .claude/qa/engine (bash scripts/qa/link-engine.sh) — the run row cannot be written"
 
 known_features() { ls "$FEATURES_DIR" 2>/dev/null | sed -n 's/\.cjs$//p' | tr '\n' ' '; }
 
@@ -42,6 +47,22 @@ slot_ports() { local n=$1
   printf '%s\n' "MOCK_PORT=$((4010+n))" "E2E_BOT_PORT=$((3100+n))" "E2E_REDIS_PORT=$((6390+n))" "E2E_WORKER_HEALTH_PORT=$((3201+n))" \
                  "E2E_SUPABASE_PORT=$((54400+n))" "LOCAL_DB_REST_PORT=$((54500+n))" "LOCAL_R2_PORT=$((54600+n))" \
                  "PORTAL_PORT=$((4100+n))"; }
+# Slots are CLAIMED machine-wide, in the lock dir and with the rule of .claude/qa/engine/bin/run-suite.sh (bd-9157r.3.2):
+# both lanes map slot n to the same ports, and a stack listens on nothing for its first minutes. Probing ports alone, a
+# mock run took slot 6 while a web shard was still booting there, met the web bot on :3106 ("refusing to drive"), and
+# its `down` killed every listener on the slot's ports — the web stack's bot, worker, mock, file store and Redis
+# (parallel-20261130-100850-web-quiz-child-page-3of4; bd-q8wt5e.21). A claim is a directory holding the claimant's
+# pid; a dead pid, or no pid after 60 s, is stale.
+SLOT_LOCKS="${E2E_SLOT_LOCK_DIR:-${TMPDIR:-/tmp}/e2e-mock-slots}"; SLOT_LOCKS="${SLOT_LOCKS%/}"
+slot_held() { local d="$SLOT_LOCKS/slot-$1" p age
+  [ -d "$d" ] || return 1
+  p=$(cat "$d/pid" 2>/dev/null)
+  if [ -n "$p" ]; then kill -0 "$p" 2>/dev/null; return $?; fi
+  age=$(( $(date +%s) - $(stat -f %m "$d" 2>/dev/null || stat -c %Y "$d" 2>/dev/null || echo 0) )); [ "$age" -lt 60 ]; }
+slot_claim() {   # $1 slot [$2 pid, default this shell; "" = claim with no pid yet (held 60 s)]
+  slot_held "$1" && return 1; rm -rf "$SLOT_LOCKS/slot-$1" 2>/dev/null; mkdir -p "$SLOT_LOCKS" 2>/dev/null
+  mkdir "$SLOT_LOCKS/slot-$1" 2>/dev/null || return 1
+  [ "${2-$$}" = "" ] || echo "${2-$$}" > "$SLOT_LOCKS/slot-$1/pid"; }
 slot_free() { local p; for p in $(slot_ports "$1" | sed 's/^[A-Z0-9_]*=//'); do
   (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null && return 1; done; return 0; }
 
@@ -101,6 +122,20 @@ print(json.dumps(row))
 PY
 }
 
+# --- a failed run's server logs (bd-q8wt5e.21): teardown removes the run dir, and with it the only record of what the
+# portal, bot and worker said while a scenario failed. On a failure their logs (never the run's .env or keys) go into
+# the evidence dir first, as server-logs/. A passing run keeps none.
+save_logs() {   # $1 run dir  $2 evidence dir  $3 the run's exit code
+  [ "$3" = 0 ] && return 0
+  [ -d "$1" ] || return 0
+  local f rel n=0
+  while IFS= read -r f; do
+    rel="${f#"$1"/}"; mkdir -p "$2/server-logs/$(dirname "$rel")" && cp "$f" "$2/server-logs/$rel" && n=$((n + 1))
+  done < <(find "$1" -maxdepth 2 -type f -name '*.log' ! -path "$1/src/*" ! -path "$1/portal/*" 2>/dev/null)
+  [ "$n" -gt 0 ] && log "kept $n server log(s) of the failed run: $2/server-logs/"
+  return 0
+}
+
 # --- args ------------------------------------------------------------------------------------------------------
 FEATURE="" SLOT="" ONLY="" REQ_HEADED="" KEEP="" PLAN="" ROW_FROM="" RUN_ID="" COMMIT="" PARALLEL="" SHARD=""
 while [ $# -gt 0 ]; do case "$1" in
@@ -109,7 +144,9 @@ while [ $# -gt 0 ]; do case "$1" in
   --print-plan) PLAN=1; shift;;
   --parallel) PARALLEL=1; shift;;
   --shard) SHARD="$2"; shift 2;;
-  --row-from) ROW_FROM="$2"; shift 2;; --run-id) RUN_ID="$2"; shift 2;; --commit) COMMIT="$2"; shift 2;;
+  --row-from) ROW_FROM="$2"; shift 2;;
+  --run-id) RUN_ID="$2"; shift 2;; --commit) COMMIT="$2"; shift 2;;
+  --save-logs) save_logs "${2:-}" "${3:-}" "${4:-1}"; exit $?;;   # <run dir> <evidence dir> <rc> (the teardown's step)
   -h|--help) sed -n '2,30p' "$0"; exit 0;;
   -*) log "unknown option $1"; exit 2;;
   *) FEATURE="$1"; shift;;
@@ -173,6 +210,13 @@ if [ -n "$PARALLEL" ]; then
   # ONE run: its children share one run id (<this>-<feature>, like run-suite.sh's BASE_ID-<feature>) and commit
   # nothing themselves (E2E_NO_COMMIT=1) — the parent commits every row once, after the last child finishes.
   PRUN="parallel-$(date +%Y%m%d-%H%M%S)"
+  # The build stamp is handed to every child (bd-q8wt5e.21): with portal/ dirty a child's own stamp is "dirty-<now>",
+  # never the one the parent built, so every child rebuilt at once and their npm ci in one portal/node_modules clashed
+  # (ENOTEMPTY, then "vite: command not found" — parallel-20261127-141022). A child given the stamp never rebuilds.
+  DIST="$REPO/dashboard/portal-frontend/dist"
+  want="$(git -C "$REPO" rev-parse HEAD:portal 2>/dev/null)"
+  [ -n "$(git -C "$REPO" status --porcelain -- portal 2>/dev/null)" ] && want="dirty-$(date +%s)"
+  export E2E_WEB_PORTAL_TREE="$want"
 
   if [ -n "$PLAN" ]; then
     echo "PARALLEL=$NPAR"
@@ -181,7 +225,7 @@ if [ -n "$PARALLEL" ]; then
     for u in "${!UF[@]}"; do
       f="${UF[$u]}"
       # shellcheck disable=SC2046
-      E2E_NO_COMMIT=1 bash "$0" "$f" --slot $((5 + i)) --run-id "$PRUN-${UN[$u]}" $(child_args "$f") ${UK[$u]:+--shard ${UK[$u]}} $passthru --print-plan
+      E2E_NO_COMMIT=1 E2E_SLOT_CLAIMED=1 bash "$0" "$f" --slot $((5 + i)) --run-id "$PRUN-${UN[$u]}" $(child_args "$f") ${UK[$u]:+--shard ${UK[$u]}} $passthru --print-plan
       i=$((i + 1))
     done
     exit 0
@@ -193,9 +237,6 @@ if [ -n "$PARALLEL" ]; then
     log "installing headless Chromium (once per machine)…"
     (cd "$REPO/portal" && npx --no-install playwright-core install chromium >&2) || { log "Chromium install failed"; exit 6; }
   fi
-  DIST="$REPO/dashboard/portal-frontend/dist"
-  want="$(git -C "$REPO" rev-parse HEAD:portal 2>/dev/null)"
-  [ -n "$(git -C "$REPO" status --porcelain -- portal 2>/dev/null)" ] && want="dirty-$(date +%s)"
   if [ "$(cat "$DIST/.portal-tree" 2>/dev/null)" != "$want" ]; then
     log "building the portal SPA once for ${#FEATS[@]} parallel runs…"
     (cd "$REPO" && npm ci --prefix portal --no-audit --no-fund >&2 && npm run build --prefix portal >&2 \
@@ -216,11 +257,12 @@ if [ -n "$PARALLEL" ]; then
     while [ "$(running)" -ge "$NPAR" ]; do sleep 1; done
     s=""; for n in 5 6 7 8 9 10 11 12 13 14 15 16; do
       slot_busy "$n" && continue
-      slot_free "$n" && { s=$n; break; }
+      slot_free "$n" && slot_claim "$n" "" && { s=$n; break; }
     done
     [ -n "$s" ] || { log "no free port slot for $name"; continue; }
     # shellcheck disable=SC2046
-    E2E_NO_COMMIT=1 bash "$0" "$f" --slot "$s" --run-id "$PRUN-$name" $(child_args "$f") ${UK[$u]:+--shard ${UK[$u]}} $passthru >"$LOGDIR/$name.log" 2>&1 &
+    E2E_NO_COMMIT=1 E2E_SLOT_CLAIMED=1 bash "$0" "$f" --slot "$s" --run-id "$PRUN-$name" $(child_args "$f") ${UK[$u]:+--shard ${UK[$u]}} $passthru >"$LOGDIR/$name.log" 2>&1 &
+    echo "$!" > "$SLOT_LOCKS/slot-$s/pid"   # the claim is the child's from here: it lapses when the child ends
     PIDS+=($!); NAMES+=("$name"); SLOTS+=("$s")
     log "  started $name (slot $s, portal :$((4100 + s)))"
     sleep 2   # stagger stack start-ups: each one clones a database from the same template
@@ -245,9 +287,13 @@ if [ -z "$FEATURE" ] || [ ! -f "$FEATURES_DIR/$FEATURE.cjs" ]; then
   log "no web feature '${FEATURE}'. Known: $(known_features)"; exit 2; fi
 
 if [ -z "$SLOT" ]; then
-  SLOT=5; for n in 5 6 7 8 9; do slot_free "$n" && { SLOT=$n; break; }; done
+  SLOT=5; for n in 5 6 7 8 9; do slot_held "$n" && continue; slot_free "$n" && { SLOT=$n; break; }; done
 fi
 case "$SLOT" in ''|*[!0-9]*) log "--slot must be a number"; exit 2;; esac
+# a slot another live run has claimed (a mock run, or a web run still starting) is never shared; a parallel parent
+# claimed this child's slot for it (E2E_SLOT_CLAIMED)
+if [ -z "${E2E_SLOT_CLAIMED:-}" ] && slot_held "$SLOT"; then
+  log "slot $SLOT is claimed by another run (pid $(cat "$SLOT_LOCKS/slot-$SLOT/pid" 2>/dev/null || echo '?')) — pick another --slot, or leave --slot off"; exit 2; fi
 DATA="${DATA:-demo}"
 # A test stack needs a handful of portal DB connections, not the production pool of 20 (dashboard/config/database.js):
 # four parallel stacks at 20 exhausted the local Postgres (max_connections 100, "sorry, too many clients already").
@@ -275,8 +321,21 @@ fi
 export WEB_HEADED="$HEADED"
 if [ "$HEADED" = 1 ]; then export WEB_SLOWMO="${WEB_SLOWMO:-600}"; else export WEB_SLOWMO=0; fi
 
+# --- build freshness: rebuild when portal/ is not what the bundle was built from ---------------------------------
+# A parallel child is handed the stamp its parent just built (E2E_WEB_PORTAL_TREE) and never rebuilds: children building
+# at once clash in portal/node_modules.
+DIST="$REPO/dashboard/portal-frontend/dist"
+REBUILD=0
+if [ -n "${E2E_WEB_PORTAL_TREE:-}" ]; then want="$E2E_WEB_PORTAL_TREE"
+else
+  want="$(git -C "$REPO" rev-parse HEAD:portal 2>/dev/null)"
+  [ -n "$(git -C "$REPO" status --porcelain -- portal 2>/dev/null)" ] && want="dirty-$(date +%s)"
+  [ "$(cat "$DIST/.portal-tree" 2>/dev/null)" = "$want" ] || REBUILD=1
+fi
+if [ "$REBUILD" = 1 ]; then export PORTAL_REBUILD=1; else unset PORTAL_REBUILD; fi
+
 if [ -n "$PLAN" ]; then
-  slot_ports "$SLOT"; echo "DATA=$DATA"; echo "RUN_DIR=$RUN_DIR"; echo "EVIDENCE=$EVIDENCE_REL"; echo "FEATURE=$FEATURE"; echo "BASE_URL=$BASE_URL"; echo "HEADED=$HEADED"; echo "MOCK_URL=http://127.0.0.1:$((4010+SLOT))"; echo "ONLY=$ONLY"; echo "SHARD=$SHARD"; echo "DB_POOL_SIZE=$DB_POOL_SIZE"; printf '%s\n' $PORTAL_ENV_OVERRIDES; echo "LEDGER_COMMIT=$([ -n "${E2E_NO_COMMIT:-}" ] && echo off || echo on)"
+  slot_ports "$SLOT"; echo "DATA=$DATA"; echo "RUN_DIR=$RUN_DIR"; echo "EVIDENCE=$EVIDENCE_REL"; echo "FEATURE=$FEATURE"; echo "BASE_URL=$BASE_URL"; echo "HEADED=$HEADED"; echo "MOCK_URL=http://127.0.0.1:$((4010+SLOT))"; echo "ONLY=$ONLY"; echo "SHARD=$SHARD"; echo "DB_POOL_SIZE=$DB_POOL_SIZE"; printf '%s\n' $PORTAL_ENV_OVERRIDES; echo "LEDGER_COMMIT=$([ -n "${E2E_NO_COMMIT:-}" ] && echo off || echo on)"; echo "PORTAL_REBUILD=$REBUILD"; echo "SLOT_LOCK=$SLOT_LOCKS/slot-$SLOT"
   exit 0
 fi
 
@@ -287,15 +346,14 @@ if ! (cd "$REPO/portal" && node -e "require('fs').accessSync(require('playwright
   (cd "$REPO/portal" && npx --no-install playwright-core install chromium >&2) || { log "Chromium install failed"; exit 6; }
 fi
 
-# --- build freshness: rebuild when portal/ is not what the bundle was built from ---------------------------------
-DIST="$REPO/dashboard/portal-frontend/dist"
-want="$(git -C "$REPO" rev-parse HEAD:portal 2>/dev/null)"
-[ -n "$(git -C "$REPO" status --porcelain -- portal 2>/dev/null)" ] && want="dirty-$(date +%s)"
-[ "$(cat "$DIST/.portal-tree" 2>/dev/null)" = "$want" ] || export PORTAL_REBUILD=1
-
 # --- up ----------------------------------------------------------------------------------------------------------
 while IFS= read -r kv; do export "${kv?}"; done < <(slot_ports "$SLOT")
 export DATA
+if [ -z "${E2E_SLOT_CLAIMED:-}" ]; then
+  slot_claim "$SLOT" "$$" || { log "slot $SLOT was claimed by another run just now — run again"; exit 2; }
+  # given back when this run ends — unless --keep leaves the stack up (its listening ports then guard it)
+  [ -z "$KEEP" ] && trap 'rm -rf "$SLOT_LOCKS/slot-$SLOT" 2>/dev/null' EXIT
+fi
 log "run $RUN_ID · slot $SLOT · portal :$PORTAL_PORT · data $DATA"
 mkdir -p "$RUN_DIR"
 bash "$REPO/scripts/dev-portal.sh" up "$RUN_DIR" >"$RUN_DIR/up.log" 2>&1
@@ -338,7 +396,9 @@ fi
 if [ -n "$KEEP" ]; then
   log "kept up: http://localhost:$PORTAL_PORT/portal/login · stop with: bash scripts/dev-portal.sh down \"$RUN_DIR\""
 else
-  bash "$REPO/scripts/dev-portal.sh" down "$RUN_DIR" >/dev/null 2>&1; rm -rf "$RUN_DIR"
+  bash "$REPO/scripts/dev-portal.sh" down "$RUN_DIR" >/dev/null 2>&1
+  save_logs "$RUN_DIR" "$EVIDENCE" "$rc"   # after down, so the logs are complete; before rm -rf, so they survive
+  rm -rf "$RUN_DIR"
 fi
 log "evidence: $EVIDENCE_REL/"
 exit $rc
