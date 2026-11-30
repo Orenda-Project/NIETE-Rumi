@@ -978,6 +978,9 @@ async function process(payload) {
     return null;
   };
 
+  // bd-ehz254.20: the same clock withTimeout starts below, handed to the ladder so it never starts
+  // a call that cannot finish before AUTHOR_TIMEOUT.
+  const authorDeadlineAt = Date.now() + authorTimeoutMs();
   try {
     const result = await withTimeout((async () => {
       tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'lp612-'));
@@ -1077,6 +1080,7 @@ async function process(payload) {
       const reused = await reuseFromPreviousVersion();
       const authored = reused || await authorLessonPlan({
         segment, lang, model, rounds: authorRounds(), correlationId, renderCheck,
+        deadlineAt: authorDeadlineAt,
         // bd-oak77.11. What a previous attempt already paid for, when there was one. `undefined`
         // when there was not, which is every first attempt and therefore the overwhelming majority
         // of runs — the ladder's behaviour is unchanged for them.
