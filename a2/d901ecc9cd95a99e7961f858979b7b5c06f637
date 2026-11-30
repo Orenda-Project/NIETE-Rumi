@@ -2,3 +2,4 @@
 {"ts":"2026-11-30T11:58:42Z","hook":"commit-e2e","event":"driver-missing","switch":"","detail":"not driven: a new scenario has no driver (child-test)","sha":"a2d901ecc9cd","branch":"bd-q8wt5e.41.7-sbx","user":"Mah Noor"}
 {"ts":"2026-11-30T11:58:45Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=child-test spec_sync=true","sha":"a2d901ecc9cd","branch":"bd-q8wt5e.41.7-sbx","user":"Mah Noor"}
 {"ts":"2026-11-30T11:58:50Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"efeccaaf-eb60-49c6-aa20-91b1c93ca8bb","sha":"a2d901ecc9cd","branch":"bd-q8wt5e.41.7-sbx","user":"Mah Noor"}
+{"ts":"2026-11-30T11:59:24Z","hook":"pre-push","event":"pushed-undriven","switch":"","detail":"bd-q8wt5e.41.7-sbx: E-NODRIVER:child-test","sha":"a2d901ecc9cd","branch":"bd-q8wt5e.41.7-sbx","user":"Mah Noor"}
