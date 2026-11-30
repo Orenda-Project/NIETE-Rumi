@@ -7,5 +7,9 @@
   "lesson-plan": {},
   "observe": {
     "OBS64": "product defect bd-l74yze, found 2026-10-06 on the mock lane: re-saving a visit UNCHANGED through \"Change the date or time\" sends the teacher observation_visit_rescheduled. observe-schedule.service.js rescheduleById (:209-227) notifies unconditionally; saveSchedule (:105-107) guards on a real date/slot change and rescheduleById does not"
+  },
+  "child-assess-coach": {
+    "CT175": "product defect bd-q8wt5e.43, found 2026-11-30 on the web lane: Absent promotes the alternate with the lowest draw_rank across sections (draw/index.js promoteAndTopUp), not the first alternate the list shows (listFor sorts by section, then rank): shown [Saad (A, rank 3), Umar (B, rank 1)], Umar moved up",
+    "CT311": "product defect bd-q8wt5e.44, found 2026-11-30 on the web lane: a school no longer the coach's answers its list 404 {status:'not_found'} with no reason, and the page (LeaderAssess.tsx errorOf reads data.reason only) shows 'Could not load. Check the internet and try again.' instead of 'This school is not on your list.'; and product defect bd-q8wt5e.45 (same day): the added-before-the-list answer's list.grade is rows[0].grade of an unordered read (draw/index.js listFor, store.js listVisitDraws), so the drawn Grade 5 list can read Grade 3"
   }
 }
