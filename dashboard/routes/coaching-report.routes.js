@@ -37,7 +37,7 @@ const pageTime = require('../services/report-page-time');
 const deliveryFixes = require('../../bot/shared/services/coaching/report-delivery-switch');
 const { cachedSwitch } = require('../../bot/shared/services/settings/switch-cache');
 const { fetchFrom: pageQuizSwitch, LANGS: QUIZ_LANGS, SURFACES: QUIZ_SURFACES } = require('../../bot/shared/services/quiz/report-page-quiz');
-const { renderQuizPage, renderQuizEmbed, renderQuizBlock, BEACON_EVENTS, NOTICE } = require('../services/report-quiz-page');
+const { renderQuizPage, renderQuizEmbed, renderQuizBlock, BEACON_EVENTS, NOTICE, FRESH_TAP_MS } = require('../services/report-quiz-page');
 // The portal's OWN sink (the bot's loggers need pino, which this service does not install).
 const telemetry = require('../services/telemetry.service');
 
@@ -356,6 +356,13 @@ function createCoachingReportRouter(opts = {}) {
     return `frame-ancestors 'self'${portal ? ` ${portal}` : ''}`;
   };
   const wantsJson = (req) => /application\/json/i.test(String(req.get('accept') || ''));
+  // QF-PB1: the portal's make on a lesson with no quiz yet queues the job and redirects before the job writes the row.
+  // The 303 carries the tap's time; within FRESH_TAP_MS of it the portal's held / none answer is the quiz being made.
+  const tapOf = (q) => {
+    const at = Number(q && q.tap);
+    const age = Date.now() - at;
+    return Number.isFinite(at) && age >= -5000 && age < FRESH_TAP_MS;
+  };
   const quizEvent = (name, v, props) => log({ coachingSessionId: v.sessionId, userId: v.userId, ...props }, name);
 
   const quizPage = async (req, res) => {
@@ -375,8 +382,9 @@ function createCoachingReportRouter(opts = {}) {
     const fromPortal = !embed && req.query.from === 'portal';
     const surface = embed || fromPortal ? 'portal' : 'cq';
     // The bot unreachable: the made quiz's message as the report has it, else the /quiz door.
-    const model = (await quizModel(v.sessionId, v.userId, surface))
+    let model = (await quizModel(v.sessionId, v.userId, surface))
       || (data.quizMessage ? { state: 'ready', message: data.quizMessage, questions: [], pdf: false, preview: null } : { state: 'none' });
+    if (surface === 'portal' && (model.state === 'held' || model.state === 'none') && tapOf(req.query)) model = { ...model, state: 'making' };
     log({ outcome: 'ok', sessionId: v.sessionId, userId: v.userId, language, screen: 'quiz', state: model.state, ...(surface === 'portal' ? { surface } : {}) });
     const topic = data.session && data.session.analysis_data && data.session.analysis_data.topic;
     const token = String(req.params.token);
@@ -400,7 +408,9 @@ function createCoachingReportRouter(opts = {}) {
     if (r.status === 404) return res.status(404).type('html').send(renderMessagePage('not_found'));
     if (r.status !== 200 || !r.body) return res.status(503).type('html').send(renderMessagePage('error'));
     if (wantsJson(req)) return res.status(200).json(r.body);
-    return res.redirect(303, backTo(String(req.params.token), placeOf(surface, b.shell)));
+    const place = placeOf(surface, b.shell);
+    const to = backTo(String(req.params.token), place);
+    return res.redirect(303, op === 'make' && surface === 'portal' ? `${to}&tap=${Date.now()}` : to);
   };
 
   const quizState = async (req, res) => {
