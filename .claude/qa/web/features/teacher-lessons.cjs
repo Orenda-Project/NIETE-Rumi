@@ -13,5 +13,6 @@ scenarios.push(...require("../flows/teacher-lessons-fln.cjs"));
 scenarios.push(...require("../flows/teacher-lessons-leaders.cjs"));
 scenarios.push(...require("../flows/teacher-lessons-own.cjs"));
 scenarios.push(...require("../flows/teacher-lessons-viewer.cjs"));
+scenarios.push(...require("../flows/teacher-lessons-app-survey.cjs"));
 
 module.exports = { feature: "teacher-lessons", spec: 'tests/features/web/teacher-lessons.feature', scenarios };

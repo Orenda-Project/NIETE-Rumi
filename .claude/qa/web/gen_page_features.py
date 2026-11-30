@@ -729,7 +729,8 @@ EXTRA['teacher-assessment'] = [(f'../flows/teacher-assessment-{n}.cjs', []) for 
 # hand in the specs and is NOT carried here yet (bd-q8wt5e.22: re-running this generator drops it), so these entries add
 # the drivers' requires only; the empty Gherkin lists keep the generated part of each spec as it is.
 EXTRA['teacher-lessons'] = [('../flows/teacher-lessons-fln.cjs', []), ('../flows/teacher-lessons-leaders.cjs', []),
-                            ('../flows/teacher-lessons-own.cjs', []), ('../flows/teacher-lessons-viewer.cjs', [])]
+                            ('../flows/teacher-lessons-own.cjs', []), ('../flows/teacher-lessons-viewer.cjs', []),
+                            ('../flows/teacher-lessons-app-survey.cjs', [])]
 EXTRA['leader-portal'] = [('../flows/leader-assess.cjs', [])]
 
 ROLE_TXT = {'teacher': 'demo teacher 0300' '0000911', 'coach': 'demo coach 0300' '0000901', 'principal': 'demo principal 0300' '0000902'}

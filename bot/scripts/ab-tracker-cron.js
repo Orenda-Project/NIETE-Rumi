@@ -36,6 +36,7 @@ async function main({
   run = (...a) => require('../shared/services/ab-tracker/ab-tracker-rollup.service').run(...a),
   ledger = (...a) => require('../shared/services/ab-tracker/ab-ledger.service').advance(...a),
   switcher = (...a) => require('../shared/services/ab-tracker/ab-ledger.service').flip(...a),
+  bandit = (...a) => require('../shared/services/ab-bandit/ab-bandit.service').recompute(...a),
   redis = require('../shared/services/cache/railway-redis.service'),
   flush = flushLogs,
   exit = (code) => process.exit(code),
@@ -50,6 +51,7 @@ async function main({
   // Then the switch (bd-9nb6s0.6): a test the ledger just concluded hands its winner to everyone, or records a pending flip.
   let ledgerOutcome;
   let switchOutcome;
+  let banditOutcome;
   if (result && result.outcome === 'ran') {
     try {
       ledgerOutcome = (await ledger()).outcome;
@@ -63,8 +65,15 @@ async function main({
       switchOutcome = 'failed';
       logToFile('A/B tracker cron: the switch step threw (ignored)', { error: error && error.message }, 'warn');
     }
+    // The bandit (bd-9nb6s0.25.1): OFF unless app_settings bandit_allocation_enabled is true; at most once per PKT day per test.
+    try {
+      banditOutcome = (await bandit()).outcome;
+    } catch (error) {
+      banditOutcome = 'failed';
+      logToFile('A/B tracker cron: the bandit step threw (ignored)', { error: error && error.message }, 'warn');
+    }
   }
-  logToFile('A/B tracker cron: done', { outcome: result && result.outcome, ledger: ledgerOutcome, switch: switchOutcome });
+  logToFile('A/B tracker cron: done', { outcome: result && result.outcome, ledger: ledgerOutcome, switch: switchOutcome, bandit: banditOutcome });
   try {
     await redis.close();
   } catch (error) {

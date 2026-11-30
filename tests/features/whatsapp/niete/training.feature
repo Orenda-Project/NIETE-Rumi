@@ -1798,9 +1798,11 @@ Feature: NIETE (ICT) Teacher Training
 
   # ─────────────────────── The web child quiz: the bot API (ADDED 2026-10-05) ───────────────────────
   # Children play the class quiz on a web page; the portal forwards to the bot's /api/internal/wq/*
-  # (x-api-key). These scenarios are the API contract the page relies on; @no-mock-driver until the
-  # page is live on sandbox. Unit: bot/tests/quiz/web-quiz/*.test.js (fake Supabase, real scoring,
-  # real one-attempt and self-test rules, real report scheduler).
+  # (x-api-key). These scenarios are the API contract the page relies on.
+  # @no-mock-driver: the page and its /api/internal/wq/* calls are a browser's, and the mock lane drives inbound
+  # WhatsApp only. The web quiz is live on sandbox and the web lane drives the page (tests/features/web/web-quiz-*.feature);
+  # a scenario it fully proves names its web id below. Unit: bot/tests/quiz/web-quiz/*.test.js (fake Supabase, real
+  # scoring, real one-attempt and self-test rules, real report scheduler).
 
   # @T983 was @T100 (duplicate of @T100 (line 2106 keeps it)); renumbered 2026-11-27, bd-q8wt5e.6.4.
   @api @quiz @web @wip @draft @P1 @T983 @no-mock-driver
@@ -2060,6 +2062,7 @@ Feature: NIETE (ICT) Teacher Training
     And it reads the class, the sessions and the children once each
     But when the code's class is not known, it lists every finish as off-list and offers my classes to choose from
 
+  # Web lane: web-quiz-child-page @WQ043 (identity.cjs) and teacher-report @TR03 (teacher-report.cjs). Driven by .claude/qa/web/features/web-quiz-child-page.cjs and .claude/qa/web/features/teacher-report.cjs.
   @api @quiz @web @config-gated @wip @draft @P1 @T414 @no-mock-driver
   Scenario: A quiz I teach to two sections asks the child the class, until I say which class it was for
     Given I teach 4-A and 4-B and my code was sent without a class
@@ -2335,6 +2338,7 @@ Feature: NIETE (ICT) Teacher Training
     Then the card's header reads "NIETE" with nothing after it, and no line starts or ends with a dot
     # wq.js dotJoin(). Unit: dashboard/tests/web-quiz-page-card.service.test.js. @wip.
 
+  # Web lane: web-quiz-child-page @WQ190 (audio.cjs reads web_quiz.page_open iab from the bot log). Driven by .claude/qa/web/features/web-quiz-child-page.cjs.
   @api @quiz @web @wip @draft @P2 @T163 @no-mock-driver
   Scenario: The page records whether it was opened in WhatsApp's in-app browser
     Given a child opens the web quiz in WhatsApp's own browser, or in the phone's browser
@@ -2506,6 +2510,7 @@ Feature: NIETE (ICT) Teacher Training
     But nobody without my preview link can see or change the list
     # ADDED 2026-10-05: web-quiz.service whoPlayed / fixWho (E11, signed p token), routes /api/internal/wq/who + /who/fix. Unit: tests/quiz/web-quiz/web-quiz-who-played.test.js. @wip.
 
+  # Web lane: web-quiz-child-page @WQ051 and @WQ050 (teacher.cjs). Driven by .claude/qa/web/features/web-quiz-child-page.cjs.
   @api @quiz @web @wip @draft @P2 @T213 @no-mock-driver
   Scenario: My "Who played?" tells me first how my class did and who has not played
     Given app_settings "web_quiz_roster_id" is true and the quiz is for my class list of 30
@@ -2515,6 +2520,7 @@ Feature: NIETE (ICT) Teacher Training
     And my preview link's pages say "FOR TEACHERS" and do not greet me like a child
     # ADDED 2026-10-06: web-quiz.service whoPlayed summary / not_played / hardestQuestion; wq.js teacherLanding + whoPlayed; web-quiz-brand subTeacher. Unit: tests/quiz/web-quiz/web-quiz-who-played.test.js, dashboard/tests/web-quiz-who-played-page.service.test.js, dashboard/tests/web-quiz-teacher-landing.service.test.js. @wip.
 
+  # Web lane: web-quiz-child-page @WQ052 (teacher.cjs) and @WQ047 (identity.cjs). Driven by .claude/qa/web/features/web-quiz-child-page.cjs.
   @api @quiz @web @wip @draft @P2 @T211 @no-mock-driver
   Scenario: A child's practice round never shows a score the class league does not keep
     Given a child already finished my quiz once
@@ -3388,6 +3394,8 @@ Feature: NIETE (ICT) Teacher Training
   # @no-mock-driver: the door lives on the child's web quiz page (/q/<code>); the mock lane
   # drives inbound WhatsApp only. Web runs: tests/features/web/web-quiz-child-page.feature WQ287-WQ290.
   # @T950 was @T1252 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  # Web lane: web-quiz-child-page @WQ287 (practicedoor.cjs). Driven by .claude/qa/web/features/web-quiz-child-page.cjs.
+  # @no-mock-driver: the door lives on the child's web quiz page; the mock lane drives inbound WhatsApp only.
   @quiz @config-gated @no-mock-driver @wip @draft @P2 @T950
   Scenario: With the practice door switch off, finishing a lesson quiz is exactly as before
     Given app_settings "ab_quiz_practice_door" is false, missing, or anything but JSON true or {"on":true}
