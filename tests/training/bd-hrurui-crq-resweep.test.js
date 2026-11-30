@@ -120,26 +120,28 @@ describe('bd-hrurui (b) — the re-sweep finds exams whose written answer was ne
     expect(res).toMatchObject({ candidates: 1, remarked: 1, failed: 0 });
   });
 
-  test('leaves alone: a marked written answer, an MCQ-only paper, a fresh submit, an old one, another status', async () => {
+  test('leaves alone: a marked written answer, an MCQ-only paper, a fresh submit, one over 30 days, another status; reaches a 23-day-old one', async () => {
     const db = makeDb({
       training_assessment_attempts: [
         attempt('scored'),
         attempt('mcq-only'),
         attempt('fresh', { completed_at: iso(NOW - min(2)) }),
-        attempt('ancient', { completed_at: iso(NOW - 30 * 24 * 60 * 60 * 1000) }),
+        attempt('ancient', { completed_at: iso(NOW - 45 * 24 * 60 * 60 * 1000) }),
+        attempt('three-weeks', { completed_at: iso(NOW - 23 * 24 * 60 * 60 * 1000) }),
         attempt('passed', { status: 'passed' }),
         attempt('in-progress', { status: 'in_progress', completed_at: null }),
       ],
       training_assessment_answers: [
         crq('scored', { answer_score: 6 }),
         mcq('mcq-only'),
-        crq('fresh'), crq('ancient'), crq('passed'), crq('in-progress'),
+        crq('fresh'), crq('ancient'), crq('passed'), crq('in-progress'), crq('three-weeks'),
       ],
     });
     const remark = jest.fn(async () => true);
     const res = await Sweep.resweepUnmarkedModuleExamCrqs({ supabase: db, remark, now: NOW, failures: new Map() });
-    expect(remark).not.toHaveBeenCalled();
-    expect(res.candidates).toBe(0);
+    // the 23-day-old one (stuck since 7 Nov on prod) IS reached; everything else is left alone
+    expect(remark.mock.calls.map(c => c[0])).toEqual(['three-weeks']);
+    expect(res.candidates).toBe(1);
   });
 
   test('a written answer that is only whitespace is not a candidate', async () => {
