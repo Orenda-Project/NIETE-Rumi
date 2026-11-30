@@ -88,8 +88,8 @@
       "marks_ur": "کل نمبر: {t:25}",
       "marks": 25,
       "levels": {
-        "Remember": 3,
-        "Understand": 14,
+        "Remember": 5,
+        "Understand": 12,
         "Apply": 8
       },
       "answer_on": "question_paper",
@@ -261,9 +261,9 @@
       "marks_ur": "کل نمبر: {t:20}",
       "marks": 20,
       "levels": {
-        "Remember": 2,
-        "Understand": 11,
-        "Apply": 7
+        "Remember": 4,
+        "Understand": 10,
+        "Apply": 6
       },
       "answer_on": "question_paper",
       "note_en": "Teacher: the teacher reads each story in Q5 and Q6 aloud, twice; the child listens and writes the working.",
@@ -516,11 +516,11 @@
         "levels": {
           "Remember": {
             "marks": 3,
-            "target": 3
+            "target": 5
           },
           "Understand": {
             "marks": 14,
-            "target": 14
+            "target": 12
           },
           "Apply": {
             "marks": 8,
@@ -535,15 +535,15 @@
         "levels": {
           "Remember": {
             "marks": 2,
-            "target": 2
+            "target": 4
           },
           "Understand": {
             "marks": 8,
-            "target": 11
+            "target": 10
           },
           "Apply": {
             "marks": 10,
-            "target": 7
+            "target": 6
           }
         }
       }
