@@ -1,1 +1,3 @@
 {"ts":"2026-11-30T03:24:00Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"c8bfcba7e67b","branch":"bd-ehz254.20-69621","user":""}
+{"ts":"2026-11-30T03:24:23Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan spec_sync=true","sha":"c8bfcba7e67b","branch":"bd-ehz254.20-69621","user":""}
+{"ts":"2026-11-30T03:25:21Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"lesson-plan=none-needed (internal ladder timing: no message, flow or document shape a teacher sees changes; a lesson that used to time out is delivered by the existing path)","sha":"c8bfcba7e67b","branch":"bd-ehz254.20-69621","user":""}
