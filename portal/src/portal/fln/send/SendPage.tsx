@@ -208,7 +208,9 @@ export default function SendPage() {
     return () => { alive = false; };
   }, [ready, st.grade, st.subject, st.q, st.has.join(','), attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pickGrade = (g: number) => update({ grade: g });
+  // A new grade or subject starts with no has= filters: the old ones could leave the new list empty (bd-t7zk3t.36).
+  const pickGrade = (g: number) => update(g === st.grade ? { grade: g } : { grade: g, has: [] });
+  const pickSubject = (s: ShareSubject) => update(s === st.subject ? { subject: s } : { subject: s, has: [] });
   const toggleHas = (h: HasChip) => update({ has: st.has.includes(h) ? st.has.filter((x) => x !== h) : [...st.has, h] });
   const clearFilters = () => { setQDraft(''); update({ q: '', has: [] }); };
 
@@ -233,7 +235,7 @@ export default function SendPage() {
             </Group>
             {st.grade ? (
               <Group label={S.subjectLabel}>
-                {SUBJECTS.map((s) => <Chip key={s} on={st.subject === s} onClick={() => update({ subject: s })}>{S.subject[s]}</Chip>)}
+                {SUBJECTS.map((s) => <Chip key={s} on={st.subject === s} onClick={() => pickSubject(s)}>{S.subject[s]}</Chip>)}
               </Group>
             ) : <p className="text-[16px] text-[#5b6475]">{S.pickGrade}</p>}
             {st.grade && st.subject ? (
