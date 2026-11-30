@@ -186,7 +186,7 @@ describe("the report page — the Make a quiz block", () => {
     ready();
     portal.getReportQuizBlock.mockResolvedValue({ mode: "page", url: PAGE_URL });
     open();
-    const link = await screen.findByRole("link", { name: EN.quizMake });
+    const link = await screen.findByRole("link", { name: EN.quizCard });
     expect(link.getAttribute("href")).toBe(PAGE_URL);
     expect(frame()).toBeNull();
     expect(screen.queryByTestId("quiz-this")).toBeNull();
@@ -197,7 +197,7 @@ describe("the report page — the Make a quiz block", () => {
     ready();
     portal.getReportQuizBlock.mockResolvedValue({ mode: "page", url: PAGE_URL });
     const first = open();
-    const link = await screen.findByRole("link", { name: UR.quizMake });
+    const link = await screen.findByRole("link", { name: UR.quizCard });
     expect(link.getAttribute("href")).toBe(PAGE_URL);
     first.unmount();
 
@@ -205,5 +205,23 @@ describe("the report page — the Make a quiz block", () => {
     open();
     await waitFor(() => expect(frame()).not.toBeNull());
     expect(frame()!.getAttribute("title")).toBe(UR.quizFrameTitle);
+  });
+  // bd-qdhadt (A204/A205) — in page mode the card is drawn before anyone knows the quiz's state (/quiz-block is {mode,url}),
+  // and a teacher whose quiz is ready opens it from here. So the card names the quiz, never "make": no "Make a quiz",
+  // no «کوئز بنائیں», in either language.
+  it("page: the card names the lesson's quiz and never says make, EN and UR", async () => {
+    ready();
+    portal.getReportQuizBlock.mockResolvedValue({ mode: "page", url: PAGE_URL });
+    const en = open();
+    const link = await screen.findByRole("link", { name: "Quiz this lesson" });
+    expect(link.getAttribute("href")).toBe(PAGE_URL);
+    expect(link.textContent).not.toMatch(/make/i);
+    en.unmount();
+
+    await act(async () => { await i18n.changeLanguage("ur"); });
+    portal.getReportQuizBlock.mockResolvedValue({ mode: "page", url: PAGE_URL });
+    open();
+    const ur = await screen.findByRole("link", { name: "اس سبق کا کوئز" });
+    expect(ur.textContent).not.toContain("بنائیں");
   });
 });

@@ -76,7 +76,7 @@ export function ReportQuiz({ sessionId, fallback }: { sessionId: string; fallbac
       className={cn(CARD, 'flex min-h-[56px] w-full items-center gap-2 px-4 text-[15px] font-semibold text-[#33374a] no-underline', FOCUS)}
     >
       <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
-      {C.quizMake}
+      {C.quizCard}
     </a>
   );
 }
