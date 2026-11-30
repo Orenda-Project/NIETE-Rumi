@@ -1,6 +1,6 @@
 'use strict';
 // assignArm with a bandit (bd-9nb6s0.25.1): switch winner > held arm (sticky) > bandit weights > card split.
-// Bandit weights only when ab_bandit_enabled is JSON true, the registry entry opts in, the caller is sticky and the
+// Bandit weights only when bandit_allocation_enabled is JSON true, the registry entry opts in, the caller is sticky and the
 // weight arms are the card's arms. Flag absent = OFF: the card split, and nothing read beyond the flag.
 const fs = require('fs');
 const os = require('os');
@@ -59,10 +59,10 @@ describe('assignArmLive reads the bandit only when it may', () => {
   const u = () => unitA();
 
   test('flag on + opted-in entry + sticky: reads the weights and uses them', async () => {
-    const r = reader({ ab_bandit_enabled: true, 'ab_bandit:ict-bandit': ALL_B });
+    const r = reader({ bandit_allocation_enabled: true, 'ab_bandit:ict-bandit': ALL_B });
     const arm = await ab.assignArmLive({ ...BASE, unitId: u(), sticky: true }, { ...quiet, repoRoot: repo([ENTRY]), reader: r.reader });
     expect(arm).toBe('b');
-    expect(r.keys).toEqual(expect.arrayContaining(['ab_bandit_demo', 'ab_bandit_enabled', 'ab_bandit:ict-bandit']));
+    expect(r.keys).toEqual(expect.arrayContaining(['ab_bandit_demo', 'bandit_allocation_enabled', 'ab_bandit:ict-bandit']));
   });
 
   test('flag absent = OFF: card split, and the weights are never read', async () => {
@@ -73,19 +73,19 @@ describe('assignArmLive reads the bandit only when it may', () => {
   });
 
   test.each([['string "true"', 'true'], ['object', { on: true }]])('a flag that is not JSON true (%s) is OFF', async (_, v) => {
-    const r = reader({ ab_bandit_enabled: v, 'ab_bandit:ict-bandit': ALL_B });
+    const r = reader({ bandit_allocation_enabled: v, 'ab_bandit:ict-bandit': ALL_B });
     expect(await ab.assignArmLive({ ...BASE, unitId: u(), sticky: true }, { ...quiet, repoRoot: repo([ENTRY]), reader: r.reader })).toBe('a');
   });
 
   test('an entry without allocation.kind bandit never reads the bandit keys', async () => {
-    const r = reader({ ab_bandit_enabled: true, 'ab_bandit:ict-bandit': ALL_B });
+    const r = reader({ bandit_allocation_enabled: true, 'ab_bandit:ict-bandit': ALL_B });
     const { allocation, ...plain } = ENTRY;
     expect(await ab.assignArmLive({ ...BASE, unitId: u(), sticky: true }, { ...quiet, repoRoot: repo([plain]), reader: r.reader })).toBe('a');
     expect(r.keys).toEqual(['ab_bandit_demo']);
   });
 
   test('a caller that is not sticky never reads the bandit keys', async () => {
-    const r = reader({ ab_bandit_enabled: true, 'ab_bandit:ict-bandit': ALL_B });
+    const r = reader({ bandit_allocation_enabled: true, 'ab_bandit:ict-bandit': ALL_B });
     expect(await ab.assignArmLive({ ...BASE, unitId: u() }, { ...quiet, repoRoot: repo([ENTRY]), reader: r.reader })).toBe('a');
     expect(r.keys).toEqual(['ab_bandit_demo']);
   });

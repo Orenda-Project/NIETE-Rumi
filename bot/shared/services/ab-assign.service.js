@@ -132,14 +132,14 @@ async function readSwitch(flagKey, { reader = defaultReader, ttlMs = SWITCH_TTL_
 }
 
 // A sticky caller (it stores each unit's arm and passes it back as heldArm) of a registry entry with
-// allocation.kind 'bandit' also gets the bandit's weights, but only while app_settings ab_bandit_enabled is JSON true.
+// allocation.kind 'bandit' also gets the bandit's weights, but only while app_settings bandit_allocation_enabled is JSON true.
 // Flag absent = OFF: the weights are never read.
 async function readBandit(test, opts) {
   if (test.sticky !== true) return null;
   const reg = cachedRegistry(opts.repoRoot || REPO_ROOT);
   const entry = reg.ok ? reg.entries.find((e) => e.flag_key === test.flagKey) : null;
   if (!entry || !entry.allocation || entry.allocation.kind !== 'bandit') return null;
-  if ((await readSwitch('ab_bandit_enabled', opts)) !== true) return null;
+  if ((await readSwitch('bandit_allocation_enabled', opts)) !== true) return null;
   return readSwitch(`ab_bandit:${entry.test_id}`, opts);
 }
 

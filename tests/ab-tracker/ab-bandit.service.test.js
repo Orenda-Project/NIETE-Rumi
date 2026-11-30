@@ -27,7 +27,7 @@ function store({ flag = true, lock = LOCK, prev = null, rollup = rows() } = {}) 
   const calls = { settings: [], locks: 0, rollups: 0, writes: [] };
   return {
     calls,
-    readSetting: async (k) => { calls.settings.push(k); return k === 'ab_bandit_enabled' ? flag : prev; },
+    readSetting: async (k) => { calls.settings.push(k); return k === 'bandit_allocation_enabled' ? flag : prev; },
     readLock: async () => { calls.locks += 1; return lock; },
     readRollup: async () => { calls.rollups += 1; return rollup; },
     writeSetting: async (k, v) => { calls.writes.push([k, v]); },
@@ -39,7 +39,7 @@ beforeEach(() => mockLogToFile.mockClear());
 test('flag absent = OFF: one flag read, nothing else', async () => {
   const s = store({ flag: null });
   expect(await svc.recompute({ ...s, entries: [ENTRY], now: NOW })).toEqual({ outcome: 'off' });
-  expect(s.calls).toEqual({ settings: ['ab_bandit_enabled'], locks: 0, rollups: 0, writes: [] });
+  expect(s.calls).toEqual({ settings: ['bandit_allocation_enabled'], locks: 0, rollups: 0, writes: [] });
 });
 
 test('flag on: writes weights, p_best, inputs and a log line, and logs to Axiom', async () => {

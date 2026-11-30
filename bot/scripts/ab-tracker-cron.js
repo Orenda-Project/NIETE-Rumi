@@ -65,7 +65,7 @@ async function main({
       switchOutcome = 'failed';
       logToFile('A/B tracker cron: the switch step threw (ignored)', { error: error && error.message }, 'warn');
     }
-    // The bandit (bd-9nb6s0.25.1): OFF unless app_settings ab_bandit_enabled is true; at most once per PKT day per test.
+    // The bandit (bd-9nb6s0.25.1): OFF unless app_settings bandit_allocation_enabled is true; at most once per PKT day per test.
     try {
       banditOutcome = (await bandit()).outcome;
     } catch (error) {

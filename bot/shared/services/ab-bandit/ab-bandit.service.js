@@ -6,14 +6,14 @@
  *   2. at most once per PKT day: read its rollup rows, compute Thompson weights with the card's floor
  *   3. write app_settings 'ab_bandit:<test_id>' = {test_id, as_of, shares_bp, p_best, warmup, inputs, log[]}
  *      where log carries every change with its inputs (capped at LOG_CAP), and one Axiom line per write.
- * OFF unless app_settings ab_bandit_enabled is JSON true: then the flag is the only read and nothing is written.
+ * OFF unless app_settings bandit_allocation_enabled is JSON true: then the flag is the only read and nothing is written.
  * ab-assign reads the same key, and only for a sticky caller (a unit keeps its arm once assigned).
  * No new table: the weights and their log live in app_settings (Rule 15). Never throws.
  */
 const { logToFile } = require('../../utils/logger');
 const T = require('./thompson');
 
-const FLAG = 'ab_bandit_enabled';
+const FLAG = 'bandit_allocation_enabled';
 const LOG_CAP = 200;
 const PAGE = 1000;
 const keyFor = (testId) => `ab_bandit:${testId}`;
