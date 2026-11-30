@@ -8,3 +8,5 @@
 {"ts":"2026-11-29T06:01:13Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"548e5c87f00a","branch":"bd-zrdvmi.70-main2","user":""}
 {"ts":"2026-11-29T06:01:13Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"548e5c87f00a","branch":"bd-zrdvmi.70-main2","user":""}
 {"ts":"2026-11-30T03:21:10Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"548e5c87f00a","branch":"bd-zrdvmi.70-main2","user":""}
+{"ts":"2026-11-30T03:21:11Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"548e5c87f00a","branch":"bd-zrdvmi.70-main2","user":""}
+{"ts":"2026-11-30T03:21:11Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"548e5c87f00a","branch":"bd-zrdvmi.70-main2","user":""}
