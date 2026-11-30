@@ -1,0 +1,2 @@
+{"ts":"2026-11-30T14:49:35Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,teacher-coaching spec_sync=true","sha":"917db9da8862","branch":"bd-qdhadt-50059","user":"Haroon Yasin"}
+{"ts":"2026-11-30T14:49:38Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training,teacher-coaching spec_sync=true","sha":"917db9da8862","branch":"bd-qdhadt-50059","user":"Haroon Yasin"}
