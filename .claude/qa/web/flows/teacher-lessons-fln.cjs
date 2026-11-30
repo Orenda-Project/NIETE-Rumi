@@ -11,6 +11,7 @@
 const L = require('./lessons-lib.cjs');
 
 const BAND = /Reading Hour & Numeracy/;
+const FLN_ME = /^\/api\/portal\/fln\/me$/; // the band's one read (portal fln/FlnBand.tsx)
 
 // What every scenario ends with when the corpus is not there; a loaded corpus has no driver code yet: say so plainly.
 async function corpusOr(page, ctx, done) {
@@ -47,13 +48,14 @@ const scenarios = [
       let on;
       await L.withSettings(ctx, { ...L.modeSettings('teacherV2'), ...FLN_ON }, async () => {
         await L.asRole(page, ctx, 'teacher');
-        await L.go(page, ctx, '/portal/teacher/lessons/new');
+        // the band is drawn from GET /api/portal/fln/me: judged after that answer (bd-q8wt5e.33)
+        await L.goFor(page, ctx, '/portal/teacher/lessons/new', FLN_ME, 'the New lesson plan page');
         on = await L.seeText(page, BAND, 'the New lesson plan page with portal_fln_lessons on');
       });
       await L.withSettings(ctx, { ...L.modeSettings('teacherV2'), portal_fln_lessons: null }, async () => {
-        await L.go(page, ctx, '/portal/teacher/lessons/new');
+        // no band is judged only once /fln/me has answered (it said lessons:false), not after a fixed 1.5 s (bd-q8wt5e.33)
+        await L.goFor(page, ctx, '/portal/teacher/lessons/new', FLN_ME, 'the New lesson plan page');
         await L.seeText(page, /Select grade and subject/, 'the New lesson plan page');
-        await page.waitForTimeout(1500);
         await L.noText(page, BAND, 'the New lesson plan page with portal_fln_lessons removed');
         const cat = await apiStatus(page, ctx, '/fln/catalogue?grade=1&subject=rh-en');
         L.expect(cat === 404, 'the catalogue answers ' + cat + ' with the switch removed, not 404');
