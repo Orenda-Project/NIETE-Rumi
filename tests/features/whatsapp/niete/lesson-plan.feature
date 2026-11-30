@@ -1393,3 +1393,30 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # 14 days, nearly all mid-download (dropped connection, some 502s), none while drawing. @coverage, not a live
     # drive: no driver can drop a phone's connection mid-download. Executed by
     # portal/src/portal/lib/lessonPlanOpen.retry.test.ts.
+
+  @e2e @negative @content-driven @coverage @no-mock-driver @P2 @L153
+  Scenario: A lesson whose AI draft repeats one heading, once misspelled, still reaches me
+    Given I ask for a Grades 1-12 lesson that is written for me on the spot
+    When the AI's draft carries a page heading twice, the real one and a misspelled copy beside it
+    Then the misspelled copy is dropped and the real heading, with its text, is kept
+    And I get my lesson plan instead of being told it could not be made
+    But a heading that is close to nothing the plan expects is still refused by the final check
+    # bd-ehz254.17, live 27 Nov 2026 10:49Z: a Gilgit-Baltistan grade 3 Urdu plan failed all four
+    # writing rounds on "coaching_lookfan" sitting beside a present "coaching_lookfor". The earlier
+    # repair (bd-znzjqi) only renamed a misspelling when the real heading was MISSING, so it did nothing
+    # and the teacher got no plan. The But row bounds it: only a near-miss of a heading that is present
+    # is dropped, never an unknown one, so the schema gate still catches real drift.
+    # @coverage, not a live WhatsApp drive: no driver on this lane can make the model misspell a key.
+    # Executed by tests/lp612/key-repair.test.js ("the 27 Nov live case", "any stray near-miss").
+
+  @e2e @negative @content-driven @coverage @no-mock-driver @P2 @L160
+  Scenario: A lesson whose AI draft labels one teaching box as the wrong kind is not scrambled by the repair
+    Given I ask for a Grades 6-12 lesson that is written for me on the spot
+    When the AI's draft labels a practice box as a worked example
+    Then the box's own field names are left as they were, not swapped back and forth
+    And the writing rounds fix the box as usual
+    But a field name no box allows, one letter off a real one, is still corrected once
+    # bd-ehz254.18, live 28 Nov 2026 17:40Z (grade 9 biology) and 10 more times 23-28 Nov: the repair renamed
+    # items to steps and back for all five passes, because each pass saw only the box kinds that refused the
+    # field. A field any box kind allows is now left for the final check. @coverage, not a live drive: no driver
+    # can make the model mislabel a box. Executed by tests/lp612/key-repair-union.test.js (real ajv).
