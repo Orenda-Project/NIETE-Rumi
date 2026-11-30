@@ -104,7 +104,7 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
   Scenario: the round-28 tapped tasks carry their own labels and rows on Results and the dashboard, never merged with the old ones
     Given sa_r28_letter_pick and sa_r28_mcq are on and some children took the tapped letter-sounds and story-question tasks
     When a coach opens the results dashboard and a child's Results
-    Then the tapped tasks show as "Letter sounds (listen and tap)" and "Story questions (listen and tap)" in English, and in Urdu «حروف کی آوازیں (سن کر ٹیپ)» and «کہانی کے سوال (سن کر ٹیپ)»
+    Then the tapped tasks show as "Letter sounds (listen and tap)" and "Story questions (listen and tap)" in English, and in Urdu «حروف کی آوازیں (سن کر چُنیں)» and «کہانی کے سوال (سن کر چُنیں)»
     And the old spoken tasks keep their titles and their own rows, and a tapped task's card shows only when a child in view has a score for it
     And a tapped task the child heard too few items of says "not rated (too few items heard)" and shows no score
     And a timed task that ran past its first items shows "First N correct" beside its rate
@@ -115,7 +115,7 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
   Scenario: the dashboard's "reading with comprehension" is reported per form, spoken and tapped, never one pooled share
     Given sa_r28_mcq is on and some children in view answered the spoken story questions and others the tapped ones
     When a coach opens the results dashboard
-    Then the headline shows two numbers side by side, labelled "spoken" and "listen and tap" (Urdu «بول کر» and «سن کر ٹیپ»)
+    Then the headline shows two numbers side by side, labelled "spoken" and "listen and tap" (Urdu «بول کر» and «سن کر چُنیں»)
     And each sub-region or school row shows the same two numbers, never one merged number
     And a cohort with only one form shows that one number in today's tile
     And a tapped task the child heard too few items of counts in neither number
