@@ -22,7 +22,7 @@
  *  · the chain on Bilal: recording → capture gates (answered No) → FICO form OBS07 → edit + submit OBS08
  *    → Later + /observe OBS14 → Debrief now OBS09, twice OBS15 → too-short OBS27 → respectful debrief
  *    OBS10 → Send report OBS11 / OBS18 / OBS12 (OBS31 when the total is readable) → same audio again
- *    OBS37 / OBS38 (coach Urdu)
+ *    OBS37 / OBS38 (coach Urdu) · Send report with the narrative faulted twice OBS65 → Regenerate report OBS66 (stack-control.faults)
  *  · the cancel chain on Ayesha: cancel → old buttons OBS29 → same audio again OBS39 → form → debrief:
  *    the already-coached debrief OBS40 / OBS41, the too-short one re-sent OBS42, the harmful one OBS23
  *  · unbound captures: OBS06 · OBS35 · OBS25 · OBS36 · OBS34 · OBS33
@@ -31,13 +31,16 @@
  * make-debrief-fixtures.cjs); the bot transcribes and judges them like any recording.
  *
  * BLOCKED, each with its evidence in the row: OBS13 (no refresh_on_back in the FICO Flow), OBS16, OBS17,
- * OBS22 (an unknown number gets an account before the gate), OBS24, OBS26/28/65/66 (no fault injection), OBS30,
+ * OBS22 (an unknown number gets an account before the gate), OBS24, OBS26/28 (no DB or Graph API fault lever), OBS30,
  * OBS64's second half.
  *
  * Copy grounded in observe-strings.js (en) + observe-command.handler.js; screens confirmed by live probe. */
 const V = (c, ev) => [c ? 'PASS' : 'FAIL', ev];
 const B = (reason) => ['BLOCKED', { reason }];
-const FAULT    = B('needs an injected DB-write / report-send / report-narrative failure; the mock Graph API refuses only an unreachable media link and the cassette faults script vendor answers, so neither a failed session insert nor a refused delivery can be caused here.');
+// bd-q8wt5e.6.7: the lane's one fault lever, stack-control.faults (E2E_CASSETTE_FAULTS), scripts MODEL answers (asr, llm, tts)
+// only — OBS65/OBS66 use it on the report narrative. A database write and a Graph API send are not model answers.
+const FAULT_DB   = B('needs the coaching_sessions insert in observe-capture.service startFromAudio to fail; the lane has no database fault lever (stack-control.faults scripts only model answers: asr, llm, tts), and the run\'s database refuses no insert the capture makes');
+const FAULT_SEND = B('needs the teacher\'s report send (the invite template, or the image package inside her window) to be refused by WhatsApp; stack-control.faults scripts only model answers (asr, llm, tts), and the mock Graph API refuses only a media link on example.invalid or a message over a WhatsApp cap — the report goes as a template with no media link, or as an image uploaded by id');
 
 const DENIED = /school leaders|field officers|I'm here for you/i;                                 // S.role_denied
 const ENTRY  = /plan your visit|Plan my visit|Welcome to \/observe|how it works|record the lesson|Ready!|send me the recording/i;
@@ -193,6 +196,8 @@ exports.run = async ({ api, rec, want = () => true }) => {
     OBS62: 'The teacher gets the date and time on WhatsApp when a coach books her visit',
     OBS63: 'Moving or cancelling a visit tells the teacher',
     OBS64: 'Re-saving a visit unchanged, or a teacher with no number, sends nothing',
+    OBS65: 'A report whose written feedback cannot be generated is held, and the coach is offered Regenerate',
+    OBS66: 'Tapping "Regenerate report" rebuilds the same observation\'s report preview',
     OBS84: 'A WhatsApp /observe observation is unchanged',
     OBS97: "/observe's Start asks for the recording and says a recorder-app file goes as a Document",
     OBS99: 'The send confirm names the teacher the report is going to',
@@ -203,7 +208,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
 
   const SCHED = ['OBS03', 'OBS04', 'OBS05', 'OBS19', 'OBS62', 'OBS63', 'OBS64'];
   const CHAIN = ['OBS07', 'OBS08', 'OBS09', 'OBS10', 'OBS11', 'OBS12', 'OBS14', 'OBS15', 'OBS18', 'OBS27', 'OBS31',
-    'OBS37', 'OBS38', 'OBS40', 'OBS41', 'OBS42', 'OBS84', 'OBS99'];
+    'OBS37', 'OBS38', 'OBS40', 'OBS41', 'OBS42', 'OBS84', 'OBS99', 'OBS65', 'OBS66'];
   const CANCEL = ['OBS23', 'OBS29', 'OBS30', 'OBS39'];
   const isFlow = (m) => !!(m && m.raw && m.raw.interactive && m.raw.interactive.type === 'flow');
   const isForm = (m) => isFlow(m) && /FICO/i.test(m.txt || '');
@@ -548,16 +553,75 @@ exports.run = async ({ api, rec, want = () => true }) => {
             const sendBtn = after10.map((x) => (x.btns || []).find((b) => /send/i.test(b))).find(Boolean);
             let sent = null;
             if (sendBtn) {
+              // ── OBS65 + OBS66 (bd-q8wt5e.6.7) · the report narrative fails twice, then "Regenerate report" ──
+              // stack-control.faults scripts the narrative model call (narrative.service: one try + one retry) to throw
+              // twice, so this Send report's preview finds no written feedback (NARRATIVE_UNAVAILABLE). The faults are
+              // cleared before the Regenerate tap, whose narrative call replays from the cassette as the first preview's
+              // would have. The regenerated preview is the one the rest of the chain (OBS99, OBS11…) sends.
+              const SC65 = (() => { try { return require(require('path').join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs')); } catch (_) { return null; } })();
+              const NARR = 'Write the words for a CELEBRATION report';   // narrative.service buildPrompt / buildV6Prompt, inside the first 4000 chars
+              const REGEN = /^(Regenerate report|رپورٹ دوبارہ بنائیں)$/;
+              const isSendNow = (x) => (x.btns || []).some((b) => /send now/i.test(b));
+              const isRegen = (x) => (x.btns || []).some((b) => REGEN.test(b));
+              const btnIdOf = (x, re) => { const a = x && x.raw && x.raw.interactive && x.raw.interactive.action; const b = ((a && a.buttons) || []).find((bt) => re.test(bt.reply && bt.reply.title)); return b ? b.reply.id : null; };
+              const faulting = want('OBS65', 'OBS66') && SC65 && SC65.runDir()
+                ? SC65.faults([{ kind: 'llm', match: NARR, times: 2, throw: 'e2e mock lane: the report narrative is scripted to fail (observe OBS65)' }]) : null;
+              if (want('OBS65', 'OBS66') && !(faulting && faulting.ok)) {
+                rb('OBS65', 'stack-control.faults unavailable (no RUN_DIR): the narrative failure cannot be scripted', { faults: faulting });
+                rb('OBS66', 'needs OBS65\'s Regenerate offer, which needs stack-control.faults (no RUN_DIR)');
+              }
               await api.freshReset();
               const s1 = await api.tapAndWait(sendBtn, 120000);
-              const s1more = await collect(120000, (x) => (x.btns || []).some((b) => /send now/i.test(b)) || !!(x.list && x.list.rows.length));
+              const stop1 = (x) => isSendNow(x) || isRegen(x) || !!(x.list && x.list.rows.length);
+              const s1more = await collect(120000, stop1);
               let preview = s1more.hit;
               // The report arrives as an image message FOLLOWED by the "Above is the exact report…" text that
               // carries Send now; judge the image on the batch, not on the button message (run 20261006-1946).
               let previewBatch = s1more.seen;
-              if (preview && preview.list && !(preview.btns || []).some((b) => /send now/i.test(b))) {
+              if (preview && preview.list && !isSendNow(preview) && !isRegen(preview)) {
                 const row = preview.list.rows.find((r) => /Bilal/.test(r.title));
-                if (row) { await api.freshReset(); await api.pickRowAndWait(row.title, 120000); const c2 = await collect(180000, (x) => (x.btns || []).some((b) => /send now/i.test(b))); preview = c2.hit; previewBatch = c2.seen; }
+                if (row) { await api.freshReset(); await api.pickRowAndWait(row.title, 120000); const c2 = await collect(180000, (x) => isSendNow(x) || isRegen(x)); preview = c2.hit; previewBatch = c2.seen; }
+              }
+              if (faulting && faulting.ok) {
+                // A few seconds more: a second message (an image, a second offer) would land right after the offer.
+                const tail65 = preview && isRegen(preview) ? (await collect(8000, null)).seen : [];
+                const batch65 = previewBatch.concat(tail65);
+                const left = SC65.faultsLeft();
+                const fired = !left.some((r) => r && r.match === NARR);   // the rule is removed once both throws are spent
+                SC65.clearFaults();
+                const teacherSaw = await tB.fresh();
+                const offers = batch65.filter(isRegen);
+                const offer = offers[0] || null;
+                const plain65 = offer ? String(offer.txt || '').replace(/[⁦-⁩]/g, '') : '';
+                const ev65 = { fired, faultsLeft: left, coachGot: batch65.map(brief), teacherGot: teacherSaw.map(brief) };
+                if (!fired) {
+                  rb('OBS65', 'the scripted narrative failure did not fire (the rule was not spent): the preview did not call the narrative model with "' + NARR + '"', ev65);
+                  rb('OBS66', 'needs OBS65\'s Regenerate offer, which never came (the fault did not fire)', ev65);
+                } else {
+                  rr('OBS65', offers.length === 1 && !batch65.some((x) => x.img) && !teacherSaw.some((x) => x.img || x.template)
+                      && /Bilal/.test(plain65) && /couldn.t be prepared|تیار نہیں ہو سکی/.test(plain65), ev65);
+                  if (offer && want('OBS66')) {
+                    const retryId = btnIdOf(offer, REGEN);
+                    const sid = retryId ? retryId.replace(/^observe_send_retry_/, '') : null;
+                    const readRow = async () => { if (!sid) return null; const r = await api.rows('coaching_sessions', { id: sid }); return r && r.ok && r.rows && r.rows[0] ? r.rows[0] : null; };
+                    const pick = (row) => { const a = (row && row.analysis_data) || {}; const n = a.report_narrative || {};
+                      return { scores: a.scores || null, delivery: (a.teacher_delivery || {}).status, strength: n.strength_name || n.strength_note || null, horizon: n.horizon_title || n.horizon_note || null, narrativeAt: n.generated_at || null }; };
+                    const before66 = pick(await readRow());
+                    await api.freshReset();
+                    const r66 = await api.tapAndWait((offer.btns || []).find((b) => REGEN.test(b)), 120000);
+                    const c66 = await collect(240000, isSendNow);
+                    const after66 = pick(await readRow());
+                    const all66 = [r66, ...c66.seen].filter(Boolean);
+                    const coming = all66.find((x) => /preparing the report|تیار کر رہی ہوں/.test(x.txt || '')) || null;
+                    const ev66 = { regenerateTap: brief(r66 || {}), coming: coming && brief(coming), got: c66.seen.map(brief), sessionId: sid, before: before66, after: after66,
+                      note: 'scores read from coaching_sessions.analysis_data before and after the tap; the strength and next step are the stored report_narrative this preview was written from (narrative-store), since the lane does not OCR the image' };
+                    const sameScores = !!before66.scores && JSON.stringify(before66.scores) === JSON.stringify(after66.scores);
+                    if (!sid) rb('OBS66', 'the Regenerate button carried no observe_send_retry_<session> id to read the session by', ev66);
+                    else rr('OBS66', !!coming && /Bilal/.test(String(coming.txt || '')) && !!c66.hit && c66.seen.some((x) => x.img)
+                        && sameScores && !!after66.strength && !!after66.horizon && after66.narrativeAt !== before66.narrativeAt, ev66);
+                    if (c66.hit) { preview = c66.hit; previewBatch = c66.seen; }
+                  } else if (!offer) rb('OBS66', 'needs OBS65\'s Regenerate offer, which did not arrive', ev65);
+                }
               }
               // ── OBS99 · the confirm above Send now names the teacher, her number and (when on file) her school ──
               if (preview) {
@@ -1328,11 +1392,10 @@ exports.run = async ({ api, rec, want = () => true }) => {
   // ── BLOCKED, each with the evidence that says why ──
   rec('OBS22', '/observe before an account exists reports no account', 'BLOCKED', { reason:
     'unreachable from any client: text-message.handler.js:494-509 calls getOrCreateUser before the observe gate, which CREATES the account for an unknown number, so the gate sees user=null only when that lookup throws (a database outage). deny_no_user is an outage path, and the harness has no DB fault injection.' }, 0);
-  rec('OBS26', 'A capture whose DB write fails reports a capture failure, not "no account"', ...FAULT, 0);
-  rec('OBS28', 'A failed report send is surfaced to the coach with a retry', ...FAULT, 0);
-  // bd-trksw9: both need the report narrative to fail twice; the cassette answers it, it cannot fault it.
-  rec('OBS65', 'A report whose written feedback cannot be generated is held, and the coach is offered Regenerate', ...FAULT, 0);
-  rec('OBS66', 'Tapping "Regenerate report" rebuilds the same observation\'s report preview', ...FAULT, 0);
+  rec('OBS26', 'A capture whose DB write fails reports a capture failure, not "no account"', ...FAULT_DB, 0);
+  rec('OBS28', 'A failed report send is surfaced to the coach with a retry', ...FAULT_SEND, 0);
+  // OBS65/OBS66 are driven inside the chain (Send report with the narrative faulted twice, then Regenerate);
+  // notReached above records them BLOCKED when the chain stops before Send report.
 
   // bd-qmahx1: placeholders for #3317's video-recommendation scenarios (bd-gzfdu9), so the coverage gate sees them.
   rec('OBS71', 'The observed teacher gets the clip after the report the coach sent', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);

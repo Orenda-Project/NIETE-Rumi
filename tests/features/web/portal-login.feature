@@ -123,7 +123,7 @@ Feature: Portal sign-in
 
   # Run on sandbox by the QA agent: nothing in the bot mints this link yet (the report button's sender will call
   # signAppLink(userId, 'assessment_report', journeyId, {grade, subject, chapter})), so the run mints it by hand.
-  @sandbox
+  @PL20 @sandbox
   Scenario: One-tap sign-in from the class report's Make a test button opens the paper maker with the class filled in
     # app-login-link.js: the assessment_report token may carry {grade, subject, chapter}; app-login.routes.js lands on
     # /portal/teacher/assessment/new/class?origin=report&grade=&subject=&chapter= (bd-pw1ccr.2). Every other /go

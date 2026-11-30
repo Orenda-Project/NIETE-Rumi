@@ -451,11 +451,11 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And it replies with the curriculum fallback inviting me to type "menu"
     # bd-2540 removed the teacher-triggerable freeform (Gamma) generation.
 
-  # Documentation only — no lane can drive it: it needs the worker to stop mid-render (a deploy, a render
+  # No lane drives it end to end (the mock lane records it BLOCKED, lesson-plan.cjs says why): it needs the worker to stop mid-render (a deploy, a render
   # past the stale window), after which the stale-request recovery re-queues the ask. Before, the re-queued
   # job lost its curriculum row: dropped here, and generated as a freeform plan where freeform generation
   # still runs. Unit: tests/lesson-plan-lifecycle/requeue-grounded.test.js, stale-recovery-limit.test.js.
-  @P2 @L90
+  @e2e @P2 @L90
   Scenario: A curriculum plan whose preparation was cut off is prepared again from the topic I asked for
     Given I asked for a lesson plan on a curriculum topic and it was being prepared
     And its preparation stopped before the plan was sent to me
@@ -1258,7 +1258,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
   # lesson-plan door sends the lesson_plans_open_v1 template whose button logs THIS teacher into the
   # portal's lesson plans only. The catalogue Flow is the kill switch: anything else is today's Flow.
 
-  @web @config-gated @wip @draft @P1 @T251
+  @e2e @web @config-gated @wip @draft @P1 @T251
   Scenario: With web lesson plans on for me, asking for a lesson plan opens the portal's lesson plans inside WhatsApp
     Given app_settings "web_lessons_enabled" is true and "web_lessons_teachers" lists me or is "all"
     When I ask for a lesson plan from the menu, with "lp", or by typing or saying what I want
@@ -1273,7 +1273,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # portal lib/linkSession.ts. Unit: tests/lp-v8/web-lessons-link.test.js, tests/lp-v8/web-lessons-portal-link.test.js,
     # portal PortalLayout.lessonsLink.test.tsx. Log: web_link.sent / web_link.open (area lessons). @wip.
 
-  @web @config-gated @negative @wip @draft @P1 @T252
+  @e2e @web @config-gated @negative @wip @draft @P1 @T252
   Scenario: With web lesson plans off, not listed, or the template failing, lesson plans are the Flow as before
     Given "web_lessons_enabled" is false or absent, or "web_lessons_teachers" does not include me, or the template send fails
     When I ask for a lesson plan

@@ -594,6 +594,15 @@ async function runNew({ api, rec, sleep, want, openLP, waitFresh }) {
   await quiet('L129', 'Asking again inside the hour gets no reply and no "typing…"', 'lp', 10000);
   await quiet('L130', 'A typed lesson-plan request inside the hour gets no reply and no "typing…", however long the bot takes to read it', 'please make me a lesson plan for grade 4 maths fractions', 30000);
 
+  // ── lesson plans on the web (app_settings web_lessons_*): T251 T252; and L90 (bd-q8wt5e.6.7) ──
+  if (want('T251', 'T252')) await webLessons({ api, rec, sleep, want, verdict });
+  if (want('L90')) rec('L90', 'A curriculum plan whose preparation was cut off is prepared again from the topic I asked for', 'BLOCKED',
+    { reason: 'the re-queue is reachable (a lesson_plan_requests row seeded "processing" past the 5-minute stale window is re-queued by the '
+        + 'worker\'s boot-time recoverStaleLessonPlanRequests, which stack-control.restart(\'worker\') runs), but the re-queued grounded job '
+        + 'renders the plan through Gamma (grounded-lp-render.service ContentService.generateLessonPlan) on every run: the lane\'s cassette '
+        + 'holds model answers only (asr, llm, tts), never a Gamma render, and a live render is a paid call. '
+        + 'Unit: tests/lesson-plan-lifecycle/requeue-grounded.test.js, stale-recovery-limit.test.js' }, 0);
+
   // ── L89 route-all: LP_612_ROUTE_ALL is an environment variable read by the bot (lp612-flags.js) ──
   if (want('L89')) {
     const on = /^LP_612_ROUTE_ALL=(1|true)$/m.test((() => { try { return require('fs').readFileSync(PATH.join(require(PATH.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs')).runDir(), 'src', '.env'), 'utf8'); } catch (_) { return ''; } })());
@@ -661,6 +670,104 @@ async function runNew({ api, rec, sleep, want, openLP, waitFresh }) {
 
 /** L145–L147: the lesson screen of a 6-12 chapter with Make my own on / off / for a GB teacher. The switch is held
  *  in-process for 30 s (lp612-own-offer.js TTL_MS), so each flip waits that out before the Flow is opened. */
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// bd-q8wt5e.6.7 — T251 / T252: lesson plans on the web, opened from WhatsApp (lp-browse-entry → lesson-plans-web-link).
+// The switches are global (app_settings web_lessons_enabled / web_lessons_teachers): the run's own database only.
+// portal-web-link keeps its own fixed 30 s cache, so each flip settles 31 s. The bot is restarted with
+//   LP_612_ROUTE_ALL=true        the topic doors' textbook line (lp612RouteRedirect) exists only under route-all;
+//   WEB_TRAINING_TOKEN_SECRET    what signs the portal link token (portal-link-token secret()), and
+// for "the template failing", with NO signing secret at all (WEB_TRAINING_TOKEN_SECRET and INTERNAL_API_KEY empty):
+// sendLessonsLink then answers false exactly as for a refused template, after the line went first — the mock Graph
+// API accepts every template, so a Meta refusal itself cannot be caused here (said so in evidence).
+// T251's portal steps (signed in as me, lessons only, the day's plan) are not on this lane: its WhatsApp half is
+// checked, and it is BLOCKED (never PASS) with that half in evidence, or FAIL when that half is wrong.
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+async function webLessons({ api, rec, sleep, want, verdict }) {
+  const N251 = "With web lesson plans on for me, asking for a lesson plan opens the portal's lesson plans inside WhatsApp";
+  const N252 = 'With web lesson plans off, not listed, or the template failing, lesson plans are the Flow as before';
+  const both = (why) => { if (want('T251')) rec('T251', N251, 'BLOCKED', { reason: why }, 0); if (want('T252')) rec('T252', N252, 'BLOCKED', { reason: why }, 0); };
+  const SC = require(PATH.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs'));
+  const { canFlipGlobal } = require(PATH.join(__dirname, '..', '..', 'engine', 'bin', 'db-target.cjs'));
+  if (!canFlipGlobal()) return both('GLOBAL_SWITCH: web_lessons_enabled / web_lessons_teachers are flipped only on the run\'s own local database (E2E_LOCAL_DB=1)');
+  if (!SC.runDir()) return both('no RUN_DIR: the bot is restarted with LP_612_ROUTE_ALL and a link-signing secret by stack-control, which needs the mock stack');
+  const t = () => Date.now();
+  const LINE = /straight from your own textbook|اپنی درسی کتاب سے/;
+  const isTpl = (m) => m.type === 'template' && m.template && m.template.name === 'lesson_plans_open_v1';
+  const isFlowCard = (m) => !!m.flow || (CARD.test(m.txt || '') && (m.btns || []).length > 0);
+  const shape = (all) => all.map((m) => ({ type: m.type, txt: String(m.txt || '').slice(0, 120), btns: m.btns, flow: !!m.flow || undefined,
+    tpl: m.template ? { name: m.template.name, language: m.template.language, tokenParam: (m.template.params || []).some((p) => typeof p === 'string' && p.length >= 16) } : undefined }));
+  const door = async (act, settle = 5000) => {
+    await api.resetFlow();
+    const c = await LL.collect(api, act, settle);
+    const all = c.all;
+    const iLine = all.findIndex((m) => LINE.test(m.txt || '') && !isFlowCard(m) && !isTpl(m));
+    const iTpl = all.findIndex(isTpl);
+    const flowBody = (all.find(isFlowCard) || {}).txt || '';
+    return { all, tpl: all.filter(isTpl), flow: all.some(isFlowCard), lineAlone: iLine >= 0, lineFirst: iLine >= 0 && iTpl > iLine,
+      lineInFlow: LINE.test(flowBody), lines: all.filter((m) => LINE.test(m.txt || '')).length, messages: shape(all) };
+  };
+  const DOORS = [
+    ['menu', () => api.injectList('menu_lesson_plan', 'Lesson Plans'), false],
+    ['lp', () => api.sendWait('lp'), false],
+    ['typed topic', () => api.sendWait('make me a lesson plan on fractions', 120000), true],
+    ['voice', () => api.upload(FIX + '/lp_request_voice.ogg', 'Audio', 150000), false],
+  ];
+  const flip = async (pairs) => { const out = []; for (let i = 0; i < pairs.length; i++) out.push(await api.setAppSetting(pairs[i][0], pairs[i][1], { settleMs: i < pairs.length - 1 ? 0 : 31000 })); return out.every((r) => r && r.ok) ? { ok: true } : { ok: false, out }; };
+  const NOT_ME = ['00000000-0000-4000-8000-00000000d251'];
+  let restarted = null;
+  try {
+    await api.setRole('teacher');
+    restarted = await SC.restart('bot', { LP_612_ROUTE_ALL: 'true', WEB_TRAINING_TOKEN_SECRET: 'mock-lane-web-lessons-secret' });
+    if (!(restarted && restarted.ok)) return both('could not restart the bot with LP_612_ROUTE_ALL and a signing secret: ' + JSON.stringify(restarted).slice(0, 160));
+    let s = t();
+    if (want('T251')) {
+      const on = await flip([['web_lessons_enabled', true], ['web_lessons_teachers', 'all']]);
+      const got = {};
+      const unjudged = {};
+      for (const [name, act, topic] of DOORS) {
+        const t0 = t();
+        const d = await door(act);
+        const tp = d.tpl[0];
+        const one = d.tpl.length === 1 && !d.flow && !!tp && tp.template.language === 'en' && (tp.template.params || []).some((p) => typeof p === 'string' && p.length >= 16);
+        got[name] = { ok: one && (topic ? d.lineFirst && d.lines === 1 : true), templateOnly: one, lineFirst: d.lineFirst, messages: d.messages };
+        // A door whose answer went to a vendor the replay-only lane has no cassette for is not the product's answer.
+        if (!got[name].ok) { const v = verdict(false, {}, t0); if (v[0] === 'BLOCKED') unjudged[name] = v[1].misses; }
+      }
+      const judged = Object.entries(got).filter(([k]) => !unjudged[k]);
+      const wa = judged.length > 0 && judged.every(([, g]) => g.ok);
+      const ev = { switches: on, doors: got, notChecked: 'tapping "Open lesson plans" and every portal step after it (signed in as me, lesson plans only, the day\'s plan, other pages send me back): the lane serves no portal. The button title is the approved template\'s own; the mock records the template name, language and the button\'s token parameter' };
+      if (Object.keys(unjudged).length) ev.notJudged = Object.fromEntries(Object.entries(unjudged).map(([k, m]) => [k, 'cassette miss on the replay-only lane: ' + (m || []).join(', ')]));
+      if (!on.ok) rec('T251', N251, 'BLOCKED', { harness: 'could not set the web lessons switches', ...ev }, t() - s);
+      else if (!wa) rec('T251', N251, 'FAIL', ev, t() - s);
+      else rec('T251', N251, 'BLOCKED', { reason: 'WhatsApp half checked and right at ' + judged.map(([k]) => k).join(', ') + ' (one lesson_plans_open_v1 template in my language, a link token on its button, no Flow; '
+        + 'the textbook line first, on its own, for a typed topic)' + (Object.keys(unjudged).length ? '; not judged: ' + Object.keys(unjudged).join(', ') + ' (cassette miss)' : '')
+        + '; the portal half needs the web lane', ...ev }, t() - s);
+    }
+    if (want('T252')) {
+      s = t();
+      const legs = {};
+      const offSw = await flip([['web_lessons_enabled', false], ['web_lessons_teachers', 'all']]);
+      let d = await door(DOORS[1][1]);
+      legs.off = { ok: offSw.ok && d.flow && !d.tpl.length, messages: d.messages };
+      const notListed = await flip([['web_lessons_enabled', true], ['web_lessons_teachers', NOT_ME]]);
+      d = await door(DOORS[1][1]);
+      legs.notListed = { ok: notListed.ok && d.flow && !d.tpl.length, messages: d.messages };
+      const onSw = await flip([['web_lessons_teachers', 'all']]);
+      const noSecret = await SC.restart('bot', { LP_612_ROUTE_ALL: 'true', WEB_TRAINING_TOKEN_SECRET: '', INTERNAL_API_KEY: '' });
+      d = await door(DOORS[2][1]);
+      legs.templateFailing = { ok: onSw.ok && !!(noSecret && noSecret.ok) && d.flow && !d.tpl.length && d.lineAlone && d.lines === 1 && !d.lineInFlow,
+        how: 'the bot restarted with no link-signing secret, so sendLessonsLink answers false after the textbook line went (a Meta template refusal itself is not causable on the mock Graph API)',
+        lineAlone: d.lineAlone, lines: d.lines, lineInFlow: d.lineInFlow, messages: d.messages };
+      rec('T252', N252, ...verdict(Object.values(legs).every((l) => l.ok), { legs }, s), t() - s);
+    }
+  } finally {
+    await api.restoreAppSettings({ settleMs: 0 });
+    if (restarted && restarted.ok) await SC.restart('bot', {});
+    await sleep(31000);   // portal-web-link's own cache must not carry these switches into the next block
+    await api.resetFlow();
+  }
+}
+
 async function makeOwn({ api, rec, sleep, want, openLP, walk, uid, verdict }) {
   const N = {
     L145: 'With Make my own on for me, a Grades 6-12 chapter opens with Make my own first, and one tap sends one link',

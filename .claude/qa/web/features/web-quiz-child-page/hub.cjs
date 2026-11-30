@@ -550,6 +550,38 @@ on('WQ235', 'roster', async (page, ctx) => {
   } finally { await L.setFlag(ctx, page, 'web_quiz_install_prompt', null); }
 });
 
+// WQ292 (bd-q8wt5e.6.7; the scenario had no id). The manifest half: the hub's manifest (linked from a real hub, as WQ235
+// reads it) and the finish screen's (/q/<code>/manifest.webmanifest, what wq-remind links) carry the one id /wq/jugnu,
+// each its own start_url, scope "/". The "had_app" half — a phone that already has the app, the browser offering again,
+// storage that cannot be read — needs a web app actually installed: headless Chromium installs none and reports no
+// installed related app, so that half is BLOCKED once the manifests pass.
+on('WQ292', 'roster', async (page, ctx) => {
+  await L.setMode(ctx, page, 'roster');
+  await family(ctx, PHONE, ['Tooba Testwala'], page); await chipFinish(page, ctx, CODES.OPEN, 'Tooba Testwala', -1);
+  const url = hubUrlOf(await whatsapp(ctx, PHONE, '/quiz')); expect(url, 'no hub link');
+  // Read on the phone that opened the link, as WQ235 does: the first open gives this browser its device cookie, so the
+  // hub opened again after the switches renders unlocked, with `play` and so the manifest link.
+  const linked = async () => { await openHub(page, url); if (await page.$(M('H1'))) await pick(page, 'Tooba'); await sleep(1500); return page.$eval('link[rel="manifest"]', (e) => e.getAttribute('href')).catch(() => null); };
+  await linked();
+  await L.setFlag(ctx, page, 'web_quiz_install_prompt', 'true');
+  await L.setFlag(ctx, page, 'web_quiz_install_android', 'true');
+  try {
+    const link = await linked();
+    expect(link, 'the hub links no manifest with web_quiz_install_prompt on');
+    const read = async (p) => { const r = await page.request.get(ctx.baseUrl + p.replace(/^https?:\/\/[^/]+/, '')); return { status: r.status(), json: await r.json().catch(() => null) }; };
+    const hub = await read(link);
+    const fin = await read('/q/' + CODES.OPEN + '/manifest.webmanifest');
+    for (const [name, m, start] of [['hub', hub, /^\/h\/[^/?]+\?from=hs/], ['finish', fin, new RegExp('^/q/' + CODES.OPEN + '\\?from=hs$')]]) {
+      expect(m.status === 200 && m.json, 'the ' + name + ' manifest answered ' + m.status);
+      expect(m.json.id === '/wq/jugnu', 'the ' + name + ' manifest id is ' + m.json.id + ', not /wq/jugnu');
+      expect(m.json.scope === '/', 'the ' + name + ' manifest scope is ' + m.json.scope);
+      expect(start.test(String(m.json.start_url || '')), 'the ' + name + ' manifest start_url is ' + String(m.json.start_url).replace(/\/h\/[^/?]+/, '/h/<token>'));
+    }
+    return { blocked: 'manifest half passes (hub and finish manifests: id /wq/jugnu, their own start_url, scope "/"); the had_app half needs a phone with the Jugnu app installed, which headless Chromium cannot install or report (getInstalledRelatedApps / standalone display)',
+      hubStart: String(hub.json.start_url).replace(/\/h\/[^/?]+/, '/h/<token>'), finishStart: fin.json.start_url };
+  } finally { await L.setFlag(ctx, page, 'web_quiz_install_prompt', null); await L.setFlag(ctx, page, 'web_quiz_install_android', null); }
+});
+
 on('WQ241', 'roster', async (page, ctx) => {
   await L.setMode(ctx, page, 'roster');
   await family(ctx, PHONE, ['Tooba Testwala'], page); await chipFinish(page, ctx, CODES.OPEN, 'Tooba Testwala', -1);

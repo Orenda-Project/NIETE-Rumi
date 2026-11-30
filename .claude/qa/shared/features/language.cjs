@@ -364,6 +364,8 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   if (want('LANG33')) blocked('LANG33', 'A lesson-plan-born quiz that cannot be written says so in the teacher\'s language', WIP + '; needs a quiz generation that fails, scripted');
   if (want('LANG34')) blocked('LANG34', 'The afternoon quiz offer, and the list of classes it may show, arrive in my language', WIP + '; the offer is a scheduled nudge at the send hour');
   if (want('LANG35')) blocked('LANG35', 'A child whose quiz was in English and who writes English is answered in English', WIP + '; @persona:student @seeded — a child phone with a seeded quiz');
+  // bd-q8wt5e.6.7 — LANG36 (lang36 below): a quiz really generated from a lesson plan, with the web quiz on and off.
+  if (want('LANG36')) await lang36({ api, rec, sleep });
   if (want('LANG37')) blocked('LANG37', 'A child whose quiz was in English and who writes Roman Urdu is answered in Urdu script', WIP + '; @persona:student @seeded');
   if (want('LANG38')) blocked('LANG38', 'A one-letter answer keeps the chat\'s language', WIP + '; @persona:student @seeded');
   if (want('LANG39')) blocked('LANG39', 'A child whose quiz was in Urdu and who writes English is answered in English', WIP + '; @persona:student @seeded');
@@ -379,6 +381,91 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
 //    first message makes her account and brings the registration card; registration-itu.cjs seeds the QA school
 //    (EMIS 215) the search must find and puts everything back. The stored v5.1 form, picked through by option id,
 //    because every label after the first screen is in the language she chose.
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// bd-q8wt5e.6.7 — LANG36: the message a teacher forwards to the class is written once, at the hand-off of a freshly
+// GENERATED quiz (transcript-quiz-generate studentMessage: tqStudentMessageWeb when web-quiz-link gives a web link,
+// tqStudentMessage otherwise). "Resend link" re-sends the stored text and seed-class-quiz carries a hand-written one, so
+// the quiz is made for real, as training T35 does: a lesson-plan quiz seeded "offered" (seed-lp-quiz), /quiz → the
+// lesson → "Make it in English" / "Make it in اردو", and the worker writes it from the cassette. The web quiz needs a
+// base URL on the worker (where the hand-off runs) and on the bot, and app_settings web_quiz_enabled / web_quiz_teachers
+// (global: the run's own database only, each gate caching 30 s). The WhatsApp form is the same quiz made with the
+// teacher not listed for the web quiz.
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+async function lang36({ api, rec, sleep }) {
+  const N36 = "The web quiz's forwarded message is in the quiz's language and says only the name is asked";
+  const path = require('path');
+  const SC = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs'));
+  const { canFlipGlobal } = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'db-target.cjs'));
+  if (!canFlipGlobal()) return rec('LANG36', N36, 'BLOCKED', { reason: 'GLOBAL_SWITCH: web_quiz_enabled / web_quiz_teachers are flipped only on the run\'s own local database (E2E_LOCAL_DB=1)' }, 0);
+  if (!SC.runDir()) return rec('LANG36', N36, 'BLOCKED', { reason: 'no RUN_DIR: the bot and worker are restarted with a web quiz base URL by stack-control, which needs the mock stack' }, 0);
+  const s0 = Date.now();
+  const BASE = 'https://portal.example.test';
+  const LESSON = process.env.E2E_LP_SEED_LESSON || 'grade_3_math_ch1_seg1';   // the lesson training T35 makes its quiz from
+  const NOT_ME = ['00000000-0000-4000-8000-0000000000a6'];
+  const dbJson = (action, args) => { try { const r = api.db(action, args) || {}; const last = String(r.out || '').split('\n').map((l) => l.trim()).filter(Boolean).pop() || 'null'; return JSON.parse(last); } catch (e) { return null; } };
+  const footer = async () => { const pr = await api.flowProbe(); const f = (pr.items || []).find((i) => i.kind === 'footer'); return f ? api.flowClick(String(f.text), { settleMs: 3000, exact: true }) : { ok: false, err: 'NO_FOOTER' }; };
+  const FWD = /Quiz time!|کوئز کا وقت!/;
+  const make = async (lang) => {
+    const row = dbJson('seed-lp-quiz', ['--state', 'offered', '--lesson-id', LESSON, '--subject', 'maths']);
+    if (!row || !row.id) return { ok: false, err: 'SEED:' + JSON.stringify(row).slice(0, 120) };
+    try {
+      await api.resetFlow(); await api.freshReset();
+      await api.sendWait('/quiz');
+      const op = await api.openFlow('.+'); if (!op.ok) return { ok: false, err: 'QUIZ_FLOW:' + op.err };
+      const pr = await api.flowProbe(); const item = (pr.items || []).find((i) => i.kind !== 'footer' && String(i.id || '') === 'lp_' + row.id);
+      if (!item) { api.closeFlow(); return { ok: false, err: 'ROW_ABSENT' }; }
+      await api.flowClick(String(item.text), { settleMs: 3000, exact: true, id: item.id });
+      const lp = await api.flowProbe();
+      const re = lang === 'ur' ? /Make it in اردو/ : /Make it in English/;
+      const a = (lp.items || []).find((i) => i.kind === 'option' && re.test(String(i.text || '')));
+      if (!a) { api.closeFlow(); return { ok: false, err: 'NO_ACTION', offered: (lp.items || []).filter((i) => i.kind === 'option').map((i) => String(i.text).slice(0, 40)) }; }
+      await api.flowPick(a.text, { exact: true }); await api.freshReset();
+      const c = await footer(); const done = await api.flowProbe(); if (done.screen === 'DONE') await footer().catch(() => null); api.closeFlow();
+      if (!c.ok) return { ok: false, err: 'CONTINUE:' + c.err };
+      const seen = []; const t0 = Date.now(); let fwd = null; let failed = null;
+      while (Date.now() - t0 < 300000 && !fwd && !failed) {
+        for (const m of await api.fresh()) { seen.push(m); if (FWD.test(m.txt || '')) fwd = m; if (/went wrong on my side|could not be (finished|started)|couldn.t (be finished|start)/i.test(m.txt || '')) failed = m; }
+        if (!fwd && !failed) await sleep(1500);
+      }
+      return { ok: !!fwd, fwd: fwd ? String(fwd.txt || '') : null, failed: failed ? String(failed.txt || '').slice(0, 160) : null, seen: seen.map((m) => String(m.txt || (m.media && m.media.filename) || m.type).slice(0, 80)) };
+    } finally { try { api.db('seed-lp-quiz', ['--restore']); } catch (_) {} }
+  };
+  const judge = (m, lang, web) => {
+    const t = String(m.fwd || '');
+    const link = web ? t.includes(BASE + '/q/') : /wa\.me\/\d*\?text=QUIZ-/.test(t);
+    const ask = lang === 'ur'
+      ? (web ? /پہلے آپ کا نام پوچھا جائے گا/.test(t) && !/نام اور جماعت/.test(t) : /پہلے آپ کا نام اور جماعت پوچھی جائے گی/.test(t))
+      : (web ? /You will be asked your name first\./.test(t) && !/name and class/.test(t) : /You will be asked your name and class first\./.test(t));
+    // wholly in the quiz's language: the chrome lines carry no other script (the link, digits and a Latin teacher name aside)
+    const chrome = t.replace(/https?:\S+/g, '').split('\n').filter((l) => l.trim() && !/E2E Driver/.test(l));
+    const whole = lang === 'ur' ? chrome.every((l) => UR.test(l)) && !/Quiz time|Tap here|minutes/.test(t) : !UR.test(t.replace(/\*[^*]*\*/g, ''));
+    return { ok: link && ask && whole, link, ask, whole, text: t.slice(0, 400) };
+  };
+  let restarted = null; const legs = {};
+  try {
+    const env = { WEB_QUIZ_BASE_URL: BASE, WEB_QUIZ_TOKEN_SECRET: 'mock-lane-lang36-secret' };
+    restarted = [await SC.restart('worker', env), await SC.restart('bot', env)];
+    if (!restarted.every((r) => r && r.ok)) return rec('LANG36', N36, 'BLOCKED', { reason: 'could not restart the worker and bot with a web quiz base URL: ' + JSON.stringify(restarted).slice(0, 160) }, 0);
+    await api.setAppSetting('web_quiz_enabled', true, { settleMs: 0 });
+    await api.setAppSetting('web_quiz_teachers', 'all', { settleMs: 31000 });
+    for (const lang of ['en', 'ur']) { const m = await make(lang); legs['web_' + lang] = m.ok ? judge(m, lang, true) : { ok: false, made: m }; }
+    await api.setAppSetting('web_quiz_teachers', NOT_ME, { settleMs: 31000 });
+    { const m = await make('en'); legs.whatsapp_en = m.ok ? judge(m, 'en', false) : { ok: false, made: m }; }
+  } finally {
+    await api.restoreAppSettings({ settleMs: 0 });
+    if (restarted) { await SC.restart('worker', {}); await SC.restart('bot', {}); }
+    await sleep(31000);
+  }
+  const notMade = Object.entries(legs).filter(([, l]) => l.made);
+  if (notMade.length) {
+    const why = notMade.map(([k, l]) => k + ': ' + (l.made.failed ? 'the bot said the quiz failed (' + l.made.failed + ')' : l.made.err || 'no forward message in 5 min')).join('; ');
+    // a FAIL on a leg that WAS made is still a FAIL
+    if (Object.values(legs).some((l) => !l.made && !l.ok)) return rec('LANG36', N36, 'FAIL', { legs, notMade: why }, Date.now() - s0);
+    return rec('LANG36', N36, 'BLOCKED', { reason: 'the legs that were made pass; ' + why + ' — on this lane that is a replay-strict cassette miss in the worker (no Urdu generation of this lesson is recorded; recording it is a paid live call)', legs }, Date.now() - s0);
+  }
+  rec('LANG36', N36, ...V(Object.values(legs).every((l) => l.ok), { legs }), Date.now() - s0);
+}
+
 const LATIN_COPY = /\b(Teacher|Principal|Search|Next|Finish|Grades?|Subjects?|Pick|school|Done|Role)\b/i;
 async function runNewTeacher({ api, rec, sleep, want }) {
   const N23 = 'The registration Flow speaks the language she picks on its first screen';

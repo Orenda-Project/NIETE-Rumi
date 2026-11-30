@@ -152,6 +152,62 @@ const scenarios = [
     expect(after.status() === 401 || after.status() === 403, 'someone is signed in after the altered link (GET /api/portal/me ' + after.status() + ')');
     return { landed, signedIn: true, altered: { title, me: after.status() } };
   } },
+  // PL20 (bd-q8wt5e.6.7; no id before): nothing in the bot mints the class report's "Make a test" link yet, so the run
+  // mints it as PL13 does — the bot's own app-login-link.js, keyed as this stack — for assessment_report with the pre-fill
+  // {grade 3, english, chapter 4}. The same token is then opened with the teacher app v2 off for her.
+  { id: 'PL20', title: "One-tap sign-in from the class report's Make a test button opens the paper maker with the class filled in", run: async (page, ctx) => {
+    expect(ctx.runDir && ctx.internalKey, 'no run dir / internal key on ctx (e2e-web.sh passes WEB_RUN_DIR + WEB_INTERNAL_KEY)');
+    const portalEnv = fs.readFileSync(path.join(ctx.runDir, 'portal', '.env'), 'utf8');
+    const supabaseUrl = (portalEnv.match(/^SUPABASE_URL=(.*)$/m) || [])[1];
+    expect(supabaseUrl, "no SUPABASE_URL in this run's portal env");
+    const userId = (await ctx.sql("select id from users where phone_number = '92" + TEACHER.slice(1) + "' and deleted_at is null limit 1")).split('\n')[0].trim();
+    expect(userId, 'the demo teacher is not in this run\'s database');
+    const saved = { k: process.env.INTERNAL_API_KEY, s: process.env.SUPABASE_URL };
+    let token;
+    try {
+      process.env.INTERNAL_API_KEY = ctx.internalKey; process.env.SUPABASE_URL = supabaseUrl;
+      token = require(path.join(ctx.runDir, 'src', 'bot', 'shared', 'services', 'app-login-link.js'))
+        .signAppLink(userId, 'assessment_report', null, { grade: 3, subject: 'english', chapter: 4 });
+    } finally {
+      for (const [k, v] of [['INTERNAL_API_KEY', saved.k], ['SUPABASE_URL', saved.s]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    }
+    expect(token, 'the bot would not sign an assessment_report link');
+    // Teacher app v2 on: signed in, on the paper maker with the class already chosen. The demo data has no books, so the
+    // paper maker's catalogue reads are answered by page.route with Grade 3 English and its chapters (as the
+    // teacher-assessment drivers do); the pre-fill applies only to a class the catalogue offers (NewPaperSteps linkPicks).
+    const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    await page.route('**/api/portal/assessment/options**', (r) => {
+      const q = new URL(r.request().url()).searchParams;
+      return json(r, { success: true, grades: [3], maxQuestions: 50, defaultQuestions: 15,
+        ...(q.get('subject') ? { types: [{ id: 'MCQs', category: 'objective' }] } : q.get('grade') ? { subjects: [{ subject_key: 'english', subject: 'English' }] } : {}) });
+    });
+    await page.route('**/api/portal/assessment/chapters**', (r) => json(r, { success: true, chapters: [1, 2, 3, 4, 5].map((n) => (
+      { chapter_number: n, chapter_title: 'Chapter title ' + n, page_start: n * 10, page_end: n * 10 + 9, page_count: 10 })) }));
+    await setFlags(ctx, MODES.teacherV2);
+    await page.goto(ctx.baseUrl + '/go/' + token, { waitUntil: 'domcontentloaded' });
+    const landed = await settledPath(page, '/go/__never__', true);
+    const me = await page.request.get(ctx.baseUrl + '/api/portal/me');
+    expect(me.status() === 200, 'not signed in after the link (GET /api/portal/me ' + me.status() + ')');
+    expect(landed.startsWith('/portal/teacher/assessment/new/') && !/\/go\//.test(landed), 'expected the paper maker, settled on ' + landed.replace(/\/go\/.+/, '/go/<token>'));
+    const step = landed.split('?')[0].replace('/portal/teacher/assessment/new/', '');
+    expect(step && step !== 'class', 'the paper maker stayed on the Class step (' + step + '), not the step after it');
+    const picks = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('teacher-v2-assessment-new:v1') || 'null'); } catch (_) { return null; } });
+    const chosen = picks && { grade: picks.grade, subject: picks.subject, chapters: picks.chapters, origin: picks.origin };
+    expect(chosen && chosen.grade === 3 && chosen.subject === 'english' && JSON.stringify(chosen.chapters) === '[4]' && chosen.origin === 'report',
+      'the paper maker does not hold Grade 3, English, chapter 4 (origin report): ' + JSON.stringify(chosen));
+    const text = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+    // The step after Class is Cover ("Chapters or pages"): it lists the class's chapters with chapter 4 the one chosen.
+    const shows = { cover: /Chapters or pages/.test(text), oneSelected: /\b1 selected\b/.test(text), chapter4: /Chapter title 4/.test(text) };
+    expect(step === 'cover' && shows.cover && shows.oneSelected && shows.chapter4, 'the step after Class does not show chapter 4 chosen: ' + JSON.stringify(shows) + ' — ' + text.slice(0, 300));
+    await page.unroute('**/api/portal/assessment/options**'); await page.unroute('**/api/portal/assessment/chapters**');
+    // The same link for a teacher who is not on the teacher app v2: today's portal home.
+    await page.context().clearCookies();
+    await setFlags(ctx, MODES.classic);
+    await page.goto(ctx.baseUrl + '/go/' + token, { waitUntil: 'domcontentloaded' });
+    const classic = await settledPath(page, '/go/__never__');
+    expect(!classic.startsWith('/portal/teacher/assessment') && !classic.startsWith('/portal/login') && classic.startsWith('/portal'), 'with the teacher app v2 off the link settled on ' + classic.replace(/\/go\/.+/, '/go/<token>'));
+    return { landed, step, chosen, shows, signedIn: true, classicLanded: classic };
+  } },
   { id: 'PL14', title: "The analytics accounts' own sign-in asks for an account name and a password only, and a refused name stays on it", run: async (page, ctx) => {
     await page.goto(ctx.baseUrl + '/portal/analytics/login', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#accountName', { state: 'visible', timeout: 20000 })

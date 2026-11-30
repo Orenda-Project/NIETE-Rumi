@@ -330,7 +330,7 @@ Feature: Teacher assessment
     When the page-fit setting is switched off
     Then Check shows no Pages box and no warning
 
-  @sandbox @real-paper
+  @TA32 @sandbox @real-paper
   # bd-nr8mrm.4 — Notion FEAT-209 "EG page-count option" (Ramisha Riaz): the teacher says how many pages the paper may
   # take. Behind app_settings assessment_page_fit (off = no box, papers print as before).
   Scenario: Teacher sets a page limit and the paper is tightened to fit it, never cutting a question
