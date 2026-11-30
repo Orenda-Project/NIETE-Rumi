@@ -2,3 +2,4 @@
 {"ts":"2026-11-29T16:20:22Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"fcaa1646daf6","branch":"bd-m8zwt1.5-56053","user":""}
 {"ts":"2026-11-29T16:20:29Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features= spec_sync=true","sha":"fcaa1646daf6","branch":"bd-m8zwt1.5-56053","user":""}
 {"ts":"2026-11-29T16:20:37Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"bc7887d6-dec2-4bff-b10f-bb9c63112596","sha":"fcaa1646daf6","branch":"bd-m8zwt1.5-56053","user":""}
+{"ts":"2026-11-30T03:17:55Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.7.0","sha":"fcaa1646daf6","branch":"bd-m8zwt1.5-56053","user":""}
