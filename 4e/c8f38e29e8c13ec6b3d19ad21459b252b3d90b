@@ -1,0 +1,2 @@
+{"ts":"2026-11-30T08:40:43Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"4ec8f38e29e8","branch":"HEAD","user":""}
+{"ts":"2026-11-30T08:42:16Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training owe their Gherkin","sha":"4ec8f38e29e8","branch":"HEAD","user":""}
