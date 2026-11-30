@@ -43,6 +43,19 @@ const codeRow = (ctx, code) => one(ctx, 'select id from quiz_share_codes where c
 const teacherOf = (ctx, code) => one(ctx, 'select teacher_user_id from quiz_share_codes where code = ' + q(code));
 const studentNamed = (ctx, name) => one(ctx, 'select id from students where student_name = ' + q(name) + ' and list_id is not null order by roll_number limit 1');
 
+// A code of its own for a scenario that finishes, misses or keeps tries: a copy of a demo code's row (same quiz, teacher,
+// language, class) under a new code. Scenarios of one shard share one database, and a finish on a shared demo code moves
+// that code's league, "Who played?" and hardest question for every scenario after it (bd-q8wt5e.42: three wrong answers
+// on AB12CD made WQ051's hardest question another one). Idempotent; returns the code.
+async function ownCode(ctx, code, from) {
+  const cols = (await ctx.sql("select string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_name = 'quiz_share_codes' "
+    + "and column_name not in ('id', 'code', 'uses_count', 'created_at', 'report_sent_at', 'invited_by_student_id', 'parent_share_code_id')")).trim();
+  await ctx.sql('insert into quiz_share_codes (code, uses_count, created_at, ' + cols + ') select ' + q(code) + ', 0, now(), ' + cols
+    + ' from quiz_share_codes where code = ' + q(from || CODES.OPEN) + ' on conflict (code) do nothing');
+  expect(await codeRow(ctx, code), 'could not make the code ' + code + ' from ' + (from || CODES.OPEN));
+  return code;
+}
+
 // ── the bot's own tokens: the token module from THIS run's bot tree, signing with the stack's key ─────────────────
 function tokens(ctx) {
   expect(ctx.runDir && ctx.internalKey, 'no run dir / internal key on ctx (e2e-web.sh passes WEB_RUN_DIR + WEB_INTERNAL_KEY)');
@@ -372,6 +385,6 @@ function events(page) {
   };
 }
 
-module.exports = { showing, waitOr, idSwitches, idSwitchesOn, urPolish, reachPlan, reachGo, reachFast, finishFast, local, tap, flatLog, answerRight, nextQ, unesc, og, setFlag, botLog, workerLog, portalLog, expect, watch, WAIT, CODES, TOPIC, text, inner, count, boot, onScreen, screen, sleep, healthy,
+module.exports = { ownCode, showing, waitOr, idSwitches, idSwitchesOn, urPolish, reachPlan, reachGo, reachFast, finishFast, local, tap, flatLog, answerRight, nextQ, unesc, og, setFlag, botLog, workerLog, portalLog, expect, watch, WAIT, CODES, TOPIC, text, inner, count, boot, onScreen, screen, sleep, healthy,
   q, one, rows, codeRow, teacherOf, studentNamed, tokens, bot, setMode, openQuiz, startAsNew, current, wrongSlot,
   tapAndNext, play, toResults, finishAsNew, newPhone, stored, remember, chipFor, events, base };

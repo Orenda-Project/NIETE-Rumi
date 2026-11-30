@@ -33,20 +33,20 @@ async function brandAs(ctx, page, value, want) {
 }
 
 // What the page shows a person, and what its head tells a link preview, on the landing, the scorecard and the closed page.
-async function surfaces(page, ctx, name) {
+async function surfaces(page, ctx, name, code) {
   const out = {};
-  const html = await (await page.request.get(ctx.baseUrl + '/q/' + CODES.OPEN)).text();
+  const html = await (await page.request.get(ctx.baseUrl + '/q/' + code)).text();
   out.head = { site: meta(html, 'og:site_name'), image: meta(html, 'og:image'), theme: meta(html, 'theme-color'),
     icon: (html.match(/<link rel="icon" href="([^"]*)"/) || [])[1] || '', vars: (html.match(/<style id="wq-brand">([^<]*)<\/style>/) || [])[1] || '',
     title: (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '' };
-  await L.openQuiz(page, ctx, CODES.OPEN);
+  await L.openQuiz(page, ctx, code);
   out.landing = { bar: await page.$eval('.wq-brand', (e) => ({ label: e.getAttribute('aria-label'), name: (e.querySelector('.wq-lock b') || {}).innerText, sub: (e.querySelector('.wq-lock small') || {}).innerText, mark: Boolean(e.querySelector('.wq-mark svg')) })),
     proof: await page.$eval('.wq-proof', (e) => e.innerText.trim()).catch(() => ''), text: await L.text(page) };
-  const fin = await L.finishFast(page, ctx, CODES.OPEN, name);
+  const fin = await L.finishFast(page, ctx, code, name);
   out.card = { header: await page.$eval('.wq-scorecard header', (e) => ({ text: e.innerText.trim(), mark: Boolean(e.querySelector('.wq-mark svg')) })), text: await L.text(page) };
   // the landing again, now that a child has finished a share-link quiz today: the ICT-wide count shows
-  await page.evaluate((c) => localStorage.removeItem('wq_s_' + c), CODES.OPEN);
-  await L.openQuiz(page, ctx, CODES.OPEN);
+  await page.evaluate((c) => localStorage.removeItem('wq_s_' + c), code);
+  await L.openQuiz(page, ctx, code);
   out.proofAfter = await page.$eval('.wq-proof', (e) => e.innerText.trim()).catch(() => '');
   const closed = await page.request.get(ctx.baseUrl + '/q/' + CODES.CLOSED);
   const chtml = await closed.text();
@@ -63,7 +63,7 @@ async function surfaces(page, ctx, name) {
 on('T185', 'off', async (page, ctx) => {
   await L.setMode(ctx, page, 'off');
   const waited = await brandAs(ctx, page, null, 'niete');
-  const s = await surfaces(page, ctx, 'Brandn' + Math.floor(Math.random() * 1e5));
+  const s = await surfaces(page, ctx, 'Brandn' + Math.floor(Math.random() * 1e5), await L.ownCode(ctx, 'BR85AB'));
   expect(s.head.site === 'NIETE', 'og:site_name is "' + s.head.site + '"');
   expect(/\/wq\/og\.jpg/.test(s.head.image), 'the link preview image is ' + s.head.image);
   expect(s.head.theme === '#333748', 'theme-color is ' + s.head.theme);
@@ -80,8 +80,8 @@ on('T185', 'off', async (page, ctx) => {
 });
 
 // @T187 — right, not yet and the stars keep their own colours, under the default brand and under Rumi.
-async function answerColours(page, ctx) {
-  const plan = await L.reachPlan(page, ctx, CODES.OPEN, 'Colour' + Math.floor(Math.random() * 1e5));
+async function answerColours(page, ctx, code) {
+  const plan = await L.reachPlan(page, ctx, code, 'Colour' + Math.floor(Math.random() * 1e5));
   // land on question 2 through the API (question 1 answered right), so no identity screen comes first
   const r = await L.reachGo(page, ctx, plan, plan.quiz.questions[1]);
   await L.tap(page, '.wq-opt[data-slot="' + L.wrongSlot(r.q) + '"]');
@@ -101,7 +101,7 @@ async function answerColours(page, ctx) {
     return { right: cs('.wq-opt.wq-right', 'borderTopColor'), fb: cs('.wq-fb.wq-ok', 'color') };
   });
   // the stars of a finished quiz
-  await L.finishFast(page, ctx, CODES.OPEN, 'Star' + Math.floor(Math.random() * 1e5), { wrongAt: 0 });
+  await L.finishFast(page, ctx, code, 'Star' + Math.floor(Math.random() * 1e5), { wrongAt: 0 });
   const star = await page.evaluate(() => { const p = document.querySelector('.wq-star.wq-on path'); return p ? getComputedStyle(p).fill : null; });
   return { notyet, right, star };
 }
@@ -116,12 +116,13 @@ function sameColours(c, where) {
 on('T187', 'off', async (page, ctx) => {
   await L.setMode(ctx, page, 'off');
   await brandAs(ctx, page, null, 'niete');
-  const niete = await answerColours(page, ctx);
+  const code = await L.ownCode(ctx, 'BR87AB');
+  const niete = await answerColours(page, ctx, code);
   sameColours(niete, 'NIETE');
   await brandAs(ctx, page, '"rumi"', 'rumi');
   let rumi;
   try {
-    rumi = await answerColours(page, ctx);
+    rumi = await answerColours(page, ctx, code);
     expect(/^#F06E42$/i.test(rumi.notyet.brand), 'the Rumi page\'s --brand is ' + rumi.notyet.brand);
     sameColours(rumi, 'Rumi');
   } finally { await brandAs(ctx, page, null, 'niete'); }
@@ -135,7 +136,7 @@ on('T186', 'off', async (page, ctx) => {
   const waited = await brandAs(ctx, page, '"rumi"', 'rumi');
   let s, unknownMs;
   try {
-    s = await surfaces(page, ctx, 'Brandr' + Math.floor(Math.random() * 1e5));
+    s = await surfaces(page, ctx, 'Brandr' + Math.floor(Math.random() * 1e5), await L.ownCode(ctx, 'BR86AB'));
     expect(s.head.site === 'Rumi' && /\/wq\/og-rumi\.jpg/.test(s.head.image), 'the link preview is ' + JSON.stringify({ site: s.head.site, image: s.head.image }));
     expect(s.head.theme === '#0E2058' && /--brand:#F06E42/.test(s.head.vars) && /--brand-ink:#0E2058/.test(s.head.vars), 'the colours are not Rumi\'s navy and coral: ' + s.head.vars.slice(0, 120));
     expect(s.landing.bar.name === 'Rumi' && s.landing.bar.mark, 'the bar is ' + JSON.stringify(s.landing.bar));

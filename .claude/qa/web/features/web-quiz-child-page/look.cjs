@@ -62,9 +62,10 @@ async function badges(page, sel) {
 }
 on('T160', 'v2', async (page, ctx) => {
   await L.setMode(ctx, page, 'v2');
-  const kids = await Promise.all(['Hina Testwala', 'Omar Testwala'].map((n) => L.chipFor(ctx, CODES.UR, n)));
+  const ur = await L.ownCode(ctx, 'UR60AB', CODES.UR);
+  const kids = await Promise.all(['Hina Testwala', 'Omar Testwala'].map((n) => L.chipFor(ctx, ur, n)));
   await L.remember(page, ctx, kids.map(({ chip, first, animal }) => ({ chip, first, animal })));
-  await L.openQuiz(page, ctx, CODES.UR);
+  await L.openQuiz(page, ctx, ur);
   expect((await page.$eval('html', (e) => e.lang)) === 'ur', 'not an Urdu page');
   await page.waitForSelector('.wq-kid-big, .wq-kid', { state: 'visible', timeout: WAIT });
   const who = await badges(page, '#wq');
@@ -75,10 +76,10 @@ on('T160', 'v2', async (page, ctx) => {
     expect(b.midGap == null || b.midGap <= 8, 'the animal on "' + b.name + '" is out of line with the name: ' + JSON.stringify(b));
   }
   // the scorecard and the class table of an Urdu finish: the animal in line with the name
-  await L.finishFast(page, ctx, CODES.UR, 'Hina Testwala');
+  await L.finishFast(page, ctx, ur, 'Hina Testwala');
   const card = await badges(page, '.wq-scorecard');
   expect(card.length === 1 && card[0].midGap != null && card[0].midGap <= 8, 'the scorecard\'s animal is out of line with the name: ' + JSON.stringify(card));
-  await page.goto(ctx.baseUrl + '/q/' + CODES.UR + '/class', { waitUntil: 'domcontentloaded' });
+  await page.goto(ctx.baseUrl + '/q/' + ur + '/class', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('tr .wq-ani', { state: 'visible', timeout: WAIT });
   const rows = await badges(page, 'tr');
   expect(rows.length, 'no league row carries an animal');

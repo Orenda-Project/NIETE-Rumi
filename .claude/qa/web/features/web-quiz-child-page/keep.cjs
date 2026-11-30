@@ -10,20 +10,20 @@ const KEY = 'web_quiz_keep_attempts';
 
 // Two tries of one new child through the page's own API (the same calls the page makes): the first all right, the
 // second with question 1 wrong. Returns both finish replies, the session ids and the child.
-async function twoTries(page, ctx, name) {
+async function twoTries(page, ctx, name, code) {
   const call = async (method, p, body) => {
     const r = method === 'GET' ? await page.request.get(ctx.baseUrl + '/api/wq/' + p) : await page.request.post(ctx.baseUrl + '/api/wq/' + p, { data: body });
     let json = null; try { json = await r.json(); } catch (_) { /* not JSON */ }
     expect(r.status() === 200, method + ' ' + p.split('?')[0] + ' -> ' + r.status() + ' ' + JSON.stringify(json).slice(0, 140));
     return json;
   };
-  const quiz = (await call('GET', 'quiz/' + CODES.OPEN)).quiz;
-  const s1 = await call('POST', 'session', { code: CODES.OPEN, new: { name, cls: String(quiz.grade || ''), force: true } });
+  const quiz = (await call('GET', 'quiz/' + code)).quiz;
+  const s1 = await call('POST', 'session', { code, new: { name, cls: String(quiz.grade || ''), force: true } });
   await call('POST', 'answers', { st: s1.st, a: quiz.questions.map((x) => ({ qid: x.qid, slot: String(x.correct_slot), ms: 1200 })) });
   const f1 = await call('POST', 'finish', { st: s1.st });
   const sid1 = JSON.parse(Buffer.from(s1.st.split('.')[0], 'base64url').toString()).sid;
   const student = await L.one(ctx, 'select student_id from quiz_sessions where id = ' + L.q(sid1));
-  const s2 = await call('POST', 'session', { code: CODES.OPEN, chip: s1.child.chip, device_ref: s1.device_ref });
+  const s2 = await call('POST', 'session', { code, chip: s1.child.chip, device_ref: s1.device_ref });
   await call('POST', 'answers', { st: s2.st, a: quiz.questions.map((x, i) => ({ qid: x.qid, slot: i === 0 ? L.wrongSlot(x) : String(x.correct_slot), ms: 1200 })) });
   const f2 = await call('POST', 'finish', { st: s2.st });
   const sid2 = JSON.parse(Buffer.from(s2.st.split('.')[0], 'base64url').toString()).sid;
@@ -52,17 +52,18 @@ async function keepSwitch(ctx, page, value) {
 on('T949', 'off', async (page, ctx) => {
   await L.setMode(ctx, page, 'off');
   const out = {};
+  const code = await L.ownCode(ctx, 'KP49AB');
   for (const v of [null, 'false', '"true"']) {
     await keepSwitch(ctx, page, v);
     const name = 'Keepoff' + Math.floor(Math.random() * 1e5);
-    const t = await twoTries(page, ctx, name);
+    const t = await twoTries(page, ctx, name, code);
     const kept = await waitRows(ctx, [t.sid1, t.sid2], 1, 4000);
     expect(!kept.length, 'web_quiz_keep_attempts = ' + v + ': ' + kept.length + ' tries were kept');
     expect(t.f1.score && t.f1.score.correct === t.n && t.f1.counted === true, 'the first finish replied ' + JSON.stringify(t.f1.score));
     out[String(v)] = { kept: 0, first: seen(t.f1, name).score, second: seen(t.f2, name).reason };
   }
   // the result screen of a finish with the switch off
-  await L.finishFast(page, ctx, CODES.OPEN, 'Keepoffpage' + Math.floor(Math.random() * 1e5));
+  await L.finishFast(page, ctx, code, 'Keepoffpage' + Math.floor(Math.random() * 1e5));
   out.card = (await page.$eval('.wq-scorecard', (e) => e.innerText.trim())).split('\n').length;
   return out;
 });
@@ -72,11 +73,12 @@ on('T948', 'off', async (page, ctx) => {
   await L.setMode(ctx, page, 'off');
   await keepSwitch(ctx, page, null);
   const offName = 'Keepref' + Math.floor(Math.random() * 1e5);
-  const ref = await twoTries(page, ctx, offName);
+  const code = await L.ownCode(ctx, 'KP48AB');
+  const ref = await twoTries(page, ctx, offName, code);
   await keepSwitch(ctx, page, 'true');
   try {
     const name = 'Keepon' + Math.floor(Math.random() * 1e5);
-    const t = await twoTries(page, ctx, name);
+    const t = await twoTries(page, ctx, name, code);
     for (const [a, b, which] of [[seen(ref.f1, offName), seen(t.f1, name), 'first'], [seen(ref.f2, offName), seen(t.f2, name), 'second']]) {
       expect(JSON.stringify(a) === JSON.stringify(b), 'the ' + which + ' finish replies differently with the switch on: off ' + JSON.stringify(a).slice(0, 300) + ' · on ' + JSON.stringify(b).slice(0, 300));
     }
@@ -94,7 +96,7 @@ on('T948', 'off', async (page, ctx) => {
     const refKept = await attempts(ctx, [ref.sid1, ref.sid2]);
     expect(!refKept.length, 'a try finished with the switch off was kept');
     // the result screen with the switch on: the same card a finish with it off shows
-    await L.finishFast(page, ctx, CODES.OPEN, 'Keeponpage' + Math.floor(Math.random() * 1e5));
+    await L.finishFast(page, ctx, code, 'Keeponpage' + Math.floor(Math.random() * 1e5));
     const card = (await page.$eval('.wq-scorecard', (e) => e.innerText.trim())).split('\n').length;
     return { replies: 'identical to the switch-off replies (shape, score, counted, reason, card)', kept: kept.map((r) => ({ correct: Number(r[1]), total: Number(r[2]), key: r[4] })), cardLines: card };
   } finally { await keepSwitch(ctx, page, null); }
