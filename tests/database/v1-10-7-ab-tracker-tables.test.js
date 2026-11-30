@@ -184,3 +184,55 @@ test('the V1.10.15 rollback puts back the reader without child_came_back_7d, sam
   expect(DOWN15).toMatch(/grant execute on function public\.ab_tracker_metric_rows\(text, text, date, date\) to service_role/);
   expect(DOWN15).not.toMatch(/drop (table|function)/);
 });
+
+// --- V1.10.16: child_quiz_objectives_secured for a phone_group test (bd-ek4vxb.3) -----------------------------------
+// ab_tracker_unit_teachers gives a phone_group test no rows, so the guard read zero. V1.10.16 adds a phone_group path
+// ahead of the school/teacher one, which stays byte for byte as it was.
+const UP16 = has('V1.10.16__ab_tracker_objectives_phone_group.sql') ? read('V1.10.16__ab_tracker_objectives_phone_group.sql') : '';
+const DOWN16 = has('ROLLBACK_V1.10.16__ab_tracker_objectives_phone_group.sql')
+  ? read('ROLLBACK_V1.10.16__ab_tracker_objectives_phone_group.sql') : '';
+const PG = "elsif p_metric_id = 'child_quiz_objectives_secured' and v_kind = 'phone_group' then";
+const pgBranch = (sql) => {
+  const at = sql.indexOf(PG);
+  return at < 0 ? '' : sql.slice(at, sql.indexOf("elsif p_metric_id = 'child_quiz_objectives_secured' then", at));
+};
+
+test('V1.10.16 keeps every measure and the school/teacher objectives path unchanged, same grants', () => {
+  expect(UP16).toContain('create or replace function public.ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date)');
+  expect(UP16).toMatch(/language plpgsql stable security invoker set statement_timeout = '30s'/);
+  for (const m of ['teachers_coming_back', 'child_quiz_objectives_secured', 'send_failures', 'child_came_back_7d']) {
+    expect(UP16).toContain(`elsif p_metric_id = '${m}' then`);
+  }
+  expect(lastBranch(UP16, 'child_quiz_objectives_secured')).toBe(lastBranch(UP15, 'child_quiz_objectives_secured'));
+  expect(lastBranch(UP16, 'child_came_back_7d')).toBe(lastBranch(UP15, 'child_came_back_7d'));
+  expect(UP16).toMatch(/grant execute on function public\.ab_tracker_metric_rows\(text, text, date, date\) to service_role/);
+  expect(UP16).not.toMatch(/\bbegin;|\bcommit;|insert into|delete from|truncate/);
+  expect(UP16.trim().endsWith("notify pgrst, 'reload schema';")).toBe(true);
+});
+
+test('objectives secured, phone_group: assigned children, after assignment, no practice quizzes, per group in points', () => {
+  for (const b of [pgBranch(UP16), pgBranch(BASELINE)]) {
+    expect(b).not.toBe('');
+    expect(b).not.toContain('ab_tracker_unit_teachers'); // the helper gives a phone_group test nothing
+    expect(b).toContain('from public.ab_assignment x');
+    expect(b).toContain('x.test_id = p_test_id');
+    expect(b).toContain("when x.block ~ '^pg:[0-9a-f]{32}$' then substr(x.block, 4)::uuid");
+    expect(b).toContain('qs.student_id = a.student_id');
+    expect(b).toContain('qs.created_at > a.assigned_at'); // the first quiz is played before the arm exists
+    expect(b).toContain('qs.created_at >= v_from and qs.created_at < v_to');
+    expect(b).toContain("coalesce(q.meta->>'kind', '') <> 'practice'");
+    expect(b).toContain('qs.invited_by_student_id is null');
+    expect(b).toContain('(qs.user_id is null or qs.user_id <> q.teacher_id)');
+    expect(b).toContain("qq.external_id like 'tq:%'");
+    expect(b).toContain('100.0 * avg(case when obj.secured then 1.0 else 0.0 end)');
+    expect(b).toContain('having count(distinct kid.arm) = 1');
+  }
+});
+
+test('the V1.10.16 rollback puts back the V1.10.15 reader, same grants', () => {
+  expect(DOWN16).toContain('create or replace function public.ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date)');
+  expect(DOWN16).not.toContain(PG);
+  expect(DOWN16).toContain("elsif p_metric_id = 'child_came_back_7d' then");
+  expect(DOWN16).toMatch(/grant execute on function public\.ab_tracker_metric_rows\(text, text, date, date\) to service_role/);
+  expect(DOWN16).not.toMatch(/drop (table|function)/);
+});
