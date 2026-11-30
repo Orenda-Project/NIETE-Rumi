@@ -77,12 +77,27 @@ function extractJson(text) {
  * off, or it was not a JSON object. A thrown transport/API error is NOT in this
  * set — the client and the fallback ladder own those.
  */
-const RETRYABLE = new Set(['EMPTY', 'TRUNCATED', 'BAD_JSON']);
+const RETRYABLE = new Set(['EMPTY', 'TRUNCATED', 'BAD_JSON', 'PROVIDER_REGION']);
+
+/**
+ * bd-ehz254.23 — ONE upstream provider refusing this server's location (OpenRouter wraps it as
+ * `400 Provider returned error`, provider_name + raw on err.error.metadata). The same model is served by
+ * other providers, and this job's fallback is the same model, so the client never falls back: the retry
+ * asks OpenRouter to skip that provider. Prod: 4 quizzes failed this way, 23 and 30 Nov.
+ * @returns {string|null} the provider to skip, or null when the error is anything else
+ */
+function regionRefusedBy(err) {
+  const meta = (err && err.error && err.error.metadata) || {};
+  const status = err && (err.status != null ? err.status : err.statusCode);
+  if (status !== 400 || !meta.provider_name) return null;
+  const raw = typeof meta.raw === 'string' ? meta.raw : JSON.stringify(meta.raw || '');
+  return /location is not supported/i.test(raw) ? String(meta.provider_name) : null;
+}
 /** One retry. The call is idempotent; it costs a second call only when the first was unusable. */
 const MAX_ATTEMPTS = 2;
 
 async function completeJsonOnce({
-  prompt, maxTokens, label, model: modelOverride = null, job = null,
+  prompt, maxTokens, label, model: modelOverride = null, job = null, avoidProvider = null,
 }) {
   // A pass that must NOT run on the author's model (the blind solve, which checks
   // the author's keys) names its own model and its own registry job; every other
@@ -118,8 +133,21 @@ async function completeJsonOnce({
     else params.temperature = 0.4;
   }
 
+  if (!direct && avoidProvider) params.provider = { ignore: [avoidProvider] };
+
   const t0 = Date.now();
-  const res = await client.chat.completions.create(params);
+  let res;
+  try {
+    res = await client.chat.completions.create(params);
+  } catch (err) {
+    const refusedBy = direct ? null : regionRefusedBy(err);
+    if (refusedBy) {
+      logToFile(`⚠️ ${label}: ${refusedBy} refused this server's location`, { model: requested });
+      err.code = 'PROVIDER_REGION';
+      err.refusedBy = refusedBy;
+    }
+    throw err;
+  }
   const latencyMs = Date.now() - t0;
   const choice = res?.choices?.[0] || {};
   const raw = choice.message?.content || '';
@@ -168,11 +196,12 @@ async function completeJson({
 }) {
   let spent = null;
   let lastErr = null;
+  let avoidProvider = null;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     try {
       // eslint-disable-next-line no-await-in-loop
       const out = await completeJsonOnce({
-        prompt, maxTokens, label, model, job,
+        prompt, maxTokens, label, model, job, avoidProvider,
       });
       if (spent != null && out.costUsd != null) out.costUsd += spent;
       else if (spent != null) out.costUsd = spent;
@@ -181,6 +210,7 @@ async function completeJson({
     } catch (err) {
       if (!RETRYABLE.has(err && err.code)) throw err;
       if (typeof err.costUsd === 'number') spent = (spent || 0) + err.costUsd;
+      if (err.code === 'PROVIDER_REGION') avoidProvider = err.refusedBy;
       lastErr = err;
       if (attempt < MAX_ATTEMPTS) {
         logToFile(`↻ ${label}: retrying after ${err.code}`, { attempt, error: err.message });
