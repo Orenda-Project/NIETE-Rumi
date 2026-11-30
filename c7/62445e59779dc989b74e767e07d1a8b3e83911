@@ -1,2 +1,3 @@
 {"ts":"2026-11-30T10:48:02Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test,portal-smoke spec_sync=true","sha":"c762445e5977","branch":"bd-q8wt5e.41-sbx","user":"Mah Noor"}
 {"ts":"2026-11-30T10:48:11Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: portal-smoke owe their Gherkin","sha":"c762445e5977","branch":"bd-q8wt5e.41-sbx","user":"Mah Noor"}
+{"ts":"2026-11-30T10:48:13Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=child-test,portal-smoke spec_sync=true","sha":"c762445e5977","branch":"bd-q8wt5e.41-sbx","user":"Mah Noor"}
