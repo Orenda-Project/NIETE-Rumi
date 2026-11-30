@@ -194,7 +194,7 @@ async function signPieces({ userId, key, pieces, attempt }, deps) {
  *         | {status:'invalid', reason:'pieces_mismatch', bad:number[]}
  *         | {status:'invalid', reason}}
  */
-async function joinPieces({ userId, key, sizeBytes, pieceBytes, digests }, deps) {
+async function runJoin({ userId, key, sizeBytes, pieceBytes, digests }, deps) {
   if (!userId) return { status: 'invalid', reason: 'no_user' };
   const id = uploadIdOf(userId, key);
   if (!id) return { status: 'invalid', reason: 'not_yours' };
@@ -220,30 +220,61 @@ async function joinPieces({ userId, key, sizeBytes, pieceBytes, digests }, deps)
     return { status: 'invalid', reason: 'pieces_missing', missing: missing.slice(0, 500) };
   }
 
-  const want = Array.isArray(digests) && digests.length === s.pieces ? digests : null;
-  const parts = [];
-  const bad = [];
-  for (let n = 0; n < s.pieces; n += 1) {
-    // eslint-disable-next-line no-await-in-loop
-    const buf = await d.r2.downloadFromR2(pieceKey(userId, id, n));
-    if (want && /^[0-9a-f]{64}$/i.test(String(want[n] || ''))
-      && crypto.createHash('sha256').update(buf).digest('hex') !== String(want[n]).toLowerCase()) {
-      bad.push(n);
+  try {
+    const want = Array.isArray(digests) && digests.length === s.pieces ? digests : null;
+    const parts = [];
+    const bad = [];
+    for (let n = 0; n < s.pieces; n += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      const buf = await d.r2.downloadFromR2(pieceKey(userId, id, n));
+      if (want && /^[0-9a-f]{64}$/i.test(String(want[n] || ''))
+        && crypto.createHash('sha256').update(buf).digest('hex') !== String(want[n]).toLowerCase()) {
+        bad.push(n);
+      }
+      parts.push(buf);
     }
-    parts.push(buf);
-  }
-  if (bad.length) {
-    await Promise.all(bad.map((n) => d.r2.deleteKey(pieceKey(userId, id, n))));
-    say(d, '🧩 pieces.join mismatch', { userId, key, pieces: s.pieces, bad: bad.length, first: bad[0] });
-    return { status: 'invalid', reason: 'pieces_mismatch', bad };
-  }
+    if (bad.length) {
+      await Promise.all(bad.map((n) => d.r2.deleteKey(pieceKey(userId, id, n))));
+      say(d, '🧩 pieces.join mismatch', { userId, key, pieces: s.pieces, bad: bad.length, first: bad[0] });
+      return { status: 'invalid', reason: 'pieces_mismatch', bad };
+    }
 
-  const joined = Buffer.concat(parts, s.size);
-  const sha256 = crypto.createHash('sha256').update(joined).digest('hex');
-  await d.r2.uploadBuffer(joined, key, contentTypeOf(key), { metadata: { sha256, pieces: String(s.pieces) } });
-  await Promise.all([...held.keys()].map((n) => d.r2.deleteKey(pieceKey(userId, id, n))));
-  say(d, '🧩 pieces.joined', { userId, key, pieces: s.pieces, sizeBytes: s.size, sha256, ms: Date.now() - started });
-  return { status: 'ok', key, sizeBytes: s.size, sha256 };
+    const joined = Buffer.concat(parts, s.size);
+    const sha256 = crypto.createHash('sha256').update(joined).digest('hex');
+    await d.r2.uploadBuffer(joined, key, contentTypeOf(key), { metadata: { sha256, pieces: String(s.pieces) } });
+    await Promise.all([...held.keys()].map((n) => d.r2.deleteKey(pieceKey(userId, id, n))));
+    say(d, '🧩 pieces.joined', { userId, key, pieces: s.pieces, sizeBytes: s.size, sha256, ms: Date.now() - started });
+    return { status: 'ok', key, sizeBytes: s.size, sha256 };
+  } catch (err) {
+    // bd-41yza2 — another join of this upload (another replica; the phone asks again while a 40 s join still runs) wrote
+    // the file and cleared the pieces under this one. The file is there at the right size, so the answer is the same
+    // `already` a retried join gets. Anything else (a piece truly lost, R2 down) still throws.
+    const now = await d.r2.headObject(key).catch(() => null);
+    if (now && now.exists && Number(now.sizeBytes) === s.size) {
+      say(d, '🧩 pieces.join lost the race (already joined)', { userId, key, pieces: s.pieces, sizeBytes: s.size });
+      return { status: 'ok', key, sizeBytes: s.size, already: true };
+    }
+    throw err;
+  }
+}
+
+/** Joins running in THIS process, by upload + shape: a second ask for the same one waits for the first (bd-41yza2). */
+const joinsInFlight = new Map();
+
+/**
+ * One join per upload at a time. The phone asks again when a long join is still running; a second join would read the
+ * pieces the first is about to delete, so it takes the first one's answer instead (same body of work, same result).
+ * (Across replicas the guard inside runJoin covers it.)
+ */
+function joinPieces(args, deps) {
+  const { userId, key, sizeBytes, pieceBytes } = args || {};
+  if (!userId || !key) return runJoin(args, deps);
+  const id = [userId, key, sizeBytes, pieceBytes].join('\n');
+  const running = joinsInFlight.get(id);
+  if (running) return running;
+  const p = runJoin(args, deps).finally(() => { joinsInFlight.delete(id); });
+  joinsInFlight.set(id, p);
+  return p;
 }
 
 module.exports = {
