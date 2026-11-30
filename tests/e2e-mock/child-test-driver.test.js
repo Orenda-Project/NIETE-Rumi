@@ -26,7 +26,8 @@ function specIds() {
     const t = l.trim();
     if (!t.startsWith('@')) continue;
     const m = t.match(/@(CT\d{2})\b/);
-    if (m) (t.includes('@no-mock-driver') ? excused : ids).push(m[1]);
+    // @unit-only excuses the mock lane like @no-mock-driver (bd-q8wt5e.40): no E2E lane drives it, unit tests do.
+    if (m) (/@(no-mock-driver|unit-only)\b/.test(t) ? excused : ids).push(m[1]);
   }
   return { ids, excused };
 }
