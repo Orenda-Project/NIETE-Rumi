@@ -46,9 +46,14 @@ const QZ_CSS = '<style>.qz a.btn,.qz button.btn{display:inline-block;min-height:
   + '.qform .qopttext{flex:1 1 auto;min-width:0;resize:none;overflow:hidden;field-sizing:content}'
   // an Urdu quiz on an English page: its own words in Nastaliq
   + '.qz [lang="ur"]{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",system-ui,sans-serif;line-height:2.1}'
-  + '.qsay{font-weight:600}</style>';
+  + '.qsay{font-weight:600}'
+  // the page mode's way back to the report: a 48 px target like every other
+  + '.qback{display:inline-flex;align-items:center;min-height:48px}</style>';
 
 const BEACON_EVENTS = Object.freeze(['copy', 'share', 'view_questions', 'make_timeout']);
+// The portal's make on a lesson with no quiz yet queues the offer job and redirects before the job writes the row: for
+// this long after the tap, the portal's held / none answer is the quiz being made (the route's ?tap=, and the poll).
+const FRESH_TAP_MS = 60 * 1000;
 
 /** The page's own script: polling while making, Copy (clipboard, then the select-all fallback), the beacons. */
 function script(base, surface, state, embed = false) {
@@ -57,7 +62,7 @@ function script(base, surface, state, embed = false) {
   // queued, before the offer job takes the lesson, that held answer is not a change
   const portal = surface === 'portal';
   const stateUrl = portal ? "b+'/state?surface=portal'" : "b+'/state'";
-  const moved = portal ? "x.state!==st&&!((x.state==='held'||x.state==='none')&&Date.now()-t0<60000)" : 'x.state!==st';
+  const moved = portal ? `x.state!==st&&!((x.state==='held'||x.state==='none')&&Date.now()-t0<${FRESH_TAP_MS})` : 'x.state!==st';
   return `<script>(function(){var b=${j(base)},s=${j(surface)},st=${j(state)};`
     // form-encoded: a CORS-safelisted type, so sendBeacon never refuses it (a JSON Blob is refused by Chrome).
     + 'function ev(e,x){try{var o={ev:e,surface:s};for(var k in (x||{}))o[k]=String(x[k]);var d=new URLSearchParams(o);'
@@ -233,7 +238,7 @@ function renderQuizBlock(model, { language, base, surface = 'cq', bot, heading =
  */
 function renderQuizPage({ language, topic, model, base, bot, edit = null, notice = null, back = null } = {}) {
   const l = language === 'ur' ? 'ur' : 'en';
-  const backLink = back ? `<p><a href="${esc(back)}">${esc(resolveUx('videoRecoPlayerBack', { language: l }))}</a></p>` : '';
+  const backLink = back ? `<p><a class="qback" href="${esc(back)}">${esc(resolveUx('videoRecoPlayerBack', { language: l }))}</a></p>` : '';
   const head = `<header><section>${backLink}<h1>${esc(resolveUx('qfix_offers_cr_quiz_head', { language: l }))}</h1>${topic ? `<p class="muted">${esc(topic)}</p>` : ''}</section></header>`;
   const block = renderQuizBlock(model, { language: l, base, surface: back ? 'portal' : 'cq', shell: back ? 'page' : null, bot, edit, notice });
   return shell(l, resolveUx('qfix_offers_cr_quiz_head', { language: l }), `${head}\n${block}`);
@@ -249,4 +254,4 @@ function renderQuizEmbed({ language, model, base, bot, edit = null, notice = nul
     `${EMBED_CSS}${renderQuizBlock(model, { language: l, base, surface: 'portal', shell: 'embed', bot, edit, notice })}`);
 }
 
-module.exports = { renderQuizPage, renderQuizEmbed, renderQuizBlock, QZ_CSS, BEACON_EVENTS, NOTICE };
+module.exports = { renderQuizPage, renderQuizEmbed, renderQuizBlock, QZ_CSS, BEACON_EVENTS, NOTICE, FRESH_TAP_MS };
