@@ -6,3 +6,5 @@
 {"ts":"2026-11-28T00:44:07Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"f5191afb360d","branch":"bd-zrdvmi.84.1-main","user":""}
 {"ts":"2026-11-29T06:01:27Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"f5191afb360d","branch":"bd-zrdvmi.84.1-main","user":""}
 {"ts":"2026-11-29T06:01:28Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"f5191afb360d","branch":"bd-zrdvmi.84.1-main","user":""}
+{"ts":"2026-11-30T03:21:57Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"f5191afb360d","branch":"bd-zrdvmi.84.1-main","user":""}
+{"ts":"2026-11-30T03:21:57Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"f5191afb360d","branch":"bd-zrdvmi.84.1-main","user":""}
