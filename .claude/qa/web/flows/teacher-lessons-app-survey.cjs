@@ -172,7 +172,10 @@ const scenarios = [
   { id: 'L93', title: 'Outside my 24-hour WhatsApp window a plan opened in the app sends nothing, not even a template',
     run: async (page, ctx) => L.withSettings(ctx, SETTINGS, async () => {
       // a teacher who has not written to the bot on this stack: her window is closed
-      const local = '03000000918';
+      // the demo seed's teacher Kamran Ali, read from the run's database by name
+      const stored = String(await ctx.sql("select phone_number from users where name = 'Kamran Ali' and role = 'teacher' limit 1")).trim();
+      L.expect(/^92\d{10}$/.test(stored), 'the demo seed has no teacher Kamran Ali');
+      const local = '0' + stored.slice(2);
       L.watch(page);
       await base.open(page, ctx);
       await base.signIn(page, local, base.PASSWORD);
