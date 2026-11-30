@@ -320,15 +320,31 @@ PY
   cat "$run_dir/stack.json"
 }
 
+# descendants <pid> → every live descendant of pid, one per line (pgrep -P walks one level; recurse).
+descendants() { local c; for c in $(pgrep -P "$1" 2>/dev/null); do echo "$c"; descendants "$c"; done; }
+
+# down stops ONLY what this run started: the pids it recorded in <run_dir>/*.pid and their children — never
+# "whatever listens on this run's ports" (bd-q8wt5e.36). When `up` refused to drive (exit 13: another run's stack
+# answered on these ports), that listener is the other run's; the old port sweep SIGTERMed a web run's whole
+# stack (30 Nov). A recorded pid that already exited is skipped, so a reused pid number is never signalled.
 down() {
-  local run_dir="$1"
+  local run_dir="$1" f pid port owned=" "
   for f in worker bot mock redis r2; do
-    if [ -f "$run_dir/$f.pid" ]; then kill "$(cat "$run_dir/$f.pid")" >/dev/null 2>&1 || true; rm -f "$run_dir/$f.pid"; fi
+    [ -f "$run_dir/$f.pid" ] || continue
+    pid=$(cat "$run_dir/$f.pid" 2>/dev/null)
+    case "$pid" in ''|*[!0-9]*) ;; *) kill -0 "$pid" 2>/dev/null && owned="$owned$pid $(descendants "$pid" | tr '\n' ' ')";; esac
   done
-  # Belt and braces: anything still listening on this run's ports goes too.
+  # The whole tree is listed BEFORE anything is signalled: a child whose parent dies is re-parented and lost.
+  for pid in $owned; do kill "$pid" >/dev/null 2>&1 || true; done
+  rm -f "$run_dir"/{worker,bot,mock,redis,r2}.pid
+  # Belt and braces, own processes only: a listener on this run's ports that this run started still goes; any
+  # other listener is another run's and is left alone.
   if [ -f "$run_dir/ports" ]; then
     for port in $(cat "$run_dir/ports"); do
-      for pid in $(port_pids "$port"); do kill "$pid" >/dev/null 2>&1 || true; done
+      for pid in $(port_pids "$port"); do
+        case "$owned" in *" $pid "*) kill "$pid" >/dev/null 2>&1 || true;;
+          *) log "down: port $port is held by pid $pid, which this run did not start — left alone";; esac
+      done
     done
     rm -f "$run_dir/ports"
   fi
