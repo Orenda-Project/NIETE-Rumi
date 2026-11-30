@@ -1,0 +1,1 @@
+{"ts":"2026-11-30T09:47:55Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"1f4fe9631186","branch":"bd-5jmnfj.4.41-main","user":""}
