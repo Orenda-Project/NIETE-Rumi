@@ -1863,34 +1863,231 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     rec('T406', HC.T406, ...hcV('T406'), ms);
   }
 
-  // ── appended by scaffold-driver.py --sync: these scenarios exist in the .feature
-  //    but had no driver. Implement each one, then turn BLOCKED into V(...).
-  // TODO: drive this scenario, then replace BLOCKED with V(<pass?>, { ...evidence }).
-  rec('T499', 'A child who has just joined from a class quiz link gets the child\'s /quiz, not the teacher\'s', 'BLOCKED',
-      { reason: 'driver code not written yet (bd-q8wt5e.30): needs a never-seen second phone (api.as) to join a class quiz from its QUIZ-<code> link, give a name and class, finish the chat quiz, then send /quiz within ten minutes' }, 0);
+  // ══ T499 · T596 · T597 · T690 · T691 — an old QUIZ-<code> link, and a child's /quiz after a chat quiz (bd-q8wt5e.6.7) ══
+  // Driven on the run's OWN local database (every switch here is global). The class quiz is seed-class-quiz's: a SENT
+  // quiz with four hand-written questions and a quiz_share_codes row written straight into the database, so its code was
+  // minted with no web quiz anywhere — exactly an old wa.me link's code. Each child is a never-seen second phone
+  // (api.as). The lane's bot has no web quiz base URL, no child door (STUDENT_MODE_ENABLED) and no INTERNAL_API_KEY for
+  // the page's events route, so the block restarts it with all three and puts it back after.
+  //   phase 1 — redirect on, web quiz on for every teacher: T596, T690, T691 (ten minutes · page opened · slash command)
+  //   phase 2 — the driver teacher NOT listed for the web quiz: T597 (teacher's web quiz off), T691 (chat quiz running), T499
+  //   phase 3 — redirect off: T597 (flag off)
+  // The ten-minute leg has no lane clock: the button's stored time (Redis wq:oldlink:pending:<phone>, the `at` that
+  // tryReoffer ages) is back-dated eleven minutes through stack-control.redis, its TTL kept. The page tap and the
+  // class report (T596's last two Then steps) are on the child's web page and the portal: not checked here, so T596
+  // is BLOCKED (never PASS) with its WhatsApp half in evidence, or FAIL when that half is wrong.
+  if (want('T499', 'T596', 'T597', 'T690', 'T691')) {
+    const OL = {
+      T499: 'A child who has just joined from a class quiz link gets the child\'s /quiz, not the teacher\'s',
+      T596: 'An old quiz link, with the redirect on, opens the web quiz with one button and starts nothing in chat',
+      T597: 'An old quiz link with the redirect off, or for a teacher whose web quiz is off, starts the chat quiz as before',
+      T690: 'A child who types after the old link\'s button gets the same button once, not a chat reply',
+      T691: 'No second button after ten minutes, mid chat quiz, once the page has opened, or for a slash command',
+    };
+    const olRec = (id, verdict, ev, ms) => { if (want(id)) rec(id, OL[id], verdict, ev, ms); };
+    const olBlockAll = (why) => { for (const id of Object.keys(OL)) olRec(id, 'BLOCKED', { reason: why }, 0); };
+    const DBT = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'db-target.cjs'));
+    const SC = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs'));
+    if (!DBT.canFlipGlobal()) olBlockAll('GLOBAL_SWITCH: web_quiz_old_link_redirect, web_quiz_enabled and web_quiz_teachers are flipped only on the run\'s own local database (E2E_LOCAL_DB=1)');
+    else if (!SC.runDir()) olBlockAll('no RUN_DIR: the bot is restarted with a web quiz base URL and the child door by stack-control, which needs the mock stack');
+    else {
+      const { url: dbUrl, key: dbKey } = DBT.dbCreds();
+      const DH = { apikey: dbKey, Authorization: `Bearer ${dbKey}`, 'Content-Type': 'application/json' };
+      const KEYS = ['web_quiz_old_link_redirect', 'web_quiz_enabled', 'web_quiz_teachers'];
+      const readSetting = async (key) => { const r = await fetch(`${dbUrl}/rest/v1/app_settings?select=value&key=eq.${key}`, { headers: DH }); const rows = await r.json().catch(() => []); return Array.isArray(rows) && rows[0] ? { value: rows[0].value } : null; };
+      const putSetting = async (key, value) => { const r = await fetch(`${dbUrl}/rest/v1/app_settings?on_conflict=key`, { method: 'POST', headers: { ...DH, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }) }); return r.ok; };
+      const dropSetting = async (key) => fetch(`${dbUrl}/rest/v1/app_settings?key=eq.${key}`, { method: 'DELETE', headers: DH }).catch(() => {});
+      // Every gate here (web-quiz-old-link, web-quiz-link) keeps its own 30 s cache: the last write of a set settles 31 s.
+      const flip = async (pairs) => { let ok = true; for (const [k, v] of pairs) ok = (await putSetting(k, v)) && ok; await sleep(31000); return ok; };
+      const NOT_LISTED = ['00000000-0000-4000-8000-00000000d6a7'];
+      const KID_PREFIX = '9230077';   // this block's children only: the restore purges exactly these phones
+      const phone = () => KID_PREFIX + String(Math.floor(1e4 + Math.random() * 8.9e4));
+      const kidOf = (p) => { const a = api.as(p); a.phone = p; return a; };
+      const isCta = (x) => !!x && x.type === 'interactive.cta_url';
+      const START = /^(Start quiz|کوئز شروع کریں)$/;
+      const isStartBtnShape = (x) => x.type === 'interactive.cta_url' && (x.btns || []).some((b) => START.test(b));
+      const shape = (seen) => seen.map((x) => ({ type: x.type, txt: String(x.txt || '').slice(0, 140), btns: x.btns, url: x.cta ? String(x.cta.url || '') : undefined, list: x.list ? (x.list.rows || []).length : undefined }));
+      const collect = async (actor, ms) => { const t0 = Date.now(); const seen = []; while (Date.now() - t0 < ms) { for (const r of await actor.fresh()) seen.push(r); await sleep(800); } return seen; };
+      const say = async (actor, text, ms = 12000) => { await actor.freshReset(); await actor.sendWait(text).catch(() => null); return collect(actor, ms); };
+      // The text a never-seen phone gets for the same words: "handled as it is today".
+      const control = async (text) => shape(await say(kidOf(phone()), text));
+      const sameAsControl = (got, ctl) => got.length > 0 && ctl.length > 0 && got[0].type === ctl[0].type
+        && String(got[0].txt).replace(/\d+/g, '#').slice(0, 80) === String(ctl[0].txt).replace(/\d+/g, '#').slice(0, 80);
+      const NAME_ASK = /name|نام/i;
+      const isQ = (x) => !!((x.list && (x.list.rows || []).length) || ((x.btns || []).length >= 2 && !(x.btns || []).some((b) => /^Start$|شروع کریں|Invite a friend|دوست کو بھیجیں/.test(b))));
+      const isEnd = (x) => /All done|مکمل|out of|میں سے|QUIZ COMPLETE|کوئز مکمل/.test(x.txt || '') || (x.btns || []).some((b) => /Invite a friend|دوست کو بھیجیں/.test(b));
+      const waitOn = async (actor, pred, ms) => { const t0 = Date.now(); const seen = []; while (Date.now() - t0 < ms) { for (const r of await actor.fresh()) seen.push(r); const hit = seen.find(pred); if (hit) return { ok: true, hit, seen }; await sleep(1200); } return { ok: false, seen }; };
+      // The chat join of a never-seen phone: the greeting's Start opens the name-and-class Flow, then question 1.
+      const chatJoin = async (kid, code, name, cls) => {
+        await kid.resetFlow(); await kid.freshReset();
+        const g = await kid.sendWait('QUIZ-' + code).catch((e) => ({ err: String(e.message || e) }));
+        const first = [g, ...(await collect(kid, 4000))].filter((x) => x && (x.txt || x.type));
+        const ev = { first: shape(first) };
+        if (first.some(isCta)) return { ok: false, err: 'LINK_BUTTON', ...ev };
+        const greet = first.find((x) => (x.btns || []).some((b) => /^Start$|شروع کریں/.test(b)));
+        if (greet) {
+          const op = await kid.openFlow('^Start$|شروع کریں');
+          if (!op.ok) return { ok: false, err: 'JOIN_FLOW:' + op.err, ...ev };
+          const pr = await kid.flowProbe(); ev.joinScreen = { screen: pr.screen, text: String(pr.text || '').slice(0, 120) };
+          await kid.flowType(name, { field: 'student_name' }); await kid.flowType(cls, { field: 'student_class' });
+          await kid.freshReset();
+          const f = (pr.items || []).find((i) => i.kind === 'footer');
+          const c = f ? await kid.flowClick(String(f.text), { settleMs: 3000, exact: true }) : { ok: false, err: 'NO_FOOTER' };
+          kid.closeFlow(); ev.joinVia = 'flow'; ev.submit = c.ok;
+        } else if (first.some((x) => NAME_ASK.test(x.txt || ''))) {
+          await kid.freshReset(); await kid.sendWait(name); await kid.freshReset(); await kid.sendWait(cls); ev.joinVia = 'chat';
+        } else return { ok: false, err: 'NO_GREETING', ...ev };
+        const q1 = await waitOn(kid, isQ, 60000);
+        return { ok: q1.ok, q: q1.hit || null, ...ev, last: shape(q1.seen.slice(-2)) };
+      };
+      // Answer every question (the seeded key, by option text) until the end message.
+      const KEY_TEXT = ['37', '51', '2', '92'];
+      const finish = async (kid, q) => {
+        let n = 0;
+        for (; n < 8 && q; n++) {
+          await kid.freshReset();
+          if (q.list && (q.list.rows || []).length) {
+            const rows = q.list.rows; const want_ = KEY_TEXT[n] || '';
+            const row = rows.find((r) => String(r.description || r.title || '') === want_) || rows.find((r) => String(r.description || r.title || '').includes(want_)) || rows[0];
+            await kid.tapId('list', row.id, row.title);
+          } else { const b = (q.btns || []).find((x) => x === KEY_TEXT[n]) || (q.btns || [])[0]; await kid.tapAndWait(b, 30000); }
+          const w = await waitOn(kid, (x) => isQ(x) || isEnd(x), 60000);
+          if (!w.ok) return { ok: false, answered: n + 1, err: 'NO_NEXT' };
+          if (isEnd(w.hit)) return { ok: true, answered: n + 1, end: String(w.hit.txt || '').slice(0, 120) };
+          q = w.hit;
+        }
+        return { ok: false, answered: n, err: 'NO_END' };
+      };
+      const before = {};
+      for (const k of KEYS) before[k] = await readSetting(k);
+      const INTERNAL = 'mock-lane-old-link-' + Math.random().toString(36).slice(2, 10);
+      const LANE_ENV = { STUDENT_MODE_ENABLED: 'true', WEB_QUIZ_BASE_URL: 'https://portal.example.test', WEB_QUIZ_TOKEN_SECRET: 'mock-lane-old-link-secret', INTERNAL_API_KEY: INTERNAL };
+      let restarted = null; let code = null;
+      try {
+        restarted = await SC.restart('bot', LANE_ENV);
+        const q = dbJson('seed-class-quiz', ['--language', 'en']);
+        code = q && q.code;
+        if (!(restarted && restarted.ok)) olBlockAll('could not restart the bot with a web quiz base URL and the child door: ' + JSON.stringify(restarted).slice(0, 160));
+        else if (!code) olBlockAll('seed-class-quiz wrote no share code: ' + JSON.stringify(q).slice(0, 160));
+        else {
+          const ports = SC.ports();
+          const base = 'https://portal.example.test';
+          const greetOk = (x) => /has sent you a quiz on/.test(String(x.txt || '')) && String(x.txt || '').includes(q.topic) && !/https?:|QUIZ-/.test(String(x.txt || ''));
 
+          // ── phase 1: redirect on, web quiz on for every teacher ──
+          const on1 = await flip([['web_quiz_enabled', true], ['web_quiz_teachers', 'all'], ['web_quiz_old_link_redirect', true]]);
+          const getButton = async (kid) => shape(await say(kid, 'QUIZ-' + code, 12000));
 
-  // ── appended by scaffold-driver.py --sync: these scenarios exist in the .feature
-  //    but had no driver. Implement each one, then turn BLOCKED into V(...).
-  // TODO: drive this scenario, then replace BLOCKED with V(<pass?>, { ...evidence }).
-  rec('T596', 'An old quiz link, with the redirect on, opens the web quiz with one button and starts nothing in chat', 'BLOCKED',
-      { reason: 'driver code not written yet (bd-q8wt5e.30): needs a class quiz code minted with the web quiz off (seeded in the run database), web_quiz_old_link_redirect=true in that DB, and a second phone (api.as) sending the QUIZ-<code> text; the page tap and class report need the web lane' }, 0);
+          // T596 + T690 on one child
+          s = t();
+          const k1 = kidOf(phone());
+          const b1 = await getButton(k1);
+          const one = b1.length === 1 && b1[0].type === 'interactive.cta_url' && (b1[0].btns || []).some((b) => START.test(b))
+            && greetOk(b1[0]) && b1[0].url === `${base}/q/${code}`;
+          const ev596 = { switches: on1, code, got: b1,
+            notChecked: 'the button\'s page (asks who is playing) and the teacher\'s class report: the child\'s web page and the portal are not on this lane' };
+          if (want('T596')) olRec('T596', ...(one ? ['BLOCKED', { reason: 'WhatsApp half passes (one message, Start quiz button to ' + base + '/q/<code>, no join screen, name question or question 1); the page tap and the class report need the web lane', ...ev596 }] : ['FAIL', ev596]), t() - s);
+          if (want('T690')) {
+            s = t();
+            if (!one) olRec('T690', 'BLOCKED', { reason: 'needs T596\'s Start quiz button, which did not come as the scenario sets it up', got: b1 }, t() - s);
+            else {
+              const typed1 = shape(await say(k1, 'Ali'));
+              const typed2 = shape(await say(k1, 'Ali'));
+              const ctl = await control('Ali');
+              const again = typed1.length === 1 && typed1[0].type === 'interactive.cta_url' && typed1[0].txt === b1[0].txt
+                && JSON.stringify(typed1[0].btns) === JSON.stringify(b1[0].btns) && typed1[0].url === b1[0].url;
+              const after = !typed2.some((x) => x.type === 'interactive.cta_url') && sameAsControl(typed2, ctl);
+              olRec('T690', ...V(again && after, { firstText: typed1, secondText: typed2, neverSeenPhoneGot: ctl,
+                note: '"as any text today" is the reply a never-seen phone gets for the same words on this lane, compared message by message' }), t() - s);
+            }
+          }
 
-  // TODO: drive this scenario, then replace BLOCKED with V(<pass?>, { ...evidence }).
-  rec('T597', 'An old quiz link with the redirect off, or for a teacher whose web quiz is off, starts the chat quiz as before', 'BLOCKED',
-      { reason: 'driver code not written yet (bd-q8wt5e.30): needs a class quiz code minted with the web quiz off (seeded in the run database), web_quiz_old_link_redirect absent/false, and a second phone (api.as) sending the QUIZ-<code> text' }, 0);
+          // T691 — three legs here (the fourth, a chat quiz running, needs phase 2)
+          const legs = {};
+          if (want('T691')) {
+            // (a) more than ten minutes: back-date the stored button
+            const k2 = kidOf(phone()); const b2 = await getButton(k2);
+            const pk = 'wq:oldlink:pending:' + k2.phone;
+            const raw = (await SC.redis(['GET', pk])).out;
+            let aged = null;
+            try { const e = JSON.parse(raw); e.at = Date.now() - 11 * 60 * 1000; aged = await SC.redis(['SET', pk, JSON.stringify(e), 'KEEPTTL']); } catch (e) { aged = { ok: false, err: 'no stored button: ' + String(raw).slice(0, 80) }; }
+            const g2 = shape(await say(k2, 'Ali'));
+            legs.tenMinutes = { button: b2.some((x) => x.type === 'interactive.cta_url'), clock: 'no lane clock: the stored button time was back-dated 11 min (stack-control.redis, TTL kept)', aged: !!(aged && aged.ok), got: g2,
+              ok: !!(aged && aged.ok) && b2.some(isStartBtnShape) && !g2.some((x) => x.type === 'interactive.cta_url') && sameAsControl(g2, await control('Ali')) };
+            // (c) the page opened on that code since the button: the page's own page_open event, through the bot's route
+            const k4 = kidOf(phone()); const b4 = await getButton(k4);
+            let opened = null;
+            try { const r = await fetch(`http://127.0.0.1:${ports.bot}/api/internal/wq/e`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': INTERNAL }, body: JSON.stringify({ events: [{ n: 'page_open', code }] }) }); opened = { status: r.status }; } catch (e) { opened = { err: String(e.message).slice(0, 80) }; }
+            await sleep(1500);
+            const g4 = shape(await say(k4, 'Ali'));
+            legs.pageOpened = { opened, got: g4, ok: !!opened && opened.status === 204 && b4.some(isStartBtnShape) && !g4.some((x) => x.type === 'interactive.cta_url') && sameAsControl(g4, await control('Ali')) };
+            // (d) a slash command
+            const k5 = kidOf(phone()); const b5 = await getButton(k5);
+            const g5 = shape(await say(k5, '/quiz'));
+            const ctl5 = await control('/quiz');
+            legs.slashCommand = { got: g5, neverSeenPhoneGot: ctl5, ok: b5.some(isStartBtnShape) && !g5.some((x) => x.type === 'interactive.cta_url' && (x.btns || []).some((b) => START.test(b))) && sameAsControl(g5, ctl5) };
+          }
 
+          // (b) a chat quiz running: this child gets the button now, and the chat quiz in phase 2
+          const k3 = want('T691') ? kidOf(phone()) : null;
+          const b3 = k3 ? await getButton(k3) : [];
 
-  // ── appended by scaffold-driver.py --sync: these scenarios exist in the .feature
-  //    but had no driver. Implement each one, then turn BLOCKED into V(...).
-  // TODO: drive this scenario, then replace BLOCKED with V(<pass?>, { ...evidence }).
-  rec('T690', 'A child who types after the old link\'s button gets the same button once, not a chat reply', 'BLOCKED',
-      { reason: 'driver code not written yet (bd-q8wt5e.30): needs the T596 set-up (old code, redirect on, second phone) and then two typed texts within ten minutes with the page never opened' }, 0);
+          // ── phase 2: the driver teacher is not listed for the web quiz ──
+          const on2 = await flip([['web_quiz_teachers', NOT_LISTED]]);
+          if (want('T691')) {
+            // (b) the same link, with the teacher's web quiz now off, runs the chat join: a question is waiting when she types
+            const j3 = await chatJoin(k3, code, 'Sara', 'Grade 3');
+            const g3 = j3.ok ? shape(await say(k3, 'hello')) : [];
+            // "as it is today": a child in the same chat quiz who never had the button types the same word
+            const kc = kidOf(phone()); const jc = await chatJoin(kc, code, 'Zara', 'Grade 3');
+            const gc = jc.ok ? shape(await say(kc, 'hello')) : [];
+            legs.chatQuizRunning = { button: b3, join: { ok: j3.ok, err: j3.err, via: j3.joinVia, first: j3.first }, got: g3,
+              childInTheSameQuizWithNoButtonGot: gc,
+              ok: b3.some(isStartBtnShape) && j3.ok && jc.ok && g3.length > 0 && !g3.some((x) => x.type === 'interactive.cta_url') && sameAsControl(g3, gc) };
+            const ok691 = Object.values(legs).every((l) => l.ok);
+            olRec('T691', ...V(ok691, { legs }), 0);
+          }
+          // T597 (teacher's web quiz off) + T499 on one never-seen child
+          const k6 = kidOf(phone());
+          s = t();
+          const j6 = await chatJoin(k6, code, 'Hina', 'Grade 3');
+          const off2 = { greeting: (j6.first || []).find((x) => /has sent you a quiz on/.test(x.txt)) || null, noLink: !(j6.first || []).some((x) => x.type === 'interactive.cta_url') };
+          const t597b = !!off2.greeting && off2.noLink && j6.err !== 'NO_GREETING' && (j6.joinScreen || j6.joinVia === 'chat');
+          const ev597 = { teacherWebOff: { switches: on2, first: j6.first, joinScreen: j6.joinScreen, via: j6.joinVia, reachedQ1: j6.ok } };
+          if (want('T499')) {
+            if (!j6.ok) olRec('T499', 'BLOCKED', { reason: 'the chat join did not reach question 1', join: { err: j6.err, first: j6.first, last: j6.last } }, t() - s);
+            else {
+              const fin = await finish(k6, j6.q);
+              if (!fin.ok) olRec('T499', 'BLOCKED', { reason: 'the chat quiz did not reach its end', fin }, t() - s);
+              else {
+                const menu = shape(await say(k6, '/quiz', 14000));
+                // the child's menu: student-quiz.service open (its Flow "Pick a quiz…", the fallback "Your last quiz", or the hub button)
+                const CHILD = /Your quizzes|Pick a quiz to try it again|Your last quiz|No quizzes yet/;
+                const isChild = (x) => CHILD.test(x.txt) || (x.type === 'interactive.cta_url' && /\/h\//.test(x.url || ''));
+                const child = menu.some(isChild);
+                const teacher = menu.some((x) => !isChild(x) && (/flow/.test(String(x.type || '')) || x.list));
+                olRec('T499', ...V(menu.length > 0 && child && !teacher, { joined: j6.joinVia, finished: fin, quizMenu: menu, withinMinutes: Math.round((t() - s) / 60000) }), t() - s);
+              }
+            }
+          }
 
-  // TODO: drive this scenario, then replace BLOCKED with V(<pass?>, { ...evidence }).
-  rec('T691', 'No second button after ten minutes, mid chat quiz, once the page has opened, or for a slash command', 'BLOCKED',
-      { reason: 'driver code not written yet (bd-q8wt5e.30): needs the T596 set-up plus a clock moved past ten minutes, a chat quiz running on the phone, and a page-open recorded on the code' }, 0);
-
+          // ── phase 3: redirect off (the teacher listed again) ──
+          const on3 = await flip([['web_quiz_teachers', 'all'], ['web_quiz_old_link_redirect', false]]);
+          const k7 = kidOf(phone());
+          const g7 = shape(await say(k7, 'QUIZ-' + code, 10000));
+          const t597a = g7.some((x) => /has sent you a quiz on/.test(x.txt) && (x.btns || []).some((b) => /^Start$|شروع کریں/.test(b))) && !g7.some((x) => x.type === 'interactive.cta_url');
+          if (want('T597')) olRec('T597', ...V(t597a && t597b, { redirectOff: { switches: on3, got: g7 }, ...ev597 }), 0);
+        }
+      } catch (e) {
+        olBlockAll('the old-link block threw: ' + String(e && e.message || e).slice(0, 200));
+      } finally {
+        for (const k of KEYS) { if (before[k]) await putSetting(k, before[k].value); else await dropSetting(k); }
+        if (code) { try { api.db('seed-class-quiz', ['--restore', '--child-prefix', KID_PREFIX]); } catch (_) {} }
+        if (restarted && restarted.ok) await SC.restart('bot', {});
+        await sleep(31000);   // the gates' 30 s caches hold the switches as they were
+      }
+    }
+  }
 
   // ══ T692–T695 — a child's /quiz opens their home page; a teacher's /quiz never does ══════════════
   // Driven on the run's OWN local database (the switches are global): a children's row is seeded for a

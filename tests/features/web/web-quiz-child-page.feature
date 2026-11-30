@@ -1815,6 +1815,7 @@ Feature: Web child quiz page on the portal
     Then it links the web manifest, the browser's own prompt is counted as door_shown install and an accepted install as door_tap install
     But no install card is drawn until its copy exists, and with the switch "off" there is no manifest link
 
+  @WQ292
   Scenario: One Jugnu app on a phone, whichever door installed it
     Given web_quiz_install_prompt and web_quiz_install_android are "on"
     When the hub manifest and the quiz finish manifest are fetched

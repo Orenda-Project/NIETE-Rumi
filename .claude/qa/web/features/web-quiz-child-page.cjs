@@ -261,6 +261,7 @@ const TABLE = [
   { id: 'WQ233', title: 'The Story Time shelf tags NEW only a story the child has never met' },
   { id: 'WQ234', title: 'The hub\'s doors are counted once per view, only with the new events on' },
   { id: 'WQ235', title: 'The hub can be added to the home screen without an install card' },
+  { id: 'WQ292', title: 'One Jugnu app on a phone, whichever door installed it' },
   { id: 'WQ236', title: 'Jugnu\'s Book lamps come only from the child\'s rung rows' },
   { id: 'WQ237', title: 'The class lights stay hidden until five children of the class have lit one this term' },
   { id: 'WQ238', title: 'Days this week are lit dots only and a new week starts empty' },
