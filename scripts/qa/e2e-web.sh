@@ -42,6 +42,22 @@ slot_ports() { local n=$1
   printf '%s\n' "MOCK_PORT=$((4010+n))" "E2E_BOT_PORT=$((3100+n))" "E2E_REDIS_PORT=$((6390+n))" "E2E_WORKER_HEALTH_PORT=$((3201+n))" \
                  "E2E_SUPABASE_PORT=$((54400+n))" "LOCAL_DB_REST_PORT=$((54500+n))" "LOCAL_R2_PORT=$((54600+n))" \
                  "PORTAL_PORT=$((4100+n))"; }
+# Slots are CLAIMED machine-wide, in the lock dir and with the rule of .claude/qa/engine/bin/run-suite.sh (bd-9157r.3.2):
+# both lanes map slot n to the same ports, and a stack listens on nothing for its first minutes. Probing ports alone, a
+# mock run took slot 6 while a web shard was still booting there, met the web bot on :3106 ("refusing to drive"), and
+# its `down` killed every listener on the slot's ports — the web stack's bot, worker, mock, file store and Redis
+# (parallel-20261130-100850-web-quiz-child-page-3of4; bd-q8wt5e.21). A claim is a directory holding the claimant's
+# pid; a dead pid, or no pid after 60 s, is stale.
+SLOT_LOCKS="${E2E_SLOT_LOCK_DIR:-${TMPDIR:-/tmp}/e2e-mock-slots}"; SLOT_LOCKS="${SLOT_LOCKS%/}"
+slot_held() { local d="$SLOT_LOCKS/slot-$1" p age
+  [ -d "$d" ] || return 1
+  p=$(cat "$d/pid" 2>/dev/null)
+  if [ -n "$p" ]; then kill -0 "$p" 2>/dev/null; return $?; fi
+  age=$(( $(date +%s) - $(stat -f %m "$d" 2>/dev/null || stat -c %Y "$d" 2>/dev/null || echo 0) )); [ "$age" -lt 60 ]; }
+slot_claim() {   # $1 slot [$2 pid, default this shell; "" = claim with no pid yet (held 60 s)]
+  slot_held "$1" && return 1; rm -rf "$SLOT_LOCKS/slot-$1" 2>/dev/null; mkdir -p "$SLOT_LOCKS" 2>/dev/null
+  mkdir "$SLOT_LOCKS/slot-$1" 2>/dev/null || return 1
+  [ "${2-$$}" = "" ] || echo "${2-$$}" > "$SLOT_LOCKS/slot-$1/pid"; }
 slot_free() { local p; for p in $(slot_ports "$1" | sed 's/^[A-Z0-9_]*=//'); do
   (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null && return 1; done; return 0; }
 
@@ -204,7 +220,7 @@ if [ -n "$PARALLEL" ]; then
     for u in "${!UF[@]}"; do
       f="${UF[$u]}"
       # shellcheck disable=SC2046
-      E2E_NO_COMMIT=1 bash "$0" "$f" --slot $((5 + i)) --run-id "$PRUN-${UN[$u]}" $(child_args "$f") ${UK[$u]:+--shard ${UK[$u]}} $passthru --print-plan
+      E2E_NO_COMMIT=1 E2E_SLOT_CLAIMED=1 bash "$0" "$f" --slot $((5 + i)) --run-id "$PRUN-${UN[$u]}" $(child_args "$f") ${UK[$u]:+--shard ${UK[$u]}} $passthru --print-plan
       i=$((i + 1))
     done
     exit 0
@@ -236,11 +252,12 @@ if [ -n "$PARALLEL" ]; then
     while [ "$(running)" -ge "$NPAR" ]; do sleep 1; done
     s=""; for n in 5 6 7 8 9 10 11 12 13 14 15 16; do
       slot_busy "$n" && continue
-      slot_free "$n" && { s=$n; break; }
+      slot_free "$n" && slot_claim "$n" "" && { s=$n; break; }
     done
     [ -n "$s" ] || { log "no free port slot for $name"; continue; }
     # shellcheck disable=SC2046
-    E2E_NO_COMMIT=1 bash "$0" "$f" --slot "$s" --run-id "$PRUN-$name" $(child_args "$f") ${UK[$u]:+--shard ${UK[$u]}} $passthru >"$LOGDIR/$name.log" 2>&1 &
+    E2E_NO_COMMIT=1 E2E_SLOT_CLAIMED=1 bash "$0" "$f" --slot "$s" --run-id "$PRUN-$name" $(child_args "$f") ${UK[$u]:+--shard ${UK[$u]}} $passthru >"$LOGDIR/$name.log" 2>&1 &
+    echo "$!" > "$SLOT_LOCKS/slot-$s/pid"   # the claim is the child's from here: it lapses when the child ends
     PIDS+=($!); NAMES+=("$name"); SLOTS+=("$s")
     log "  started $name (slot $s, portal :$((4100 + s)))"
     sleep 2   # stagger stack start-ups: each one clones a database from the same template
@@ -265,9 +282,13 @@ if [ -z "$FEATURE" ] || [ ! -f "$FEATURES_DIR/$FEATURE.cjs" ]; then
   log "no web feature '${FEATURE}'. Known: $(known_features)"; exit 2; fi
 
 if [ -z "$SLOT" ]; then
-  SLOT=5; for n in 5 6 7 8 9; do slot_free "$n" && { SLOT=$n; break; }; done
+  SLOT=5; for n in 5 6 7 8 9; do slot_held "$n" && continue; slot_free "$n" && { SLOT=$n; break; }; done
 fi
 case "$SLOT" in ''|*[!0-9]*) log "--slot must be a number"; exit 2;; esac
+# a slot another live run has claimed (a mock run, or a web run still starting) is never shared; a parallel parent
+# claimed this child's slot for it (E2E_SLOT_CLAIMED)
+if [ -z "${E2E_SLOT_CLAIMED:-}" ] && slot_held "$SLOT"; then
+  log "slot $SLOT is claimed by another run (pid $(cat "$SLOT_LOCKS/slot-$SLOT/pid" 2>/dev/null || echo '?')) — pick another --slot, or leave --slot off"; exit 2; fi
 DATA="${DATA:-demo}"
 # A test stack needs a handful of portal DB connections, not the production pool of 20 (dashboard/config/database.js):
 # four parallel stacks at 20 exhausted the local Postgres (max_connections 100, "sorry, too many clients already").
@@ -309,7 +330,7 @@ fi
 if [ "$REBUILD" = 1 ]; then export PORTAL_REBUILD=1; else unset PORTAL_REBUILD; fi
 
 if [ -n "$PLAN" ]; then
-  slot_ports "$SLOT"; echo "DATA=$DATA"; echo "RUN_DIR=$RUN_DIR"; echo "EVIDENCE=$EVIDENCE_REL"; echo "FEATURE=$FEATURE"; echo "BASE_URL=$BASE_URL"; echo "HEADED=$HEADED"; echo "MOCK_URL=http://127.0.0.1:$((4010+SLOT))"; echo "ONLY=$ONLY"; echo "SHARD=$SHARD"; echo "DB_POOL_SIZE=$DB_POOL_SIZE"; printf '%s\n' $PORTAL_ENV_OVERRIDES; echo "LEDGER_COMMIT=$([ -n "${E2E_NO_COMMIT:-}" ] && echo off || echo on)"; echo "PORTAL_REBUILD=$REBUILD"
+  slot_ports "$SLOT"; echo "DATA=$DATA"; echo "RUN_DIR=$RUN_DIR"; echo "EVIDENCE=$EVIDENCE_REL"; echo "FEATURE=$FEATURE"; echo "BASE_URL=$BASE_URL"; echo "HEADED=$HEADED"; echo "MOCK_URL=http://127.0.0.1:$((4010+SLOT))"; echo "ONLY=$ONLY"; echo "SHARD=$SHARD"; echo "DB_POOL_SIZE=$DB_POOL_SIZE"; printf '%s\n' $PORTAL_ENV_OVERRIDES; echo "LEDGER_COMMIT=$([ -n "${E2E_NO_COMMIT:-}" ] && echo off || echo on)"; echo "PORTAL_REBUILD=$REBUILD"; echo "SLOT_LOCK=$SLOT_LOCKS/slot-$SLOT"
   exit 0
 fi
 
@@ -323,6 +344,11 @@ fi
 # --- up ----------------------------------------------------------------------------------------------------------
 while IFS= read -r kv; do export "${kv?}"; done < <(slot_ports "$SLOT")
 export DATA
+if [ -z "${E2E_SLOT_CLAIMED:-}" ]; then
+  slot_claim "$SLOT" "$$" || { log "slot $SLOT was claimed by another run just now — run again"; exit 2; }
+  # given back when this run ends — unless --keep leaves the stack up (its listening ports then guard it)
+  [ -z "$KEEP" ] && trap 'rm -rf "$SLOT_LOCKS/slot-$SLOT" 2>/dev/null' EXIT
+fi
 log "run $RUN_ID · slot $SLOT · portal :$PORTAL_PORT · data $DATA"
 mkdir -p "$RUN_DIR"
 bash "$REPO/scripts/dev-portal.sh" up "$RUN_DIR" >"$RUN_DIR/up.log" 2>&1

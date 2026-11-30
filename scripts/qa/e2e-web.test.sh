@@ -7,6 +7,8 @@
 set -uo pipefail
 # Hooks run here must never write the real clone's QA ledger or push its notes (bd-amxdhg).
 export QA_NOTES_OFF=1 QA_LEDGER="${TMPDIR:-/tmp}/qa-events.test.$$.jsonl"
+# …nor read this machine's live slot claims: a plan must not depend on which runs happen to be up (W24 sets its own).
+export E2E_SLOT_LOCK_DIR="${TMPDIR:-/tmp}/e2e-web-test-slots.$$"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SH="$ROOT/scripts/qa/e2e-web.sh"
 PASS=0; FAIL=0
@@ -200,7 +202,7 @@ case "$prefixes" in parallel-*) ok "W17d the shared id names the parallel run";;
 chk "W17e a single run still commits its own row" "$(bash "$SH" portal-login --print-plan 2>&1 | sed -nE 's/^LEDGER_COMMIT=//p')" "on"
 chk "W17f --run-id is honoured" "$(bash "$SH" portal-login --run-id my-run-portal-login --print-plan 2>&1 | sed -nE 's#^RUN_DIR=.*/##p')" "my-run-portal-login"
 # the real (non-plan) path: the same child flags as the plan, and exactly one parent commit after the wait loop
-grep -qE '^ +E2E_NO_COMMIT=1 bash "\$0" "\$f" --slot "\$s" --run-id' "$SH" && ok "W17g real children start commit-off with the shared run id" \
+grep -qE '^ +E2E_NO_COMMIT=1 (E2E_SLOT_CLAIMED=1 )?bash "\$0" "\$f" --slot "\$s" --run-id' "$SH" && ok "W17g real children start commit-off with the shared run id" \
   || no "W17g real child launch" "$(grep -n 'bash "\$0" "\$f" --slot "\$s"' "$SH")"
 chk "W17h commit-ledger-row.sh is called twice in all: the single-run record + the parallel parent" \
     "$(grep -c 'bash "\$REPO/.claude/qa/engine/bin/commit-ledger-row.sh"' "$SH")" "2"
@@ -290,6 +292,25 @@ chk "W23b a child handed the parent's build stamp does not rebuild" \
     "$(E2E_WEB_PORTAL_TREE=dirty-1 bash "$SH" portal-login --print-plan 2>&1 | sed -nE 's/^PORTAL_REBUILD=//p')" "0"
 chk "W23c a single run on its own still checks freshness" \
     "$(bash "$SH" portal-login --print-plan 2>&1 | grep -c '^PORTAL_REBUILD=[01]$')" "1"
+
+# W24 — a web slot is CLAIMED machine-wide, in the lock dir the mock lane uses (bd-q8wt5e.21.3). The two lanes share one
+#       slot -> port rule, but the web lane only probed ports, and a stack listens on nothing for its first ~3 min. A mock
+#       run (run-suite.sh --parallel) took slot 6 while a web shard was booting there, found the web bot on :3106
+#       ("refusing to drive"), and its `down` killed every listener on the slot's ports: the web stack's bot, worker,
+#       mock, file store and Redis (parallel-20261130-100850-web-quiz-child-page-3of4: portal 502s from then on).
+SL=$(mktemp -d); sleep 600 </dev/null >/dev/null 2>&1 & HOLDER=$!
+mkdir -p "$SL/slot-5"; echo "$HOLDER" > "$SL/slot-5/pid"
+out=$(E2E_SLOT_LOCK_DIR="$SL" bash "$SH" portal-login --slot 5 --print-plan 2>&1); rc=$?
+chk "W24 a slot another live run has claimed is refused" "$rc" "2"
+case "$out" in *"claimed"*"$HOLDER"*) ok "W24b the refusal names the holder";; *) no "W24b names the holder" "$out";; esac
+mkdir -p "$SL/slot-6"; echo 999999 > "$SL/slot-6/pid"
+chk "W24c a stale claim (dead pid) does not block" \
+    "$(E2E_SLOT_LOCK_DIR="$SL" bash "$SH" portal-login --slot 6 --print-plan 2>&1 | sed -nE 's/^PORTAL_PORT=//p')" "4106"
+chk "W24d the lock dir is run-suite.sh's" "$(env -u E2E_SLOT_LOCK_DIR TMPDIR=/x bash "$SH" portal-login --slot 6 --print-plan 2>&1 | sed -nE 's/^SLOT_LOCK=//p')" "/x/e2e-mock-slots/slot-6"
+kill "$HOLDER" 2>/dev/null; rm -rf "$SL"
+grep -qE 'slot_claim "\$SLOT"' "$SH" && ok "W24e a single run claims its slot before the stack starts" || no "W24e single run claims its slot"
+grep -qE 'slot_claim "\$n"' "$SH" && grep -qE 'echo "\$!" > "\$SLOT_LOCKS/slot-\$s/pid"' "$SH" \
+  && ok "W24f the parallel parent claims each child's slot, then hands it the child's pid" || no "W24f parallel parent claims child slots"
 
 # W5 — wired into npm, like e2e:mock.
 chk "W5 npm run e2e:web" "$(node -p "require('$ROOT/package.json').scripts['e2e:web']" 2>/dev/null)" "bash scripts/qa/e2e-web.sh"
