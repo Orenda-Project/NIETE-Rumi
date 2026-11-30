@@ -604,6 +604,20 @@ Feature: Teacher lesson plans
     When she opens her own plan, a cached ready-made plan, or a plan she got on WhatsApp
     Then the app's "she opened it" call is answered yes, never "not found"
 
+  # bd-snkn32.55 (q469): live 16-30 Nov, 60 teachers opened "Change this plan" 90 times and sent 4 changes. At 360 px
+  # the box for her words sat under the grey button, and the button never said why it was grey. The parts are now
+  # chips, the button always answers, and picking a part puts the cursor in the box.
+  # Unit: portal/src/portal/teacher/lessons/own/ChangePage.test.tsx.
+  @OWNCH05 @draft @config-gated
+  Scenario: Change this plan fits above the button and says what is missing
+    Given the teacher app v2 is on and Make my own is on for her
+    And she is on "Change this plan" for her own plan on a 360 px phone
+    Then the parts, the box for her words and the Change my plan button are all on the first screen
+    When she taps Change my plan before selecting a part
+    Then she is told "First select the part to change." and nothing is sent
+    When she selects We do
+    Then the cursor is in the box for her words
+
   # bd-2q8l2u (operator, sandbox 19 Nov: Make my own "shows only chapters 4 onwards"). The app kept one window scroll
   # across screens, so a chapter list opened part-way down when she had scrolled Grade and subject to reach her subject.
   # TeacherPage now opens every new page at its top. Unit: portal/src/portal/teacher/TeacherPage.scroll.test.tsx.
