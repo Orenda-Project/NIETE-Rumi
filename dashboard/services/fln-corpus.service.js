@@ -81,10 +81,10 @@ async function settingVersion() {
 }
 
 async function resolveVersion() {
-  for (const [from, v] of [['app_settings', await settingVersion()], ['env', (process.env.FLN_CORPUS_VERSION || '').trim()]]) {
+  for (const [source, v] of [['app_settings', await settingVersion()], ['env', (process.env.FLN_CORPUS_VERSION || '').trim()]]) {
     if (!v) continue;
     if (VERSION_RE.test(v)) return v;
-    console.warn('⚠️ FLN corpus: ignoring a malformed version', { from, length: v.length });
+    console.warn('⚠️ FLN corpus: ignoring a malformed version', { source, length: v.length });
   }
   console.warn('⚠️ FLN corpus: using the code default version', { version: DEFAULT_VERSION });
   return DEFAULT_VERSION;
