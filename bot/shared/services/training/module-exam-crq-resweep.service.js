@@ -10,8 +10,8 @@
  * silent).
  *
  * Bounded on purpose:
- *   - only attempts submitted MIN_AGE_MS..MAX_AGE_MS ago (the original background call is long over; older ones
- *     are for the one-off scripts/release-isaps-held-attempts.js);
+ *   - only attempts submitted MIN_AGE_MS..MAX_AGE_MS ago (the original background call is long over; 30 days reaches
+ *     the exams stuck since 7 Nov; anything older is for scripts/release-isaps-held-attempts.js);
  *   - at most PER_TICK per run, oldest first;
  *   - an attempt that throws MAX_FAILURES times in this process is left alone until the next restart, so a
  *     deterministic failure cannot cost a model call every tick for a week.
@@ -19,7 +19,7 @@
 const { logToFile } = require('../../utils/logger');
 
 const MIN_AGE_MS = 10 * 60 * 1000;
-const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const PER_TICK = 10;
 const MAX_FAILURES = 3;
 const READ_CAP = 100;
