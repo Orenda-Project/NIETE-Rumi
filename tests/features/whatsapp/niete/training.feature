@@ -1336,6 +1336,20 @@ Feature: NIETE (ICT) Teacher Training
     # which overran 400 ms on every staging open (app and DB in different regions). It no longer asks whether a quiz can
     # be made: "Quiz this" asks that when tapped. Every read logs teacher_home.lesson_title {named, ms, reads}.
 
+  @quiz @no-mock-driver @P1 @T118
+  Scenario: "Quiz this" on an Urdu lesson from an English home page makes an Urdu quiz
+    Given I am a registered teacher whose home page is in English
+    And a Grade 1 Urdu lesson plan was sent to me on WhatsApp
+    When I tap "Quiz this" on that lesson on my home page
+    Then the quiz is made without asking me which language
+    And its questions are written in Urdu, about the Urdu letters and words the lesson taught
+    And a Maths lesson tapped the same way is still made in English, the home page's language
+    # ADDED 2026-11-30 (bd-ilfwxy, queue #456): teacher-home.send startQuiz passed the PAGE language as quizLanguage
+    # for every subject; Urdu/Islamiyat are never asked (needsLanguageAsk) and are quizzed in Urdu (quizLanguageFor).
+    # 16–30 Nov production: 84 Urdu lessons made in English from the home, 15 failed (the English-script check).
+    # lp-v8-lesson-provider.start now takes the subject rule for unasked subjects. Unit:
+    # tests/quiz/lp-quiz-home-urdu-language.test.js.
+
   @quiz @no-mock-driver @wip @draft @P3 @T710
   Scenario: A child refused at the join's last step is counted
     Given app_settings "quiz_student_join" is true and "web_quiz_phone_bind" is not
