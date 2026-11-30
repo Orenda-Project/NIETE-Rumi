@@ -55,6 +55,10 @@ const NO_BOARD = new RegExp([
   `${UR_B}\\s*کی\\s*ضرورت\\s*نہیں`,
   `${EN_B}-free\\b`,
   '\\b(?:sign|notice|score|chess|card|dart)[ -]?board\\b',
+  // bd-ehz254.22 — the same signs in Urdu: a road-signs lesson was refused 3 times on prod, 30 Nov.
+  `(?:ہدایتی|انتباہی|معلوماتی|اشاراتی|سائن|نوٹس|ٹریفک)\\s*${UR_B}`,
+  `(?:ہدایت|ہدایات)\\s*دینے\\s*والے\\s*${UR_B}`,
+  `(?:سڑک|ٹریفک)\\s*(?:کے|کا|کی)\\s*${UR_B}`,
   // bd-snkn32.58.17 — "the board is not there" (بورڈ دستیاب نہیں / موجود نہیں / نہیں ہے): the plan honouring no board.
   `${UR_B}\\s*(?:دستیاب|موجود)?\\s*نہیں`,
   `${EN_B}\\s*(?:is\\s+)?not\\s+available`,
