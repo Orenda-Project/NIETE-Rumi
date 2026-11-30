@@ -1795,6 +1795,8 @@ Feature: NIETE (ICT) Teacher Training
     # the accepted page offer job; a second offer job meets the claim (23505) and makes nothing.
     # The tap's 303 carries ?tap=<ms>: for a minute the portal reads held / none as making and polls, so the screen shows
     # "Making your quiz…" before the job writes its row (QF-PB1).
+    # Page mode (bd-qdhadt, A204): the screen's card is drawn before the quiz's state is known, so it says
+    # "Quiz this lesson" / «اس سبق کا کوئز», never "Make a quiz" or «کوئز بنائیں»; its tap opens the quiz page, which shows the real state.
 
   # ─────────────────────── The web child quiz: the bot API (ADDED 2026-10-05) ───────────────────────
   # Children play the class quiz on a web page; the portal forwards to the bot's /api/internal/wq/*
