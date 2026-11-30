@@ -163,6 +163,23 @@ describe('SendPage — the builder', () => {
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/portal/fln/send?grade=1&subject=rh-en'));
   });
 
+  it('changing the grade or the subject drops the has= filters, so the new list is not empty by accident (bd-t7zk3t.36)', async () => {
+    const f = stubFetch({ '/api/portal/fln/me': { status: 200, body: ME_LEADER }, '/api/portal/fln/links': { status: 200, body: { rows: [ROW(101)] } } });
+    mount('/portal/fln/send?grade=1&subject=rh-en&has=sounds&q=cat');
+    await screen.findByText('Plan 101');
+    // Tapping the grade already chosen keeps the filters.
+    fireEvent.click(within(screen.getByRole('group', { name: 'Grade' })).getByRole('button', { name: '1' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toContain('has=sounds'));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Grade' })).getByRole('button', { name: '3' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/portal/fln/send?grade=3&subject=rh-en&q=cat'));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Filters' })).getByRole('button', { name: 'Has sounds' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toContain('has=sounds'));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Subject' })).getByRole('button', { name: 'Numeracy' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/portal/fln/send?grade=3&subject=num&q=cat'));
+    const q = new URL(String(callsTo(f, '/fln/links').at(-1)![0]), 'https://x').searchParams;
+    expect(q.has('has')).toBe(false);
+  });
+
   it('Send to teacher on a row opens the teacher sheet for that plan', async () => {
     stubFetch({
       '/api/portal/fln/me': { status: 200, body: ME_LEADER },
