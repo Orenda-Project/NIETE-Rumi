@@ -285,7 +285,7 @@ html[lang=ur] .wq-big:not(.wq-jug){font-family:var(--f)}
 .wq-svg svg{height:auto;max-height:46vh;--amber:var(--brand, #47BA7D)!important;--amber-soft:var(--brand-l, #E4F5EC)!important;--navy:var(--brand-ink, #333748)!important}
 .wq-figbox img{display:block;width:100%;height:auto;max-height:46vh;object-fit:contain}
 .wq-labelfig .wq-figbox img{max-height:none}
-.wq-zoom{align-self:flex-end;display:grid;place-items:center;width:40px;height:40px;margin:2px 0 -2px;padding:0;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
+.wq-zoom{align-self:flex-end;display:grid;place-items:center;width:48px;height:48px;margin:2px 0 -2px;padding:0;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
 .wq-zoom svg{width:22px;height:22px}
 html[lang=ur] .wq-zoom{font-family:var(--fu);font-weight:700}
 .wq-fig:not(.wq-labelfig) .wq-figbox{cursor:zoom-in}
@@ -955,10 +955,9 @@ html.wq-ur2[lang=ur] .wq-scorecard .wq-in{padding-bottom:calc(14px + .3em)}
 html.wq-ur2[lang=ur] .wq-homet{font-size:15px;line-height:1.9}
 /* the smallest phone: one step down for the two biggest text sizes so a long option stays ≤ 4 lines */
 @media (max-width:339px){html.wq-ur2[lang=ur] .wq-qtext{font-size:20px}html.wq-ur2[lang=ur] .wq-opt{font-size:18px}html.wq-ur2[lang=ur] .wq-btn{font-size:var(--btn-fs-ur-sm)}}
-/* A label over the hub card, a mixed meta line, the zoom button, maths digits */
+/* A label over the hub card, a mixed meta line, maths digits (the zoom button is 48 px everywhere: the base rule) */
 html.wq-ur2[lang=ur] .wq-hcard .wq-hlabel{margin-bottom:4px}
 html.wq-ur2[lang=ur] .wq-vtext small bdi{display:inline-block;max-width:100%;vertical-align:top}
-html.wq-ur2[lang=ur] .wq-zoom{width:44px;height:44px}
 html.wq-ur2[lang=ur] .wq-m,html.wq-ur2[lang=ur] math,html.wq-ur2[lang=ur] .wq-m *{font-family:var(--f)}
 /* The polished copy: the landing's teacher line and the class on two lines; a label over 40 code points on its own row, a step smaller (the 360 px case) */
 html.wq-ur2[lang=ur] .wq-sub{white-space:pre-line}
