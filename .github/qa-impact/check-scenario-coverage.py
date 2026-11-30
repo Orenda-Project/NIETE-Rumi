@@ -22,12 +22,26 @@ I-NOTENROLLED and cannot fail. Backfilling nine specs in one commit would make t
 everywhere, and a gate that is red on arrival is one somebody switches off by Friday —
 validate_specs.py already reasons this way about unknown tags, and it is right.
 
-THE ESCAPE HATCH. `@no-mock-driver` on a scenario excuses it, because some scenarios genuinely
-cannot run on this lane: Flow screens are emulated rather than rendered, and COA14 needs a file
-larger than WhatsApp's own upload ceiling. Excused is not the same as absent — it is declared,
-listed on every run, and reviewable in the diff. Mirrors `Spec-Sync: <feature>=none-needed (<why>)`.
+THE ESCAPE HATCH, AND WHAT IT COSTS. `@no-mock-driver` on a scenario excuses it, because some scenarios genuinely
+cannot run on this lane: Flow screens are emulated rather than rendered, and COA14 needs a file larger than WhatsApp's
+own upload ceiling. `@unit-only` (bd-q8wt5e.40) excuses it the same way for a scenario NO E2E lane can drive — a live AI
+answer, the 24 h WhatsApp window, a scheduled job, an unapproved template — and that is covered by named unit tests.
+Excused is not absent: it is declared, listed on every run, and reviewable in the diff. Mirrors
+`Spec-Sync: <feature>=none-needed (<why>)`.
+An excuse used to cost nothing: the block message offered the tag, no reason was asked, and nothing routed the scenario
+to another lane — NIETE sandbox, 2026-11-30: 283 excused, ~110 on stale reasons ("until the page is live on sandbox",
+weeks after it went live). So an excused scenario's comments — directly above its tags, between its tags and its
+Scenario line, inside its body, or the section comment (`# ── … ──`) that governs it — must carry:
+  E-EXCUSE-NOREASON  a reason: why the mock lane cannot drive it
+  E-EXCUSE-NOCOVER   what does: a browser-lane driver (a web-lane id a web driver records — "Web lane: @TT04" — or a path
+                     to one under the web drivers' directory) OR a named unit test ("Unit:" / "Asserted in" /
+                     "Covered by" + a path, globs allowed) that exists in the tree judged. @unit-only needs the unit test.
+These two are ratcheted (--base, or --excuse-base for a whole-repo run like the PR check): an excuse already on the base
+prints as known, so the ~190 written before this rule do not turn the gate red on arrival; with no base at all they only
+warn.
 
     python3 check-scenario-coverage.py [--root <repo>] [--only coaching,menu] [--json] [--base <rev> [--head <rev>]]
+                                       [--excuse-base <rev>]
 
 Exit 0 when nothing is missing (including "nothing is enrolled"); 1 on any E-.
 
@@ -60,6 +74,16 @@ def _dirs(root):
         return None, os.path.join(".claude", "qa", "shared", "features")
 
 
+def _web_dir(root):
+    """The web lane's directory (tenants.yaml web.drivers_dir's parent: features/ and flows/ both live under it), or
+    None when the repo has none."""
+    try:
+        d = _tl.load(root).web.get("drivers_dir")
+    except (_tl.ManifestError, AttributeError):
+        return None
+    return os.path.dirname(d.rstrip("/" + os.sep)) if d else None
+
+
 def _default_root():
     try:
         return _tl.repo_root()
@@ -77,6 +101,25 @@ PRIORITY_TAGS = frozenset({"p0", "p1", "p2", "p3"})
 # otherwise, and would surface as phantom scenarios the driver 'records'.
 RECORDED_ID_RE = re.compile(r"\b[A-Za-z_$][\w$]*\(\s*'([A-Z]{1,5}(?:\d{1,3}|-[a-z]+))'")
 NO_DRIVER_TAG = "no-mock-driver"
+UNIT_ONLY_TAG = "unit-only"
+EXCUSE_TAGS = (NO_DRIVER_TAG, UNIT_ONLY_TAG)
+EXCUSE_CODES = ("E-EXCUSE-NOREASON", "E-EXCUSE-NOCOVER")
+# A section comment: a comment block whose first line is a rule (`# ── The web child quiz ──`, `# ═══`, `# ---`).
+SECTION_RE = re.compile(r"^#\s*[─━═=\-]{2,}")
+# A named unit test: a cue word, then (within the same breath) a repo path to a test file or a glob of them.
+UNIT_CUE_RE = re.compile(r"(?i)\b(?:unit(?:\s+tests?)?\s*:|asserted\s+in\b|covered(?:\s+at\s+unit\s+level)?\s+by\b|"
+                         r"pinned\s+by\b|executed\s+(?:with|in)\b|tested\s+in\b)")
+PATH_RE = re.compile(r"(?<![\w./*-])((?:[\w@*.-]+/)+[\w@*.-]*\.(?:[cm]?[jt]sx?|py|sh))(?![\w])")
+# A browser-lane driver named by id: "Web lane: @TT04", "Browser driver TT04", "web: TT04, TT05".
+WEB_CUE_RE = re.compile(r"(?i)\b(?:web|browser)(?:[- ]lane)?(?:\s+drivers?)?\s*:|\b(?:web|browser)[- ]lane\b|"
+                        r"\b(?:web|browser)\s+drivers?\b")
+WEB_ID_RE = re.compile(r"@?\b([A-Z]{1,5}\d{1,3})\b")
+# What a web-lane driver records: `id: 'TT04'` (flows/*.cjs) or a first-argument literal (`pagesScenario("TT01", …)`).
+WEB_RECORDED_RE = re.compile(r"(?:\bid\s*:\s*|\b[A-Za-z_$][\w$]*\(\s*)['\"]([A-Z]{1,5}\d{1,3})['\"]")
+# A path shaped like a test needs no cue word: specs write "Proven against the real scheduler in tests/quiz/x.test.js" and
+# "(dashboard/tests/sa-r8-counts.service.test.js)" as often as "Unit: …". Any other path needs the cue.
+TEST_SHAPE_RE = re.compile(r"(?:^|/)(?:tests?|__tests__)/|\.(?:test|spec)\.[cm]?[jt]sx?$|(?:^|/)test_[^/]*\.py$|_test\.py$")
+_WINDOW = 240   # how far after a cue word its path or id may sit (a wrapped comment line or two)
 # Scenarios not meant to run on any lane today. E-NOID skips them: on NIETE they are 165 untagged scenarios
 # nobody intends to drive, and listing them would bury the 83 live ones (bd-kbo9h0.8).
 NOT_LIVE_TAGS = frozenset({"wip", "draft", "obsolete", "manual"})
@@ -106,6 +149,38 @@ def _reader(root, rev=None):
     return read_rev
 
 
+def _lister(root, rev=None):
+    """files() -> every file path in the tree judged (the working tree, or the tree of <rev>), repo-relative, '/'."""
+    cache = []
+
+    def files():
+        if cache:
+            return cache[0]
+        if rev:
+            r = subprocess.run(["git", "-C", root, "ls-tree", "-r", "--name-only", rev], capture_output=True, text=True)
+            out = r.stdout.split("\n") if r.returncode == 0 else []
+        else:
+            r = subprocess.run(["git", "-C", root, "ls-files", "-co", "--exclude-standard"], capture_output=True, text=True)
+            if r.returncode == 0:
+                out = r.stdout.split("\n")
+            else:   # not a git tree (a test fixture): walk it
+                out = []
+                for d, dirs, fs in os.walk(root):
+                    dirs[:] = [x for x in dirs if x not in (".git", "node_modules")]
+                    out += [os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/") for f in fs]
+        cache.append(frozenset(x for x in out if x))
+        return cache[0]
+    return files
+
+
+def _path_exists(files, rel):
+    rel = rel.lstrip("./") if rel.startswith("./") else rel
+    if any(c in rel for c in "*?["):
+        rx = re.compile("^" + re.escape(rel).replace(r"\*\*/", "(?:.*/)?").replace(r"\*", "[^/]*").replace(r"\?", "[^/]") + "$")
+        return any(rx.match(f) for f in files)
+    return rel in files
+
+
 def spec_scenarios(path, prefix_hint=""):
     """[(id, name, excused)] for every @e2e scenario carrying an id tag."""
     return _spec_scenarios_text(open(path, encoding="utf-8").read(), prefix_hint)
@@ -123,7 +198,7 @@ def _spec_scenarios_text(text, prefix_hint=""):
             sid = next((c for c in cands if c.lower().startswith(prefix_hint.lower())), None) \
                 or next(iter(cands), None)
             if sid:
-                out.append((sid, t.split(":", 1)[1].strip(), NO_DRIVER_TAG in bare))
+                out.append((sid, t.split(":", 1)[1].strip(), next((x for x in EXCUSE_TAGS if x in bare), None)))
             tags = []
         elif t and not t.startswith("#"):
             tags = []
@@ -140,11 +215,135 @@ def _unidentified_live_text(text):
         elif t.startswith("Scenario:") or t.startswith("Scenario Outline:"):
             bare = {x[1:].lower() for x in tags}
             ids = [c for c in bare if ID_TAG_RE.match(c) and c not in PRIORITY_TAGS]
-            if "e2e" in bare and not ids and NO_DRIVER_TAG not in bare and not bare & NOT_LIVE_TAGS:
+            if "e2e" in bare and not ids and not bare & set(EXCUSE_TAGS) and not bare & NOT_LIVE_TAGS:
                 out.append(t.split(":", 1)[1].strip())
             tags = []
         elif t and not t.startswith("#"):
             tags = []
+    return out
+
+
+def _excused_scenarios(text):
+    """[{tag, sid, name, comments}] for every @e2e scenario carrying an excuse tag. `comments` is the text that governs
+    it: the comment block directly above its tags, comments between its tags and its Scenario line, comments in its
+    body up to the first blank line, and the section comment (a block opening with a `# ── … ──` rule) it sits under."""
+    out, lines = [], text.splitlines()
+    section, in_section, block, tags, inline, above = [], False, [], [], [], []
+    cur = None   # the excused scenario whose body comments are being collected
+    for ln in lines:
+        t = ln.strip()
+        if t.startswith("#"):
+            c = t[1:].strip()
+            if tags:
+                inline.append(c)
+                continue
+            if cur is not None:
+                cur["comments"].append(c)
+            if not block and SECTION_RE.match(t):
+                section, in_section = [c], True
+            elif in_section:
+                section.append(c)
+            block.append(c)
+            continue
+        if not t:
+            block, in_section, cur = [], False, None
+            continue
+        if t.startswith("@"):
+            if not tags:
+                above = block
+            tags, block, cur = t.split(), [], None
+            continue
+        if t.startswith("Scenario:") or t.startswith("Scenario Outline:"):
+            bare = [x[1:] for x in tags]
+            low = {x.lower() for x in bare}
+            tag = next((x for x in EXCUSE_TAGS if x in low), None)
+            cur = None
+            if "e2e" in low and tag:
+                cands = [c for c in bare if ID_TAG_RE.match(c) and c.lower() not in PRIORITY_TAGS]
+                cur = {"tag": tag, "sid": next(iter(cands), None), "name": t.split(":", 1)[1].strip(),
+                       "comments": [x for x in section if x not in above] + above + inline}
+                out.append(cur)
+            tags, inline, above, block, in_section = [], [], [], [], False
+            continue
+        if t.startswith("Feature:") or t.startswith("Rule:"):
+            section, in_section = [], False
+        tags, inline, block = [], [], []
+    return out
+
+
+def _web_ids(read, files, web_dir):
+    """Ids the browser lane records: every .cjs under the web lane's directory."""
+    if not web_dir:
+        return set()
+    pre = web_dir.replace(os.sep, "/").rstrip("/") + "/"
+    ids = set()
+    for f in files():
+        if f.startswith(pre) and f.endswith(".cjs"):
+            ids |= set(WEB_RECORDED_RE.findall(read(f) or ""))
+    return ids
+
+
+def _cover(comments, files, web_dir, web_ids):
+    """(unit_paths_found, unit_paths_missing, browser_refs) named in an excuse's comments."""
+    text = " ".join(comments)
+    unit_ok, unit_missing, web = [], [], []
+    pre = (web_dir.replace(os.sep, "/").rstrip("/") + "/") if web_dir else None
+    named = [p for m in UNIT_CUE_RE.finditer(text) for p in PATH_RE.findall(text[m.end():m.end() + _WINDOW])]
+    named += [p for p in PATH_RE.findall(text) if TEST_SHAPE_RE.search(p) and not (pre and p.startswith(pre))]
+    for p in named:
+        p = p.rstrip(".")
+        (unit_ok if _path_exists(files(), p) else unit_missing).append(p)
+    for p in PATH_RE.findall(text):
+        if pre and p.startswith(pre) and _path_exists(files(), p):
+            web.append(p)
+    for m in WEB_CUE_RE.finditer(text):
+        web += [i for i in WEB_ID_RE.findall(text[m.end():m.end() + _WINDOW]) if i in web_ids]
+    return sorted(set(unit_ok)), sorted(set(unit_missing) - set(unit_ok)), sorted(set(web))
+
+
+def _has_reason(comments, tag):
+    """A reason: some words of explanation once the tag, the cue phrases, paths, ids and rule characters are gone."""
+    text = " ".join(comments)
+    text = PATH_RE.sub(" ", text)
+    text = UNIT_CUE_RE.sub(" ", text)
+    text = WEB_CUE_RE.sub(" ", text)
+    text = re.sub(r"@[\w:-]+|\b[A-Z]{1,5}\d{1,3}\b", " ", text)
+    text = re.sub(r"\bno[- ]mock[- ]driver\b|\bunit[- ]only\b", " ", text, flags=re.I)
+    words = re.findall(r"[^\W\d_]{2,}", text)
+    return len(words) >= 3
+
+
+def excuse_findings(feature, spec_text, have, read, files, web_dir):
+    """E-EXCUSE-NOREASON / E-EXCUSE-NOCOVER for each excused scenario the mock driver does not record."""
+    out, web_ids = [], None
+    for sc in _excused_scenarios(spec_text):
+        if sc["sid"] and sc["sid"] in have:
+            continue   # driven anyway: the tag excuses nothing
+        tag, label = sc["tag"], sc["sid"] and "@" + sc["sid"] or repr(sc["name"])
+
+        def mk(code, msg):
+            f = _finding(code, feature, sc["sid"], msg)
+            if not sc["sid"]:
+                f["scenario"] = sc["name"]
+            return f
+        if not _has_reason(sc["comments"], tag):
+            out.append(mk("E-EXCUSE-NOREASON",
+                          "%s %r is @%s with no reason. Say in the comment above it why the mock lane cannot drive it "
+                          "(and write the driver if it can)." % (label, sc["name"], tag)))
+        if web_ids is None:
+            web_ids = _web_ids(read, files, web_dir)
+        ok, missing, web = _cover(sc["comments"], files, web_dir, web_ids)
+        if ok or (web and tag == NO_DRIVER_TAG):
+            continue
+        gone = (" — named but not in the repo: %s" % ", ".join(missing)) if missing else ""
+        if tag == UNIT_ONLY_TAG:
+            need = "@unit-only needs the unit test that covers it: a comment line 'Unit: <path to the test>'"
+        else:
+            need = ("name what covers it instead: the browser-lane driver ('Web lane: @<web id>' or its path under %s) "
+                    "or the unit test ('Unit: <path to the test>'); a scenario no E2E lane can drive is @unit-only"
+                    % (web_dir or "the web lane"))
+        out.append(mk("E-EXCUSE-NOCOVER", "%s %r is @%s but names nothing that drives it%s — %s."
+                      % (label, sc["name"], tag, gone, need)))
     return out
 
 
@@ -154,9 +353,11 @@ def driver_ids(path):
     return set(RECORDED_ID_RE.findall(open(path, encoding="utf-8").read()))
 
 
-def check_feature(root, feature, read=None):
-    """Findings for one feature. `read` (from _reader) picks the tree: the working tree by default."""
+def check_feature(root, feature, read=None, files=None):
+    """Findings for one feature. `read` (from _reader) and `files` (from _lister) pick the tree: the working tree by
+    default."""
     read = read or _reader(root)
+    files = files or _lister(root)
     spec_dir, driver_dir = _dirs(root)
     spec_rel = os.path.join(spec_dir, feature + ".feature")
     driver_rel = os.path.join(driver_dir, feature + ".cjs")
@@ -196,26 +397,27 @@ def check_feature(root, feature, read=None):
     for name in _unidentified_live_text(spec_text):
         out.append(dict(_finding("E-NOID", feature, None,
                                  "%r is @e2e but has no id tag, so no driver can record it and no run ever sees "
-                                 "it. Tag it (next free id: @%s%02d) and drive it, or mark it @%s / @wip."
-                                 % (name, px.upper(), nxt, NO_DRIVER_TAG)), scenario=name))
+                                 "it. Tag it (next free id: @%s%02d) and drive it, or mark it @wip."
+                                 % (name, px.upper(), nxt)), scenario=name))
         nxt += 1
+    out += excuse_findings(feature, spec_text, existing, read, files, _web_dir(root))
     if driver_text is None:
         return [_finding("E-NODRIVERFILE", feature, None,
                          "%d tagged scenario(s) but no driver at %s. Create one: "
                          "python3 .claude/qa/engine/bin/scaffold-driver.py %s"
                          % (len(scen), os.path.relpath(driver, root), feature))] + \
-            [f for f in out if f["code"] == "E-NOID"]
+            [f for f in out if f["code"] == "E-NOID" or f["code"] in EXCUSE_CODES]
 
     for sid, name, excused in scen:
         if sid in have:
             continue
         if excused:
             out.append(_finding("I-EXCUSED", feature, sid,
-                                "@%s: %r is declared unrunnable on this lane" % (NO_DRIVER_TAG, name)))
+                                "@%s: %r is declared unrunnable on this lane" % (excused, name)))
         else:
             out.append(_finding("E-NODRIVER", feature, sid,
                                 "%r has no driver — it can never pass, fail or block, so it is "
-                                "absent from every run. Append a stub: "
+                                "absent from every run. Write it: "
                                 "python3 .claude/qa/engine/bin/scaffold-driver.py %s --sync"
                                 % (name, feature)))
 
@@ -257,38 +459,49 @@ def main(argv=None):
     ap.add_argument("--base", default=None,
                     help="only a finding not already present at this rev fails (the ratchet); the rest print as known")
     ap.add_argument("--head", default=None, help="judge this rev's tree instead of the working tree (needs --base)")
+    ap.add_argument("--excuse-base", default=None,
+                    help="ratchet only the excuse findings (E-EXCUSE-*) against this rev, the rest whole-repo — the PR "
+                         "check; --base implies it. With neither, an excuse finding only warns")
     a = ap.parse_args(argv)
     if a.head and not a.base:
         ap.error("--head needs --base")
+    ex_base = a.base or a.excuse_base
 
     only = {x.strip() for x in a.only.split(",") if x.strip()}
     found = []
     a.root = a.root or _default_root()
-    head_read = _reader(a.root, a.head)
+    head_read, head_files = _reader(a.root, a.head), _lister(a.root, a.head)
     for f in features(a.root, only, a.head):
-        found.extend(check_feature(a.root, f, head_read))
-    if a.base:
-        base_read = _reader(a.root, a.base)
-        names = sorted({f["feature"] for f in found})
-        known = {_key(f) for n in names for f in check_feature(a.root, n, base_read) if f["code"].startswith("E-")}
+        found.extend(check_feature(a.root, f, head_read, head_files))
+    if ex_base:
+        base_read, base_files = _reader(a.root, ex_base), _lister(a.root, ex_base)
+        names = sorted({f["feature"] for f in found if a.base or f["code"] in EXCUSE_CODES})
+        known = {_key(f) for n in names for f in check_feature(a.root, n, base_read, base_files)
+                 if f["code"].startswith("E-")}
         for f in found:
-            if f["code"].startswith("E-") and _key(f) in known:
+            if f["code"].startswith("E-") and (a.base or f["code"] in EXCUSE_CODES) and _key(f) in known:
                 f["known"] = True
+    else:
+        for f in found:   # whole-repo with no base: an excuse written before the rule must not turn the gate red
+            if f["code"] in EXCUSE_CODES:
+                f["warn"] = True
 
     def new_err(f):
-        return f["code"].startswith("E-") and not f.get("known")
+        return f["code"].startswith("E-") and not f.get("known") and not f.get("warn")
 
     if a.json:
         print(json.dumps(found, indent=1))
     else:
         for f in sorted(found, key=lambda x: (not new_err(x), not x["code"].startswith("E-"), x["feature"], x["id"] or "")):
-            if f.get("known"):
-                print("  known %-15s %-12s %s" % (f["code"], f["feature"], f["msg"]))
+            if f.get("known") or f.get("warn"):
+                print("  %s %-15s %-12s %s" % ("known" if f.get("known") else "warn", f["code"], f["feature"], f["msg"]))
             else:
                 print("  %-15s %-12s %s" % (f["code"], f["feature"], f["msg"]))
         errs = [f for f in found if new_err(f)]
         nk = sum(1 for f in found if f.get("known"))
-        tail = " (%d known — already on %s, not this change's)" % (nk, a.base) if a.base and nk else ""
+        nw = sum(1 for f in found if f.get("warn"))
+        tail = " (%d known — already on %s, not this change's)" % (nk, ex_base) if ex_base and nk else ""
+        tail += " (%d excuse warning(s) — no base to ratchet against)" % nw if nw else ""
         print("\n%d problem(s)%s%s" % (len(errs), "" if errs or nk else " — every enrolled scenario has driver code", tail))
     return 1 if any(new_err(f) for f in found) else 0
 
