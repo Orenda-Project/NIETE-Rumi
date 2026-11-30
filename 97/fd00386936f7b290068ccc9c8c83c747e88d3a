@@ -1,0 +1,2 @@
+{"ts":"2026-11-30T18:17:32Z","hook":"post-commit","event":"armed","switch":"","detail":"features=coaching,portal-smoke spec_sync=true","sha":"97fd00386936","branch":"bd-ehz254.25-57587","user":""}
+{"ts":"2026-11-30T18:17:42Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: coaching,portal-smoke owe their Gherkin","sha":"97fd00386936","branch":"bd-ehz254.25-57587","user":""}
