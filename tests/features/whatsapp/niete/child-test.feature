@@ -1001,8 +1001,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # ── Round 8 · item 35 · the content owner's question counts per RDF subsection (sa_r8_counts) ─────────────
 
 
-  @e2e @wip @draft @config-gated @P1 @CT303 @no-mock-driver
-  # No mock driver: the form is read in the scoring sweep, from what the phone recorded on the result.
+  @e2e @wip @draft @config-gated @P1 @CT303 @unit-only
+  # Unit only (no E2E lane can drive it): the form is read in the scoring sweep, from what the phone recorded on the result.
   # Asserted in bot/tests/child-test/sa-counts-served-form.test.js and dashboard/tests/sa-served-n.service.test.js.
   Scenario: A part cut short is scored against the items the phone served, never against how far the child got
     Given sa_r8_counts is on, so a child is served 5 addition sums
@@ -1031,8 +1031,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # saSessions; portal/src/portal/pages/LeaderAssessResults.tsx and LeaderAssessDashboard.tsx.
 
 
-  @e2e @wip @draft @config-gated @P1 @CT185 @no-mock-driver
-  # No mock driver: the check runs in the scoring sweep against a model and speech-to-text, not in the chat.
+  @e2e @wip @draft @config-gated @P1 @CT185 @unit-only
+  # Unit only (no E2E lane can drive it): the check runs in the scoring sweep against a model and speech-to-text, not in the chat.
   # Asserted in bot/tests/child-test/sa-score-voice-strict.test.js.
   Scenario: With sa_r26_voice_strict on, "Another voice heard" is not shown when nobody else's words are in the recording
     Given sa_r26_voice_strict is on and the another-voice check is on
@@ -1042,8 +1042,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the child's marks are the same as without the check
     And with sa_r26_voice_strict off the Results are exactly as before
 
-  @e2e @wip @draft @config-gated @P1 @CT186 @no-mock-driver
-  # No mock driver: as @CT185. Asserted in bot/tests/child-test/sa-score-voice-strict.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT186 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT185. Asserted in bot/tests/child-test/sa-score-voice-strict.test.js.
   Scenario: With sa_r26_voice_strict on, an adult heard prompting the child is still flagged
     Given sa_r26_voice_strict is on and the another-voice check is on
     And an adult speaks to the child during a recorded part, for example "speak louder" or "go ahead"
@@ -1051,8 +1051,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the coach's Results for that task say another voice was heard
     And the child's marks are the same as without the check
 
-  @e2e @wip @draft @config-gated @P1 @CT187 @no-mock-driver
-  # No mock driver: as @CT185. Asserted in bot/tests/child-test/sa-score-voice-strict.test.js and sa-stt-plain.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT187 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT185. Asserted in bot/tests/child-test/sa-score-voice-strict.test.js and sa-stt-plain.test.js.
   Scenario: With sa_r26_voice_strict on, an adult the first listen missed is still flagged after a second listen
     Given sa_r26_voice_strict is on and the another-voice check is on
     And an adult speaks to the child during a recorded part
@@ -1061,16 +1061,16 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the coach's Results for that task say another voice was heard
     And when neither listen hears the adult's words, the Results do not say another voice was heard
 
-  @e2e @wip @draft @config-gated @P2 @CT188 @no-mock-driver
-  # No mock driver: as @CT185. Asserted in bot/tests/child-test/sa-score-voice-strict.test.js.
+  @e2e @wip @draft @config-gated @P2 @CT188 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT185. Asserted in bot/tests/child-test/sa-score-voice-strict.test.js.
   Scenario: sa_r26_voice_strict set to a number sets how much of the adult's words must be heard
     Given sa_r26_voice_strict is set to a number from 0.2 to 0.9
     When the check says another person spoke and part of their words were heard
     Then the flag stands when at least that share of their words was heard, and is cleared otherwise
     And a value of true uses the default share, and any other value turns the stricter check off
 
-  @e2e @wip @draft @config-gated @P1 @CT240 @no-mock-driver
-  # No mock driver: the check runs in the scoring sweep against speech-to-text and a model, not in the chat.
+  @e2e @wip @draft @config-gated @P1 @CT240 @unit-only
+  # Unit only (no E2E lane can drive it): the check runs in the scoring sweep against speech-to-text and a model, not in the chat.
   # Asserted in bot/tests/child-test/sa-score-voice-help.test.js.
   Scenario: With sa_r28_voice_help on, an adult only encouraging the child is not flagged
     Given sa_r28_voice_help is on and the another-voice check is on
@@ -1080,8 +1080,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the task's detail logs the adult's speech as support, never as a flag
     And the child's marks are the same as without the check
 
-  @e2e @wip @draft @config-gated @P1 @CT241 @no-mock-driver
-  # No mock driver: as @CT240. Asserted in bot/tests/child-test/sa-score-voice-help.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT241 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT240. Asserted in bot/tests/child-test/sa-score-voice-help.test.js.
   Scenario: With sa_r28_voice_help on, an adult saying the answer is flagged as help
     Given sa_r28_voice_help is on and the another-voice check is on
     And an adult says an item or the answer before the child does, corrects the child, or asks again after a wrong answer and the child changes it to the right answer
@@ -1089,16 +1089,16 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the task is flagged, with the kind of help and only the words that are the task's own items or answers
     And the child's marks are the same as without the check
 
-  @e2e @wip @draft @config-gated @P1 @CT242 @no-mock-driver
-  # No mock driver: as @CT240. Asserted in bot/tests/child-test/sa-score-voice-help.test.js and sa-stt-plain.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT242 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT240. Asserted in bot/tests/child-test/sa-score-voice-help.test.js and sa-stt-plain.test.js.
   Scenario: With sa_r28_voice_help on, a recording with no word heard is never flagged, and off changes nothing
     Given sa_r28_voice_help is on and the another-voice check is on
     When no word is heard in a recording (noise or silence)
     Then the task is not flagged and no model is asked
     And with sa_r28_voice_help off the check and the Results are exactly as before
 
-  @e2e @wip @draft @config-gated @P1 @CT207 @no-mock-driver
-  # No mock driver: the gate runs in the scoring sweep against a model and speech-to-text, not in the chat.
+  @e2e @wip @draft @config-gated @P1 @CT207 @unit-only
+  # Unit only (no E2E lane can drive it): the gate runs in the scoring sweep against a model and speech-to-text, not in the chat.
   # Asserted in bot/tests/child-test/sa-r28-letter-gate.test.js.
   Scenario: With sa_r28_letter_gate on, a letter-sound or letter-name recording is judged by whether a voice is heard, not by words heard
     Given sa_r28_letter_gate is on and the speech gate is on
@@ -1113,8 +1113,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And word, passage and question recordings are muted as before when speech-to-text hears no word
     And with sa_r28_letter_gate off a letter recording with no word heard is not reached, exactly as before
 
-  @e2e @wip @draft @config-gated @P1 @CT211 @no-mock-driver
-  # No mock driver: as @CT207. Asserted in bot/tests/child-test/sa-r28-no-echo-ur.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT211 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT207. Asserted in bot/tests/child-test/sa-r28-no-echo-ur.test.js.
   Scenario: With sa_r28_no_echo_ur on, a quiet Urdu answer is not zeroed because speech-to-text heard only the question
     Given sa_r28_no_echo_ur is on and the speech gate is on
     And in an Urdu comprehension question speech-to-text hears the phone's question but not the child's short answer
@@ -1124,8 +1124,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And English questions keep the echo check
     And with sa_r28_no_echo_ur off the answer is not counted, exactly as before
 
-  @e2e @wip @draft @config-gated @P1 @CT212 @no-mock-driver
-  # No mock driver: as @CT207. Asserted in bot/tests/child-test/sa-r28-child-only-answer.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT212 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT207. Asserted in bot/tests/child-test/sa-r28-child-only-answer.test.js.
   Scenario: With sa_r28_child_only_answer on, spoken maths marks only the child's own final answer
     Given sa_r28_child_only_answer is on
     And in a spoken sum the child says a wrong number and then another person says the right one
@@ -1137,8 +1137,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And another person's instructions or encouragement do not change the mark
     And with sa_r28_child_only_answer off the scoring instructions are exactly as before
 
-  @e2e @wip @draft @config-gated @P2 @CT213 @no-mock-driver
-  # No mock driver: as @CT207. Asserted in bot/tests/child-test/sa-r28-raw-verdicts.test.js.
+  @e2e @wip @draft @config-gated @P2 @CT213 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT207. Asserted in bot/tests/child-test/sa-r28-raw-verdicts.test.js.
   Scenario: With the r28 switches on, a recording a gate overrode keeps what the model and speech-to-text said
     Given sa_r28_letter_gate is on, or sa_r28_no_echo_ur is on for the echo check
     When a gate mutes a recording, or overrides the model's marks for it
@@ -1150,8 +1150,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And with the switches off nothing new is stored
 
 
-  @e2e @wip @draft @config-gated @P1 @CT201 @no-mock-driver
-  # No mock driver: the scoring sweep runs against a model. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT201 @unit-only
+  # Unit only (no E2E lane can drive it): the scoring sweep runs against a model. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
   Scenario: The scorer marks only the items the child reached, and keeps today's first items as a fixed anchor
     Given a child reached 12 words of a 50-word list whose first 4 are today's words
     When the recording is scored
@@ -1159,8 +1159,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the marks say how many were reached, how many of today's first 4 were right, and the rate over the time used
     And a child who reached fewer than today's 4 is scored on today's 4 exactly as before
 
-  @e2e @wip @draft @config-gated @P1 @CT202 @no-mock-driver
-  # No mock driver: as @CT201. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT202 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT201. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
   Scenario: With sa_r28_ceiling on, the first-line rule and the missing clock are applied when the recording is scored
     Given sa_r28_ceiling is on
     When a child read past today's letters and got none of the first 10 right and some later ones right
@@ -1168,8 +1168,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And with sa_r28_ceiling on a result without the time used gets no rate until the time is known
     And a run that stayed inside today's letters (every run with sa_r28_ceiling off) is scored as today
 
-  @e2e @wip @draft @config-gated @P1 @CT203 @no-mock-driver
-  # No mock driver: the Results level lines are computed on the server. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT203 @unit-only
+  # Unit only (no E2E lane can drive it): the Results level lines are computed on the server. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
   Scenario: The Results level reads today's first items of a longer list
     Given sa_r20_level is on and a child reached 12 letters, 5 of them today's first 5
     When the coach opens Results
@@ -1177,8 +1177,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And a child with 3 of today's first 5 right does not meet it however many later letters were right
 
 
-  @e2e @wip @draft @config-gated @P1 @CT214 @no-mock-driver
-  # No mock driver: the Results level lines are computed on the server. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT214 @unit-only
+  # Unit only (no E2E lane can drive it): the Results level lines are computed on the server. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
   Scenario: With sa_r28_mcq on, the story questions picked from four are judged out of six, less the questions whose sound was lost
     Given sa_r20_level and sa_r28_mcq are on
     When a child answered the story questions picked from four
@@ -1186,24 +1186,24 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And a question the reading gate did not ask counts as not right
     And a child asked 3 questions who got 2 right does not meet it, and a child asked 6 with 1 lost who got 4 right does
 
-  @e2e @wip @draft @config-gated @P1 @CT215 @no-mock-driver
-  # No mock driver: as @CT214. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT215 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT214. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
   Scenario: A part with too few items presented is left out of the level, never shown as waiting
     Given sa_r20_level is on
     When a child's letter picker presented too few letters to be rated, and the letter names were 2 of 5
     Then the letters level is not met and the line is not waiting for a score
     And a subject whose level parts were all too short to rate says so, with no level and nothing waiting
 
-  @e2e @wip @draft @config-gated @P1 @CT216 @no-mock-driver
-  # No mock driver: the scoring sweep runs against a model. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT216 @unit-only
+  # Unit only (no E2E lane can drive it): the scoring sweep runs against a model. Asserted in bot/tests/child-test/sa-r28-ceiling.test.js.
   Scenario: With sa_r28_ceiling on, a timed task without the phone's clock gets no rate until the clock is known
     Given sa_r28_ceiling is on
     When a timed task's result arrives without the time used, whether or not it went past today's items
     Then the task is scored but its rate is left waiting, never worked out on an assumed minute
     And with sa_r28_ceiling off the rate uses the minute as today and the marks say the minute was assumed
 
-  @e2e @wip @draft @config-gated @P1 @CT245 @no-mock-driver
-  # No mock driver: the scoring sweep runs against a model. Asserted in bot/tests/child-test/sa-r28-base-served.test.js
+  @e2e @wip @draft @config-gated @P1 @CT245 @unit-only
+  # Unit only (no E2E lane can drive it): the scoring sweep runs against a model. Asserted in bot/tests/child-test/sa-r28-base-served.test.js
   # and dashboard/tests/sa-r28-base-served.service.test.js.
   Scenario: With sa_r28_ceiling on, the words task's first-words anchor is the five words the child was served
     Given sa_r28_ceiling is on
@@ -1213,8 +1213,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And with sa_r8_counts off they read the first four words the child was served
 
 
-  @e2e @wip @draft @config-gated @P1 @CT246 @no-mock-driver
-  # No mock driver: the prompt is sent in the scoring sweep to a model, not in the chat.
+  @e2e @wip @draft @config-gated @P1 @CT246 @unit-only
+  # Unit only (no E2E lane can drive it): the prompt is sent in the scoring sweep to a model, not in the chat.
   # Asserted in bot/tests/child-test/sa-r28-words-prompt.test.js.
   Scenario: With sa_r28_words_prompt on, a familiar-words recording is marked as a list of words shown one at a time, with the accent rule
     Given sa_r28_words_prompt is on
@@ -1224,8 +1224,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the speech gate, the marks, the words per minute and the first-row stop work as before
     And with sa_r28_words_prompt off the prompt and the marks are exactly as before
 
-  @e2e @wip @draft @config-gated @P1 @CT300 @no-mock-driver
-  # No mock driver: as @CT246. Asserted in bot/tests/child-test/sa-r28-words-prompt.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT300 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT246. Asserted in bot/tests/child-test/sa-r28-words-prompt.test.js.
   Scenario: With sa_r28_words_prompt and sa_r28_ceiling on, the model is given only the words the child reached
     Given sa_r28_words_prompt and sa_r28_ceiling are on
     And a child reached 7 words of a 20-word list whose first 4 are today's words
@@ -1234,8 +1234,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And a child who reached fewer than today's 4 words is shown today's 4
     And a word list without today's count is shown whole, as before
 
-  @e2e @wip @draft @config-gated @P1 @CT301 @no-mock-driver
-  # No mock driver: as @CT246. Asserted in bot/tests/child-test/sa-r28-words-prompt.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT301 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT246. Asserted in bot/tests/child-test/sa-r28-words-prompt.test.js.
   Scenario: With sa_r28_words_prompt and sa_r8_counts on, the fifth word keeps its accepted forms
     Given sa_r28_words_prompt and sa_r8_counts are on
     And the spare word that becomes today's fifth word has accepted forms
@@ -1244,8 +1244,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And a spare word without accepted forms is served and listed exactly as before
 
 
-  @e2e @wip @draft @config-gated @P1 @CT292 @no-mock-driver
-  # No mock driver: as @CT246. Asserted in bot/tests/child-test/sa-r28-ceiling-no-response.test.js.
+  @e2e @wip @draft @config-gated @P1 @CT292 @unit-only
+  # Unit only (no E2E lane can drive it): as @CT246. Asserted in bot/tests/child-test/sa-r28-ceiling-no-response.test.js.
   Scenario: With sa_r28_ceiling on, a grid cell shown and passed in silence is marked wrong, not unreached
     Given sa_r28_ceiling is on
     And a child read 5 cells of a 100-cell letter grid, let 30 more pass in silence, and the clock ended before the other 65 were shown
@@ -1258,8 +1258,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And with sa_r28_ceiling off, or on a grid that does not extend, the marks are exactly as before
 
 
-  @e2e @wip @draft @config-gated @P1 @CT298 @no-mock-driver
-  # No mock driver: the minute is the scorer's, on a recording already uploaded. Asserted in
+  @e2e @wip @draft @config-gated @P1 @CT298 @unit-only
+  # Unit only (no E2E lane can drive it): the minute is the scorer's, on a recording already uploaded. Asserted in
   # bot/tests/child-test/sa-r28-story-minute.test.js (the real scoring path, the clip and the model stand-ins).
   Scenario: With sa_r28_story_minute on, a child who stops the story before its last line is rated on the full minute
     Given sa_r28_story_minute is on
@@ -1305,8 +1305,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   # ── BUSINESS RULES ──
 
-  @e2e @wip @draft @config-gated @P1 @CT306 @no-mock-driver
-  # No mock driver: the region is a column of the draw, never shown. Asserted in tests/child-test/L3/draw-region.test.js
+  @e2e @wip @draft @config-gated @P1 @CT306 @unit-only
+  # Unit only (no E2E lane can drive it): the region is a column of the draw, never shown. Asserted in tests/child-test/L3/draw-region.test.js
   # and tests/child-test/L3/sa-game-draw-region.test.js.
   Scenario: A child drawn, added or playing the web game at a school counts for that school's programme, so ICT and Gilgit-Baltistan never mix
     Given a school in Gilgit-Baltistan and a school in an ICT sector
