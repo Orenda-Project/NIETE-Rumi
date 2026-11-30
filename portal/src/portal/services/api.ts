@@ -1144,6 +1144,8 @@ export type AssessmentStatus = {
   errorCode?: string | null;
   /** The board pattern the request was made with (api.md §4.5, R5-16); null/absent for a plain request or an older server. */
   pattern?: string | null;
+  /** When the request was asked for (ISO), sent with `pattern` for a board-pattern request; absent otherwise. */
+  created_at?: string | null;
 };
 
 export type AssessmentPaper = {
