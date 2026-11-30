@@ -1,0 +1,31 @@
+{
+  "name": "document_ready_v1",
+  "category": "UTILITY",
+  "language": "en",
+  "components": [
+    {
+      "type": "BODY",
+      "text": "Ready for you: {{1}}. Tap the button below and we will send it to you here on WhatsApp.",
+      "example": {
+        "body_text": [
+          [
+            "Quiz sheet — Fractions"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "FOOTER",
+      "text": "NIETE Digital Coach"
+    },
+    {
+      "type": "BUTTONS",
+      "buttons": [
+        {
+          "type": "QUICK_REPLY",
+          "text": "Send it"
+        }
+      ]
+    }
+  ]
+}
