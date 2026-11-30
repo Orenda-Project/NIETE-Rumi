@@ -251,7 +251,7 @@ async function finishAsNew(page, ctx, code, name) {
 // writes it after a finish (wq.js sset: wq_s_<code>, wq_d, wq_kids). Opening the quiz then lands on that child's card.
 // Only the journey scenarios (WQ01-WQ05) play a whole quiz in the browser; everything that checks a screen AFTER the
 // quiz starts here (bd-cbzu86).
-async function finishFast(page, ctx, code, name, { wrongAt = -1, open = true } = {}) {
+async function finishFast(page, ctx, code, name, { wrongAt = -1, open = true, cls = null } = {}) {
   if (!/^https?:/.test(page.url()) || !page.url().startsWith(ctx.baseUrl)) await page.goto(ctx.baseUrl + '/wq/probe.html', { waitUntil: 'domcontentloaded' });
   const dref = await stored(page, 'wq_d');
   const call = async (method, p, body) => {
@@ -261,7 +261,7 @@ async function finishFast(page, ctx, code, name, { wrongAt = -1, open = true } =
     return json;
   };
   const quiz = (await call('GET', 'quiz/' + code)).quiz;
-  const s = await call('POST', 'session', { code, new: { name, cls: String(quiz.grade || ''), force: true }, ...(dref ? { device_ref: dref } : {}) });
+  const s = await call('POST', 'session', { code, new: { name, cls: cls != null ? cls : String(quiz.grade || ''), force: true }, ...(dref ? { device_ref: dref } : {}) });
   const slotFor = (x, i) => (i === wrongAt ? wrongSlot(x) : String(x.correct_slot));
   await call('POST', 'answers', { st: s.st, a: quiz.questions.map((x, i) => ({ qid: x.qid, slot: slotFor(x, i), ms: 1200 })) });
   const result = await call('POST', 'finish', { st: s.st });
