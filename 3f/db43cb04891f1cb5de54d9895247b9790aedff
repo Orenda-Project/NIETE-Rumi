@@ -1,0 +1,3 @@
+{"ts":"2026-11-30T15:37:31Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"3fdb43cb0489","branch":"bd-snkn32.2-51805","user":""}
+{"ts":"2026-11-30T15:37:38Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"3fdb43cb0489","branch":"bd-snkn32.2-51805","user":""}
+{"ts":"2026-11-30T15:37:46Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=teacher-lessons spec_sync=true","sha":"3fdb43cb0489","branch":"bd-snkn32.2-51805","user":""}
