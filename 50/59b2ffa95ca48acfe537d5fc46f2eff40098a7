@@ -18,3 +18,4 @@
 {"ts":"2026-11-29T06:01:27Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"5059b2ffa95c","branch":"bd-zrdvmi.82-sbx","user":""}
 {"ts":"2026-11-30T03:21:55Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"5059b2ffa95c","branch":"bd-zrdvmi.82-sbx","user":""}
 {"ts":"2026-11-30T03:21:55Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"5059b2ffa95c","branch":"bd-zrdvmi.82-sbx","user":""}
+{"ts":"2026-11-30T03:21:55Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"5059b2ffa95c","branch":"bd-zrdvmi.82-sbx","user":""}
