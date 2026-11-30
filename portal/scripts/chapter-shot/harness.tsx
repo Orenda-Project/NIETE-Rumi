@@ -18,6 +18,8 @@ import { UnitNewPage } from '@/portal/teacher/lessons/own/UnitNewPage';
 import { UnitPage } from '@/portal/teacher/lessons/own/UnitPage';
 import { LESSONS_UNIT, LESSONS_UNIT_GOALS, LESSONS_UNIT_NEW } from '@/portal/teacher/lessons/own/unitPaths';
 import { UnitGoalsPage } from '@/portal/teacher/lessons/own/UnitGoalsPage';
+import { ChangePage } from '@/portal/teacher/lessons/own/ChangePage';
+import { LESSONS_CHANGE } from '@/portal/teacher/lessons/own/change';
 
 const params = new URLSearchParams(location.search);
 const LANG = params.get('lang') === 'ur' ? 'ur' : 'en';
@@ -45,6 +47,8 @@ async function start() {
           <Route path={LESSONS_UNIT} element={<UnitPage />} />
           {/* bd-snkn32.59.4 — a unit from learning goals (no textbook) */}
           <Route path={LESSONS_UNIT_GOALS} element={<UnitGoalsPage />} />
+          {/* bd-snkn32.55 — Change this plan (run.mjs --at <change address> --head 'Which part?') */}
+          <Route path={LESSONS_CHANGE} element={<ChangePage />} />
           <Route path="*" element={<div data-testid="elsewhere" />} />
         </Routes>
       </MemoryRouter>
