@@ -356,7 +356,7 @@ async function insertQuiz(teacherId, item, { askLanguage, quizLanguage, via }) {
  * @param {'list'|'flow'} [ctx.via]
  * @returns {Promise<{outcome: 'asked'|'queued'|'queue_failed'|'already'|'unavailable', quizId?: string}>}
  */
-async function start(teacher, lessonRef, { phone, quizLanguage = null, via = 'list' } = {}) {
+async function start(teacher, lessonRef, { phone, quizLanguage: askedLanguage = null, via = 'list' } = {}) {
   const lang = teacherLanguageFor({ preferredLanguage: teacher && teacher.preferred_language });
   const userId = (teacher && teacher.id) || null;
   const done = (outcome, quizId = null) => {
@@ -370,7 +370,12 @@ async function start(teacher, lessonRef, { phone, quizLanguage = null, via = 'li
     return done('unavailable');
   }
 
-  const askLanguage = !quizLanguage && needsLanguageAsk(item.subject);
+  // Urdu and Islamiyat are quizzed in Urdu whatever the door passed (bd-ilfwxy): the teacher
+  // home hands over its PAGE language, and 84 Urdu lessons were written in English from it in
+  // two weeks, 15 failing the English-script check. Only a subject that is asked takes a choice.
+  const ask = needsLanguageAsk(item.subject);
+  const quizLanguage = ask ? askedLanguage : quizLanguageFor(item.subject, null);
+  const askLanguage = !quizLanguage && ask;
   const claim = await LessonClaim.claimLessons({
     teacherId: userId,
     lessonIds: [item.lessonId],
