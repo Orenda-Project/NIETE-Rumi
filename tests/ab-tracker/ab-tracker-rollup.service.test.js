@@ -254,3 +254,31 @@ test('the full re-read runs once per date: later Monday runs use the short windo
   await go({ redis: owed, reader: fakeReader({ failMetric: 'plan_fidelity' }), deps: { now: AT('02:10', '2026-11-23') } });
   expect(owed.store['ab_tracker:v1:full:2026-11-23']).toBeUndefined();
 });
+
+// --- child_came_back_7d: a 7-day follow-up, written only once complete (bd-9nb6s0.24.3) ----------------------------
+
+test('child_came_back_7d is a daily database measure with a 7-day follow-up', () => {
+  expect(Job.DB_METRICS.child_came_back_7d).toBe('day');
+  expect(Job.FOLLOW_UP_DAYS).toEqual({ child_came_back_7d: 7 });
+});
+
+test('a follow-up window ends 8 days back, so no first finish is read before its 7 days are over', () => {
+  const t = { start_on: '2026-11-30', read_on: '2026-12-16' };
+  expect(Job.windowFor(t, 'day', '2026-12-07', true, 7)).toBeNull(); // Monday: day one (30 Nov) is not complete yet
+  expect(Job.windowFor(t, 'day', '2026-12-08', true, 7)).toEqual({ from: '2026-11-30', to: '2026-11-30' });
+  expect(Job.windowFor(t, 'day', '2026-12-12', true, 7)).toEqual({ from: '2026-11-30', to: '2026-12-04' });
+  expect(Job.windowFor(t, 'day', '2026-12-16', true, 7)).toEqual({ from: '2026-11-30', to: '2026-12-08', full: true });
+  expect(Job.windowFor(t, 'day', '2026-12-12', true, 0)).toEqual({ from: '2026-12-08', to: '2026-12-12' });
+});
+
+test('a run reads child_came_back_7d up to 8 days back; a test too young for it counts it as skipped', async () => {
+  const tests = [{ test_id: 'ict-quiz-practice-door', unit_kind: 'phone_group', metric_ids: ['child_came_back_7d'],
+    start_on: '2026-11-01', read_on: '2026-12-16' }];
+  const reader = fakeReader({ tests });
+  const { r } = await go({ reader });
+  const reads = reader.calls.filter((c) => c[0] === 'ab_tracker_metric_rows').map((c) => c[1]);
+  expect(reads).toEqual([{ p_test_id: 'ict-quiz-practice-door', p_metric_id: 'child_came_back_7d', p_from: '2026-11-09', p_to: '2026-11-13' }]);
+  expect(r).toMatchObject({ outcome: 'ran', reads: 1, skipped_metrics: 0 });
+  const young = await go({ reader: fakeReader({ tests: [{ ...tests[0], start_on: '2026-11-18' }] }) });
+  expect(young.r).toMatchObject({ outcome: 'ran', reads: 0, skipped_metrics: 1 });
+});
