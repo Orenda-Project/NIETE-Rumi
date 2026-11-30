@@ -155,13 +155,13 @@ export const OWN_COPY = {
 } as const;
 
 const OWN_COPY_UR: Words<typeof OWN_COPY> = {
-  makeMyOwn: 'اپنا بنائیں',
+  makeMyOwn: 'اپنا لیسن پلان بنائیں',
   lessonPlanFive: 'لیسن پلان · تقریباً 1 منٹ',
   chooseOne: 'ایک چنیں',
   readyMade: 'تیار لیسن پلان',
   readyMadeHint: 'اپنے باب کا پہلے سے لکھا ہوا لیسن پلان کھولیں',
   makeOwnHint: 'اپنی کلاس کے لیے لیسن پلان بنائیں، تقریباً 1 منٹ میں',
-  title: 'اپنا بنائیں',
+  title: 'اپنا لیسن پلان بنائیں',
   ok: 'ٹھیک ہے',
   pages: 'کتاب کے صفحات',
   day: 'کون سا دن؟',
