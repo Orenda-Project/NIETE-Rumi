@@ -261,6 +261,22 @@ describe("bd-5rz1v.10 — grades 1-5: the lesson plan opens inside the portal", 
     await waitFor(() => expect(screen.queryByTestId("lesson-plan-viewer")).not.toBeInTheDocument());
     expect(openSpy).not.toHaveBeenCalled();
   });
+
+  it("bd-5rz1v.29: an answer key that is not there yet says the answer key is not ready, not that the lesson is unpublished", async () => {
+    const base = http.get.getMockImplementation()!;
+    http.get.mockImplementation(async (url: string, cfg?: { params?: { kind?: string } }) => {
+      if (url === "/curriculum/lp/grade_4_english_ch1_seg2/file" && cfg?.params?.kind === "answer_key") throw notFound();
+      return base(url, cfg);
+    });
+    renderPage();
+    await pickK5();
+    fireEvent.click(screen.getByRole("button", { name: /answer key/i }));
+    await waitFor(() => expect(toast).toHaveBeenCalled());
+    const shown = toast.mock.calls.at(-1)![0] as { title: string; description?: string };
+    expect(shown.description).toMatch(/answer key/i);
+    expect(shown.description ?? "").not.toMatch(/lesson has not been published/i);
+    await waitFor(() => expect(screen.queryByTestId("lesson-plan-viewer")).not.toBeInTheDocument());
+  });
 });
 
 describe("bd-5rz1v.10 — when the viewer cannot show it, today's way takes over", () => {
