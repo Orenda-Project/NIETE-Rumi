@@ -183,6 +183,11 @@ export const COACHING_V2_COPY = {
   openInTab: 'Open in another tab',
   close: 'Close',
   sessionComplete: 'Your DC coaching session is now complete.',
+  /* bd-kcv8s5 — the quiz block at the foot of a ready DC report: the framed quiz maker's title, and the button to it.
+     bd-qdhadt (A204/A205): neither says "make": the button is drawn before the quiz's state is known, and a teacher whose quiz
+     is ready opens it from here. EN keeps the home card's "Quiz this lesson"; UR is a noun phrase with no «بنائیں». */
+  quizFrameTitle: 'Quiz for this lesson',
+  quizCard: 'Quiz this lesson',
   /* bd-gzfdu9 (VIDREC, SPEC §4.2/§4.7) — the recommended clip's card under "Try next class"; the /cr card's words. */
   videoRecoCardTitle: '🎬 Watch this next',
   videoRecoCardButton: (n: number) => `Watch (${n} min)`,
@@ -386,6 +391,8 @@ export const COACHING_V2_COPY_UR: Words<typeof COACHING_V2_COPY> = {
   openInTab: 'دوسرے ٹیب میں کھولیں',
   close: 'بند کریں',
   sessionComplete: 'آپ کا ڈیجیٹل کوچنگ سیشن مکمل ہو گیا ہے۔',
+  quizFrameTitle: 'اس سبق کا کوئز',
+  quizCard: 'اس سبق کا کوئز',
   videoRecoCardTitle: '🎬 اگلا یہ دیکھیں',
   videoRecoCardButton: (n: number) => `دیکھیں (${n} منٹ)`,
   videoRecoCardButtonPlain: 'دیکھیں',
