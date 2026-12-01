@@ -2,3 +2,5 @@
 {"ts":"2026-12-01T07:01:27Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"673fe3ccb16f","branch":"bd-9nb6s0.25-07606","user":""}
 {"ts":"2026-12-01T07:01:48Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.0 in: impact.py spec_quality.py","sha":"673fe3ccb16f","branch":"bd-9nb6s0.25-07606","user":""}
 {"ts":"2026-12-01T07:02:11Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.0 in: impact.py spec_quality.py","sha":"673fe3ccb16f","branch":"bd-9nb6s0.25-07606","user":""}
+{"ts":"2026-12-01T07:02:29Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features= spec_sync=true","sha":"673fe3ccb16f","branch":"bd-9nb6s0.25-07606","user":""}
+{"ts":"2026-12-01T07:02:57Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"e0141b7f-ad81-42f5-ac4d-b0698d936496","sha":"673fe3ccb16f","branch":"bd-9nb6s0.25-07606","user":""}
