@@ -300,7 +300,7 @@ def _empty(base, head, error=""):
             "verdict": {"spec_freshness": "n/a", "e2e_proof": "n/a", "web_e2e_proof": "n/a"}}
 
 
-def analyse(repo, base, head, pr_body="", target_branch=""):
+def _analyse(repo, base, head, pr_body="", target_branch=""):
     repo = os.path.abspath(repo)
     try:
         _manifest(repo)
@@ -459,11 +459,13 @@ def _proof_verdict(feats):
     return "not-needed" if proofs and all(p == "not-needed" for p in proofs) else "recorded"
 
 
-def exit_code(res, freshness="warn", proof="warn"):
+def exit_code(res, freshness="warn", proof="warn", parked="warn"):
     if os.environ.get("QA_ENGINE_DRIFT", "warn") == "block" and (res.get("engine") or {}).get("verdict") == "fail":
         return 1
     if res.get("error"):
         return 0
+    if parked == "block" and res["verdict"].get("new_parked") == "unexplained":
+        return 1
     if freshness == "block" and res["verdict"]["spec_freshness"] == "stale":
         return 1
     if proof == "block" and res["verdict"]["e2e_proof"] == "missing":
@@ -663,7 +665,7 @@ def _unowned_markdown(res):
     return L
 
 
-def render_markdown(res, freshness="warn", proof="warn"):
+def _render_markdown(res, freshness="warn", proof="warn"):
     L = [_M["marker"], "## QA impact — Gherkin sync + targeted E2E", ""]
     eng = res.get("engine") or {}
     # Only a line that says something: a comparison with upstream, or no engine version at all. A machine that cannot
@@ -755,7 +757,7 @@ def render_markdown(res, freshness="warn", proof="warn"):
     return "\n".join(L)
 
 
-def render_text(res, freshness="warn", proof="warn"):
+def _render_text(res, freshness="warn", proof="warn"):
     """Terminal form for the pre-push hook. Empty when there is nothing to say."""
     if res.get("error"):
         return "qa: could not analyse the pushed range — %s" % res["error"]
@@ -820,6 +822,113 @@ def render_text(res, freshness="warn", proof="warn"):
     return "\n".join(L)
 
 
+# ── new parked scenarios need a reason (bd-kbo9h0.18) ─────────────────────────────────────────────────────────────────
+# A scenario born @wip/@draft stayed parked forever: 879 of NIETE's 881 parked scenarios were parked from birth. The
+# spec-writing skills now write a scenario live when its code and driver exist; parking is for spec-ahead-of-code or
+# a lane that cannot drive it, and says so in a `# parked: <reason>` line. This lists the scenarios a range newly
+# parks without that line. Mode: --parked / QA_NEW_PARKED (warn first; block once the warn period showed it is right).
+PARKED_TAGS = {"@wip", "@draft"}
+PARKED_REASON = re.compile(r"^\s*#\s*parked:\s*(\S.*?)\s*$", re.I)
+
+
+def _parked_mode_default():
+    m = os.environ.get("QA_NEW_PARKED", "warn")
+    return m if m in MODES else "warn"
+
+
+def _parked_in(text, feature):
+    """{key: (id, title, reason)} for the scenarios parked in this feature file. key is the id tag, else the title.
+    The reason is a `# parked:` comment touching the scenario: among its tag/comment lines above, or in its body."""
+    import spec_quality as sq
+    lines = text.splitlines()
+    out = {}
+    starts = [i for i, l in enumerate(lines) if re.match(r"^\s*Scenario( Outline| Template)?:", l)]
+    for sc in sq.parse(text):
+        tags = {t.lower() for t in sc["tags"]}
+        if not tags & PARKED_TAGS:
+            continue
+        sid = next((m.group(1) for m in map(sq.ID_TAG.match, sc["tags"]) if m), None)
+        i = next((k for k in starts if lines[k].split(":", 1)[1].strip() == sc["title"]), None)
+        reason = None
+        if i is not None:
+            j = i - 1
+            while j >= 0 and lines[j].strip().startswith(("@", "#")):
+                j -= 1
+            nxt = next((k for k in starts if k > i), len(lines))
+            body = lines[j + 1:nxt]
+            # the next scenario's own tag/comment block belongs to it, not to this one
+            while body and body[-1].strip().startswith(("@", "#")) and nxt < len(lines):
+                body.pop()
+            for l in body:
+                m = PARKED_REASON.match(l)
+                if m:
+                    reason = m.group(1); break
+        out[sid or sc["title"]] = (sid, sc["title"], reason)
+    return out
+
+
+def new_parked(repo, rng):
+    """[{feature, id, title, reason}] for scenarios parked at the range's head that did not exist, or were live, at
+    its base. reason is the `# parked:` text, or None."""
+    if "..." in rng:
+        a, head = rng.split("...", 1)
+        base = (_git(repo, "merge-base", a, head).stdout or "").strip() or a
+    else:
+        base, head = rng.split("..", 1)
+    out = []
+    changed = [p for p in changed_paths(repo, rng) if p.endswith(".feature")]
+    if not changed:
+        return out
+    # parked at base in ANY feature file: renaming or moving a parked scenario does not park it anew
+    before = {}
+    for path in _git(repo, "ls-tree", "-r", "--name-only", base).stdout.splitlines():
+        if path.endswith(".feature"):
+            before.update(_parked_in(_git(repo, "show", "%s:%s" % (base, path)).stdout, ""))
+    for path in changed:
+        feature = os.path.basename(path)[: -len(".feature")]
+        now = _git(repo, "show", "%s:%s" % (head, path))
+        if now.returncode:
+            continue
+        for key, (sid, title, reason) in sorted(_parked_in(now.stdout, feature).items()):
+            if key not in before:
+                out.append({"feature": feature, "id": sid, "title": title, "reason": reason})
+    return out
+
+
+def analyse(repo, base, head, pr_body="", target_branch=""):
+    res = _analyse(repo, base, head, pr_body=pr_body, target_branch=target_branch)
+    res.setdefault("verdict", {})
+    if res.get("error") or not res.get("range"):
+        res["new_parked"] = []; res["verdict"]["new_parked"] = "n/a"
+        return res
+    res["new_parked"] = new_parked(os.path.abspath(repo), res["range"])
+    res["verdict"]["new_parked"] = "unexplained" if any(x["reason"] is None for x in res["new_parked"]) else "ok"
+    return res
+
+
+def _parked_lines(res, parked, prefix):
+    bare = [x for x in res.get("new_parked") or [] if x["reason"] is None]
+    if not bare or parked == "off":
+        return []
+    L = [prefix + "%s %d new parked scenario(s) with no reason (mode: %s) — add a `# parked: <reason>` line to each, "
+         "or drop @wip/@draft if its code and driver exist (promote-auto makes a passing one live):" % (
+             "❌" if parked == "block" else "⚠️", len(bare), parked)]
+    L += [prefix + "  - %s `%s` %s" % (x["feature"], x["id"] or "(no id)", x["title"][:90]) for x in bare]
+    return L
+
+
+def render_markdown(res, freshness="warn", proof="warn", parked="warn"):
+    md = _render_markdown(res, freshness, proof)
+    extra = _parked_lines(res, parked, "")
+    return md + ("\n\n" + "\n".join(extra) if extra else "")
+
+
+def render_text(res, freshness="warn", proof="warn", parked="warn"):
+    txt = _render_text(res, freshness, proof)
+    extra = _parked_lines(res, parked, "│ ")
+    return (txt + "\n" if txt else "") + "\n".join(extra) if extra else txt
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description="QA impact of a commit range: features, spec freshness, E2E proof")
     ap.add_argument("--repo", default="", help="repo root (default: the tenants.yaml repo above the cwd)")
@@ -830,6 +939,7 @@ def main(argv):
     ap.add_argument("--format", choices=("md", "text", "json"), default="md")
     ap.add_argument("--freshness", choices=MODES, default=os.environ.get("QA_SPEC_FRESHNESS", "warn"))
     ap.add_argument("--proof", choices=MODES, default=os.environ.get("QA_E2E_PROOF", "warn"))
+    ap.add_argument("--parked", choices=MODES, default=_parked_mode_default())
     ap.add_argument("--md-out", default="")
     ap.add_argument("--json-out", default="")
     a = ap.parse_args(argv[1:])
@@ -845,17 +955,17 @@ def main(argv):
             print("[qa-impact] %s" % e, file=sys.stderr)
             return 0          # not a guarded repo: nothing to report, never a failed check
     res = analyse(repo, a.base, a.head, pr_body=body, target_branch=a.target_branch)
-    md = render_markdown(res, a.freshness, a.proof)
+    md = render_markdown(res, a.freshness, a.proof, a.parked)
     if a.md_out:
         with open(a.md_out, "w", encoding="utf-8") as fh:
             fh.write(md + "\n")
     if a.json_out:
         with open(a.json_out, "w", encoding="utf-8") as fh:
             json.dump(res, fh, indent=1)
-    out = {"md": md, "text": render_text(res, a.freshness, a.proof), "json": json.dumps(res, indent=1)}[a.format]
+    out = {"md": md, "text": render_text(res, a.freshness, a.proof, a.parked), "json": json.dumps(res, indent=1)}[a.format]
     if out:
         print(out)
-    return exit_code(res, a.freshness, a.proof)
+    return exit_code(res, a.freshness, a.proof, a.parked)
 
 
 if __name__ == "__main__":
