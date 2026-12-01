@@ -36,6 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const FicoS = require('../fico-s');
+const NoBook = require('../../../../config/no-book-subjects');
 
 const RUBRIC_FILE = path.join(__dirname, 'obs612.rubric.json');
 const RUBRIC = JSON.parse(fs.readFileSync(RUBRIC_FILE, 'utf8'));
@@ -109,9 +110,24 @@ const SUBJECTS = [
   { key: 'social_studies', label: 'Social Studies' },
   { key: 'islamiat', label: 'Islamiat' },
   { key: 'computer', label: 'Computer' },
+  // bd-0kkp3i (queue #338): Grade 11-12 subjects with no book behind them (FBISE HSSC scheme), named for the record only.
+  // `grades` scopes a subject to the grades that have it; an entry with no `grades` is offered for every grade.
+  ...NoBook.NO_BOOK_SUBJECTS.map((s) => ({ key: s.key, label: s.en, grades: s.grades.slice() })),
   { key: 'other', label: 'Other' },
 ];
 const SUBJECT_KEYS = SUBJECTS.map((s) => s.key);
+
+/** The subjects a coach can name for this grade (an unknown grade: the ones offered for every grade), in list order. */
+function subjectsFor(grade) {
+  const g = Number(grade);
+  return SUBJECTS.filter((s) => !s.grades || s.grades.includes(g));
+}
+
+/** Is this subject one a coach may name for this grade? (A grade-scoped subject is refused for any other grade.) */
+function subjectOffered(grade, subject) {
+  const k = String(subject || '').trim().toLowerCase();
+  return subjectsFor(grade).some((s) => s.key === k);
+}
 
 /**
  * Which tool a grade 6-8 lesson gets. FDE's pack names English & Urdu for VI-VIII and Maths & Science for VI-VII.
@@ -357,6 +373,8 @@ module.exports = {
   FDE_GRADES,
   isFdeGrade,
   SUBJECTS,
+  subjectsFor,
+  subjectOffered,
   SUBJECT_KEYS,
   ROUTES,
   SHORT,
