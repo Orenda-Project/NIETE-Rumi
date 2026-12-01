@@ -4,3 +4,4 @@
 {"ts":"2026-12-01T10:12:34Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-ev67xs-sandbox: teacher-training web lane spec: NOT UPDATED e2e: missing","sha":"7ad7610c35cf","branch":"bd-ev67xs-sandbox","user":""}
 {"ts":"2026-12-01T10:47:10Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"teacher-training=none-needed (pre-amend copy of 324ff11, same diff; copy-only reword, web lane 7/7 healthy on 324ff11)","sha":"7ad7610c35cf","branch":"bd-ev67xs-sandbox","user":""}
 {"ts":"2026-12-01T10:47:37Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"portal-smoke=none-needed (pre-amend copy of 324ff11; smoke 6/6 healthy)","sha":"7ad7610c35cf","branch":"bd-ev67xs-sandbox","user":""}
+{"ts":"2026-12-01T10:47:50Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"git-7ad7610c35cf","sha":"7ad7610c35cf","branch":"bd-ev67xs-sandbox","user":""}
