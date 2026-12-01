@@ -2374,8 +2374,9 @@ Feature: Web child quiz page on the portal
     And the lesson's quiz starts for the same child with no name to pick
 
   # The page's brand, as configuration (moved from training.feature, bd-q8wt5e.42): driver web-quiz-child-page/brand.cjs
-  @T185 @api @quiz @web @wip @draft @P2
+  @T185 @api @quiz @web @P2
   Scenario: The web quiz wears this deployment's brand, chosen by configuration
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given nothing names a brand for the web quiz
     When a child opens my web quiz link, or the link's preview shows in the class group
     Then the page, its bar, its scorecard, its closed page, its tab icon and its link preview carry the NIETE mark and colours
@@ -2383,8 +2384,9 @@ Feature: Web child quiz page on the portal
     # bot/shared/config/web-quiz-brand.js (DEFAULT_BRAND), dashboard/routes/web-quiz.routes.js (head, boot brand, closed page).
     # Unit: bot/tests/quiz/web-quiz/web-quiz-brand.test.js, dashboard/tests/web-quiz-edge.service.test.js. @wip.
 
-  @T187 @api @quiz @web @wip @draft @P3
+  @T187 @api @quiz @web @P3
   Scenario: Right and wrong keep their own colours whatever the brand
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the web quiz wears any brand
     When a child answers right, answers wrong or finishes
     Then right answers and praise are green, "not yet" is amber and stars are gold, never the brand's colour
@@ -2411,8 +2413,9 @@ Feature: Web child quiz page on the portal
     # wq.js ani() wraps every animal in .wq-ani; wq.css .wq-ani keeps the system font and line-height 1.
     # Unit: dashboard/tests/web-quiz-page-badge.service.test.js. @wip.
 
-  @T206 @api @quiz @web @wip @draft @P2
+  @T206 @api @quiz @web @P2
   Scenario: A mascot picture that does not load is never a broken-image box
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given a web quiz open on a phone with patchy data
     When one of Jugnu's pictures fails to load (no signal, or the server answers 404 or 500)
     Then the page shows Jugnu's older still picture of the same pose instead
@@ -2421,8 +2424,9 @@ Feature: Web child quiz page on the portal
     # Unit: dashboard/tests/web-quiz-mascot.service.test.js, dashboard/tests/web-quiz-page-mascot-diet.service.test.js. @wip.
 
   # @T991 was @T201 (duplicate of @T201 (line 2025 keeps it)); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T991 @api @quiz @web @wip @draft @P1
+  @T991 @api @quiz @web @P1
   Scenario: An Urdu quiz opens in a Nastaliq font a child can read, from the first screen
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given a web quiz in Urdu, opened on an Android phone on a slow connection
     When the first screen appears
     Then its Urdu is already in the quiz's Nastaliq font, never first in an Arabic-style font that later jumps
@@ -2430,8 +2434,9 @@ Feature: Web child quiz page on the portal
     # web-quiz.routes head(): preload /wq/fonts/wq-nastaliq-1.woff2 (Beaconhouse Nastaliq, OFL, Urdu subset);
     # wq.css @font-face "WQ Nastaliq". Unit: dashboard/tests/web-quiz-urdu-font.service.test.js. @wip.
 
-  @T162 @api @quiz @web @wip @draft @P2
+  @T162 @api @quiz @web @P2
   Scenario: A class with no label never leaves a dangling dot on the card or the league table
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given a brand-new code whose class has no label yet
     When the child finishes and sees the scorecard and the league table
     Then the card's header reads "NIETE" with nothing after it, and no line starts or ends with a dot
@@ -2439,15 +2444,17 @@ Feature: Web child quiz page on the portal
 
   # Keeping every try, web_quiz_keep_attempts (moved from training.feature, bd-q8wt5e.42): driver web-quiz-child-page/keep.cjs
   # @T949 was @T1251 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T949 @quiz @config-gated @wip @draft @P2
+  @T949 @quiz @config-gated @P2
   Scenario: With keeping tries off, finishing a web quiz keeps nothing extra and replies the same
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given app_settings "web_quiz_keep_attempts" is false, missing, or anything but JSON true
     When a child finishes a web quiz
     Then the result screen is exactly as before and no try is kept
 
   # @T948 was @T1250 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T948 @quiz @config-gated @wip @draft @P2
+  @T948 @quiz @config-gated @P2
   Scenario: With keeping tries on, a child's second try is kept beside the first, and the result screen is unchanged
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given app_settings "web_quiz_keep_attempts" is true for this environment
     And a child has finished a web quiz once
     When the child plays the same quiz again and finishes it
@@ -2456,8 +2463,9 @@ Feature: Web child quiz page on the portal
     # web-quiz.service finishSessionTimed -> quiz-attempt-log keep (never awaited; a failed write is swallowed). @wip.
 
   # Which question pictures the page shows (moved from training.feature, bd-q8wt5e.42): driver web-quiz-child-page/pictures.cjs
-  @T200 @api @quiz @web @wip @draft @P1
+  @T200 @api @quiz @web @P1
   Scenario: A child on the web quiz never sees a question picture that contradicts or ignores the answer
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given a quiz question whose picture was reviewed against its question and answer and judged to contradict it or to show nothing the question asks about
     When a child plays the quiz on the web page
     Then the question is shown without that picture, on its text alone
@@ -2466,8 +2474,9 @@ Feature: Web child quiz page on the portal
     And the WhatsApp quiz is unchanged
     # web-quiz-figure pictureHidden (media.picture_check.verdict contradicts|ignores); web-quiz.service questionImageOf + figureFor + playable + media(). Unit: bot/tests/quiz/web-quiz/web-quiz-picture-check.test.js. @wip.
 
-  @T245 @api @quiz @web @wip @draft @P2
+  @T245 @api @quiz @web @P2
   Scenario: An old question that supposes a missing picture is left out of my web quiz
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given my quiz was made before the picture rule and has "If a diagram shows four concentric circles…, which circle is the mantle?" with no diagram
     When a child plays it on the web page
     Then that question is not asked, and the rest of the quiz plays
