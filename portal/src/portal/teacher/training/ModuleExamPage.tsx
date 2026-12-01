@@ -2,11 +2,36 @@ import { Check, ChevronRight, GraduationCap, Hourglass, Lock, PenLine, Play, Rot
 import { useCopy } from '../i18n';
 import { TRAINING, TRAINING_INNER } from './copy';
 import { shortDate } from '../../newui/range';
-import { isWritten, LETTERS, useModuleExam } from '../../newui/training/TrainingModuleExam';
+import { isWritten, LETTERS, useModuleExam, type Attempt } from '../../newui/training/TrainingModuleExam';
 import { StatusChip, Tray } from '../ui';
 import { answerStates } from './inner';
 import { AnswerBack, Choices, DockButton, Dots, HeroCard, V2Row, WrittenBox } from './parts';
 import { LoadState, TrainingPageV2 } from './TrainingFrame';
+
+type Words = typeof TRAINING_INNER.en;
+
+/**
+ * bd-cer47q (ICT sheet Middle and High TT 65) — a failed sitting names the part that failed, each with its own pass
+ * mark: "MCQ 2/4 · Need 3", "Written 3/10 · Need 6", or both. A teacher with every MCQ right who failed on the
+ * written answer was shown "MCQ 4/4 · Need 3". Same rule as newui/training/TrainingModuleExam.failedChips. Pass marks
+ * come from the server (mcq_needed, crq.needed); without crq.needed (an older server) the MCQ tally and its pass mark
+ * are shown as before. Scores only: no answer is revealed.
+ */
+function failedChips(a: Attempt, T: Words, tally: JSX.Element) {
+  const mcqNeed = <StatusChip text={T.need(a.mcq_needed)} tone="info" />;
+  const needed = a.crq.needed;
+  const writtenKnown = !a.crq.held && a.crq.score !== null && typeof needed === 'number' && needed > 0;
+  if (!writtenKnown) return <>{tally}{mcqNeed}</>;
+  const mcqShort = a.mcq_served > 0 && a.mcq_correct < a.mcq_needed;
+  const writtenShort = (a.crq.score as number) < (needed as number);
+  if (!mcqShort && !writtenShort) return <>{tally}{mcqNeed}</>;
+  return (
+    <>
+      {mcqShort ? <>{tally}{mcqNeed}</> : null}
+      {writtenShort ? <><StatusChip text={T.written(a.crq.score, a.crq.max)} tone="info" /><StatusChip text={T.need(needed)} tone="info" /></> : null}
+    </>
+  );
+}
 
 /**
  * bd-fmf24g.12 — the I-SAPS module exam (v28 canvas TrainingModuleExam + TrainingExamResult): the gate,
@@ -69,7 +94,7 @@ export function ModuleExamPage() {
     hero = latest.status === 'pending_review'
       ? <HeroCard icon={Hourglass} tone="waiting" title={T.beingGraded} live>{tally}</HeroCard>
       : latest.status === 'failed'
-        ? <HeroCard icon={XCircle} tone="quiet" title={T.notPassed} live>{tally}<StatusChip text={T.need(latest.mcq_needed)} tone="info" /></HeroCard>
+        ? <HeroCard icon={XCircle} tone="quiet" title={T.notPassed} live>{failedChips(latest, T, tally)}</HeroCard>
         : <HeroCard icon={Check} tone="done" title={T.passed} live>{tally}</HeroCard>;
   } else if (g && g.available) {
     hero = <HeroCard icon={GraduationCap} title={T.ready}><StatusChip text={T.writtenAnswer} tone="info" /></HeroCard>;
