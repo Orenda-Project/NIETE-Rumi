@@ -1,2 +1,3 @@
 {"ts":"2026-12-01T06:50:23Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"d0bfb513aaf2","branch":"bd-nr8mrm.11-sb","user":""}
 {"ts":"2026-12-01T06:50:23Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"d0bfb513aaf2","branch":"bd-nr8mrm.11-sb","user":""}
+{"ts":"2026-12-01T07:04:24Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.9.0","sha":"d0bfb513aaf2","branch":"bd-nr8mrm.11-sb","user":""}
