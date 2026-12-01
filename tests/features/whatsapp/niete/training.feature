@@ -2030,16 +2030,6 @@ Feature: NIETE (ICT) Teacher Training
     And pictures that differ as wholes, and a question about size or how many, are shown whole
     # web-quiz-picture-zoom differenceBox/zoomFor/crop; web-quiz.service questionPayload (&z=1) + media(z); wq.js picHtml img.wq-z. Unit: bot/tests/quiz/web-quiz/web-quiz-picture-zoom.test.js, dashboard/tests/web-quiz-page-pictures.service.test.js. @wip.
 
-  @api @quiz @web @wip @draft @P1 @T200 @no-mock-driver
-  Scenario: A child on the web quiz never sees a question picture that contradicts or ignores the answer
-    Given a quiz question whose picture was reviewed against its question and answer and judged to contradict it or to show nothing the question asks about
-    When a child plays the quiz on the web page
-    Then the question is shown without that picture, on its text alone
-    And a question that tells the child to look at the picture is left out of the web quiz instead
-    And a picture that was reviewed and found fine, or never reviewed, is shown as before
-    And the WhatsApp quiz is unchanged
-    # web-quiz-figure pictureHidden (media.picture_check.verdict contradicts|ignores); web-quiz.service questionImageOf + figureFor + playable + media(). Unit: bot/tests/quiz/web-quiz/web-quiz-picture-check.test.js. @wip.
-
   @api @quiz @web @wip @draft @P2 @T199 @no-mock-driver
   Scenario: Pictures on my web quiz wear my organisation's colours
     Given my organisation's web quiz is set to its own brand colours
@@ -2165,15 +2155,6 @@ Feature: NIETE (ICT) Teacher Training
     Then the answer is right only in that order, and the review shows the order
     # web-quiz.service questionPayload (WebItems.webPayload), recordAnswers (WebItems.isCorrect), finishSession (keyFor). @wip.
 
-  @api @quiz @web @wip @draft @P2 @T160 @no-mock-driver
-  Scenario: In Urdu, each child's animal sits inside its circle on "Whose turn is it?"
-    Given a web quiz in Urdu, and names remembered on this phone and in the class
-    When the child opens "Whose turn is it?"
-    Then every name chip shows its animal inside its round badge, as it does in English
-    And the animal sits in line with the name on the "Is this you?" card, the scorecard and the class league table
-    # wq.js ani() wraps every animal in .wq-ani; wq.css .wq-ani keeps the system font and line-height 1.
-    # Unit: dashboard/tests/web-quiz-page-badge.service.test.js. @wip.
-
   @api @quiz @web @wip @draft @P2 @T178 @no-mock-driver
   Scenario: Jugnu comes alive only at the moments that matter, so a child's data goes on the quiz
     Given a web quiz open on a child's phone
@@ -2190,24 +2171,6 @@ Feature: NIETE (ICT) Teacher Training
     Then the animation stops with the sounds, and it starts again when the child comes back
     # wq.js mascot block (jugImg loop flag, jugPick by day, jugSoon, JUG_WEBP_LOOPS); assets dashboard/public/wq/jugnu/<pose>_<k>.webm|.webp.
     # Unit: dashboard/tests/web-quiz-mascot.service.test.js, dashboard/tests/web-quiz-page-mascot-diet.service.test.js. @wip.
-
-  @api @quiz @web @wip @draft @P2 @T206 @no-mock-driver
-  Scenario: A mascot picture that does not load is never a broken-image box
-    Given a web quiz open on a phone with patchy data
-    When one of Jugnu's pictures fails to load (no signal, or the server answers 404 or 500)
-    Then the page shows Jugnu's older still picture of the same pose instead
-    And when that fails too, Jugnu's place is left out and the screen still works, with no broken-image icon
-    # wq.js jugBroken (capture-phase error listener on the page root); wq.css .wq-jgone.
-    # Unit: dashboard/tests/web-quiz-mascot.service.test.js, dashboard/tests/web-quiz-page-mascot-diet.service.test.js. @wip.
-
-  @api @quiz @web @wip @draft @P1 @T201 @no-mock-driver
-  Scenario: An Urdu quiz opens in a Nastaliq font a child can read, from the first screen
-    Given a web quiz in Urdu, opened on an Android phone on a slow connection
-    When the first screen appears
-    Then its Urdu is already in the quiz's Nastaliq font, never first in an Arabic-style font that later jumps
-    And the font comes from the portal itself as one small file, and an English quiz does not download it
-    # web-quiz.routes head(): preload /wq/fonts/wq-nastaliq-1.woff2 (Beaconhouse Nastaliq, OFL, Urdu subset);
-    # wq.css @font-face "WQ Nastaliq". Unit: dashboard/tests/web-quiz-urdu-font.service.test.js. @wip.
 
   @api @quiz @web @wip @draft @P1 @T202 @no-mock-driver
   Scenario: No Urdu line sits on another on any quiz screen
@@ -2234,13 +2197,6 @@ Feature: NIETE (ICT) Teacher Training
     Then the page plays the web copy and the size the child sees is the web copy's size
     And a lesson with no web copy plays the original, and WhatsApp always sends the original
     # web-quiz-media presignVideo (<key>_web.mp4 preferred). Unit: bot/tests/quiz/web-quiz-publish.test.js. @wip.
-
-  @api @quiz @web @wip @draft @P2 @T162 @no-mock-driver
-  Scenario: A class with no label never leaves a dangling dot on the card or the league table
-    Given a brand-new code whose class has no label yet
-    When the child finishes and sees the scorecard and the league table
-    Then the card's header reads "NIETE" with nothing after it, and no line starts or ends with a dot
-    # wq.js dotJoin(). Unit: dashboard/tests/web-quiz-page-card.service.test.js. @wip.
 
   # Web lane: web-quiz-child-page @WQ190 (audio.cjs reads web_quiz.page_open iab from the bot log). Driven by .claude/qa/web/features/web-quiz-child-page.cjs.
   @api @quiz @web @wip @draft @P2 @T163 @no-mock-driver
@@ -2306,33 +2262,6 @@ Feature: NIETE (ICT) Teacher Training
     And no 12-hour report is scheduled for that code, because I did not send it
     And a friend's challenge code still counts toward the class it came from, as before
     # web-quiz.service resolveCode (collapse only with an inviter) + startSession (from_st; no schedule for a "more videos" code). @wip.
-
-  @api @quiz @web @wip @draft @P2 @T185 @no-mock-driver
-  Scenario: The web quiz wears this deployment's brand, chosen by configuration
-    Given nothing names a brand for the web quiz
-    When a child opens my web quiz link, or the link's preview shows in the class group
-    Then the page, its bar, its scorecard, its closed page, its tab icon and its link preview carry the NIETE mark and colours
-    And the bar shows the NIETE monogram over "FOR STUDENTS", and the count says how many children in Islamabad played today
-    # bot/shared/config/web-quiz-brand.js (DEFAULT_BRAND), dashboard/routes/web-quiz.routes.js (head, boot brand, closed page).
-    # Unit: bot/tests/quiz/web-quiz/web-quiz-brand.test.js, dashboard/tests/web-quiz-edge.service.test.js. @wip.
-
-  @api @quiz @web @wip @draft @config-gated @P2 @T186 @no-mock-driver
-  Scenario: A deployment that names another brand gets that brand on every screen, with no NIETE left
-    Given app_settings "web_quiz_brand" is "rumi", or ORG_NAME (else BOT_NAME) names Rumi, e.g. "Rumi Education", and no setting is stored
-    When a child opens a web quiz link
-    Then the page wears the Rumi mark, navy and coral, and the Rumi link preview
-    And no screen, preview or page title says NIETE or Islamabad
-    And no help text names a button by its colour (the colour is the brand's)
-    And a brand the configuration does not know is ignored and the default brand is used
-    # web-quiz-brand.js brandKey (setting, then ORG_NAME, then default; 5-minute cache of the app_settings row).
-    # Unit: bot/tests/quiz/web-quiz/web-quiz-brand.test.js, bot/tests/quiz/web-quiz/web-quiz.service.test.js (E2 brand). @wip.
-
-  @api @quiz @web @wip @draft @P3 @T187 @no-mock-driver
-  Scenario: Right and wrong keep their own colours whatever the brand
-    Given the web quiz wears any brand
-    When a child answers right, answers wrong or finishes
-    Then right answers and praise are green, "not yet" is amber and stars are gold, never the brand's colour
-    # wq.css semantic tokens (--right, --notyet, --star) are not overridden by the brand. @wip.
 
   @api @quiz @wip @draft @config-gated @P1 @T130 @no-mock-driver
   Scenario: With the author gates on, every quiz question carries the moment of my lesson that holds its answer
@@ -2499,15 +2428,6 @@ Feature: NIETE (ICT) Teacher Training
     And with the setting absent or false, the quiz is made exactly as before
     # transcript-quiz-generate runTopUp (replaceFromSource on appended slots), after the final leak step; meta.top_up.
     # Unit: tests/quiz/quiz-author-gates-top-up.test.js. @wip.
-
-  @api @quiz @web @wip @draft @P2 @T245 @no-mock-driver
-  Scenario: An old question that supposes a missing picture is left out of my web quiz
-    Given my quiz was made before the picture rule and has "If a diagram shows four concentric circles…, which circle is the mantle?" with no diagram
-    When a child plays it on the web page
-    Then that question is not asked, and the rest of the quiz plays
-    And the same question with its picture, or a question that names no picture, is asked as before
-    And the WhatsApp quiz is unchanged
-    # web-quiz.service playable() uses quiz-author-gates-v2 presupposesPicture. Unit: bot/tests/quiz/web-quiz/web-quiz-picture-supposed.test.js. @wip.
 
   @api @quiz @wip @draft @config-gated @P2 @T241 @no-mock-driver
   Scenario: With the author gates on, a young child hears reasons short enough to follow
@@ -3231,20 +3151,6 @@ Feature: NIETE (ICT) Teacher Training
   # answers, score, the answer key and question set that marked it, and which quiz maker made
   # it. Behind app_settings web_quiz_keep_attempts (only JSON true is on). Nothing a child or
   # teacher sees changes; proven in bot/tests/quiz/web-quiz/quiz-attempt-log-finish.test.js.
-  @quiz @config-gated @no-mock-driver @wip @draft @P2 @T1250
-  Scenario: With keeping tries on, a child's second try is kept beside the first, and the result screen is unchanged
-    Given app_settings "web_quiz_keep_attempts" is true for this environment
-    And a child has finished a web quiz once
-    When the child plays the same quiz again and finishes it
-    Then the result screen shows the same score, card and next step it shows with the switch off
-    And two tries are kept for that child and quiz, and the first try's answers and score are unchanged
-    # web-quiz.service finishSessionTimed -> quiz-attempt-log keep (never awaited; a failed write is swallowed). @wip.
-
-  @quiz @config-gated @no-mock-driver @wip @draft @P2 @T1251
-  Scenario: With keeping tries off, finishing a web quiz keeps nothing extra and replies the same
-    Given app_settings "web_quiz_keep_attempts" is false, missing, or anything but JSON true
-    When a child finishes a web quiz
-    Then the result screen is exactly as before and no try is kept
 
   # ── practice for the child's test (A/B test ict-quiz-practice-door-r2, arm B; restarted 1 Dec 2026) ─────────────
   # After a G1-5 English lesson-plan quiz from a teacher's link, arm B's finish screen offers

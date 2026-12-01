@@ -314,6 +314,17 @@ const TABLE = [
   { id: 'WQ290', title: 'A child in arm B gets at most 3 practice rounds a day' },
   { id: 'WQ291', title: 'A child reopening a quiz finished more than 7 days ago can still start a lesson from \'more videos\'' },
   { id: 'WQ293', title: 'After a practice round in arm B, a child who missed a topic with a reviewed video gets one "Watch a short video"' },
+  { id: 'T185', title: 'The web quiz wears this deployment\'s brand, chosen by configuration' },
+  { id: 'T187', title: 'Right and wrong keep their own colours whatever the brand' },
+  { id: 'T186', title: 'A deployment that names another brand gets that brand on every screen, with no NIETE left' },
+  { id: 'T160', title: 'In Urdu, each child\'s animal sits inside its circle on \'Whose turn is it?\'' },
+  { id: 'T206', title: 'A mascot picture that does not load is never a broken-image box' },
+  { id: 'T991', title: 'An Urdu quiz opens in a Nastaliq font a child can read, from the first screen' },
+  { id: 'T162', title: 'A class with no label never leaves a dangling dot on the card or the league table' },
+  { id: 'T949', title: 'With keeping tries off, finishing a web quiz keeps nothing extra and replies the same' },
+  { id: 'T948', title: 'With keeping tries on, a child\'s second try is kept beside the first, and the result screen is unchanged' },
+  { id: 'T200', title: 'A child on the web quiz never sees a question picture that contradicts or ignores the answer' },
+  { id: 'T245', title: 'An old question that supposes a missing picture is left out of my web quiz' },
 ];
 
 const scenarios = TABLE.map(({ id, title }, i) => ({ id, title, run: runs[id] || notYet(id), _i: i }))
