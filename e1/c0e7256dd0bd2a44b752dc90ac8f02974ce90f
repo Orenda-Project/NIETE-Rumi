@@ -1,0 +1,2 @@
+{"ts":"2026-12-01T11:22:30Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"e1c0e7256dd0","branch":"bd-ek4vxb.5.2-14203","user":""}
+{"ts":"2026-12-01T11:22:37Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"e1c0e7256dd0","branch":"bd-ek4vxb.5.2-14203","user":""}
