@@ -25,6 +25,8 @@ const mockUpload = jest.fn();
 
 jest.mock('../../bot/shared/config/supabase', () => mockSupabase);
 jest.mock('../../bot/shared/utils/logger', () => ({ logToFile: jest.fn(), logError: jest.fn() }));
+// bd-t9mxp.1 — this suite is about the open-window send; the 24 h window guard has its own (register-window-guard.test.js).
+jest.mock('../../bot/shared/services/quiz/quiz-delivery.service', () => ({ _hasOpenMessageWindow: async () => true }));
 jest.mock('../../bot/shared/storage/r2', () => ({
   uploadBuffer: mockUpload,
   downloadFromR2: jest.fn(),

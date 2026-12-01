@@ -18,6 +18,8 @@
  */
 
 jest.mock('../../bot/shared/utils/logger', () => ({ logToFile: jest.fn() }));
+// bd-t9mxp.1 — this suite is about the open-window send; the 24 h window guard has its own (register-window-guard.test.js).
+jest.mock('../../bot/shared/services/quiz/quiz-delivery.service', () => ({ _hasOpenMessageWindow: async () => true }));
 
 const Portal = () => require('../../bot/shared/services/attendance-portal.service');
 
