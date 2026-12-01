@@ -22,18 +22,20 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     When I mark a child absent
     Then the first alternate moves onto the list and the alternates are topped up to 2
 
-  @CT176 @e2e @wip @draft @negative @config-gated @P1
+  @CT176 @e2e @negative @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT175.
   Scenario: A list drawn before sa_per_visit changes keeps its size, and without the switch nothing changes
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given a visit's list was drawn with 5 children
     When sa_per_visit is set to 3 and I open that visit's list again
     Then the same 5 children and alternates are listed
     And with sa_per_visit absent a new visit lists 5 children and 2 alternates, as today
 
-  @CT177 @e2e @wip @draft @config-gated @P1
+  @CT177 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT175. Asserted in portal/src/portal/components/assess/AssessVisitBar.test.tsx and
   # portal/src/portal/pages/LeaderAssess.perVisit.test.tsx.
   Scenario: The visit clock is 20 minutes a child on a list drawn at 3, and 45 minutes on any other list
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_per_visit is 3
     When I open today's list at a school in the coach app
     Then the visit bar shows "Time for the whole visit (3 children)" over a large "00:00 / 60:00"
@@ -41,19 +43,21 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     And a list drawn at 5, or before the switch, reads "Time for the whole visit (5 children)" over "/ 45:00" as today
     And in Urdu the label reads «پورے دورے کا وقت (۳ بچوں کے لیے)» over «۰۰:۰۰ / ۶۰:۰۰»
 
-  @CT178 @e2e @wip @draft @config-gated @P1
+  @CT178 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT175.
   Scenario: With sa_r19_practice_first on, the practice school comes first in the coach's school lists
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r19_practice_first is on and the coach is linked to the SIM practice school and to two of their own schools
     When I send /egra with no visit today
     Then the school picker lists the SIM practice school first, then the coach's schools by name
     And the coach app's Learning assessment lists the SIM school first, marked practice, above today's visit
     And with the switch absent both lists are in today's order: today's visit first, then by name
 
-  @CT182 @e2e @wip @draft @config-gated @P1
+  @CT182 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the results read the database. Asserted in bot/tests/child-test/sa-r20-level.test.js and
   # portal/src/portal/pages/LeaderAssessResults.test.tsx.
   Scenario: A session's Results show, per subject, where the child reached, the level, and why the subject stopped
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r20_level is on and a child finished an RDF auto battery
     When the coach opens that session's Results
     Then above the task cards each subject (Urdu, English, Maths) reads "Reached: <the last part the child did>" and "Level: <level>"
@@ -62,10 +66,11 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     And in Urdu the same lines are in Urdu script, with the approved Urdu words: "ٹیسٹ کہاں تک پہنچا" for Reached, "ٹیسٹ رک گیا: کوئی جواب نہیں" for a silence stop, and "اعداد کی پہچان" for the maths Numbers level
     And with sa_r20_level off the Results are exactly as before
 
-  @CT183 @e2e @wip @draft @config-gated @P1
+  @CT183 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT182. Asserted in bot/tests/child-test/sa-r20-level.test.js and
   # portal/src/portal/pages/LeaderAssessDashboard.test.tsx.
   Scenario: The results dashboard's sub-region and school table gains a Level column per subject
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r20_level is on and the live results dashboard is on
     When the user opens the results dashboard
     Then the sub-region table has an "Urdu level", "English level" and "Maths level" column with each row's typical level
@@ -83,10 +88,11 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     And Results reads the guessing floor on 4 of 5
     And the 5-question variant is never padded to 6
 
-  @CT286 @e2e @wip @draft @config-gated @P1
+  @CT286 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in bot/tests/child-test/sa-r28-mcq-readers.test.js, sa-r28-mcq-gate.test.js,
   # portal LeaderAssessResults.r28.test.tsx and copy.stops.test.ts.
   Scenario: With sa_r28_mcq on, a tapped MCQ the reading floor withheld reads "Not counted" on Results, with no guessing line
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_mcq is on and the child's passage read stopped on its first line
     And the child tapped all 6 story questions on the phone
     When the coach opens Results for that child
@@ -133,10 +139,11 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     And a child's Results shows that child's own count, as "Taps before the sound: 1 of 10"
     And no score, band or level changes, and a card hidden for fewer than 5 children shows neither line
 
-  @CT305 @e2e @wip @draft @config-gated @destructive @P1
+  @CT305 @e2e @config-gated @destructive @P1
   # From child-test.feature, where it was @no-mock-driver: the coach app's Learning Assessment is a portal page. Asserted in
   # tests/child-test/L3/sa-add-child-empty-roster.test.js and portal/src/portal/pages/LeaderAssess.test.tsx.
   Scenario: At a Gilgit-Baltistan school with nobody on its roster, the coach adds the first child and the day's list opens with them
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given "Add a child" is on, and the coach is linked to a Gilgit-Baltistan school with no child on its roster in Grade 3
     And the coach opens the Learning Assessment at that school for Grade 3 and sees "This school has no class list for this grade yet."
     When I tap "Add a child", type the first name "Zara" and tap "Add to the list"
@@ -145,20 +152,22 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     And opening the Learning Assessment again at that school and grade shows the same list, and a second child added joins it
     And marking Zara present starts her session as for any child on a list
 
-  @CT313 @e2e @wip @draft @config-gated @destructive @P1
+  @CT313 @e2e @config-gated @destructive @P1
   # From child-test.feature, where it was @no-mock-driver: the coach app is a portal page. Asserted in tests/child-test/L3/sa-add-child-empty-roster.test.js
   # ("the second visit") and portal/src/portal/pages/LeaderAssess.test.tsx.
   Scenario: On the coach's second visit to a Gilgit-Baltistan school, "Add a child" opens the day's list again
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given yesterday the coach added two children at a Gilgit-Baltistan school with nobody else on its roster, and both were tested
     When I open the Learning Assessment there today for the same grade
     Then I see "Every child in this grade has been tested this term." with "Add a child" under it
     And adding "Sana" opens today's list with Sana on it, and Sana alone
     And at an ICT school in the same state the page shows only that message, with no "Add a child", exactly as before
 
-  @CT315 @e2e @wip @draft @config-gated @P1
+  @CT315 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the coach app is a portal page. Asserted in tests/child-test/L3/sa-add-child-empty-roster.test.js ("an
   # ICT school is exactly sandbox") and portal/src/portal/pages/LeaderAssess.test.tsx.
   Scenario: At an ICT school with nobody on its roster in a grade, the Learning Assessment is exactly as before
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given "Add a child" is on, and the coach is linked to an ICT school with no child on its roster in Grade 3
     When I open the Learning Assessment at that school for Grade 3
     Then I see only "This school has no class list for this grade yet.", with no "Add a child"
