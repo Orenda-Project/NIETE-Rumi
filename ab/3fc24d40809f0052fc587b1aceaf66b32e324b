@@ -1,0 +1,1 @@
+{"ts":"2026-12-01T06:43:18Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.0 in: impact.py spec_quality.py validate_specs.py check-scenario-coverage.py","sha":"ab3fc24d4080","branch":"bd-ilfwxy.4-staging","user":""}
