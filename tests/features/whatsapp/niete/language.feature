@@ -240,8 +240,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # handleLessonPlanRequest localizes via inline en/ur/ar/es maps keyed on responseLanguage
     # (text-message.handler.js:2301-2346). (Distinct from the Pick-Class Flow path — see E2.)
 
-  @e2e @language @wip @draft @P3 @LANG13
+  @e2e @language @P3 @LANG13
   Scenario: Teacher Training ENTRY launcher is localized (entry only)
+    # Verified on mock (2026-12-01, run 20261201-062807-12053e8-mock, commit 12053e8) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my language is set to Urdu
     When I send "/training"
