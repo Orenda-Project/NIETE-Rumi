@@ -24,6 +24,7 @@ const { logEvent } = require('../../utils/structured-logger');
 const { resolveUx, digitsFor } = require('../../config/ux-strings');
 const Digest = require('./transcript-quiz-digest.service');
 const Author = require('./transcript-quiz-author.service');
+const { fillFromReserves } = require('./transcript-quiz-reserves');
 const {
   validate, MIN_QUESTIONS, MAX_QUESTIONS, figureDensity, latinNames, nameLexicon,
 } = require('./transcript-quiz-validator');
@@ -1309,8 +1310,10 @@ async function runSourceFidelity(api, {
       it.outcome = outcome(it.index) || (cand.dropped.includes(it.index) ? 'dropped' : 'kept_unfixed');
     });
     attempts.push({ attempt: 'source_fidelity_result', status: record.status, dropped: cand.dropped, errors: cand.softFaults || [] });
+    // What it dropped is kept for the blind solve, which may need one back at the floor (bd-ilfwxy.2).
     return finish({
       changed: true, questions: cand.questions, figureUrls, cardUrls, draftedRows: drafted, softFaults: cand.softFaults,
+      reserves: cand.dropped.map((i) => current[i]),
     });
   } catch (figErr) {
     // The repaired set cannot be drawn: the authored set ships as it was, counted.
@@ -1818,7 +1821,7 @@ async function runSummaryTruth(api, {
  */
 async function runKeyVerify(api, {
   questions, digest, language, quizId, teacherId, lessonSummary, gradeBand, grade, quizSource, attempts, knownNames = null,
-  sourceText = '', round = false,
+  sourceText = '', round = false, reserves = [],
 }) {
   const KeyVerify = require('./transcript-quiz-key-verify.service');
   const startedAt = Date.now();
@@ -2077,6 +2080,36 @@ async function runKeyVerify(api, {
   // ── 3. drop what still disagrees — or, under the floor, replace it ────────
   const ctx = { language, subject: digest.subject, digest, quizId, lessonSummary };
   let replacedOnce = false;
+  let reservesTried = false;
+  // At the floor, a question the source check set aside takes a wrong key's place, held to both
+  // solves and the validator; null when any slot stays unfilled (bd-ilfwxy.2).
+  const fromReserves = async (set, left, replaced = []) => {
+    if (reservesTried || !reserves.length) return null;
+    reservesTried = true;
+    const filled = await fillFromReserves(set, left, reserves, async (qs, index) => {
+      try {
+        const re = await solve(qs, [index]);
+        record.cost_usd += Number(re.costUsd) || 0;
+        const reBare = await withoutLesson(qs, re.verdicts, null);
+        record.cost_usd += reBare.costUsd;
+        if (reBare.verdicts.some(flagged)) return false;
+      } catch (err) {
+        record.recheck_error = failOpen('re-solve', err);
+        return false;
+      }
+      return validate(qs, { ...ctx, nExpected: qs.length }).errors.every((e) => isSoft(e));
+    });
+    if (!filled) return null;
+    const v = validate(filled.questions, { ...ctx, nExpected: filled.questions.length });
+    record.reserved = filled.used.length;
+    filled.used.forEach((i) => repeatAt.delete(i));
+    return {
+      questions: v.questions, dropped: [], softFaults: v.errors.length ? v.errors : null, replaced, reserved: filled.used,
+    };
+  };
+  const setAside = () => (reserves.length
+    ? `; none of the ${reserves.length} the source check set aside passed the blind solve`
+    : '; the source check set none aside');
   const dropFrom = async (set, indices) => {
     if (!indices.length) return { questions: set, dropped: [], softFaults };
     const errs = indices.map((i) => `q${i}: KEY_DISAGREEMENT — a blind solver still disagrees with the key`);
@@ -2114,7 +2147,15 @@ async function runKeyVerify(api, {
           questions: s2.questions, dropped: s2.dropped, softFaults: (s2.softFaults && s2.softFaults.length) ? s2.softFaults : null, replaced: r.replaced,
         };
       }
-      record.refused = `a replacement from the lesson was tried and ${r.left.length} of ${indices.length} still fail the blind solve: ${(s2 && s2.refused) || s.refused}`;
+      const res = await fromReserves(r.questions, r.left, r.replaced);
+      if (res) return res;
+      record.refused = `a replacement from the lesson was tried and ${r.left.length} of ${indices.length} still fail the blind solve: ${(s2 && s2.refused) || s.refused}${setAside()}`;
+      return null;
+    }
+    if (s && s.floor) {
+      const res = await fromReserves(set, indices);
+      if (res) return res;
+      record.refused = `${s.refused}${setAside()}`;
       return null;
     }
     record.refused = (s && s.refused) || 'nothing could be dropped';
@@ -2142,11 +2183,14 @@ async function runKeyVerify(api, {
         record.same_fact.shipped = [...new Set(record.same_fact.confirmed.map(([, j]) => j))].sort((a, b) => a - b);
       }
       const replaced = cand.replaced || [];
+      const reserved = cand.reserved || [];
       record.dropped = cand.dropped.length;
       // keys that were all true stay 'clean'; the repeats have their own record
-      record.status = !bad.length ? 'clean' : (replaced.length ? 'replaced' : (cand.dropped.length ? 'dropped' : 'fixed'));
+      record.status = !bad.length ? 'clean'
+        : (reserved.length ? 'reserved' : (replaced.length ? 'replaced' : (cand.dropped.length ? 'dropped' : 'fixed')));
       record.disagreements.forEach((d) => {
-        if (replaced.includes(d.index)) d.outcome = 'replaced';
+        if (reserved.includes(d.index)) d.outcome = 'reserved';
+        else if (replaced.includes(d.index)) d.outcome = 'replaced';
         else d.outcome = gone.includes(d.index) ? 'dropped' : 'fixed';
       });
       attempts.push({ attempt: 'key_verify_result', status: record.status, dropped: cand.dropped, errors: cand.softFaults || [] });
@@ -2958,6 +3002,7 @@ async function processQuiz(quizId, payload, flight) {
     // questions the key checks may ask for (replaceFromSource). Off: unused.
     const lessonSourceText = !authorGates ? ''
       : (isLp ? (slideScript ? LpDigest.lessonExcerpts(slideScript, { authorGates }) : '') : (session && session.transcript_text) || '');
+    let reserves = [];
     if (authorGates) {
       const sf = await runSourceFidelity(api, {
         questions, digest, language, quizId, teacherId: quiz.teacher_id, lessonSummary: readyLessonSummary,
@@ -2966,6 +3011,7 @@ async function processQuiz(quizId, payload, flight) {
       });
       meta.source_fidelity = sf.record;
       meta.cost_usd = (meta.cost_usd || 0) + (sf.record.cost_usd || 0);
+      reserves = sf.reserves || [];
       if (sf.changed) {
         questions = sf.questions;
         figureUrls = sf.figureUrls;
@@ -3008,7 +3054,7 @@ async function processQuiz(quizId, payload, flight) {
       questions, digest, language, quizId, teacherId: quiz.teacher_id,
       lessonSummary: readyLessonSummary, gradeBand: digest.grade_band || meta.grade,
       grade: quiz.grade || meta.grade || digest.grade_band || null, quizSource, attempts, knownNames: nameSpellings,
-      sourceText: lessonSourceText, round: isRound,
+      sourceText: lessonSourceText, round: isRound, reserves,
     });
     meta.key_verify = kv.record;
     // A round's flagged item rides on as authored, marked (applyMedia -> media.key_held): the round never serves it.
