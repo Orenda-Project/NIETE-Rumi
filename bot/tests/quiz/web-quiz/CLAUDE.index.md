@@ -455,6 +455,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `web-quiz-video-topic-ur.test.js` | Pins web_quiz_videos_ur_titles on the quiz page: quiz.topic_ur from student_videos.title_ur; absent when off |
 | `web-quiz-videos-hub.test.js` | Pins POST /videos/start from the kid hub {hub, kid, vid}: class code is the newest teacher-sent code, minted once |
 | `web-quiz-videos-lang.test.js` | Pins that a library quiz page boots in the quiz's own language, not its class code's (Urdu RTL from an English class) |
+| `web-quiz-videos-old-pass.test.js` | (unmapped) |
 | `web-quiz-videos-ur-titles.test.js` | Pins web_quiz_videos_ur_titles: library lists carry Urdu title_ur/chapter_ur; chapter list case |
 | `web-quiz-videos-v3-counts.test.js` | Pins scripts/web-quiz/counts/web_quiz_videos_v3.js: read-only per grade/subject video library count table |
 | `web-quiz-videos-v3-off.test.js` | Golden: with web_quiz_videos_v3 off the video library answers byte-identically to the pre-switch code |

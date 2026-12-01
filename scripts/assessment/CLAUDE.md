@@ -1,7 +1,7 @@
 # assessment — Assessment generator: ICT textbook import and offline quality evals
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=scripts/assessment kg=a4577ae0f224 gen=7dec6b577411 overflow=0 rendered=2026-11-20 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=scripts/assessment kg=37f5ce38e11c gen=d9c38464fb03 overflow=1 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `import-ict-textbooks.py` — which ICT books load, via lib/textbook_import.py
@@ -14,6 +14,7 @@ Full index: `CLAUDE.index.md`
 |---|---|
 | `eval/` | → (no door; 2 files) |
 | `fixtures/` | → (no door; 1 files) |
+| `page-estimate/` | → (no door; 2 files) |
 | `eval*` | 3 files; most used `eval-plan.js`: Pure planner for the assessment eval: chapter picks per book and two exam specs; used by eval-run.js |
 | `corpus_import.py` | (unmapped) |
 | `en_book_import.py` | (unmapped) |
@@ -38,7 +39,7 @@ Full index: `CLAUDE.index.md`
 - `scripts/assessment/test_en_book_import.py` (en_book_import.py)
 - `scripts/assessment/test_gb_import.py` (gb_import.py)
 - `scripts/assessment/test_import_corpus_cli.py` (corpus_import.py)
-- `tests/assessment/eval-plan.test.js` (eval-plan.js)
+- … 1 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `scripts/CLAUDE.md`?

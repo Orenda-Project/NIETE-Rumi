@@ -8,6 +8,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 |---|---|
 | `eval/` | → (no door; 2 files) |
 | `fixtures/` | → (no door; 1 files) |
+| `page-estimate/` | → (no door; 2 files) |
 | `books-6-12.json` | (unmapped) |
 | `corpus_import.py` | (unmapped) |
 | `en_book_import.py` | (unmapped) |

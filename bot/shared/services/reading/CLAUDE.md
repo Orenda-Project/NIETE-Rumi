@@ -1,7 +1,7 @@
 # reading — Reading assessment: transcript, pronunciation, fluency, comprehension, PDF report
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/reading kg=b95152baa946 gen=86227d89b15d overflow=26 rendered=2026-11-20 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/reading kg=79cdff1d5687 gen=603057154744 overflow=27 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `analysis.service.js` — orchestrates the whole analysis pipeline
@@ -29,9 +29,9 @@ _None found in code comments, tests or git log for this directory._
 <!-- read: map-read-niete-bot 2026-10-29 -->
 
 ## Tests (generated)
+- `bot/tests/services/reading/fluency-tokenize-urdu.test.js` (fluency.service.js)
 - `tests/reading/benchmark-service.test.js` (benchmark.service.js)
-- `tests/reading/voice-feedback-gateway.test.js` (voice-feedback.service.js)
-- … 1 more → `CLAUDE.index.md`
+- … 2 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `reading-assessment`?

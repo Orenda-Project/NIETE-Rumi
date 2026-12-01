@@ -1,7 +1,7 @@
 # scripts — Operator tools: data migrations, backfills, Flow publishers, QA
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=scripts kg=c871c917064e gen=94751702d62a overflow=83 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=scripts kg=d969844ac3c5 gen=fb660a11903d overflow=84 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `smoke-test.js` — pre-deploy load check of bot entry, workers and dashboard routes
@@ -15,12 +15,12 @@ Full index: `CLAUDE.index.md`
 | 14 sub-dirs, each with `CLAUDE.md` | `app-funnel/` · `assessment/` · `child-test/` · `ci/` · `data/` · `fln-pdf/` · `lib/` · `llm/` · `migrations/` · `ops/` · `predicates/` · `qa/` · `samples/` · `web-quiz/` |
 | 1 sub-dirs without a door | `tests/` (12 tests) |
 | `row-history-audit.js` | Pure JS mirror of the record_history trigger rules (watched columns, no-op writes, actor) so tests can pin them |
-| … | 83 more → `CLAUDE.index.md` |
+| … | 84 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `backfill-names-from-fde.js` (+5)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+222)
-- table `app_settings` (written by `create-analytics-user.js` (+1)) ← read by `bot/shared/config/feature-flags.js:114:8d5282ae`? · `bot/shared/config/model-settings.js:162:19a9a79a`? (+181)
-- column `app_settings.key` (written by `create-analytics-user.js`) ← read by `bot/shared/config/feature-flags.js:116:b7610a0c` · `bot/shared/config/model-settings.js:162:19a9a79a` (+179)
+- table `users` (written by `backfill-names-from-fde.js` (+5)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
+- table `app_settings` (written by `create-analytics-user.js` (+1)) ← read by `bot/shared/config/feature-flags.js:114:8d5282ae`? · `bot/shared/config/model-settings.js:162:19a9a79a`? (+183)
+- column `app_settings.key` (written by `create-analytics-user.js`) ← read by `bot/shared/config/feature-flags.js:116:b7610a0c` · `bot/shared/config/model-settings.js:162:19a9a79a` (+181)
 - … 67 more → `CLAUDE.index.md`
 
 ## Never (human)
@@ -31,7 +31,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/observe/bd-o98ji-coach-directory-match.test.js` (seed-coach-directory.js)
 - `scripts/dev-portal.test.sh`? (dev-portal.sh)
-- … 17 more → `CLAUDE.index.md`
+- … 18 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `.claude/CLAUDE.md`? · `.github/CONTRIBUTING.md`? · `CLAUDE.md`? · `REPORT.md`? · `bot/vendor/lp-v9/SYNC.md`? · `docs/attendance-bigquery-sync.md`? (+6)

@@ -1,7 +1,7 @@
 # coach — Coach app v2 root: gate, flag hook, shared UI, copy and time rules
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/coach kg=9a942aa69a7f gen=b5fe26483a0f overflow=66 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/coach kg=5c01b595fdb8 gen=a1e1ec0838d6 overflow=69 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `CoachGate.tsx` — only a coach with portal_coach_v2 sees /portal/coach screens
@@ -15,13 +15,13 @@ Full index: `CLAUDE.index.md`
 | 16 sub-dirs, each with `CLAUDE.md` | `analytics/` · `card/` · `coachTraining/` · `disagreements/` · `feedback/` · `flow/` · `home/` · `insights/` · `observe/` · `pages/` · `people/` · `profile/` · `report/` · `reports/` · `schedule/` · `training/` |
 | `ui.tsx` | Coach app v2 building blocks: Card, Chip, PendingBanner, CoachPage, useLoad, 56px targets (bd-o15qnr) |
 | `types.ts` | TypeScript shapes of /api/portal/coach/* answers from dashboard/services/coach-v2.service.js (bd-o15qnr) |
-| … | 27 more → `CLAUDE.index.md` |
+| … | 28 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - `ui.tsx` ← imported by `portal/src/portal/teacher/principal/HomeV6.tsx:16:48115d2d` · `portal/src/portal/teacher/principal/MySchool.tsx:2:89e0875d` (+60)
-- `types.ts` ← imported by `portal/src/portal/services/api.ts:14:e1bc00c4` · `portal/src/portal/teacher/principal/NewVisit.tsx:6:f956b29a` (+29)
+- `types.ts` ← imported by `portal/src/portal/services/api.ts:14:e1bc00c4` · `portal/src/portal/teacher/principal/NewVisit.tsx:6:f956b29a` (+30)
 - `time.ts` ← imported by `portal/src/portal/teacher/principal/HomeV6.tsx:17:8ff16d19` · `portal/src/portal/teacher/principal/ObserveV6.tsx:21:8ff16d19` (+17)
-- … 4 more → `CLAUDE.index.md`
+- … 5 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Flags are fail-closed: only a literal true turns v2 on (useCoachV2.ts:9)
@@ -31,7 +31,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `portal/src/portal/coach/CoachGate.test.tsx` (CoachGate.tsx, useCoachV2.ts)
 - `portal/src/portal/coach/flow/v6.test.tsx` (observeDraft.ts, time.ts)
-- … 50 more → `CLAUDE.index.md`
+- … 51 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `portal/src/portal/CLAUDE.md`? · `portal/src/portal/coach/home/CLAUDE.md`? · `portal/src/portal/hooks/CLAUDE.md`? · `portal/src/portal/services/CLAUDE.md`?

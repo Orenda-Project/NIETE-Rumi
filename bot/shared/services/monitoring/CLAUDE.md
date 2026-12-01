@@ -1,6 +1,6 @@
 # monitoring — Lesson-plan health (hourly) and quiz-funnel (2-hourly) watcher alerts to operators
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/monitoring kg=6ff234246a4b gen=a7eef336e1cb overflow=0 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/monitoring kg=68c018862226 gen=067dac020873 overflow=0 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `lesson-plan-health.service.js` — reads lesson_plan_requests, alerts when unhealthy
@@ -17,9 +17,9 @@
 | `web-quiz-voice-watch.service.js` | (unmapped) |
 
 ## Who reads this (generated)
-- `quiz-funnel-watch.service.js` ← imported by `bot/scripts/quiz-funnel-watch.js:59:ba7c8c89` · `bot/shared/services/ab-tracker/ab-tracker-rollup.service.js:149:02370cee` (+8)
-- `lesson-plan-health.service.js` ← imported by `bot/shared/routes/internal-api.routes.js:1476:02e8fa18` · `bot/workers/sqs-worker.js:1917:972f943e`
-- `prod-incident-watch.service.js` ← imported by `bot/workers/sqs-worker.js:1798:7723305a` · `bot/scripts/prod-incident-watch.js:176:60d1b23c`
+- `quiz-funnel-watch.service.js` ← imported by `bot/scripts/quiz-funnel-watch.js:59:ba7c8c89` · `bot/shared/services/ab-tracker/ab-tracker-rollup.service.js:158:02370cee` (+9)
+- `lesson-plan-health.service.js` ← imported by `bot/shared/routes/internal-api.routes.js:1476:02e8fa18` · `bot/workers/sqs-worker.js:1922:972f943e`
+- `prod-incident-watch.service.js` ← imported by `bot/workers/sqs-worker.js:1803:7723305a` · `bot/scripts/prod-incident-watch.js:176:60d1b23c`
 - `web-quiz-voice-watch.service.js` ← imported by `bot/workers/web-quiz-voice-watch-schedule.js:15:b69a8ddc`
 
 ## Never (human)
@@ -30,6 +30,7 @@
 - `bot/tests/qfix-voice/web-quiz-voice-watch.test.js` (web-quiz-voice-watch.service.js)
 - `tests/lesson-plan-lifecycle/health-check.test.js` (lesson-plan-health.service.js)
 - `tests/lesson-plan-lifecycle/health-tick-cadence.test.js` (lesson-plan-health.service.js)
+- `tests/quiz/quiz-funnel-watch-evening-round.test.js` (quiz-funnel-watch.service.js)
 - `tests/quiz/quiz-funnel-watch-owed.test.js` (quiz-funnel-watch.service.js)
 - `tests/quiz/quiz-funnel-watch.test.js` (quiz-funnel-watch.service.js)
 

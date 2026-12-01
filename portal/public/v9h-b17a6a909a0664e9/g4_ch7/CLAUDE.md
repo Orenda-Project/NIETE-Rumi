@@ -1,7 +1,7 @@
 # g4_ch7 — Hosted v9 pages, Grade 4 chapter 7 (18 segs: English 8, Math 5, Urdu 5)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g4_ch7 kg=2644aa8c9cdd gen=d8eb618fbeb5 overflow=7 rendered=2026-10-29 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g4_ch7 kg=ddf2017eee35 gen=5460e1cc31ac overflow=9 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `g4_ch7_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -22,7 +22,7 @@ Full index: `CLAUDE.index.md`
 | `g4_ch7_Maths_seg1.v9.html` | Hosted v9 lesson page G4 Math ch7 seg1 (en): Increasing & decreasing number patterns |
 | `g4_ch7_Maths_seg2.v9.html` | Hosted v9 lesson page G4 Math ch7 seg2 (en): Completing patterns & finding rules in charts |
 | `g4_ch7_Maths_seg3.v9.html` | Hosted v9 lesson page G4 Math ch7 seg3 (en): Number sentences & writing expressions with unknowns |
-| … | 7 more → `CLAUDE.index.md` |
+| … | 9 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)
