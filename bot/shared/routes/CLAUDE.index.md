@@ -60,7 +60,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `assessment-gen-endpoint.js` ← imported by `bot/shared/handlers/flow-response.handler.js:1159:f26aaaa5` · `bot/shared/routes/flow-endpoint.routes.js:99:c504850d`
 - `attendance-marking-endpoint.js` ← imported by `bot/shared/handlers/voice-message.handler.js:235:70b1b9d8` · `bot/shared/services/attendance-portal.service.js:426:31792ed6` · `bot/shared/routes/flow-endpoint.routes.js:23:21407e82`
 - `attendance-setup-endpoint.js` ← imported by `bot/shared/routes/edit-class-endpoint.js:16:c48898bc` · `bot/shared/routes/flow-endpoint.routes.js:31:04047618`
-- `child-test-app.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:3427:035459fa`
+- `child-test-app.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:3430:035459fa`
 - `child-test-check-endpoint.js` ← imported by `bot/shared/routes/flow-endpoint.routes.js:341:61a47844`
 - `class-manager-endpoint.js` ← imported by `bot/shared/routes/flow-endpoint.routes.js:40:674712ff` · `bot/shared/routes/internal-api.routes.js:917:c9308276`
 - `class-round-internal.routes.js` ← imported by `bot/shared/routes/teacher-report-internal.routes.js:418:91363601`
@@ -70,15 +70,15 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `flow-endpoint.routes.js` ← imported by `bot/whatsapp-bot.js:74:d7fbe472`
 - `homework-request-endpoint.js` ← imported by `bot/shared/routes/flow-endpoint.routes.js:74:25e6b28a`
 - `internal-api.routes.js` ← imported by `bot/whatsapp-bot.js:102:1d86e7c5`
-- `internal-assessment-edit.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2418:003972a3`
-- `internal-assessment-view.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2420:709cea0b`
-- `internal-attendance.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2422:39a302ca`
-- `internal-fln-send.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2428:617e0662`
+- `internal-assessment-edit.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2421:003972a3`
+- `internal-assessment-view.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2423:709cea0b`
+- `internal-attendance.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2425:39a302ca`
+- `internal-fln-send.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2431:617e0662`
 - `internal-json-limits.js` ← imported by `bot/whatsapp-bot.js:80:e0dcc178`
-- `internal-lp612-own-rating.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2426:f90f1a35`
-- `internal-lp612-own.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2425:d0e5a57f`
-- `internal-lp612-shelf.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2427:052b686e`
-- `internal-share.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2424:b5701d16`
+- `internal-lp612-own-rating.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2429:f90f1a35`
+- `internal-lp612-own.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2428:d0e5a57f`
+- `internal-lp612-shelf.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2430:052b686e`
+- `internal-share.routes.js` ← imported by `bot/shared/routes/internal-api.routes.js:2427:b5701d16`
 - `obs612-endpoint.js` ← imported by `bot/shared/routes/flow-endpoint.routes.js:321:47cfb098`
 - `observe-mewaka-endpoint.js` ← imported by `bot/shared/routes/flow-endpoint.routes.js:17:83181884`
 - `observe2-check-endpoint.js` ← imported by `bot/shared/routes/flow-endpoint.routes.js:244:8b919590`
@@ -119,19 +119,19 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - table `lesson_plan_requests` whole row (`*`) (written by `homework-request-endpoint.js`) ← read by `bot/shared/services/lesson-plan-queue.service.js:325:d2b02c3e`? · `bot/scripts/requeue-lesson-plan.js:42:d2b02c3e`?
 - table `student_lists` whole row (`*`) (written by `attendance-setup-endpoint.js`, `edit-class-endpoint.js`) ← read by `bot/shared/services/student-list.service.js:268:d2b02c3e`?
 - table `students` whole row (`*`) (written by `edit-class-endpoint.js`) ← read by `bot/shared/services/student-list.service.js:367:d2b02c3e`?
-- table `users` whole row (`*`) (written by `settings-endpoint.js`) ← read by `bot/shared/database/bot-helpers.js:33:2ebcf687`? · `bot/shared/database/queries.js:14:77bc023b`? · `dashboard/database/queries.js:692:7a0c163a`? · `dashboard/routes/portal.routes.js:291:d2b02c3e`? (+1: `python3 kg/kg.py who-reads users`)
-- table `coaching_sessions` (written by `observe2-check-endpoint.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? · `bot/shared/calls/call-context.repo.js:63:5911672a`? · `bot/shared/calls/call-tools.repo.js:56:4a173bcd`? (+101: `python3 kg/kg.py who-reads coaching_sessions`)
+- table `users` whole row (`*`) (written by `settings-endpoint.js`) ← read by `bot/shared/database/bot-helpers.js:33:2ebcf687`? · `bot/shared/database/queries.js:14:77bc023b`? · `dashboard/database/queries.js:692:7a0c163a`? · `dashboard/routes/portal.routes.js:294:d2b02c3e`? (+1: `python3 kg/kg.py who-reads users`)
+- table `coaching_sessions` (written by `observe2-check-endpoint.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? · `bot/shared/calls/call-context.repo.js:63:5911672a`? · `bot/shared/calls/call-tools.repo.js:56:4a173bcd`? (+104: `python3 kg/kg.py who-reads coaching_sessions`)
 - table `lesson_plan_requests` (written by `homework-request-endpoint.js`) ← read by `bot/shared/services/lesson-plan-queue.service.js:55:f61b5e94`? · `bot/shared/services/lp-v8-lifecycle.service.js:48:f61b5e94`? · `bot/shared/services/monitoring/lesson-plan-health.service.js:335:c661c05e`? · `bot/shared/services/teacher-state.service.js:98:f61b5e94`? (+2: `python3 kg/kg.py who-reads lesson_plan_requests`)
 - table `student_lists` (written by `attendance-setup-endpoint.js`, `edit-class-endpoint.js`) ← read by `bot/shared/services/attendance-portal.service.js:437:8479d615`? · `bot/shared/services/attendance-register-delivery.service.js:100:97085a82`? · `bot/shared/services/attendance-router.service.js:71:8479d615`? · `bot/shared/services/classes/class.service.js:206:8479d615`? (+25: `python3 kg/kg.py who-reads student_lists`)
 - table `students` (written by `attendance-setup-endpoint.js`, `edit-class-endpoint.js`) ← read by `bot/shared/services/attendance-register-delivery.service.js:111:1715c2d9`? · `bot/shared/services/attendance-router.service.js:109:2f35b0c2`? · `bot/shared/services/child-test/check-flow/check-store.js:157:651ac2c6`? · `bot/shared/services/child-test/store.js:107:70f88e69`? (+45: `python3 kg/kg.py who-reads students`)
-- table `users` (written by `registration-endpoint.js`, `settings-endpoint.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? · `bot/shared/calls/call-tools.repo.js:247:774e00e5`? · `bot/shared/database/bot-helpers.js:22:61dfd735`? (+220: `python3 kg/kg.py who-reads users`)
+- table `users` (written by `registration-endpoint.js`, `settings-endpoint.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? · `bot/shared/calls/call-tools.repo.js:247:774e00e5`? · `bot/shared/database/bot-helpers.js:22:61dfd735`? (+221: `python3 kg/kg.py who-reads users`)
 - table `video_quiz_deliveries` (written by `student-videos-endpoint.js`) ← read by `bot/shared/services/quiz/video-quiz.service.js:197:46908910`?
 - env `INTERNAL_API_KEY` read at `bot/shared/routes/child-test-app.routes.js:27:72cfc094` · `bot/shared/routes/internal-json-limits.js:29:72cfc094`
 - env `REGION_TIME_ZONE` read at `bot/shared/routes/attendance-marking-endpoint.js:51:46900523`
 - env `SUPABASE_URL` read at `bot/shared/routes/teacher-training-endpoint.js:50:34d32b0a`
 
 ## Tests (all, generated)
-- `assessment-gen-endpoint.js` ← `tests/assessment/assessment-answer-key-always.test.js` · `tests/assessment/assessment-chapter-cap.test.js` · `tests/assessment/assessment-chat-ack.test.js` · `tests/assessment/assessment-counts-seen-and-legacy.test.js` · `tests/assessment/assessment-docx-flag.test.js` · `tests/assessment/assessment-edit-findable.test.js` (+27: `python3 kg/kg.py who-reads bot/shared/routes/assessment-gen-endpoint.js`)
+- `assessment-gen-endpoint.js` ← `tests/assessment/assessment-answer-key-always.test.js` · `tests/assessment/assessment-chapter-cap.test.js` · `tests/assessment/assessment-chat-ack.test.js` · `tests/assessment/assessment-counts-seen-and-legacy.test.js` · `tests/assessment/assessment-docx-flag.test.js` · `tests/assessment/assessment-edit-findable.test.js` (+28: `python3 kg/kg.py who-reads bot/shared/routes/assessment-gen-endpoint.js`)
 - `attendance-marking-endpoint.js` ← `tests/attendance/absent-then-leave.test.js` · `tests/attendance/class-screen-query-cost.test.js` · `tests/attendance/completion-classified-from-token.test.js` · `tests/attendance/empty-roster-dead-end.test.js` · `tests/attendance/empty-roster-renders.test.js` · `tests/attendance/enrollment-roster-source.test.js` (+4: `python3 kg/kg.py who-reads bot/shared/routes/attendance-marking-endpoint.js`)
 - `attendance-setup-endpoint.js` ← `tests/attendance/class-setup-endpoint.test.js` · `tests/classes/academic-sessions.test.js`
 - `child-test-app.routes.js` ← `tests/child-test/L7/app-internal.routes.test.js`
@@ -158,12 +158,12 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `quiz-flow-endpoint.js` ← `bot/tests/quiz/web-quiz/story-teacher.test.js` · `tests/quiz/quiz-flow-endpoint.test.js`
 - `registration-endpoint.js` ← `bot/tests/registration/bd-2404-role-persistence.test.js` · `bot/tests/registration/bd-2480-2773-persist-per-screen.test.js` · `tests/identity/identity-events.would-match.test.js` · `tests/registration/bd-97daxo6-organization-from-region.test.js` · `tests/registration/bd-oak77-6-completion-sets-flag.test.js` · `tests/registration/bd-x7aprz2-flow-v5-json.test.js` (+8: `python3 kg/kg.py who-reads bot/shared/routes/registration-endpoint.js`)
 - `remark-endpoint.js` ← `bot/tests/services/remark-init-roster.test.js` · `tests/remark/remark-flow-contract.test.js`
-- `report-quiz-internal.routes.js` ← `tests/qfix-offers/report-page-edit.test.js` · `tests/qfix-offers/report-page-make.test.js`
+- `report-quiz-internal.routes.js` ← `tests/qfix-offers/report-page-edit.test.js` · `tests/qfix-offers/report-page-make.test.js` · `tests/qfix-offers/report-portal-block.test.js`
 - `roster-flow-endpoint.js` ← `tests/database/bd-a21ks-actor-ledger.test.js` · `tests/identity/bd-apnnh2.15-lists-skip-retired.test.js` · `tests/roster/roster-class-details.test.js` · `tests/roster/roster-class-teacher-required.test.js` · `tests/roster/roster-edit-save-identity.test.js` · `tests/roster/roster-endpoint-save.test.js` (+7: `python3 kg/kg.py who-reads bot/shared/routes/roster-flow-endpoint.js`)
 - `settings-endpoint.js` ← `tests/settings/settings-flow.test.js` · `tests/settings/settings-language-writer.test.js`
 - `status-flow-endpoint.js` ← `tests/status/status-flow.test.js` · `tests/status/status-lp612-visibility.test.js` · `tests/status/status-task-count.test.js` · `tests/status/status-training-visibility.test.js`
 - `story-teacher-internal.routes.js` ← `bot/tests/quiz/web-quiz/story-teacher-page-csp.test.js` · `bot/tests/quiz/web-quiz/story-teacher.test.js`
-- `student-quiz-flow-endpoint.js` ← `bot/tests/quiz/student-quiz-flow-endpoint.test.js`
+- `student-quiz-flow-endpoint.js` ← `bot/tests/qfix-forward/forward-urdu-flow-digits.test.js` · `bot/tests/quiz/student-quiz-flow-endpoint.test.js`
 - `student-videos-endpoint.js` ← `bot/tests/quiz/web-quiz/video-bank-order.test.js` · `bot/tests/routes/student-videos-endpoint-child.test.js` · `bot/tests/routes/student-videos-endpoint.test.js` · `tests/quiz/child-quiz-fewer-bubbles.test.js` · `tests/student-videos/student-videos-flow.test.js` · `tests/whatsapp/send-sync-budget.test.js`
 - `teacher-report-internal.routes.js` ← `bot/tests/qfix-class-link/teacher-report-rounds.test.js` · `bot/tests/qfix-forward/forward-report-remind.test.js` · `bot/tests/qfix-report/page-route.test.js` · `bot/tests/quiz/web-quiz/class-round-amend.test.js` · `bot/tests/quiz/web-quiz/class-round-endcard.test.js` · `bot/tests/quiz/web-quiz/class-round-golden.test.js` (+15: `python3 kg/kg.py who-reads bot/shared/routes/teacher-report-internal.routes.js`)
 - `teacher-training-endpoint.js` ← `bot/tests/routes/training-module-unlock-logic.test.js` · `bot/tests/routes/training-unlock-axes.test.js` · `tests/fixtures/delegate-training-to-bot.js` · `tests/training/bd-arghnv-certify-every-provider.test.js` · `tests/training/bd-fj1fdi-certified-level-not-chain-locked.test.js` · `tests/training/bd-r2uzg1-10-one-level-number.test.js` (+21: `python3 kg/kg.py who-reads bot/shared/routes/teacher-training-endpoint.js`)

@@ -7,7 +7,7 @@ jest.mock('../../bot/shared/utils/logger', () => ({ logToFile: (...a) => mockLog
 const svc = require('../../bot/shared/services/ab-bandit/ab-bandit.service');
 
 const ALLOC = {
-  kind: 'bandit', arms: ['a', 'b'], metric_id: 'm', measure: 'binary', direction: 'higher', floor: 0.1,
+  kind: 'bandit', arms: ['a', 'b', 'c'], metric_id: 'm', measure: 'binary', direction: 'higher', floor: 0.1,
   min_units_per_arm: 5, period_kind: 'day',
 };
 const ENTRY = { test_id: 'ict-bandit', flag_key: 'ab_bandit_demo', card_sha256: 'a'.repeat(64), allocation: ALLOC };
@@ -19,6 +19,7 @@ function rows() {
   for (let i = 0; i < 50; i += 1) {
     out.push({ arm: 'a', unit_id: `a${i}`, period_kind: 'day', metric_id: 'm', n: 1, s: i < 5 ? 1 : 0 });
     out.push({ arm: 'b', unit_id: `b${i}`, period_kind: 'day', metric_id: 'm', n: 1, s: i < 30 ? 1 : 0 });
+    out.push({ arm: 'c', unit_id: `c${i}`, period_kind: 'day', metric_id: 'm', n: 1, s: i < 5 ? 1 : 0 });
   }
   return out;
 }
@@ -53,7 +54,7 @@ test('flag on: writes weights, p_best, inputs and a log line, and logs to Axiom'
   expect(v.as_of).toBe('2026-12-03');
   expect(v.shares_bp.b).toBeGreaterThan(v.shares_bp.a);
   expect(v.shares_bp.a).toBeGreaterThanOrEqual(1000);
-  expect(v.inputs.units).toEqual({ a: 50, b: 50 });
+  expect(v.inputs.units).toEqual({ a: 50, b: 50, c: 50 });
   expect(v.log).toHaveLength(1);
   expect(v.log[0]).toMatchObject({ as_of: '2026-12-03', shares_bp: v.shares_bp, inputs: v.inputs });
   expect(mockLogToFile).toHaveBeenCalledWith(expect.stringContaining('A/B bandit'), expect.objectContaining({ test_id: 'ict-bandit' }));
@@ -85,6 +86,16 @@ test('a school-split test is refused with a plain reason and nothing written', a
   expect(s.calls.rollups).toBe(0);
   expect(s.calls.writes).toEqual([]);
   expect(mockLogToFile).toHaveBeenCalledWith(expect.stringContaining('refused'), expect.objectContaining({ why: expect.any(String) }), 'warn');
+});
+
+test('a two-arm test is refused (the bandit runs on three or more arms) and nothing is read or written', async () => {
+  const s = store();
+  const two = { ...ENTRY, allocation: { ...ALLOC, arms: ['a', 'b'] } };
+  const out = await svc.recompute({ ...s, entries: [two], now: NOW });
+  expect(out.tests[0]).toMatchObject({ test_id: 'ict-bandit', outcome: 'refused' });
+  expect(out.tests[0].why).toMatch(/three or more arms/);
+  expect(s.calls.rollups).toBe(0);
+  expect(s.calls.writes).toEqual([]);
 });
 
 test('entries that do not opt in are not touched', async () => {

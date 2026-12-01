@@ -7,8 +7,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | path | purpose |
 |---|---|
 | `__mocks__/` | → (no door; 24 files: 0 test + 24 support) |
-| `ab-tracker/` | → (no door; 11 files: 10 test + 1 support) |
-| `app-funnel/` | → (no door; 12 tests) |
+| `ab-tracker/` | → (no door; 15 files: 14 test + 1 support) |
+| `app-funnel/` | → (no door; 13 tests) |
 | `app-redirect/` | → (no door; 35 tests) |
 | `assessment/` | Tests for the assessment/exam generator: WhatsApp Flow, portal editor, FDE board papers → `assessment/CLAUDE.md` |
 | `attendance/` | WhatsApp attendance: router, marking Flow, voice roll call, registers and portal service → `attendance/CLAUDE.md` |
@@ -25,7 +25,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `conversation-state/` | → (no door; 12 tests) |
 | `dashboard/` | Dashboard portal proxy routes to the bot: assessment, classes, board pattern → `dashboard/CLAUDE.md` |
 | `data-analyst/` | → (no door; 12 files: 11 test + 1 support) |
-| `database/` | → (no door; 35 tests) |
+| `database/` | → (no door; 36 tests) |
 | `deploy/` | → (no door; 1 tests) |
 | `e2e-mock/` | (no description yet) → `e2e-mock/CLAUDE.md` |
 | `exam-checker/` | → (no door; 4 tests) |
@@ -54,7 +54,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `observe2/` | Tests /observe2, the live field-form coaching visit: form, moments, check, brief → `observe2/CLAUDE.md` |
 | `portal/` | Root jest tests pinning the portal's dashboard routes, services and Android shell → `portal/CLAUDE.md` |
 | `pregen/` | → (no door; 1 tests) |
-| `qfix-offers/` | → (no door; 9 tests) |
+| `qfix-offers/` | → (no door; 11 tests) |
 | `queue/` | → (no door; 12 tests) |
 | `quiz/` | Tests for the quiz stack: authoring, validator, offers, class reports, web quiz → `quiz/CLAUDE.md` |
 | `reading/` | → (no door; 4 tests) |

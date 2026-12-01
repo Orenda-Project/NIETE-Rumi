@@ -34,6 +34,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-2c1gj-lp-select-confirm.test.js` | bd-2c1gj: tapping a recent lesson plan asks Yes/Cancel first, nothing linked until confirmed; Urdu copy, 20-char buttons |
 | `bd-3ipd2-photo-capture-routing.test.js` | bd-3ipd2: pure routing helpers deciding when an image document counts as a classroom photo (photo-capture-routing) |
 | `bd-3itk00-analysis-survives-deploy.test.js` | (unmapped) |
+| `bd-41yza2-pieces-join-race.test.js` | (unmapped) |
 | `bd-47vud-caption-no-dangling-cut.test.js` | bd-47vud: over-cap (110 char) photo captions end on a whole phrase, not a dangling word (photo-note) |
 | `bd-4alcjx-own-plan-time.test.js` | (unmapped) |
 | `bd-59840-honest-wait-no-ack.test.js` | bd-59840: step 1/5 wait copy states minutes for long recordings; post-transcription acknowledgement removed |
@@ -83,6 +84,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-cbe2d-photo-scoring-fallback.test.js` | bd-cbe2d: a rejected image scoring call retries text-only so photos never fail a session; provenance kept |
 | `bd-chz35n.25-report-delivery.test.js` | (unmapped) |
 | `bd-di5ap-no-premature-praise.test.js` | bd-di5ap: removes the Long Lesson Detected warning and the model call between transcription and the photo prompt |
+| `bd-ehz254.25-pieces-join-budget.test.js` | (unmapped) |
 | `bd-erpvf-hitl-duplicate-recording.test.js` | bd-erpvf: a coach's /observe recording is analysed once; prior leader observation lookup and en/ur refusal string |
 | `bd-fe35j9-urdu-pdf-vision-retry.test.js` | bd-fe35j9: extraction worker retries a rejected typed-Urdu LP PDF through the vision model (lesson-plan-extraction) |
 | `bd-fgj73x.7-portal-short-recording.test.js` | bd-fgj73x.7: a portal recording under 15 minutes (900 s) is closed with no flow or report (portal-short-recording) |
@@ -356,4 +358,4 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - (none)
 
 ## Related (all, generated)
-- docs: `bot/shared/services/coaching/CLAUDE.md`? · `bot/shared/services/coaching/classroom-photo/CLAUDE.md`? · `bot/shared/services/coaching/coaching-card/CLAUDE.md`? · `bot/shared/services/coaching/frameworks/CLAUDE.md`? · `bot/shared/services/coaching/lp-coaching/CLAUDE.md`? · `bot/shared/services/coaching/reflective-questions/CLAUDE.md`? · `bot/shared/services/coaching/report-renderers/CLAUDE.md`? · `bot/shared/services/coaching/report-transformers/CLAUDE.md`? · `bot/shared/services/coaching/report-v2/CLAUDE.md`? · `bot/shared/services/coaching/report-v2/score-adapters/CLAUDE.md`? · `bot/shared/services/observe/assignment/CLAUDE.md`? · `dashboard/services/CLAUDE.md`? · `docs/customization.md`? · `docs/fico17-v6.md`? · `tests/CLAUDE.md`?
+- docs: `bot/shared/services/coaching/CLAUDE.md`? · `bot/shared/services/coaching/classroom-photo/CLAUDE.md`? · `bot/shared/services/coaching/coaching-card/CLAUDE.md`? · `bot/shared/services/coaching/frameworks/CLAUDE.md`? · `bot/shared/services/coaching/lp-coaching/CLAUDE.md`? · `bot/shared/services/coaching/reflective-questions/CLAUDE.md`? · `bot/shared/services/coaching/report-renderers/CLAUDE.md`? · `bot/shared/services/coaching/report-transformers/CLAUDE.md`? · `bot/shared/services/coaching/report-v2/CLAUDE.md`? · `bot/shared/services/coaching/report-v2/score-adapters/CLAUDE.md`? · `bot/shared/services/observe/assignment/CLAUDE.md`? · `dashboard/middleware/CLAUDE.md`? · `dashboard/services/CLAUDE.md`? · `docs/customization.md`? · `docs/fico17-v6.md`? · `tests/CLAUDE.md`?

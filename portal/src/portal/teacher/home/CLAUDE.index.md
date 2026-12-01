@@ -29,7 +29,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `useHomeData.ts` | Hooks for Home: reads switches (card, order, look) from /config fail-closed and loads GET /me/home with a reorder budget |
 
 ## Who reads this (all, generated)
-- `LessonQuizButton.tsx` ← imported by `portal/src/portal/teacher/coaching/ReportPage.tsx:28:18b028fe` · `portal/src/portal/teacher/lessons/ViewerPage.tsx:22:18b028fe`
+- `LessonQuizButton.tsx` ← imported by `portal/src/portal/teacher/coaching/ReportPage.tsx:29:18b028fe` · `portal/src/portal/teacher/lessons/ViewerPage.tsx:22:18b028fe`
 - `NextCard.tsx` ← imported by `portal/src/portal/teacher/pages/Home.tsx:17:f37f5d85` · `portal/src/portal/teacher/home/look/LookHome.tsx:16:6cf38df8`
 - `QuizTile.tsx` ← imported by `portal/src/portal/teacher/pages/Home.tsx:22:a8ed77a2` · `portal/src/portal/teacher/home/look/FeatureTiles.tsx:9:e549d3a4`
 - `ScoresRow.tsx` ← imported by `portal/src/portal/teacher/pages/Home.tsx:19:34259cf6`

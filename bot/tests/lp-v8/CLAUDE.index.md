@@ -22,6 +22,10 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-wpupy-followup-context.test.js` | Pins a deictic 'this' in a follow-up reaches the lesson just delivered, using the real production failures (bd-wpupy) |
 | `bd-wssa3-no-lp-keyword-nudge.test.js` | Pins that the feature-intro keyword nudge no longer fires on 'lesson plan' (detectAndOfferVideo scorer) (bd-wssa3) |
 | `bd-zrdvmi55-topic-reference.test.js` | (unmapped) |
+| `bd-zrdvmi77-3-3-history-since.test.js` | (unmapped) |
+| `bd-zrdvmi77-3-4-plan-text-in-block.test.js` | (unmapped) |
+| `bd-zrdvmi77-sheet-rows.test.js` | (unmapped) |
+| `bd-zrdvmi84-summary-reference.test.js` | (unmapped) |
 | `catalog-builder.test.js` | Tests LP catalog builder: pure normalisation to Meta NavigationList caps, dedupeTopic and merging (FEAT-059, bd-82qs3) |
 | `catalog-splits.test.js` | (unmapped) |
 | `delivery.test.js` | Tests deliverV8Lesson: presigned R2 URL, sent/failed rows, filename; Supabase, R2, WhatsApp mocked (bd-2054, bd-2407) |
@@ -40,6 +44,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `lp-context-app-opens.test.js` | Pins that chat grounding includes lessons a teacher opened only in the app viewer (niete_lp_opens), narrow and capped |
 | `lp-context-builder.test.js` | Tests buildLpContext: identity line plus full block, by delivered content_hash, in lesson_reference (bd-njn7u Phase 2) |
 | `lp-context-gate.test.js` | Tests Tier-B gate: detectIntent treats questions about a received lesson as general, asks for lp_ref (bd-njn7u 3) |
+| `lp-context-plan-text.test.js` | (unmapped) |
 | `lp-intent.test.js` | Pins LP keyword intercept as a receptionist: only a bare artefact name fires, anything longer goes to LLM (bd-hgwfo) |
 | `lp-shelf-flush-points.test.js` | Pins menu tap, coaching, video and attendance flushing the LP shelf; failures never block (bd-njn7u 1.3) |
 | `lp-shelf-plumbing.test.js` | Pins lp-shelf wiring: deliverV8Lesson pushes an exact-version entry; failures never break delivery (bd-njn7u 1) |

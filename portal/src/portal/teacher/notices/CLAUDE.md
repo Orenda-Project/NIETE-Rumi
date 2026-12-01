@@ -1,7 +1,7 @@
 # notices — Shell notices: Being made strip, ready banner, Home Ready for you, evening reminder card
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/teacher/notices kg=aaadf81579b8 gen=50f50c4435a6 overflow=61 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/teacher/notices kg=ccee3bb7cd3c gen=5ffcd12335e1 overflow=62 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `tracker.ts` — app-wide job tracker; `NoticeHost.tsx` — strip and banners mounted by PortalLayout
@@ -16,7 +16,7 @@ Full index: `CLAUDE.index.md`
 | `model.ts` | Notice item model: kinds (paper, lesson plan, observation), states, ids, expected times and poll intervals |
 | `wiring.test.tsx` | Pins that Check and make and plan pages hand jobs to the shell tracker, and the waiting pages' words (bd-fmf24g.15) |
 | `copy.ts` | English and Urdu sentence words for notices not covered by the kit labels, registered as COPY_ENTRY (bd-fmf24g.15) |
-| … | 20 more → `CLAUDE.index.md` |
+| … | 21 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - `tracker.ts` ← imported by `portal/src/portal/coach/observe/ObservePage.tsx:5:72d45190` · `portal/src/portal/coach/observe/sender.ts:8:240a3291` (+6)
@@ -32,7 +32,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `portal/src/portal/teacher/assessment/fde.r8.banner.test.tsx` (NoticeHost.tsx, model.ts, tracker.ts)
 - `portal/src/portal/teacher/notices/NoticeHost.test.tsx` (NoticeHost.tsx, model.ts, tracker.ts)
-- … 37 more → `CLAUDE.index.md`
+- … 38 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `portal/src/portal/teacher/CLAUDE.md`? · `portal/src/portal/teacher/remind/CLAUDE.md`?

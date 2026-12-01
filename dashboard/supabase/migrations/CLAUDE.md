@@ -1,6 +1,6 @@
 # migrations — Supabase-CLI migrations: funnel tables (copies) and training_sync_runs ledger
 
-<!-- kg:meta repo=NIETE-Rumi dir=dashboard/supabase/migrations kg=eab6a6b9c748 gen=48415bc50274 overflow=0 rendered=2026-11-20 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=dashboard/supabase/migrations kg=eab6a6b9c748 gen=e5c0fb9960fa overflow=0 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `20260807_001_create_training_sync_runs.sql` — ledger deciding when the FDE sync can be retired
@@ -15,7 +15,7 @@
 
 ## Who reads this (generated)
 - table `users` whole row (`*`) (written by `20251107_001_create_funnel_tables.sql` (+1)) ← read by `bot/shared/database/bot-helpers.js:33:2ebcf687`? · `bot/shared/database/queries.js:14:77bc023b`? (+3)
-- column `users.source` (written by `20251107_001_create_funnel_tables.sql` (+1)) ← read by `bot/shared/services/lp-own-gb.js:22:c25b95b0` · `dashboard/services/teacher-region.service.js:23:233b851e` (+1)
+- column `users.source` (written by `20251107_001_create_funnel_tables.sql` (+1)) ← read by `bot/shared/services/book-curriculum.service.js:78:2bc893ed` · `bot/shared/services/lp-own-gb.js:22:c25b95b0` (+2)
 - column `users.first_message_at` (written by `20251107_001_create_funnel_tables.sql` (+1)) ← read by `dashboard/database/verify-funnel-migration.js:50:680bf0db`
 - column `users.registered_at` (written by `20251107_001_create_funnel_tables.sql` (+1)) ← read by `dashboard/database/verify-funnel-migration.js:50:680bf0db`
 - column `users.session_id` (written by `20251107_001_create_funnel_tables.sql` (+1)) ← read by `dashboard/database/verify-funnel-migration.js:50:680bf0db`

@@ -24,6 +24,8 @@ const API_BASE_URL = getApiBaseUrl();
 const PIECES_ASK_MS = 30_000;
 /** A join reads every piece back from storage and writes the whole file (the bot allows it 120 s). */
 const PIECES_JOIN_MS = 150_000;
+/** bd-8l7i23 — the report screen's quiz-block ask gives up after this (the screen keeps today's quiz button). */
+export const REPORT_QUIZ_BLOCK_TIMEOUT_MS = 3_000;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -412,7 +414,7 @@ export const portal = {
    */
   getReportQuizBlock: async (id: string): Promise<{ mode: 'inline' | 'page'; url: string } | null> => {
     try {
-      const response = await api.get(`/teacher/coaching/${encodeURIComponent(id)}/quiz-block`);
+      const response = await api.get(`/teacher/coaching/${encodeURIComponent(id)}/quiz-block`, { timeout: REPORT_QUIZ_BLOCK_TIMEOUT_MS });
       if (response.status !== 200) return null;
       const d = response.data as { success?: unknown; mode?: unknown; url?: unknown } | undefined;
       if (!d || d.success !== true) return null;
@@ -889,7 +891,8 @@ export type ObserveLesson = { primary: true; grade?: number; subject?: string } 
  * bd-ra8xu.60 — `observationNotes: true`: her observation_notes switch is on, so Record and Check and send take Observation
  * Notes. Absent means off (the answer is byte-identical to before while it is off).
  */
-export type ObserveLessonQuestion = { ask: boolean; grades?: number[]; subjects?: string[]; subjectGrades?: number[]; observationNotes?: boolean };
+/** `extraSubjects` (bd-0kkp3i): the subjects offered for ONE grade only, by grade ({ "11": ["education", …] }); absent from an older bot. */
+export type ObserveLessonQuestion = { ask: boolean; grades?: number[]; subjects?: string[]; extraSubjects?: Record<string, string[]>; subjectGrades?: number[]; observationNotes?: boolean };
 /**
  * bd-ra8xu.60 — one Observation Note as POST /leader/observe/start takes it: what she saw that the recording cannot hear.
  * `rec_time` is the recording clock ('MM:SS') when typed on Record; absent for one added on Check and send. Text at most

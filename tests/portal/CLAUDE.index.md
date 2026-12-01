@@ -100,6 +100,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-ma9jiy-recording-file-link.test.js` | (unmapped) |
 | `bd-ma9jiy-recording-resume-flag.test.js` | (unmapped) |
 | `bd-mcksos-observe-upload-only-per-person.test.js` | (unmapped) |
+| `bd-nr8mrm-page-fit-flag.test.js` | (unmapped) |
 | `bd-o15qnr-coach-v2-flag.test.js` | Pins bd-o15qnr.1 portal_coach_v2 flag shape and fail-closed rule, and the /leader/observe gate |
 | `bd-o15qnr-coach-v2-routes.test.js` | Pins bd-o15qnr.3 /api/portal/coach/* read routes: 404 when portal_coach_v2 is off, session coach only, input validation |
 | `bd-o15qnr-coach-v2-service.test.js` | Pins bd-o15qnr.3 coach-v2.service read side: people, schedule, team numbers computed from existing tables |
@@ -145,6 +146,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-tbprit.12-coach-undone-route.test.js` | Pins bd-tbprit.12 POST /coach/disagreements/:id/undone: moves a card back to To do, hers only, behind the flag |
 | `bd-tbprit.2-coach-disagreement-clip-route.test.js` | Pins bd-tbprit.2 GET /coach/disagreements/:id/clip: disputed step as inline never-cached mp3 for the assigned coach |
 | `bd-tbprit.4-cv-opens-portal-card.test.js` | Pins bd-tbprit.4: WhatsApp /cv/:token 303s to the portal disagreement card only when both flags are on, else v1 card |
+| `bd-tsa15l-training-population.test.js` | (unmapped) |
 | `bd-v04lsh-principal-training-progress.test.js` | (unmapped) |
 | `bd-v0toag.1.2-report-opened.test.js` | Pins bd-v0toag.1.2: opening one's own report logs coaching.report.opened via dashboard telemetry; none for others |
 | `bd-v0toag.130-thing-to-try-leak.test.js` | (unmapped) |
@@ -181,6 +183,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `create-analytics-user.test.js` | Pins scripts/create-analytics-user: dry-run default, project-ref assert, list append, refuses staff phones |
 | `curriculum-grades-pagination.test.js` | Pins fetch-all-paged: grade picker pages past PostgREST's 1000-row cap so grades 6-12 are not dropped |
 | `curriculum-one-grade-list.test.js` | Pins bd-60083: one Lesson Plans list for grades 1-12 in the portal, no separate 6-12 tab, assessment on its own page |
+| `damaged-lessons-card.test.js` | (unmapped) |
 | `dashboard-stats.test.js` | Pins bd-60079: portal dashboard drops the frozen lesson_plans count and returns what the teacher actually does |
 | `dc-v6-classic-dashboard.test.js` | (unmapped) |
 | `dc-v6-leader-readers.test.js` | (unmapped) |
@@ -298,6 +301,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `teacher-home-activity.test.js` | (unmapped) |
 | `teacher-home-order.service.test.js` | Pins teacher-home-order.service: per-teacher tile ranking (28-day, 14-day half-life) and the Home card ladder |
 | `teacher-journey-view.service.test.js` | (unmapped) |
+| `timeout-static-stream-crash.test.js` | (unmapped) |
 | `training-levels-analytics.service.test.js` | Pins the v8 Trainings tab service: RDF primary population, certificate-wins level rule, band/region filters, snapshot |
 | `training-rules-client.test.js` | Pins bd-2480/2481 training-rules.service: portal asks the bot for training decisions, verbatim, with timeout |
 | `video-reco-api.test.js` | Pins bd-gzfdu9 coaching-session video_recommendation: absent when VIDEO_RECO_ENABLED is off, null or clip when on |

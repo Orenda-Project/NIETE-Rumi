@@ -21,28 +21,31 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 
 ## Who reads this (all, generated)
 - env `CHECK_ONLY` read at `scripts/qa/niete-e2e-scheduled.sh:132:85c39f7e`
-- env `CI` read at `scripts/qa/e2e-web.sh:272:30bb3321`
-- env `COMMIT` read at `scripts/qa/e2e-web.sh:118:b3de0717`
-- env `DATA` read at `scripts/qa/e2e-web.sh:251:98dfc534`
-- env `DB_POOL_MIN` read at `scripts/qa/e2e-web.sh:254:c8e776f4`
-- env `DB_POOL_SIZE` read at `scripts/qa/e2e-web.sh:254:c8e776f4`
-- env `E2E_BOT_PORT` read at `scripts/qa/e2e-web.sh:314:16ff1446`
+- env `CI` read at `scripts/qa/e2e-web.sh:318:30bb3321`
+- env `COMMIT` read at `scripts/qa/e2e-web.sh:155:b3de0717`
+- env `DATA` read at `scripts/qa/e2e-web.sh:297:98dfc534`
+- env `DB_POOL_MIN` read at `scripts/qa/e2e-web.sh:300:c8e776f4`
+- env `DB_POOL_SIZE` read at `scripts/qa/e2e-web.sh:300:c8e776f4`
+- env `E2E_BOT_PORT` read at `scripts/qa/e2e-web.sh:372:16ff1446`
 - env `E2E_ENGINE` read at `scripts/qa/link-engine.sh:46:681c04a8` · `scripts/qa/verify-clean-clone.sh:29:34eefb06`
-- env `E2E_NO_COMMIT` read at `scripts/qa/e2e-web.sh:279:0eeb3bdc`
-- env `E2E_TRIGGER` read at `scripts/qa/e2e-web.sh:272:30bb3321`
-- env `E2E_WEB_PARALLEL` read at `scripts/qa/e2e-web.sh:154:78d87883`
-- env `E2E_WEB_SHARDS` read at `scripts/qa/e2e-web.sh:137:5009f8fc`
-- env `LOCAL_DB_PG_BIN` read at `scripts/qa/e2e-web.sh:49:9342117f`
-- env `LOCAL_DB_PG_PORT` read at `scripts/qa/e2e-web.sh:318:d1a51606`
+- env `E2E_NO_COMMIT` read at `scripts/qa/e2e-web.sh:338:83060991`
+- env `E2E_SLOT_CLAIMED` read at `scripts/qa/e2e-web.sh:295:5df895d0`
+- env `E2E_SLOT_LOCK_DIR` read at `scripts/qa/e2e-web.sh:56:5f3a57d4`
+- env `E2E_TRIGGER` read at `scripts/qa/e2e-web.sh:318:30bb3321`
+- env `E2E_WEB_PARALLEL` read at `scripts/qa/e2e-web.sh:191:78d87883`
+- env `E2E_WEB_PORTAL_TREE` read at `scripts/qa/e2e-web.sh:329:0aef4e05`
+- env `E2E_WEB_SHARDS` read at `scripts/qa/e2e-web.sh:174:5009f8fc`
+- env `LOCAL_DB_PG_BIN` read at `scripts/qa/e2e-web.sh:70:9342117f`
+- env `LOCAL_DB_PG_PORT` read at `scripts/qa/e2e-web.sh:376:d1a51606`
 - env `NIETE_E2E_CDP_PORTS` read at `scripts/qa/niete-e2e-scheduled.sh:186:8bbdc5b5`
 - env `NIETE_E2E_DRIVER` read at `scripts/qa/niete-e2e-schedule.sh:27:f67a1613` · `scripts/qa/niete-e2e-scheduled.sh:19:1789b710`
 - env `NIETE_E2E_PULL` read at `scripts/qa/niete-e2e-scheduled.sh:155:7b5db049`
 - env `NIETE_E2E_REPO` read at `scripts/qa/niete-e2e-schedule.sh:17:74094b66` · `scripts/qa/niete-e2e-scheduled.sh:18:74094b66`
 - env `NIETE_E2E_SCOPE` read at `scripts/qa/niete-e2e-schedule.sh:51:a6b54b36` · `scripts/qa/niete-e2e-scheduled.sh:21:8c65f312`
-- env `RUN_ID` read at `scripts/qa/e2e-web.sh:118:b3de0717`
+- env `RUN_ID` read at `scripts/qa/e2e-web.sh:155:b3de0717`
 - env `WA_TABS` read at `scripts/qa/niete-e2e-scheduled.sh:194:d26220ee`
-- env `WEB_HEADED` read at `scripts/qa/e2e-web.sh:271:a872ef2f`
-- env `WEB_SLOWMO` read at `scripts/qa/e2e-web.sh:276:e2b0960d`
+- env `WEB_HEADED` read at `scripts/qa/e2e-web.sh:317:a872ef2f`
+- env `WEB_SLOWMO` read at `scripts/qa/e2e-web.sh:322:e2b0960d`
 
 ## Tests (all, generated)
 - `e2e-web.sh` ← `scripts/qa/e2e-web.test.sh`?

@@ -1,6 +1,6 @@
 # middleware — Express middleware: session auth, request timeout, latency logging, RBAC
 
-<!-- kg:meta repo=NIETE-Rumi dir=dashboard/middleware kg=9da761a3a2c5 gen=ceba4f3b877a overflow=0 rendered=2026-11-20 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=dashboard/middleware kg=46da7c3d22ae gen=ef4039a732a0 overflow=0 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `auth.js` — requireAuth and role helpers for observability pages
@@ -12,8 +12,8 @@
 | path | purpose |
 |---|---|
 | `rbac/` | Role, feature-access and DB-context middleware for admin routes → `rbac/CLAUDE.md` |
-| `latency-logger.js` | Express middleware that times each request, logs it via telemetry and flags slow ones. |
 | `timeout.js` | Per-route-type request timeout middleware so hung requests cannot block workers. |
+| `latency-logger.js` | Express middleware that times each request, logs it via telemetry and flags slow ones. |
 | `auth.js` | Session auth middleware for the observability dashboard (requireAuth, role checks, user locals). |
 
 ## Who reads this (generated)
@@ -27,6 +27,7 @@ _None found in code comments, tests or git log for this directory._
 
 ## Tests (generated)
 - `dashboard/tests/web-quiz-teacher-report.service.test.js` (latency-logger.js)
+- `tests/coaching/bd-ehz254.25-pieces-join-budget.test.js` (timeout.js)
 - `tests/observability/portal-request-telemetry.test.js` (latency-logger.js)
 - `tests/observe/iab-probe.test.js` (latency-logger.js)
 - `tests/portal/capstone-submit-budget.test.js` (timeout.js)

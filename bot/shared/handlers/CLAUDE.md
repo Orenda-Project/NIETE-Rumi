@@ -1,7 +1,7 @@
 # handlers — Inbound WhatsApp message handlers and slash-command doors
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/handlers kg=60ebf17d1b63 gen=4de386aa862d overflow=209 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/handlers kg=e6f4f46e2fde gen=7102777e4892 overflow=209 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `text-message.handler.js` — main text router
@@ -19,8 +19,8 @@ Full index: `CLAUDE.index.md`
 | … | 17 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `flow-response.handler.js` (+2)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+222)
-- table `coaching_sessions` (written by `text-message.handler.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+103)
+- table `users` (written by `flow-response.handler.js` (+2)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
+- table `coaching_sessions` (written by `text-message.handler.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+106)
 - column `users.phone_number` (written by `observe-visit-flow.handler.js`) ← read by `bot/shared/calls/call-context.repo.js:37:2b4c151c` · `bot/shared/database/queries.js:106:fef21f32` (+102)
 - … 58 more → `CLAUDE.index.md`
 

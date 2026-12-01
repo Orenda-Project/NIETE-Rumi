@@ -198,6 +198,7 @@ export const TRAINING_INNER_UR: TrainingWords = {
   moduleExamN: (n?: number | null) => (n != null ? `کورس ${n} کا امتحان` : 'کورس کا امتحان'),
   startExam: 'امتحان شروع کریں',
   toPass: (pct?: number) => `پاس کے لیے ${pct ?? 0}%`,
+  getAllRight: 'ہر جواب درست ہو',
   waitIfFailed: (h?: number) => `فیل پر ${h ?? 0} گھنٹے`,
   wait: 'انتظار',
   noExam: 'کوئی امتحان نہیں',

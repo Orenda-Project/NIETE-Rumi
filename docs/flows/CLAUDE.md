@@ -1,7 +1,7 @@
 # flows — Checked-in WhatsApp Flow JSON for every Flow the bot publishes, plus rollbacks
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=docs/flows kg=52430aeb804c gen=816a70ab5d63 overflow=47 rendered=2026-11-24 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=docs/flows kg=c1afd1bd5fc9 gen=ceaff9bf3d9f overflow=48 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `registration-flow-v5.1.json` — current registration Flow
@@ -33,7 +33,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/lp-v8/flow-response-telemetry.test.js` (pakistan-lp-flow-v3.json)
 - `bot/tests/observe/bd-88krt-school-admin.test.js` (observe-visit-v2.json)
-- … 29 more → `CLAUDE.index.md`
+- … 30 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `registration`?

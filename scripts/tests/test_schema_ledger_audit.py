@@ -102,6 +102,12 @@ class Audit(unittest.TestCase):
         self.assertIn("V1.0.3__c.sql", section)
         self.assertNotIn("'1.0.3'", text)
 
+    def test_a_non_numeric_ledger_row_is_reported_and_the_audit_finishes(self):
+        text, _, conn = run(recorded={"1.0.2", "quiz_attempts"}, present={"aa_table"})
+        self.assertIn("ledger rows that are NOT a version (1): quiz_attempts", text)
+        self.assertIn("APPLIED BUT NOT RECORDED", text)
+        self.assertTrue(conn.rolled_back)
+
 
 
 class Psycopg2StyleCursor(FakeCursor):

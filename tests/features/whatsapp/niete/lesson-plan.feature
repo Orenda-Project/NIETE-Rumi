@@ -109,7 +109,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # checked when the survey is about to send. A different lesson is still surveyed; after 10
     # minutes the same lesson is surveyed again. Unit: tests/lp-v8/meta-bill-nl4-survey-dedupe.test.js.
 
-  @e2e @config-gated @no-mock-driver @slow @P1 @L72
+  @e2e @config-gated @unit-only @slow @P1 @L72
   Scenario: My own Grades 1–5 plan read in the teacher app gets the Grades 1–5 survey, and my answer is kept
     Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
     And I messaged the bot within the last 24 hours
@@ -183,7 +183,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # into the repo as data (bot/vendor/lp-v9/g5c_cleared_names.json). A name the review did not
     # decide is still withheld, which is the scenario below.
 
-  @e2e @L25 @no-mock-driver @content-driven @P1
+  # @unit-only: the outcome hangs on the religious gate reading a model-written Urdu page; the mock lane replays no
+  # such page. Unit: tests/lp612/religious-detection-compound-names.test.js
+  @e2e @L25 @unit-only @content-driven @P1
   Scenario: A history plan naming Zahiruddin Muhammad Babur is delivered in Urdu, not swapped for English
     Given the NIETE bot chat is open on a teacher whose language is Urdu
     And I have opened the LP Flow
@@ -552,7 +554,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # (tests/lp612/overlay-topup-religious-gate.e2e.test.js), which doubles only supabase, R2, the
     # model and the renderer, and asserts the upload and row-update CALL COUNTS.
 
-  @e2e @flow @content-driven @coverage @no-mock-driver @P1 @L158
+  @e2e @flow @content-driven @coverage @unit-only @P1 @L158
   Scenario: Every lesson a chapter has is listed, even though the whole catalogue is bigger than one read
     Given the Grades 1-5 catalogue holds more current lessons than the database returns in one read
     And the database may hand back an unordered read's rows in a different order each time
@@ -688,7 +690,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
 
   # ADDED 2026-11-22 (bd-pdwwk4.2). @no-mock-driver: the mock lane cannot age the teacher's last message past
   # 24 hours. Executed through the real sweeper in tests/qfix-offers/held-path.test.js.
-  @e2e @quiz @wip @draft @config-gated @no-mock-driver @negative @P2 @L60
+  @e2e @quiz @wip @draft @config-gated @unit-only @negative @P2 @L60
   Scenario: An afternoon quiz offer held back because my window closed says on its row whether anything reached me
     Given the NIETE bot chat is open on a teacher who took one K-5 lesson plan today before 14:00 PKT
     And the teacher's last message to the bot was more than 24 hours before the send hour
@@ -819,7 +821,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
 
   # ADDED 2026-11-24 (bd-97daxo.34.6). @no-mock-driver: the mock lane cannot seed niete_lp612_deliveries rows.
   # Executed through the real cohort and tap in tests/quiz/lp-quiz-offer-612.test.js.
-  @e2e @quiz @wip @draft @config-gated @no-mock-driver @P1 @L62
+  @e2e @quiz @wip @draft @config-gated @unit-only @P1 @L62
   Scenario: A Grades 6-12 or GB teacher who took a lesson today is offered the afternoon quiz on it
     # RE-CONFIRMED 2026-11-24 (bd-97daxo.34.18, q250): ICT 6-12 and GB both, as on main (Amena 24 Nov).
     Given the NIETE bot chat is open on a teacher who took one Grades 6-12 or GB lesson plan today before 14:00 PKT, on WhatsApp or in the teacher app
@@ -845,7 +847,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     Then no afternoon quiz offer arrives for that lesson
     And "/quiz" still lists that lesson when QUIZ_LP612_SOURCE is on
 
-  @e2e @quiz @wip @draft @config-gated @no-mock-driver @negative @P2 @L63
+  # @unit-only: the afternoon offer is the 14:00 PKT teacher-nudge sweep; the mock lane cannot move the clock.
+  # Unit: tests/quiz/lp-quiz-offer-612.test.js ("a lesson she already made a quiz from is not offered again").
+  @e2e @quiz @wip @draft @config-gated @unit-only @negative @P2 @L63
   Scenario: A Grades 6-12 lesson already made into a quiz is not offered again
     Given the NIETE bot chat is open on a teacher who took one Grades 6-12 lesson plan today before 14:00 PKT
     And the teacher already made its quiz from "/quiz"
@@ -854,7 +858,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And if an offer for it had already arrived, tapping "Make the quiz" says I already have a quiz for this lesson and makes nothing new
 
   # ADDED 2026-11-24 (bd-97daxo.34.10). Executed in tests/quiz/lp-quiz-offer-612.test.js (failed 6-12 read).
-  @e2e @quiz @wip @draft @config-gated @no-mock-driver @negative @P1 @L64
+  @e2e @quiz @wip @draft @config-gated @unit-only @negative @P1 @L64
   Scenario: A failure reading Grades 6-12 lessons does not stop the Grades 1-5 afternoon offer
     Given the NIETE bot chat is open on a Grades 1-5 teacher who took a lesson plan today before 14:00 PKT
     And reading today's Grades 6-12 and GB lessons fails at the send hour
@@ -1141,7 +1145,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # In Urdu: «وہ لیسن پلان پڑھیں جو آپ کے اساتذہ کو ملتے ہیں۔» with «لیسن پلان». Before this a coach got the spoken
     # answer, the sticker and the catalogue Flow. Axiom: app_funnel.command door=voice_intent audience=leader verdict=link.
 
-  @e2e @config-gated @no-mock-driver @P2 @L137
+  # @unit-only: needs a free-form lesson-plan job queued before the cutover, which no lane can make any more.
+  # Unit: bot/tests/lp-v8/bd-oak77-cutover-inflight.test.js
+  @e2e @config-gated @unit-only @P2 @L137
   Scenario: A coach whose lesson-plan request was already being prepared at the cutover gets the Lesson Plans tab button, once
     # Not runnable on the mock lane: it needs a free-form lesson-plan job queued before the cutover.
     Given a coach's free-form lesson-plan request was still in the queue when free-form generation was retired
@@ -1230,8 +1236,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # portal lib/linkSession.ts. Unit: tests/lp-v8/web-lessons-link.test.js, tests/lp-v8/web-lessons-portal-link.test.js,
     # portal PortalLayout.lessonsLink.test.tsx. Log: web_link.sent / web_link.open (area lessons). @wip.
 
-  @e2e @web @config-gated @negative @wip @draft @P1 @T252
+  @e2e @web @config-gated @negative @P1 @T252
   Scenario: With web lesson plans off, not listed, or the template failing, lesson plans are the Flow as before
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given "web_lessons_enabled" is false or absent, or "web_lessons_teachers" does not include me, or the template send fails
     When I ask for a lesson plan
     Then I get the lesson-plan catalogue Flow exactly as before, and no template
@@ -1291,7 +1298,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # bd-snkn32.30 (G3 English tester: "cannot be covered in one class … large number of students").
     # Unit: tests/lp612/own-period.test.js, tests/lp612/own-fits-one-period.test.js.
 
-  @e2e @L26 @no-mock-driver @config-gated @P1
+  @e2e @L26 @unit-only @config-gated @P1
   Scenario: My own Grades 6-12 plan ends with a "Before they write" step
     Given "portal_lp_make_own" is on for me and I pick a Grades 6-12 lesson
     When I make my own plan for my class
@@ -1302,7 +1309,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # bd-snkn32.48 (shelf reviewer 5D: success criteria + self-prediction). Unit: tests/lp612/own-close.test.js,
     # tests/lp612/own-worker-close.test.js.
 
-  @e2e @L27 @no-mock-driver @slow @P1
+  @e2e @L27 @unit-only @slow @P1
   Scenario: A ready-made Grades 6-12 plan ends with the same "Before they write" step
     Given a Grades 6-12 lesson that has not been made yet for this version
     When I ask for its ready-made plan and it arrives
@@ -1312,7 +1319,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And the plan stays within its page limit whenever it fitted without the step
     # bd-snkn32.50 (shelf reviewer 5D on ready-made anchors). Unit: tests/lp612/author-worker-close.test.js.
 
-  @e2e @L30 @no-mock-driver @slow @P1
+  @e2e @L30 @unit-only @slow @P1
   Scenario: A ready-made Grades 6-12 reading plan gives the reading its own minutes before any questions
     Given a Grades 6-12 reading lesson that has not been made yet for this version
     When I ask for its ready-made plan and it arrives
@@ -1323,7 +1330,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # A plan without the minutes is sent back for a revision round (READING_TIME defect). Unit:
     # tests/lp612/reading-step-gate.test.js, tests/lp612/author-brief-reading-step.test.js.
 
-  @e2e @L31 @no-mock-driver @slow @P1
+  @e2e @L31 @unit-only @slow @P1
   Scenario: A ready-made Grades 6-12 poem plan paraphrases the poem in class, stanza by stanza
     Given a Grades 6-12 poem reading lesson that has not been made yet for this version
     When I ask for its ready-made plan and it arrives
@@ -1334,7 +1341,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # "No paraphrasing there". A poem plan without one is sent back for a revision round (POEM_PARAPHRASE
     # defect). Unit: tests/lp612/poem-paraphrase-gate.test.js.
 
-  @e2e @L28 @no-mock-driver @config-gated @P1
+  @e2e @L28 @unit-only @config-gated @P1
   Scenario: My own Grades 1-5 plan ends with a "Before they write" step
     Given "portal_lp_make_own" is on for me and I pick a Grades 1-5 day
     When I make my own plan for my class
@@ -1345,7 +1352,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # bd-snkn32.52, queue #134 B (shelf reviewer 5D: 146 of 276 grades 1-5 own plans scored 1-2). Unit:
     # tests/lp612/own-k5-close.test.js.
 
-  @e2e @L61 @no-mock-driver @config-gated @P2
+  @e2e @L61 @unit-only @config-gated @P2
   Scenario: My own plan shows real children: a girl's and a boy's name and places they know
     Given "portal_lp_make_own" is on for me
     When I make my own plan for a Grades 1-5 day
@@ -1356,7 +1363,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # bd-snkn32.53, queue #134 D (shelf reviewer 6B: 115 of 276 grades 1-5 own plans failed it). Unit:
     # tests/lp612/own-children.test.js.
 
-  @e2e @L29 @no-mock-driver @config-gated @P2
+  @e2e @L29 @unit-only @config-gated @P2
   Scenario: My own Grades 6-12 Science plan names each key word in Urdu too
     Given "portal_lp_make_own" is on for me and I pick a Grades 9 Physics lesson
     When I make my own plan for my class
@@ -1375,7 +1382,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # so every send and script lookup was failing. Code switch bot/shared/config/lp-v8-voicenote.js
     # (off; not an env flag). Unit: bot/tests/lp-v8/voicenote-off.test.js.
 
-  @e2e @content-driven @no-mock-driver @P2 @L150
+  @e2e @content-driven @unit-only @P2 @L150
   Scenario: A long Grades 6-12 plan that is still over its teaching pages keeps its homework in the support pages
     Given the NIETE bot chat is open
     And I take an English Grades 6-12 lesson whose teaching part is still over 4 pages after common mistakes and differentiation move to the support pages
@@ -1392,7 +1399,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # Unit: tests/lp612/over-cap-homework-reference.test.js.
 
   # ADDED 2026-11-28 (bd-xkkw9.5): the page check measures the real page, and a draft that fits is kept.
-  @e2e @content-driven @no-mock-driver @P2 @L155
+  @e2e @content-driven @unit-only @P2 @L155
   Scenario: A Grades 6-12 plan that fit its teaching pages while it was being written arrives within them
     Given the NIETE bot chat is open
     And I take an English Grades 6-12 lesson whose chapter pages carry textbook pictures
@@ -1406,7 +1413,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # Unit: tests/lp612/gate-stages-figures.test.js, tests/lp612/ladder-keeps-page-fit.test.js.
 
   # ADDED 2026-11-22 (bd-zrdvmi.51): the cycle picture type.
-  @e2e @content-driven @no-mock-driver @P2 @L151
+  @e2e @content-driven @unit-only @P2 @L151
   Scenario: A Grades 6-12 lesson on a cycle draws the cycle as a closed ring, not a line
     Given the NIETE bot chat is open
     And I take a Grade 9 Biology lesson on the Krebs cycle
@@ -1435,7 +1442,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
   # ADDED 2026-11-24 (bd-zrdvmi.60, ICT sheet Lesson Plan row 983): a grades 1-5 plan tapped in the Flow while PDFs are
   # off sends a link that opens THAT plan (/portal/teacher/lessons/open?plan=k5:<lesson_id>), not Lesson Plans home.
   # Unit: tests/app-redirect/app-link-lp-open.test.js, tests/lp-whatsapp-off/v8-delivery-pdf-off.test.js.
-  @e2e @config-gated @no-mock-driver @P1 @L152
+  @e2e @config-gated @unit-only @P1 @L152
   Scenario: With lesson-plan PDFs off, tapping one grades 1-5 plan in the Flow sends a link that opens that plan
     Given the NIETE bot chat is open
     And lesson-plan PDFs on WhatsApp are switched off for the ICT programme
@@ -1452,7 +1459,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     Then the Lesson Plans card opens as before
     And no app link is sent
 
-  @e2e @config-gated @no-mock-driver @P2 @L15
+  @e2e @config-gated @unit-only @P2 @L15
   Scenario: With the WhatsApp survey off for my programme, a delivered lesson plan is not followed by "Was this useful?"
     Given the NIETE bot chat is open
     And the lesson-plan survey on WhatsApp is switched off for the ICT programme
@@ -1462,7 +1469,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # Unit: tests/feedback/lp-whatsapp-off.test.js (both sendFeedbackPrompt guards, ICT and GB).
 
   # ADDED 2026-11-19 (bd-96f69c.9, sceptic pass): one answer per plan across the app and WhatsApp.
-  @e2e @config-gated @no-mock-driver @P1 @L16
+  @e2e @config-gated @unit-only @P1 @L16
   Scenario: A lesson I already rated in the app is not rated a second time from WhatsApp
     Given the NIETE bot chat is open
     And I answered "Useful" for a grades 1-5 lesson in the teacher app
@@ -1472,7 +1479,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # @no-mock-driver: the app answer needs the portal session and the survey's 30 s timer; the mock lane drives neither.
     # Unit: tests/feedback/lp-in-app-feedback.test.js ("an app answer counts for a later WhatsApp tap").
 
-  @e2e @L66 @no-mock-driver @config-gated @P1
+  @e2e @L66 @unit-only @config-gated @P1
   Scenario: With "lp_card_for_all" on, a Grades 1-5 teacher gets the one-page card first, the full plan one tap away
     Given "lp_card_for_all" is on and my school is not in the coaching test
     When I take a Grades 1-5 lesson plan for a day that has a one-page card
@@ -1484,7 +1491,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # bd-zrdvmi.71, queue #343: 82+ "plan too long" rows on the ICT feedback sheet (decision bd-jrarr).
     # Off by default. Unit: tests/lp-v8/lp-card-for-all.test.js.
 
-  @e2e @negative @content-driven @coverage @no-mock-driver @P2 @L153
+  @e2e @negative @content-driven @coverage @unit-only @P2 @L153
   Scenario: A lesson whose AI draft repeats one heading, once misspelled, still reaches me
     Given I ask for a Grades 1-12 lesson that is written for me on the spot
     When the AI's draft carries a page heading twice, the real one and a misspelled copy beside it
@@ -1500,7 +1507,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # Executed by tests/lp612/key-repair.test.js ("the 27 Nov live case", "any stray near-miss").
 
   # ADDED 2026-11-28 (bd-zrdvmi.77.3, ICT feedback sheet Lesson Plan rows 936, 937, 942, 951).
-  @e2e @L154 @no-mock-driver @config-gated @P1
+  @e2e @L154 @unit-only @config-gated @P1
   Scenario: Right after a lesson plan, "give me this in text form" or "improve the lp" is answered from that plan
     Given "LP_CONTEXT_V2_ENABLED" is on
     And I have just been sent a Grades 1-5 lesson plan PDF
@@ -1515,7 +1522,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # Unit: tests/lp-v8/bd-zrdvmi77-sheet-rows.test.js, bd-wpupy-followup-context.test.js, bd-wpupy-context-position.test.js.
 
   # ADDED 2026-11-28 (bd-zrdvmi.77.3.3, staging phone check of rows 936, 937, 942, 951).
-  @e2e @L156 @no-mock-driver @config-gated @P1
+  @e2e @L156 @unit-only @config-gated @P1
   Scenario: A topic typed earlier does not outrank the plan I have just opened
     Given "LP_CONTEXT_V2_ENABLED" is on
     And I typed "Grade 5 Science, topic: transparent, translucent and opaque objects" a few minutes ago
@@ -1529,7 +1536,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # Unit: tests/lp-v8/bd-zrdvmi77-3-3-history-since.test.js.
 
   # ADDED 2026-11-29 (bd-zrdvmi.77.3.4, staging phone check 29 Nov: the plan's opening came back as a generic outline).
-  @e2e @L157 @no-mock-driver @P1
+  @e2e @L157 @unit-only @P1
   Scenario: A question about the plan I have just opened is answered from that plan's own words
     Given I have just opened the Grade 5 Mathematics chapter 3 day 1 plan in the teacher app
     When I type "what is the opening question about?"
@@ -1540,7 +1547,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # @no-mock-driver: the mock lane does not open plans in the app, so there is no plan to refer to.
     # Unit: tests/lp-v8/lp-context-plan-text.test.js, bd-zrdvmi77-3-4-plan-text-in-block.test.js.
 
-  @e2e @flow @coverage @no-mock-driver @P2 @L159
+  @e2e @flow @coverage @unit-only @P2 @L159
   Scenario: A plan whose download drops once still opens in the teacher app
     Given my phone's connection drops while a lesson plan is downloading in the teacher app
     When the connection comes back within a moment
@@ -1551,7 +1558,7 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # drive: no driver can drop a phone's connection mid-download. Executed by
     # portal/src/portal/lib/lessonPlanOpen.retry.test.ts.
 
-  @e2e @negative @content-driven @coverage @no-mock-driver @P2 @L160
+  @e2e @negative @content-driven @coverage @unit-only @P2 @L160
   Scenario: A lesson whose AI draft labels one teaching box as the wrong kind is not scrambled by the repair
     Given I ask for a Grades 6-12 lesson that is written for me on the spot
     When the AI's draft labels a practice box as a worked example
@@ -1562,3 +1569,16 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # items to steps and back for all five passes, because each pass saw only the box kinds that refused the
     # field. A field any box kind allows is now left for the final check. @coverage, not a live drive: no driver
     # can make the model mislabel a box. Executed by tests/lp612/key-repair-union.test.js (real ajv).
+
+  # @unit-only: the plan's wording is a live AI answer; no lane can make the model write a gendered verb.
+  # Unit: tests/lp612/own-neutral-address.test.js
+  @e2e @content-driven @coverage @unit-only @P2 @L161
+  Scenario: My own plan in Urdu speaks to me the same way whether I am a man or a woman
+    Given I make my own version of a lesson plan from an Urdu book, in the teacher app
+    When the plan is written for my class, or rewritten after I ask for a change
+    Then every line that tells me what to do uses the polite آپ form, such as «پوچھیں» or «دکھائیں»
+    And no line speaks to me only as a woman («پوچھ سکتی ہیں», «کریں گی») or only as a man («پوچھ سکتے ہیں», «کریں گے»)
+    And the children in the lesson keep their own names and genders
+    # bd-gz8uro (Amena, 1 Dec 2026: "neutral tones"). Every Make my own rewrite, Grades 1-5 and 6-12, make and
+    # change, is told the rule (lp612-own-ways TEACHER_ADDRESS_LINE). @coverage, not a live drive: the wording is
+    # the model's. Executed by tests/lp612/own-neutral-address.test.js.

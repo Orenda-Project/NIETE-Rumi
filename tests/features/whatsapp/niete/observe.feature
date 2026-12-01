@@ -89,8 +89,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-visit-flow.handler.js: INIT → SELECT_SCHOOL → SELECT_TEACHER (18/page,
     # bd-2431) → BRIEF. Data from observe/assignment/leader-source.js.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS97
+  @e2e @flow @config-gated @P1 @OBS97
   Scenario: /observe's Start asks for the recording and says a recorder-app file goes as a Document
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I opened the visit planner from /observe and picked a school and a teacher
     When I tap "Start observation" in the brief
     Then the bot names the teacher and asks me to record the lesson and send the audio
@@ -123,8 +124,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # @destructive: writes an observation_schedules 'upcoming' row (bd cleanup: no
     # user-facing cancel — see @known-issue below). observe-schedule.service.js saveSchedule.
 
-  @e2e @wip @audio @destructive @config-gated @P1 @OBS06
+  @e2e @audio @destructive @config-gated @P1 @OBS06
   Scenario: A leader's recording is captured without a Yes/No confirmation
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account with a teacher bound (awaiting_audio)
     When I upload a classroom recording (Document, ≥ 15 min)
     Then the bot replies that the audio was received and is being analysed
@@ -140,8 +142,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # debrief_status='pending', queues transcription, arms 'analyzing', sends
     # audio_received. Contrast with teacher coaching, which DOES confirm.
 
-  @e2e @wip @draft @audio @destructive @config-gated @P1 @OBS37
+  @e2e @audio @destructive @config-gated @P1 @OBS37
   Scenario: A classroom recording the coach already had analysed is not analysed again
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account
     And a recording I sent earlier has already been analysed as an observation
     When I send that exact same recording file again
@@ -153,8 +156,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # closes the new row (cancelled, duplicate_of_session_id = prior) before the R2
     # upload and transcription. No time window. Unlike DC, no prior report is resent.
 
-  @e2e @wip @draft @audio @i18n @destructive @config-gated @P2 @OBS38
+  @e2e @audio @i18n @destructive @config-gated @P2 @OBS38
   Scenario: The already-analysed reply is in the coach's own language, not the teacher's
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account whose language is Urdu
     And a teacher whose language is English is bound to the observation
     And a recording I sent earlier has already been analysed as an observation
@@ -163,8 +167,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # audio-hash-cache.js refuseDuplicateObservation — language is read for
     # observer_user_id, never the row's user_id.
 
-  @e2e @wip @draft @audio @negative @destructive @config-gated @P2 @OBS39
+  @e2e @audio @negative @destructive @config-gated @P2 @OBS39
   Scenario: A recording whose earlier observation was cancelled is analysed normally
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account
     And I cancelled the observation for a recording I sent earlier
     When I send that exact same recording file again
@@ -173,8 +178,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # findPriorLeaderObservation excludes cancelled / abandoned / failed priors —
     # a recording that never produced an analysis must not be refused.
 
-  @e2e @wip @content-driven @flow @destructive @config-gated @P1 @OBS07
+  @e2e @content-driven @flow @destructive @config-gated @P1 @OBS07
   Scenario: When analysis is ready the editable FICO form opens pre-filled
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a leader observation has finished analysis
     When the bot delivers the observer review
     Then it opens the FICO form PRE-FILLED (the model's draft ratings and evidence are populated — assert the form is pre-filled, not the specific scores/values)
@@ -194,8 +200,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # mv_k TextBody line above the fid_e_k box; rescoreFidelityFromEdits compares the box
     # against the same prefill it served, so an untouched box is never an "edit".
 
-  @e2e @wip @flow @destructive @config-gated @P1 @OBS08
+  @e2e @flow @destructive @config-gated @P1 @OBS08
   Scenario: The observer edits ratings then submits the FICO form
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the FICO form is open with the draft pre-filled
     When I adjust a rating and an evidence note on a domain screen
     And I advance through every domain screen and submit
@@ -222,8 +229,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # commitment → agree return), hard _redactScores, validateGuide, per-lang
     # buildFallbackGuide → static scaffold. Arms awaiting_debrief_audio.
 
-  @e2e @wip @content-driven @debrief @harm-gate @audio @destructive @config-gated @P1 @OBS10
+  @e2e @content-driven @debrief @harm-gate @audio @destructive @config-gated @P1 @OBS10
   Scenario: A respectful debrief recording yields two wins and one improvement
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief is armed (awaiting_debrief_audio) for an observation
     When I upload a respectful debrief recording (Document)
     Then the coach-the-coach feedback follows the "two wins + one try" STRUCTURE (exactly two wins, each with evidence, and one "try" — wording/quotes resolved live, not asserted verbatim)
@@ -238,8 +246,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # 2 wins (verbatim quote each) + 1 'try' targeting a rubric key judged FALSE
     # (no-resuggest, bd-2408). Card via observe-coach-card.js (Playwright PNG, niete brand).
 
-  @e2e @wip @destructive @config-gated @P1 @OBS11
+  @e2e @destructive @config-gated @P1 @OBS11
   Scenario: The observer sends the finished report to the teacher
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given an observation with completed observer review and debrief
     When I tap "Send report" and pick the teacher from the roster
     Then a preview is shown and, on confirm, the NIETE-branded FICO report is delivered to the teacher
@@ -258,8 +267,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # processTeacherReport:544 generateHeroReport (brand heroBrandFor(fico)='niete',
     # teacher's market language) → R2 → deliver. FO sees exactly what the teacher gets (D33).
 
-  @e2e @wip @destructive @config-gated @P1 @OBS99
+  @e2e @destructive @config-gated @P1 @OBS99
   Scenario: The send confirm names the teacher the report is going to
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given an observation with completed observer review and debrief
     When I tap "Send report" and the report preview arrives
     Then the confirm message right above the buttons names the recipient teacher and her number
@@ -275,8 +285,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # bidi-isolated for the Urdu RTL line. Proven in
     # bot/tests/observe/bd-r2uzg1-14-confirm-names-school.test.js.
 
-  @e2e @wip @content-driven @P2 @config-gated @OBS12
+  @e2e @content-driven @P2 @config-gated @OBS12
   Scenario: The FICO report to the teacher carries no score and no accusatory verdicts
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a completed observation is delivered to a teacher
     When the teacher opens the report
     Then it contains supportive notes (wording resolved live) and an optional commitment, with no numeric score (assert the no-score / supportive SHAPE, not the note text)
@@ -295,8 +306,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-mewaka-endpoint.js BACK re-serves; edits buffered in Redis
     # (observe:edits, 2h). Graceful loss → falls back to v1 values.
 
-  @e2e @wip @debrief @edge @config-gated @P2 @OBS14
+  @e2e @debrief @edge @config-gated @P2 @OBS14
   Scenario: A pending debrief is offered the next time the leader opens /observe
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a leader has a submitted observation whose debrief is still pending
     When I send "/observe"
     Then the visit Flow's menu offers "Complete debriefs" with the pending count, above "Schedule new observation"
@@ -305,8 +317,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-command.handler.js capture branch). The chat list it replaced (listPendingDebriefs →
     # observe_debrief_<id> rows) still serves a coach with no picker.
 
-  @e2e @wip @debrief @edge @config-gated @P3 @OBS15
+  @e2e @debrief @edge @config-gated @P3 @OBS15
   Scenario: Tapping "Debrief now" twice re-sends the same guide, no new analysis
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief guide has already been sent for an observation
     When I tap "Debrief now" again
     Then the bot re-sends the stored guide without re-running the LLM
@@ -331,8 +344,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-visit-flow.handler.js SELECT_TEACHER pagination 18/page (bd-2431);
     # ordering via assignment/prioritise.js.
 
-  @e2e @wip @edge @destructive @config-gated @P2 @OBS18
+  @e2e @edge @destructive @config-gated @P2 @OBS18
   Scenario: A report send outside the 24h window goes via an approved template
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a completed observation whose teacher is outside the 24h WhatsApp window
     When the report is delivered
     Then it is sent as an approved UTILITY template, not a free-form message
@@ -351,16 +365,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   # ═════════════════════════════════ NEGATIVE ══════════════════════════════════
 
-  @e2e @wip @negative @config-gated @P1 @OBS20
+  @e2e @negative @config-gated @P1 @OBS20
   Scenario: /observe from a teacher account is denied (and the teacher is unaffected)
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a TEACHER account
     When I send "/observe"
     Then the bot does not open the observation product for me
     # observe-gate.js:64 !isSchoolLeader → action 'deny_role' → role_denied copy
     # (observe-command.handler.js). LEADER_ROLES excludes 'teacher'.
 
-  @e2e @wip @negative @config-gated @P2 @OBS21
+  @e2e @negative @config-gated @P2 @OBS21
   Scenario: /observe is inert when the observation Flow is not configured
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given OBSERVE_MEWAKA_FLOW_ID is unset on the runtime
     When any user sends "/observe"
     Then the trigger falls through and the bot handles the text as normal
@@ -374,8 +390,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the bot replies that it could not find the account
     # observe-gate.js:63 !user → action 'deny_no_user' → no_account copy.
 
-  @e2e @wip @negative @harm-gate @destructive @config-gated @P1 @OBS23
+  @e2e @negative @harm-gate @destructive @config-gated @P1 @OBS23
   Scenario: A harmful debrief is gated — a concern, never praise, no card
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief recording where the officer disparaged the teacher or gave the moves themselves
     When the coach-the-coach feedback is produced
     Then it returns a concern with no wins, no praise line, and no praise card
@@ -408,16 +425,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-capture.service.js startFromAudio DB failure → capture_failed
     # (bd-2136: must NOT surface as no_account).
 
-  @e2e @wip @negative @debrief @audio @config-gated @P3 @OBS27
+  @e2e @negative @debrief @audio @config-gated @P3 @OBS27
   Scenario: A too-short debrief recording is refused and stays pending
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief is armed for an observation
     When I upload a debrief recording shorter than the minimum
     Then the bot asks me to record a bit more and the debrief stays pending
     # observe-debrief.service.js processDebriefRecording — transcript < MIN →
     # re-arm awaiting_debrief_audio + debrief_too_short (stays pending).
 
-  @e2e @wip @draft @debrief @audio @destructive @config-gated @P1 @OBS40
+  @e2e @debrief @audio @destructive @config-gated @P1 @OBS40
   Scenario: A debrief recording the coach was already coached on is not analysed again
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief recording I sent for one observation has already been analysed
     And a debrief is armed for a different observation
     When I send that exact same debrief recording file
@@ -430,16 +449,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # window. The row keeps debrief_status 'pending', audio_id is cleared so the
     # retry sweep never re-queues it, and awaiting_debrief_audio is re-armed.
 
-  @e2e @wip @draft @debrief @audio @i18n @destructive @config-gated @P2 @OBS41
+  @e2e @debrief @audio @i18n @destructive @config-gated @P2 @OBS41
   Scenario: The debrief already-analysed reply is in the coach's own language
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account whose language is Urdu
     And a debrief recording I sent for one observation has already been analysed
     And a debrief is armed for a different observation
     When I send that exact same debrief recording file
     Then the bot replies "اس ڈی بریف ریکارڈنگ کا تجزیہ پہلے ہی کیا جا چکا ہے۔"
 
-  @e2e @wip @draft @debrief @audio @negative @destructive @config-gated @P2 @OBS42
+  @e2e @debrief @audio @negative @destructive @config-gated @P2 @OBS42
   Scenario: A debrief recording that was never coached is analysed normally when re-sent
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a debrief recording I sent earlier was too short to be coached
     And a debrief is armed for an observation
     When I send that exact same debrief recording file
@@ -454,8 +475,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-send.service.js _handleDeliverFailure (bd-2411): status send_failed,
     # tell the coach, one-tap retry via /observe. No silent drop.
 
-  @e2e @wip @negative @destructive @config-gated @P1 @OBS65
+  @e2e @negative @destructive @config-gated @P1 @OBS65
   Scenario: A report whose written feedback cannot be generated is held, and the coach is offered Regenerate
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a completed observation whose report feedback fails to generate twice
     When I tap "Send report"
     Then no report image is sent to me or to the teacher
@@ -467,8 +489,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # _handlePreviewUnavailable records send_failed / narrative_unavailable and sends
     # send_preview_failed_fo + button observe_send_retry_<sessionId>.
 
-  @e2e @wip @destructive @config-gated @P1 @OBS66
+  @e2e @destructive @config-gated @P1 @OBS66
   Scenario: Tapping "Regenerate report" rebuilds the same observation's report preview
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the coach was offered "Regenerate report" for an observation
     When I tap "Regenerate report"
     Then I am told the report is being prepared for the same teacher
@@ -477,8 +500,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # 1h Redis / FIFO dedupe does not swallow it; the stored analysis is reused, nothing is re-scored.
     # A tap after the report was sent answers send_already_sent and queues nothing.
 
-  @e2e @wip @draft @negative @config-gated @P1 @OBS29
+  @e2e @negative @config-gated @P1 @OBS29
   Scenario: A cancelled observation stays cancelled whichever old button is tapped
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I cancelled an observation after its recording was accepted
     And the photo "Yes", "Continue", "Get Report Now" and lesson-plan buttons from before the cancel are still in my chat
     When I tap any of them
@@ -581,8 +605,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # one — the refusal above does not write the state, and the router would
     # ignore it if it somehow existed.
 
-  @e2e @observe @coaching @wip @draft @config-gated @P2 @OBS100
+  @e2e @observe @coaching @config-gated @P2 @OBS100
   Scenario: A principal's second recording after their own lesson was coached is asked whose it is
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my role is "principal"
     And I tapped "Classroom Coaching" on /menu and my first classroom recording started my own coaching
@@ -593,8 +618,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # teacher's coaching state), so a later recording is no longer read as the same declared intent.
     # Before, the six-hour wait outlived the first recording and routed every later one to self-coaching.
 
-  @e2e @observe @coaching @wip @draft @config-gated @P3 @OBS101
+  @e2e @observe @coaching @config-gated @P3 @OBS101
   Scenario: With COACHING_RECORDING_ENDS_WAIT off a principal's second recording goes straight to their own coaching again
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given COACHING_RECORDING_ENDS_WAIT is "off" on the bot service
     And my role is "principal"
     And I tapped "Classroom Coaching" on /menu and my first classroom recording started my own coaching
@@ -666,21 +692,24 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
   # leader family; otherwise "/observe2" falls through like any text. Sandbox only for the pilot.
   # Copy: bot/shared/services/observe/observe2/strings.js. All @wip @draft until driven on sandbox.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS105
+  @e2e @flow @config-gated @P1 @OBS105
   Scenario: A coach's /observe2 opens the visit planner
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account on sandbox
     When I send "/observe2"
     Then the bot responds with "Let's plan the /observe2 visit. Pick a school, then a teacher." and a "Plan my visit" CTA
     # observe2/start.js handleObserve2Command: the /observe visit Flow, token <userId>:observe2-visit.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS106
+  @e2e @flow @config-gated @P1 @OBS106
   Scenario: A visit scheduled from /observe2 points back to /observe2
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I opened the visit planner from /observe2
     When I schedule a visit and finish
     Then the bot confirms the visit and says to tap /observe2 to see my schedule
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS107
+  @e2e @flow @config-gated @P1 @OBS107
   Scenario: After Start, the coach chooses the period length
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I opened the visit planner from /observe2 and picked a school and a teacher
     When I tap "Start observation" in the brief
     Then the bot asks "How long is this period?" naming the teacher
@@ -690,8 +719,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # (record created in observation_field_forms; the teacher is bound exactly as for /observe).
     # A list, not buttons, since 25 joined (FICO pilot sheet R18, 14 Oct): WhatsApp allows three buttons.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS108
+  @e2e @flow @config-gated @P1 @OBS108
   Scenario: A Friday period of 25 minutes runs the form to minute 25
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I was asked how long the period is
     When I choose "25 minutes" from the list
     Then the bot sends a message starting "Before the lesson starts:" with an "Open the form" CTA
@@ -699,14 +729,16 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # The ICT lead, 14 Oct: "classes on Fridays are conducted for 25 minutes". The list row arrives as a
     # list_reply with the same obs2_period:<form>:<minutes> id the buttons used; both branches route it.
 
-  @e2e @flow @config-gated @wip @draft @P2 @OBS109
+  @e2e @flow @config-gated @P2 @OBS109
   Scenario: A period button sent before the list still opens the form
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given an older "How long is this period?" message with the three period buttons is in my chat
     When I tap "30 minutes" on it
     Then the bot sends the live form for a 30-minute period
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS110
+  @e2e @flow @config-gated @P1 @OBS110
   Scenario: The period button sends the live form with the steps before the lesson
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I was asked how long the period is
     When I tap "40 minutes"
     Then the bot sends a message starting "Before the lesson starts:" with an "Open the form" CTA
@@ -1162,8 +1194,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # handleFillButton and sendLiveForm afterLesson, observe2-form-endpoint.js afterLesson. Only screen
     # data changes, so a form opened on the published Flow keeps working (no FORM_VERSION change).
 
-  @e2e @audio @config-gated @wip @draft @P1 @OBS148
+  @e2e @audio @config-gated @P1 @OBS148
   Scenario: Record first is for /observe2 coaches; a coach on classic /observe still gets "whose observation is this?"
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given my latest observation was a classic /observe one
     When I send a 30-minute lesson recording with nothing armed
     Then the bot asks "Whose observation is this?" with my scheduled teachers at the top, as before
@@ -1309,15 +1342,17 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Send buttons after the preview become a line saying the report is ready and to pick it from /observe;
     # a refused Regenerate button, the same news with the same way back.
 
-  @e2e @config-gated @wip @draft @negative @P2 @OBS161
+  @e2e @config-gated @negative @P2 @OBS161
   Scenario: A teacher's /observe2 is refused
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a TEACHER account on sandbox
     When I send "/observe2"
     Then the bot responds with "/observe2 is for coaches and school leaders."
     And no Flow is sent
 
-  @e2e @wip @draft @negative @P3 @OBS162
+  @e2e @negative @P3 @OBS162
   Scenario: /observe2 is plain text where its Flows are not configured
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot runs without OBSERVE2_FIELD_FORM_FLOW_ID or OBSERVE2_CHECK_FLOW_ID
     When a coach sends "/observe2"
     Then the message is handled like any other text and no /observe2 Flow is sent
@@ -1456,7 +1491,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the send-report step is where it stands, and the steps before it open with what they hold
     And she can send the report from the portal
 
-  @e2e @config-gated @no-mock-driver @P1 @OBS69
+  @e2e @config-gated @unit-only @P1 @OBS69
   Scenario: A coach carries her WhatsApp observation on in the portal
     Given a coach in the portal_coach_v2 pilot recorded an observation on WhatsApp with /observe and its draft is ready
     When she checks the draft, records the talk with the teacher and sends the report, all in the portal
@@ -1464,7 +1499,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     And the teacher receives her report on WhatsApp
     And the coach receives nothing on WhatsApp about the steps she took in the portal
 
-  @e2e @config-gated @no-mock-driver @negative @P1 @OBS70
+  @e2e @config-gated @unit-only @negative @P1 @OBS70
   Scenario: A WhatsApp prompt for a step the coach took in the portal no longer acts on it
     Given a coach tapped "debrief now" on WhatsApp for an observation, so WhatsApp is waiting for her voice note
     When she records that talk in the portal instead

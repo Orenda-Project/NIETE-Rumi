@@ -85,7 +85,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `lessonHistory.ts` ← imported by `portal/src/portal/teacher/lessons/LessonsAll.tsx:15:21afae3d`
 - `paths.ts` ← imported by `portal/src/portal/coach/training/appReady.ts:1:354ad124` · `portal/src/portal/components/PortalNavigation.tsx:21:58529f73` · `portal/src/portal/fln/FlnGate.tsx:20:62e12e9c` · `portal/src/portal/fln/PlanPage.tsx:35:62e12e9c` (+36: `python3 kg/kg.py who-reads paths.ts`)
 - `recent.ts` ← imported by `portal/src/portal/teacher/lessons/LessonsHome.tsx:11:8d34a793`
-- `useOpenLesson.ts` ← imported by `portal/src/portal/teacher/notices/useOpenNotice.ts:7:706efc51` · `portal/src/portal/teacher/lessons/LessonsPage.tsx:14:c7d6fb3a` · `portal/src/portal/teacher/lessons/PreparingPage.tsx:17:a239b2b6`
+- `useOpenLesson.ts` ← imported by `portal/src/portal/teacher/notices/useOpenNotice.ts:7:706efc51` · `portal/src/portal/teacher/lessons/LessonsPage.tsx:14:c7d6fb3a` · `portal/src/portal/teacher/lessons/OpenPlanPage.tsx:11:06983747` · `portal/src/portal/teacher/lessons/PreparingPage.tsx:17:a239b2b6`
 - `viewerFlags.ts` ← imported by `portal/src/portal/fln/share/ShareSheet.tsx:12:6d656a4a` · `portal/src/portal/teacher/lessons/ViewerPage.tsx:26:59b872fa`
 
 ## Tests (all, generated)
@@ -96,7 +96,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `LessonsPage.tsx` ← `portal/src/portal/teacher/lessons/LessonPages.test.tsx` · `portal/src/portal/teacher/lessons/frame.test.tsx` · `portal/src/portal/teacher/lessons/lessons.ur.test.tsx` · `portal/src/portal/teacher/lessons/own/OwnPage.goal.test.tsx` · `portal/src/portal/teacher/lessons/own/OwnPage.senior.test.tsx` · `portal/src/portal/teacher/lessons/own/OwnPage.test.tsx` (+1: `python3 kg/kg.py who-reads portal/src/portal/teacher/lessons/LessonsPage.tsx`)
 - `LoadState.tsx` ← `portal/src/portal/components/loadingStates.test.tsx` · `portal/src/portal/teacher/lessons/checks.test.tsx`
 - `NewLessonPage.tsx` ← `portal/src/portal/fln/tests/golden.flagOff.test.tsx` · `portal/src/portal/fln/tests/hiddenBand.page.test.tsx` · `portal/src/portal/teacher/lessons/LessonsHome.test.tsx` · `portal/src/portal/teacher/lessons/lessons.ur.test.tsx` · `portal/src/portal/teacher/lessons/own/OwnStart.test.tsx` · `portal/src/portal/teacher/lessons/own/OwnTwoStarts.test.tsx` (+1: `python3 kg/kg.py who-reads portal/src/portal/teacher/lessons/NewLessonPage.tsx`)
-- `OpenPlanPage.tsx` ← `portal/src/portal/fln/tests/golden.flagOff.test.tsx` · `portal/src/portal/fln/tests/hooks.test.tsx` · `portal/src/portal/teacher/lessons/LessonsHome.test.tsx`
+- `OpenPlanPage.tsx` ← `portal/src/portal/fln/tests/golden.flagOff.test.tsx` · `portal/src/portal/fln/tests/hooks.test.tsx` · `portal/src/portal/teacher/lessons/LessonsHome.test.tsx` · `portal/src/portal/teacher/lessons/own/openOwn.test.tsx`
 - `PreparingPage.tsx` ← `portal/src/portal/teacher/lessons/LessonPages.test.tsx` · `portal/src/portal/teacher/lessons/PreparingPage.goal.test.tsx` · `portal/src/portal/teacher/lessons/PreparingPage.refusal.test.tsx` · `portal/src/portal/teacher/lessons/PreparingPage.retry.test.tsx` · `portal/src/portal/teacher/lessons/PreparingPage.wait.test.tsx` · `portal/src/portal/teacher/lessons/frame.test.tsx` (+3: `python3 kg/kg.py who-reads portal/src/portal/teacher/lessons/PreparingPage.tsx`)
 - `RegionCard.tsx` ← `portal/src/portal/teacher/lessons/RegionCard.test.tsx`
 - `StartCard.tsx` ← `portal/src/portal/teacher/lessons/StartCard.test.tsx`
@@ -111,6 +111,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `paths.ts` ← `portal/src/portal/teacher/analytics/AnalyticsPage.test.tsx` · `portal/src/portal/teacher/classes/ClassesPages.test.tsx` · `portal/src/portal/teacher/classes/model.test.ts` · `portal/src/portal/teacher/coaching/libraryPick.test.tsx` · `portal/src/portal/teacher/lessons/LessonPages.test.tsx` · `portal/src/portal/teacher/lessons/LessonsAll.range.test.tsx` (+27: `python3 kg/kg.py who-reads portal/src/portal/teacher/lessons/paths.ts`)
 - `recent.ts` ← `portal/src/portal/fln/tests/readers.test.tsx`
 - `routes.tsx` ← `portal/src/portal/teacher/coaching/libraryPick.test.tsx` · `portal/src/portal/teacher/lessons/LessonPages.test.tsx` · `portal/src/portal/teacher/lessons/LessonsAll.test.tsx` · `portal/src/portal/teacher/lessons/LessonsHome.test.tsx` · `portal/src/portal/teacher/lessons/leaders.test.tsx` · `portal/src/portal/teacher/lessons/newFlow.test.tsx` (+1: `python3 kg/kg.py who-reads portal/src/portal/teacher/lessons/routes.tsx`)
+- `useOpenLesson.ts` ← `portal/src/portal/teacher/lessons/own/openOwn.test.tsx`
 - `viewerFlags.ts` ← `portal/src/portal/teacher/lessons/viewerFlags.test.tsx`
 
 ## Related (all, generated)
