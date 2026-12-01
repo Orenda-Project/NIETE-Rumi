@@ -392,15 +392,17 @@ Feature: NIETE (ICT) WhatsApp bot — the /menu surface
   # Presentations are no longer routed (operator, 2026-10-20). Unit: tests/menu-match/*,
   # tests/handlers/slash-command-similarity.test.js. Eval on a week of production messages: the investigation's v1.
 
-  @e2e @menu @edge @wip @draft @P1 @M23
+  @e2e @menu @edge @P1 @M23
   Scenario: A slip of a command opens that command
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given the NIETE bot chat is open
     When I send "/assesments"
     Then the bot opens the Test Paper (the "Open app" button, or the assessment form when the app is off)
     And the bot does NOT reply conversationally
 
-  @e2e @menu @content-driven @wip @draft @P1 @M24
+  @e2e @menu @content-driven @P1 @M24
   Scenario: Naming a menu entry in words opens it
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given the NIETE bot chat is open
     When I send "Exam generator"
     Then the bot opens the Test Paper (the "Open app" button, or the assessment form when the app is off)
@@ -441,15 +443,17 @@ Feature: NIETE (ICT) WhatsApp bot — the /menu surface
     Then the bot opens the quiz menu (the same reply as "/quiz")
     And the "See what I do" list is not shown
 
-  @e2e @menu @negative @wip @draft @P2 @M26
+  @e2e @menu @negative @P2 @M26
   Scenario: An unknown one-word command gets "not sure" and the menu, never the AI chat
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given the NIETE bot chat is open
     When I send "/xyzzy"
     Then the bot reply contains "not sure which feature you meant"
     And the bot then opens the menu (the "Open app" Home button, or the "See what I do" list)
 
-  @e2e @ask @content-driven @wip @draft @P2 @M27
+  @e2e @ask @content-driven @P2 @M27
   Scenario: A presentation request is not promised
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given the NIETE bot chat is open
     When I send "make a presentation about photosynthesis"
     Then no presentation is started

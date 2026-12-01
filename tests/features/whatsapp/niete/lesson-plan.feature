@@ -1142,8 +1142,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # portal lib/linkSession.ts. Unit: tests/lp-v8/web-lessons-link.test.js, tests/lp-v8/web-lessons-portal-link.test.js,
     # portal PortalLayout.lessonsLink.test.tsx. Log: web_link.sent / web_link.open (area lessons). @wip.
 
-  @web @config-gated @negative @wip @draft @P1 @T252
+  @web @config-gated @negative @P1 @T252
   Scenario: With web lesson plans off, not listed, or the template failing, lesson plans are the Flow as before
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given "web_lessons_enabled" is false or absent, or "web_lessons_teachers" does not include me, or the template send fails
     When I ask for a lesson plan
     Then I get the lesson-plan catalogue Flow exactly as before, and no template
