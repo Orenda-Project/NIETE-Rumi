@@ -8,7 +8,7 @@ import { COACHING } from './copy';
 
 /**
  * bd-kcv8s5 — the quiz block at the foot of the teacher's ready Digital Coach report. Asked once, on mount
- * (portal.getReportQuizBlock). bd-8l7i23 (A217): today's button (`fallback`) is drawn on first paint; the answer
+ * (portal.getReportQuizBlock). bd-8l7i23: today's button (`fallback`) is drawn on first paint; the answer
  * replaces it only when it lands within ASK_WAIT_MS and the button has had no pointerdown, keydown or focus. A late
  * answer, or one after a touch, is ignored for this view (the next open asks again).
  *

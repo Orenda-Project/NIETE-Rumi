@@ -227,7 +227,7 @@ describe("the report page — the Make a quiz block", () => {
   });
 });
 
-// bd-8l7i23 (lead-review A217) — today's button is drawn on first paint. The block's answer replaces it only when it
+// bd-8l7i23 — today's button is drawn on first paint. The block's answer replaces it only when it
 // lands within 3 s AND the button has had no pointerdown, keydown or focus; otherwise today's button stays for this view.
 describe("ReportQuiz — today's button first, a swap only in time and untouched", () => {
   afterEach(() => { vi.useRealTimers(); });
