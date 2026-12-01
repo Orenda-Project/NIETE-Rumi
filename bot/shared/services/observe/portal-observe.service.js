@@ -237,7 +237,7 @@ function lessonOfArg(lesson) {
   // rubric stays FICO17 v6 (lessonIsPrimary); the class is only recorded (`observed`). Anything else is dropped.
   if (lesson.primary === true) {
     const pg = O.normGrade(lesson.grade);
-    const ps = O.normSubject(lesson.subject);
+    const ps = pg !== null && O.subjectOffered(pg, lesson.subject) ? O.normSubject(lesson.subject) : null;
     const observed = pg !== null && pg >= 1 && pg <= O.PRIMARY_MAX_GRADE ? { grade: pg, subject: ps || null } : null;
     return { primary: true, grade: null, subject: null, ...(observed ? { observed } : {}) };
   }
@@ -245,8 +245,8 @@ function lessonOfArg(lesson) {
   if (g === null || g <= O.PRIMARY_MAX_GRADE) return null;
   // bd-ra8xu.40 (operator, 12 Nov ~11:00): grades 9-12 stay on FICO, like grades 1-5: no subject, no FDE tool.
   // bd-31ziu8: the subject named is kept aside (named_subject) for a FICO-S visit, which decideStamp reads.
-  if (!O.isFdeGrade(g)) return { primary: true, grade: g, subject: null, named_subject: O.normSubject(lesson.subject) };
-  if (!O.normSubject(lesson.subject)) return null;
+  if (!O.isFdeGrade(g)) return { primary: true, grade: g, subject: null, named_subject: O.subjectOffered(g, lesson.subject) ? O.normSubject(lesson.subject) : null };
+  if (!O.normSubject(lesson.subject) || !O.subjectOffered(g, lesson.subject)) return null;
   // obs612/visit.js lessonFrom, from the pure rubric module (visit.js loads the database client at require time).
   const t = O.toolFor(g, lesson.subject);
   if (!t) return null;
@@ -372,14 +372,21 @@ async function lessonQuestion({ userId }, deps) {
   // bd-31ziu8: FICO-S on → grades 6-12 are all FICO-S lessons, and each is asked its subject (for the record).
   let ficoS = false;
   try { ficoS = !!(d.rubric.ficoSOn && (await d.rubric.ficoSOn(coach))); } catch (_) { ficoS = false; }
+  const subjectGrades = ficoS ? O.FICO_S_GRADES.slice() : O.FDE_GRADES.slice();
+  // bd-0kkp3i (queue #338): the grade-scoped subjects (Education and Tarjuma-tul-Quran, grades 11-12; no book behind them)
+  // come apart from `subjects`, as { '11': [keys], '12': [keys] }, only for grades that ask the subject at all; an older
+  // portal bundle that reads only `subjects` is unchanged, and with FICO-S off (6-8 ask) there is no such key.
+  const extraSubjects = Object.fromEntries(Object.entries(require('../../config/no-book-subjects').byGrade())
+    .filter(([g]) => subjectGrades.includes(Number(g))));
   return {
     status: 'ok',
     ask: true,
     rubric: ficoS ? 'fico_s' : 'fde',
     grades: O.GRADES.filter((g) => g > O.PRIMARY_MAX_GRADE),
     // bd-ra8xu.40: only FDE's grades (6-8) ask the subject; grades 9-12 are FICO lessons (FICO-S: all of 6-12).
-    subjectGrades: ficoS ? O.FICO_S_GRADES.slice() : O.FDE_GRADES.slice(),
-    subjects: O.SUBJECTS.map((x) => x.key),
+    subjectGrades,
+    subjects: O.SUBJECTS.filter((x) => !x.grades).map((x) => x.key),
+    ...(Object.keys(extraSubjects).length ? { extraSubjects } : {}),
   };
 }
 

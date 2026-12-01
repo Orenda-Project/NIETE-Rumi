@@ -10,6 +10,7 @@
  */
 
 const { clampLanguage } = require('../../../config/ux-strings');
+const NoBook = require('../../../config/no-book-subjects');
 
 const urDigits = (n) => String(n).replace(/[0-9]/g, (d) => String.fromCharCode(0x06F0 + Number(d)));
 
@@ -47,10 +48,12 @@ const SUBJECT_LABELS = {
   en: {
     english: 'English', urdu: 'Urdu', maths: 'Maths', science: 'Science', social_studies: 'Social Studies',
     islamiat: 'Islamiat', computer: 'Computer', other: 'Other',
+    ...Object.fromEntries(NoBook.NO_BOOK_SUBJECTS.map((x) => [x.key, x.en])),
   },
   ur: {
     english: 'انگریزی', urdu: 'اردو', maths: 'ریاضی', science: 'سائنس', social_studies: 'معاشرتی علوم',
     islamiat: 'اسلامیات', computer: 'کمپیوٹر', other: 'کوئی اور',
+    ...Object.fromEntries(NoBook.NO_BOOK_SUBJECTS.map((x) => [x.key, x.ur])),
   },
 };
 

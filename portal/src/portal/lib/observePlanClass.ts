@@ -39,6 +39,10 @@ export function gradeOf(raw: string | number | null | undefined): number | null 
 }
 
 const SUBJECT_RULES: ReadonlyArray<readonly [string, RegExp]> = [
+  // bd-0kkp3i (queue #338): Grade 11-12 subjects with no book — the exact FBISE names only, so "Islamic Education",
+  // "Health & Physical Education" and the like keep falling to the rules below (or to none).
+  ["tarjuma_tul_quran", /^tarjuma[ -]?(tul|ul)?[ -]?quran$|^translation of (the )?holy quran$|^ترجمۃ القرآن$|^ترجمہ قرآن$/],
+  ["education", /^education$|^تعلیم$/],
   ["computer", /computer|کمپیوٹر/],
   ["english", /english|انگریزی/],
   ["urdu", /urdu|اردو/],
