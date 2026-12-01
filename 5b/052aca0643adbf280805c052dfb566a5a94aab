@@ -1,2 +1,3 @@
 {"ts":"2026-12-01T08:40:49Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"5b052aca0643","branch":"bd-zrdvmi.98-staging","user":""}
 {"ts":"2026-12-01T08:40:49Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"5b052aca0643","branch":"bd-zrdvmi.98-staging","user":""}
+{"ts":"2026-12-01T08:41:06Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.0 in: impact.py spec_quality.py validate_specs.py check-scenario-coverage.py","sha":"5b052aca0643","branch":"bd-zrdvmi.98-staging","user":""}
