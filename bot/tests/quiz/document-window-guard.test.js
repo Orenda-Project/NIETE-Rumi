@@ -164,7 +164,7 @@ describe('the document_ready_v1 drafts (infrastructure/templates/drafts)', () =>
   });
   it('the catalog labels fill {{1}} in both languages', () => {
     expect(Guard.labelFor('docReadyQuizSheet', 'en', { topic: 'Fractions' })).toBe('Quiz sheet — Fractions');
-    expect(Guard.labelFor('docReadyQuizSheet', 'ur', { topic: 'کسریں' })).toBe('quiz شیٹ — کسریں');
+    expect(Guard.labelFor('docReadyQuizSheet', 'ur', { topic: 'کسریں' })).toBe('سبق کی quiz شیٹ — کسریں');
     expect(Guard.labelFor('docReadyRegister', 'xx', { label: 'GGPS', month: 'November', year: 2026 }))
       .toBe('Attendance register — GGPS, November 2026');
   });

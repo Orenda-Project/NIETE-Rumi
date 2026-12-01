@@ -21,6 +21,8 @@ const { logToFile } = require('../utils/logger');
 const AttendanceRegister = require('./attendance-register.service');
 const { loadStaffRoster } = require('./attendance-write.service');
 const { rosterLabel } = require('./classes/roster-label');
+// Logs carry the teacher's keyed reference, never the raw id (tests/setup/log-raw-ids).
+const logKey = (userId) => { try { return require('./quiz/web-quiz-kid').tk(userId); } catch (_) { return null; } };
 
 /** First 12 hex chars of a sha256 — enough to tell two registers apart in a log line. */
 function shortSha256(buf) {
@@ -269,7 +271,7 @@ async function deliverRegister({
     }
 
     if (windowClosed) {
-      logToFile('⚠️ Register generated but the 24 h window is closed — not sent as a file', { userId: who, subject: resolvedSubject, target, fileName, outcome: windowClosed }, 'warn');
+      logToFile('⚠️ Register generated but the 24 h window is closed — not sent as a file', { tk: logKey(who), subject: resolvedSubject, target, fileName, outcome: windowClosed }, 'warn');
       return { delivered: false, fileName, url, error: windowClosed };
     }
     if (!sentOk) {

@@ -18,6 +18,9 @@
 const { logToFile } = require('../utils/logger');
 const { parseTap } = require('./document-window-guard');
 
+// Logs carry the teacher's keyed reference, never the raw id (tests/setup/log-raw-ids).
+const logKey = (userId) => { try { return require('./quiz/web-quiz-kid').tk(userId); } catch (_) { return null; } };
+
 const REG_REF = /^(.+)_(\d{4}-(?:0[1-9]|1[0-2]))$/;
 
 function defaultDeps() {
@@ -45,28 +48,28 @@ async function handleTap(payload, from, user, deps = defaultDeps()) {
     if (tap.kind === 'quiz') {
       const owner = await deps.quizOwner(tap.ref);
       if (!owner || String(owner) !== String(userId)) {
-        logToFile('🚫 document_ready tap: quiz is not this teacher\'s — nothing sent', { quizId: tap.ref, userId }, 'warn');
+        logToFile('🚫 document_ready tap: quiz is not this teacher\'s — nothing sent', { quizId: tap.ref, tk: logKey(userId) }, 'warn');
         return true;
       }
       const out = await deps.resendQuiz(tap.ref, from);
-      logToFile('📨 document_ready tap: quiz hand-out resent', { quizId: tap.ref, userId, ok: Boolean(out && out.ok) });
+      logToFile('📨 document_ready tap: quiz hand-out resent', { quizId: tap.ref, tk: logKey(userId), ok: Boolean(out && out.ok) });
       return true;
     }
     if (tap.kind === 'reg') {
       const m = REG_REF.exec(tap.ref);
       if (!m) {
-        logToFile('⚠️ document_ready tap: register ref unreadable — nothing sent', { ref: tap.ref, userId }, 'warn');
+        logToFile('⚠️ document_ready tap: register ref unreadable — nothing sent', { ref: tap.ref, tk: logKey(userId) }, 'warn');
         return true;
       }
       const listId = m[1];
       const out = await deps.sendRegister({ userId, listId, month: m[2], staff: listId === 'staff' });
-      logToFile('📨 document_ready tap: register sent', { listId, month: m[2], userId, delivered: Boolean(out && out.delivered) });
+      logToFile('📨 document_ready tap: register sent', { listId, month: m[2], tk: logKey(userId), delivered: Boolean(out && out.delivered) });
       return true;
     }
-    logToFile('⚠️ document_ready tap: unknown kind — nothing sent', { kind: tap.kind, userId }, 'warn');
+    logToFile('⚠️ document_ready tap: unknown kind — nothing sent', { kind: tap.kind, tk: logKey(userId) }, 'warn');
     return true;
   } catch (err) {
-    logToFile('❌ document_ready tap failed', { kind: tap.kind, userId, error: err.message }, 'error');
+    logToFile('❌ document_ready tap failed', { kind: tap.kind, tk: logKey(userId), error: err.message }, 'error');
     return true;
   }
 }

@@ -2816,7 +2816,7 @@ const UX_STRINGS = {
   // (document-window-guard labelFor), never through resolveUx: a template parameter takes no direction mark.
   docReadyQuizSheet: {
     en: 'Quiz sheet — {topic}',
-    ur: 'quiz شیٹ — {topic}',
+    ur: 'سبق کی quiz شیٹ — {topic}',
   },
   docReadyRegister: {
     en: 'Attendance register — {label}, {month} {year}',
