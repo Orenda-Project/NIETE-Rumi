@@ -42,7 +42,7 @@ function seed(o = {}) {
       { id: 's2', student_id: OTHER, user_id: null, invited_by_student_id: null, share_code_id: 'sc1', quiz_id: 'src' },
     ],
     quiz_answers: [{ session_id: 's1', question_id: 'own1', is_correct: false }, { session_id: 's1', question_id: 'own2', is_correct: true }],
-    quizzes: [lp('src', 'Nouns'), lp('zA', 'Naming words'), lp('zB', 'Action words'), ...(o.rounds || [])],
+    quizzes: [lp('src', 'Nouns'), lp('zA', o.topicA || 'Naming words'), lp('zB', 'Action words'), ...(o.rounds || [])],
     quiz_questions: [qq('own1', 'src', 'S1', 'Own quiz question one about nouns?'), qq('own2', 'src', 'S2', 'Own quiz question two about verbs?'), ...pool],
     exam_question_bank: o.bank || [],
     textbooks: [], textbook_pages: [], ab_assignment: [], child_phone_bindings: [],
@@ -108,6 +108,17 @@ describe('finish', () => {
     out.items.forEach((i) => expect(i.worked).toMatch(new RegExp(`^Worked ${i.qid} from z[AB]$`)));
     expect(roundsOf()[0].meta.result).toEqual(out);
     expect(await Practice.finish({ st, round_id: r.round_id, answers: {} })).toEqual(out);
+    expect(out).not.toHaveProperty('video');
+  });
+  test('a missed topic with a reviewed video: the result names it; a blocked topic gets none', async () => {
+    seed({ topicA: 'Adjectives' });
+    const r = await Practice.start({ st, topics: ['Adjectives'] }, { now: NOW });
+    expect(roundsOf()[0].meta.round.items.every((i) => ['Adjectives', 'Action words'].includes(i.topic))).toBe(true);
+    const out = await Practice.finish({ st, round_id: r.round_id, answers: {} });
+    expect(out.video).toEqual({ vid: '434359d2-7cdb-4366-8477-c07be166faea', title: 'Words That Describe Nouns' });
+    seed({ topicA: 'Comparative and Superlative Adjectives' });
+    const b = await Practice.start({ st, topics: [] }, { now: NOW });
+    expect(await Practice.finish({ st, round_id: b.round_id, answers: {} })).not.toHaveProperty('video');
   });
   test('another child\'s round, or a quiz that is not a practice round → null', async () => {
     seed();
