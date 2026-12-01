@@ -885,9 +885,11 @@ async function handleSchoolPickSubmit(userId, screenData, flowToken) {
       await storeRegData(flowToken, { ...nextState, itu: { candidateId: offer.candidate.id, schoolId: school.id, state: offer.state, answer: null } });
       return {
         screen: 'IS_THIS_YOU',
-        // bd-apnnh2.28.2: an account in use is never linked on her word, so its question asks for a check.
+        // bd-apnnh2.28.4: a Yes links only an unused account; one in use, or used and gone quiet (silent), goes to a
+        // person at Finish (decide: record_active, record_used), so its question asks for a check. A state this code
+        // does not know never promises a link either.
         data: screenCopy('IS_THIS_YOU', language, {
-          name: firstName(fullName), school: schoolOption(school).title, last2: offer.candidate.last2, check: offer.state === 'active',
+          name: firstName(fullName), school: schoolOption(school).title, last2: offer.candidate.last2, check: offer.state !== 'unused',
         }),
       };
     }
