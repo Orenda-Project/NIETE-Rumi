@@ -1,1 +1,2 @@
 {"ts":"2026-12-01T11:31:51Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"86f5255b6608","branch":"bd-apnnh2.28.7-15821","user":"tariqtaleemabad"}
+{"ts":"2026-12-01T11:32:01Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.8.0 in: impact.py hook_notes.py select_e2e.py spec_sync.py stale_text.py data_writes.py validate_specs.py tenants_lite.py check-scenario-coverage.py","sha":"86f5255b6608","branch":"bd-apnnh2.28.7-15821","user":"tariqtaleemabad"}
