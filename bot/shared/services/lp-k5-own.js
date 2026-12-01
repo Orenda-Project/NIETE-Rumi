@@ -21,7 +21,7 @@
  * code after the reply (lp-own-fit); they never refuse and never cost another model call.
  */
 const { SIZES, RESOURCES, LEVELS, WAYS, MATERIALS_LINE } = require('./lp612-own-instruction');
-const { GRR_LINE, ROTE_LINE, YOU_DO_LINE, bookLine, PRIMARY_PURPOSES } = require('./lp612-own-ways');
+const { GRR_LINE, ROTE_LINE, YOU_DO_LINE, CHILDREN_LINE, TEACHER_ADDRESS_LINE, bookLine, PRIMARY_PURPOSES } = require('./lp612-own-ways');
 const { pagesLine } = require('./lp-k5-own-pages');
 const { k5GoalLines } = require('./lp-k5-own-goal');
 const { goalDayLines } = require('./lp-own-unit-day');
@@ -55,6 +55,10 @@ const NO_BOARD = new RegExp([
   `${UR_B}\\s*کی\\s*ضرورت\\s*نہیں`,
   `${EN_B}-free\\b`,
   '\\b(?:sign|notice|score|chess|card|dart)[ -]?board\\b',
+  // bd-ehz254.22 — the same signs in Urdu: a road-signs lesson was refused 3 times on prod, 30 Nov.
+  `(?:ہدایتی|انتباہی|معلوماتی|اشاراتی|سائن|نوٹس|ٹریفک)\\s*${UR_B}`,
+  `(?:ہدایت|ہدایات)\\s*دینے\\s*والے\\s*${UR_B}`,
+  `(?:سڑک|ٹریفک)\\s*(?:کے|کا|کی)\\s*${UR_B}`,
   // bd-snkn32.58.17 — "the board is not there" (بورڈ دستیاب نہیں / موجود نہیں / نہیں ہے): the plan honouring no board.
   `${UR_B}\\s*(?:دستیاب|موجود)?\\s*نہیں`,
   `${EN_B}\\s*(?:is\\s+)?not\\s+available`,
@@ -85,6 +89,8 @@ function system(lang) {
     'Always keep all five parts, hook, iDo, weDo, youDo and wrap, each with real teaching in it: change how each part is taught, never drop or empty a part. Inside a part, a field with nothing to say may be left out; never write a placeholder such as "not ready".',
     GRR_LINE, // in the make and the change alike (k5EditMessages uses this system)
     ROTE_LINE,
+    CHILDREN_LINE, // bd-snkn32.53 — the reviewer's 6B: a girl's and a boy's name, local places
+    TEACHER_ADDRESS_LINE, // bd-gz8uro — neutral address to the teacher
     language,
   ].join('\n');
 }
