@@ -17,7 +17,7 @@ const BANK = ['آم', 'باغ', 'قلم', 'ناک', 'کان', 'ہاتھ', 'دو�
   'پتنگ', 'چمچ', 'تالا', 'سورج', 'ہوا', 'دال', 'گھاس', 'مکھی', 'بکری', 'کیلا', 'انڈا', 'مور', 'بطخ', 'کتاب', 'بستہ', 'میز'];
 // English read-aloud words: Grade 1 book words of two to four letters, easy to read large (v29 G1 English read
 // cat, sun and dog aloud, all printed on the written paper: only Arabic words were ever replaced).
-const BANK_EN = ['pen', 'hen', 'bus', 'cup', 'jam', 'net', 'pig', 'box', 'fox', 'map', 'van', 'bed', 'leg', 'red', 'sit', 'hop',
+const BANK_EN = ['pen', 'hen', 'bus', 'cup', 'jam', 'net', 'fig', 'box', 'fox', 'map', 'van', 'bed', 'leg', 'red', 'sit', 'hop',
   'top', 'lip', 'nut', 'web', 'yes', 'big', 'run', 'hat', 'kid', 'lid', 'mud', 'tap', 'wet', 'zip', 'he', 'we', 'is', 'my', 'go'];
 const ARABIC = /[؀-ۿ]/;
 const LATIN = /^[A-Za-z]+$/;
