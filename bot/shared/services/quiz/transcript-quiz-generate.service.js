@@ -33,7 +33,9 @@ const { duplicateQuestionErrors, confirmsSameFact, solverDuplicateComplaint } = 
 const { answerLeakErrors, findLeaks, finalLeakRepair, settleLeakFaults } = require('./transcript-quiz-answer-leaks');
 const {
   teacherLanguageFor, quizLanguageFor, formatLessonDate, topicFor, lessonLabel, canonicalSubject,
+  needsLanguageAsk,
 } = require('./transcript-quiz-language');
+
 const { SESSION_SELECT, MIN_TRANSCRIPT_CHARS } = require('./transcript-quiz-offer.service');
 const {
   TRANSCRIPT, LP_V8, LP612, isPlanQuiz, lp612SourceOn, lessonSessionFor, failureCopyKey, digestFailureReason,
@@ -54,6 +56,17 @@ const ChildReasons = require('./transcript-quiz-child-reasons');
 const SloStamp = require('./quiz-slo-stamp');
 const Anchors = require('./quiz-anchors');
 const { completeJson } = require('./transcript-quiz-llm');
+
+/**
+ * bd-6sob7g — a recording's quiz language. Urdu and Islamiyat are never asked,
+ * so a language on their row is only a door's default (Teacher Home passes the
+ * PAGE's language): the subject rule wins. Every other subject was asked, and
+ * the row holds the teacher's choice.
+ */
+function recordingQuizLanguage(stored, subject, transcriptLanguage) {
+  const rule = quizLanguageFor(subject, transcriptLanguage);
+  return needsLanguageAsk(subject) ? (stored || rule) : rule;
+}
 
 /** The teacher of an lp_v8 quiz — the same fields SESSION_SELECT joins for a transcript quiz. */
 const LP_USER_SELECT = 'name, id, phone_number, preferred_language, grades_taught, subjects_taught';
@@ -2502,7 +2515,7 @@ async function processQuiz(quizId, payload, flight) {
     // The teacher's own choice, stored on the row when the language ask was
     // answered, outranks the subject rule. The rule is what a legacy row (or
     // a skipped ask) falls back to.
-    const language = lpLanguage || quiz.language || quizLanguageFor(r.digest.subject, session.transcript_language);
+    const language = lpLanguage || recordingQuizLanguage(quiz.language, r.digest.subject, session.transcript_language);
     quiz.language = language;
     quiz.subject = r.digest.subject;
     quiz.topic = topicFor(r.digest, language) || quiz.topic;
@@ -2517,7 +2530,16 @@ async function processQuiz(quizId, payload, flight) {
   if (quiz.status !== 'ready' || meta.step !== 'ready') {
     meta = await SloStamp.stamp(meta, { slideScript, quizId, quizSource });
   }
-  const language = quiz.language || quizLanguageFor(digest.subject, session.transcript_language);
+  const language = isLp
+    ? (quiz.language || quizLanguageFor(digest.subject, session.transcript_language))
+    : recordingQuizLanguage(quiz.language, digest.subject, session.transcript_language);
+  // A retry holding its digest (the home page's English on an Islamiyat lesson):
+  // the row and everything after it follow the subject rule too.
+  if (quiz.language && language !== quiz.language) {
+    quiz.language = language;
+    quiz.topic = topicFor(digest, language) || quiz.topic;
+    await updateQuiz(quizId, { language, topic: quiz.topic || 'Lesson' });
+  }
   // A complaint logged by the authoring loop can quote a person's name (a
   // URDU_NAME_LATIN line, a rejected teacher note): each is logged hashed (D4).
   const redactLog = logRedactor(digest, nameLexicon(digest).lessonWords);
