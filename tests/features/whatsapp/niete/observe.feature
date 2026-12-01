@@ -767,7 +767,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the send-report step is where it stands, and the steps before it open with what they hold
     And she can send the report from the portal
 
-  @e2e @config-gated @no-mock-driver @P1 @OBS69
+  @e2e @config-gated @unit-only @P1 @OBS69
   Scenario: A coach carries her WhatsApp observation on in the portal
     Given a coach in the portal_coach_v2 pilot recorded an observation on WhatsApp with /observe and its draft is ready
     When she checks the draft, records the talk with the teacher and sends the report, all in the portal
@@ -775,7 +775,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     And the teacher receives her report on WhatsApp
     And the coach receives nothing on WhatsApp about the steps she took in the portal
 
-  @e2e @config-gated @no-mock-driver @negative @P1 @OBS70
+  @e2e @config-gated @unit-only @negative @P1 @OBS70
   Scenario: A WhatsApp prompt for a step the coach took in the portal no longer acts on it
     Given a coach tapped "debrief now" on WhatsApp for an observation, so WhatsApp is waiting for her voice note
     When she records that talk in the portal instead

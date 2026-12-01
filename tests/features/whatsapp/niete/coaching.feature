@@ -459,7 +459,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # replays recorded vendor answers, so it could only replay whatever spelling was recorded. Covered at unit
   # level by tests/coaching/corpus-time-anchor.test.js (prompt anchors + the deterministic normaliser) and run
   # on the chrome lane.
-  @e2e @wip @draft @content-driven @no-mock-driver @P2 @COA78
+  @e2e @wip @draft @content-driven @P2 @COA78 @unit-only
   Scenario: An Urdu reflective question places the moment with «قریب», never the misspelling «کریب»
     Given the NIETE bot chat is open
     And my account language is Urdu
@@ -474,7 +474,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # @no-mock-driver: whether the question and the card put her in a gendered verb is a property of the live
   # model's answer to the new prompt; the mock lane replays recorded vendor answers. Covered at unit level by
   # tests/coaching/gender-neutral-urdu-address.test.js (detector, the rewrite, the card's one regeneration).
-  @e2e @wip @draft @content-driven @no-mock-driver @P1 @COA79
+  @e2e @wip @draft @content-driven @P1 @COA79 @unit-only
   Scenario: An Urdu reflective question and commitment card never put the teacher in a gendered verb
     Given the NIETE bot chat is open
     And my account language is Urdu
@@ -708,7 +708,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And nothing else about coaching is sent to me today
     And my answer is stored as "no" on today's ask
 
-  @e2e @config-gated @no-mock-driver @lp-ask @P1 @COA80
+  @e2e @config-gated @lp-ask @P1 @COA80 @unit-only
   Scenario: A Grades 1–5 lesson plan read in the teacher app brings the same coaching ask
     Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
     And no coaching ask has been sent to me today
@@ -722,7 +722,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # the open time as the delivery time. No switch (bd-2wgr3d.22.1). Event
     # coaching_ask.app_open {outcome, reason}. Unit: tests/lp-v8/lp-coaching-ask-app-open.test.js.
 
-  @e2e @config-gated @no-mock-driver @lp-ask @negative @P1 @COA81
+  # @unit-only: needs a portal app open and a same-day WhatsApp delivery, then the coaching-ask sweep after its delay;
+  # the mock lane has no portal and cannot move the sweep clock. Unit: tests/lp-v8/lp-coaching-ask-app-open.test.js
+  @e2e @config-gated @lp-ask @negative @P1 @COA81 @unit-only
   Scenario: A lesson plan taken in the app and on WhatsApp the same day brings one coaching ask
     Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
     And I opened a Grades 1–5 lesson plan in the teacher app this morning and the coaching ask was booked
@@ -734,7 +736,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
 
   # ADDED 2026-11-22 (bd-pdwwk4.2). @no-mock-driver: the mock lane cannot age the teacher's last message past
   # 24 hours. Executed through the real sweeper in tests/qfix-offers/held-path.test.js.
-  @e2e @config-gated @no-mock-driver @lp-ask @negative @P2 @COA141
+  @e2e @config-gated @lp-ask @negative @P2 @COA141 @unit-only
   Scenario: A coaching ask held back because my window closed says so on its row
     Given I took a lesson plan before 14:00 PKT and the coaching ask was booked
     And my last message to the bot was more than 24 hours before the sweep that would send it
@@ -924,7 +926,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # the asset served at the open), newest use first, one row per lesson. No switch (bd-2wgr3d.22.1).
     # Unit: tests/coaching/fidelity/recent-fidelity-lps-app-opens.test.js.
 
-  @e2e @wip @draft @no-mock-driver @P1 @COA83
+  @e2e @wip @draft @P1 @COA83 @unit-only
   Scenario: A lesson I record in the teacher app sends no step messages to my WhatsApp, only the report
     Given the NIETE bot chat is open on a teacher who can record in the teacher app
     When I record a 20-minute lesson in the teacher app and send it
@@ -939,7 +941,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # Unit: tests/observe/bd-5rz1v.6.9-portal-observation-no-step-messages.test.js,
     # tests/coaching/bd-s7c31y-portal-report-no-step-messages.test.js.
 
-  @e2e @wip @draft @no-mock-driver @P1 @COA84
+  @e2e @wip @draft @P1 @COA84 @unit-only
   Scenario: A report section the analysis could not complete says "not assessed", never 0
     Given the NIETE bot chat is open on a teacher
     And the analysis of my recording comes back without one of its four sections, even after one retry
@@ -992,7 +994,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # and body, plus one quick-reply button. training.feature T1240–T1243 cover the tap and the quiz.
   # @no-mock-driver: the mock lane cannot age the teacher's last message past 24 hours, and the sibling template is
   # not approved on any WABA yet. Executed with Meta mocked in tests/qfix-offers/closed-window-offer.test.js.
-  @e2e @wip @draft @config-gated @no-mock-driver @P1 @COA140
+  @e2e @wip @draft @config-gated @P1 @COA140 @unit-only
   Scenario: With my window closed, my report arrives once, with the same picture and words, plus "Make a quiz"
     Given I have not written to the bot for more than 24 hours and my coaching report is ready
     And app_settings "quiz_offer_closed_window" names a report quiz template

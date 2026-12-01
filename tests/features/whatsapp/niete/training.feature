@@ -582,7 +582,7 @@ Feature: NIETE (ICT) Teacher Training
 
   # @no-mock-driver: the late check fires at the next 07:00 PKT through the scheduled report job; the mock lane
   # cannot move the clock. bot/tests/workers/video-quiz-report-late-finishers.test.js drives it through the worker.
-  @e2e @quiz @config-gated @wip @draft @no-mock-driver @P2 @T1196
+  @e2e @quiz @config-gated @wip @draft @P2 @T1196 @unit-only
   Scenario: Children who finish after my class report reach me the next morning
     Given app_settings "video_quiz_late_report" is on with k 5
     And my class report for a quiz went out yesterday
@@ -594,8 +594,8 @@ Feature: NIETE (ICT) Teacher Training
     # first-finished since the last report, cap_per_day). Logs report_followup{n_late,k,mode} and
     # report_sent{trigger:'followup'}. @wip.
 
-  # @no-mock-driver: same 07:00 scheduled check as the scenario above; executed in the same worker test.
-  @e2e @quiz @config-gated @wip @draft @no-mock-driver @P2 @T1197
+  # @unit-only: same 07:00 scheduled check as the scenario above. Unit: bot/tests/workers/video-quiz-report-late-finishers.test.js
+  @e2e @quiz @config-gated @wip @draft @P2 @T1197 @unit-only
   Scenario: Fewer late finishers than the switch's k send nothing, and the switch off is today's one report
     Given my class report for a quiz went out yesterday
     And 4 children finished it after the report
@@ -609,7 +609,7 @@ Feature: NIETE (ICT) Teacher Training
 
   # @no-mock-driver: the ask is a WhatsApp Flow / list tap racing a scheduled job; executed in
   # bot/tests/workers/video-quiz-report-late-finishers.test.js and bot/tests/quiz/report-not-through.test.js.
-  @e2e @quiz @wip @draft @no-mock-driver @P2 @T1198
+  @e2e @quiz @wip @draft @P2 @T1198 @unit-only
   Scenario: Asking for the report from /quiz early does not cancel the automatic class report
     Given the NIETE bot chat is open and children have started my quiz
     When I ask for its report from /quiz before the 12 hours are up
@@ -620,7 +620,7 @@ Feature: NIETE (ICT) Teacher Training
 
   # @no-mock-driver: the review queue is written by the nightly key job and read when the class report is built (PDF);
   # the mock lane has neither. Executed in bot/tests/quiz/web-quiz/report-key-review.test.js through generate().
-  @e2e @quiz @config-gated @wip @draft @no-mock-driver @P2 @T1199
+  @e2e @quiz @config-gated @wip @draft @P2 @T1199 @unit-only
   Scenario: A question whose answer key is under review is in my class report without a "right answer"
     Given app_settings "video_quiz_report_key_review" is on
     And most of my class got a question wrong whose answer key is waiting for a person to check it
@@ -1317,7 +1317,7 @@ Feature: NIETE (ICT) Teacher Training
     # which overran 400 ms on every staging open (app and DB in different regions). It no longer asks whether a quiz can
     # be made: "Quiz this" asks that when tapped. Every read logs teacher_home.lesson_title {named, ms, reads}.
 
-  @quiz @no-mock-driver @P1 @T118
+  @quiz @P1 @T118 @unit-only
   Scenario: "Quiz this" on an Urdu lesson from an English home page makes an Urdu quiz
     Given I am a registered teacher whose home page is in English
     And a Grade 1 Urdu lesson plan was sent to me on WhatsApp
@@ -1503,7 +1503,7 @@ Feature: NIETE (ICT) Teacher Training
 
   # @no-mock-driver: needs a paper the model writes; the mock lane replays no assessment-generation
   # cassette. tests/assessment/drawn-items-picture.test.js executes the drop and the prompt.
-  @e2e @flow @draft @no-mock-driver @P2 @T1245
+  @e2e @flow @draft @P2 @T1245 @unit-only
   Scenario: On a paper from the book, a question that needs a picture comes with it or is left off
     Given the NIETE bot chat is open and I have opened the assessment generator
     And I have chosen Grade 5, Science and pages that have a labelled diagram
@@ -1515,7 +1515,7 @@ Feature: NIETE (ICT) Teacher Training
     # with no diagram data and each one cost a paid picture call that could not draw anything.
   # @no-mock-driver: needs a paper the model writes. tests/assessment/mcq-answer-check.test.js
   # executes the check: an answer that is not one of its options is matched or the item dropped.
-  @e2e @flow @draft @no-mock-driver @P2 @T1247
+  @e2e @flow @draft @P2 @T1247 @unit-only
   Scenario: Each MCQ on a plain paper has one right option, and its answer is that option
     Given the NIETE bot chat is open and I have opened the assessment generator
     And I have chosen Grade 4, Science and the pages to cover
@@ -1525,7 +1525,7 @@ Feature: NIETE (ICT) Teacher Training
 
   # @no-mock-driver: needs a paper the model writes; the mock lane replays no assessment-generation
   # cassette. tests/assessment/answer-key-marks.test.js and the key goldens execute the renderer.
-  @e2e @flow @draft @no-mock-driver @P2 @T697
+  @e2e @flow @draft @P2 @T697 @unit-only
   Scenario: The answer key says what each question and each part of a passage is worth
     Given the NIETE bot chat is open and I have opened the assessment generator
     And I have chosen a class, a subject and the pages to cover
@@ -1567,7 +1567,7 @@ Feature: NIETE (ICT) Teacher Training
   # @no-mock-driver (all four): the mock lane cannot age the teacher's last message past 24 hours, and the report
   # quiz template is not approved on any WABA yet. Executed with the network mocked in
   # tests/qfix-offers/closed-window-offer.test.js and tests/qfix-offers/report-quiz-tap-webhook.test.js.
-  @e2e @quiz @config-gated @wip @draft @no-mock-driver @P1 @T1240
+  @e2e @quiz @config-gated @wip @draft @P1 @T1240 @unit-only
   Scenario: With my window closed, my coaching report carries "Make a quiz", and one tap makes the quiz
     Given app_settings "quiz_offer_closed_window" names an approved report quiz template
     And I recorded a lesson long enough for a quiz and have not written to the bot for more than 24 hours
@@ -1580,7 +1580,7 @@ Feature: NIETE (ICT) Teacher Training
     # handleOfferButton(yes): the language ask or straight to generating, as a "Yes" tap. The tap opens the
     # window, so neither the once-per-teacher rule nor the window check applies to it. @wip.
 
-  @e2e @quiz @config-gated @wip @draft @no-mock-driver @negative @P1 @T1241
+  @e2e @quiz @config-gated @wip @draft @negative @P1 @T1241 @unit-only
   Scenario: With the switch off, or the quiz template refused, my report is today's report template
     Given I recorded a lesson long enough for a quiz and have not written to the bot for more than 24 hours
     When app_settings "quiz_offer_closed_window" is missing, not an object or unreadable
@@ -1592,7 +1592,7 @@ Feature: NIETE (ICT) Teacher Training
     # share_send.dry_run with the button it would have sent and never calls Meta. A report that carries the lesson
     # clip keeps its own template and button, and gets no quiz button. @wip.
 
-  @e2e @quiz @config-gated @wip @draft @no-mock-driver @P2 @T1242
+  @e2e @quiz @config-gated @wip @draft @P2 @T1242 @unit-only
   Scenario: A "Make a quiz" tap always gets a true answer
     Given my coaching report reached me as the report template with a "Make a quiz" button
     When I tap it after I already made that lesson's quiz from /quiz
@@ -1605,7 +1605,7 @@ Feature: NIETE (ICT) Teacher Training
     # allowed) -> failureCopyKey(reason, 'transcript'). handleReportQuizTap: transcript_quiz.report_tap
     # {outcome: not_owner} and nothing sent. @wip.
 
-  @e2e @quiz @config-gated @wip @draft @no-mock-driver @P1 @T1243
+  @e2e @quiz @config-gated @wip @draft @P1 @T1243 @unit-only
   Scenario: A quiz offer held for a closed window is on record, and is taken up again when I come back
     Given app_settings "quiz_offer_closed_window" has "trace" on
     And I have not written to the bot for more than 24 hours when my lesson's quiz offer is due
@@ -1624,7 +1624,7 @@ Feature: NIETE (ICT) Teacher Training
   # the share template goes in (users.preferred_language, else en). Meta filed the Urdu URL-button versions as
   # MARKETING, so the production map names en only. Executed with Meta mocked in
   # tests/qfix-offers/report-page-send.test.js (describe 'quiz_page_template per language').
-  @e2e @quiz @config-gated @wip @draft @no-mock-driver @P1 @T112
+  @e2e @quiz @config-gated @wip @draft @P1 @T112 @unit-only
   Scenario: With my window closed, the report that opens the quiz page comes only in a language that has its template
     Given app_settings "quiz_offer_closed_window" has "report_page" on and names the quiz-page template for English only
     And I recorded a lesson long enough for a quiz and have not written to the bot for more than 24 hours
@@ -1886,7 +1886,7 @@ Feature: NIETE (ICT) Teacher Training
     Then my report counts each child's first finished score, as the class league table does
     And the quiz itself is not changed, so another teacher's WhatsApp class on the same lesson video keeps counting each child's latest finish
     But my own preview on the web does not make my WhatsApp class a web class
-    # CHANGED 2026-10-05: the rule is chosen per class code from that code's sessions (attemptRuleFor: a child session with a device_ref), never stored on quizzes.meta (a video-bank quiz is one row shared by every teacher). Unit: tests/quiz/web-quiz/report-web-arm-first-finish.test.js. @wip.
+    # CHANGED 2026-10-05: the rule is chosen per class code from that code's sessions (attemptRuleFor: a child session with a device_ref), never stored on quizzes.meta (a video-bank quiz is one row shared by every teacher). Unit: bot/tests/quiz/web-quiz/report-web-arm-first-finish.test.js. @wip.
 
   @api @quiz @web @wip @draft @P1 @T109 @no-mock-driver
   Scenario: The quiz page lists the options in the one order every other surface uses
@@ -1896,7 +1896,7 @@ Feature: NIETE (ICT) Teacher Training
     And each option keeps its own letter, so the right answer, the feedback and the pictures stay with it
     # ADDED 2026-10-05: web-quiz.service questionPayload -> inDisplayOrder (video-quiz-render displayOrder). @wip.
 
-  @api @quiz @web @wip @draft @P1 @T145 @no-mock-driver
+  @api @quiz @web @wip @draft @P1 @T145 @unit-only
   Scenario: The quiz page shows the lesson video when the video bank's rows name another bucket of ours
     Given a video-bank quiz whose lesson video row names a different bucket on our own R2 endpoint
     And the same video key exists in this deployment's bucket
@@ -1908,7 +1908,7 @@ Feature: NIETE (ICT) Teacher Training
   # Identity v2 (app_settings web_quiz_identity = "v2"): a child says the name they are called by and is
   # matched inside the ONE class my hand-out was for. Server: web-quiz.service startSession / getQuiz /
   # whoPlayed / fixWho / whoClass, web-quiz-identity (matcher + class resolver), web-quiz-identity-roster
-  # (roster read + nonAttempters). Unit: tests/quiz/web-quiz/web-quiz-identity-session.test.js,
+  # (roster read + nonAttempters). Unit: bot/tests/quiz/web-quiz/web-quiz-identity-session.test.js,
   # web-quiz-non-attempters.test.js, web-quiz-identity.test.js; tests/setup/web-quiz-v2-identity-migration.test.js.
 
   @api @quiz @web @config-gated @wip @draft @P1 @T410 @no-mock-driver
@@ -2098,14 +2098,14 @@ Feature: NIETE (ICT) Teacher Training
     And a complete publish is stamped with the voice version so it is not redone, while a partial one is retried later
     # ADDED 2026-10-05: web-quiz-publish ensureQuizAudio (in-process dedupe, 15 min retry), PARTS_FB xa..xd, meta.web.audio_v; getQuiz calls it unawaited. @wip.
 
-  @api @quiz @web @wip @draft @P2 @T172 @no-mock-driver
+  @api @quiz @web @wip @draft @P2 @T172 @unit-only
   Scenario: A web quiz's clips are stored small, so a child's data goes further
     Given the voice vendor returns a clip at about 57 kbps
     When the read-aloud clips are published
     Then each clip is stored as mono Opus at 24 kbps (about 10 KB for a 3.5-second line), with the same words heard
     And a quiz recorded in the older format gets the small clips on its next open
 
-  @api @quiz @web @wip @draft @P1 @T173 @no-mock-driver
+  @api @quiz @web @wip @draft @P1 @T173 @unit-only
   Scenario: A web quiz's clips are recorded by the worker when the teacher is handed the web link
     Given the web quiz is on for a teacher
     When the teacher is handed a quiz's web link (after a lesson, or "send to my class" for a video quiz)
@@ -2133,7 +2133,7 @@ Feature: NIETE (ICT) Teacher Training
     # token module signs one. The code is the same in both channels, so QUIZ-<code> still works in WhatsApp.
     # Unit: tests/quiz/web-quiz-link.test.js. @wip.
 
-  @api @quiz @web @wip @draft @P1 @T107 @no-mock-driver
+  @api @quiz @web @wip @draft @P1 @T107 @unit-only
   Scenario: A web-arm quiz carries web items written from its own source, and WhatsApp is unchanged
     Given the web quiz is switched on for me and app_settings "web_quiz_items_v2" is true
     When my class quiz is made from my lesson
@@ -2263,7 +2263,7 @@ Feature: NIETE (ICT) Teacher Training
     And a friend's challenge code still counts toward the class it came from, as before
     # web-quiz.service resolveCode (collapse only with an inviter) + startSession (from_st; no schedule for a "more videos" code). @wip.
 
-  @api @quiz @wip @draft @config-gated @P1 @T130 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P1 @T130 @unit-only
   Scenario: With the author gates on, every quiz question carries the moment of my lesson that holds its answer
     Given app_settings "quiz_author_gates_v2" is true
     When my class quiz is made from my lesson (a recording, a K-5 lesson plan or a 6-12 lesson plan)
@@ -2276,7 +2276,7 @@ Feature: NIETE (ICT) Teacher Training
     # rewrite, then the salvage); counts in quizzes.meta.source_fidelity. Applies to the WhatsApp rows, so to both arms.
     # Unit: tests/quiz/quiz-source-fidelity.test.js, tests/quiz/quiz-source-fidelity-generate.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P1 @T131 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P1 @T131 @unit-only
   Scenario: With the author gates on, a grade 1-2 question is short enough for a beginning reader
     Given app_settings "quiz_author_gates_v2" is true
     And my lesson is for grade 1 or 2
@@ -2284,7 +2284,7 @@ Feature: NIETE (ICT) Teacher Training
     Then no question is longer than 8 words, and a longer one is re-written shorter
     # STEM_TOO_LONG_G12 in transcript-quiz-source-fidelity.js; the web page voices the stem (read.stem). @wip.
 
-  @api @quiz @wip @draft @config-gated @P2 @T132 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P2 @T132 @unit-only
   Scenario: With the author gates on, a slip in my lesson is not taught to the children
     Given app_settings "quiz_author_gates_v2" is true
     And something said in my lesson about a fact was wrong
@@ -2293,7 +2293,7 @@ Feature: NIETE (ICT) Teacher Training
     And the slip is recorded on the quiz for my report to use later, and nothing in my report changes yet
     # teaching_error per question -> quizzes.meta.source_fidelity.teaching_errors [{question, said, correct, quote}]. @wip.
 
-  @api @quiz @wip @draft @config-gated @P1 @T121 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P1 @T121 @unit-only
   Scenario: With the author gates on, a question that is wrong, unanswerable or about the teacher is rewritten, never sent
     Given app_settings "quiz_author_gates_v2" is true
     When my class quiz is made from my lesson
@@ -2308,7 +2308,7 @@ Feature: NIETE (ICT) Teacher Training
     # existing targeted rewrite); STRICT_KEY_RULE in transcript-quiz-key-verify; readTextFaults in web-quiz-items normaliseItem.
     # Unit: tests/quiz/quiz-author-gates-v2.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P1 @T220 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P1 @T220 @unit-only
   Scenario: With the author gates on, a question that is only too long or uses a word the class said in English letters never costs my class the quiz
     Given app_settings "quiz_author_gates_v2" is true
     And my lesson is for grade 2 and the quiz writer keeps a question longer than eight words
@@ -2319,7 +2319,7 @@ Feature: NIETE (ICT) Teacher Training
     # transcript-quiz-validator termScriptErrors (URDU_TRANSLITERATED / URDU_ROMAN), generate IN_PLACE_FAULT + isSoft,
     # runSourceFidelity kept_soft. Unit: tests/quiz/quiz-author-gates-translit-soft.test.js, quiz-author-gates-fail-soft.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P1 @T221 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P1 @T221 @unit-only
   Scenario: With the author gates on, a wrong answer the quiz cannot afford to lose is replaced by a new question from my lesson
     Given app_settings "quiz_author_gates_v2" is true
     And the checks find more wrong answers than the quiz can leave out and still keep six questions
@@ -2331,7 +2331,7 @@ Feature: NIETE (ICT) Teacher Training
     # transcript-quiz-generate replaceFromSource, used by runSourceFidelity, runKeyCheck and runKeyVerify; REPLACE_RULE in
     # transcript-quiz-rewrite. Unit: tests/quiz/quiz-author-gates-fail-soft.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P2 @T222 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P2 @T222 @unit-only
   Scenario: With the author gates on, one question never gives away the answer to a later one
     Given app_settings "quiz_author_gates_v2" is true
     And something the child reads before a later question states its answer: an earlier question, its right option, its explanation, or the feedback on one of its wrong options
@@ -2349,7 +2349,7 @@ Feature: NIETE (ICT) Teacher Training
     # LEAK_REPAIR in transcript-quiz-rewrite.
     # Unit: tests/quiz/quiz-author-gates-answer-leak.test.js, tests/quiz/quiz-author-gates-cross-item-leaks.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P2 @T223 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P2 @T223 @unit-only
   Scenario: With the author gates on, a question asks about the idea, not about what the lesson said
     Given app_settings "quiz_author_gates_v2" is true
     And a question begins "The lesson mentioned that…" or asks "according to the lesson"
@@ -2362,7 +2362,7 @@ Feature: NIETE (ICT) Teacher Training
     # generate META_FAULT (soft, in place); META_REPAIR in transcript-quiz-rewrite.
     # Unit: tests/quiz/quiz-author-gates-meta-stem.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P2 @T224 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P2 @T224 @unit-only
   Scenario: With the author gates on, a named character in my lesson keeps their own words
     Given app_settings "quiz_author_gates_v2" is true
     And my lesson plan says "Ahmed WAS WRITING his letter, the phone rang"
@@ -2373,7 +2373,7 @@ Feature: NIETE (ICT) Teacher Training
     # transcript-quiz-named-pronouns namedAntecedent; lp-quiz-digest degender/carry/lessonExcerpts { authorGates };
     # transcript-quiz-pedagogy genderedTeacherForms { authorGates }. Unit: tests/quiz/quiz-author-gates-named-pronouns.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P2 @T225 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P2 @T225 @unit-only
   Scenario: With the author gates on, a "why" question's answer gives the lesson's own reason
     Given app_settings "quiz_author_gates_v2" is true
     And a question asks why or how, and its answer gives a reason whose words my lesson never says
@@ -2384,7 +2384,7 @@ Feature: NIETE (ICT) Teacher Training
     # transcript-quiz-source-fidelity inventedReason (SOURCE_QUOTE_NO_REASON) in questionFaults, run by runSourceFidelity.
     # Unit: tests/quiz/quiz-source-fidelity-reason.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P2 @T226 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P2 @T226 @unit-only
   Scenario: With the author gates on, a question never offers two options of the same amount
     Given app_settings "quiz_author_gates_v2" is true
     And a question's right answer is "4/8" and one of its wrong options is "1/2"
@@ -2395,7 +2395,7 @@ Feature: NIETE (ICT) Teacher Training
     # transcript-quiz-validator equalValueOption (q-named "duplicate options" -> the distinct-options rewrite).
     # Unit: tests/quiz/quiz-author-gates-equal-options.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P1 @T227 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P1 @T227 @unit-only
   Scenario: With the author gates on, my class never loses the quiz because of faults that ship anyway
     Given app_settings "quiz_author_gates_v2" is true
     And the last attempt left one question with a real fault and four questions with only a soft fault, such as "He" in a word problem about a child in the story
@@ -2406,7 +2406,7 @@ Feature: NIETE (ICT) Teacher Training
     # transcript-quiz-generate salvageWithoutBadFigures (isSoft skip, v2); transcript-quiz-named-pronouns lookback in
     # transcript-quiz-pedagogy. Unit: tests/quiz/quiz-author-gates-fail-soft.test.js, quiz-author-gates-named-pronouns.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P2 @T244 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P2 @T244 @unit-only
   Scenario: With the author gates on, a question re-asked because another gave its answer away is built on a line of my lesson
     Given app_settings "quiz_author_gates_v2" is true
     And one question of my quiz gives away the answer of a later one
@@ -2416,7 +2416,7 @@ Feature: NIETE (ICT) Teacher Training
     And with the setting absent or false, the quiz is made exactly as before
     # transcript-quiz-generate withLessonMoments, applied to every rewrite call with the gates on.
     # Unit: tests/quiz/quiz-author-gates-leak-moments.test.js. @wip.
-  @api @quiz @wip @draft @config-gated @P2 @T246 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P2 @T246 @unit-only
   Scenario: With the author gates on, my class quiz is topped back up to seven questions from my lesson
     Given app_settings "quiz_author_gates_v2" is true
     And the checks after the author leave my quiz with fewer than seven questions
@@ -2429,7 +2429,7 @@ Feature: NIETE (ICT) Teacher Training
     # transcript-quiz-generate runTopUp (replaceFromSource on appended slots), after the final leak step; meta.top_up.
     # Unit: tests/quiz/quiz-author-gates-top-up.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P2 @T241 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P2 @T241 @unit-only
   Scenario: With the author gates on, a young child hears reasons short enough to follow
     Given app_settings "quiz_author_gates_v2" is true
     And my class is in grade 1 to 5
@@ -2451,7 +2451,7 @@ Feature: NIETE (ICT) Teacher Training
     # lp-quiz-digest title_ur (quiz-child-title cleanUrduTitle); web-quiz.service getQuiz pageTopic.
     # Unit: bot/tests/quiz/web-quiz/web-quiz-urdu-title.test.js, tests/quiz/lp-quiz-digest.test.js. @wip.
 
-  @api @quiz @wip @draft @config-gated @P2 @T242 @no-mock-driver
+  @api @quiz @wip @draft @config-gated @P2 @T242 @unit-only
   Scenario: With the author gates on, a question never points at a picture my class cannot see
     Given app_settings "quiz_author_gates_v2" is true
     And a question supposes or describes a picture ("If a diagram shows…", "The image shows…", "according to the chart", "the shaded part") but carries none
@@ -2469,7 +2469,7 @@ Feature: NIETE (ICT) Teacher Training
     When a child opens the quiz from my link
     Then the child plays three questions, and the score and the "answered at least half" rule count three
     And a question that says "Look at the picture" and has its own picture is played with the picture
-    # web-quiz.service loadQuestions (playable: quiz-picture-words pointsAtPicture + hasPicture). Unit: tests/quiz/web-quiz/web-quiz.service.test.js, tests/quiz/quiz-picture-words.test.js. @wip.
+    # web-quiz.service loadQuestions (playable: quiz-picture-words pointsAtPicture + hasPicture). Unit: bot/tests/quiz/web-quiz/web-quiz.service.test.js, tests/quiz/quiz-picture-words.test.js. @wip.
 
   @api @quiz @web @wip @draft @P1 @T111 @no-mock-driver
   Scenario: The recorded voice on my web quiz says plain words, never maths code
@@ -2488,7 +2488,7 @@ Feature: NIETE (ICT) Teacher Training
     And my report shows the name and class from my class list, counting each child's first finished score
     And the quiz page never receives my class list: one roll number answers with at most three first names and their animals
     But with the switch off, or without a class list, children pick or type their names as before
-    # ADDED 2026-10-05: web-quiz-roster.js (rosterOn, loadRoster, byRoll, byName, nearName); web-quiz.service getQuiz cls.roster + startSession body.roll / roster chips. Unit: tests/quiz/web-quiz/web-quiz-roster.test.js. @wip.
+    # ADDED 2026-10-05: web-quiz-roster.js (rosterOn, loadRoster, byRoll, byName, nearName); web-quiz.service getQuiz cls.roster + startSession body.roll / roster chips. Unit: bot/tests/quiz/web-quiz/web-quiz-roster.test.js. @wip.
 
   @api @quiz @web @wip @draft @P1 @T212 @no-mock-driver
   Scenario: A child of one of my classes is never offered as a child of my other class
@@ -2499,7 +2499,7 @@ Feature: NIETE (ICT) Teacher Training
     Then the child first taps their class, or "My class is not here", and only that class is searched
     And "Is this you?" asks about one child at a time with "Yes, it's me" and "No, I'm someone else", never two "Yes" buttons
     And when two children of the class share a first name, each card shows that child's roll number
-    # ADDED 2026-10-06: web-quiz-roster.js pickList / onlyList; web-quiz.service oneClass (quizzes.list_id, grade), which_class 409, body.list; wq.js whichClass + one-at-a-time isThisYou. Unit: tests/quiz/web-quiz/web-quiz-roster.test.js, dashboard/tests/web-quiz-roll.service.test.js. @wip.
+    # ADDED 2026-10-06: web-quiz-roster.js pickList / onlyList; web-quiz.service oneClass (quizzes.list_id, grade), which_class 409, body.list; wq.js whichClass + one-at-a-time isThisYou. Unit: bot/tests/quiz/web-quiz/web-quiz-roster.test.js, dashboard/tests/web-quiz-roll.service.test.js. @wip.
 
   @api @quiz @web @wip @draft @P1 @T210 @no-mock-driver
   Scenario: On my own preview link I see who played and can fix a child who typed a name not on my list
@@ -2510,7 +2510,7 @@ Feature: NIETE (ICT) Teacher Training
     Then that play becomes Danish's, and my report shows Danish with the class list's name and class
     And if Danish had already finished, my report keeps Danish's first finish
     But nobody without my preview link can see or change the list
-    # ADDED 2026-10-05: web-quiz.service whoPlayed / fixWho (E11, signed p token), routes /api/internal/wq/who + /who/fix. Unit: tests/quiz/web-quiz/web-quiz-who-played.test.js. @wip.
+    # ADDED 2026-10-05: web-quiz.service whoPlayed / fixWho (E11, signed p token), routes /api/internal/wq/who + /who/fix. Unit: bot/tests/quiz/web-quiz/web-quiz-who-played.test.js. @wip.
 
   @api @quiz @web @wip @draft @P2 @T213 @no-mock-driver
   Scenario: My "Who played?" tells me first how my class did and who has not played
@@ -2519,7 +2519,7 @@ Feature: NIETE (ICT) Teacher Training
     Then I see "12 of 30 played", the class average, and the question most children missed
     And I see who on my list has not played yet, by first name and roll number only
     And my preview link's pages say "FOR TEACHERS" and do not greet me like a child
-    # ADDED 2026-10-06: web-quiz.service whoPlayed summary / not_played / hardestQuestion; wq.js teacherLanding + whoPlayed; web-quiz-brand subTeacher. Unit: tests/quiz/web-quiz/web-quiz-who-played.test.js, dashboard/tests/web-quiz-who-played-page.service.test.js, dashboard/tests/web-quiz-teacher-landing.service.test.js. @wip.
+    # ADDED 2026-10-06: web-quiz.service whoPlayed summary / not_played / hardestQuestion; wq.js teacherLanding + whoPlayed; web-quiz-brand subTeacher. Unit: bot/tests/quiz/web-quiz/web-quiz-who-played.test.js, dashboard/tests/web-quiz-who-played-page.service.test.js, dashboard/tests/web-quiz-teacher-landing.service.test.js. @wip.
 
   @api @quiz @web @wip @draft @P2 @T211 @no-mock-driver
   Scenario: A child's practice round never shows a score the class league does not keep
@@ -2530,7 +2530,7 @@ Feature: NIETE (ICT) Teacher Training
     # ADDED 2026-10-05: web-quiz.service finishSession card.practice + card.kept; wq.js card(). Unit: web-quiz-roster.test.js, dashboard/tests/web-quiz-practice-card.service.test.js. @wip.
 
 
-  @api @quiz @wip @draft @P1 @T270 @no-mock-driver
+  @api @quiz @wip @draft @P1 @T270 @unit-only
   Scenario: A quiz from a v9 lesson plan is written from that lesson plan, the version I was given
     Given I was sent a K-5 lesson plan from the v9 renders (a version stamped after v8, such as "ch37_2Oct")
     And the HTML of that exact version has been ingested as its quiz source
@@ -2544,7 +2544,7 @@ Feature: NIETE (ICT) Teacher Training
     # Unit: tests/quiz/lp-v9-html-source.test.js, tests/quiz/lp-quiz-generate-v9-source.test.js,
     # bot/tests/lp-v8/ingest-lp-v9-html.test.js. @wip — needs a v9 delivery on the driver number.
 
-  @api @quiz @negative @wip @draft @P2 @T271 @no-mock-driver
+  @api @quiz @negative @wip @draft @P2 @T271 @unit-only
   Scenario: A lesson-plan quiz whose source is missing says which source, and never borrows another version
     Given a quiz for one of my lessons is being made and no source is stored for the version I was given
     When the quiz cannot be made
@@ -3128,7 +3128,7 @@ Feature: NIETE (ICT) Teacher Training
 
   # @no-mock-driver: the day-3 retest is made by the quiz_retest sweep on a timer and authored by the model in the
   # worker; the mock lane drives inbound WhatsApp only. Executed in tests/quiz/quiz-anchors*.test.js.
-  @quiz @config-gated @no-mock-driver @wip @draft @P2 @T1248
+  @quiz @config-gated @wip @draft @P2 @T1248 @unit-only
   Scenario: My class's day-3 quiz asks two questions from its first quiz again, word for word
     Given app_settings "quiz_anchor_items" is true
     And my class played the quiz I made from a lesson three days ago
@@ -3140,7 +3140,7 @@ Feature: NIETE (ICT) Teacher Training
     # quiz-anchors.carry appends the copies and records meta.anchor_items [{key, external_id, from_question_id}], so a
     # class's change on a skill is compared on the same item. Unit: tests/quiz/quiz-anchors*.test.js.
 
-  @quiz @config-gated @no-mock-driver @wip @draft @P2 @T1249
+  @quiz @config-gated @wip @draft @P2 @T1249 @unit-only
   Scenario: With the repeat-question switch off, the day-3 quiz is made exactly as before
     Given app_settings "quiz_anchor_items" is false, missing, or anything but JSON true
     When the day-3 follow-up quiz for my lesson is made
@@ -3178,7 +3178,7 @@ Feature: NIETE (ICT) Teacher Training
     When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
     Then the result screen is today's, with no "Practise for your test" door
     And a maths or science quiz, a grade 6 quiz or a friend's challenge never shows the door either
-    # ADDED 2026-11-27 (bd-ek4vxb.1). Unit: bot/tests/quiz/test-practice/arm.test.js, door.test.js.
+    # ADDED 2026-11-27 (bd-ek4vxb.1). Unit: bot/tests/quiz/test-practice/arm.test.js, door-seam.test.js.
 
   @quiz @config-gated @no-mock-driver @data @wip @draft @P2 @T1254
   Scenario: With the switch on, a child in arm B practises five fresh questions for the test
@@ -3191,7 +3191,7 @@ Feature: NIETE (ICT) Teacher Training
     And the round is saved as a quiz for that child marked as a practice round, with the child's answers and score
     And after 3 rounds that day the door says there are no rounds left
     # ADDED 2026-11-27 (bd-ek4vxb.1): data — a quizzes row with meta.kind 'practice' (insert at start, update at
-    # finish). Unit: bot/tests/quiz/test-practice/service.test.js, freshness-cap.test.js, round.test.js.
+    # finish). Unit: bot/tests/quiz/test-practice/service-seam.test.js, freshness-cap.test.js, round.test.js.
 
   @quiz @config-gated @no-mock-driver @data @wip @draft @P2 @T1255
   Scenario: Two phones that share a child get the same practice arm
