@@ -361,8 +361,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
   # Data steps (bd-5b3u70.8, data E2E): "no other teacher's account is added, changed or removed" and "no number has two
   # accounts" are read from the run's own database around Finish; her new account and the "other account" are the
   # scenario's own. Off the run's own database they read NOT CHECKED in the evidence and never decide the verdict.
-  @e2e @wip @draft @flow @P1 @destructive @R24
+  @e2e @flow @P1 @destructive @R24
   Scenario: A first-time registrant next to an unused account in her name is asked "Is this you?"
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am a fresh test teacher with the "Is this you?" switch on for my account
     And my school has one unused account in my name, made with a number ending in 47
@@ -370,8 +371,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     Then the next screen asks "Is this you?" with my first name, the school and the digits 47
     And it shows nothing else about that account
 
-  @e2e @wip @draft @flow @P1 @destructive @R25 @data
+  @e2e @flow @P1 @destructive @R25 @data
   Scenario: Yes on an unused account links my number to it
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given I was asked "Is this you?" about an unused account at my school
     When I answer "Yes, it's mine" and finish the Flow
     Then registration completes on that account, which now opens with my number
@@ -380,8 +382,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     And no other teacher's account is added, changed or removed
     And no number has two accounts
 
-  @e2e @wip @draft @flow @P2 @R26 @data
+  @e2e @flow @P2 @R26 @data
   Scenario Outline: An answer that cannot be acted on safely asks for a check and moves nothing
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given I was asked "Is this you?" about <the account> at my school
     When I answer "<answer>" and finish the Flow
     Then registration completes on my own account and both accounts keep their numbers
@@ -394,8 +397,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
       | an unused account                        | I'm not sure   |
       | an account that holds a training record  | Yes, it's mine |
 
-  @e2e @wip @draft @flow @P2 @R27 @data
+  @e2e @flow @P2 @R27 @data
   Scenario: No keeps both accounts
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given I was asked "Is this you?" about an unused account at my school
     When I answer "No, it's someone else's" and finish the Flow
     Then registration completes on my own account and the other account is unchanged
@@ -403,15 +407,17 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     And no other teacher's account is added, changed or removed
     And no number has two accounts
 
-  @e2e @wip @draft @flow @negative @P2 @R28
+  @e2e @flow @negative @P2 @R28
   Scenario: An account used in the last 30 days is never offered
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given I am a fresh test teacher with the "Is this you?" switch on for my account
     And my school has an account in my name that sent a message 3 days ago
     When I open the registration Flow, type my name and pick that school
     Then the next screen is the classes screen, with no "Is this you?" question
 
-  @e2e @wip @draft @flow @edge @P3 @R29 @data
+  @e2e @flow @edge @P3 @R29 @data
   Scenario: A session opened on the previous form finishes without the question
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given I opened the registration Flow before v6 was published, and my school has an unused account in my name
     When I pick that school and finish the Flow
     Then the next screen after the school is the classes screen, and registration completes as before
