@@ -1,0 +1,2 @@
+{"ts":"2026-12-01T14:55:17Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe,attendance,child-test,fde-board-pattern spec_sync=true","sha":"15498fc7eb12","branch":"bd-0wxqmc-sbx","user":""}
+{"ts":"2026-12-01T14:55:30Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe,attendance,child-test,fde-board-pattern spec_sync=true","sha":"15498fc7eb12","branch":"bd-0wxqmc-sbx","user":""}
