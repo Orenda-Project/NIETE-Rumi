@@ -567,6 +567,77 @@ Feature: Teacher lesson plans
     When she opens a ready-made plan, or another teacher's plan from the shelf
     Then no "How good was this plan?" card is shown
 
+  # bd-snkn32.2 (q462, 30 Nov) — a tester asked how to change her plan from the plan itself: "Change this plan" existed but
+  # went away once the section cards loaded. Component proof: OwnSections.test.tsx ("keeps Change this plan first").
+  @OWNCH01 @draft @config-gated
+  Scenario: Her own plan shows "Change this plan" first, marked out, above the section cards
+    Given the teacher app v2 and "portal_lp_make_own" are on for her
+    And she has a finished plan of her own with 2 changes left
+    When it opens from its waiting screen
+    Then the first thing under the action row is an indigo card "Change this plan (2 left)"
+    And the section cards follow it, each with "Change this section (2 left)"
+
+  # bd-snkn32.22 (q462) — the same plan reopened by its key or from a lesson row carries what the viewer needs, as Home's
+  # card does (bd-snkn32.21). Component proof: own/openOwn.test.tsx.
+  @OWNCH02 @draft @config-gated
+  Scenario: Her own plan reopened from Recent or a lesson row still offers "Change this plan"
+    Given the teacher app v2 and "portal_lp_make_own" are on for her
+    And she has a finished plan of her own with 1 change left
+    When she opens it from Recent Lesson Plans, or from its lesson's row
+    Then the viewer shows "Change this plan (1 left)"
+    When she opens an ordinary ready-made plan the same way
+    Then no "Change this plan" is shown
+
+  # bd-25gsco (q462) — the app's Urdu name for Make my own is the bot's «اپنا پلان بنائیں» in the app's vocabulary
+  # (plan is «لیسن پلان» on every screen). Component proof: own/copy.test.ts.
+  @OWNCH03 @draft @config-gated
+  Scenario: In Urdu, Make my own is named «اپنا لیسن پلان بنائیں»
+    Given the teacher app v2 and "portal_lp_make_own" are on for her and her app is in Urdu
+    When she opens Lesson Plans
+    Then the Make my own card and its first screen's heading read «اپنا لیسن پلان بنائیں»
+
+  # bd-m8zwt1.14 (q462) — testers saw a "not found" answer on every plan open (slow 3G noise). A plan with nothing to
+  # mark is now a plain yes. Server proof: tests/portal/bd-fmf24g.15-teacher-notices.test.js.
+  @OWNCH04 @draft @config-gated
+  Scenario: Opening a plan never gets a "not found" answer from the notices
+    Given the teacher app v2 is on for her
+    When she opens her own plan, a cached ready-made plan, or a plan she got on WhatsApp
+    Then the app's "she opened it" call is answered yes, never "not found"
+
+  # bd-snkn32.55 (q469): live 16-30 Nov, 60 teachers opened "Change this plan" 90 times and sent 4 changes. At 360 px
+  # the box for her words sat under the grey button, and the button never said why it was grey. The parts are now
+  # chips, the button always answers, and picking a part puts the cursor in the box.
+  # Unit: portal/src/portal/teacher/lessons/own/ChangePage.test.tsx.
+  @OWNCH05 @draft @config-gated
+  Scenario: Change this plan fits above the button and says what is missing
+    Given the teacher app v2 is on and Make my own is on for her
+    And she is on "Change this plan" for her own plan on a 360 px phone
+    Then the parts, the box for her words and the Change my plan button are all on the first screen
+    When she taps Change my plan before selecting a part
+    Then she is told "First select the part to change." and nothing is sent
+    When she selects We do
+    Then the cursor is in the box for her words
+
+  # bd-snkn32.55 — the second silent stop: a part picked, too few words. Unit: ChangePage.test.tsx ("a part but no words").
+  @OWNCH06 @draft @config-gated
+  Scenario: Change this plan with too few words asks for more and sends nothing
+    Given the teacher app v2 is on and Make my own is on for her
+    And she is on "Change this plan" for her own plan on a 360 px phone
+    And she has selected We do
+    When she types "more games" and taps Change my plan
+    Then she is told "Please say a little more about what should change."
+    And the cursor is in the box for her words
+    And no change is sent and her changes left stay the same
+
+  # bd-snkn32.55 — "Change this section" on a section card, grades 6-12 (six parts, the longest list).
+  @OWNCH07 @draft @config-gated
+  Scenario: A grades 6-12 section card opens Change this plan with its part selected and the box on screen
+    Given the teacher app v2 is on and Make my own is on for her
+    And her own grades 6-12 plan is open in the viewer on a 360 px phone
+    When she taps "Change this section" on the Activity card
+    Then Activity is selected
+    And the box for her words and the Change my plan button are on the first screen
+
   # bd-2q8l2u (operator, sandbox 19 Nov: Make my own "shows only chapters 4 onwards"). The app kept one window scroll
   # across screens, so a chapter list opened part-way down when she had scrolled Grade and subject to reach her subject.
   # TeacherPage now opens every new page at its top. Unit: portal/src/portal/teacher/TeacherPage.scroll.test.tsx.
@@ -918,6 +989,16 @@ Feature: Teacher lesson plans
     Then she sees "The lesson plan kept using a board. If you have one, tick Board in your answers. Or select another teaching way."
     And the same page in Urdu shows the Urdu line, and a failure with any other code shows the old message
 
+  # bd-ehz254.22 (sweep 30 Nov): on live, 3 own plans on a road-signs lesson were refused OWN_NEEDS_BOARD because the
+  # plan named the book's "ہدایتی بورڈ" (sign board). Unit: tests/lp612/bd-ehz254-22-urdu-sign-board.test.js.
+  # Hand-written (@draft): carry over on regeneration.
+  @OWN18 @draft @config-gated
+  Scenario: A grades 1-5 own plan about road signs is not refused as a board use
+    Given portal_lp_make_own is on and she did not tick Board in her answers
+    When she makes her own Urdu plan for a lesson about road signs and the plan names "ہدایتی بورڈ" from the book
+    Then the plan is made and is not refused with OWN_NEEDS_BOARD
+    And a plan that says "بورڈ پر لکھیں" is still refused
+
   # bd-zrdvmi.70 (25 Nov) — ICT feedback sheet rows 986 and 984: no copy of a plan to read without internet once
   # WhatsApp PDFs were switched off for ICT and GB (21 Nov). The plan screen's button saves the PDF on her phone.
   # Component proof: ViewerPage.download.test.tsx, lessonPlanOpen.test.ts; server: tests/portal/bd-zrdvmi.70-download-pdf.test.js.
@@ -931,3 +1012,50 @@ Feature: Teacher lesson plans
     Then the phone saves the plan as a PDF file named for the lesson, rather than only showing it
     And with the internet off she can open that file from her phone's downloads
     And while a lesson is recording there is no Download PDF
+
+  # A plan opened in the teacher app and its WhatsApp survey (moved from whatsapp/niete/lesson-plan.feature, bd-q8wt5e.42).
+  # They need the portal and the bot together, so they run on the web lane (driver .claude/qa/web/flows/
+  # teacher-lessons-app-survey.cjs). The open is the viewer's /pdf read: the demo stack has no plan PDFs, so the viewer
+  # falls back to it, and that read records the open and tells the bot.
+  @L71 @e2e @config-gated @slow @P1
+  Scenario: A plan I read in the teacher app gets the same "Was it useful?" survey on WhatsApp
+    Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
+    And I messaged the bot within the last 24 hours to ask for a Grades 1–5 lesson plan
+    And that lesson plan has not been delivered to me on WhatsApp
+    When I open it from the "Open in app" button and the plan opens in the teacher app
+    Then about 30 seconds later the chat receives the same "Was it useful?" survey, with the same "👍 Yes, useful" and "👎 Not really" buttons, that a WhatsApp-delivered plan gets
+    And tapping 👍 is acknowledged by a 🙏 reaction on my tap, and my answer is stored against that lesson plan
+    # bd-qvevax.2: since 12 Oct the app link replaced the WhatsApp delivery, and only deliveries asked
+    # the survey (lp_feedback 613/day → 49/day). The portal tells the bot an open happened — its viewer, or a
+    # hand-off to another app, which only ever starts inside the app (bd-2wgr3d.22.1)
+    # (POST /api/internal/lp/open-survey); the bot hands over to the SAME survey services. Grades 6–12
+    # behave the same (survey keyed by segment + language). Needs the portal AND a teacher-app session,
+    # so it cannot run on the WhatsApp-only mock lane or the Chrome lane alone.
+    # Unit: tests/lp-v8/app-open-survey.test.js, tests/portal/lp-open-survey-trigger.test.js.
+    # The same open also books the coaching ask a WhatsApp-delivered Grades 1–5 plan books (coaching.feature
+    # @COA80/@COA81; tests/lp-v8/lp-coaching-ask-app-open.test.js).
+
+  @L91 @e2e @config-gated @negative @P1
+  Scenario: Opening the same plan in the app a second time asks nothing
+    Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
+    And I opened a lesson plan in the teacher app and its "Was it useful?" survey has arrived
+    When I open the same lesson plan in the teacher app again an hour later
+    Then no second "Was it useful?" survey arrives for it
+    # One survey per teacher per plan: an earlier open of the plan, viewer or hand-off (either language for
+    # 6–12), is the guard (skip reason earlier_open). Another plan is still surveyed.
+
+  @L92 @e2e @config-gated @negative @P1
+  Scenario: A plan that was already delivered to me on WhatsApp is not asked about again when I open it in the app
+    Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
+    And a lesson plan was delivered to me on WhatsApp and its survey was asked there
+    When I open that same lesson plan in the teacher app
+    Then no "Was it useful?" survey arrives for it
+    # Skip reason delivered_on_whatsapp (niete_lp_downloads 'sent' / niete_lp612_deliveries surface 'whatsapp').
+
+  @L93 @e2e @config-gated @negative @P1
+  Scenario: Outside my 24-hour WhatsApp window a plan opened in the app sends nothing, not even a template
+    Given the NIETE bot chat is open on a teacher who has not messaged the bot for more than 24 hours
+    When I open a lesson plan in the teacher app
+    Then the chat receives no "Was it useful?" survey and no template message
+    # Skip reason window_closed: a survey is never worth a paid template to someone who has not spoken
+    # for a day. She normally IS inside the window, because she asked for the link on WhatsApp.

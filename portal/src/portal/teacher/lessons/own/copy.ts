@@ -117,6 +117,8 @@ export const OWN_COPY = {
   whatToChange: 'What should change?',
   changeHint: 'Say what to do differently, in your own words.',
   changeMyPlan: 'Change my plan',
+  /** bd-snkn32.55 — Change my plan tapped before a part is picked. */
+  pickPart: 'First select the part to change.',
   /* her plan, section by section */
   changeSection: (n: number) => `Change this section (${n} left)`,
   changed: 'Changed',
@@ -154,14 +156,14 @@ export const OWN_COPY = {
   },
 } as const;
 
-const OWN_COPY_UR: Words<typeof OWN_COPY> = {
-  makeMyOwn: 'اپنا بنائیں',
+export const OWN_COPY_UR: Words<typeof OWN_COPY> = {
+  makeMyOwn: 'اپنا لیسن پلان بنائیں',
   lessonPlanFive: 'لیسن پلان · تقریباً 1 منٹ',
   chooseOne: 'ایک چنیں',
   readyMade: 'تیار لیسن پلان',
   readyMadeHint: 'اپنے باب کا پہلے سے لکھا ہوا لیسن پلان کھولیں',
   makeOwnHint: 'اپنی کلاس کے لیے لیسن پلان بنائیں، تقریباً 1 منٹ میں',
-  title: 'اپنا بنائیں',
+  title: 'اپنا لیسن پلان بنائیں',
   ok: 'ٹھیک ہے',
   pages: 'کتاب کے صفحات',
   day: 'کون سا دن؟',
@@ -246,6 +248,7 @@ const OWN_COPY_UR: Words<typeof OWN_COPY> = {
   whatToChange: 'کیا تبدیل ہو؟',
   changeHint: 'اپنے الفاظ میں بتائیں کہ کیا مختلف کرنا ہے۔',
   changeMyPlan: 'میرا لیسن پلان تبدیل کریں',
+  pickPart: 'پہلے وہ حصہ چنیں جسے تبدیل کرنا ہے۔',
   changeSection: (n: number) => `یہ حصہ تبدیل کریں · ${n} باقی`,
   changed: 'تبدیل شدہ',
   unchanged: 'بغیر تبدیلی',
@@ -294,7 +297,7 @@ export const OWN_COPY_ENTRY: CopyEntry = {
     // bd-snkn32.14 — the two shapes are named in full: "one period" vs "double" is the whole choice.
     'addNext', 'extends.one_period', 'extendHints',
     // bd-snkn32.15 — Change this plan: its titles and questions, and each refusal she is told about, are sentences.
-    'changeThisPlan', 'changeTitle', 'whichPart', 'whatToChange', 'changeHint', 'changeMyPlan', 'usedBoth', 'refusals', 'madeRefused',
+    'changeThisPlan', 'changeTitle', 'whichPart', 'whatToChange', 'changeHint', 'changeMyPlan', 'pickPart', 'usedBoth', 'refusals', 'madeRefused',
     // the unified flow: questions, hints, guardrail lines and the book's states are sentences; a resource
     // or way named for a subject classroom, and a label carrying its method in brackets, run past four words.
     'tickAll', 'resourceNames612', 'objectsHint612', 'ways.writing', 'ways.phonics', 'ways.exam_fde', 'grrLine', 'purposeHints', 'purposeHintsK5', 'pickHint', 'levelHints',

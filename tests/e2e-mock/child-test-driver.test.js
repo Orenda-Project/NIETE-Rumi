@@ -25,8 +25,9 @@ function specIds() {
   for (const l of lines) {
     const t = l.trim();
     if (!t.startsWith('@')) continue;
-    const m = t.match(/@(CT\d{2})\b/);
-    if (m) (t.includes('@no-mock-driver') ? excused : ids).push(m[1]);
+    const m = t.match(/@(CT\d{2,3})\b/);   // CT01–CT316: a two-digit pattern missed every id from CT100 on
+    // @unit-only excuses the mock lane like @no-mock-driver (bd-q8wt5e.40): no E2E lane drives it, unit tests do.
+    if (m) (/@(no-mock-driver|unit-only)\b/.test(t) ? excused : ids).push(m[1]);
   }
   return { ids, excused };
 }
@@ -47,8 +48,11 @@ describe('child-test driver: spec binding', () => {
   test('the driver records exactly the spec ids, minus the @no-mock-driver ones', () => {
     const { ids, excused } = specIds();
     expect(ids.length).toBeGreaterThan(20);
-    expect(driver.SCENARIOS.map((s) => s[0])).toEqual(ids);
-    expect(excused).toEqual(['CT32']);
+    // As sets: the driver lists its ids in the order it drives them, which is not always the spec's.
+    expect([...driver.SCENARIOS.map((s) => s[0])].sort()).toEqual([...ids].sort());
+    expect(excused).toContain('CT32');
+    // the Jugnu door is driven on the mock lane (bd-q8wt5e.41.6), never excused
+    for (const id of ['CT304', 'CT307', 'CT308', 'CT309', 'CT310', 'CT312', 'CT314', 'CT316']) expect(ids).toContain(id);
   });
 });
 
