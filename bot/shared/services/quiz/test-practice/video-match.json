@@ -1,0 +1,356 @@
+{
+ "checked": "2026-12-01",
+ "source": "prod student_videos (migration done, English G1-5) + quizzes quiz_source=video status=ready",
+ "rows": [
+  {
+   "grade": 1,
+   "pattern": "demonstrative|\\bthis\\b.*\\bthat\\b",
+   "vid": "400cfcd1-292a-4fe4-a296-2ed71d013233",
+   "title": "This, That, These and Those"
+  },
+  {
+   "grade": 1,
+   "pattern": "adjective|describing word",
+   "vid": "25772e9e-61a4-40a0-a490-dd72a11daa51",
+   "title": "Describing Words Like Big, Small and Happy"
+  },
+  {
+   "grade": 1,
+   "pattern": "\\bpronouns?\\b|\\bhe\\b.*\\bshe\\b",
+   "vid": "6c8eb953-2c88-4d8d-93c3-ac4eef76d253",
+   "title": "Using He, She, It, Him and Her"
+  },
+  {
+   "grade": 1,
+   "pattern": "\\bnoun|naming word",
+   "vid": "1e411665-a3a9-4954-b85f-bfd961bf8880",
+   "title": "Nouns: Person, Place or Thing"
+  },
+  {
+   "grade": 1,
+   "pattern": "\\bverb|action word",
+   "vid": "7764d0f1-6314-453d-ae2c-9ec9a667f2ec",
+   "title": "Action Words Are Verbs"
+  },
+  {
+   "grade": 1,
+   "pattern": "plural",
+   "vid": "e99ada77-0d76-4d48-9962-77e3ad20a571",
+   "title": "Making Plurals With -s and -es"
+  },
+  {
+   "grade": 1,
+   "pattern": "position word|preposition",
+   "vid": "59a4922e-c72f-4f98-a836-b55228cb78fa",
+   "title": "Prepositions: On, In, Under, Behind, Near"
+  },
+  {
+   "grade": 1,
+   "pattern": "sight word|tricky word",
+   "vid": "938f1df3-a29b-422a-8067-fc699e0a11ff",
+   "title": "Reading Tricky Words Like I, A, Is and He"
+  },
+  {
+   "grade": 1,
+   "pattern": "word famil|-at\\b",
+   "vid": "5030bcdd-ab72-406b-a207-9e3cdc8ed8fb",
+   "title": "Words Ending in 'at'"
+  },
+  {
+   "grade": 1,
+   "pattern": "vowel",
+   "vid": "b7a99b0c-0be5-4895-bdfb-7eefc4f1d0c4",
+   "title": "Short and Long Vowels"
+  },
+  {
+   "grade": 1,
+   "pattern": "alphabet",
+   "vid": "a16efcfb-cfc8-42b2-88e3-59fea240471f",
+   "title": "Putting Words in Alphabetical Order"
+  },
+  {
+   "grade": 2,
+   "pattern": "adjective",
+   "vid": "9ba6e14a-9223-4be1-95c1-64a19025277b",
+   "title": "Describing Words"
+  },
+  {
+   "grade": 2,
+   "pattern": "\\barticle",
+   "vid": "9fdf1656-04b2-4d7d-baff-9f498d0c6ddb",
+   "title": "When to Use A and An"
+  },
+  {
+   "grade": 2,
+   "pattern": "gender|masculine|feminine",
+   "vid": "dfb42057-8121-417d-91d0-e32e1d7f7bf6",
+   "title": "Masculine and Feminine Nouns"
+  },
+  {
+   "grade": 2,
+   "pattern": "possessive",
+   "vid": "83f1d99d-f21a-4183-a48f-9868b72824bf",
+   "title": "Possessive Pronouns"
+  },
+  {
+   "grade": 2,
+   "pattern": "\\bnoun",
+   "vid": "be65504a-06df-4ad1-9a73-46674dabad01",
+   "title": "Naming Words for People, Places and Things"
+  },
+  {
+   "grade": 2,
+   "pattern": "preposition|position word",
+   "vid": "b30d62cf-c0f1-499a-bdf0-e5b56c386ffa",
+   "title": "Prepositions of Place"
+  },
+  {
+   "grade": 2,
+   "pattern": "5 ?w|question word|wh-?question",
+   "vid": "4db42eeb-a728-4567-8cbf-0daa5c9699c2",
+   "title": "What, Where, When, Who and Why"
+  },
+  {
+   "grade": 2,
+   "pattern": "action word|daily routine",
+   "vid": "acf246c9-d142-475b-b675-f35de1c09ccb",
+   "title": "Action Words"
+  },
+  {
+   "grade": 2,
+   "pattern": "\\bam\\b.*\\bis\\b.*\\bare\\b|helping verb",
+   "vid": "d91b0a4a-d7ae-490f-8e79-223adf2be8c1",
+   "title": "Am, Is and Are"
+  },
+  {
+   "grade": 2,
+   "pattern": "\\bhas\\b.*\\bhave\\b",
+   "vid": "9ac216d0-939e-485c-bfb3-18821dced3bf",
+   "title": "Using Has and Have"
+  },
+  {
+   "grade": 2,
+   "pattern": "modal|\\bcan\\b.*\\bmay\\b",
+   "vid": "c81a352b-4aa2-4c50-9d73-853309e5ae8c",
+   "title": "Can, Cannot, May and May Not"
+  },
+  {
+   "grade": 2,
+   "pattern": "\\bthis\\b.*\\bthat\\b|demonstrative",
+   "vid": "5277fdf2-9d98-4d93-814e-ee99d18e5645",
+   "title": "This, That, These, Those, Here and There"
+  },
+  {
+   "grade": 3,
+   "pattern": "comparative|superlative|degree",
+   "vid": null
+  },
+  {
+   "grade": 3,
+   "pattern": "adjective",
+   "vid": "434359d2-7cdb-4366-8477-c07be166faea",
+   "title": "Words That Describe Nouns"
+  },
+  {
+   "grade": 3,
+   "pattern": "adverb",
+   "vid": "ca9b6d2b-5648-44c3-aeb4-67e413a86d27",
+   "title": "Words That Describe Verbs and Adjectives"
+  },
+  {
+   "grade": 3,
+   "pattern": "\\barticle",
+   "vid": "19655a3f-55b1-4ccc-8d8a-e045c2f618f0",
+   "title": "Using A, An and The"
+  },
+  {
+   "grade": 3,
+   "pattern": "blend",
+   "vid": "2e4df4d1-d015-4c85-a35e-b556521c4840",
+   "title": "Blends: Bl, Fl, Pl, Br, Cr, Dr, St, Sk, Nk, Ng"
+  },
+  {
+   "grade": 3,
+   "pattern": "conjunction|connector|joining word",
+   "vid": "afe40bdb-3873-451e-8e62-3c997140fae8",
+   "title": "Joining Words: And, But, Or, Because"
+  },
+  {
+   "grade": 3,
+   "pattern": "plural",
+   "vid": "229bf78f-b7d7-4dfa-a13e-c51494fd5ada",
+   "title": "Making Plurals With -es"
+  },
+  {
+   "grade": 3,
+   "pattern": "punctuation|capital",
+   "vid": "9e60347c-4937-412b-82c8-d113ccda667c",
+   "title": "Punctuation Marks and Capital Letters"
+  },
+  {
+   "grade": 3,
+   "pattern": "present perfect",
+   "vid": null
+  },
+  {
+   "grade": 3,
+   "pattern": "helping verb",
+   "vid": "9a3b23ec-89a3-4093-aa43-638ac0d9cf05",
+   "title": "Helping Verbs: Am, Is, Are"
+  },
+  {
+   "grade": 3,
+   "pattern": "tense|\\bpast\\b|\\bpresent\\b",
+   "vid": "c0820352-ce5b-4ef1-82f3-03f68cb28542",
+   "title": "Past and Present Tense"
+  },
+  {
+   "grade": 3,
+   "pattern": "synonym|antonym|opposite",
+   "vid": "24b03a59-bf82-4ff0-9e99-ddafb7536f62",
+   "title": "Synonyms and Antonyms: Same and Opposite Meanings"
+  },
+  {
+   "grade": 3,
+   "pattern": "homophone",
+   "vid": "297c0c44-2924-453c-84cd-c28268048576",
+   "title": "Homophones: Words That Sound the Same"
+  },
+  {
+   "grade": 3,
+   "pattern": "\\bfact\\b|fiction",
+   "vid": "ffb71dda-f1e3-4abb-ae46-27e954098561",
+   "title": "Fact vs Fiction"
+  },
+  {
+   "grade": 3,
+   "pattern": "poem|poetry",
+   "vid": "f83424ba-0c23-4f35-9fc1-f43d0bc0e410",
+   "title": "What Makes a Poem"
+  },
+  {
+   "grade": 3,
+   "pattern": "beginning.*middle|story element",
+   "vid": "90dae97b-0c91-483c-b711-a3caacd28d78",
+   "title": "Parts of a Story: Beginning, Middle, End"
+  },
+  {
+   "grade": 3,
+   "pattern": "invitation|letter writing|\\bletters?\\b to",
+   "vid": "10cc6760-df19-4dd7-a8a3-6263d169e353",
+   "title": "Writing an Invitation Letter"
+  },
+  {
+   "grade": 4,
+   "pattern": "comparative|superlative|degree|comparing adjective",
+   "vid": null
+  },
+  {
+   "grade": 4,
+   "pattern": "adverb",
+   "vid": "b4c91b27-5126-4d9a-982a-57cf1d472435",
+   "title": "Adverbs of Manner and Time"
+  },
+  {
+   "grade": 4,
+   "pattern": "preposition",
+   "vid": "dac894a8-087f-46e6-bfd2-c98e2eb89984",
+   "title": "Prepositions of Place, Time and Direction"
+  },
+  {
+   "grade": 4,
+   "pattern": "demonstrative",
+   "vid": "d466e689-df76-40fb-974d-3cd263306f46",
+   "title": "This, That, These and Those"
+  },
+  {
+   "grade": 4,
+   "pattern": "wh-?question",
+   "vid": "89b365ca-d14d-4a9a-9147-7eb5687c6a24",
+   "title": "Questioning Words: What, Which, Whose, How Many"
+  },
+  {
+   "grade": 4,
+   "pattern": "past continuous",
+   "vid": "b1e69688-cb57-4b3a-b731-abf709e40b3d",
+   "title": "Present and Past Continuous Tense"
+  },
+  {
+   "grade": 4,
+   "pattern": "transition",
+   "vid": "971819a2-6b99-43f2-b016-a2fbb26ec061",
+   "title": "Whereas, However and Therefore"
+  },
+  {
+   "grade": 4,
+   "pattern": "countable|uncountable|quantifier",
+   "vid": "304fb3b0-02f9-4017-a036-d08f79c02141",
+   "title": "Countable and Uncountable Nouns"
+  },
+  {
+   "grade": 4,
+   "pattern": "noun.*capitali",
+   "vid": "820e36d2-f81a-46f1-9e1f-f3b88041203e",
+   "title": "Common and Proper Nouns"
+  },
+  {
+   "grade": 4,
+   "pattern": "plural",
+   "vid": "2ab7ad18-aa27-4dc5-b62d-320d46140efe",
+   "title": "Regular and Irregular Plural Nouns"
+  },
+  {
+   "grade": 4,
+   "pattern": "irregular|regular verb|verb forms",
+   "vid": "12e7f66e-de6f-40e2-9f2e-e50c98b2f9fa",
+   "title": "Past Tense of Regular and Irregular Verbs"
+  },
+  {
+   "grade": 4,
+   "pattern": "compound",
+   "vid": "cecc040c-ad4c-4473-a887-d16420508667",
+   "title": "Making Compound Words from Two Words"
+  },
+  {
+   "grade": 5,
+   "pattern": "comparative|superlative|degree|linking verb",
+   "vid": null
+  },
+  {
+   "grade": 5,
+   "pattern": "collective|types of noun|kinds of noun",
+   "vid": "60d9be7c-7806-41b7-b495-1a633410d77e",
+   "title": "Collective Nouns"
+  },
+  {
+   "grade": 5,
+   "pattern": "modal",
+   "vid": "c8cbc092-ba9a-47d2-addc-582649b5c072",
+   "title": "Modal Verbs"
+  },
+  {
+   "grade": 5,
+   "pattern": "continuous",
+   "vid": "4f117a90-9417-4f2e-8995-98ccce62c06a",
+   "title": "Continuous Tenses"
+  },
+  {
+   "grade": 5,
+   "pattern": "regular verb",
+   "vid": "b9e82f9b-e643-4842-9998-af3b5fe01c10",
+   "title": "Regular and Irregular Verbs"
+  },
+  {
+   "grade": 5,
+   "pattern": "adverb",
+   "vid": "d7c6525e-2fe0-4606-8dfc-757f1d5cd41e",
+   "title": "Adverbs, Adverb Phrases and Clauses"
+  },
+  {
+   "grade": 5,
+   "pattern": "adjective",
+   "vid": "6e952da7-deb9-428e-ac53-f34c42a905ff",
+   "title": "Types of Adjectives"
+  }
+ ]
+}

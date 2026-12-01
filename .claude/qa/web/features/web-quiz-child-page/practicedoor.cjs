@@ -9,7 +9,8 @@ const modes = {}, runs = {};
 const on = (id, mode, fn) => { modes[id] = mode; runs[id] = fn; };
 const KEY = 'ab_quiz_practice_door';
 const NO_POOL = 'demo seed has no G1-5 English lesson-plan quiz or practice pool; held by '
-  + 'dashboard/tests/web-quiz-practice-door-page.service.test.js + bot/tests/quiz/test-practice/*';
+  + 'dashboard/tests/web-quiz-practice-door-page.service.test.js + web-quiz-practice-door-video.service.test.js + '
+  + 'bot/tests/quiz/test-practice/*';
 
 async function noDoor(page, ctx, name) {
   const f = await L.finishFast(page, ctx, CODES.OPEN, name);
@@ -40,6 +41,6 @@ on('WQ288', 'off', async (page, ctx) => {
   } finally { await L.setFlag(ctx, page, KEY, null, null); }
 });
 
-for (const id of ['WQ289', 'WQ290']) on(id, 'off', async () => ({ blocked: NO_POOL }));
+for (const id of ['WQ289', 'WQ290', 'WQ293']) on(id, 'off', async () => ({ blocked: NO_POOL }));
 
 module.exports = { runs, modes };
