@@ -1,0 +1,2 @@
+{"ts":"2026-12-01T06:06:11Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"d1ebec1bbfd5","branch":"bd-ilfwxy.4-04842","user":""}
+{"ts":"2026-12-01T06:06:23Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training owe their Gherkin","sha":"d1ebec1bbfd5","branch":"bd-ilfwxy.4-04842","user":""}
