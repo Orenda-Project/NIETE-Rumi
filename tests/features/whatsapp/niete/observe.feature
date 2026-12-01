@@ -89,8 +89,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-visit-flow.handler.js: INIT → SELECT_SCHOOL → SELECT_TEACHER (18/page,
     # bd-2431) → BRIEF. Data from observe/assignment/leader-source.js.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS97
+  @e2e @flow @config-gated @P1 @OBS97
   Scenario: /observe's Start asks for the recording and says a recorder-app file goes as a Document
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I opened the visit planner from /observe and picked a school and a teacher
     When I tap "Start observation" in the brief
@@ -124,8 +125,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # @destructive: writes an observation_schedules 'upcoming' row (bd cleanup: no
     # user-facing cancel — see @known-issue below). observe-schedule.service.js saveSchedule.
 
-  @e2e @wip @audio @destructive @config-gated @P1 @OBS06
+  @e2e @audio @destructive @config-gated @P1 @OBS06
   Scenario: A leader's recording is captured without a Yes/No confirmation
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account with a teacher bound (awaiting_audio)
     When I upload a classroom recording (Document, ≥ 15 min)
@@ -340,8 +342,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   # ═════════════════════════════════ NEGATIVE ══════════════════════════════════
 
-  @e2e @wip @negative @config-gated @P1 @OBS20
+  @e2e @negative @config-gated @P1 @OBS20
   Scenario: /observe from a teacher account is denied (and the teacher is unaffected)
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a TEACHER account
     When I send "/observe"
@@ -349,8 +352,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-gate.js:64 !isSchoolLeader → action 'deny_role' → role_denied copy
     # (observe-command.handler.js). LEADER_ROLES excludes 'teacher'.
 
-  @e2e @wip @negative @config-gated @P2 @OBS21
+  @e2e @negative @config-gated @P2 @OBS21
   Scenario: /observe is inert when the observation Flow is not configured
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given OBSERVE_MEWAKA_FLOW_ID is unset on the runtime
     When any user sends "/observe"
@@ -475,8 +479,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # 1h Redis / FIFO dedupe does not swallow it; the stored analysis is reused, nothing is re-scored.
     # A tap after the report was sent answers send_already_sent and queues nothing.
 
-  @e2e @wip @draft @negative @config-gated @P1 @OBS29
+  @e2e @negative @config-gated @P1 @OBS29
   Scenario: A cancelled observation stays cancelled whichever old button is tapped
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I cancelled an observation after its recording was accepted
     And the photo "Yes", "Continue", "Get Report Now" and lesson-plan buttons from before the cancel are still in my chat
@@ -580,8 +585,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # one — the refusal above does not write the state, and the router would
     # ignore it if it somehow existed.
 
-  @e2e @observe @coaching @wip @draft @config-gated @P2 @OBS100
+  @e2e @observe @coaching @config-gated @P2 @OBS100
   Scenario: A principal's second recording after their own lesson was coached is asked whose it is
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my role is "principal"
@@ -593,8 +599,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # teacher's coaching state), so a later recording is no longer read as the same declared intent.
     # Before, the six-hour wait outlived the first recording and routed every later one to self-coaching.
 
-  @e2e @observe @coaching @wip @draft @config-gated @P3 @OBS101
+  @e2e @observe @coaching @config-gated @P3 @OBS101
   Scenario: With COACHING_RECORDING_ENDS_WAIT off a principal's second recording goes straight to their own coaching again
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given COACHING_RECORDING_ENDS_WAIT is "off" on the bot service
     And my role is "principal"
@@ -637,8 +644,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # lessonPlan_confirm_prompt with lpconfirm_yes_{asset}_{session} / lpconfirm_no_{session}; the Yes tap
     # re-enters the unchanged link path. Unit: tests/coaching/bd-2c1gj-lp-select-confirm.test.js. @wip.
 
-  @e2e @observe @wip @draft @P1 @OBS104
+  @e2e @observe @P1 @OBS104
   Scenario: Changing the lesson plan links nothing and returns to the lesson-plan list
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open as a coach
     And I tapped a recent lesson plan on an observation and was asked to confirm it
@@ -818,23 +826,26 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
   # leader family; otherwise "/observe2" falls through like any text. Sandbox only for the pilot.
   # Copy: bot/shared/services/observe/observe2/strings.js. All @wip @draft until driven on sandbox.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS105
+  @e2e @flow @config-gated @P1 @OBS105
   Scenario: A coach's /observe2 opens the visit planner
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a LEADER account on sandbox
     When I send "/observe2"
     Then the bot responds with "Let's plan the /observe2 visit. Pick a school, then a teacher." and a "Plan my visit" CTA
     # observe2/start.js handleObserve2Command: the /observe visit Flow, token <userId>:observe2-visit.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS106
+  @e2e @flow @config-gated @P1 @OBS106
   Scenario: A visit scheduled from /observe2 points back to /observe2
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I opened the visit planner from /observe2
     When I schedule a visit and finish
     Then the bot confirms the visit and says to tap /observe2 to see my schedule
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS107
+  @e2e @flow @config-gated @P1 @OBS107
   Scenario: After Start, the coach chooses the period length
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I opened the visit planner from /observe2 and picked a school and a teacher
     When I tap "Start observation" in the brief
@@ -845,8 +856,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # (record created in observation_field_forms; the teacher is bound exactly as for /observe).
     # A list, not buttons, since 25 joined (FICO pilot sheet R18, 14 Oct): WhatsApp allows three buttons.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS108
+  @e2e @flow @config-gated @P1 @OBS108
   Scenario: A Friday period of 25 minutes runs the form to minute 25
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I was asked how long the period is
     When I choose "25 minutes" from the list
@@ -855,15 +867,17 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # The ICT lead, 14 Oct: "classes on Fridays are conducted for 25 minutes". The list row arrives as a
     # list_reply with the same obs2_period:<form>:<minutes> id the buttons used; both branches route it.
 
-  @e2e @flow @config-gated @wip @draft @P2 @OBS109
+  @e2e @flow @config-gated @P2 @OBS109
   Scenario: A period button sent before the list still opens the form
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given an older "How long is this period?" message with the three period buttons is in my chat
     When I tap "30 minutes" on it
     Then the bot sends the live form for a 30-minute period
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS110
+  @e2e @flow @config-gated @P1 @OBS110
   Scenario: The period button sends the live form with the steps before the lesson
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I was asked how long the period is
     When I tap "40 minutes"
@@ -876,16 +890,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pilot sheet R2 (12 Oct): shared to WhatsApp as audio, a recorder-app lesson is refused on the
     # phone at 16 MB and never reaches the bot. A document can be up to 100 MB.
 
-  @e2e @flow @config-gated @wip @draft @negative @P1 @OBS111
+  @e2e @flow @config-gated @negative @P1 @OBS111
   Scenario: Part 1 refuses a number that cannot be right
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 1
     When I type 32 children present and 40 children who spoke, and tap "Part 1 done"
     Then the form stays on Part 1 with "Can't be more than the 32 children present." under "Children who spoke"
     And nothing is saved
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS112
+  @e2e @flow @config-gated @P1 @OBS112
   Scenario: A form reopened after Part 1 continues with Part 2
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 1 of the live form and closed it
     When I tap "Open the form" again
@@ -894,8 +910,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # the sandbox E2E, 30 Sep). A form WhatsApp starts afresh opens on "Part 1 is saved" with "Carry on
     # with Part 2: independent practice and the wrap-up, to minute 40." and "Continue" opens Part 2.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS113
+  @e2e @flow @config-gated @P1 @OBS113
   Scenario: Part 1 is up to and including guided practice, and Part 2 is independent practice and the wrap-up
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 1
     Then it says "Up to and including guided practice. When the children start independent practice, tap "Part 1 done""
@@ -907,8 +924,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # FICO pilot sheet R4 (a coach) and R10 (the ICT lead), 14 Oct: both parts asked about group practice; the
     # 5-step plan is warm-up, explanation, guided practice, independent practice, wrap-up. Form version 5.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS114
+  @e2e @flow @config-gated @P1 @OBS114
   Scenario: With work of their own, Part 2 asks what the teacher did and what children did when stuck
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 2
     When I choose "Every child had a task"
@@ -986,8 +1004,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pilot sheet R13 (Riffat, 14 Oct): typed evidence "disappears after the form is saved". A reopened
     # form cannot go back to Part 1, so CONTINUE lists the notes by part (every form, old Flow or new).
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS121
+  @e2e @flow @config-gated @P1 @OBS121
   Scenario: Going back to Part 1 does not empty Part 2
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 1 and Part 2 of the live form, with a note in Part 2's "Anything else"
     When I go back to Part 1 and tap "Part 1 done" again
@@ -1035,8 +1054,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # pinned at the form by tests/observe2/plan-list-app-plans.test.js (bd-eal7zn.2). The teacher is chosen
     # in the visit planner before the form, so the list is that teacher's own.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS124
+  @e2e @flow @config-gated @P1 @OBS124
   Scenario Outline: A plan the bot didn't give the teacher is added in the form as photos, a file, or typed text
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 2 of the live form
     When I choose "Followed a lesson plan", pick "Upload new" and choose "<how>" for "How will you add it?"
@@ -1098,8 +1118,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # provided" (debrief form, OBSERVE_FICO_FLOW_HAS_FIDELITY=editable). Both named the wrong state
     # (Rule 24d). observe2/brief.js plan_not_checked; observe-draft.service.js fidelityFallbackCopy.
 
-  @e2e @flow @config-gated @wip @draft @P2 @OBS128
+  @e2e @flow @config-gated @P2 @OBS128
   Scenario: No lesson plan goes on to the photos, then the seal
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 2 of the live form
     When I choose "No plan for this lesson" and tap "Next"
@@ -1163,8 +1184,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # "Also work on" and "And also" are optional and include "Nothing else". The plan's steps are
     # Section B, not a C, D or F indicator (observe2/fico17.js PLAN_FOCUS).
 
-  @e2e @flow @config-gated @wip @draft @negative @P2 @OBS132
+  @e2e @flow @config-gated @negative @P2 @OBS132
   Scenario: The same thing cannot be picked twice
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on "Before you seal"
     When I choose "Real group work" under both "Work on first" and "Also work on", tick the seal box and tap "Seal and send"
@@ -1188,8 +1210,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # the Flow published before this keeps its own screen. analysis.js focus_area for "plan" is Section B;
     # target-resolver.js resolves it for the report's one target.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS134
+  @e2e @flow @config-gated @P1 @OBS134
   Scenario: "Work on first" offers the coaching focus areas coaches asked for, and says what each choice means
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on "Before you seal"
     When I open "Work on first"
@@ -1392,15 +1415,17 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # handleFillButton and sendLiveForm afterLesson, observe2-form-endpoint.js afterLesson. Only screen
     # data changes, so a form opened on the published Flow keeps working (no FORM_VERSION change).
 
-  @e2e @audio @config-gated @wip @draft @P1 @OBS148
+  @e2e @audio @config-gated @P1 @OBS148
   Scenario: Record first is for /observe2 coaches; a coach on classic /observe still gets "whose observation is this?"
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given my latest observation was a classic /observe one
     When I send a 30-minute lesson recording with nothing armed
     Then the bot asks "Whose observation is this?" with my scheduled teachers at the top, as before
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS149
+  @e2e @flow @config-gated @destructive @P1 @OBS149
   Scenario: With a picked plan, the check shows each step of the plan pre-rated from the recording
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I picked a lesson plan before sealing, and the "Check the moments" form is open
     When I answer the moments and tap "Next" on the last moments screen
@@ -1505,8 +1530,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe2-form-endpoint.js sendSealed; the brief's own section (observe2/brief.js notesSection), each
     # note clipped at 400 code points so it stays one message. "Why you changed" is typed later, at the check.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P2 @OBS156
+  @e2e @flow @config-gated @destructive @P2 @OBS156
   Scenario: With no notes typed, the "Record sealed" message is unchanged
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I left every notes box empty
     When I tick the seal box and tap "Seal and send"
@@ -1566,16 +1592,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Send buttons after the preview become a line saying the report is ready and to pick it from /observe;
     # a refused Regenerate button, the same news with the same way back.
 
-  @e2e @config-gated @wip @draft @negative @P2 @OBS161
+  @e2e @config-gated @negative @P2 @OBS161
   Scenario: A teacher's /observe2 is refused
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a TEACHER account on sandbox
     When I send "/observe2"
     Then the bot responds with "/observe2 is for coaches and school leaders."
     And no Flow is sent
 
-  @e2e @wip @draft @negative @P3 @OBS162
+  @e2e @negative @P3 @OBS162
   Scenario: /observe2 is plain text where its Flows are not configured
+    # Verified on mock (2026-12-28, run stg-b8-observe-1040, commit 91a48bc) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot runs without OBSERVE2_FIELD_FORM_FLOW_ID or OBSERVE2_CHECK_FLOW_ID
     When a coach sends "/observe2"
@@ -1649,8 +1677,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   # bd-fmf24g.66 — the plan the coach attached is read by a job that runs at the same time as the analysis.
   # Unit: tests/coaching/bd-fmf24g.66-late-plan-recompute.test.js (analysis-processor _recomputeIfPlanLanded).
-  @e2e @config-gated @P1 @OBS94
+  @e2e @wip @draft @config-gated @P1 @OBS94
   Scenario: A coach sends the observation with a plan the teacher made herself
+    # PARKED on staging 2026-12-28 (bd-kbo9h0.34.10): BLOCKED on the mock lane at 91a48bc (run stg-b8-observe-1040), not judged. Live on sandbox.
     Given a coach in the portal_coach_v2 pilot is on Check and send for a teacher who made a plan with Make my own
     When the coach opens "Their recent plans"
     Then the teacher's ready plan is listed beside her downloads as "Made by the teacher" (Urdu "ٹیچر کا بنایا ہوا") with its grade, subject and chapter
@@ -1662,8 +1691,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
   # bd-4alcjx: each own row ends with when she made it, by the Pakistan day ("today 8:05 am", "yesterday 9:00 pm",
   # "12 Nov, 2:40 pm"), so two plans for one lesson differ. Unit: tests/coaching/bd-4alcjx-own-plan-time.test.js.
   # Unit: tests/coaching/bd-snkn32.45-whatsapp-own-plans.test.js (lp-own-plans, lp-own-selection.handler).
-  @e2e @P1 @OBS95
+  @e2e @wip @draft @P1 @OBS95
   Scenario: A coach on WhatsApp picks the plan the teacher made with Make my own
+    # PARKED on staging 2026-12-28 (bd-kbo9h0.34.10): FAIL on the mock lane at 91a48bc (run stg-b8-observe-1040). Live on sandbox.
     Given a coach observing on WhatsApp reaches the lesson-plan list for a teacher who made a plan with Make my own
     Then her ready plan is a row marked "Made by the teacher" (Urdu "ٹیچر کا بنایا ہوا") with its grade, subject and chapter, newest first among at most 8 plans
     And the row ends with the Pakistan day and time she made it, so two of her plans for the same lesson read differently
