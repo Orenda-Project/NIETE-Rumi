@@ -59,8 +59,8 @@ function Row({ testId, label, value, sub, action, onPress, to, first }: {
   return <div data-testid={testId} className={cls}>{inner}</div>;
 }
 
-const EditWord = ({ C }: { C: AssessmentV2Copy }) => (
-  <span className="flex min-h-[56px] min-w-[72px] items-center justify-center rounded-[14px] px-3 text-[15px] font-semibold text-[#33374a]">{C.edit}</span>
+const EditWord = ({ C, word }: { C: AssessmentV2Copy; word?: string }) => (
+  <span className="flex min-h-[56px] min-w-[72px] items-center justify-center rounded-[14px] px-3 text-center text-[15px] font-semibold leading-tight text-[#33374a]">{word ?? C.edit}</span>
 );
 
 /** The units the teacher keeps on a customised FDE paper, as the picks for the request: pages when the pattern gives them per unit. */
@@ -163,7 +163,7 @@ export function FdeCheck() {
             value={C.gradeSubject(p.grade as number, subject)} action={<EditWord C={C} />} />
           <Row testId="fde-row-syllabus" label={C.syllabus} onPress={() => setTray('syllabus')}
             value={board ? C.picked(p.chapters.length) : custom ? C.join(C.unitsRange(p.chapters) || C.picked(0), C.customised) : pick(pattern.scope.label, lang)}
-            sub={custom ? undefined : pick(pattern.scope, lang)} action={<EditWord C={C} />} />
+            sub={custom ? undefined : pick(pattern.scope, lang)} action={<EditWord C={C} word={board ? undefined : C.chooseChapters} />} />
           <Row testId="fde-row-inside" label={C.inside} onPress={() => setTray('inside')} value={pick(pattern.holds, lang)}
             action={<ChevronRight className="me-3 h-6 w-6 shrink-0 text-[#9ca3af] rtl:rotate-180" aria-hidden="true" />} />
           {pattern.youAdd && (
@@ -199,6 +199,7 @@ export function FdeCheck() {
                 name={pick(pattern.scope.label, lang)} sub={pick(pattern.scope, lang)} />
             </div>
           )}
+          {!board && <p data-testid="fde-untick-hint" className="px-1 text-[14px] font-semibold leading-snug text-[#4b5563]">{C.untickHint}</p>}
           <ListCard label={C.chapters}>
             {(board ? bookChapters : pattern.scope.displayChapters ?? pattern.scope.chapters).map((n, i) => {
               const inFde = board || pattern.scope.chapters.includes(n);
