@@ -83,6 +83,14 @@ describe("ChoiceChips", () => {
     fireEvent.click(screen.getByRole("button", { name: "Primary" }));
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
+  // bd-snkn32.55 — a page can name each chip for its tests; none named when unset.
+  it("testIdPrefix: each chip carries prefix + key", () => {
+    render(<ChoiceChips label="Part" value={null} onChange={vi.fn()} testIdPrefix="part-" options={[{ key: "hook", label: "Hook" }, { key: "wrap", label: "Wrap" }]} />);
+    expect(screen.getByTestId("part-hook")).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByTestId("part-wrap")).toBeTruthy();
+    const { container } = render(<ChoiceChips label="Sort" value={null} onChange={vi.fn()} options={[{ key: "a", label: "A" }]} />);
+    expect(container.querySelectorAll("[data-testid]").length).toBe(0);
+  });
 });
 
 describe("StatStrip", () => {

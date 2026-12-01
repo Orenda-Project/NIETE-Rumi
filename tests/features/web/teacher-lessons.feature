@@ -437,6 +437,40 @@ Feature: Teacher lesson plans
     When she opens her own plan, a cached ready-made plan, or a plan she got on WhatsApp
     Then the app's "she opened it" call is answered yes, never "not found"
 
+  # bd-snkn32.55 (q469): live 16-30 Nov, 60 teachers opened "Change this plan" 90 times and sent 4 changes. At 360 px
+  # the box for her words sat under the grey button, and the button never said why it was grey. The parts are now
+  # chips, the button always answers, and picking a part puts the cursor in the box.
+  # Unit: portal/src/portal/teacher/lessons/own/ChangePage.test.tsx.
+  @OWNCH05 @draft @config-gated
+  Scenario: Change this plan fits above the button and says what is missing
+    Given the teacher app v2 is on and Make my own is on for her
+    And she is on "Change this plan" for her own plan on a 360 px phone
+    Then the parts, the box for her words and the Change my plan button are all on the first screen
+    When she taps Change my plan before selecting a part
+    Then she is told "First select the part to change." and nothing is sent
+    When she selects We do
+    Then the cursor is in the box for her words
+
+  # bd-snkn32.55 — the second silent stop: a part picked, too few words. Unit: ChangePage.test.tsx ("a part but no words").
+  @OWNCH06 @draft @config-gated
+  Scenario: Change this plan with too few words asks for more and sends nothing
+    Given the teacher app v2 is on and Make my own is on for her
+    And she is on "Change this plan" for her own plan on a 360 px phone
+    And she has selected We do
+    When she types "more games" and taps Change my plan
+    Then she is told "Please say a little more about what should change."
+    And the cursor is in the box for her words
+    And no change is sent and her changes left stay the same
+
+  # bd-snkn32.55 — "Change this section" on a section card, grades 6-12 (six parts, the longest list).
+  @OWNCH07 @draft @config-gated
+  Scenario: A grades 6-12 section card opens Change this plan with its part selected and the box on screen
+    Given the teacher app v2 is on and Make my own is on for her
+    And her own grades 6-12 plan is open in the viewer on a 360 px phone
+    When she taps "Change this section" on the Activity card
+    Then Activity is selected
+    And the box for her words and the Change my plan button are on the first screen
+
   # bd-snkn32.56, queue #151 (#134 E) — Make my own from a learning goal or topic, no textbook in class (grades 6–12).
   # Behind the LIST-ONLY app_settings key `portal_lp_own_goal_start` (a list of user ids). Component proof:
   # OwnPage.goal.test.tsx, GoalStep.test.tsx, state.goal.test.ts; server: tests/lp612/own-goal*.test.js,
