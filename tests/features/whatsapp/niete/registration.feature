@@ -360,6 +360,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
   # record (no history, a Meta-verified request) moves her number onto it and retires the empty account her phone
   # made; any other Yes, and every "Not sure", asks a person to check; No changes nothing. Drafts until v6 is
   # published on a tier and the fixtures exist (workbench n3-fixture.js); each needs the switch on for the tester.
+  # bd-apnnh2.28.2: the setting registration_is_this_you_include_active (off by default, so R28 holds as written)
+  # also asks about an account used in the last 30 days, with a closing sentence that asks for a check; a Yes about it
+  # always goes to a person (R32).
 
   # Data steps (bd-5b3u70.8, data E2E): "no other teacher's account is added, changed or removed" and "no number has two
   # accounts" are read from the run's own database around Finish; her new account and the "other account" are the
@@ -426,3 +429,13 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     Then the next screen after the school is the classes screen, and registration completes as before
     And no other teacher's account is added, changed or removed
     And no number has two accounts
+
+  @e2e @wip @draft @flow @P2 @R32
+  Scenario: With accounts in use included, an account used in the last 30 days is asked about, and a Yes asks for a check
+    Given I am a fresh test teacher with the "Is this you?" switch and the include-active setting on for my account
+    And my school has an account in my name that sent a message 3 days ago
+    When I open the registration Flow, type my name and pick that school
+    Then the next screen asks "Is this you?" and ends "If it is, I'll ask for it to be linked to this number."
+    When I answer "Yes, it's mine" and finish the Flow
+    Then registration completes on my own account and both accounts keep their numbers
+    And the welcome ends "I've asked for that account to be checked. If it's yours, it will be linked to this number."
