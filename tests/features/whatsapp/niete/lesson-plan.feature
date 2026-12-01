@@ -1059,6 +1059,17 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # bd-snkn32.52, queue #134 B (shelf reviewer 5D: 146 of 276 grades 1-5 own plans scored 1-2). Unit:
     # tests/lp612/own-k5-close.test.js.
 
+  @e2e @L61 @no-mock-driver @config-gated @P2
+  Scenario: My own plan shows real children: a girl's and a boy's name and places they know
+    Given "portal_lp_make_own" is on for me
+    When I make my own plan for a Grades 1-5 day
+    Then the Opening starts with one line asking me to use a girl's and a boy's name from my class, a place the children know, and a child's own example
+    And the examples in the plan use both a girl's and a boy's name
+    When I make my own plan for a Grades 6-12 lesson
+    Then its examples use both a girl's and a boy's name, and the plan has no extra printed line
+    # bd-snkn32.53, queue #134 D (shelf reviewer 6B: 115 of 276 grades 1-5 own plans failed it). Unit:
+    # tests/lp612/own-children.test.js.
+
   @e2e @L29 @no-mock-driver @config-gated @P2
   Scenario: My own Grades 6-12 Science plan names each key word in Urdu too
     Given "portal_lp_make_own" is on for me and I pick a Grades 9 Physics lesson
@@ -1208,3 +1219,16 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # 14 days, nearly all mid-download (dropped connection, some 502s), none while drawing. @coverage, not a live
     # drive: no driver can drop a phone's connection mid-download. Executed by
     # portal/src/portal/lib/lessonPlanOpen.retry.test.ts.
+
+  # @unit-only: the plan's wording is a live AI answer; no lane can make the model write a gendered verb.
+  # Unit: tests/lp612/own-neutral-address.test.js
+  @e2e @content-driven @coverage @unit-only @P2 @L161
+  Scenario: My own plan in Urdu speaks to me the same way whether I am a man or a woman
+    Given I make my own version of a lesson plan from an Urdu book, in the teacher app
+    When the plan is written for my class, or rewritten after I ask for a change
+    Then every line that tells me what to do uses the polite آپ form, such as «پوچھیں» or «دکھائیں»
+    And no line speaks to me only as a woman («پوچھ سکتی ہیں», «کریں گی») or only as a man («پوچھ سکتے ہیں», «کریں گے»)
+    And the children in the lesson keep their own names and genders
+    # bd-gz8uro (Amena, 1 Dec 2026: "neutral tones"). Every Make my own rewrite, Grades 1-5 and 6-12, make and
+    # change, is told the rule (lp612-own-ways TEACHER_ADDRESS_LINE). @coverage, not a live drive: the wording is
+    # the model's. Executed by tests/lp612/own-neutral-address.test.js.

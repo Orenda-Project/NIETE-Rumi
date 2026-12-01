@@ -786,6 +786,16 @@ Feature: Teacher lesson plans
     Then she sees "The lesson plan kept using a board. If you have one, tick Board in your answers. Or select another teaching way."
     And the same page in Urdu shows the Urdu line, and a failure with any other code shows the old message
 
+  # bd-ehz254.22 (sweep 30 Nov): on live, 3 own plans on a road-signs lesson were refused OWN_NEEDS_BOARD because the
+  # plan named the book's "ہدایتی بورڈ" (sign board). Unit: tests/lp612/bd-ehz254-22-urdu-sign-board.test.js.
+  # Hand-written (@draft): carry over on regeneration.
+  @OWN18 @draft @config-gated
+  Scenario: A grades 1-5 own plan about road signs is not refused as a board use
+    Given portal_lp_make_own is on and she did not tick Board in her answers
+    When she makes her own Urdu plan for a lesson about road signs and the plan names "ہدایتی بورڈ" from the book
+    Then the plan is made and is not refused with OWN_NEEDS_BOARD
+    And a plan that says "بورڈ پر لکھیں" is still refused
+
   # bd-zrdvmi.70 (25 Nov) — ICT feedback sheet rows 986 and 984: no copy of a plan to read without internet once
   # WhatsApp PDFs were switched off for ICT and GB (21 Nov). The plan screen's button saves the PDF on her phone.
   # Component proof: ViewerPage.download.test.tsx, lessonPlanOpen.test.ts; server: tests/portal/bd-zrdvmi.70-download-pdf.test.js.
