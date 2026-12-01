@@ -1,7 +1,9 @@
 'use strict';
 /**
  * "Is this you?" at sign-up. After "Pick your school", a v6 form asks a first-time registrant about ONE other live
- * account at that school with her normalised name, when that account is unused or silent. Her answer is acted on at
+ * account at that school with her normalised name, when that account is unused or silent, or in use (a message or a
+ * portal sign-in in the last 30 days, state "active") when the setting registration_is_this_you_include_active is on
+ * (bd-apnnh2.28.2; the screen then asks for a check, and a Yes about it is always a review). Her answer is acted on at
  * Finish (settle), in the request that completes her sign-up:
  *   yes, every claim condition holds  -> claim: her number moves onto that account (teacher-edit-commit moveNumber,
  *                                        actor 'registration_claim'); the account her phone made is retired
@@ -80,14 +82,16 @@ async function offer({ userId, schoolId, fullName }) {
     const same = peers.filter((p) => Boolean(p.is_test_user) === Boolean(me.is_test_user));
     if (same.length !== 1) { out.why = same.length ? 'several' : 'no_match'; return out; }
     [candidate] = same;
-    if (isActive(candidate)) { out.why = 'active'; return out; }
+    // bd-apnnh2.28.2: an account in use is asked about only with the include-active setting (read only here).
+    const active = isActive(candidate);
+    if (active && !(await _flags().isRegistrationIsThisYouIncludeActive(userId))) { out.why = 'active'; return out; }
     const redis = _redis();
     if (!redis.isAvailable()) return out;
     if (!(await redis.checkRateLimit(`reg_itu:${userId}`, ASKS_PER_DAY, DAY_MS / 1000)).allowed) {
       out.why = 'rate_limited';
       return out;
     }
-    const state = (await isUnused(db, candidate)) ? 'unused' : 'silent';
+    const state = active ? 'active' : ((await isUnused(db, candidate)) ? 'unused' : 'silent');
     out = { ask: true, why: null, state, candidate: { id: candidate.id, last2: lastTwo(candidate.phone_number) } };
     return out;
   } catch (err) {

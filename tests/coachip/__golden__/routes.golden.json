@@ -359,6 +359,7 @@
           "assessmentEditing": "boolean",
           "assessmentGenerator": "boolean",
           "assessmentGeneratorMessage": "string",
+          "assessmentPageFit": "boolean",
           "childTest": "boolean",
           "childTestSa": "boolean",
           "coachDisagreements": "boolean",

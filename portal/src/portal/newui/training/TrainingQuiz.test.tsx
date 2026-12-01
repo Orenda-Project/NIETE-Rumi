@@ -248,21 +248,21 @@ describe("the result", () => {
    */
   it("not passed at a 100% bar: says every answer must be right", async () => {
     await answerAll();
-    expect(await screen.findByText("Get every answer right")).toBeInTheDocument();
+    expect(await screen.findByText("Get every answer correct")).toBeInTheDocument();
   });
 
   it("not passed at a lower bar: names the bar", async () => {
     wirePaper({ score: 2, max_score: 3, is_passed: false, pass_pct: 70 });
     await answerAll();
     expect(await screen.findByText("70% to pass")).toBeInTheDocument();
-    expect(screen.queryByText("Get every answer right")).not.toBeInTheDocument();
+    expect(screen.queryByText("Get every answer correct")).not.toBeInTheDocument();
   });
 
   it("not passed, no bar from an older server: nothing is invented", async () => {
     wirePaper({ score: 2, max_score: 3, is_passed: false, pass_pct: null });
     await answerAll();
     await screen.findByTestId("newui-hero");
-    expect(screen.queryByText("Get every answer right")).not.toBeInTheDocument();
+    expect(screen.queryByText("Get every answer correct")).not.toBeInTheDocument();
     expect(screen.queryByText(/to pass/)).not.toBeInTheDocument();
   });
 
@@ -270,7 +270,7 @@ describe("the result", () => {
     wirePaper({ score: 3, max_score: 3, is_passed: true });
     await answerAll();
     await screen.findByTestId("newui-hero");
-    expect(screen.queryByText("Get every answer right")).not.toBeInTheDocument();
+    expect(screen.queryByText("Get every answer correct")).not.toBeInTheDocument();
   });
 
   it("not passed in a sequential course: no Up next, Continue returns to the course", async () => {
