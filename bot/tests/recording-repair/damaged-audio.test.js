@@ -152,6 +152,37 @@ describe('handleDamagedFailure', () => {
     expect(m.sendReaction).toHaveBeenCalledWith('923001234567', 'wamid.X', '⏳');
   });
 
+  describe('warn log for every teacher-told case (operator, 1 Dec)', () => {
+    const { logger } = require('../../shared/utils/structured-logger');
+    let warn;
+    beforeEach(() => { warn = jest.spyOn(logger, 'warn').mockImplementation(() => {}); });
+    afterEach(() => warn.mockRestore());
+    const unrecovered = () => warn.mock.calls.map((c) => c[0]).filter((o) => o && o.event === 'recording.unrecovered');
+
+    test('she is told: ONE level=warn recording.unrecovered with teacher id, school, source, signature, kind (no phone)', async () => {
+      const m = mk(session());
+      await Damaged.handleDamagedFailure({ coachingSessionId: 's1', error: error(), deps: m.deps });
+      const rows = unrecovered();
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        user_uuid: 'u1', school: 'IMSG Test School', source: 'whatsapp', signature: 'M4A mp42 free=3248',
+        kind: 'no_moov', coachingSessionId: 's1', message_sent: true, language: 'ur',
+      });
+      expect(JSON.stringify(rows[0])).not.toMatch(/92300|phone/);
+    });
+
+    test('she is not told (same bytes again, or a coach portal observation): no warn row', async () => {
+      const m = mk(session());
+      await Damaged.handleDamagedFailure({ coachingSessionId: 's2', error: error({ repeat: true }), deps: m.deps });
+      expect(unrecovered()).toHaveLength(0);
+      const q = mk(session({ observation_type: 'leader_observation', audio_url: 'https://r2.example/b/classroom_audio/u1/2026-11/portal_abc-123.m4a', observer_user_id: 'coach-1' }));
+      const portalSvc = require('../../shared/services/coaching/portal-coaching.service');
+      const spy = jest.spyOn(portalSvc, 'isPortalObservation').mockReturnValue(true);
+      try { await Damaged.handleDamagedFailure({ coachingSessionId: 's1', error: error({ source: 'portal' }), deps: q.deps }); } finally { spy.mockRestore(); }
+      expect(unrecovered()).toHaveLength(0);
+    });
+  });
+
   test("#6112's all-three-refused error is handled as damaged too", () => {
     const e = new Error('All transcription methods failed');
     e.permanent = true; e.permanentReason = 'unreadable_audio';
