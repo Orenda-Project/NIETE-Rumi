@@ -24,9 +24,9 @@ const { JOBS, fallbackForJob } = require('../shared/config/model-registry');
 
 describe('bd-4uw7n — every job names the model it already works with', () => {
   it('freezes the vendor each job runs today, not a blanket OpenAI model', () => {
-    expect(fallbackForJob('lp.extractVision')).toBe('google/gemini-2.5-flash');
+    expect(fallbackForJob('lp.extractVision')).toBe('google/gemini-3.5-flash-lite');
     expect(fallbackForJob('roster.extract')).toBe('google/gemini-3.1-flash-lite-preview');
-    expect(fallbackForJob('quiz.transcript')).toBe('google/gemini-2.5-flash');
+    expect(fallbackForJob('quiz.transcript')).toBe('google/gemini-3.5-flash-lite');
   });
 
   it('prefixes a bare OpenAI model, because that is what the client would send', () => {
