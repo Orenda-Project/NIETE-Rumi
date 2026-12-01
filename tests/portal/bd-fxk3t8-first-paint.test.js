@@ -82,7 +82,7 @@ describe('GET /config — the flag reads run together', () => {
     // bd-oe6r47 (queue #278): + upload-only recording (portal_observe_upload_only); bd-mcksos (queue #279): + its two
     // per-person rows (portal_observe_upload_only_on / _off), read at once with it.
     // bd-nr8mrm.4: + assessment_page_fit.
-    expect(started).toBe(35);
+    expect(started).toBe(37); // main was already 36 (its test said 34, stale)
     expect(payload.features).toMatchObject({
       assessmentGenerator: true,
       assessmentEditing: true,
