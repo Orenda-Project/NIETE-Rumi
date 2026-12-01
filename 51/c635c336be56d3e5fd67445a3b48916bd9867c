@@ -2,3 +2,5 @@
 {"ts":"2026-12-01T08:57:12Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: web-quiz-child-page owe their Gherkin","sha":"51c635c336be","branch":"bd-ek4vxb.5.2-14203","user":""}
 {"ts":"2026-12-01T08:57:12Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,web-quiz-child-page spec_sync=true","sha":"51c635c336be","branch":"bd-ek4vxb.5.2-14203","user":""}
 {"ts":"2026-12-01T08:57:23Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-ek4vxb.5.2-14203: web-quiz-child-page web lane spec: NOT UPDATED e2e: missing","sha":"51c635c336be","branch":"bd-ek4vxb.5.2-14203","user":""}
+{"ts":"2026-12-01T08:57:33Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training,web-quiz-child-page spec_sync=true","sha":"51c635c336be","branch":"bd-ek4vxb.5.2-14203","user":""}
+{"ts":"2026-12-01T08:57:49Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-ek4vxb.5.2-14203: web-quiz-child-page web lane spec: NOT UPDATED e2e: missing","sha":"51c635c336be","branch":"bd-ek4vxb.5.2-14203","user":""}
