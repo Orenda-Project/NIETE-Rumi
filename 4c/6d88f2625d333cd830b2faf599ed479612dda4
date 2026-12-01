@@ -1,1 +1,2 @@
 {"ts":"2026-12-01T10:36:15Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"4c6d88f2625d","branch":"bd-lk7e3f.31.9-staging-21374","user":"tariqtaleemabad"}
+{"ts":"2026-12-01T10:37:28Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.8.0 in: validate_specs.py check-scenario-coverage.py","sha":"4c6d88f2625d","branch":"bd-lk7e3f.31.9-staging-21374","user":"tariqtaleemabad"}
