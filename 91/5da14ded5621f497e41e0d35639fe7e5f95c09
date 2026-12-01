@@ -1,0 +1,3 @@
+{"ts":"2026-12-01T06:47:15Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-assessment spec_sync=true","sha":"915da14ded56","branch":"bd-nr8mrm.11-07313","user":""}
+{"ts":"2026-12-01T06:47:19Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-assessment spec_sync=true","sha":"915da14ded56","branch":"bd-nr8mrm.11-07313","user":""}
+{"ts":"2026-12-01T06:47:26Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-nr8mrm.11-07313: fde-board-pattern web lane spec: NOT UPDATED e2e: missing","sha":"915da14ded56","branch":"bd-nr8mrm.11-07313","user":""}
