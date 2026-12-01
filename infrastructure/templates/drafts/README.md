@@ -23,3 +23,20 @@ It is sent only when `app_settings.coach_report_template_enabled` is `true` (abs
 `app_settings.coach_reports_app`; until then a closed window means no message (the Home card still shows the report).
 Submitting it and switching it on need the operator's go, per environment. Template name override: env
 `COACH_REPORT_TEMPLATE` on the bot services.
+
+## `document_ready_v1` (en, ur) — a quiz sheet or attendance register held back by a closed 24-hour window (bd-t9mxp.1)
+
+Outside the window Meta accepts a free-form document and refuses it later (131047), so the quiz hand-out sheet and the
+attendance register were filed as sent and never arrived (queue #457: 417 sheets + 37 registers in the week to 30 Nov).
+`bot/shared/services/document-window-guard.js` now checks the window first; when it is closed it sends this UTILITY
+template instead: no header, one body variable `{{1}}` = what is ready (`docReadyQuizSheet` / `docReadyRegister` in
+`ux-strings.js`, e.g. "Quiz sheet — Fractions"), the footer "NIETE Digital Coach", and one QUICK_REPLY ("Send it" /
+«بھیج دیں») whose payload, set at send time, is `doc_ready_<kind>_<ref>`. Her tap reopens the window and
+`doc-ready-tap.js` re-runs that delivery to her (the quiz resend; the portal's register send, with its own access checks).
+No variable at either end of the body; one example. Body and footer are fixed except `{{1}}`, held to one line of at most
+200 code points by the guard.
+
+It is sent only when `app_settings.document_ready_window_template` names it (absent = off). Off, a closed window sends
+NOTHING: the register answers `window_closed` (the portal no longer says "Sent on WhatsApp"), the quiz row records
+`meta.window_closed`, and the teacher can still open or resend it from the app or `/quiz`.
+**Not submitted to any WABA**: submitting it (per environment), and switching it on, needs the operator's explicit go.

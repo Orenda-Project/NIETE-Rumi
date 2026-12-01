@@ -14,6 +14,12 @@
  * the share-code minter and the LLM-backed digest/author/key-check seams. The
  * adapter and the generate step run for real.
  */
+// bd-t9mxp.1 — the hand-out here is the open-window one; the 24 h window guard has its own suite.
+jest.mock('../../bot/shared/services/quiz/quiz-delivery.service', () => {
+  const Actual = jest.requireActual('../../bot/shared/services/quiz/quiz-delivery.service');
+  Actual._hasOpenMessageWindow = async () => true;
+  return Actual;
+});
 jest.mock('../../bot/shared/config/supabase', () => ({ from: jest.fn() }));
 jest.mock('../../bot/shared/services/whatsapp.service', () => ({
   sendMessage: jest.fn().mockResolvedValue(true),
