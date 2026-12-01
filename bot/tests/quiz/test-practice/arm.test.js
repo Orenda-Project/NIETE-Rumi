@@ -137,8 +137,9 @@ describe('drawArm', () => {
   });
   test('with the real assignArm and no registry entry, everyone gets control (G1)', () => {
     const AB = require('../../../shared/services/ab-assign.service');
+    const empty = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'no-registry-'));
     const out = Arm.drawArm({ flag: Arm.parseFlag(true), studentId: KID, groupKey: 'pg:x',
-      assign: (t) => AB.assignArm(t, { log: () => {}, repoRoot: require('os').tmpdir() }) });
+      assign: (t) => AB.assignArm(t, { log: () => {}, repoRoot: empty }) });
     expect(out).toBe('a');
   });
 });

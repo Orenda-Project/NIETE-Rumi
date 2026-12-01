@@ -2,7 +2,7 @@
 /**
  * Practice rounds (A/B test ict-quiz-practice-door, arm B). start: topics first, then a round of 5 fresh questions led
  * by the skills the child got wrong, never with the answers; capped, short and not-in-B answers. finish: graded on
- * the server with the lesson plan's worked answers, idempotent, and only for the child whose round it is.
+ * the server with each question's own worked answer, idempotent, and only for the child whose round it is.
  * Faked boundary: Supabase. Invented content and ids only.
  */
 process.env.WEB_QUIZ_TOKEN_SECRET = 'unit-token-secret-not-a-secret';
@@ -25,7 +25,8 @@ const stOther = T.signSession({ sessionId: 's2', deviceRef: 'dev-2', shareCodeId
 
 const lp = (id, topic, o = {}) => ({ id, teacher_id: 't1', grade: '3', subject: 'English', topic, quiz_source: 'lp_v8', status: 'sent', created_at: '2026-11-01T00:00:00Z',
   meta: { lessons: ['L1'], slo_codes: { S1: 'E-3-01', S2: 'E-3-02' }, digest: { slos: [{ id: 'S1', evidence_quote: `Worked from ${id}` }, { id: 'S2', evidence_quote: '' }] } }, ...o });
-const qq = (id, quizId, slo, text) => ({ id, quiz_id: quizId, question_text: text || `Which word in sentence ${id} is a naming word?`, option_a: 'cat', option_b: 'run', option_c: 'red', correct_option: 'A', external_id: `tq:${quizId}:${slo}:1` });
+const qq = (id, quizId, slo, text) => ({ id, quiz_id: quizId, question_text: text || `Which word in sentence ${id} is a naming word?`, option_a: `cat ${id}`, option_b: 'run', option_c: 'red', correct_option: 'A',
+  option_feedback: { correct: `Yes! Worked ${id} from ${quizId}` }, external_id: `tq:${quizId}:${slo}:1` });
 
 let fake;
 function seed(o = {}) {
@@ -69,8 +70,7 @@ describe('start', () => {
     const [row] = roundsOf();
     expect(row).toMatchObject({ id: out.round_id, teacher_id: 't1', grade: '3', subject: 'English', status: 'skipped',
       meta: { kind: 'practice', student_id: KID, source_quiz_id: 'src', source_session_id: 's1' } });
-    expect(row.meta.round.items.find((i) => i.qid === 'p1').worked).toBe('Worked from zA');
-    expect(row.meta.round.items.find((i) => i.qid === 'p5' || i.qid === 'p6' || i.qid === 'p7' || i.qid === 'p8').worked).toBeNull();
+    row.meta.round.items.forEach((i) => expect(i.worked).toMatch(new RegExp(`^Worked ${i.qid} from z[AB]$`)));
   });
   test('a topic not offered is ignored', async () => {
     seed();
@@ -105,7 +105,7 @@ describe('finish', () => {
     const out = await Practice.finish({ st, round_id: r.round_id, answers });
     expect(out).toMatchObject({ score: 4, total: 5 });
     expect(out.items[0]).toMatchObject({ qid: r.questions[0].qid, chosen: 'B', correct: 'A', right: false });
-    expect(out.items.find((i) => i.qid === 'p1' || i.qid === 'p2').worked).toBe('Worked from zA');
+    out.items.forEach((i) => expect(i.worked).toMatch(new RegExp(`^Worked ${i.qid} from z[AB]$`)));
     expect(roundsOf()[0].meta.result).toEqual(out);
     expect(await Practice.finish({ st, round_id: r.round_id, answers: {} })).toEqual(out);
   });

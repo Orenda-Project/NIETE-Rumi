@@ -7,7 +7,7 @@
  *   start({st, topics})  → {round_id, questions, rounds_left}: 5 fresh questions, never with the answers;
  *                          {capped:true} past the day's cap; {short:true} when fewer than 5 fresh ones exist or the
  *                          freshness list could not be read (fail closed).
- *   finish({st, round_id, answers}) → {score, total, items}: graded here, with the lesson plan's worked answers;
+ *   finish({st, round_id, answers}) → {score, total, items}: graded here, with each question's own worked answer;
  *                          a second finish returns the first result. Only the child whose round it is.
  * Not in arm B, switch off, or not their round → null (the route answers 404). Sends nothing to anyone.
  */
@@ -36,7 +36,7 @@ async function poolFor(ctx) {
 }
 
 async function build(ctx, picked, rows, left) {
-  const { quizzes, own, pool } = await poolFor(ctx);
+  const { own, pool } = await poolFor(ctx);
   const shown = Round.topicsOf(pool);
   if (picked == null) return { topics: shown, rounds_left: left };
   const blocked = await Pool.blockedTexts(ctx.quiz.grade);
@@ -45,15 +45,16 @@ async function build(ctx, picked, rows, left) {
   const items = Round.buildRound({
     pool,
     wrong: Round.wrongKeys(ctx.quiz, own, await Pool.answersOf(ctx.s.id)),
-    picked: chosen.length ? chosen : shown,
+    picked: chosen.length ? chosen : [ctx.quiz.topic],
+    widen: shown,
+    grade: ctx.quiz.grade,
     isFresh: F.blocker(blocked.concat(own.map((q) => q.question_text))).isFresh,
     seen: Pool.seenOfRounds(rows),
     seed: `${ctx.s.id}|${rows.length}`,
   });
   if (items.length < Round.ROUND_SIZE) { warn(`short n=${items.length}`); return { short: true }; }
-  const metaOf = new Map(quizzes.map((z) => [z.id, z.meta]));
   const stored = items.map((i) => ({ qid: i.qid, text: i.text, correct: i.correct, key: i.key, quizId: i.quizId,
-    sloId: i.sloId, worked: Round.workedOf(metaOf.get(i.quizId), i.sloId) }));
+    sloId: i.sloId, worked: i.worked }));
   const id = await Pool.insertRound({
     teacher_id: ctx.quiz.teacher_id, topic: ctx.quiz.topic, grade: ctx.quiz.grade, subject: ctx.quiz.subject,
     quiz_source: 'practice', status: 'skipped',
