@@ -2,16 +2,17 @@
 // assignArm with a bandit (bd-9nb6s0.25.1): switch winner > held arm (sticky) > bandit weights > card split.
 // Bandit weights only when bandit_allocation_enabled is JSON true, the registry entry opts in, the caller is sticky and the
 // weight arms are the card's arms. Flag absent = OFF: the card split, and nothing read beyond the flag.
+// Amena (bd-9nb6s0.25): weights only for a card with three or more arms; a two-arm card keeps its split.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const ab = require('../../bot/shared/services/ab-assign.service');
 
 const SHA = 'a'.repeat(64);
-const ALLOC = { kind: 'bandit', arms: ['a', 'b'], metric_id: 'm', measure: 'binary', direction: 'higher', floor: 0.1 };
+const ALLOC = { kind: 'bandit', arms: ['a', 'b', 'c'], metric_id: 'm', measure: 'binary', direction: 'higher', floor: 0.1 };
 const ENTRY = { test_id: 'ict-bandit', flag_key: 'ab_bandit_demo', card_sha256: SHA, allocation: ALLOC };
-const BASE = { flagKey: 'ab_bandit_demo', salt: 'ict-bandit:2026-12:v1', sharesBp: { a: 5000, b: 5000 }, controlArm: 'a' };
-const ALL_B = { shares_bp: { a: 0, b: 10000 } }; // impossible under the floor, but makes the precedence visible
+const BASE = { flagKey: 'ab_bandit_demo', salt: 'ict-bandit:2026-12:v1', sharesBp: { a: 3334, b: 3333, c: 3333 }, controlArm: 'a' };
+const ALL_B = { shares_bp: { a: 0, b: 10000, c: 0 } }; // impossible under the floor, but makes the precedence visible
 
 function repo(entries) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ab-bandit-'));
@@ -20,7 +21,7 @@ function repo(entries) {
   return dir;
 }
 const quiet = { log: () => {} };
-// a unit that the 50/50 card split puts in arm a
+// a unit that the even card split puts in arm a
 const unitA = () => Array.from({ length: 200 }, (_, i) => `u${i}`).find((u) => ab.armFor(BASE.salt, u, BASE.sharesBp) === 'a');
 
 beforeEach(() => ab._resetCache());
@@ -41,7 +42,12 @@ describe('assignArm precedence', () => {
     expect(ab.assignArm({ ...BASE, unitId: unitA(), bandit: ALL_B }, opts())).toBe('a');
   });
   test('weights whose arms are not the card arms are ignored', () => {
-    expect(ab.assignArm({ ...BASE, unitId: unitA(), sticky: true, bandit: { shares_bp: { a: 0, c: 10000 } } }, opts())).toBe('a');
+    expect(ab.assignArm({ ...BASE, unitId: unitA(), sticky: true, bandit: { shares_bp: { a: 0, b: 0, z: 10000 } } }, opts())).toBe('a');
+  });
+  test('a two-arm card ignores the bandit weights (the bandit needs three or more arms)', () => {
+    const two = { ...BASE, sharesBp: { a: 5000, b: 5000 } };
+    const u2 = Array.from({ length: 200 }, (_, i) => `u${i}`).find((u) => ab.armFor(two.salt, u, two.sharesBp) === 'a');
+    expect(ab.assignArm({ ...two, unitId: u2, sticky: true, bandit: { shares_bp: { a: 0, b: 10000 } } }, opts())).toBe('a');
   });
   test('a held arm that is not a card arm is ignored', () => {
     expect(ab.assignArm({ ...BASE, unitId: unitA(), sticky: true, heldArm: 'zz' }, opts())).toBe('a');
