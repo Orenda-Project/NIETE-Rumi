@@ -74,8 +74,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the "Yes, test now" button id is "ctst_offer:<kind>:<visit id>" for this visit's observation_field_forms row
     # L4: sent right after sendBrief in observe2-check-endpoint.js; string key childTestOfferBody.
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT03
+  @e2e @destructive @config-gated @P1 @CT03
   Scenario: Today's list shows five drawn children by full name, the returning child marked, and two alternates
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a COACH account in an ICT region at the SIM school on a visit day, with the child test enabled
     When I open today's list
     Then one interactive list arrives headed "Grade <3|5> · Class <section>" with a "Today's children" section of 5 rows titled with each child's full name and an "Alternates" section of 2 rows
@@ -86,8 +87,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # In the first weeks of a cycle no child is eligible to return, so all 5 are "New" (CT11).
     # L3 draw.todaysList; L4 machine.js list rows ctst_child:<drawId> / ctst_alt:<drawId>.
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT04
+  @e2e @destructive @config-gated @P1 @CT04
   Scenario: Tapping a present child sends the Urdu coach script with the exact cue phrase and waits for one voice note
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given today's list is open
     When I tap the first child and tap "Present"
     Then a child_test_sessions row is created for that draw with status "in_progress"
@@ -147,16 +149,18 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   # ═══════════════════════ BUSINESS RULES / VALID VARIATIONS ═══════════════════
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT09
+  @e2e @destructive @config-gated @P1 @CT09
   Scenario: /egra outside an observation opens today's list for the coach's school without asking what it can infer
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a COACH account in an ICT region assigned to exactly one school, with the child test enabled and no observe2 visit today
     When I send "/egra"
     Then today's list for that school arrives directly, with no question about the school, grade or teacher
     # L4 context.js: today's observe2 visit if one exists, else the coach's assigned school(s).
     # Needs L3 todaysList without a visitId (L4 CHANGE_REQUEST, pending at the time of writing).
 
-  @e2e @wip @draft @destructive @config-gated @P2 @CT10
+  @e2e @destructive @config-gated @P2 @CT10
   Scenario Outline: The Urdu label and the aliases open the same list as /egra
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a COACH account in an ICT region on a visit day at the SIM school, with the child test enabled
     When I send "<command>"
     Then the reply is today's list, identical to the one "/egra" opens
@@ -165,16 +169,18 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
       | بچوں کا ٹیسٹ |
       | /childtest   |
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT11
+  @e2e @destructive @config-gated @P1 @CT11
   Scenario: Reopening today's list shows the same children with their status — the list is never redrawn
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given today's list was opened for this visit and child 1 is done and child 2 was absent
     When I send "/egra" again
     Then the same children arrive in the same order: child 1 "Done ✓", child 2 "Absent", and the alternate promoted in its place
     And child_test_draws has no new rows and no changed draw_rank for this class and cycle
     # PLAN §5 "No redraws"; L3 todaysList is idempotent per visit (reused: true).
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT12
+  @e2e @destructive @config-gated @P1 @CT12
   Scenario Outline: An absent or refused child is recorded with its reason and the first alternate joins the list
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given today's list is open
     When I tap child 2 and tap "<button>"
     Then the bot replies "<name> <recorded>" and "<alt name> from the alternates joins today's list."
@@ -194,8 +200,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And when no child is eligible to return, a fifth new child takes the slot and all five use form A
     # PLAN §5 returning rule (≥ 42 days, not retested this cycle). Needs a seeded past test.
 
-  @e2e @wip @draft @destructive @config-gated @P2 @CT14
+  @e2e @destructive @config-gated @P2 @CT14
   Scenario: "No printed card" sends the block's cards in the chat, three at a time
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given child 1 is on the Urdu block and the coach has no printed card
     When I tap "No printed card"
     Then at most 3 card images arrive, followed by the short text "Cards 1–3 of <n>. Tap «No printed card» again for the next ones."
@@ -237,8 +244,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the list message shows "Checks waiting: 2"
     And each pending check can still be opened later from its own Check button, and from the child's row on the list
 
-  @e2e @wip @draft @i18n @copy @destructive @config-gated @P1 @CT19
+  @e2e @i18n @copy @destructive @config-gated @P1 @CT19
   Scenario: An Urdu coach gets the whole journey in Urdu, every interactive label within WhatsApp's caps
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the coach's preferred_language is "ur"
     When I walk the offer, today's list, one child's three blocks and the check message
     Then every message is Urdu first («ہاں، ابھی», «آج کے بچے», «موجود», «غیر حاضر», «انکار», «🎧 ملا · اردو»)
@@ -248,8 +256,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   # ═══════════════════════════════ NEGATIVE ═══════════════════════════════════
 
-  @e2e @wip @draft @negative @config-gated @P1 @CT20
+  @e2e @negative @config-gated @P1 @CT20
   Scenario: With the flag off, /egra is inert and falls through as ordinary chat
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given CHILD_TEST_ENABLED is not "true" on the runtime
     And the NIETE bot chat is open on a COACH account in an ICT region
     When I send "/egra"
@@ -257,21 +266,24 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And after an observe2 brief no child-test offer is sent
     # L4 gate.js isEnabled() → {match:false}. Mock lane: restart the bot with CHILD_TEST_ENABLED= .
 
-  @e2e @wip @draft @negative @config-gated @P1 @CT21
+  @e2e @negative @config-gated @P1 @CT21
   Scenario: A teacher account is told the test is for coaches, and nothing is drawn
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the child test is enabled and the NIETE bot chat is open on a TEACHER account in an ICT region
     When I send "/egra"
     Then the bot replies "The child test is for coaches and school leaders."
     And child_test_draws gains no row
 
-  @e2e @wip @draft @negative @config-gated @P2 @CT22
+  @e2e @negative @config-gated @P2 @CT22
   Scenario: A coach outside the ICT region gets nothing — the command does not exist for them
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the child test is enabled and the NIETE bot chat is open on a COACH account whose region is not in CHILD_TEST_REGIONS
     When I send "/egra"
     Then no child-test message arrives and the message is handled as ordinary chat
 
-  @e2e @wip @draft @audio @negative @destructive @config-gated @P1 @CT23
+  @e2e @audio @negative @destructive @config-gated @P1 @CT23
   Scenario: A voice note sent when the child test is not waiting for one is not swallowed
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a COACH account with today's list open but no child started
     When I send a voice note
     Then the child test does not claim it: it goes to the normal pipeline (observe capture or coaching) exactly as without the child test
@@ -325,8 +337,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
       | maths waiting for strip photo  | /menu   |
     # The "Stop this child" and "Menu" buttons are the tapped forms of the same exits (ctst_stop, ctst_menu).
 
-  @e2e @wip @draft @negative @destructive @config-gated @P2 @CT29
+  @e2e @negative @destructive @config-gated @P2 @CT29
   Scenario: A child already done cannot be retested, and an old list's button is refused politely
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given child 1 is "Done ✓" today
     When I tap child 1 again
     Then the bot replies "<name> is already done today." and no second session is created
@@ -334,8 +347,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   # ═══════════════════════════════════ EDGE ═══════════════════════════════════
 
-  @e2e @wip @draft @negative @destructive @config-gated @P2 @CT30
+  @e2e @negative @destructive @config-gated @P2 @CT30
   Scenario: A school with no Grade 3 or Grade 5 class list is told what to do, not shown an empty list
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a COACH account assigned to a school with no Grade 3 or Grade 5 class enrolments
     When I send "/egra"
     Then the bot replies that the school has no Grade 3 or Grade 5 class list yet and to send the register photos with /roster first
@@ -417,8 +431,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     When I send the English voice note again
     Then it is stored as English and the strip photo is asked for
 
-  @e2e @wip @draft @timing @config-gated @P1 @CT40
+  @e2e @timing @config-gated @P1 @CT40
   Scenario: A block costs the bot two messages with the printed card
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given CHILD_TEST_INCHAT_CARDS is not "on"
     When I send the Urdu voice note
     Then the bot sends exactly two messages before the next voice note is welcome: "Got it · Urdu" and the English line
@@ -528,8 +543,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # was empty (0.69 < 0.7) and the check took 107–144 s. In assist mode an unsure number is stated as
     # "Filled in, please check: …". The Flow JSON is unchanged: the heading is data_exchange data.
 
-  @e2e @wip @draft @config-gated @P1 @CT62
+  @e2e @config-gated @P1 @CT62
   Scenario: Without an observation, "Send to <name>" offers the drawn class's class teacher
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given CHILD_TEST_OBSERVE_LINK is unset and the drawn class has one active class teacher with a WhatsApp number
     When I send "/egra" and today's list arrives
     Then one message follows with the button "Send to <first name>", once per visit
@@ -571,23 +587,26 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then each teacher receives one message with only their room's children still to test, in order
     And I get "Sent to <teacher>, <teacher>."
 
-  @e2e @wip @draft @config-gated @P1 @CT82
+  @e2e @config-gated @P1 @CT82
   Scenario: v2 before the first child — the setup picture, once per visit
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     When I tap "Start"
     Then the setup picture arrives with the caption naming the card colour and grade, and the button "Start with <first name>"
     When I tap "Start" again later in the visit
     Then no picture is sent again; the next child's "here?" prompt comes instead
 
-  @e2e @wip @draft @config-gated @P0 @CT83
+  @e2e @config-gated @P0 @CT83
   Scenario: v2 presence — "Child n of 5 · <name · class · teacher>" with the greeting to say
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     When I tap "Start with <first name>"
     Then the prompt reads "Child 1 of 5 · <full name> · <class> · Teacher: <name>" and the greeting to say in «quotes»
     And its buttons are "Here, start", "Absent" and "Doesn't want to"
     When I tap "Absent"
     Then I am told the child is absent and which alternate joins, and the next child's prompt follows (no list)
 
-  @e2e @wip @draft @config-gated @P0 @CT84
+  @e2e @config-gated @P0 @CT84
   Scenario: v2 steps — three plain-text messages, no buttons, the words to say in «quotes»
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     When I tap "Here, start"
     Then "1/3 Urdu story · <name>" arrives as plain text with no buttons: the card by colour, grade and side, numbered steps, the start, go-on and stop lines and the three questions in «quotes»
     When I send one voice note
@@ -597,8 +616,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And no step mentions a roll, a child number, a form, a strip or a photo, and none carries a Menu button
     # An English-set coach gets English steps with Urdu words for the child; an Urdu-set coach gets Urdu steps.
 
-  @e2e @wip @draft @config-gated @P0 @CT85
+  @e2e @config-gated @P0 @CT85
   Scenario: v2 auto-advance — the next child follows the third note
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     When I send the maths voice note
     Then maths is scored once, straight away, with no photo asked for
     And one message arrives: "✅ <name> done. Thank the child." above the next child's "here?" prompt
@@ -612,16 +632,18 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And no per-child check message is sent during the visit
     # With CHILD_TEST_CHECK_MODE=per_child the per-child check is sent as in v1 and there is no review.
 
-  @e2e @wip @draft @config-gated @P1 @CT87
+  @e2e @config-gated @P1 @CT87
   Scenario: v2 unsent-draft nudge — once, 4 minutes after a step with no note
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a step message is the last bubble and no voice note arrives
     When 4 minutes pass (CHILD_TEST_STEP_NUDGE_MS, default 240000)
     Then "<b>/3 <part> · <name>" and "Did the recording stop? Look for an unsent voice note above the keyboard and press send. If it's gone, record this part again." arrive once
     And a later sweep does not repeat it, and a step whose note arrived is never nudged
     # Runs on the child test's existing 30 s recovery sweep (restart-safe); reads open sessions from the DB.
 
-  @e2e @wip @draft @config-gated @P1 @CT88
+  @e2e @config-gated @P1 @CT88
   Scenario: v2 resume — /egra mid-child says where the child is
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a child is on part 2 of 3
     When I send "/egra"
     Then "<name> is on part 2/3 (English)." arrives with "Continue" and "Stop this child"
@@ -779,8 +801,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # the last bubble above the recorder) and one voice note each. The words to the child come verbatim from the
   # item bank's script. v3 implies oral maths and the end-of-visit review. The default battery stays v2.
 
-  @e2e @wip @draft @config-gated @P0 @CT51
+  @e2e @config-gated @P0 @CT51
   Scenario: v3 order — eighteen tasks per child, Urdu 5, English 5, Maths 8, one step and one note each
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given CHILD_TEST_BATTERY is v3 and I tapped "Here, start" for Ayesha Khan
     Then the step "*Ayesha Khan* · Urdu 1 of 5 · Listening" arrives as plain text with no buttons
     When I send one voice note per step
@@ -789,8 +812,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And after the 18th task "✅ Ayesha Khan done. Thank the child." arrives with the next child's prompt
     # conversation/steps-v3.js taskStep; machine.js unitsOf(); the visit end is the v2 one, handed to L39's review.
 
-  @e2e @wip @draft @config-gated @P0 @CT52
+  @e2e @config-gated @P0 @CT52
   Scenario: v3 timed step — practice first, then 🎤, the begin line, stop at 1:00, send at about 1:05
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the Urdu letters step for Ayesha Khan is on screen
     Then it names "Urdu booklet, page 1: letters"
     And it gives the bank's intro and instructions to say before recording, and the practice row (marked "not recorded") when the bank has one
@@ -798,8 +822,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And "At 1:00 on the mic" say «بس، شکریہ», and send at about 1:05
     And one line gives the stop rule: "Nothing right in the first row? Say «شکریہ!» and send."
 
-  @e2e @wip @draft @config-gated @P0 @CT53
+  @e2e @config-gated @P0 @CT53
   Scenario: v3 untimed step — record the whole task, stop after 4 wrong in a row
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the "Which is bigger" step for a Grade 3 child is on screen
     Then it says "Maths 2 of 8 · Which is bigger" and "Maths booklet Grade 3, page 2"
     And it gives the practice pairs before the mic, then says to record the whole task
@@ -808,8 +833,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the step has no 1:00 or 1:05
     # Word problems: no booklet page; the six problems are listed in Urdu for the coach to read aloud.
 
-  @e2e @wip @draft @config-gated @P0 @CT54
+  @e2e @config-gated @P0 @CT54
   Scenario: v3 skip — "skip" stores the task as skipped by the coach and sends the next step
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the "Harder addition" step is open because the quick additions were all wrong
     When I type "skip"
     Then "⏭️ Skipped: <title>." arrives on top of the "Maths 7 of 8" step, in one bubble
@@ -824,8 +850,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then "⏭️ Made-up words: not part of this test yet, so it is skipped." arrives on top of the "Urdu 4 of 5 · Familiar words" step
     And the gap task is stored with { skipped_by_coach: true, gap: true } and never counted as wrong
 
-  @e2e @wip @draft @config-gated @P1 @CT56
+  @e2e @config-gated @P1 @CT56
   Scenario: v3 nudge and resume name the task
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the "Urdu 2 of 5 · Letters" step has been open for 4 minutes with no note
     Then "*Ayesha Khan* · Urdu 2 of 5 · Letters" arrives with "Did the recording stop?…", once
     When I send "/egra"
@@ -1287,12 +1314,13 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # sa-game-draw-region.test.js. The coach app's pages are @no-mock-driver; the WhatsApp Jugnu door is driven on the mock lane.
 
   # ── POSITIVE ──
-  @e2e @wip @draft @config-gated @P1 @CT304
+  @e2e @config-gated @P1 @CT304
   # Mock lane: the child-test driver restarts the bot with the gate naming the driver, turns portal_child_test_sa on for
   # it (local database only), sends the words as a GB coach, an ICT principal and an Urdu reader, and verifies the button's
   # token lands on /portal/leader/assess for the driver. Also asserted through the real text handler, the real gate and
   # the real /go router in tests/child-test/jugnu-door.test.js.
   Scenario: A leader the Learning Assessment opens for types "Jugnu" and gets one button that opens it, signed in
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a COACH account in Gilgit-Baltistan, with no quiz, video or other question waiting for an answer
     And the child test is on for them: their region is a child-test region, they are on the pilot list, and the coach app's Learning Assessment switch names them
     When I send "Jugnu"
@@ -1315,22 +1343,24 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the ICT school's children are recorded as ICT's, exactly as every list before
     And a school whose region is blank or not a listed region, or whose region cannot be read at that moment, is recorded as ICT's, and the list is still drawn
 
-  @e2e @wip @draft @config-gated @P2 @CT307
+  @e2e @config-gated @P2 @CT307
   # Mock lane: the child-test driver sends all twelve forms as a GB coach the page opens for, each must bring the one
   # button, then the sentence, which must not. Also asserted through the real text handler, the real gate and the real
   # /go router in tests/child-test/jugnu-door.test.js.
   Scenario: Every Jugnu word, written any of the ways leaders type it, is the same request
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a COACH account the Learning Assessment opens for
     When I send each of "jugnu", "/jugnu", "reading game", "readinggame", "/readinggame", «جگنو», «پڑھنے کا کھیل» and «ریڈنگ گیم»
     And "Jugnu!", "  JUGNU  ", "Reading  Game." and «جگنو۔»
     Then each one gets the same single message with the Jugnu button
     And a sentence that only mentions Jugnu, such as "jugnu what is photosynthesis", is answered by the chat as before
 
-  @e2e @wip @draft @config-gated @P1 @CT314
+  @e2e @config-gated @P1 @CT314
   # Mock lane: the child-test driver stores the quiz's topic wait as /quiz stores it (users.conversation_state) and
   # reaches the video's through /video (VIDEO_GENERATION_ENABLED on), as a leader the page opens for. Also asserted
   # through the real text handler in tests/child-test/jugnu-door.test.js ("an open conversation keeps the word").
   Scenario: A question waiting for an answer keeps the word: "Jugnu" is taken as that answer, never as the Learning Assessment
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a teacher or a leader has asked for a quiz and Rumi is waiting for the quiz topic
     When they reply «جگنو»
     Then the quiz takes «جگنو» as its topic, as before
@@ -1339,31 +1369,34 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   # ── NEGATIVE ──
 
-  @e2e @wip @draft @config-gated @P1 @CT316
+  @e2e @config-gated @P1 @CT316
   # Mock lane: the child-test driver sends the three words as an ICT principal the portal switch does not name. Also
   # asserted through the real text handler in tests/child-test/jugnu-door.test.js ("an ICT leader the Learning
   # Assessment does not open for").
   Scenario: An ICT leader the Learning Assessment does not open for gets exactly today's reply to "Jugnu"
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on an ICT principal or coach account the Learning Assessment does not open for
     When I send «جگنو», "jugnu" or "reading game"
     Then the message is answered exactly as it was before this change
     And there is no Learning Assessment line and no button
 
-  @e2e @wip @draft @config-gated @P1 @CT308 @persona:teacher
+  @e2e @config-gated @P1 @CT308 @persona:teacher
   # Mock lane: the child-test driver sends the words as a GB and an ICT teacher with the gate naming the driver. Also
   # asserted through the real text handler in tests/child-test/jugnu-door.test.js ("a teacher's Jugnu is exactly
   # today's").
   Scenario: A teacher's "Jugnu" is not taken by the Learning Assessment: it is answered exactly as before
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a TEACHER account, in Gilgit-Baltistan or in an ICT sector
     When I send "Jugnu", or any other Jugnu word
     Then I get no Learning Assessment button and no Learning Assessment line
     And the message is answered exactly as it was before this change
 
-  @e2e @wip @draft @config-gated @P1 @CT309
+  @e2e @config-gated @P1 @CT309
   # Mock lane: the child-test driver turns it off for a GB coach by the portal switch (in English and in Urdu) and by the
   # pilot list (bot restarted); the unreadable gate needs a failing database read and is asserted only through the real
   # text handler, the real gate and the real /go router in tests/child-test/jugnu-door.test.js.
   Scenario: A Gilgit-Baltistan leader the Learning Assessment does not open for is told so in one line, and no button to a page that would refuse them
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a COACH account in Gilgit-Baltistan, with nothing waiting for an answer
     And the child test is NOT on for them: their region is not a child-test region, or they are not on the pilot list, or the coach app's Learning Assessment switch does not name them
     When I send "Jugnu"
@@ -1372,10 +1405,11 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And a leader who reads Urdu gets the line in Urdu
     And when the leader's switches cannot be read at that moment, the message is answered as before, never with that line
 
-  @e2e @wip @draft @config-gated @P2 @CT310
+  @e2e @config-gated @P2 @CT310
   # Mock lane: the child-test driver restarts the bot with PORTAL_URL empty, then restores it. Also asserted in
   # tests/child-test/jugnu-door.test.js.
   Scenario: When the link cannot be made, the leader is told so and where to find the page
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the Learning Assessment opens for this coach but this deployment cannot make the signed-in link
     When I send "Jugnu"
     Then I get ONE line: "I couldn't send the link. Open the NIETE app and tap Learning Assessment."
@@ -1383,11 +1417,12 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
 
   # ── EDGE ──
-  @e2e @wip @draft @P2 @CT312
+  @e2e @P2 @CT312
   # Mock lane: the child-test driver sends from a fresh number, from a handset with a quiz-joined child's students row
   # (STUDENT_MODE_ENABLED on), and as a parent. Also asserted in tests/child-test/jugnu-door.test.js and
   # bot/tests/first-touch/one-door-child-word.test.js.
   Scenario: Someone with no account, a child's handset and a parent keep today's path for "Jugnu"
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given a number with no NIETE account, a child's handset, or an account that is neither a teacher nor a leader
     When "Jugnu" is sent
     Then they never get a Learning Assessment line or the Jugnu button
