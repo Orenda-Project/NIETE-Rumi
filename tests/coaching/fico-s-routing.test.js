@@ -529,6 +529,12 @@ describe('Grade 11-12 subjects with no book: Education and Tarjuma-tul-Quran', (
     const q = await Svc().lessonQuestion({ userId: ICT_COACH }, d);
     expect(q.subjects).toEqual(EVERY);
     expect(q.extraSubjects).toEqual({ 11: ['education', 'tarjuma_tul_quran'], 12: ['education', 'tarjuma_tul_quran'] });
+    // FICO-S off: grades 6-8 only ask the subject, so there is nothing to name for 11-12
+    FicoSSwitch._resetCache();
+    Obs612Switch._resetCache();
+    mockSettings = PROD_ROWS();
+    const fde = await Svc().lessonQuestion({ userId: ICT_COACH }, d);
+    expect(fde.extraSubjects).toBeUndefined();
   });
 
   test('the portal stamp: grade 11 Education and grade 12 Tarjuma-tul-Quran are FICO-S lessons; grade 9 is refused them', async () => {

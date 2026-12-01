@@ -388,18 +388,21 @@ async function classQuestion({ userId }, deps) {
   // bd-31ziu8: FICO-S on → grades 6-12 are all FICO-S lessons, and each is asked its subject (for the record).
   let ficoS = false;
   try { ficoS = !!(d.rubric.ficoSOn && (await d.rubric.ficoSOn(coach))); } catch (_) { ficoS = false; }
+  const subjectGrades = ficoS ? O.FICO_S_GRADES.slice() : O.FDE_GRADES.slice();
+  // bd-0kkp3i (queue #338): the grade-scoped subjects (Education and Tarjuma-tul-Quran, grades 11-12; no book behind them)
+  // come apart from `subjects`, as { '11': [keys], '12': [keys] }, only for grades that ask the subject at all; an older
+  // portal bundle that reads only `subjects` is unchanged, and with FICO-S off (6-8 ask) there is no such key.
+  const extraSubjects = Object.fromEntries(Object.entries(require('../../config/no-book-subjects').byGrade())
+    .filter(([g]) => subjectGrades.includes(Number(g))));
   return {
     status: 'ok',
     ask: true,
     rubric: ficoS ? 'fico_s' : 'fde',
     grades: O.GRADES.filter((g) => g > O.PRIMARY_MAX_GRADE),
     // bd-ra8xu.40: only FDE's grades (6-8) ask the subject; grades 9-12 are FICO lessons (FICO-S: all of 6-12).
-    subjectGrades: ficoS ? O.FICO_S_GRADES.slice() : O.FDE_GRADES.slice(),
-    // The subjects offered for every grade; bd-0kkp3i (queue #338): the grade-scoped ones (Education and
-    // Tarjuma-tul-Quran, grades 11-12; no book behind them) come apart, as { '11': [keys], '12': [keys] }, so an older
-    // portal bundle that reads only `subjects` is unchanged.
+    subjectGrades,
     subjects: O.SUBJECTS.filter((x) => !x.grades).map((x) => x.key),
-    extraSubjects: require('../../config/no-book-subjects').byGrade(),
+    ...(Object.keys(extraSubjects).length ? { extraSubjects } : {}),
   };
 }
 
