@@ -2,3 +2,4 @@
 {"ts":"2026-12-01T06:47:03Z","hook":"mock-lane","event":"not-ready","switch":"","detail":"registration: postgrest missing (bash bot/scripts/e2e/local-db.sh install-tools)","sha":"704755de7718","branch":"bd-apnnh2.28.2-sandbox","user":"tariqtaleemabad"}
 {"ts":"2026-12-01T06:47:17Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=registration spec_sync=true","sha":"704755de7718","branch":"bd-apnnh2.28.2-sandbox","user":"tariqtaleemabad"}
 {"ts":"2026-12-01T06:47:18Z","hook":"mock-lane","event":"not-ready","switch":"","detail":"registration: postgrest missing (bash bot/scripts/e2e/local-db.sh install-tools)","sha":"704755de7718","branch":"bd-apnnh2.28.2-sandbox","user":"tariqtaleemabad"}
+{"ts":"2026-12-01T06:47:37Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"c1ca41c0-6958-4cf4-804e-2f84c4f7df7d","sha":"704755de7718","branch":"bd-apnnh2.28.2-sandbox","user":"tariqtaleemabad"}
