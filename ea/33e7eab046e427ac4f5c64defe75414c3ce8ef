@@ -1,0 +1,2 @@
+{"ts":"2026-12-01T06:23:44Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration spec_sync=true","sha":"ea33e7eab046","branch":"bd-apnnh2.28.2-sandbox","user":"tariqtaleemabad"}
+{"ts":"2026-12-01T06:23:46Z","hook":"mock-lane","event":"not-ready","switch":"","detail":"registration: postgrest missing (bash bot/scripts/e2e/local-db.sh install-tools)","sha":"ea33e7eab046","branch":"bd-apnnh2.28.2-sandbox","user":"tariqtaleemabad"}
