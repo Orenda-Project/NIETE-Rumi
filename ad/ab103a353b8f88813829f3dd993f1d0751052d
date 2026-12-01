@@ -1,2 +1,3 @@
 {"ts":"2026-12-01T06:58:49Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"adab103a353b","branch":"bd-gz8uro-urdu-neutral","user":""}
 {"ts":"2026-12-01T06:59:03Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"adab103a353b","branch":"bd-gz8uro-urdu-neutral","user":""}
+{"ts":"2026-12-01T06:59:24Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.0 in: impact.py spec_quality.py","sha":"adab103a353b","branch":"bd-gz8uro-urdu-neutral","user":""}
