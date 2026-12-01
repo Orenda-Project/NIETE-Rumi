@@ -22,6 +22,10 @@ const matrixSubject = (subjectKey) => MATRIX_SUBJECTS[subjectKey] || null;
 
 const nums = (a) => (Array.isArray(a) ? a.map(Number).filter(Number.isFinite) : []);
 
+// bd-snkn32.58.13 — the matrix's days count the book as it was before lp_splits.json: a split adds a part-2 row
+// ("<id>b", part 2) that the matrix never counted, so day d is the d-th row of the book without part-2 rows.
+const matrixDays = (book) => book.chapters.flatMap((c) => c.lessons || []).filter((l) => l.part !== 2);
+
 /** The day (a catalogue lesson) an official outcome is written over, or null. */
 function dayFor(topic, book) {
   if (!topic || !book || !Array.isArray(book.chapters)) return null;
@@ -29,7 +33,7 @@ function dayFor(topic, book) {
   if (!chapter) return null;
   const teaching = (chapter.lessons || []).filter((l) => l.lp_type === 'content');
   if (!teaching.length) return null;
-  const all = book.chapters.flatMap((c) => c.lessons || []);
+  const all = matrixDays(book);
   for (const d of nums(topic.days)) {
     const hit = all[d - 1];
     if (hit && teaching.includes(hit)) return hit;
@@ -48,9 +52,11 @@ function dayForGoal(topic, book, text) {
   const first = dayFor(topic, book);
   if (!first) return first;
   const chapter = book.chapters.find((c) => Number(c.number) === Number(topic.chapter_number));
-  const all = book.chapters.flatMap((c) => c.lessons || []);
+  const all = matrixDays(book);
   const teaching = (chapter.lessons || []).filter((l) => l.lp_type === 'content');
-  const days = [...new Set(nums(topic.days).map((d) => all[d - 1]).filter((l) => l && teaching.includes(l)))];
+  const part2 = (l) => (l.part === 1 ? teaching.find((x) => x.part === 2 && x.lesson_id === `${l.lesson_id}b`) : null);
+  const days = [...new Set(nums(topic.days).map((d) => all[d - 1]).filter((l) => l && teaching.includes(l))
+    .flatMap((l) => [l, part2(l)]).filter(Boolean))];
   const want = WORDS(text);
   let best = first; let score = 0;
   for (const l of days) {
