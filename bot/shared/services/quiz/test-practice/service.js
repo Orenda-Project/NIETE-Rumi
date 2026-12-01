@@ -7,7 +7,8 @@
  *   start({st, topics})  → {round_id, questions, rounds_left}: 5 fresh questions, never with the answers;
  *                          {capped:true} past the day's cap; {short:true} when fewer than 5 fresh ones exist or the
  *                          freshness list could not be read (fail closed).
- *   finish({st, round_id, answers}) → {score, total, items}: graded here, with each question's own worked answer;
+ *   finish({st, round_id, answers}) → {score, total, items, video?}: graded here, with each question's own worked
+ *                          answer, and one reviewed topic-matched video when the table has one (videos.js);
  *                          a second finish returns the first result. Only the child whose round it is.
  * Not in arm B, switch off, or not their round → null (the route answers 404). Sends nothing to anyone.
  */
@@ -17,6 +18,7 @@ const Pool = require('./pool.repo');
 const Round = require('./round');
 const Cap = require('./cap');
 const F = require('./freshness');
+const Videos = require('./videos');
 
 const MAX_PICKED = 3;
 const warn = (m) => logToFile(`⚠️ practice_door ${m}`);
@@ -54,7 +56,7 @@ async function build(ctx, picked, rows, left) {
   });
   if (items.length < Round.ROUND_SIZE) { warn(`short n=${items.length}`); return { short: true }; }
   const stored = items.map((i) => ({ qid: i.qid, text: i.text, correct: i.correct, key: i.key, quizId: i.quizId,
-    sloId: i.sloId, worked: i.worked }));
+    sloId: i.sloId, worked: i.worked, topic: i.topic }));
   const id = await Pool.insertRound({
     teacher_id: ctx.quiz.teacher_id, topic: ctx.quiz.topic, grade: ctx.quiz.grade, subject: ctx.quiz.subject,
     quiz_source: 'practice', status: 'skipped',
@@ -86,7 +88,10 @@ async function finish({ st, round_id: roundId, answers } = {}) {
     const meta = row && row.meta;
     if (!row || row.quiz_source !== 'practice' || !meta || meta.kind !== 'practice' || meta.student_id !== ctx.s.student_id) return null;
     if (meta.result) return meta.result;
-    const result = Round.grade((meta.round && meta.round.items) || [], answers);
+    const items = (meta.round && meta.round.items) || [];
+    const result = Round.grade(items, answers);
+    const video = Videos.forRound(ctx.quiz.grade, items, result);
+    if (video) result.video = video;
     await Pool.updateRound(roundId, { meta: { ...meta, result } });
     return result;
   } catch (e) {
