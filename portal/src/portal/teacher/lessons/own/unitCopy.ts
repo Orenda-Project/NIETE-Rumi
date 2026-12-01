@@ -82,7 +82,7 @@ export const UNIT_COPY = {
 export const UNIT_COPY_UR: Words<typeof UNIT_COPY> = {
   wholeUnit: 'پورا یونٹ',
   wholeUnitHint: 'کئی دن کے لیسن پلان، ایک ساتھ',
-  myUnits: 'میرے یونٹ',
+  myUnits: 'آپ کے یونٹ',
   unitDays: (n: number) => `${n} دن`,
   chapters: 'ابواب',
   chapterN: (n: number) => `باب ${n}`,

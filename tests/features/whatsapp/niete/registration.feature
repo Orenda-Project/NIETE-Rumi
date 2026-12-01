@@ -197,8 +197,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
   # slash near-misses never opened the Flow, and a new number got no welcome at all.
   # Sender: services/registration-invite.service.js. Matcher: utils/registration-intent.js.
 
-  @e2e @wip @draft @flow @P1 @R14
+  @e2e @flow @P1 @R14
   Scenario Outline: Every way of asking to register opens the registration Flow
+    # Verified on mock (2026-12-01, run 20261201-062807-12053e8-mock, commit 12053e8) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am not yet registered
     When I send "<message>"
@@ -241,8 +242,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # registered teacher, a child's quiz handset, or during an account-lookup outage.
     # @destructive: stamps registration_started_at on the account.
 
-  @e2e @wip @draft @flow @P2 @R17
+  @e2e @flow @P2 @R17
   Scenario: /portal from someone not yet registered opens the registration Flow
+    # Verified on mock (2026-12-01, run 20261201-062807-12053e8-mock, commit 12053e8) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am not yet registered
     When I send "/portal"
@@ -251,8 +253,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # Before 2026-10-16 /portal handed an unregistered sender a setup link for an account
     # with no name, role or school behind it. Registered teachers are unchanged.
 
-  @e2e @wip @draft @flow @P2 @R18
+  @e2e @flow @P2 @R18
   Scenario Outline: A feature that needs a school asks an unregistered person to register first
+    # Verified on mock (2026-12-01, run 20261201-062807-12053e8-mock, commit 12053e8) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am not yet registered
     When I send "<command>"

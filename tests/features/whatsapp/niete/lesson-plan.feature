@@ -1236,8 +1236,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # portal lib/linkSession.ts. Unit: tests/lp-v8/web-lessons-link.test.js, tests/lp-v8/web-lessons-portal-link.test.js,
     # portal PortalLayout.lessonsLink.test.tsx. Log: web_link.sent / web_link.open (area lessons). @wip.
 
-  @e2e @web @config-gated @negative @wip @draft @P1 @T252
+  @e2e @web @config-gated @negative @P1 @T252
   Scenario: With web lesson plans off, not listed, or the template failing, lesson plans are the Flow as before
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given "web_lessons_enabled" is false or absent, or "web_lessons_teachers" does not include me, or the template send fails
     When I ask for a lesson plan
     Then I get the lesson-plan catalogue Flow exactly as before, and no template
@@ -1568,3 +1569,16 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # items to steps and back for all five passes, because each pass saw only the box kinds that refused the
     # field. A field any box kind allows is now left for the final check. @coverage, not a live drive: no driver
     # can make the model mislabel a box. Executed by tests/lp612/key-repair-union.test.js (real ajv).
+
+  # @unit-only: the plan's wording is a live AI answer; no lane can make the model write a gendered verb.
+  # Unit: tests/lp612/own-neutral-address.test.js
+  @e2e @content-driven @coverage @unit-only @P2 @L161
+  Scenario: My own plan in Urdu speaks to me the same way whether I am a man or a woman
+    Given I make my own version of a lesson plan from an Urdu book, in the teacher app
+    When the plan is written for my class, or rewritten after I ask for a change
+    Then every line that tells me what to do uses the polite آپ form, such as «پوچھیں» or «دکھائیں»
+    And no line speaks to me only as a woman («پوچھ سکتی ہیں», «کریں گی») or only as a man («پوچھ سکتے ہیں», «کریں گے»)
+    And the children in the lesson keep their own names and genders
+    # bd-gz8uro (Amena, 1 Dec 2026: "neutral tones"). Every Make my own rewrite, Grades 1-5 and 6-12, make and
+    # change, is told the rule (lp612-own-ways TEACHER_ADDRESS_LINE). @coverage, not a live drive: the wording is
+    # the model's. Executed by tests/lp612/own-neutral-address.test.js.
