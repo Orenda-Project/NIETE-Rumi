@@ -5,3 +5,4 @@
 {"ts":"2026-11-30T16:19:05Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=teacher-lessons spec_sync=true","sha":"a8d7f387ff13","branch":"bd-ehz254.22-55164","user":""}
 {"ts":"2026-11-30T16:21:28Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"a56d9cdd-3802-42ac-868d-1bdf29117715","sha":"a8d7f387ff13","branch":"bd-ehz254.22-55164","user":""}
 {"ts":"2026-11-30T16:34:26Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"a8d7f387ff13","branch":"bd-ehz254.22-55164","user":""}
+{"ts":"2026-12-01T05:52:30Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"a8d7f387ff13","branch":"bd-ehz254.22-55164","user":""}
