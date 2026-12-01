@@ -12,7 +12,10 @@
  *   coaching.observeDebrief   gpt-6-luna      the coach's debrief guide, feedback card and lesson-plan checks
  *   coaching.acknowledgement  gpt-6-luna      NOT checked: no input could be shown to be production's request
  *
- * coaching.pedagogy is not moved here: no successor kept the scores teachers see, which is a decision of its own.
+ * coaching.pedagogy (bd-lk7e3f.31.7, held for a product decision): gpt-5.4-mini at low reasoning effort, the nearest of
+ * eight arms on lesson scoring. It still moves the scores teachers see (3.2 points lower on 12 lessons, 3 bands down),
+ * so its scoring request asks for `reasoning: { effort: 'low' }` and the session's recorded cost becomes what
+ * OpenRouter billed, not an estimate at gpt-5-mini's rates.
  *
  * Everything below the network is real: the call sites, the client and the switch. Only OpenRouter's SDK, the settings
  * table and (for the acknowledgement) the transport around the reflection are stubbed. Pinned: each job's request
@@ -23,8 +26,10 @@
 
 const TERRA = 'gpt-6.1-terra';
 const LUNA = 'gpt-6-luna';
+const MINI54 = 'gpt-5.4-mini';
 const RETIRED = 'gpt-5-mini-2025-08-07';
 const MOVED_JOBS = {
+  'coaching.pedagogy': MINI54,
   'coaching.narrative': TERRA,
   'coaching.enhance': LUNA,
   'coaching.completeJson': LUNA,
@@ -51,6 +56,8 @@ jest.mock('openai', () => function OpenAI() {
           strength_name: 'Wait time', strength_note: 'You waited.', horizon_title: 'Name one moment',
           horizon_note: 'Quote it.', moments: [], domain_whys: { A: 'A line.' },
         });
+      } else if (params.max_completion_tokens === 16000) {
+        content = JSON.stringify({ executive_summary: 'ok', domains: {} }); // the lesson-scoring call
       }
       return {
         id: 'chatcmpl-test', object: 'chat.completion', created: 0, model: params.model,
@@ -210,10 +217,46 @@ describe('the registry', () => {
     }
   });
 
-  test('coaching.pedagogy is not moved by this change', () => {
-    jest.resetModules();
-    jest.dontMock(REGISTRY);
-    expect(require(REGISTRY).modelFor('coaching.pedagogy')).toBe(RETIRED); // eslint-disable-line global-require
+});
+
+describe('lesson scoring (coaching.pedagogy, held for its own decision)', () => {
+  const MARK = 'PEDAGOGY-TRANSCRIPT';
+  // gpt5-mini.service.js analyzePedagogy, as analysis-processor calls it (a framework module, no plan)
+  const score = () => gpt5().analyzePedagogy(`[00:00] Teacher: ${MARK} good morning.`, { language: 'en' }, null,
+    require('../../bot/shared/services/coaching/frameworks/fico-framework')); // eslint-disable-line global-require
+  const scoringCalls = () => mockState.or.filter((p) => JSON.stringify(p.messages).includes(MARK));
+
+  test('goes out as openai/gpt-5.4-mini at low reasoning effort, with no other field added', async () => {
+    await load();
+    await score();
+    const [req, ...more] = scoringCalls();
+    expect(more).toHaveLength(0);
+    expect(req.model).toBe(`openai/${MINI54}`);
+    expect(req.reasoning).toEqual({ effort: 'low' });
+    expect(req.max_completion_tokens).toBe(16000);
+    expect(Object.keys(req).sort()).toEqual(['max_completion_tokens', 'messages', 'model', 'reasoning']);
+  });
+
+  test("moved to Claude by a settings row: the effort goes with it, and the hand-back is the call site's request", async () => {
+    await load();
+    await score();
+    const unmoved = scoringCalls();
+    await load({ rows: [{ key: 'llm_per_job', value: { 'coaching.pedagogy': HAIKU } }] });
+    await score();
+    const moved = scoringCalls();
+    expect(moved.map((p) => p.model)).toEqual([HAIKU, `openai/${MINI54}`]);
+    expect(moved[0].reasoning).toEqual({ effort: 'low' });
+    expect(moved[1]).toEqual(unmoved[0]);
+  });
+
+  test("the session's recorded cost is what OpenRouter billed, not an estimate at gpt-5-mini's rates", async () => {
+    await load();
+    const res = await score();
+    expect(res.usage.cost).toBe(0.0001); // the stub's billed usage.cost
+    const { _calculateCost } = gpt5();
+    expect(_calculateCost.call(gpt5(), { prompt_tokens: 1000000, completion_tokens: 1000000, cost: 1.23 })).toBe(1.23);
+    // a lane that reports no billed cost keeps the old estimate
+    expect(_calculateCost.call(gpt5(), { prompt_tokens: 1000000, completion_tokens: 0 })).toBe(0.25);
   });
 });
 

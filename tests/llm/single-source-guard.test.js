@@ -144,7 +144,8 @@ const TODAY = {
   'helper.capabilityDefault': () => 'gpt-4o-mini',
   'helper.guidance': () => 'gpt-4o',
   'helper.stuckRecovery': () => 'gpt-4o-mini',
-  'coaching.pedagogy': () => 'gpt-5-mini-2025-08-07',
+  // bd-lk7e3f.31.7 (held for a product decision): off gpt-5-mini, at low reasoning effort (gpt5-mini-replacement.test.js).
+  'coaching.pedagogy': () => 'gpt-5.4-mini',
   // bd-lk7e3f.31.5: off gpt-5-mini before its 11 Dec 2026 shutdown (tests/llm/gpt5-mini-replacement.test.js).
   'coaching.completeJson': () => 'gpt-6-luna',
   // bd-gr4fy.15: split out of completeJson's one label; until then it ran exactly completeJson's model.

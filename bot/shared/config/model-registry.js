@@ -207,9 +207,14 @@ const JOBS = {
   // openrouter.ai/api/v1/models on 1 Dec 2026, $ per million tokens (input / output / cache read / cache write):
   // gpt-6-luna 0.10 / 0.50 / 0.01 / 0.125 and gpt-6.1-terra 1.00 / 5.00 / 0.05 / 1.25, both twice that above 272,000
   // prompt tokens; gpt-5-mini 0.25 / 2.00 / 0.025. For reading only: spend is what OpenRouter bills (usage.cost,
-  // utils/model-cost.js), never a table. coaching.pedagogy stays: no successor kept the scores teachers see, and that
-  // shift is a product decision of its own.
-  'coaching.pedagogy': { env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/gpt5-mini.service.js' },
+  // utils/model-cost.js), never a table.
+  // bd-lk7e3f.31.7 (a product decision): no successor kept the lesson scores teachers see. gpt-5.4-mini at low reasoning
+  // effort was the nearest of eight arms on 12 lessons (offline, 30 Nov 2026): delivered 12/12, overall gap 3.3 (limit
+  // 4.2), but exact indicator agreement 77.4% against a 77.9% floor and 3 band changes against a limit of 2; scores 3.2
+  // points lower on average, and the focus area outside Urdu on 5 of 9 Urdu lessons. Median 27.8 s. OpenRouter, OpenAI
+  // endpoint, 1 Dec 2026: 0.75 / 4.50 / 0.075 (no cache write), about $399 a month against gpt-5-mini's $230. The
+  // effort is on the scoring request (gpt5-mini.service.js analyzePedagogy), where a moved call takes it too.
+  'coaching.pedagogy': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
   // gpt-6-luna: the teacher's debrief notes and the judge, valid and in her language 8/8 and 8/8 (gpt-5-mini 7/8, 5/8).
   'coaching.completeJson': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
   // bd-gr4fy.15: the coach's /observe debrief guide and feedback card (and its repair), through completeJson's
