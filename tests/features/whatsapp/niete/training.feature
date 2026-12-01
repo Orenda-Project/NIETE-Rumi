@@ -3292,9 +3292,14 @@ Feature: NIETE (ICT) Teacher Training
     When she finishes a lesson quiz on either phone
     Then both phones show the same arm, because the arm is drawn for the phone group, not the phone
     And the arm is recorded once for that phone group
+    And a child with no phone bound to her is grouped by the phone she plays the quiz on, so two siblings
+      sharing one unbound phone get the same arm and the second sibling is not drawn again
+    And a child who already has an arm keeps it
     But until the test is in the registry, only children named in force_b get arm B and nothing is recorded
     # ADDED 2026-11-27 (bd-ek4vxb.1): phone_group unit (bd-d68a8k); data — one ab_assignment row per group.
-    # Unit: bot/tests/quiz/test-practice/arm.test.js, door.test.js.
+    # UPDATED 2026-12-01 (bd-ek4vxb.4): none of the first 63 draws had a binding, so each child was drawn alone;
+    # the group key is now binding -> quiz_sessions.device_ref -> child id. Unit: bot/tests/quiz/test-practice/arm.test.js.
+    # Unit: bot/tests/quiz/test-practice/arm.test.js, door-seam.test.js.
 
   @quiz @config-gated @no-mock-driver @wip @draft @P2 @T1256
   Scenario: A child's practice round never counts as a quiz the teacher gave
