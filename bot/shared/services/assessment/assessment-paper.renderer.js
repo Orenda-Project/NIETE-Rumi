@@ -24,6 +24,7 @@ const { orderedLists } = require('./assessment-order');
 const { compactCss } = require('./compact-print');
 const Fit = require('./page-fit');
 const Diagram = require('./paper-diagram');
+const Picture = require('./question-picture');
 
 /**
  * Fonts are base64-embedded into the HTML, not named and hoped for.
@@ -298,6 +299,10 @@ function renderQuestion(question, number, questionType, opts) {
     } else if (answerLines) out.push(ruledLines(lines(answerLinesFor(questionType, question))));
   }
 
+  // bd-ylyr8f: her own picture, right under the question's own line (out[1]), before options or lines.
+  const pic = Picture.html(question, 'paper');
+  if (pic) out.splice(2, 0, pic);
+
   if (answer) out.push(answer);
   out.push('</div>');
   return out.join('\n');
@@ -532,7 +537,7 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
       answer += FreePrint.markingHtml(question, esc);
       answer += FreePrint.levelHtml(examJson, question, esc);
     }
-    rows.push(`<tr><td class="num">${number}.</td><td class="qt">${esc(questionLabel(question))}</td>`
+    rows.push(`<tr><td class="num">${number}.</td><td class="qt">${esc(questionLabel(question))}${Picture.html(question, 'key')}</td>`
       + `<td class="ans">${answer}${byTopic && question && question.slo ? `<div class="slo">SLO ${esc(question.slo)}</div>` : ''}</td><td class="mk">${marksLabel(questionMarks(question))}</td></tr>`);
     number += 1;
   }
