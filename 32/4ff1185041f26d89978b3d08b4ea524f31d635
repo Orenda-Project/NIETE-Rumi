@@ -1,0 +1,2 @@
+{"ts":"2026-12-01T10:13:26Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-training,portal-smoke spec_sync=true","sha":"324ff1185041","branch":"bd-ev67xs-sandbox","user":""}
+{"ts":"2026-12-01T10:13:40Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-training,portal-smoke spec_sync=true","sha":"324ff1185041","branch":"bd-ev67xs-sandbox","user":""}
