@@ -209,7 +209,8 @@ if [ -n "$PARALLEL" ]; then
   passthru=""; [ -n "$REQ_HEADED" ] && passthru="--headed"; [ -n "$KEEP" ] && passthru="$passthru --keep"
   # ONE run: its children share one run id (<this>-<feature>, like run-suite.sh's BASE_ID-<feature>) and commit
   # nothing themselves (E2E_NO_COMMIT=1) — the parent commits every row once, after the last child finishes.
-  PRUN="parallel-$(date +%Y%m%d-%H%M%S)"
+  # A caller's --run-id names the run (commit-e2e: <stamp>-web, so promote-auto finds its results — bd-kbo9h0.18.3.1).
+  PRUN="${RUN_ID:-parallel-$(date +%Y%m%d-%H%M%S)}"
   # The build stamp is handed to every child (bd-q8wt5e.21): with portal/ dirty a child's own stamp is "dirty-<now>",
   # never the one the parent built, so every child rebuilt at once and their npm ci in one portal/node_modules clashed
   # (ENOTEMPTY, then "vite: command not found" — parallel-20261127-141022). A child given the stamp never rebuilds.
