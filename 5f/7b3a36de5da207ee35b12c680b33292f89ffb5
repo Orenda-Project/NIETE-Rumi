@@ -1,3 +1,4 @@
 {"ts":"2026-12-01T00:53:24Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-coaching,portal-smoke spec_sync=true","sha":"5f7b3a36de5d","branch":"bd-8l7i23-85957","user":"Haroon Yasin"}
 {"ts":"2026-12-01T00:53:51Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.8.0, newer than this machine's engine 2.7.0","sha":"5f7b3a36de5d","branch":"bd-8l7i23-85957","user":"Haroon Yasin"}
 {"ts":"2026-12-01T00:54:10Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.8.0, newer than this machine's engine 2.7.0","sha":"5f7b3a36de5d","branch":"bd-8l7i23-85957","user":"Haroon Yasin"}
+{"ts":"2026-12-01T00:56:20Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"5f7b3a36de5d","branch":"bd-8l7i23-85957","user":"Haroon Yasin"}
