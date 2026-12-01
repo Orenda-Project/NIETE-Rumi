@@ -12,7 +12,7 @@
  *
  * Pure: the builder is passed in, so this never requires the service.
  */
-const { bannedShortfall } = require('./fde-banned-words');
+const { bannedShortfall, rareShortfall, wordNotes, RARE_RULE } = require('./fde-banned-words');
 const { unsaidWords } = require('./fde-listening-check');
 const { clampLanguage } = require('../../config/ux-strings');
 
@@ -24,7 +24,7 @@ const PICTURE_RULE = 'Pictures: a slot whose rule names a picture gives EVERY it
   + 'Each picture shows exactly that item\'s own word, one plain thing alone: for "h_t" a hat, never a cap or a scene. '
   + 'No two items show the same thing, even in different questions: a teacher never draws the cat twice on one paper. '
   + 'Another name for the same thing is still a repeat: "rooster" and "male chicken" are one picture. '
-  + 'No fact is asked twice on one paper, in any two items or any two questions.';
+  + 'No fact is asked twice on one paper, in any two items or any two questions.' + RARE_RULE;
 
 /** What each picture kind must carry for the pipeline to draw it. */
 const PICTURE_FIELDS = {
@@ -273,17 +273,13 @@ function answerShortfall(examJson, P) {
   });
   // A crude word in an Urdu item is asked again like a key off its rule (bd-5jmnfj.4.51.1); the
   // writer runs this at the first check, the late re-check and the final log.
-  return [...out.values()].concat(bannedShortfall(examJson));
+  return [...out.values()].concat(bannedShortfall(examJson), rareShortfall(examJson)); // pig/pork kept rare (bd-5jmnfj.4.61)
 }
 
 /** A re-ask's note naming each item keyed off its slot's rule, and the rule; null if none. */
 function answerNote(shortfall, P) {
   const slots = slotsOf(P);
-  const banned = shortfall.filter((f) => f.reason === 'banned' && slots.has(f.slot)).map((f) => {
-    const sl = slots.get(f.slot);
-    return `${sl.label_en || f.slot} printed a rude word in these items (question → word):\n${f.items.map((i) => `- ${i}`).join('\n')}\n`
-      + `Write ${sl.label_en || f.slot} again with no rude or crude word anywhere, and never split a word into parts that form a rude word. ${sl.prompt_rule}`;
-  });
+  const banned = wordNotes(shortfall, slots); // rude words and a second pig/pork item
   const notes = banned.concat(shortfall.filter((f) => f.reason === 'answer' && slots.has(f.slot)).map((f) => {
     const sl = slots.get(f.slot);
     const label = sl.label_en || f.slot;
