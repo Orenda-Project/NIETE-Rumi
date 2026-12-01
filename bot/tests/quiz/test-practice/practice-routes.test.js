@@ -28,7 +28,8 @@ const TODAY = { score: { correct: 2, total: 5, pct: 40 }, stars: 2, challenge_co
 const KEY = { 'x-api-key': 'route-key', 'content-type': 'application/json' };
 const lp = (id, topic) => ({ id, teacher_id: 't1', grade: '3', subject: 'English', topic, quiz_source: 'lp_v8', status: 'sent', created_at: '2026-11-01T00:00:00Z',
   meta: { lessons: ['L1'], digest: { slos: [{ id: 'S1', evidence_quote: 'From the plan' }] } } });
-const qq = (id, quizId) => ({ id, quiz_id: quizId, question_text: `Pick the naming word in line ${id} of the poem`, option_a: 'cat', option_b: 'run', option_c: 'red', correct_option: 'A', external_id: `tq:${quizId}:S1:1` });
+const qq = (id, quizId) => ({ id, quiz_id: quizId, question_text: `Pick the naming word, set ${id}`, option_a: `cat ${id}`, option_b: 'run', option_c: 'red',
+  correct_option: 'A', option_feedback: { correct: `Correct! A cat is a thing, so cat ${id} names it.` }, external_id: `tq:${quizId}:S1:1` });
 
 let server; let base; let fake;
 function seed(flag) {
@@ -87,7 +88,7 @@ describe('switch on, a forced child', () => {
     const answers = Object.fromEntries(r.questions.map((q) => [q.qid, 'A']));
     const out = await (await post('/practice/finish', { st, round_id: r.round_id, answers })).json();
     expect(out).toMatchObject({ score: 5, total: 5 });
-    expect(out.items[0].worked).toBe('From the plan');
+    expect(out.items[0].worked).toMatch(/^A cat is a thing, so cat p\d names it\.$/);
   });
   test('a bad body is 400', async () => {
     seed({ on: true, force_b: [KID] });

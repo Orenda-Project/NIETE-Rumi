@@ -87,6 +87,10 @@ describe('switch on', () => {
   });
   test('unregistered: the draw serves A and nothing is written (no child is pinned to A before the test starts)', async () => {
     seed({ flag: true });
+    const empty = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'no-registry-'));
+    const real = AB.assignArm;
+    jest.spyOn(AB, 'assignArm').mockImplementation((t, o) => real(t, { ...o, repoRoot: empty }));
+    jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [] });
     expect(await field()).toEqual({});
     expect(fake.db.ab_assignment).toEqual([]);
   });

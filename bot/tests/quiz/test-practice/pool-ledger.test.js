@@ -6,8 +6,10 @@
 jest.mock('../../../shared/config/supabase', () => ({}));
 jest.mock('../../../shared/utils/logger', () => ({ logToFile: jest.fn(), logError: jest.fn(), logWarn: jest.fn(), logInfo: jest.fn() }));
 
+const fs = require('fs');
+const path = require('path');
 const { makeFake } = require('../web-quiz/fake-supabase');
-const { strictColumns } = require('../web-quiz/schema-columns');
+const { strictColumns, columnsOf } = require('../web-quiz/schema-columns');
 const supabase = require('../../../shared/config/supabase');
 const { logToFile } = require('../../../shared/utils/logger');
 const Pool = require('../../../shared/services/quiz/test-practice/pool.repo');
@@ -46,6 +48,15 @@ describe('questionsOf', () => {
     use({ quiz_questions: [qq('q1', 'a'), qq('q2', 'a'), qq('q3', 'zz')], quiz_item_reviews: [{ question_id: 'q2', status: 'key_wrong' }] });
     expect((await Pool.questionsOf(['a'])).map((q) => q.id)).toEqual(['q1']);
   });
+  test('each question comes with its own answer feedback and explanation (bd-ek4vxb.5.1)', async () => {
+    // Not strict here: strictColumns reads the review embed as a column, and its quiz_questions list is partial, so the
+    // two columns are checked on the migrations that add them.
+    const sql = ['create_video_quiz_tables.sql'].map((f) => fs.readFileSync(path.join(__dirname, '../../../database/migrations', f), 'utf8')).join('\n');
+    expect(sql).toMatch(/option_feedback JSONB/);
+    expect([...columnsOf('quiz_questions')]).toContain('explanation');
+    use({ quiz_questions: [{ ...qq('q1', 'a'), explanation: 'Because.', option_feedback: { correct: 'Yes! Because.' } }] });
+    expect((await Pool.questionsOf(['a']))[0]).toMatchObject({ explanation: 'Because.', option_feedback: { correct: 'Yes! Because.' } });
+  });
   test('no ids, no read', async () => {
     const fake = use({});
     expect(await Pool.questionsOf([])).toEqual([]);
@@ -76,6 +87,13 @@ describe('blockedTexts', () => {
       textbook_pages: [{ textbook_id: 'tb3', exercises: [{ q: 'Book three ex' }] }, { textbook_id: 'tb4', exercises: ['Book four ex'] }, { textbook_id: 'tbm', exercises: ['Maths ex'] }],
     });
     expect((await Pool.blockedTexts(3)).sort()).toEqual(['Book three ex', 'Exam one?']);
+  });
+  test('a page with no exercises still blocks its own text (page_content; bd-ek4vxb.5.1)', async () => {
+    use({
+      textbooks: [{ id: 'tb3', grade: 3, subject: 'English' }],
+      textbook_pages: [{ textbook_id: 'tb3', exercises: [], page_content: 'Report Inspector: pick one.' }, { textbook_id: 'tb3', exercises: null, page_content: null }],
+    });
+    expect(await Pool.blockedTexts(3)).toEqual(['Report Inspector: pick one.']);
   });
   test('a failed read is null (the caller fails closed)', async () => {
     use({ textbooks: [{ id: 'tb3', grade: 3, subject: 'English' }] });
