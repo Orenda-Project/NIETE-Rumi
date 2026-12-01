@@ -3,3 +3,4 @@
 {"ts":"2026-12-01T10:15:25Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=teacher-training,portal-smoke spec_sync=true","sha":"324ff1185041","branch":"bd-ev67xs-sandbox","user":""}
 {"ts":"2026-12-01T10:46:30Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"teacher-training=none-needed (copy-only reword of one quiz hint; no scenario names this wording)","sha":"324ff1185041","branch":"bd-ev67xs-sandbox","user":""}
 {"ts":"2026-12-01T10:46:30Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"portal-smoke=none-needed (copy-only reword; smoke flow unchanged)","sha":"324ff1185041","branch":"bd-ev67xs-sandbox","user":""}
+{"ts":"2026-12-01T10:46:30Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"992283d3-9d72-4b78-a7ec-08e9bdd95e87","sha":"324ff1185041","branch":"bd-ev67xs-sandbox","user":""}
