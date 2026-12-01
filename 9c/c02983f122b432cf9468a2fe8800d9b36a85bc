@@ -1,1 +1,2 @@
 {"ts":"2026-12-01T20:35:55Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan spec_sync=true","sha":"9cc02983f122","branch":"q484-pr6277","user":""}
+{"ts":"2026-12-01T20:36:20Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.2 in: impact.py spec_quality.py validate_specs.py check-scenario-coverage.py","sha":"9cc02983f122","branch":"q484-pr6277","user":""}
