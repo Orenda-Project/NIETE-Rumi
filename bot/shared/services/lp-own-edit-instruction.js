@@ -8,7 +8,7 @@
  * answers; the same gate (checkK5Rewrite) then checks it against the plan it started from.
  */
 const { system } = require('./lp-k5-own');
-const { GRR_LINE, ROTE_LINE } = require('./lp612-own-ways');
+const { GRR_LINE, ROTE_LINE, TEACHER_ADDRESS_LINE } = require('./lp612-own-ways');
 
 const G612_NAMES = Object.freeze({
   objectives: 'Objectives', introduction: 'Introduction', development: 'Development', activity: 'Activity',
@@ -27,7 +27,7 @@ function buildEditInstruction({ part, text }) {
     return [
       'The teacher asks for ONE change, across the whole plan.',
       'Keep the learning outcomes, the textbook pages and the total time exactly as they are.',
-      GRR_LINE, ROTE_LINE,
+      GRR_LINE, ROTE_LINE, TEACHER_ADDRESS_LINE,
       ask,
     ].join('\n');
   }
@@ -36,7 +36,7 @@ function buildEditInstruction({ part, text }) {
   return [
     `The teacher asks for ONE change, to only the ${name} section of her plan.`,
     'Keep every other section exactly as it is, and keep the learning outcomes, the textbook pages and the total time.',
-    GRR_LINE, ROTE_LINE,
+    GRR_LINE, ROTE_LINE, TEACHER_ADDRESS_LINE,
     ask,
   ].join('\n');
 }
