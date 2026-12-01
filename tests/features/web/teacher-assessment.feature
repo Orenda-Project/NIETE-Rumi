@@ -350,3 +350,14 @@ Feature: Teacher assessment
     And it offers Try again and Dismiss, and no Change choices
     When a paper comes back not made because the chapter has no text
     Then the page shows "No chapter text" with Change choices, and no "Try again in a minute"
+
+  # bd-nr8mrm.11 — a tab left open across a deploy ran the old app: a 40-question 1-page paper got no "needs N
+  # pages" heads-up a day after it shipped. @unit-only: it needs a deploy between opening the tab and reaching New
+  # paper, which no local lane can stage. Unit: portal/src/lib/staleBuild.test.ts
+  @unit-only
+  Scenario: A tab open across a deploy starts and makes her paper on the new app
+    Given a teacher's tab has been open since before the last portal deploy
+    When she opens the Class step, or Check, of a new paper
+    Then the page reloads once onto the new app
+    And her picks so far are still there
+    And a tab already on the new app, or offline, does not reload
