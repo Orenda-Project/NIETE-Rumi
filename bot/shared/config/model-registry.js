@@ -57,7 +57,7 @@ const JOBS = {
     site: 'shared/services/coaching/fidelity/fidelity-analyzer.js',
   },
   'lp.extractVision': {
-    env: 'LP_EXTRACTION_VISION_MODEL', default: 'google/gemini-3.5-flash-lite', // bd-0wxqmc: gemini-2.5-flash withdrawn by OpenRouter 1 Dec 2026
+    env: 'LP_EXTRACTION_VISION_MODEL', default: 'google/gemini-3.1-flash-lite', // bd-0wxqmc: 2.5-flash withdrawn 1 Dec; matches prod llm_per_job
     site: 'shared/services/lp-vision-ocr.service.js:21',
   },
   'vision.analyse': {
@@ -70,7 +70,7 @@ const JOBS = {
     site: 'shared/services/roster/roster-extraction.service.js:35',
   },
   'quiz.transcript': {
-    env: 'TRANSCRIPT_QUIZ_MODEL', default: 'google/gemini-3.5-flash-lite', // bd-0wxqmc: gemini-2.5-flash withdrawn by OpenRouter 1 Dec 2026
+    env: 'TRANSCRIPT_QUIZ_MODEL', default: 'google/gemini-3.7-flash', // bd-0wxqmc: 2.5-flash withdrawn 1 Dec; matches prod llm_per_job
     site: 'shared/services/quiz/transcript-quiz-llm.js:22',
   },
   'quiz.keyVerify': {
@@ -327,10 +327,10 @@ const JOBS = {
 const FALLBACK = {
   'lp.author':        null,  // already Anthropic; no validated OpenAI predecessor
   'lp.fidelity':      null,  // already OpenAI, the floor
-  'lp.extractVision': 'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn
+  'lp.extractVision': 'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn; differs from the default on purpose
   'vision.analyse':   'openai/gpt-4.1-mini',
   'roster.extract':   'google/gemini-3.1-flash-lite-preview',
-  'quiz.transcript':  'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn
+  'quiz.transcript':  'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn; differs from the default on purpose
   // New job, no validated predecessor: a supplier outage fails the solve, and the solve
   // FAILS OPEN (the quiz ships as authored, recorded as meta.key_verify.status 'error').
   // Falling back to the author's own model would verify the author with itself.
