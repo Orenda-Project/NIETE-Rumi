@@ -1,2 +1,3 @@
 {"ts":"2026-12-01T16:26:52Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"db085dd15109","branch":"bd-ehz254.26-42035","user":""}
 {"ts":"2026-12-01T16:27:04Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"db085dd15109","branch":"bd-ehz254.26-42035","user":""}
+{"ts":"2026-12-01T16:27:49Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=teacher-lessons spec_sync=true","sha":"db085dd15109","branch":"bd-ehz254.26-42035","user":""}
