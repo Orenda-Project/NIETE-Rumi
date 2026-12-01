@@ -2,3 +2,4 @@
 {"ts":"2026-12-01T08:35:25Z","hook":"post-commit","event":"armed","switch":"","detail":"features=fde-board-pattern spec_sync=true","sha":"448cee3f82e7","branch":"bd-zrdvmi.97-06590","user":""}
 {"ts":"2026-12-01T08:35:34Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=fde-board-pattern spec_sync=true","sha":"448cee3f82e7","branch":"bd-zrdvmi.97-06590","user":""}
 {"ts":"2026-12-01T08:36:06Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-zrdvmi.97-06590: teacher-assessment web lane spec: NOT UPDATED e2e: missing","sha":"448cee3f82e7","branch":"bd-zrdvmi.97-06590","user":""}
+{"ts":"2026-12-01T08:36:06Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.0 in: impact.py spec_quality.py","sha":"448cee3f82e7","branch":"bd-zrdvmi.97-06590","user":""}
