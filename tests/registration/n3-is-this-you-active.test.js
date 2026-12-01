@@ -184,12 +184,28 @@ test('EA3f: a silent account whose number has fewer than ten digits: the check w
   expect(res.data.t_body).not.toMatch(/ending in/);
 });
 
-test('EA3g: an offer with a state it does not know (an older form, a future state) never promises a link', async () => {
+test.each([[undefined], [null], ['record_admin']])('EA3g: an offer with a state it does not know (%p: an older form, a future state) never promises a link', async (state) => {
   world({ users: [her(), record()] });
-  jest.spyOn(ItU, 'offer').mockResolvedValue({ ask: true, why: null, state: undefined, candidate: { id: REC, last2: '47' } });
+  jest.spyOn(ItU, 'offer').mockResolvedValue({ ask: true, why: null, state, candidate: { id: REC, last2: '47' } });
   const res = await pick();
   expect(res.screen).toBe('IS_THIS_YOU');
   expect(res.data.t_body).toMatch(/If it is, I’ll ask for it to be linked to this number\.$/);
+});
+
+test('EA3i: in Urdu, a never-used account keeps the Urdu promise to link', async () => {
+  mockRedisStore.set(`reg_flow:${TOKEN}`, JSON.stringify({ v: 5, full_name: 'Ayesha Siddiqa', language: 'ur', role: 'teacher' }));
+  world({ users: [her({ preferred_language: 'ur' }), record()] });
+  const res = await pick();
+  expect(res.screen).toBe('IS_THIS_YOU');
+  expect(res.data.t_body).toContain('جوڑ دوں گی');
+  expect(res.data.t_body).not.toContain('جوڑنے کی درخواست کروں گی');
+});
+
+test('EA3j: a never-used account whose number has fewer than ten digits keeps the promise to link, without digits', async () => {
+  world({ users: [her(), record({ phone_number: '4471' })] });
+  const res = await pick();
+  expect(res.screen).toBe('IS_THIS_YOU');
+  expect(res.data.t_body).toMatch(/^There’s already an account for .*Ayesha.* at .+\. Is it yours\? If it is, I’ll link it to this number\.$/);
 });
 
 test('EA3h: Yes about a silent account: Finish sends it to a person (record_used), and nothing moves', async () => {
