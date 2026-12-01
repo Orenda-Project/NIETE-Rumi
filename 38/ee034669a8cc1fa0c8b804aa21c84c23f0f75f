@@ -1,0 +1,4 @@
+{"ts":"2026-12-01T08:56:20Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"38ee034669a8","branch":"bd-6sob7g.1-14392","user":""}
+{"ts":"2026-12-01T08:56:45Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"38ee034669a8","branch":"bd-6sob7g.1-14392","user":""}
+{"ts":"2026-12-01T08:57:03Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training spec_sync=true","sha":"38ee034669a8","branch":"bd-6sob7g.1-14392","user":""}
+{"ts":"2026-12-01T08:57:31Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"beaf683f-9e06-4b85-9a1d-47767f7be448","sha":"38ee034669a8","branch":"bd-6sob7g.1-14392","user":""}
