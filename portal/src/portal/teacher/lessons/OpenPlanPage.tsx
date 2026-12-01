@@ -8,6 +8,7 @@ import { teacherPath } from '../routes';
 import { LESSONS } from './copy';
 import { useCopy } from '../i18n';
 import { LESSONS_HOME, LESSONS_VIEWER } from './paths';
+import { ownStateFor } from './useOpenLesson';
 import { PageSkeleton } from '../../components/Skeleton';
 
 /**
@@ -56,7 +57,12 @@ export function OpenPlanPage() {
     }
     const lesson: LpLesson = { id: ref, kind: 'lesson', number: null, part: null, title, pages: null, sent: false, answerKey: false, lane: 'g612' };
     lessonPlans.open(lesson, lang ?? undefined).then((r) => {
-      if (r.state === 'ready') { void toViewer(r.source); return; }
+      // bd-snkn32.22 — her own plan opened by its key still offers Change this plan.
+      if (r.state === 'ready') {
+        void ownStateFor(r.source, { grade: grade ?? 0, subject: q.get('subject') || '', lesson: ref }, title)
+          .then((own) => openPlan(r.source, title, { replace: true, page: LESSONS_VIEWER, state: { dc, ...own, ...(fromDc ? { fromDc: true } : {}) } }));
+        return;
+      }
       if (r.state === 'preparing' && grade != null) {
         const p = new URLSearchParams({ grade: String(grade), subject: '-', lesson: ref, render: r.renderId, title });
         navigate(`${LESSONS_HOME}/preparing?${p.toString()}`, { replace: true });

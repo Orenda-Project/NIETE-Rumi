@@ -19,9 +19,10 @@ export function ChangeEntry({ at }: { at: ChangeAt }) {
     <Link
       to={changeUrl(at)}
       data-testid="own-change-entry"
-      className={cn('flex min-h-[56px] items-center gap-3 rounded-2xl border border-[#e5e7eb] bg-white px-4 text-[16px] font-semibold text-[#33374a]', FOCUS)}
+      // bd-snkn32.2 — marked out in the frame's indigo (the plan's own entry, not one more grey row), first on her plan.
+      className={cn('flex min-h-[56px] items-center gap-3 rounded-2xl border-[1.5px] border-[#c7d2fe] bg-[#eef2ff] px-4 text-[16px] font-semibold text-[#3730a3]', FOCUS)}
     >
-      <PencilLine className="h-5 w-5" aria-hidden="true" />
+      <PencilLine className="h-5 w-5 text-[#4f46e5]" aria-hidden="true" />
       <span className="flex-1">{C.changeThisPlan(at.left)}</span>
       <ChevronRight className={cn('h-[22px] w-[22px]', CHEVRON)} strokeWidth={2.4} aria-hidden="true" />
     </Link>

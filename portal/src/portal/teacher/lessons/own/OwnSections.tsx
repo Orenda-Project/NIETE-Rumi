@@ -10,7 +10,7 @@ import type { ChangeAt, Part } from './change';
 /**
  * her own plan on the viewer, section by section: each card has its own
  * "Change this section", and a changed card shows Before / After. While the cards load, or when they cannot (no stored
- * JSON, a network failure), the single "Change this plan" entry stays so she can still change it.
+ * JSON, a network failure), the single "Change this plan" entry is there; it stays first above the cards too (bd-snkn32.2).
  */
 export function OwnSections({ at }: { at: ChangeAt }) {
   const C = useCopy(OWN);
@@ -23,7 +23,9 @@ export function OwnSections({ at }: { at: ChangeAt }) {
   // bd-snkn32.11 — her rating of her own plan, under it either way.
   return (
     <>
-      {got ? <PlanSections C={C} at={at} sections={got.sections} changed={got.changed} /> : <ChangeEntry at={at} />}
+      {/* bd-snkn32.2 — "Change this plan" stays first on her plan, cards or not: a tester never found it under the cards. */}
+      <ChangeEntry at={at} />
+      {got ? <PlanSections C={C} at={at} sections={got.sections} changed={got.changed} /> : null}
       <RateCard ownId={at.own} />
     </>
   );

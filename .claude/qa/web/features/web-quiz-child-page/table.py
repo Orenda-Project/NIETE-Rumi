@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Regenerate the TABLE in ../web-quiz-child-page.cjs from the spec (id + title per @WQnnn scenario, spec order)."""
+"""Regenerate the TABLE in ../web-quiz-child-page.cjs from the spec (id + title per @WQnnn scenario — and the @Tnnn ones moved in from training.feature — spec order)."""
 import json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..', '..'))
 spec = open(os.path.join(ROOT, 'tests/features/web/web-quiz-child-page.feature'), encoding='utf-8').read().split('\n')
 rows, tag = [], None
 for l in spec:
-    m = re.match(r'\s*@(WQ\d+)\b', l)
+    m = re.match(r'\s*@(WQ\d+|T\d+)\b', l)
     if m: tag = m.group(1); continue
     m = re.match(r'\s*(?:Scenario Outline|Scenario):\s*(.*)', l)
     if m and tag: rows.append((tag, m.group(1).strip())); tag = None

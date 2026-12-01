@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import i18n from "i18next";
 
@@ -44,6 +44,7 @@ import "../routes";
 import api from "../../services/api";
 import { resetShareAvailability } from "../share/api";
 import { ReportPage } from "./ReportPage";
+import { ReportQuiz } from "./ReportQuiz";
 import { COACHING_REPORT } from "./paths";
 import { COACHING_V2_COPY as EN, COACHING_V2_COPY_UR as UR } from "./copy";
 
@@ -186,7 +187,7 @@ describe("the report page — the Make a quiz block", () => {
     ready();
     portal.getReportQuizBlock.mockResolvedValue({ mode: "page", url: PAGE_URL });
     open();
-    const link = await screen.findByRole("link", { name: EN.quizMake });
+    const link = await screen.findByRole("link", { name: EN.quizCard });
     expect(link.getAttribute("href")).toBe(PAGE_URL);
     expect(frame()).toBeNull();
     expect(screen.queryByTestId("quiz-this")).toBeNull();
@@ -197,7 +198,7 @@ describe("the report page — the Make a quiz block", () => {
     ready();
     portal.getReportQuizBlock.mockResolvedValue({ mode: "page", url: PAGE_URL });
     const first = open();
-    const link = await screen.findByRole("link", { name: UR.quizMake });
+    const link = await screen.findByRole("link", { name: UR.quizCard });
     expect(link.getAttribute("href")).toBe(PAGE_URL);
     first.unmount();
 
@@ -205,5 +206,111 @@ describe("the report page — the Make a quiz block", () => {
     open();
     await waitFor(() => expect(frame()).not.toBeNull());
     expect(frame()!.getAttribute("title")).toBe(UR.quizFrameTitle);
+  });
+  // bd-qdhadt (A204/A205) — in page mode the card is drawn before anyone knows the quiz's state (/quiz-block is {mode,url}),
+  // and a teacher whose quiz is ready opens it from here. So the card names the quiz, never "make": no "Make a quiz",
+  // no «کوئز بنائیں», in either language.
+  it("page: the card names the lesson's quiz and never says make, EN and UR", async () => {
+    ready();
+    portal.getReportQuizBlock.mockResolvedValue({ mode: "page", url: PAGE_URL });
+    const en = open();
+    const link = await screen.findByRole("link", { name: "Quiz this lesson" });
+    expect(link.getAttribute("href")).toBe(PAGE_URL);
+    expect(link.textContent).not.toMatch(/make/i);
+    en.unmount();
+
+    await act(async () => { await i18n.changeLanguage("ur"); });
+    portal.getReportQuizBlock.mockResolvedValue({ mode: "page", url: PAGE_URL });
+    open();
+    const ur = await screen.findByRole("link", { name: "اس سبق کا کوئز" });
+    expect(ur.textContent).not.toContain("بنائیں");
+  });
+});
+
+// bd-8l7i23 — today's button is drawn on first paint. The block's answer replaces it only when it
+// lands within 3 s AND the button has had no pointerdown, keydown or focus; otherwise today's button stays for this view.
+describe("ReportQuiz — today's button first, a swap only in time and untouched", () => {
+  afterEach(() => { vi.useRealTimers(); });
+  const fallback = <button type="button" data-testid="fallback">Quiz this lesson</button>;
+  const pending = () => {
+    let answer: (b: unknown) => void = () => {};
+    portal.getReportQuizBlock.mockReturnValue(new Promise((r) => { answer = r; }));
+    return (b: unknown) => answer(b);
+  };
+  const show = () => render(<ReportQuiz sessionId={ID} fallback={fallback} />);
+  const tick = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+
+  it("first paint: today's button while the ask is pending (0 ms blank)", async () => {
+    vi.useFakeTimers();
+    pending();
+    show();
+    expect(screen.getByTestId("fallback")).toBeTruthy();
+  });
+
+  it("an answer inside 3 s, untouched: the block replaces the button", async () => {
+    vi.useFakeTimers();
+    const answer = pending();
+    show();
+    await tick(2900);
+    await act(async () => { answer({ mode: "page", url: PAGE_URL }); await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.getByRole("link").getAttribute("href")).toBe(PAGE_URL);
+    expect(screen.queryByTestId("fallback")).toBeNull();
+  });
+
+  it("hung: today's button stays; an answer after 3 s changes nothing (page and inline)", async () => {
+    for (const late of [{ mode: "page", url: PAGE_URL }, { mode: "inline", url: INLINE_URL }]) {
+      vi.useFakeTimers();
+      const answer = pending();
+      const view = show();
+      await tick(3000);
+      expect(screen.getByTestId("fallback")).toBeTruthy();
+      await act(async () => { answer(late); await vi.advanceTimersByTimeAsync(0); });
+      expect(screen.getByTestId("fallback")).toBeTruthy();
+      expect(screen.queryByRole("link")).toBeNull();
+      expect(frame()).toBeNull();
+      view.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it("a pointerdown on the button before the answer: no swap", async () => {
+    vi.useFakeTimers();
+    const answer = pending();
+    show();
+    fireEvent.pointerDown(screen.getByTestId("fallback"));
+    await act(async () => { answer({ mode: "page", url: PAGE_URL }); await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.getByTestId("fallback")).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("a keydown on the button before the answer: no swap", async () => {
+    vi.useFakeTimers();
+    const answer = pending();
+    show();
+    fireEvent.keyDown(screen.getByTestId("fallback"), { key: "Tab" });
+    await act(async () => { answer({ mode: "inline", url: INLINE_URL }); await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.getByTestId("fallback")).toBeTruthy();
+    expect(frame()).toBeNull();
+  });
+
+  it("focus on the button before the answer: no swap, and focus stays on it", async () => {
+    vi.useFakeTimers();
+    const answer = pending();
+    show();
+    const b = screen.getByTestId("fallback");
+    act(() => { b.focus(); });
+    await act(async () => { answer({ mode: "page", url: PAGE_URL }); await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.getByTestId("fallback")).toBe(b);
+    expect(document.activeElement).toBe(b);
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("off (null) inside 3 s: the same button element stays (no remount)", async () => {
+    vi.useFakeTimers();
+    const answer = pending();
+    show();
+    const b = screen.getByTestId("fallback");
+    await act(async () => { answer(null); await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.getByTestId("fallback")).toBe(b);
   });
 });
