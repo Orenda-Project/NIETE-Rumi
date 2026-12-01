@@ -198,13 +198,13 @@ async function listPapers(userId, { page = 1, pageSize = 10, grade = null, subje
   };
 }
 
-async function askEdit(path, body, { timeout = TIMEOUT_MS } = {}) {
+async function askEdit(path, body, { timeout = TIMEOUT_MS, contentType = 'application/json' } = {}) {
   const { baseUrl, apiKey } = config();
   if (!baseUrl || !apiKey) {
     throw new Error('Assessment API is not configured (MAIN_BOT_URL / INTERNAL_API_KEY)');
   }
   const res = await axios.post(`${baseUrl}/api/internal/assessment/${path}`, body, {
-    headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+    headers: { 'x-api-key': apiKey, 'Content-Type': contentType },
     timeout,
     validateStatus: () => true, // every bot answer is passed through; transport errors still throw
   });
@@ -233,5 +233,10 @@ const editQuestions = (paperId, userId) => askEdit('edit/questions', { paperId, 
 const editAddKinds = (paperId, userId) => askEdit('edit/add-kinds', { paperId, userId });
 const editValidate = ({ paperId, userId, id = null, kind = null, edit = {} }) => askEdit('edit/validate', { paperId, userId, id, kind, edit });
 const editSave = ({ parentId, userId, changes }) => askEdit('edit/save', { parentId, userId, changes }, { timeout: SAVE_TIMEOUT_MS });
+// bd-ylyr8f: her photo goes as its own bytes, never JSON (the bot's JSON parser stops at 100 KB).
+const editPicture = ({ paperId, userId, buffer, contentType }) => askEdit(
+  `edit/picture?userId=${encodeURIComponent(userId)}&paperId=${encodeURIComponent(paperId)}`,
+  buffer, { contentType },
+);
 
-module.exports = { options, listChapters, listTopics, listExercises, create, status, download, listPapers, viewPaper, editVersions, editQuestions, editAddKinds, editValidate, editSave };
+module.exports = { options, listChapters, listTopics, listExercises, create, status, download, listPapers, viewPaper, editVersions, editQuestions, editAddKinds, editValidate, editSave, editPicture };
