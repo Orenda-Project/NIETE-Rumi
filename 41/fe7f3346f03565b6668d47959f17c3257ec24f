@@ -1,3 +1,4 @@
 {"ts":"2026-12-01T08:06:00Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-assessment spec_sync=true","sha":"41fe7f3346f0","branch":"bd-ylyr8f-07137","user":""}
 {"ts":"2026-12-01T08:06:08Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-assessment spec_sync=true","sha":"41fe7f3346f0","branch":"bd-ylyr8f-07137","user":""}
 {"ts":"2026-12-01T08:06:19Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-ylyr8f-07137: portal-login web lane spec: NOT UPDATED e2e: missing;fde-board-pattern web lane spec: NOT UPDATED e2e: missing","sha":"41fe7f3346f0","branch":"bd-ylyr8f-07137","user":""}
+{"ts":"2026-12-01T08:06:19Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.0 in: impact.py spec_quality.py validate_specs.py check-scenario-coverage.py","sha":"41fe7f3346f0","branch":"bd-ylyr8f-07137","user":""}
