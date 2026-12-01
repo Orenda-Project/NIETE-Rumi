@@ -1,2 +1,5 @@
 {"ts":"2026-12-01T08:53:14Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"737836b00ac5","branch":"bd-6sob7g.1-14392","user":""}
 {"ts":"2026-12-01T08:53:40Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training owe their Gherkin","sha":"737836b00ac5","branch":"bd-6sob7g.1-14392","user":""}
+{"ts":"2026-12-01T08:53:42Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"737836b00ac5","branch":"bd-6sob7g.1-14392","user":""}
+{"ts":"2026-12-01T08:54:00Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training spec_sync=true","sha":"737836b00ac5","branch":"bd-6sob7g.1-14392","user":""}
+{"ts":"2026-12-01T08:56:46Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (class-quiz language rule in the generator; Teacher Training untouched)","sha":"737836b00ac5","branch":"bd-6sob7g.1-14392","user":""}
