@@ -129,6 +129,6 @@ describe('the switch back', () => {
     const Llm = fresh();
     await Llm.completeJson({ ...SOLVE, model: null, job: null });
     expect(net.seen[0].url).toBe(OPENROUTER_URL);
-    expect(net.seen[0].body.model).toBe('google/gemini-3.5-flash-lite');
+    expect(net.seen[0].body.model).toBe('google/gemini-3.7-flash');
   });
 });
