@@ -209,6 +209,11 @@ const JOBS = {
   // prompt tokens; gpt-5-mini 0.25 / 2.00 / 0.025. For reading only: spend is what OpenRouter bills (usage.cost,
   // utils/model-cost.js), never a table. coaching.pedagogy stays: no successor kept the scores teachers see, and that
   // shift is a product decision of its own.
+  // bd-lk7e3f.31.9: the last four on gpt-5-mini (observe2.moments, coaching.videoReco, coaching.commitmentCard,
+  // coaching.cardLocalise) move to gpt-6-luna, NOT CHECKED on these jobs. Each runs only on a hand-back, the kill switch
+  // or a removed row: 17 Nov-1 Dec the card ran 2,362 times on Claude Sonnet 5 with 1 hand-back, the localisation 545
+  // with 1, the moments and the video pick not at all. gpt-6-luna delivered the main bot's commitment card 8/8 as a
+  // backup (offline, 26 Nov 2026). Their requests are unchanged but the id, the video pick's low effort included.
   'coaching.pedagogy': { env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/gpt5-mini.service.js' },
   // gpt-6-luna: the teacher's debrief notes and the judge, valid and in her language 8/8 and 8/8 (gpt-5-mini 7/8, 5/8).
   'coaching.completeJson': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
@@ -221,7 +226,7 @@ const JOBS = {
   },
   // bd-08qvls.1: the /observe2 moments call and its label check, through completeJson's `job` option under their
   // own name, so they can run on Claude Sonnet 5.5 (16 Oct eval) without moving the other completeJson consumers.
-  'observe2.moments': { env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/observe/observe2/moments.js' },
+  'observe2.moments': { env: null, default: 'gpt-6-luna', site: 'shared/services/observe/observe2/moments.js' }, // NOT CHECKED (31.9)
   // bd-aqotzx: "does this portal recording sound like a class being taught?" — one small call after transcription,
   // through completeJson's `job` option. gpt-4.1-mini is the model the 4,760-session dry run measured.
   'coaching.classCheck': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/coaching/portal-class-check.js' },
@@ -229,7 +234,8 @@ const JOBS = {
   // completeJson's `job` option under its own name, so it can be moved or priced apart from the other consumers.
   // `reasoning`: a 6-way choice with a fixed quote needs no long hidden reasoning (evals 18:47Z: 2,000–2,800 tokens, 22–33 s at the default).
   'coaching.videoReco': {
-    env: 'VIDEO_RECO_MODEL', default: 'gpt-5-mini-2025-08-07', site: 'shared/services/coaching/video-reco/select.js',
+    // gpt-6-luna, NOT CHECKED (bd-lk7e3f.31.9, above); VIDEO_RECO_MODEL still overrides it.
+    env: 'VIDEO_RECO_MODEL', default: 'gpt-6-luna', site: 'shared/services/coaching/video-reco/select.js',
     reasoning: { env: 'VIDEO_RECO_REASONING', default: 'low' },
   },
   'coaching.fidelityFallback': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
@@ -250,11 +256,12 @@ const JOBS = {
   'coaching.narrative': {
     env: null, default: 'gpt-6.1-terra', site: 'shared/services/coaching/report-v2/narrative.service.js',
   },
+  // gpt-6-luna, NOT CHECKED on NIETE (bd-lk7e3f.31.9, above): the backup behind Claude Sonnet 5 for both.
   'coaching.commitmentCard': {
-    env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/coaching/coaching-card/commitment-card.service.js',
+    env: null, default: 'gpt-6-luna', site: 'shared/services/coaching/coaching-card/commitment-card.service.js',
   },
   'coaching.cardLocalise': {
-    env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/coaching/coaching-card/commitment-card.service.js',
+    env: null, default: 'gpt-6-luna', site: 'shared/services/coaching/coaching-card/commitment-card.service.js',
   },
   // Its own OpenRouter client and ladder: this model twice, then FALLBACK['coaching.questionRouter'].
   'coaching.questionRouter': {
