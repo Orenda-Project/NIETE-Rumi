@@ -1312,6 +1312,20 @@ Feature: NIETE (ICT) Teacher Training
     # which overran 400 ms on every staging open (app and DB in different regions). It no longer asks whether a quiz can
     # be made: "Quiz this" asks that when tapped. Every read logs teacher_home.lesson_title {named, ms, reads}.
 
+  @quiz @no-mock-driver @P1 @T118
+  Scenario: "Quiz this" on an Urdu lesson from an English home page makes an Urdu quiz
+    Given I am a registered teacher whose home page is in English
+    And a Grade 1 Urdu lesson plan was sent to me on WhatsApp
+    When I tap "Quiz this" on that lesson on my home page
+    Then the quiz is made without asking me which language
+    And its questions are written in Urdu, about the Urdu letters and words the lesson taught
+    And a Maths lesson tapped the same way is still made in English, the home page's language
+    # ADDED 2026-11-30 (bd-ilfwxy, queue #456): teacher-home.send startQuiz passed the PAGE language as quizLanguage
+    # for every subject; Urdu/Islamiyat are never asked (needsLanguageAsk) and are quizzed in Urdu (quizLanguageFor).
+    # 16–30 Nov production: 84 Urdu lessons made in English from the home, 15 failed (the English-script check).
+    # lp-v8-lesson-provider.start now takes the subject rule for unasked subjects. Unit:
+    # tests/quiz/lp-quiz-home-urdu-language.test.js.
+
   @quiz @no-mock-driver @wip @draft @P3 @T710
   Scenario: A child refused at the join's last step is counted
     Given app_settings "quiz_student_join" is true and "web_quiz_phone_bind" is not
@@ -1599,6 +1613,96 @@ Feature: NIETE (ICT) Teacher Training
     # 'template' | 'none'}; the one-transcript-quiz-per-session unique index makes it the row a claim would make.
     # reviveHeld moves only a row still skipped for that reason (atomic filter). Events transcript_quiz.skipped
     # {held_path}, transcript_quiz.held_revived. @wip.
+
+  # ── The quiz-page template, named per language (ADDED 2026-11-27, bd-4i9es6) ──
+  # "quiz_offer_closed_window".quiz_page_template is a name or a map {en?, ur?}. The teacher's language is the one
+  # the share template goes in (users.preferred_language, else en). Meta filed the Urdu URL-button versions as
+  # MARKETING, so the production map names en only. Executed with Meta mocked in
+  # tests/qfix-offers/report-page-send.test.js (describe 'quiz_page_template per language').
+  @e2e @quiz @config-gated @wip @draft @no-mock-driver @P1 @T112
+  Scenario: With my window closed, the report that opens the quiz page comes only in a language that has its template
+    Given app_settings "quiz_offer_closed_window" has "report_page" on and names the quiz-page template for English only
+    And I recorded a lesson long enough for a quiz and have not written to the bot for more than 24 hours
+    When my coaching report reaches me and my language is English, or I have none set
+    Then I get one report message whose button opens my report page, where "Make a quiz" is
+    When my language is Urdu instead
+    Then I get today's report template, once, with no quiz-page button, and no quiz row is held for it
+    And if my language cannot be read, I get today's report template, never a template my language may not have
+    # report-page-quiz templateFor(pageTemplate, userId); a plain string keeps its meaning (every language).
+    # The C/D link template (share_dc_report_link_v1) never reads the map. @wip.
+
+  # ── The quiz made in the page: when it fails, and when it has closed (ADDED 2026-11-27, bd-pdwwk4.2.8) ──
+  # The page the closed-window report opens (/cq, and the block on /cr) makes the quiz with no WhatsApp message at any
+  # step. Behind app_settings "quiz_offer_closed_window".report_page (missing = off: the routes 404).
+  # @no-mock-driver: the page is a portal route over the bot's /api/internal/rq/*, and a model fault cannot be forced
+  # on the mock lane. Executed with the bot route and the portal wired together in
+  # tests/qfix-offers/report-page-make.test.js (describes 'failure words', 'a closed quiz is shown as closed',
+  # 'the edit form and an Urdu quiz on an English page').
+  @e2e @quiz @web @config-gated @wip @draft @no-mock-driver @P1 @T113
+  Scenario: When making my quiz in the page fails for a fault on our side, I can try again
+    Given I tapped "Make a quiz" in the page my coaching report opens
+    And making it failed because the model or a check on its answers failed
+    When I open the page again
+    Then it says the quiz could not be made this time and to tap "Try again" to make it once more, with a "Try again" button
+    When I tap "Try again"
+    Then the page says the quiz is being made, and no WhatsApp message comes
+    And the quiz is saved as being made again, with this try counted
+    And two quick taps make it once
+    When that try fails too and I open the page again
+    Then it says that try did not work either and to tap "Try again" once more, for the last time
+    # report-page-quiz stateOf: failed + reason in RETRY_REASONS + meta.page_remakes < 2 -> retry; retryFromPage
+    # moves the row back to held only while its status is unchanged, queues quiz_offer {page, remakes}, and
+    # processOffer carries page_remakes onto the revived row. Event transcript_quiz.page_make_tap {retry: true}.
+
+  @e2e @quiz @web @config-gated @wip @draft @no-mock-driver @negative @P1 @T114
+  Scenario: After two more tries, or when the lesson itself is the reason, the page offers no "Try again"
+    Given I made my quiz in the page and it failed for a fault on our side after I had already tried again twice
+    When I open the page
+    Then it says it tried a few times and could not make a quiz from this lesson
+    And it points me to /quiz on WhatsApp for another lesson, with the same "Open WhatsApp" button
+    And it has no "Try again" button
+    When instead making it failed because of the lesson, such as a subject we do not make quizzes for
+    Then the page says so and points me to /quiz on WhatsApp for another lesson, with no "Try again"
+    # capped: meta.page_remakes >= 2, the /quiz door as for a lesson cause (bd-kjpdq1). Lesson causes (subject_not_allowed, transcript too short, ...) keep
+    # qfix_offers_cq_failed_subject / qfix_offers_cq_failed and the /quiz door.
+
+  @e2e @quiz @web @config-gated @wip @draft @no-mock-driver @P2 @T115
+  Scenario: A quiz whose children's code has closed is shown as closed, with its questions and PDF kept
+    Given I made a quiz in the page and its children's code has since been switched off or has expired
+    When I open the page
+    Then it says the quiz is now closed to children and its questions are below
+    And I can still read the questions and download the PDF
+    But there is no Copy, no "Send it to your class on WhatsApp" and no "Try it as a student"
+    And it tells me to send /quiz to make a new quiz
+    And opening the old "Try it as a student" link answers "not found"
+    # stateOf ready + quiz_share_codes.active false or expires_at past -> closed: true; /cq/:t/try 404s when closed.
+    # A failed read of the code counts as open, as before.
+
+  @e2e @quiz @web @config-gated @wip @draft @no-mock-driver @P3 @T116
+  Scenario: An Urdu quiz on an English page reads in Nastaliq, and each answer row is one large tap target
+    Given my page is in English and the quiz I made is in Urdu
+    When I open the quiz's questions, or its edit form
+    Then the class message and the questions are marked as Urdu and shown in Nastaliq
+    And in the edit form each answer's whole row selects it, at least 48 pixels tall
+    And a long answer's field grows to show all of its words
+    # report-quiz-page renderQuizBlock: lang="ur" on .qmsg and details.qq when the quiz is ur and the page is not;
+    # label.qeopt wraps the radio; textarea.qopttext auto-height.
+
+  # ── The same block on the teacher's coaching report screen in the portal / app (ADDED 2026-11-28, bd-kcv8s5) ──
+  # Behind app_settings quiz_portal_report_block (off) and the report page switch. Executed with the portal route, the
+  # bot route and the offer service wired together in tests/qfix-offers/report-portal-block.test.js.
+  @e2e @quiz @web @config-gated @wip @draft @no-mock-driver @P1 @T117
+  Scenario: One quiz per lesson, whether I make it on my report screen or answer the WhatsApp offer
+    Given the quiz block is on and my lesson has a ready report and no quiz yet
+    When I tap "Make a quiz" on my report screen
+    Then the quiz is made with no WhatsApp message, and the screen shows each step
+    And when the WhatsApp offer for the same lesson comes due, no second quiz is made
+    # report-page-quiz freshForPortal: no row + quizEligibleSession -> held on the portal surface only; the make is
+    # the accepted page offer job; a second offer job meets the claim (23505) and makes nothing.
+    # The tap's 303 carries ?tap=<ms>: for a minute the portal reads held / none as making and polls, so the screen shows
+    # "Making your quiz…" before the job writes its row (QF-PB1).
+    # Page mode (bd-qdhadt, A204): the screen's card is drawn before the quiz's state is known, so it says
+    # "Quiz this lesson" / «اس سبق کا کوئز», never "Make a quiz" or «کوئز بنائیں»; its tap opens the quiz page, which shows the real state.
 
   # ─────────────────────── The web child quiz: the bot API (ADDED 2026-10-05) ───────────────────────
   # Children play the class quiz on a web page; the portal forwards to the bot's /api/internal/wq/*
@@ -3142,7 +3246,7 @@ Feature: NIETE (ICT) Teacher Training
     When a child finishes a web quiz
     Then the result screen is exactly as before and no try is kept
 
-  # ── practice for the child's test (A/B test ict-quiz-practice-door, arm B) ─────────────
+  # ── practice for the child's test (A/B test ict-quiz-practice-door-r2, arm B; restarted 1 Dec 2026) ─────────────
   # After a G1-5 English lesson-plan quiz from a teacher's link, arm B's finish screen offers
   # "Practise for your test": rounds of 5 fresh questions, missed skills first, then topics the
   # child picks, worked answers from the lesson plan only. Behind app_settings
@@ -3162,7 +3266,7 @@ Feature: NIETE (ICT) Teacher Training
   @quiz @config-gated @no-mock-driver @wip @draft @P2 @T1253
   Scenario: With the switch on, a child in arm A sees no door
     Given app_settings "ab_quiz_practice_door" is true
-    And the child's phone group is drawn into arm A of "ict-quiz-practice-door"
+    And the child's phone group is drawn into arm A of "ict-quiz-practice-door-r2"
     When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
     Then the result screen is today's, with no "Practise for your test" door
     And a maths or science quiz, a grade 6 quiz or a friend's challenge never shows the door either
@@ -3183,14 +3287,19 @@ Feature: NIETE (ICT) Teacher Training
 
   @quiz @config-gated @no-mock-driver @data @wip @draft @P2 @T1255
   Scenario: Two phones that share a child get the same practice arm
-    Given app_settings "ab_quiz_practice_door" is true and "ict-quiz-practice-door" is in the A/B registry
+    Given app_settings "ab_quiz_practice_door" is true and "ict-quiz-practice-door-r2" is in the A/B registry
     And a child plays on her mother's phone and on her father's phone, both bound to her
     When she finishes a lesson quiz on either phone
     Then both phones show the same arm, because the arm is drawn for the phone group, not the phone
     And the arm is recorded once for that phone group
+    And a child with no phone bound to her is grouped by the phone she plays the quiz on, so two siblings
+      sharing one unbound phone get the same arm and the second sibling is not drawn again
+    And a child who already has an arm keeps it
     But until the test is in the registry, only children named in force_b get arm B and nothing is recorded
     # ADDED 2026-11-27 (bd-ek4vxb.1): phone_group unit (bd-d68a8k); data — one ab_assignment row per group.
-    # Unit: bot/tests/quiz/test-practice/arm.test.js, door.test.js.
+    # UPDATED 2026-12-01 (bd-ek4vxb.4): none of the first 63 draws had a binding, so each child was drawn alone;
+    # the group key is now binding -> quiz_sessions.device_ref -> child id. Unit: bot/tests/quiz/test-practice/arm.test.js.
+    # Unit: bot/tests/quiz/test-practice/arm.test.js, door-seam.test.js.
 
   @quiz @config-gated @no-mock-driver @wip @draft @P2 @T1256
   Scenario: A child's practice round never counts as a quiz the teacher gave
@@ -3200,3 +3309,14 @@ Feature: NIETE (ICT) Teacher Training
     And no day-3 follow-up quiz is made from a practice round
     # ADDED 2026-11-27 (bd-ek4vxb.1): practice rows carry status 'skipped', which every teacher view and the
     # retest sweep filter out. Unit: bot/tests/quiz/test-practice/pool-ledger.test.js.
+
+  @quiz @config-gated @no-mock-driver @data @wip @draft @P2 @T955
+  Scenario: After the restart, a child's arm from the first run is never reused
+    Given a child was drawn into arm B of "ict-quiz-practice-door" between 28 Nov and 1 Dec 2026
+    And app_settings "ab_quiz_practice_door" is true and only "ict-quiz-practice-door-r2" is in the A/B registry
+    When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
+    Then the child is drawn again under "ict-quiz-practice-door-r2" and sees the door only if that draw is B
+    And the first-run row stays in the ledger, untouched, and is never read
+    But while the registry still names only "ict-quiz-practice-door", no child sees the door and nothing is recorded
+    # ADDED 2026-12-01 (bd-ek4vxb.5.3): restart with a new test id and salt (ict-quiz-practice-door-r2:2026-12:v1)
+    # because the first run broke the frozen plan. Unit: bot/tests/quiz/test-practice/door-seam.test.js, arm.test.js.

@@ -111,20 +111,17 @@ describe('r6 renderer', () => {
     }
   });
 
-  it('frame without a confirmed page prints no page number', () => {
+  it('the SST map frame sends the teacher to the book\'s blank outline map, p. 60 (bd-5jmnfj.20)', () => {
     const exam = laid(SST_MAP, 'social_studies');
     exam._layout.frame_pages = { 'social_studies.A.Q2': 2 };
     const paper = paperOf(exam, 'social_studies');
     const scheme = schemeOf(exam, 'social_studies');
-    const frame = elementAt(paper, paper.indexOf('<div class="frame"'));
-    expect(visible(frame)).not.toMatch(PAGE_REF);
+    const frame = visible(elementAt(paper, paper.indexOf('<div class="frame"')));
+    expect(frame).toContain('کتاب ص ۶۰');
     const before = visible(elementAt(scheme, scheme.indexOf('<div class="box before">')));
     const supplies = visible(elementAt(scheme, scheme.indexOf('<div class="box supplies">')));
-    expect(before).not.toMatch(PAGE_REF);
-    expect(supplies).not.toMatch(PAGE_REF);
-    // The teacher is sent to the book's outline map, with no page.
-    expect(before).toContain('کتاب کا خاکہ نقشہ');
-    expect(supplies).toContain('کتاب کا خاکہ نقشہ');
+    expect(before).toContain('کتاب ص ۶۰');
+    expect(supplies).toContain('کتاب ص ۶۰');
     // The question-paper page is a fact read from the PDF and still prints.
     expect(before).toContain('صفحہ ۲');
   });
@@ -132,7 +129,7 @@ describe('r6 renderer', () => {
   it('an unknown paper page reads once in Urdu (no doubled «سوالیہ پرچہ»)', () => {
     const scheme = schemeOf(laid(SST_MAP, 'social_studies'), 'social_studies');
     const before = visible(elementAt(scheme, scheme.indexOf('<div class="box before">')));
-    expect(before).toContain('کتاب کا خاکہ نقشہ، سوالیہ پرچہ دیکھیں');
+    expect(before).toContain('پاکستان کا نقشہ، سوالیہ پرچہ دیکھیں (کتاب ص ۶۰');
     expect(before).not.toContain('سوالیہ پرچہ سوالیہ پرچہ');
   });
 

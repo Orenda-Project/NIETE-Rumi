@@ -101,6 +101,15 @@ function classOptions(v7: boolean, offered: number[] | undefined, C: Pick<Observ
   return [...PRIMARY_GRADES, ...rest].sort((a, b) => a - b).map((g) => ({ value: String(g), label: C.grade(g) }));
 }
 
+/** bd-0kkp3i — the subject keys offered for a grade: those for every grade, then the grade's own (before "other"). */
+function subjectKeysFor(question: { subjects?: string[]; extraSubjects?: Record<string, string[]> }, grade: string | null): string[] {
+  const all = question.subjects || [];
+  const extra = (grade && question.extraSubjects?.[grade]) || [];
+  if (!extra.length) return all;
+  const at = all.indexOf("other");
+  return at < 0 ? [...all, ...extra] : [...all.slice(0, at), ...extra, ...all.slice(at)];
+}
+
 /** bd-o15qnr.40.7 — the picker's grades: 1-5, then the grades the bot offers, each only where the catalogue has subjects. */
 const NO_COMBOS: never[] = [];
 function pickerGrades(offered: number[] | undefined, byGrade: SubjectsByGrade): number[] {
@@ -194,8 +203,15 @@ function CheckSend({ visit, audio }: { visit: CoachVisit; audio: DraftAudio }) {
     const out: Record<number, readonly string[]> = { ...catalogue };
     const own = (question.subjects || []).map((k) => (C.subjects as Record<string, string>)[k] || k);
     for (const g of question.grades || []) if (!(out[g] || []).length && own.length) out[g] = own;
+    // bd-0kkp3i (queue #338): the subjects the bot names for ONE grade (Education, Tarjuma-tul-Quran: 11-12) have no book,
+    // so the catalogue never lists them; they are added after the books, in the screen's words. An older bot sends none.
+    for (const [g, keys] of Object.entries(question.extraSubjects || {})) {
+      const have = out[Number(g)] || [];
+      const add = keys.map((k) => (C.subjects as Record<string, string>)[k] || k).filter((n) => !have.some((h) => subjectKeyOf(h) === subjectKeyOf(n)));
+      if (add.length) out[Number(g)] = [...have, ...add];
+    }
     return out;
-  }, [catalogue, question.grades, question.subjects, C.subjects]);
+  }, [catalogue, question.grades, question.subjects, question.extraSubjects, C.subjects]);
   useEffect(() => {
     let live = true;
     Promise.resolve()
@@ -400,7 +416,7 @@ function CheckSend({ visit, audio }: { visit: CoachVisit; audio: DraftAudio }) {
               onChange={(v) => { setGrade(v); if (!needsSubject(v)) setSubject(null); setLessonProblem(null); }} />
             {needsSubject(grade) && (
               <SelectField label={C.subjectField} title={C.subjectField} value={subject}
-                options={(question.subjects || []).map((k) => ({ value: k, label: (C.subjects as Record<string, string>)[k] || k }))}
+                options={subjectKeysFor(question, grade).map((k) => ({ value: k, label: (C.subjects as Record<string, string>)[k] || k }))}
                 onChange={(v) => { setSubject(v); setLessonProblem(null); }} />
             )}
           </div>

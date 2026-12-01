@@ -31,8 +31,17 @@ describe('the zoom control is an icon in the picture corner', () => {
     const r = rule('.wq-zoom');
     expect(r).not.toMatch(/position:absolute/);
     expect(r).toMatch(/align-self:flex-end/);
-    expect(Number((/width:(\d+)px/.exec(r) || [])[1])).toBeLessThanOrEqual(44);
+    // a child's tap target (web-quiz-item-types IT01): 48×48, and no bigger, so it stays an icon and not a pill
+    expect(Number((/width:(\d+)px/.exec(r) || [])[1])).toBe(48);
+    expect(Number((/height:(\d+)px/.exec(r) || [])[1])).toBe(48);
     expect(r).toMatch(/border-radius:50%/);
+  });
+  it('no other rule draws the zoom control under 48 px (the polished Urdu look drew it 44)', () => {
+    const small = [...CSS.matchAll(/([^{}]*\.wq-zoom)\{([^}]*)\}/g)]
+      .filter(([, , body]) => /(?:^|;)\s*(?:min-)?(?:width|height):(\d+)px/.test(body))
+      .filter(([, , body]) => [...body.matchAll(/(?:^|;)\s*(?:min-)?(?:width|height):(\d+)px/g)].some((m) => Number(m[1]) < 48))
+      .map(([, sel]) => sel.trim());
+    expect(small).toEqual([]);
   });
 });
 

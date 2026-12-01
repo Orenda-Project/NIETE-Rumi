@@ -2828,6 +2828,49 @@ async function submitModuleExamPaper({ userId, attemptId, answers }) {
 }
 
 /**
+ * bd-hrurui — mark the written answer of a SUBMITTED module exam that never got its mark, and settle the verdict.
+ *
+ * submitModuleExamPaper marks the written answer in the background and only logs a failure ("Portal CRQ marking
+ * failed"). On 25 Nov 05:05-05:44Z the model key's lifetime cap ran out, every such call failed, and the exams
+ * stayed "being graded" with nothing to mark them again (ICT sheet, Middle and High TT row 79). The periodic
+ * re-sweep (module-exam-crq-resweep.service) calls this for each one.
+ *
+ * Same grader, same rubric load, same scale, same verdict (gradeAttempt) as the live portal path, and silent
+ * (phone null: nothing is sent). The mark is written only while the answer is still unmarked, so two replicas
+ * (or the original call finishing late) cannot both settle it. A failed model call THROWS: the caller counts it
+ * and the next tick tries again.
+ *
+ * @returns {Promise<{outcome:'nothing_to_mark'|'already_marked'|'marked', ...}|boolean>}
+ */
+async function markModuleExamCrq(attemptId) {
+  const { data: attempt } = await supabase
+    .from('training_assessment_attempts')
+    .select('id, level_id')
+    .eq('id', attemptId).maybeSingle();
+  if (!attempt) return { outcome: 'nothing_to_mark' };
+  const { data: rows } = await supabase
+    .from('training_assessment_answers')
+    .select('question_index, question_id, answer_text, answer_score')
+    .eq('attempt_id', attemptId);
+  const crq = (rows || []).find(r => String(r.answer_text || '').trim() && (r.answer_score === null || r.answer_score === undefined));
+  if (!crq) return { outcome: 'nothing_to_mark' };
+
+  const perAnswer = await crqPointsForLevel(attempt.level_id);
+  const { scoreAnswer } = require('./capstone-delivery.service');
+  const gradingQuestion = await loadQuestionForGrading({ id: crq.question_id });
+  const { score, feedback } = await scoreAnswer(gradingQuestion, String(crq.answer_text), perAnswer);
+  const { data: won, error } = await supabase.from('training_assessment_answers')
+    .update({ answer_score: score, feedback_text: feedback })
+    .eq('attempt_id', attemptId).eq('question_index', crq.question_index)
+    .is('answer_score', null)
+    .select('question_index');
+  if (error) throw new Error(`could not store the mark: ${error.message}`);
+  if (!won || won.length === 0) return { outcome: 'already_marked' };
+  await gradeAttempt(attemptId, null);
+  return { outcome: 'marked', score };
+}
+
+/**
  * bd-2exhl — every SUBMITTED sitting of one I-SAPS module exam, newest first,
  * with what the teacher answered, so the portal can show her the status of
  * each and let her read back her own paper.
@@ -2932,6 +2975,7 @@ module.exports = {
   saveModuleExamDraft,
   loadModuleExamDraft,
   submitModuleExamPaper,
+  markModuleExamCrq,
   startGrandQuiz,
   startModuleExam,
   routeOpenEndedAnswer,

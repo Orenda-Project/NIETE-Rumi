@@ -37,6 +37,17 @@ const GPT_HEAVY_PATTERNS = [
   /^\/api\/portal\/training\/level\/\d+\/capstone\/attempts\/?$/
 ];
 
+/**
+ * bd-ehz254.25 — joining a recording sent in pieces: the bot reads every piece back and writes the whole file, and the
+ * portal waits up to PIECES_JOIN_TIMEOUT_MS (120 s, services/portal-coaching.client.js) for it. On the 30 s default the
+ * teacher got an error while the join went on and landed (production 30 Nov: three failed asks at 30 s, joined at 239 s).
+ * Longer than the relay's wait, so the bot's answer (or the relay's own 502) is what the phone gets. Teacher and leader.
+ */
+const PIECES_JOIN_TIMEOUT = 135000;
+const PIECES_JOIN_PATTERNS = [
+  /^\/api\/portal\/(coaching-upload|leader\/observe-upload)\/pieces\/join\/?$/
+];
+
 /** The capstone submit's total marking time; must stay well inside GPT_TIMEOUT. */
 const CAPSTONE_MARKING_DEADLINE_MS = 90000;
 
@@ -63,6 +74,10 @@ function getTimeoutForRoute(path) {
   // Check if it's a static file
   if (STATIC_PATTERNS.some(pattern => path.includes(pattern))) {
     return STATIC_TIMEOUT;
+  }
+
+  if (PIECES_JOIN_PATTERNS.some(pattern => pattern.test(path))) {
+    return PIECES_JOIN_TIMEOUT;
   }
 
   // Check if it's a GPT-heavy route
@@ -96,9 +111,20 @@ function createTimeoutMiddleware(options = {}) {
     // Set timeout on the request
     req.setTimeout(timeout);
 
+    // bd-q8wt5e.35 — a response must never be able to end the process. express.static (send)
+    // sets its headers with setHeader and pipes the file in, so until the first chunk is written
+    // res.headersSent is still false and the 503 below can end a response the file is still
+    // streaming into. The file's next chunk then hits res.write after end: ERR_STREAM_WRITE_AFTER_END,
+    // emitted as 'error' on the ServerResponse. With no listener that is an unhandled 'error' event
+    // and Node exits, taking the portal down for every user. Handling it here is enough: the pipe
+    // unpipes on the error and send() destroys the file stream when the response finishes.
+    res.on('error', (err) => {
+      console.warn(`[TIMEOUT] Response error after it ended: ${req.method} ${req.path} (${err && (err.code || err.message)})`);
+    });
+
     // Create a timeout handler
     const timeoutId = setTimeout(() => {
-      if (!res.headersSent) {
+      if (!res.headersSent && !res.writableEnded) {
         console.error(`[TIMEOUT] Request timed out: ${req.method} ${req.path} (${timeout}ms)`);
 
         // Log to Axiom if available

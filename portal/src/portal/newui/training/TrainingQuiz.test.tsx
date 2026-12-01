@@ -77,7 +77,7 @@ const SERVED = [
   { id: 44, question_text: QUESTIONS_M4[3].question_text, multi: true, options: [1, 2, 3, 4].map((v) => ({ value: String(v), text: QUESTIONS_M4[3].options[v - 1] })) },
 ];
 const KEY: Record<number, string> = { 41: "2", 43: "2", 44: "1,3,4" };
-type Saved = { score: number; max_score: number; is_passed: boolean };
+type Saved = { score: number; max_score: number; is_passed: boolean; pass_pct?: number | null };
 let posts: Array<[string, unknown]>;
 let startData: Record<string, unknown>;
 let saved: Saved;
@@ -238,6 +238,39 @@ describe("the result", () => {
     const hero = await screen.findByTestId("newui-hero");
     expect(within(hero).getByText("Not passed")).toBeInTheDocument();
     expect(within(hero).getByText("67%")).toBeInTheDocument();
+  });
+
+  /**
+   * bd-cer47q (ICT sheet Middle and High TT 56 and 59, call 37A): teachers failed the same check again and again and
+   * could not tell why: the result showed the % and a tick per question, never the bar. 728 teachers failed a check 3+ times
+   * in 14 days. A fail now says what it takes, from the bar the server sends (attempt.pass_pct): NIETE's is 100%.
+   * Labels only (the kit's copy rule); no answer is revealed.
+   */
+  it("not passed at a 100% bar: says every answer must be right", async () => {
+    await answerAll();
+    expect(await screen.findByText("Get every answer correct")).toBeInTheDocument();
+  });
+
+  it("not passed at a lower bar: names the bar", async () => {
+    wirePaper({ score: 2, max_score: 3, is_passed: false, pass_pct: 70 });
+    await answerAll();
+    expect(await screen.findByText("70% to pass")).toBeInTheDocument();
+    expect(screen.queryByText("Get every answer correct")).not.toBeInTheDocument();
+  });
+
+  it("not passed, no bar from an older server: nothing is invented", async () => {
+    wirePaper({ score: 2, max_score: 3, is_passed: false, pass_pct: null });
+    await answerAll();
+    await screen.findByTestId("newui-hero");
+    expect(screen.queryByText("Get every answer correct")).not.toBeInTheDocument();
+    expect(screen.queryByText(/to pass/)).not.toBeInTheDocument();
+  });
+
+  it("passed: no hint", async () => {
+    wirePaper({ score: 3, max_score: 3, is_passed: true });
+    await answerAll();
+    await screen.findByTestId("newui-hero");
+    expect(screen.queryByText("Get every answer correct")).not.toBeInTheDocument();
   });
 
   it("not passed in a sequential course: no Up next, Continue returns to the course", async () => {

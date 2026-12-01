@@ -254,6 +254,32 @@ Feature: Teacher lesson plans
     Then /portal/fln/p/<that plan's id>?grade=3 opens
     And Send to teacher and Share link work as before
 
+  # bd-t7zk3t.36 — a filter chosen for one grade or subject is dropped when she picks another, so the new list is
+  # not empty only because of the old filter. Component proof: fln/send/SendPage.test.tsx.
+  @LDR09 @draft @config-gated
+  Scenario: Send a lesson plan: picking another grade or subject clears the filters
+    Given portal_fln_lessons and portal_fln_share are true
+    And demo coach 03000000901 is signed in
+    When they open /portal/fln/send, pick Grade 1 and Reading Hour English, and turn on "Has sounds"
+    And they pick Grade 3
+    Then "Has sounds" is off and the list shows Grade 3's plans
+    When they turn on "Has sounds" and tap Grade 3 again
+    Then "Has sounds" stays on
+    When they pick Numeracy
+    Then "Has sounds" is off and the list shows Grade 3 Numeracy plans
+
+  # bd-5rz1v.29 — classic Lesson Plans page (new UI off): a grade 1-5 answer key that is not there yet names the
+  # answer key, not the lesson. Component proof: pages/PortalCurriculum.viewer.test.tsx.
+  @CUR01 @draft @config-gated
+  Scenario: Classic portal: an answer key that is not ready says the answer key is not ready
+    Given the teacher app v2 and the coach app v2 are off
+    And demo teacher 03000000911 is signed in
+    When she opens /portal/curriculum and picks a grade 1-5 lesson whose answer key is not there yet
+    And she taps Answer key
+    Then a message says "Not ready yet" and that this lesson's answer key isn't ready yet
+    And it does not say the lesson has not been published
+    And the viewer closes and the lesson is still chosen
+
   # bd-s0ccn5.2 — FLN plans download as a PDF (text and pictures, no sound), like the other LPs, instead of WhatsApp.
   # Covers dashboard/routes/portal-fln-pdf.routes.js, dashboard/services/fln-pdf-sign.js, fln/plan/DownloadPdf.tsx.
   # @draft: needs scripts/fln-pdf/render.js run against the sandbox bucket for the live corpus version first.
@@ -373,6 +399,77 @@ Feature: Teacher lesson plans
     Given the teacher app v2 and "portal_lp_make_own" are on for her
     When she opens a ready-made plan, or another teacher's plan from the shelf
     Then no "How good was this plan?" card is shown
+
+  # bd-snkn32.2 (q462, 30 Nov) — a tester asked how to change her plan from the plan itself: "Change this plan" existed but
+  # went away once the section cards loaded. Component proof: OwnSections.test.tsx ("keeps Change this plan first").
+  @OWNCH01 @draft @config-gated
+  Scenario: Her own plan shows "Change this plan" first, marked out, above the section cards
+    Given the teacher app v2 and "portal_lp_make_own" are on for her
+    And she has a finished plan of her own with 2 changes left
+    When it opens from its waiting screen
+    Then the first thing under the action row is an indigo card "Change this plan (2 left)"
+    And the section cards follow it, each with "Change this section (2 left)"
+
+  # bd-snkn32.22 (q462) — the same plan reopened by its key or from a lesson row carries what the viewer needs, as Home's
+  # card does (bd-snkn32.21). Component proof: own/openOwn.test.tsx.
+  @OWNCH02 @draft @config-gated
+  Scenario: Her own plan reopened from Recent or a lesson row still offers "Change this plan"
+    Given the teacher app v2 and "portal_lp_make_own" are on for her
+    And she has a finished plan of her own with 1 change left
+    When she opens it from Recent Lesson Plans, or from its lesson's row
+    Then the viewer shows "Change this plan (1 left)"
+    When she opens an ordinary ready-made plan the same way
+    Then no "Change this plan" is shown
+
+  # bd-25gsco (q462) — the app's Urdu name for Make my own is the bot's «اپنا پلان بنائیں» in the app's vocabulary
+  # (plan is «لیسن پلان» on every screen). Component proof: own/copy.test.ts.
+  @OWNCH03 @draft @config-gated
+  Scenario: In Urdu, Make my own is named «اپنا لیسن پلان بنائیں»
+    Given the teacher app v2 and "portal_lp_make_own" are on for her and her app is in Urdu
+    When she opens Lesson Plans
+    Then the Make my own card and its first screen's heading read «اپنا لیسن پلان بنائیں»
+
+  # bd-m8zwt1.14 (q462) — testers saw a "not found" answer on every plan open (slow 3G noise). A plan with nothing to
+  # mark is now a plain yes. Server proof: tests/portal/bd-fmf24g.15-teacher-notices.test.js.
+  @OWNCH04 @draft @config-gated
+  Scenario: Opening a plan never gets a "not found" answer from the notices
+    Given the teacher app v2 is on for her
+    When she opens her own plan, a cached ready-made plan, or a plan she got on WhatsApp
+    Then the app's "she opened it" call is answered yes, never "not found"
+
+  # bd-snkn32.55 (q469): live 16-30 Nov, 60 teachers opened "Change this plan" 90 times and sent 4 changes. At 360 px
+  # the box for her words sat under the grey button, and the button never said why it was grey. The parts are now
+  # chips, the button always answers, and picking a part puts the cursor in the box.
+  # Unit: portal/src/portal/teacher/lessons/own/ChangePage.test.tsx.
+  @OWNCH05 @draft @config-gated
+  Scenario: Change this plan fits above the button and says what is missing
+    Given the teacher app v2 is on and Make my own is on for her
+    And she is on "Change this plan" for her own plan on a 360 px phone
+    Then the parts, the box for her words and the Change my plan button are all on the first screen
+    When she taps Change my plan before selecting a part
+    Then she is told "First select the part to change." and nothing is sent
+    When she selects We do
+    Then the cursor is in the box for her words
+
+  # bd-snkn32.55 — the second silent stop: a part picked, too few words. Unit: ChangePage.test.tsx ("a part but no words").
+  @OWNCH06 @draft @config-gated
+  Scenario: Change this plan with too few words asks for more and sends nothing
+    Given the teacher app v2 is on and Make my own is on for her
+    And she is on "Change this plan" for her own plan on a 360 px phone
+    And she has selected We do
+    When she types "more games" and taps Change my plan
+    Then she is told "Please say a little more about what should change."
+    And the cursor is in the box for her words
+    And no change is sent and her changes left stay the same
+
+  # bd-snkn32.55 — "Change this section" on a section card, grades 6-12 (six parts, the longest list).
+  @OWNCH07 @draft @config-gated
+  Scenario: A grades 6-12 section card opens Change this plan with its part selected and the box on screen
+    Given the teacher app v2 is on and Make my own is on for her
+    And her own grades 6-12 plan is open in the viewer on a 360 px phone
+    When she taps "Change this section" on the Activity card
+    Then Activity is selected
+    And the box for her words and the Change my plan button are on the first screen
 
   # bd-snkn32.56, queue #151 (#134 E) — Make my own from a learning goal or topic, no textbook in class (grades 6–12).
   # Behind the LIST-ONLY app_settings key `portal_lp_own_goal_start` (a list of user ids). Component proof:
@@ -697,6 +794,16 @@ Feature: Teacher lesson plans
     When the Preparing page learns it failed with OWN_NEEDS_BOARD
     Then she sees "The lesson plan kept using a board. If you have one, tick Board in your answers. Or select another teaching way."
     And the same page in Urdu shows the Urdu line, and a failure with any other code shows the old message
+
+  # bd-ehz254.22 (sweep 30 Nov): on live, 3 own plans on a road-signs lesson were refused OWN_NEEDS_BOARD because the
+  # plan named the book's "ہدایتی بورڈ" (sign board). Unit: tests/lp612/bd-ehz254-22-urdu-sign-board.test.js.
+  # Hand-written (@draft): carry over on regeneration.
+  @OWN18 @draft @config-gated
+  Scenario: A grades 1-5 own plan about road signs is not refused as a board use
+    Given portal_lp_make_own is on and she did not tick Board in her answers
+    When she makes her own Urdu plan for a lesson about road signs and the plan names "ہدایتی بورڈ" from the book
+    Then the plan is made and is not refused with OWN_NEEDS_BOARD
+    And a plan that says "بورڈ پر لکھیں" is still refused
 
   # bd-zrdvmi.70 (25 Nov) — ICT feedback sheet rows 986 and 984: no copy of a plan to read without internet once
   # WhatsApp PDFs were switched off for ICT and GB (21 Nov). The plan screen's button saves the PDF on her phone.

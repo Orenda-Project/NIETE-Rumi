@@ -37,7 +37,7 @@ import TeacherPage from '../TeacherPage';
 import { teacherPath } from '../routes';
 import { ClassPicker, ConfirmTray, HistoryRow, LeaveNote, ProgressSteps, RecordUploadPair, Tray, type SubjectsByGrade } from '../ui';
 import { CARD, FOCUS, LIST_CARD } from '../ui/styles';
-import { useCopy } from '../i18n';
+import { useCopy, useLang } from '../i18n';
 import { NOTICES } from '../notices/copy';
 import { COACHING } from './copy';
 import { notSentTitle } from './notSent';
@@ -45,6 +45,7 @@ import { clearDraft, holdDraft, isSavedAudio, peekDraft, planKeyOf, readPrefill,
 import { loadPending, sentBefore, type PendingRecording } from './api';
 import { DC_PICK } from './libraryPick';
 import { libraryKeyFor, sameSubjectName } from '../../lib/classKey';
+import { withNoBookSubjects } from '../../lib/noBookSubjects';
 import { lessonsUrl, openUrl } from '../lessons/paths';
 import { micBlockedLine, micPermissionDenied } from './micBlocked';
 import { Action, Dock, FlowStep, PhotoGrid, PlanPicker, RecordingCard, WaitingRecording } from './parts';
@@ -108,9 +109,12 @@ export function NewObservationPage() {
   const [cat] = useLoad(() => lessonPlans.catalogue(), 'lp:catalogue');
   const [recentPlans] = useLoad(() => getRecentPlans(20), 'dc:recent-plans');
   const catalogue = dataOf(cat);
-  const byGrade = useMemo<SubjectsByGrade>(() => (catalogue
+  const lang = useLang();
+  // bd-0kkp3i (queue #338): Education and Tarjuma-tul-Quran (Grades 11-12) have no book, so the catalogue never lists them;
+  // they are named here for the record. Her pick of one carries its name only: the library key is null (no book to open).
+  const byGrade = useMemo<SubjectsByGrade>(() => withNoBookSubjects(catalogue
     ? Object.fromEntries(Object.entries(catalogue.byGrade).map(([g, list]) => [g, list.map((s) => s.name)]))
-    : NO_SUBJECTS), [catalogue]);
+    : NO_SUBJECTS, lang), [catalogue, lang]);
   const mine = useMemo(
     () => (dataOf(combos) ?? []).filter((c): c is GradeSubject & { grade: number } => c.grade != null),
     [combos],

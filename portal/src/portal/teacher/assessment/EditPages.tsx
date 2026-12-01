@@ -18,6 +18,7 @@ import { useCopy, useLang } from '../i18n';
 import { addedEdit, blankValues, existingEdit, valuesFromFields, type FormValues } from './editForm';
 import { addQuestionPath, editPath, editQuestionPath, paperPath } from './paths';
 import { QuestionForm } from './QuestionForm';
+import { QuestionPicture, previewOf } from './QuestionPicture';
 import { Chip, ListCard, LoadState, OFF, OUTLINE, PRIMARY } from './ui';
 import { bloomOf } from './editSummary';
 import { EditSummaryCard } from './EditSummaryCard';
@@ -64,6 +65,8 @@ function overlay(fields: EditFields, stored?: { edit: Record<string, unknown> })
     if (e[k] !== undefined) out[k] = e[k];
   }
   if (e.linesDefault !== undefined) out.lines_default = e.linesDefault;
+  // bd-ylyr8f: a picture she added or took away this visit.
+  if (typeof e.picture === 'string') { out.picture = e.picture; out.picture_url = previewOf(e.picture); }
   return out as EditFields;
 }
 
@@ -364,7 +367,10 @@ export function EditQuestionPage({ mode }: { mode: 'edit' | 'add' }) {
 
   const form = values ?? (mode === 'edit' ? valuesFromFields(fields as EditFields) : blankValues(kind!));
 
+  // bd-ylyr8f: pictures are hers to add when the paper allows (never a board pattern, never one part of a question).
+  const pictures = !!(d.paper as { pictures?: boolean }).pictures && !(d.paper as PatternPaper).pattern && sub === null;
   const done = async () => {
+    if (mode === 'add' && kind?.needsPicture && !form.picture) { setError(C.pictureNeeded); return; }
     setBusy(true);
     setError(null);
     try {
@@ -412,6 +418,15 @@ export function EditQuestionPage({ mode }: { mode: 'edit' | 'add' }) {
         slotCap={slotCap}
         fixedMarks={!!(d.paper as PatternPaper).pattern}
       />
+      {pictures && (
+        <QuestionPicture
+          paperId={paperId}
+          picture={form.picture}
+          pictureUrl={form.pictureUrl}
+          needed={mode === 'add' && !!kind?.needsPicture}
+          onChange={(picture, pictureUrl) => setValues({ ...form, picture, pictureUrl })}
+        />
+      )}
       {error && <p role="alert" className="rounded-2xl bg-[#fee4e2] p-3.5 text-[15px] text-[#c8331f]">{error}</p>}
       {mode === 'edit' && item && sub === null && (
         <button

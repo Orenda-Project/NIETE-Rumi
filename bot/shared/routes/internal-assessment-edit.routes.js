@@ -93,4 +93,40 @@ router.post('/assessment/edit/save', requireInternalKey, editRoute('save', async
   return res.json({ success: true, ...out });
 }));
 
+// bd-ylyr8f: a teacher's own picture for a question. The body is the photo's bytes (image/*), not
+// JSON: the JSON parser stops at 100 KB and a phone photo is bigger even after the app shrinks it.
+const PICTURE_STATUS = { PICTURES_DISABLED: 403, NOT_A_PICTURE: 400, PICTURE_TOO_BIG: 400 };
+const PICTURE_WORDS = {
+  PICTURES_DISABLED: 'Adding pictures is not available right now.',
+  NOT_A_PICTURE: 'That file is not a picture. Please choose a photo.',
+  PICTURE_TOO_BIG: 'That picture is too big. Please choose a smaller one.',
+};
+const _raw = express.raw({ type: 'image/*', limit: '2mb' });
+function rawParser(req, res, next) { return _raw(req, res, next); }
+
+router.post('/assessment/edit/picture', requireInternalKey, rawParser, async (req, res) => {
+  const q = req.query || {};
+  const userId = String(q.userId || '').trim();
+  const paperId = String(q.paperId || '').trim();
+  const buffer = req.body;
+  if (!userId || !paperId) return res.status(400).json({ success: false, error: 'userId and paperId are required' });
+  if (!Buffer.isBuffer(buffer) || !buffer.length) {
+    return res.status(400).json({ success: false, code: 'NOT_A_PICTURE', error: PICTURE_WORDS.NOT_A_PICTURE });
+  }
+  try {
+    const Editor = require('../services/assessment/assessment-editor.service');
+    const out = await Editor.savePicture({ userId, paperId, buffer });
+    if (out.code) {
+      if (PICTURE_STATUS[out.code]) {
+        return res.status(PICTURE_STATUS[out.code]).json({ success: false, code: out.code, error: PICTURE_WORDS[out.code] });
+      }
+      return refuse(res, out.code);
+    }
+    return res.json({ success: true, key: out.key, url: out.url });
+  } catch (error) {
+    logToFile('❌ Internal assessment edit API failed', { route: 'picture', error: error?.message }, 'error');
+    return res.status(500).json({ success: false, error: 'Assessment edit failed' });
+  }
+});
+
 module.exports = router;

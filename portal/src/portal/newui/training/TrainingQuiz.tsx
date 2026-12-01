@@ -32,11 +32,23 @@ import { partAfter, percent, trainingBase, trainingPaths, useGet, type Level, ty
  *           since bd-2450 only a PASS completes the part and opens the next.
  */
 type Served = { id: number; question_text: string; multi?: boolean; options: Array<{ value: string; text: string }> };
-type Attempt = { id: string; score: number; max_score: number; is_passed: boolean; completed_at: string };
+export type Attempt = { id: string; score: number; max_score: number; is_passed: boolean; completed_at: string; pass_pct?: number | null };
 type QuestionResult = { question_id: number; question_index: number; is_correct: boolean };
 type Finished = { attempt: Attempt; results: QuestionResult[] };
 type Verdict = { chosen_option: string; is_correct: boolean };
 type Detail = { id: string; title: string; course: { id: string; title: string } | null; level: { id: number; name: string } | null };
+
+/**
+ * bd-cer47q (ICT sheet Middle and High TT 56 and 59, call 37A) — what a failed check asks for, from the bar the
+ * server sent with the attempt: "Get every answer right" at 100% (NIETE's), "70% to pass" at another bar, nothing
+ * when it is passed or the server sent no bar. A label, never a sentence; no answer is revealed.
+ */
+export function notPassedHint(attempt: Attempt, words: { getAllRight: string; toPass: (pct?: number) => string }): string | null {
+  if (attempt.is_passed) return null;
+  const bar = attempt.pass_pct;
+  if (typeof bar !== 'number' || !Number.isFinite(bar) || bar <= 0) return null;
+  return bar >= 100 ? words.getAllRight : words.toPass(Math.round(bar));
+}
 
 /** Canonical value(s) → the 0-based positions AnswerChoices shows, in this paper's option order. */
 const positionsOf = (q: Served, chosen: string) => {
@@ -195,6 +207,7 @@ export default function TrainingQuiz() {
           chips={(
             <>
               <Chip tone={attempt.is_passed ? 'done' : 'info'}>{TRAINING_COPY.pct(pct)}</Chip>
+              {notPassedHint(attempt, TRAINING_COPY) ? <Chip>{notPassedHint(attempt, TRAINING_COPY)}</Chip> : null}
             </>
           )}
           live

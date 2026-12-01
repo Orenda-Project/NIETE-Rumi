@@ -19,11 +19,14 @@ import { SeenTypes } from './SeenTypes';
 import { StemChips } from './StemChips';
 import { makeErrorText } from './failure';
 import { pagesMessage, stepReason } from './reasons';
+import { PagesBox, pagesWhy, usePageFitSwitch } from './PagesBox';
+import { estimatePages } from './pageEstimate';
 import { ASSESSMENT_V2_BASE, newPaperPath, requestPath } from './paths';
 import { usePicks } from './store';
 import { readLink, readTopicLink, reportPicks, topicPicks } from './linkPicks';
 import { clearTopics, topicsApply } from './topics';
 import { useJobs } from './useJobs';
+import { useReloadIfStale } from '@/lib/staleBuild';
 import {
   CheckRow, Chip, Choice, CountRow, Label, ListCard, LoadState, PRIMARY, StepFrame, SwitchRow, Tabs,
 } from './ui';
@@ -68,6 +71,7 @@ const doorPick = (pattern: string | null): Partial<Picks> => (pattern
 /* ── 1 Class ─────────────────────────────────────────────────────────────── */
 
 export function ClassStep() {
+  useReloadIfStale(); // bd-nr8mrm.11 — a tab open across a deploy starts her paper on the new app
   const C = useCopy(ASSESSMENT);
   const [p, set] = usePicks();
   const navigate = useNavigate();
@@ -558,16 +562,19 @@ export function QuestionsStep() {
       </ListCard>
 
       {/* bd-5icld3 — up to 18-20 types: the cards used to shrink to fit 88% of the screen and hide their rows. Now the
-          drawer opens tall, only the list scrolls, and the count and Done stay on one row below it. */}
-      <Tray open={tray} tall title={C.steps.types} onClose={() => setTray(false)} closeLabel={C.close} testId="types-tray">
-        <div data-testid="types-list" className="-mx-3.5 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3.5 pb-1 [&>*]:shrink-0">
+          drawer opens tall, only the list scrolls, and the count and Done stay on one row below it (the Tray's foot,
+          outside its scrolling body: bd-q8wt5e.15). */}
+      <Tray open={tray} tall title={C.steps.types} onClose={() => setTray(false)} closeLabel={C.close} testId="types-tray"
+        foot={(
+          <div data-testid="types-foot" className="-mx-3.5 flex shrink-0 items-center gap-3 border-t border-[#e5e7eb] px-3.5 pt-2.5">
+            <p className="whitespace-nowrap px-1.5 text-[15px] font-semibold text-[#6b7280]">{C.typesCap(rows.length, offered.length)}</p>
+            <button type="button" onClick={() => setTray(false)} className={cn(PRIMARY, FOCUS)}>{C.done}</button>
+          </div>
+        )}>
+        <div data-testid="types-list" className="flex flex-col">
           {types.status !== 'ok'
             ? <LoadState status={types.status} onRetry={retry} />
             : <>{group('objective', C.objective)}{group('subjective', C.written)}</>}
-        </div>
-        <div data-testid="types-foot" className="-mx-3.5 flex shrink-0 items-center gap-3 border-t border-[#e5e7eb] px-3.5 pt-2.5">
-          <p className="whitespace-nowrap px-1.5 text-[15px] font-semibold text-[#6b7280]">{C.typesCap(rows.length, offered.length)}</p>
-          <button type="button" onClick={() => setTray(false)} className={cn(PRIMARY, FOCUS)}>{C.done}</button>
         </div>
       </Tray>
     </StepFrame>
@@ -577,6 +584,7 @@ export function QuestionsStep() {
 /* ── 6 Check and make ────────────────────────────────────────────────────── */
 
 export function CheckStep() {
+  useReloadIfStale(); // and makes it on the new app; her picks survive the reload (sessionStorage)
   const [p] = usePicks();
   if (isFde(p)) return <FdeCheck />;
   return <PlainCheck />;
@@ -597,6 +605,7 @@ function PlainCheck() {
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const pageFit = usePageFitSwitch();
   if (needsClass) return <Navigate to={newPaperPath('class')} replace />;
 
   const titles = (dataOf(chapters) ?? []).filter((c) => p.chapters.includes(c.chapter_number))
@@ -644,7 +653,7 @@ function PlainCheck() {
   };
 
   return (
-    <StepFrame step="check" steps={p.topicScope ? TOPIC_STEPS : STEPS} backTo={backTo('questions')} next={{ label: busy ? C.making : C.makePaper, why: stepReason('check', p, catalogue?.maxQuestions ?? 50, C, { limits: catalogue?.limits }), onPress: make, busy }}>
+    <StepFrame step="check" steps={p.topicScope ? TOPIC_STEPS : STEPS} backTo={backTo('questions')} next={{ label: busy ? C.making : C.makePaper, why: (pageFit ? pagesWhy(p.pageCount, C) : null) ?? stepReason('check', p, catalogue?.maxQuestions ?? 50, C, { limits: catalogue?.limits }), onPress: make, busy }}>
       {/* Above the rows, as on the board-pattern Check: under them it sits below the fold, behind the dock. */}
       {error && <p role="alert" className="rounded-2xl bg-[#fee4e2] p-3.5 text-[15px] text-[#c8331f]">{error}</p>}
       <ListCard label={C.steps.check}>
@@ -667,6 +676,8 @@ function PlainCheck() {
       {/* bd-ipoxhx.5 — a tighter A4 page, for schools short of paper. Off unless she turns it on. */}
       <SwitchRow on={!!p.compact} onFlip={() => set({ compact: !p.compact })}
         icon={<Printer className="h-6 w-6" aria-hidden="true" />} name={C.savePaper} />
+      {/* bd-nr8mrm (FEAT-209) — fit the paper to 1–5 pages; empty = no limit. Behind assessment_page_fit. */}
+      {pageFit && <PagesBox value={p.pageCount} onChange={(n) => set({ pageCount: n })} C={C} need={estimatePages(p)} />}
     </StepFrame>
   );
 }

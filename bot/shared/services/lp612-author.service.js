@@ -371,7 +371,7 @@ function userContent(user, cachePrefix) {
   return tail ? [head, { type: 'text', text: tail }] : [head];
 }
 
-async function callLlm({ system, user, model, correlationId, stage, maxTokens, userCachePrefix }) {
+async function callLlm({ system, user, model, correlationId, stage, maxTokens, userCachePrefix, requestOptions }) {
   /**
    * bd-oak77.29 — WHICH PROVIDER, decided by the model id, once per call.
    *
@@ -404,7 +404,10 @@ async function callLlm({ system, user, model, correlationId, stage, maxTokens, u
   let res;
   try {
     try {
-      res = await client.chat.completions.create(payload);
+      // bd-ehz254.20: options only when the ladder has a deadline, so every other call is unchanged.
+      res = requestOptions
+        ? await client.chat.completions.create(payload, requestOptions)
+        : await client.chat.completions.create(payload);
     } catch (e) {
       // Some reasoning-native models REFUSE to have it turned off and answer HTTP
       // 400 "Reasoning is mandatory for this endpoint and cannot be disabled".
@@ -417,7 +420,9 @@ async function callLlm({ system, user, model, correlationId, stage, maxTokens, u
         correlationId, stage, model,
       }, 'warn');
       const { reasoning, ...withoutReasoning } = payload;
-      res = await client.chat.completions.create(withoutReasoning);
+      res = requestOptions
+        ? await client.chat.completions.create(withoutReasoning, requestOptions)
+        : await client.chat.completions.create(withoutReasoning);
     }
   } catch (e) {
     throw fail('LLM_FAILED', `${stage}: LLM call failed — ${e.message}`, { cause: e });
@@ -548,11 +553,37 @@ function modelLabel(chosenModel, usage) {
   return (usage && usage.provider_fallback_calls > 0) ? `${chosenModel}+fallback` : chosenModel;
 }
 
-async function callWithRetry({ system, user, model, correlationId, stage, usageSink, maxTokens, userCachePrefix }) {
+/**
+ * bd-ehz254.20 — THE CLOCK THE LADDER WORKS INSIDE.
+ *
+ * The worker kills authoring at LP612_AUTHOR_TIMEOUT_MS (420 s on prod) and then renders the final
+ * PDF. On 28 Nov 2026 a grade 9 biology lesson started a full rewrite 110 s in; one model call may
+ * wait 180 s per SDK attempt, retried, then asked again, so nothing came back before the clock
+ * fired and the document the ladder was holding was lost. Given a deadline the ladder:
+ *   • keeps DEADLINE_RENDER_RESERVE_MS for the final render (gate renders take ~6-30 s);
+ *   • starts no call with less than DEADLINE_MIN_CALL_MS left (a revision call's p50 is ~56 s);
+ *   • cuts every call at the time left, never above DEADLINE_CALL_CAP_MS (llm-client's own 180 s).
+ */
+const DEADLINE_RENDER_RESERVE_MS = 60000;
+const DEADLINE_MIN_CALL_MS = 60000;
+const DEADLINE_CALL_CAP_MS = 180000;
+
+async function callWithRetry({ system, user, model, correlationId, stage, usageSink, maxTokens, userCachePrefix, callBudget }) {
   let lastErr = null;
   for (const attempt of [1, 2]) {
+    // bd-ehz254.20: with a deadline, an attempt that cannot finish is not made, and the one that is
+    // made is cut at the time left, with no SDK retry hiding inside it.
+    let requestOptions;
+    if (typeof callBudget === 'function') {
+      const left = callBudget();
+      if (left < DEADLINE_MIN_CALL_MS) {
+        if (lastErr) break;
+        throw Object.assign(new Error(`no time left for ${stage} (${Math.max(0, left)}ms)`), { code: 'LP612_DEADLINE', stage });
+      }
+      requestOptions = { timeout: Math.min(left, DEADLINE_CALL_CAP_MS), maxRetries: 0 };
+    }
     try {
-      const { text, usage } = await callLlm({ system, user, model, correlationId, stage: `${stage}.a${attempt}`, maxTokens, userCachePrefix });
+      const { text, usage } = await callLlm({ system, user, model, correlationId, stage: `${stage}.a${attempt}`, maxTokens, userCachePrefix, requestOptions });
       usageSink(usage);
       try {
         return extractJson(text);
@@ -2051,11 +2082,16 @@ const isDeliverableDefectsOnly = (g) => {
  */
 async function authorLessonPlan({
   segment, lang, model, rounds, correlationId, renderCheck, onCandidate, targetedRevision,
-  resumeFrom,
+  resumeFrom, deadlineAt,
 } = {}) {
   if (!segment || !segment.book_stem) {
     throw fail('AUTHOR_LLM_FAILED', 'authorLessonPlan needs a segment with a book_stem');
   }
+  // bd-ehz254.20: the time a model call may still use, render reserve kept back. Undefined when
+  // the caller set no deadline, so every call is sent exactly as before.
+  const callBudget = Number.isFinite(deadlineAt)
+    ? () => deadlineAt - DEADLINE_RENDER_RESERVE_MS - Date.now()
+    : undefined;
 
   // The subject family drives BOTH the model (the maths/physics pilot) and, on the
   // flash tier, which preamble the model is given. Derived from book_stem, which
@@ -2144,7 +2180,7 @@ async function authorLessonPlan({
   } else {
     try {
       doc = await callWithRetry({
-        system, user, model: chosenModel, correlationId, stage: 'author', usageSink: addUsage,
+        system, user, model: chosenModel, correlationId, stage: 'author', usageSink: addUsage, callBudget,
         // bd-w65g9: round 0's user turn IS the stable task, so the breakpoint sits at its end.
         // This is the call that WRITES the entry every revision round then reads.
         userCachePrefix: user,
@@ -2247,6 +2283,23 @@ async function authorLessonPlan({
    */
   const roundBudget = resumedRounds ? Math.max(1, maxRounds - resumedRounds) : maxRounds;
 
+  const noteDeadlineStop = (at, stage) => {
+    const leftMs = callBudget ? Math.max(0, callBudget()) : null;
+    logToFile('lp612 author ladder stopped — no time left for another model call', {
+      correlationId, segmentId: segment.segment_id, at, stage, roundsUsed: spent, leftMs,
+    }, 'warn');
+    logEvent('lp612.author.deadline_stop', {
+      correlationId: correlationId || null,
+      segmentId: segment.segment_id || null,
+      lang: language,
+      at,
+      stage,
+      roundsUsed: spent,
+      leftMs,
+      blocking: blockingCost(gates),
+    });
+  };
+
   for (let rnd = 0; rnd < roundBudget; rnd++) {
     // The climb ends when nothing that gates delivery is left — NOT when the defect list is
     // empty. An advisory defect (today: BUDGET) is reported and served, never chased.
@@ -2287,6 +2340,12 @@ async function authorLessonPlan({
         staleRounds: stale, blocking: blockingCost(gates),
         blockingFails: blockingFails(gates).slice(0, 5),
       });
+      break;
+    }
+    // bd-ehz254.20: a round that cannot finish before the worker's clock is not started; the
+    // document we hold is returned, exactly as when the rounds run out.
+    if (callBudget && callBudget() < DEADLINE_MIN_CALL_MS) {
+      noteDeadlineStop('round', null);
       break;
     }
     // bd-oak77.11: `resumedRounds` is 0 on every first attempt, so this is `rnd + 1` exactly as it
@@ -2344,12 +2403,12 @@ async function authorLessonPlan({
       if (!useTargetedRevision) {
         candidate = await callWithRetry({
           system, user: fixUser, model: chosenModel, correlationId,
-          stage: `revision${spent}`, usageSink: addUsage, userCachePrefix: cachePrefix,
+          stage: `revision${spent}`, usageSink: addUsage, userCachePrefix: cachePrefix, callBudget,
         });
       } else {
         const parsed = await callWithRetry({
           system, user: fixUser, model: chosenModel, correlationId,
-          stage: `revision${spent}`, usageSink: addUsage, userCachePrefix: cachePrefix,
+          stage: `revision${spent}`, usageSink: addUsage, userCachePrefix: cachePrefix, callBudget,
         });
         const shape = parseTargetedReply(parsed);
         if (shape.mode === 'full') {
@@ -2370,7 +2429,7 @@ async function authorLessonPlan({
             });
             candidate = await callWithRetry({
               system, user: fallbackUser, model: chosenModel, correlationId,
-              stage: `revision${spent}.fallback`, usageSink: addUsage, userCachePrefix: cachePrefix,
+              stage: `revision${spent}.fallback`, usageSink: addUsage, userCachePrefix: cachePrefix, callBudget,
             });
             patchMode = 'fallback';
           }
@@ -2382,12 +2441,17 @@ async function authorLessonPlan({
           });
           candidate = await callWithRetry({
             system, user: fallbackUser, model: chosenModel, correlationId,
-            stage: `revision${spent}.fallback`, usageSink: addUsage, userCachePrefix: cachePrefix,
+            stage: `revision${spent}.fallback`, usageSink: addUsage, userCachePrefix: cachePrefix, callBudget,
           });
           patchMode = 'fallback';
         }
       }
     } catch (e) {
+      // bd-ehz254.20: no time to make (or finish) this call. Keep the document we hold.
+      if (e && e.code === 'LP612_DEADLINE') {
+        noteDeadlineStop(/\.fallback$/.test(e.stage || '') ? 'fallback' : 'revision', e.stage || null);
+        break;
+      }
       // BOTH attempts unusable, or the transport blew up. That costs THIS ROUND, never the
       // ladder: the next round starts from the document we kept, with the same defect list.
       // It counts as a stale round — it improved nothing, and a transport that failed twice in
@@ -3214,6 +3278,8 @@ module.exports = {
   pythonDictToJson,
   __extractJsonForTests: extractJson,
   authorLessonPlan,
+  DEADLINE_RENDER_RESERVE_MS,
+  DEADLINE_MIN_CALL_MS,
   overlayLessonPlan,
   reviseLessonPlan,
   resolveAuthorModel,

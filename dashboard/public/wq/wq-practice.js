@@ -27,6 +27,7 @@
       right: 'Right!',
       wrong: 'Not quite',
       again: 'Practise again',
+      video: 'Watch a short video',
       back: 'Back to my score',
       capped: 'That is all the practice for today. Come back tomorrow!',
       short: 'No new practice questions right now. Please try again later.',
@@ -45,6 +46,7 @@
       right: 'درست!',
       wrong: 'ٹھیک نہیں',
       again: 'دوبارہ مشق کریں',
+      video: 'ایک چھوٹی ویڈیو دیکھیں',
       back: 'اپنے نمبر پر واپس جائیں',
       capped: 'آج کی مشق پوری ہو گئی۔ کل پھر آئیں!',
       short: 'ابھی مشق کے نئے سوال نہیں ہیں۔ بعد میں دوبارہ کوشش کریں۔',
@@ -147,11 +149,16 @@
         (it.worked ? '<p class="wq-small" dir="auto">' + e(w().lesson) + ': ' + e(it.worked) + '</p>' : '') + '</div>';
     }).join('');
     var more = typeof r.left === 'number' && r.left > 0;
+    // One reviewed video on the topic the child missed most (finish names it only on a match-table hit).
+    var v = b.video && b.video.vid ? b.video : null;
     show('<h2 class="wq-title">' + e(w().score(n(b.score || 0), n(b.total || r.questions.length))) + '</h2>' + items +
+      (v ? '<button class="wq-btn wq-go" id="wq-pd-video">' + e(w().video) + '</button>' +
+        '<p class="wq-small wq-center" dir="auto">' + e(v.title || '') + '</p>' : '') +
       (more ? '<button class="wq-btn wq-go" id="wq-pd-again">' + e(w().again) + '</button>' : '') +
       '<button class="wq-btn wq-ghost" id="wq-pd-back">' + e(w().back) + '</button>');
     if (C.res && C.res.practice_door && typeof r.left === 'number') C.res.practice_door.rounds_left = r.left;
     if (more) tap('#wq-pd-again', go);
+    if (v) tap('#wq-pd-video', function () { C.video(v.vid); });
     tap('#wq-pd-back', function () { C.back(); });
   }
 

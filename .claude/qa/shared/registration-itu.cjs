@@ -8,7 +8,9 @@
  *
  * WHAT IS SEEDED, on the run's own database only: the QA school (niete_registration_db.py seed-school), one "other
  * account" per scenario with her name at that school (a distinct name each, so no scenario sees two matches), and
- * the per-account switch registration_is_this_you_enabled = [her user ids] (api.setAppSetting, put back at the end).
+ * the per-account switch registration_is_this_you_enabled = [her user ids] (api.setAppSetting, put back at the end);
+ * R32 also sets registration_is_this_you_include_active = [her user ids] (bd-apnnh2.28.2), put back the same way.
+ * R33 asks about a silent account with that setting off, and checks the check wording (bd-apnnh2.28.4).
  *
  * WHICH FORM. The lane's stored REGISTRATION_FLOW_ID is v5.1, the form published on the id the lane uses. v6 (with
  * IS_THIS_YOU) is stored beside it as flow id `e2e-registration-v6` (fixtures/flows/manifest.json); R24–R28 open the
@@ -23,6 +25,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ITU_KEY = 'registration_is_this_you_enabled';
+const ITU_ACTIVE_KEY = 'registration_is_this_you_include_active';   // R32 (bd-apnnh2.28.2)
 const SEARCH_EMIS = '215';                 // the QA school (niete_registration_db.py QA_SCHOOL)
 const SCHOOL_TITLE = 'IMSG G-7/3-2';
 const V6_FLOW_ID = 'e2e-registration-v6';
@@ -85,6 +88,7 @@ function makeItu({ api, sleep }) {
   let secret = '';
   try { secret = envValue(fs.readFileSync(path.join(__dirname, '..', 'config', 'local-lane.env'), 'utf8'), 'WHATSAPP_APP_SECRET'); } catch (_) { /* unsigned */ }
   const switchedOn = [];
+  const includeActiveOn = [];
   const made = [];   // accounts these scenarios made or seeded: unlinked from the QA school at the end
   let school = null;
 
@@ -104,7 +108,7 @@ function makeItu({ api, sleep }) {
   }
 
   /** A new teacher: her first message makes her account and brings the registration card. Switch on for her. */
-  async function newTeacher(n, name, { otherLastMessageDaysAgo = null, otherTraining = false } = {}) {
+  async function newTeacher(n, name, { otherLastMessageDaysAgo = null, otherTraining = false, includeActive = false } = {}) {
     const ph = phonesFor(process.env.E2E_DRIVER || (api.tenant && api.tenant.driver) || '0', n);
     const u = api.as(ph.me);
     await u.freshReset();
@@ -115,6 +119,11 @@ function makeItu({ api, sleep }) {
     switchedOn.push(me.id);
     const sw = await api.setAppSetting(ITU_KEY, [...switchedOn]);
     if (!sw.ok) throw new Error('switch not set: ' + (sw.err || sw.status));
+    if (includeActive) {                                   // R32: accounts in use are asked about, for her only
+      includeActiveOn.push(me.id);
+      const ia = await api.setAppSetting(ITU_ACTIVE_KEY, [...includeActiveOn]);
+      if (!ia.ok) throw new Error('include-active setting not set: ' + (ia.err || ia.status));
+    }
     const other = await post('users', {
       phone_number: ph.other, name, role: 'teacher', school_id: school.id, is_test_user: Boolean(me.is_test_user),
       ...(otherLastMessageDaysAgo != null ? { last_message_at: new Date(Date.now() - otherLastMessageDaysAgo * DAY_MS).toISOString() } : {}),
@@ -215,6 +224,8 @@ const NAMES = {
   R27: 'No keeps both accounts',
   R28: 'An account used in the last 30 days is never offered',
   R29: 'A session opened on the previous form finishes without the question',
+  R32: 'With accounts in use included, an account used in the last 30 days is asked about, and a Yes asks for a check',
+  R33: 'An account used before and quiet for over 30 days is asked about with a request for a check, and a Yes goes to a person',
 };
 const CHROME_LANE_IDS = ['R01', 'R02', 'R03', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'R13',
   'R14', 'R15', 'R16', 'R17', 'R18', 'R19', 'R20', 'R21', 'R22'];
@@ -227,7 +238,7 @@ function deferChromeLane(rec, want) {
 async function drive({ api, rec, sleep, want }) {
   const res = { R23: ['DEFERRED', { reason: 'not driven yet: needs a never-offered number and the lesson-plan catalogue turn; covered by tests/registration/front-door-invite.test.js' }, 0] };
   const r = (id) => { if (res[id] && want(id)) rec(id, NAMES[id], ...res[id]); };
-  const ids = ['R24', 'R25', 'R26', 'R27', 'R28', 'R29'].filter((id) => want(id));
+  const ids = ['R24', 'R25', 'R26', 'R27', 'R28', 'R29', 'R32', 'R33'].filter((id) => want(id));
   if (!ids.length) return r;
   const it = makeItu({ api, sleep });
   const why = it.blocked();
@@ -289,6 +300,35 @@ async function drive({ api, rec, sleep, want }) {
         && f.welcomed && !f.welcome.includes(LINKED) && !f.welcome.includes(CHECKED);
       return V(asBefore, { afterSchool: p.screen, completed: f.me && f.me.registration_completed, numbersKept: kept(f, t),
         greetingEnd: f.greeting.slice(-120) });
+    });
+    // R32 (bd-apnnh2.28.2): the include-active setting on for her: the account in use is asked about with the check
+    // wording, and a Yes sends it to a person (record_active); both numbers stay where they were.
+    await run('R32', async () => {
+      const t = await it.newTeacher(9, 'Kiran Bano', { otherLastMessageDaysAgo: 3, includeActive: true });
+      const p = await it.toAfterSchool(t);
+      if (p.screen !== 'IS_THIS_YOU') { t.u.closeFlow(); return V(false, { asked: false, screen: p.screen, err: p.err }); }
+      const checkWording = (p.text || '').includes('ask for it to be linked to this number');
+      const f = await it.finish(t, 'yes');
+      const esc = escalated(f);
+      const ok = checkWording && Boolean(f.me && f.me.registration_completed) && kept(f, t) && f.greeting.endsWith(CHECKED)
+        && Boolean(esc && esc.reason === 'record_active');
+      return V(ok, { checkWording, completed: f.me && f.me.registration_completed, numbersKept: kept(f, t),
+        escalation: esc && esc.reason, greetingEnd: f.greeting.slice(-120) });
+    });
+    // R33 (bd-apnnh2.28.4): a silent account (last message 45 days ago), the include-active setting off: asked about
+    // with the check wording, never the promise to link, and a Yes goes to a person (record_used). Teacher 0: 1-9 are taken.
+    await run('R33', async () => {
+      const t = await it.newTeacher(0, 'Mehwish Iqbal', { otherLastMessageDaysAgo: 45 });
+      const p = await it.toAfterSchool(t);
+      if (p.screen !== 'IS_THIS_YOU') { t.u.closeFlow(); return V(false, { asked: false, screen: p.screen, err: p.err }); }
+      const checkWording = (p.text || '').includes('ask for it to be linked to this number');
+      const linkPromise = (p.text || '').includes('I’ll link it') || (p.text || '').includes("I'll link it");
+      const f = await it.finish(t, 'yes');
+      const esc = escalated(f);
+      const ok = checkWording && !linkPromise && Boolean(f.me && f.me.registration_completed) && kept(f, t)
+        && f.greeting.endsWith(CHECKED) && Boolean(esc && esc.reason === 'record_used');
+      return V(ok, { checkWording, linkPromise, completed: f.me && f.me.registration_completed, numbersKept: kept(f, t),
+        escalation: esc && esc.reason, greetingEnd: f.greeting.slice(-120) });
     });
   } finally {
     await it.tearDown();

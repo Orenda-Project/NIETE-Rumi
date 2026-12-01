@@ -23,6 +23,8 @@ const API_BASE_URL = getApiBaseUrl();
 const PIECES_ASK_MS = 30_000;
 /** A join reads every piece back from storage and writes the whole file (the bot allows it 120 s). */
 const PIECES_JOIN_MS = 150_000;
+/** bd-8l7i23 — the report screen's quiz-block ask gives up after this (the screen keeps today's quiz button). */
+export const REPORT_QUIZ_BLOCK_TIMEOUT_MS = 3_000;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -397,6 +399,25 @@ export const portal = {
     return response.data?.url || null;
   },
 
+  /**
+   * bd-kcv8s5 — what the foot of the teacher's ready DC report draws for the quiz: the quiz maker in a frame ('inline'), a button
+   * to it as its own page ('page'), or null (switch off, not the teacher's, any error): the screen then keeps today's button.
+   * Only a known mode and a same-site '/cq/' path are accepted.
+   */
+  getReportQuizBlock: async (id: string): Promise<{ mode: 'inline' | 'page'; url: string } | null> => {
+    try {
+      const response = await api.get(`/teacher/coaching/${encodeURIComponent(id)}/quiz-block`, { timeout: REPORT_QUIZ_BLOCK_TIMEOUT_MS });
+      if (response.status !== 200) return null;
+      const d = response.data as { success?: unknown; mode?: unknown; url?: unknown } | undefined;
+      if (!d || d.success !== true) return null;
+      if (d.mode !== 'inline' && d.mode !== 'page') return null;
+      if (typeof d.url !== 'string' || !d.url.startsWith('/cq/')) return null;
+      return { mode: d.mode, url: d.url };
+    } catch {
+      return null;
+    }
+  },
+
   submitCoachingVoiceReflection: async (id: string, audioKey: string): Promise<{
     done?: boolean; acknowledgement?: string | null; acknowledgementAudioUrl?: string; reportStatus?: string;
   }> => {
@@ -643,6 +664,15 @@ export const portal = {
     return response.data;
   },
 
+  /** bd-ylyr8f: her (already shrunk) photo, sent as its own bytes; the key goes in the question's edit. */
+  uploadAssessmentPicture: async (paperId: string, photo: Blob): Promise<{ key: string; url: string }> => {
+    const response = await api.post(`/assessment/edit/${encodeURIComponent(paperId)}/picture`, photo, {
+      headers: { 'Content-Type': photo.type || 'image/jpeg' },
+      timeout: 60000,
+    });
+    return response.data;
+  },
+
   saveAssessmentVersion: async (
     paperId: string,
     changes: EditChanges
@@ -854,7 +884,8 @@ export type CoachObservationView = {
 /** bd-o15qnr.40.7 — a grades 1-5 lesson may name its grade and subject (the Lesson Plan picker); the bot keeps FICO17 v6. */
 export type ObserveLesson = { primary: true; grade?: number; subject?: string } | { grade: number; subject?: string };
 /** bd-ra8xu.40 — ask: FDE's tools are on for her, so Check and send asks the class; the grades and subject keys to offer. */
-export type ObserveLessonQuestion = { ask: boolean; grades?: number[]; subjects?: string[]; subjectGrades?: number[] };
+/** `extraSubjects` (bd-0kkp3i): the subjects offered for ONE grade only, by grade ({ "11": ["education", …] }); absent from an older bot. */
+export type ObserveLessonQuestion = { ask: boolean; grades?: number[]; subjects?: string[]; extraSubjects?: Record<string, string[]>; subjectGrades?: number[] };
 
 export type DraftOption = { id: string; title: string };
 export type DraftIndicator = {
@@ -1144,6 +1175,8 @@ export type AssessmentStatus = {
   errorCode?: string | null;
   /** The board pattern the request was made with (api.md §4.5, R5-16); null/absent for a plain request or an older server. */
   pattern?: string | null;
+  /** When the request was asked for (ISO), sent with `pattern` for a board-pattern request; absent otherwise. */
+  created_at?: string | null;
 };
 
 export type AssessmentPaper = {
@@ -1202,6 +1235,8 @@ export type EditFields = {
   msq?: boolean; show_correct?: boolean; show_answer_text?: boolean;
   pairs?: { left: string; right: string }[]; passage?: string;
   subs?: { index: number; text: string; marks: number | null }[];
+  /** bd-ylyr8f: her own picture's key ('' when none) and a short-lived link to show it. */
+  picture?: string; picture_url?: string;
 };
 export type EditItem = {
   id: string; number: number | null; removed: boolean; type: string;
@@ -1211,7 +1246,9 @@ export type EditItem = {
   subs?: { index: number; fields: EditFields }[];
 };
 export type EditPaper = { paperId: string; version: number; grade: number; subject: string;
-  chapterNumber: number | null; rtl: boolean; questionCount: number; marks: number };
+  chapterNumber: number | null; rtl: boolean; questionCount: number; marks: number;
+  /** bd-ylyr8f: she may add her own pictures to questions. */
+  pictures?: boolean };
 export type EditVersion = { paperId: string; version: number | null; status: 'ready' | 'failed' | 'generating';
   createdAt: string; questionCount: number | null; marks: number | null; editedFrom: string | null; latest: boolean };
 export type AddLayout = 'standard' | 'options' | 'columns' | 'words' | 'comprehension';
@@ -1224,6 +1261,7 @@ export type AddKind = {
   msq?: boolean;           // several correct
   presetOptions?: string[]; // True/False: ['True','False']
   meanings?: boolean;      // Word Meanings: a meaning beside each word
+  needsPicture?: boolean;  // bd-ylyr8f: a drawing type, added only with her picture
 };
 export type EditChanges = {
   edits?: { id: string; edit: Record<string, unknown> }[];

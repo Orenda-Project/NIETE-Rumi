@@ -196,6 +196,13 @@ Feature: Web child quiz page on the portal
     But when a line has no recorded clip, the page logs "audio_missing" with the question and the part
     And on a phone with no voice for the quiz language, the question's words are shown big
     And the not-yet line never ends with a doubled full stop
+
+  Scenario: The phone's voice is asked for in the quiz's language, not the page's
+    Given an Urdu quiz opened on the English page, on a phone with an English voice and no Urdu one
+    When a question's recorded clip fails or is missing
+    Then the question's words are shown big and the phone is never asked to read it in Urdu
+    And with the same quiz on a phone that has an Urdu voice, the phone reads the line in Urdu
+    And an English quiz on the Urdu page, on a phone with an English voice, is read by that English voice
   # Who is playing, by roll number (app_settings web_quiz_roster_id; off = the name chips above, unchanged)
   @WQ027
   Scenario: A teacher with a class list: the child gives a roll number, not a name from a list
@@ -2300,6 +2307,18 @@ Feature: Web child quiz page on the portal
     When the child taps "Practise for your test" again
     Then a short message says there are no rounds left today and the card stays
     And the last round's result does not offer "Practise again"
+
+  # bd-ek4vxb.5.2: one reviewed video after a round, for the topic missed most. Videos come only from the reviewed
+  # match table (bot/shared/services/quiz/test-practice/video-match.json); no match, no button. Held by
+  # bot/tests/quiz/test-practice/videos.test.js, service-seam.test.js and
+  # dashboard/tests/web-quiz-practice-door-video.service.test.js.
+  @WQ293
+  Scenario: After a practice round in arm B, a child who missed a topic with a reviewed video gets one "Watch a short video"
+    Given a grade 3 child in arm B finished a practice round and missed "Adjectives"
+    Then the round's result shows "Watch a short video" with the title "Words That Describe Nouns" before "Practise again"
+    And tapping it opens that lesson
+    But a round whose missed topic has no reviewed video shows no video button
+    And in Urdu the button reads «ایک چھوٹی ویڈیو دیکھیں»
 
   # bd-j1pje0 (queue #417): a FINISHED quiz reopened after its 7-day session pass ran out keeps its result card;
   # "more videos" must still start a lesson (21-28 Nov on NIETE main every tap said "oops": more_start_401).

@@ -23,6 +23,12 @@ jest.mock('../../shared/storage/r2', () => ({ downloadFromR2: jest.fn(async () =
 jest.mock('openchemlib', () => require('../../../tests/__mocks__/openchemlib.js'));
 jest.mock('../../shared/utils/logger', () => ({ logToFile: jest.fn() }));
 jest.mock('../../shared/utils/structured-logger', () => ({ logEvent: jest.fn() }));
+// bd-t9mxp.1 — these captions are the open-window hand-out; the window guard has its own suite.
+jest.mock('../../shared/services/quiz/quiz-delivery.service', () => {
+  const Actual = jest.requireActual('../../shared/services/quiz/quiz-delivery.service');
+  Actual._hasOpenMessageWindow = async () => true;
+  return Actual;
+});
 
 const supabase = require('../../shared/config/supabase');
 const WhatsAppService = require('../../shared/services/whatsapp.service');

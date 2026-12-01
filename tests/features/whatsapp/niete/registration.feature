@@ -335,6 +335,11 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
   # record (no history, a Meta-verified request) moves her number onto it and retires the empty account her phone
   # made; any other Yes, and every "Not sure", asks a person to check; No changes nothing. Drafts until v6 is
   # published on a tier and the fixtures exist (workbench n3-fixture.js); each needs the switch on for the tester.
+  # bd-apnnh2.28.2: the setting registration_is_this_you_include_active (off by default, so R28 holds as written)
+  # also asks about an account used in the last 30 days, with a closing sentence that asks for a check; a Yes about it
+  # always goes to a person (R32).
+  # bd-apnnh2.28.4: a Yes links only an unused account, so the question about a silent one (used before, quiet for
+  # over 30 days) ends with the same request for a check, whatever the include-active setting says (R33).
 
   @e2e @wip @draft @flow @P1 @destructive @R24
   Scenario: A first-time registrant next to an unused account in her name is asked "Is this you?"
@@ -384,3 +389,23 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     Given I opened the registration Flow before v6 was published, and my school has an unused account in my name
     When I pick that school and finish the Flow
     Then the next screen after the school is the classes screen, and registration completes as before
+
+  @e2e @wip @draft @flow @P2 @R32
+  Scenario: With accounts in use included, an account used in the last 30 days is asked about, and a Yes asks for a check
+    Given I am a fresh test teacher with the "Is this you?" switch and the include-active setting on for my account
+    And my school has an account in my name that sent a message 3 days ago
+    When I open the registration Flow, type my name and pick that school
+    Then the next screen asks "Is this you?" and ends "If it is, I'll ask for it to be linked to this number."
+    When I answer "Yes, it's mine" and finish the Flow
+    Then registration completes on my own account and both accounts keep their numbers
+    And the welcome ends "I've asked for that account to be checked. If it's yours, it will be linked to this number."
+
+  @e2e @wip @draft @flow @P2 @R33
+  Scenario: An account used before and quiet for over 30 days is asked about with a request for a check, and a Yes goes to a person
+    Given I am a fresh test teacher with the "Is this you?" switch on for my account
+    And my school has an account in my name that sent its last message 45 days ago
+    When I open the registration Flow, type my name and pick that school
+    Then the next screen asks "Is this you?" and ends "If it is, I'll ask for it to be linked to this number."
+    When I answer "Yes, it's mine" and finish the Flow
+    Then registration completes on my own account and both accounts keep their numbers
+    And the welcome ends "I've asked for that account to be checked. If it's yours, it will be linked to this number."

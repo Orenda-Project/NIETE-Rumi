@@ -356,6 +356,9 @@ const PORTAL_RECORDING_RESUME_KEY = 'portal_recording_resume';
  */
 const RECORDING_REPAIR_KEY = 'recording_repair';
 
+/** bd-nr8mrm — fit a paper to the pages she asked for; one app-wide row, read by the bot's build and /config. */
+const ASSESSMENT_PAGE_FIT_KEY = 'assessment_page_fit';
+
 /**
  * bd-q261rec (queue #261) — portal_upload_pieces: a recording is sent IN PIECES (each one a short PUT, resumed after a
  * drop, retried by itself), not as one PUT of the whole file. The operator 26 Nov (via Godfather): teachers on their own
@@ -732,6 +735,7 @@ module.exports = {
   PORTAL_UPLOAD_PIECES_KEY,
   PORTAL_RECORDING_RESUME_KEY,
   RECORDING_REPAIR_KEY,
+  ASSESSMENT_PAGE_FIT_KEY,
   COACH_REPORTS_APP_KEY,
   PORTAL_TEACHER_V2_KEY,
   PORTAL_LP_MAKE_OWN_KEY,

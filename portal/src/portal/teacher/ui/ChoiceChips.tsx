@@ -20,6 +20,8 @@ interface ChipsBase {
   /** Hide the visible first word (the name still reaches a screen reader). */
   hideLabel?: boolean;
   className?: string;
+  /** Each chip's test id is `${testIdPrefix}${key}` (none when unset). */
+  testIdPrefix?: string;
 }
 type SingleChips = ChipsBase & { multiple?: false; value: string | null; onChange: (key: string) => void };
 type MultiChips = ChipsBase & { multiple: true; value: readonly string[]; onChange: (keys: string[]) => void };
@@ -30,7 +32,8 @@ const pill = (on: boolean) => cn(PILL, on ? 'border-[#33374a] bg-[#33374a] text-
 const TARGET = cn('flex min-h-[56px] items-center', FOCUS);
 
 export function ChoiceChips(props: ChoiceChipsProps) {
-  const { label, options, hideLabel = false, className } = props;
+  const { label, options, hideLabel = false, className, testIdPrefix } = props;
+  const tid = (key: string) => (testIdPrefix ? `${testIdPrefix}${key}` : undefined);
   const keys = options.map((o) => o.key);
   const head = hideLabel ? null : <span className="shrink-0 text-[13px] font-semibold text-[#6b7280]">{label}</span>;
   if (props.multiple === true) {
@@ -41,7 +44,7 @@ export function ChoiceChips(props: ChoiceChipsProps) {
         {options.map((o) => {
           const on = value.includes(o.key);
           return (
-            <button key={o.key} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((k) => k !== o.key) : [...value, o.key])} className={TARGET}>
+            <button key={o.key} type="button" data-testid={tid(o.key)} aria-pressed={on} onClick={() => onChange(on ? value.filter((k) => k !== o.key) : [...value, o.key])} className={TARGET}>
               <span className={pill(on)}>{o.label}</span>
             </button>
           );
@@ -57,7 +60,7 @@ export function ChoiceChips(props: ChoiceChipsProps) {
       {options.map((o) => {
         const on = o.key === value;
         return (
-          <button key={o.key} type="button" role="radio" aria-checked={on} aria-label={o.label} data-radio-key={o.key} tabIndex={on || (value === null && o.key === keys[0]) ? 0 : -1} onClick={() => onChange(o.key)} className={TARGET}>
+          <button key={o.key} type="button" data-testid={tid(o.key)} role="radio" aria-checked={on} aria-label={o.label} data-radio-key={o.key} tabIndex={on || (value === null && o.key === keys[0]) ? 0 : -1} onClick={() => onChange(o.key)} className={TARGET}>
             <span className={pill(on)}>{o.label}</span>
           </button>
         );

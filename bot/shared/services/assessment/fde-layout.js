@@ -196,7 +196,7 @@ function suppliesFor(P, bySlot) {
       const q = placed[0];
       // The page the item names ("168", 168, "Page 7", "p. 7"); one that does not read as a
       // page prints none, never the pattern's own example page.
-      const book = pageOf(q.book_page);
+      const book = slot.frame.fixed_page || pageOf(q.book_page);
       const name = String(q.question || '').trim();
       const frameEn = fill(slot.frame.supply_en, { q: name });
       const frameUr = fill(slot.frame.supply_ur, { q: name });
@@ -213,12 +213,12 @@ function suppliesFor(P, bySlot) {
   return out;
 }
 
-// A frame carries the page its own item names, or none (bd-5jmnfj.4.51.10).
+// A frame carries the page its own item names, or none (bd-5jmnfj.4.51.10); a pattern's `fixed_page` wins (bd-5jmnfj.20).
 function withFramePages(sections, bySlot) {
   for (const sec of sections) {
     for (const slot of sec.slots) {
       const q = slot.frame && (bySlot.get(slot.slot) || [])[0];
-      if (q) slot.frame.book_page = pageOf(q.book_page);
+      if (q) slot.frame.book_page = slot.frame.fixed_page || pageOf(q.book_page);
     }
   }
   return sections;

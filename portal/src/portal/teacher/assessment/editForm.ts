@@ -22,6 +22,9 @@ export type FormValues = {
   passage: string;
   meanings: string[];
   subs: Part[];
+  /** bd-ylyr8f: her own picture's key ('' for none) and a link to show it (never sent). */
+  picture: string;
+  pictureUrl: string;
 };
 
 /** How many option / word boxes a new question starts with (today's editor's SLOTS). */
@@ -45,6 +48,8 @@ export function valuesFromFields(f: EditFields): FormValues {
     passage: f.passage ?? '',
     meanings: [],
     subs: [],
+    picture: f.picture ?? '',
+    pictureUrl: f.picture_url ?? '',
   };
 }
 
@@ -52,6 +57,7 @@ export function valuesFromFields(f: EditFields): FormValues {
 export function existingEdit(f: EditFields, v: FormValues): Record<string, unknown> {
   const edit: Record<string, unknown> = { marks: v.marks };
   if (v.question !== f.question) edit.question = v.question;
+  if (v.picture !== (f.picture ?? '')) edit.picture = v.picture;
   if (f.shape === 'options') {
     edit.slots = v.slots;
     if (showCorrect(f)) edit.correct = v.correct;
@@ -85,12 +91,14 @@ export function blankValues(k: AddKind): FormValues {
     passage: '',
     meanings: Array.from({ length: NEW_SLOTS }, () => ''),
     subs: [{ question: '', answer: '', marks: '' }],
+    picture: '', pictureUrl: '',
   };
 }
 
 /** Today's AddQuestionFields.done(): the keys the bot's buildAdded reads, as typed. */
 export function addedEdit(k: AddKind, v: FormValues): Record<string, unknown> {
   const edit: Record<string, unknown> = { question: v.question };
+  if (v.picture) edit.picture = v.picture;
   if (k.layout === 'standard') {
     edit.answer = v.answer;
     edit.marks = v.marks;

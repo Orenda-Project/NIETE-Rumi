@@ -1241,6 +1241,17 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # bd-snkn32.52, queue #134 B (shelf reviewer 5D: 146 of 276 grades 1-5 own plans scored 1-2). Unit:
     # tests/lp612/own-k5-close.test.js.
 
+  @e2e @L61 @no-mock-driver @config-gated @P2
+  Scenario: My own plan shows real children: a girl's and a boy's name and places they know
+    Given "portal_lp_make_own" is on for me
+    When I make my own plan for a Grades 1-5 day
+    Then the Opening starts with one line asking me to use a girl's and a boy's name from my class, a place the children know, and a child's own example
+    And the examples in the plan use both a girl's and a boy's name
+    When I make my own plan for a Grades 6-12 lesson
+    Then its examples use both a girl's and a boy's name, and the plan has no extra printed line
+    # bd-snkn32.53, queue #134 D (shelf reviewer 6B: 115 of 276 grades 1-5 own plans failed it). Unit:
+    # tests/lp612/own-children.test.js.
+
   @e2e @L29 @no-mock-driver @config-gated @P2
   Scenario: My own Grades 6-12 Science plan names each key word in Urdu too
     Given "portal_lp_make_own" is on for me and I pick a Grades 9 Physics lesson
@@ -1395,3 +1406,54 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     Then the reply names that plan's own I Do, We Do and You Do work, not five general steps
     # @no-mock-driver: the mock lane does not open plans in the app, so there is no plan to refer to.
     # Unit: tests/lp-v8/lp-context-plan-text.test.js, bd-zrdvmi77-3-4-plan-text-in-block.test.js.
+
+  @e2e @flow @coverage @no-mock-driver @P2 @L159
+  Scenario: A plan whose download drops once still opens in the teacher app
+    Given my phone's connection drops while a lesson plan is downloading in the teacher app
+    When the connection comes back within a moment
+    Then the app tries the download once more by itself and the plan opens
+    And a plan that is not ready yet, or a download that already waited 2 minutes, is not tried again
+    # bd-zrdvmi.89 (ICT sheet, Lesson Plan row 868 "Open nhi ho rha"): lp_viewer.failed showed ~100 failures in
+    # 14 days, nearly all mid-download (dropped connection, some 502s), none while drawing. @coverage, not a live
+    # drive: no driver can drop a phone's connection mid-download. Executed by
+    # portal/src/portal/lib/lessonPlanOpen.retry.test.ts.
+
+  @e2e @negative @content-driven @coverage @no-mock-driver @P2 @L153
+  Scenario: A lesson whose AI draft repeats one heading, once misspelled, still reaches me
+    Given I ask for a Grades 1-12 lesson that is written for me on the spot
+    When the AI's draft carries a page heading twice, the real one and a misspelled copy beside it
+    Then the misspelled copy is dropped and the real heading, with its text, is kept
+    And I get my lesson plan instead of being told it could not be made
+    But a heading that is close to nothing the plan expects is still refused by the final check
+    # bd-ehz254.17, live 27 Nov 2026 10:49Z: a Gilgit-Baltistan grade 3 Urdu plan failed all four
+    # writing rounds on "coaching_lookfan" sitting beside a present "coaching_lookfor". The earlier
+    # repair (bd-znzjqi) only renamed a misspelling when the real heading was MISSING, so it did nothing
+    # and the teacher got no plan. The But row bounds it: only a near-miss of a heading that is present
+    # is dropped, never an unknown one, so the schema gate still catches real drift.
+    # @coverage, not a live WhatsApp drive: no driver on this lane can make the model misspell a key.
+    # Executed by tests/lp612/key-repair.test.js ("the 27 Nov live case", "any stray near-miss").
+
+  @e2e @negative @content-driven @coverage @no-mock-driver @P2 @L160
+  Scenario: A lesson whose AI draft labels one teaching box as the wrong kind is not scrambled by the repair
+    Given I ask for a Grades 6-12 lesson that is written for me on the spot
+    When the AI's draft labels a practice box as a worked example
+    Then the box's own field names are left as they were, not swapped back and forth
+    And the writing rounds fix the box as usual
+    But a field name no box allows, one letter off a real one, is still corrected once
+    # bd-ehz254.18, live 28 Nov 2026 17:40Z (grade 9 biology) and 10 more times 23-28 Nov: the repair renamed
+    # items to steps and back for all five passes, because each pass saw only the box kinds that refused the
+    # field. A field any box kind allows is now left for the final check. @coverage, not a live drive: no driver
+    # can make the model mislabel a box. Executed by tests/lp612/key-repair-union.test.js (real ajv).
+
+  # @unit-only: the plan's wording is a live AI answer; no lane can make the model write a gendered verb.
+  # Unit: tests/lp612/own-neutral-address.test.js
+  @e2e @content-driven @coverage @unit-only @P2 @L161
+  Scenario: My own plan in Urdu speaks to me the same way whether I am a man or a woman
+    Given I make my own version of a lesson plan from an Urdu book, in the teacher app
+    When the plan is written for my class, or rewritten after I ask for a change
+    Then every line that tells me what to do uses the polite آپ form, such as «پوچھیں» or «دکھائیں»
+    And no line speaks to me only as a woman («پوچھ سکتی ہیں», «کریں گی») or only as a man («پوچھ سکتے ہیں», «کریں گے»)
+    And the children in the lesson keep their own names and genders
+    # bd-gz8uro (Amena, 1 Dec 2026: "neutral tones"). Every Make my own rewrite, Grades 1-5 and 6-12, make and
+    # change, is told the rule (lp612-own-ways TEACHER_ADDRESS_LINE). @coverage, not a live drive: the wording is
+    # the model's. Executed by tests/lp612/own-neutral-address.test.js.

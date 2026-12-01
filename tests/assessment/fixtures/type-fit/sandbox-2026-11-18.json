@@ -1,0 +1,3193 @@
+{
+ "source": "NIETE sandbox assessment_papers, first version of each request made 2026-11-18 (bd-gwk7wf run); unseen tree only",
+ "papers": [
+  {
+   "request_id": "298cac79-ffac-44de-a95e-96939a9fb1b8",
+   "grade": 1,
+   "subject": "english",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "MCQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "MSQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Fill in the Blanks",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Missing Letters",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "True/False",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Match the Column",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Circle the Correct Answer",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Rewrite Sentences",
+     "count": 1,
+     "category": "objective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "b) bat",
+       "blooms": "Understand",
+       "options": [
+        "a) dog",
+        "b) bat",
+        "c) sun",
+        "d) fish"
+       ],
+       "question": "Which word rhymes with 'cat'?",
+       "main_question": "Choose the correct option"
+      }
+     ],
+     "MSQs": [
+      {
+       "lines": 0,
+       "marks": 2,
+       "answer": "a) man, c) can",
+       "blooms": "Understand",
+       "options": [
+        "a) man",
+        "b) dog",
+        "c) can",
+        "d) sun"
+       ],
+       "question": "Select the words that rhyme with 'fan'.",
+       "main_question": "Choose all the correct options"
+      }
+     ],
+     "Reading": [],
+     "Speaking": [],
+     "Listening": [],
+     "True/False": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "True",
+       "blooms": "Remember",
+       "question": "A calendar shows us days, weeks and months.",
+       "main_question": "Write True or False"
+      }
+     ],
+     "Brief Answers": [],
+     "Missing Letters": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "a (cat)",
+       "blooms": "Apply",
+       "question": "c _ t (a small pet animal that says meow)",
+       "main_question": "Fill in the missing letter to complete the word"
+      }
+     ],
+     "Match the Column": [
+      {
+       "lines": 0,
+       "marks": 3,
+       "answer": "Cat: Bat, Run: Fun, Man: Ran",
+       "blooms": "Understand",
+       "column_a": [
+        "Cat",
+        "Run",
+        "Man"
+       ],
+       "column_b": [
+        "Bat",
+        "Fun",
+        "Ran"
+       ],
+       "question": "Match each word in Column A with its rhyming word in Column B.",
+       "main_question": "Match the following rhyming words"
+      }
+     ],
+     "Rewrite Sentences": [
+      {
+       "lines": 1,
+       "marks": 1,
+       "answer": "I am six years old.",
+       "blooms": "Apply",
+       "question": "i am six years old.",
+       "main_question": "Rewrite the sentence with correct capital letters"
+      }
+     ],
+     "Fill in the blanks": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "school",
+       "blooms": "Remember",
+       "question": "The place where children go to learn is called a ___________.",
+       "main_question": "Fill in the blank with the correct word (Word Bank: name, age, school)"
+      }
+     ],
+     "Circle the Correct Answer": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "family",
+       "blooms": "Remember",
+       "options": [
+        "family",
+        "school",
+        "like"
+       ],
+       "question": "Circle the word that means 'the people you live with'.",
+       "main_question": "Circle the correct answer"
+      }
+     ]
+    },
+    "subjective": {
+     "Other": [],
+     "Essay Writing": [],
+     "Story Writing": [],
+     "Word Meanings": [],
+     "Letter Writing": [],
+     "Word Sentences": [],
+     "Paragraph Writing": [],
+     "Application Writing": [],
+     "Picture Description": [],
+     "Comprehension Passage": []
+    }
+   }
+  },
+  {
+   "request_id": "ee3a7548-bec5-45db-8911-4db2fb49d129",
+   "grade": 1,
+   "subject": "english",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "Brief Answers",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Listening",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Speaking",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Reading",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Word Meanings",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Word Sentences",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Comprehension Passage",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Rewriting",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [],
+     "MSQs": [],
+     "Reading": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "Student reads the passage aloud with correct pronunciation and pauses.",
+       "blooms": "Apply",
+       "passage": "I have a small cat. My cat is white. It likes to drink milk.",
+       "main_question": "Read the following passage with correct intonation and pronunciation."
+      }
+     ],
+     "Speaking": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "Student speaks clearly about their friend's name, what they play together, and why the friend is special.",
+       "blooms": "Create",
+       "passage": "Talk about your best friend. Guiding questions: What is your friend's name? What do you like to play together? Why is this friend special to you?",
+       "main_question": "Speak about the following topic"
+      }
+     ],
+     "Listening": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "passage": "Billo is a small duck. She lives near a pond. Every morning, she swims with her mother. Billo loves to eat bread crumbs. She quacks happily all day.",
+       "questions": [
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "A duck",
+         "blooms": "Remember",
+         "question": "What animal is Billo?"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "Near a pond",
+         "blooms": "Remember",
+         "question": "Where does Billo live?"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "Her mother",
+         "blooms": "Understand",
+         "question": "Who does Billo swim with?"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "Bread crumbs",
+         "blooms": "Remember",
+         "question": "Choose the correct answer: Billo loves to eat ______."
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "happily",
+         "blooms": "Understand",
+         "question": "Fill in the blank: Billo quacks ______ all day."
+        }
+       ],
+       "main_question": "Listen to the passage carefully and answer the questions."
+      }
+     ],
+     "True/False": [],
+     "Brief Answers": [
+      {
+       "lines": 2,
+       "marks": 1,
+       "answer": "I like to play with my friends after school.",
+       "blooms": "Remember",
+       "question": "What is your favourite thing to do after school?",
+       "main_question": "Answer the following question"
+      }
+     ],
+     "Match the Column": [],
+     "Rewrite Sentences": [],
+     "Fill in the blanks": [],
+     "Circle the Correct Answer": []
+    },
+    "subjective": {
+     "Other": [],
+     "Essay Writing": [],
+     "Story Writing": [],
+     "Word Meanings": [
+      {
+       "lines": 2,
+       "marks": 2,
+       "words": [
+        "like",
+        "school"
+       ],
+       "answer": "like: something that makes you happy; school: the place where you can go to learn",
+       "blooms": "Remember",
+       "main_question": "Write the meanings of the given words"
+      }
+     ],
+     "Letter Writing": [],
+     "Word Sentences": [
+      {
+       "lines": 2,
+       "marks": 2,
+       "words": [
+        "like",
+        "school"
+       ],
+       "answer": "like: I like to draw.; school: I go to school every day.",
+       "blooms": "Apply",
+       "main_question": "Use the given words in your sentences"
+      }
+     ],
+     "Rewrite Sentences": [
+      {
+       "lines": 4,
+       "marks": 4,
+       "answer": "I have a red kite. My dog is small. We play in the park. She is my friend.",
+       "blooms": "Apply",
+       "question": "i have a red kite\nmy dog is small\nwe play in the park\nshe is my friend",
+       "main_question": "Rewrite the sentences with capital letters and full stops"
+      }
+     ],
+     "Comprehension Passage": [
+      {
+       "lines": 0,
+       "marks": 5,
+       "passage": "Sara has a red ball. She plays with her ball every day. Her brother Ali plays with her too. They laugh and have fun in the garden.",
+       "questions": [
+        {
+         "lines": 1,
+         "marks": 1,
+         "answer": "Red",
+         "blooms": "Remember",
+         "question": "What colour is Sara's ball?"
+        },
+        {
+         "lines": 1,
+         "marks": 1,
+         "answer": "Her brother Ali",
+         "blooms": "Remember",
+         "question": "Who plays with Sara?"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "garden",
+         "blooms": "Understand",
+         "question": "Fill in the blank: They play in the ______."
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "b) A ball",
+         "blooms": "Remember",
+         "options": [
+          "a) A book",
+          "b) A ball",
+          "c) A bag"
+         ],
+         "question": "Choose the correct option: What does Sara have?"
+        },
+        {
+         "lines": 2,
+         "marks": 1,
+         "answer": "Yes, they laugh and have fun together.",
+         "blooms": "Understand",
+         "question": "Do Sara and Ali have fun together?"
+        }
+       ],
+       "main_question": "Read the passage and answer the questions"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "fae6ea7d-d7b8-4c46-ac22-9d48e95db9ac",
+   "grade": 1,
+   "subject": "english",
+   "question_count": 2,
+   "asked": [
+    {
+     "id": "Story Completion",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Simple Writing",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [],
+     "MSQs": [],
+     "Reading": [],
+     "Speaking": [],
+     "Listening": [],
+     "True/False": [],
+     "Brief Answers": [],
+     "Match the Column": [],
+     "Rewrite Sentences": [],
+     "Fill in the blanks": [],
+     "Circle the Correct Answer": []
+    },
+    "subjective": {
+     "Other": [],
+     "Essay Writing": [],
+     "Story Writing": [],
+     "Word Meanings": [],
+     "Letter Writing": [],
+     "Simple Writing": [
+      {
+       "lines": 3,
+       "marks": 5,
+       "answer": "Sample answer: My favourite animal is a cat. It is small and soft. I like to play with it.",
+       "blooms": "Create",
+       "question": "Write three sentences about your favourite animal.",
+       "main_question": "Write three simple sentences on the given topic"
+      }
+     ],
+     "Word Sentences": [],
+     "Story Completion": [
+      {
+       "lines": 4,
+       "marks": 5,
+       "answer": "Sample completion: Tom ran to the ball and started playing with it. Then Tom felt very happy because he had a fun new toy to play with.",
+       "blooms": "Create",
+       "question": "Tom was a little dog. He saw a big red ball in the garden. Tom ran to the ball and ______________________. Then Tom felt very happy because ______________________.",
+       "main_question": "Read the story below and complete it in your own words"
+      }
+     ],
+     "Comprehension Passage": []
+    }
+   }
+  },
+  {
+   "request_id": "017f7d33-1c2a-42d4-b1b3-c24abbbfba6a",
+   "grade": 4,
+   "subject": "english",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "MCQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "MSQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Fill in the Blanks",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Missing Letters",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "True/False",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Match the Column",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Circle the Correct Answer",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Rewrite Sentences",
+     "count": 1,
+     "category": "objective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "b) sang",
+       "blooms": "Understand",
+       "options": [
+        "a) birds",
+        "b) sang",
+        "c) sweetly",
+        "d) morning"
+       ],
+       "question": "Which word in the sentence below is a verb? The birds sang sweetly in the morning.",
+       "main_question": "Choose the correct option"
+      }
+     ],
+     "MSQs": [
+      {
+       "lines": 0,
+       "marks": 3,
+       "answer": "a) happy, c) blue, e) tall",
+       "blooms": "Understand",
+       "options": [
+        "a) happy",
+        "b) quickly",
+        "c) blue",
+        "d) dog",
+        "e) tall"
+       ],
+       "question": "Select all the words below that are adjectives.",
+       "main_question": "Choose the correct option(s)"
+      }
+     ],
+     "Reading": [],
+     "Speaking": [],
+     "Listening": [],
+     "True/False": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "False",
+       "blooms": "Understand",
+       "question": "The group of words 'Running fast on the field' is a complete sentence.",
+       "main_question": "Write True or False"
+      }
+     ],
+     "Brief Answers": [],
+     "Missing Letters": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "raisins",
+       "blooms": "Remember",
+       "question": "r _ i _ i n _",
+       "main_question": "Fill in the missing letters to complete the word"
+      }
+     ],
+     "Match the Column": [
+      {
+       "lines": 0,
+       "marks": 3,
+       "answer": "Child: Children, Foot: Feet, Mouse: Mice",
+       "blooms": "Remember",
+       "column_a": [
+        "Child",
+        "Foot",
+        "Mouse"
+       ],
+       "column_b": [
+        "Children",
+        "Feet",
+        "Mice"
+       ],
+       "question": "Match each singular noun in Column A with its correct irregular plural form in Column B.",
+       "main_question": "Match the following"
+      }
+     ],
+     "Rewrite Sentences": [
+      {
+       "lines": 2,
+       "marks": 1,
+       "answer": "My friend Sara visited London last Monday.",
+       "blooms": "Apply",
+       "question": "my friend sara visited london last monday.",
+       "main_question": "Rewrite the sentence using correct capitalization"
+      }
+     ],
+     "Fill in the blanks": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "teeth",
+       "blooms": "Apply",
+       "question": "A dentist carefully checks all of your ______ during a visit.",
+       "main_question": "Fill in the blank with the correct irregular plural form (Word Bank: feet, teeth, mice)"
+      }
+     ],
+     "Circle the Correct Answer": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "a) Ali plays football.",
+       "blooms": "Apply",
+       "options": [
+        "a) Ali plays football.",
+        "b) Running quickly."
+       ],
+       "question": "Circle the sentence that follows the Subject-Verb-Object pattern.",
+       "main_question": "Circle the correct answer"
+      }
+     ]
+    },
+    "subjective": {
+     "Other": [],
+     "Essay Writing": [],
+     "Story Writing": [],
+     "Word Meanings": [],
+     "Letter Writing": [],
+     "Word Sentences": [],
+     "Paragraph Writing": [],
+     "Application Writing": [],
+     "Picture Description": [],
+     "Comprehension Passage": []
+    }
+   }
+  },
+  {
+   "request_id": "1558ecc8-42ca-4e8c-8ee8-f1412881c8f3",
+   "grade": 4,
+   "subject": "english",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "Brief Answers",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Listening",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Speaking",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Reading",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Word Meanings",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Word Sentences",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Comprehension Passage",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Letter Writing",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [],
+     "MSQs": [],
+     "Reading": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "Student should read the passage fluently with correct pronunciation, pauses, and expression.",
+       "blooms": "Apply",
+       "passage": "The little bird built a nest in the old oak tree. Every morning, it sang a cheerful song to greet the sun. Soon, three tiny eggs appeared in the nest. The mother bird watched over them with great care. One sunny day, the eggs hatched into fluffy baby birds. The whole family chirped happily in the warm breeze.",
+       "main_question": "Read the following passage with correct intonation and pronunciation."
+      }
+     ],
+     "Speaking": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "Student should speak clearly about a personal helping experience, describing the action taken and the feelings it created.",
+       "blooms": "Create",
+       "passage": "Talk about a time you helped someone. What did you do? How did it make you feel? Would you help them again?",
+       "main_question": "Speak about the following topic"
+      }
+     ],
+     "Listening": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "See individual question answers.",
+       "blooms": "Remember",
+       "passage": "Ali's family went camping near a river last weekend. They set up a big tent and cooked dinner on a small fire. At night, they looked at the stars and told funny stories. Ali woke up early to watch the sunrise over the hills.",
+       "questions": [
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "Near a river",
+         "blooms": "Remember",
+         "question": "Where did Ali's family go camping?"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "A small fire",
+         "blooms": "Remember",
+         "question": "What did they cook dinner on?"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "The sunrise over the hills",
+         "blooms": "Remember",
+         "question": "What did Ali wake up early to watch?"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "b) Watch stars and tell stories",
+         "blooms": "Understand",
+         "options": [
+          "a) Swim in the river",
+          "b) Watch stars and tell stories",
+          "c) Go shopping",
+          "d) Sleep in the car"
+         ],
+         "question": "What did the family do at night? Choose the correct option."
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "tent",
+         "blooms": "Remember",
+         "question": "Ali's family set up a big ______ for camping."
+        }
+       ],
+       "main_question": "Listen to the passage carefully and answer the questions."
+      }
+     ],
+     "True/False": [],
+     "Brief Answers": [
+      {
+       "lines": 3,
+       "marks": 1,
+       "answer": "Regular nouns usually add 's' to form the plural, e.g., book - books. Irregular nouns change in a different way, e.g., child - children.",
+       "blooms": "Understand",
+       "question": "What is the difference between a regular noun and an irregular noun? Give one example of each.",
+       "main_question": "Answer the following question"
+      }
+     ],
+     "Match the Column": [],
+     "Rewrite Sentences": [],
+     "Fill in the blanks": [],
+     "Circle the Correct Answer": []
+    },
+    "subjective": {
+     "Other": [],
+     "Essay Writing": [],
+     "Story Writing": [],
+     "Word Meanings": [
+      {
+       "lines": 5,
+       "marks": 5,
+       "words": [
+        "loaf",
+        "raisins",
+        "chewy",
+        "counter",
+        "spill"
+       ],
+       "answer": "loaf: a quantity of bread shaped and baked in one piece; raisins: dried, dark-coloured large grapes; chewy: having a texture that requires a lot of chewing; counter: a flat surface in a kitchen where food is prepared; spill: an overflow of a liquid",
+       "blooms": "Remember",
+       "main_question": "Write the meanings of the given words"
+      }
+     ],
+     "Letter Writing": [
+      {
+       "lines": 12,
+       "marks": 10,
+       "answer": "The letter should include the date, a greeting, a description of the park visit with activities and sights, and a proper closing.",
+       "blooms": "Create",
+       "question": "Write a letter to your cousin describing your recent visit to a park. Mention what you saw and did there.",
+       "main_question": "Write a letter"
+      }
+     ],
+     "Word Sentences": [
+      {
+       "lines": 5,
+       "marks": 5,
+       "words": [
+        "loaf",
+        "raisins",
+        "chewy",
+        "counter",
+        "spill"
+       ],
+       "answer": "loaf: Mother baked a fresh loaf of bread. raisins: I like adding raisins to my porridge. chewy: The caramel was soft and chewy. counter: She placed the fruit basket on the counter. spill: Please wipe the spill before someone slips.",
+       "blooms": "Apply",
+       "main_question": "Use the given words in your sentences"
+      }
+     ],
+     "Comprehension Passage": [
+      {
+       "lines": 0,
+       "marks": 10,
+       "answer": "See individual question answers.",
+       "blooms": "Understand",
+       "passage": "Maria loves gardening with her grandmother every weekend. They plant colourful flowers and juicy vegetables in their small backyard garden. Maria waters the plants carefully every morning before school. Her grandmother teaches her how to pull out weeds without hurting the flowers. One day, they found a tiny bird's nest hidden among the tomato plants. Maria was so excited that she wanted to protect it from the neighbourhood cats. They decided to build a small fence around the nest to keep it safe.",
+       "questions": [
+        {
+         "lines": 2,
+         "marks": 1,
+         "answer": "Her grandmother",
+         "blooms": "Remember",
+         "question": "Who does Maria garden with every weekend?"
+        },
+        {
+         "lines": 2,
+         "marks": 1,
+         "answer": "Colourful flowers and juicy vegetables",
+         "blooms": "Remember",
+         "question": "What do Maria and her grandmother plant in their garden?"
+        },
+        {
+         "lines": 2,
+         "marks": 1,
+         "answer": "She waters the plants carefully",
+         "blooms": "Remember",
+         "question": "What does Maria do every morning before school?"
+        },
+        {
+         "lines": 1,
+         "marks": 1,
+         "answer": "weeds",
+         "blooms": "Understand",
+         "question": "Which word in the passage means 'unwanted plants growing among crops'?"
+        },
+        {
+         "lines": 3,
+         "marks": 2,
+         "answer": "To protect the bird's nest from the neighbourhood cats",
+         "blooms": "Analyze",
+         "question": "Why did Maria want to build a fence around the nest?"
+        },
+        {
+         "lines": 3,
+         "marks": 2,
+         "answer": "Yes, because she carefully looks after the plants and wants to protect the baby birds from harm",
+         "blooms": "Evaluate",
+         "question": "Do you think Maria is a caring person? Give a reason for your answer."
+        },
+        {
+         "lines": 1,
+         "marks": 1,
+         "answer": "waters",
+         "blooms": "Understand",
+         "question": "Underline the verb in this sentence: 'Maria waters the plants carefully every morning.'"
+        },
+        {
+         "lines": 1,
+         "marks": 1,
+         "answer": "flowers (or vegetables/plants)",
+         "blooms": "Understand",
+         "question": "Find one plural noun from the passage and write it."
+        }
+       ],
+       "main_question": "Read the passage and answer the questions"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "bb5814a1-0f26-40ed-ba43-320b49465624",
+   "grade": 4,
+   "subject": "english",
+   "question_count": 4,
+   "asked": [
+    {
+     "id": "Application Writing",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Story Writing",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Essay Writing",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Paragraph Writing",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [],
+     "MSQs": [],
+     "Reading": [],
+     "Speaking": [],
+     "Listening": [],
+     "True/False": [],
+     "Brief Answers": [],
+     "Match the Column": [],
+     "Rewrite Sentences": [],
+     "Fill in the blanks": [],
+     "Circle the Correct Answer": []
+    },
+    "subjective": {
+     "Other": [],
+     "Essay Writing": [
+      {
+       "lines": 14,
+       "marks": 10,
+       "answer": "A good essay should have an introduction naming the favourite season, a body describing the weather, activities, and feelings associated with it, and a conclusion explaining why it is the favourite season.",
+       "blooms": "Create",
+       "question": "Write an essay on 'My Favourite Season'.",
+       "main_question": "Write an essay"
+      }
+     ],
+     "Story Writing": [
+      {
+       "lines": 14,
+       "marks": 10,
+       "answer": "A good story should have a clear beginning (introducing the rabbit and setting), middle (a problem faced by friends and how the rabbit helps), and end (a happy resolution showing the value of kindness and friendship).",
+       "blooms": "Create",
+       "question": "Write a short story about a kind rabbit who helps her friends in the forest when they are in trouble.",
+       "main_question": "Write a story"
+      }
+     ],
+     "Word Meanings": [],
+     "Letter Writing": [],
+     "Word Sentences": [],
+     "Paragraph Writing": [
+      {
+       "lines": 10,
+       "marks": 8,
+       "answer": "A good paragraph should include a topic sentence about cleanliness, supporting points such as preventing illness, creating a pleasant learning environment, and showing respect for shared spaces, and a concluding sentence.",
+       "blooms": "Create",
+       "question": "Write a paragraph about the importance of keeping our school clean.",
+       "main_question": "Write a paragraph"
+      }
+     ],
+     "Application Writing": [
+      {
+       "lines": 10,
+       "marks": 10,
+       "answer": "A proper application should include: sender's address, date, receiver's designation, subject line, polite greeting, reason for leave (illness), number of days requested, a polite closing request, and signature with name and class.",
+       "blooms": "Create",
+       "question": "Write an application to your class teacher requesting leave for two days as you are not feeling well.",
+       "main_question": "Write an application"
+      }
+     ],
+     "Picture Description": [],
+     "Comprehension Passage": []
+    }
+   }
+  },
+  {
+   "request_id": "9a49baa9-6c5d-45df-ba17-2c268e0d26d2",
+   "grade": 1,
+   "subject": "urdu",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "MCQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "MSQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Fill in the Blanks",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Missing Letters",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "True/False",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Match the Column",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Circle the Correct Answer",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Rewrite Sentences",
+     "count": 1,
+     "category": "objective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [],
+     "MSQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "الف) ہاتھی، ج) شیر",
+       "blooms": "Understand",
+       "options": [
+        "الف) ہاتھی",
+        "ب) کتاب",
+        "ج) شیر",
+        "د) میز"
+       ],
+       "question": "درج ذیل میں سے حیوانوں (جانوروں) کے نام منتخب کریں۔",
+       "main_question": "صحیح جوابات کا انتخاب کریں"
+      }
+     ],
+     "True/False": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "True",
+       "blooms": "Understand",
+       "question": "ہم آواز الفاظ وہ الفاظ ہوتے ہیں جن کی آواز ملتی جلتی ہوتی ہے۔",
+       "main_question": "درست یا غلط لکھیں"
+      }
+     ],
+     "Missing Letters": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "س",
+       "blooms": "Remember",
+       "question": "کہ__ار (پہاڑ کے معنی میں)",
+       "main_question": "لفظ مکمل کرنے کے لیے صحیح حرف لکھیں"
+      }
+     ],
+     "Match the Column": [
+      {
+       "lines": 0,
+       "marks": 3,
+       "answer": "حیوان: جانور, پیڑ: درخت, کہسار: پہاڑ",
+       "blooms": "Analyze",
+       "column_a": [
+        "حیوان",
+        "پیڑ",
+        "کہسار"
+       ],
+       "column_b": [
+        "پہاڑ",
+        "درخت",
+        "جانور"
+       ],
+       "question": "درج ذیل الفاظ کو ان کے ہم معنی الفاظ سے ملائیں۔",
+       "main_question": "کالم الف کو کالم ب سے ملائیں"
+      }
+     ],
+     "Rewrite Sentences": [
+      {
+       "lines": 2,
+       "marks": 1,
+       "answer": "سب کو خدا نے بنایا۔",
+       "blooms": "Apply",
+       "question": "بنایا - خدا - نے - سب - کو",
+       "main_question": "دیے گئے الفاظ کو درست ترتیب میں لکھ کر جملہ مکمل کریں"
+      }
+     ],
+     "Fill in the blanks": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "اور",
+       "blooms": "Apply",
+       "question": "علی ____ بہن اسکول جاتے ہیں۔",
+       "main_question": "خالی جگہ درست لفظ سے بھریں (لفظوں کا بینک: اور، نے، سب)"
+      }
+     ],
+     "Circle the correct answer": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "الف) کسی بھی نام کو",
+       "blooms": "Remember",
+       "options": [
+        "الف) کسی بھی نام کو",
+        "ب) کسی بھی رنگ کو",
+        "ج) کسی بھی آواز کو",
+        "د) کسی بھی حرکت کو"
+       ],
+       "question": "اسم کسے کہتے ہیں؟",
+       "main_question": "صحیح جواب پر دائرہ لگائیں"
+      }
+     ]
+    },
+    "subjective": {
+     "Other": [],
+     "Essay Writing": [],
+     "Story Writing": [],
+     "Word Meanings": [],
+     "Letter Writing": [],
+     "Word Sentences": [],
+     "Comprehension Passage": []
+    }
+   }
+  },
+  {
+   "request_id": "18116607-b24c-46a3-a86d-414a001fb107",
+   "grade": 1,
+   "subject": "urdu",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "Brief Answers",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Listening",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Speaking",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Reading",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Word Meanings",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Word Sentences",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Comprehension Passage",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Rewriting",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "Reading": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "طالب علم درست تلفظ کے ساتھ عبارت پڑھے گا۔",
+       "blooms": "Apply",
+       "passage": "چاند رات کو نکلتا ہے۔\nستارے اس کے ساتھ چمکتے ہیں۔\nسب بچے آسمان دیکھ کر خوش ہوتے ہیں۔",
+       "main_question": "درج ذیل عبارت کو درست لہجے اور صحیح تلفظ کے ساتھ پڑھیں۔"
+      },
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "طالب علم درست تلفظ کے ساتھ عبارت پڑھے گا۔",
+       "blooms": "Apply",
+       "passage": "میرا ایک پیارا سا باغ ہے۔\nاس میں رنگ برنگے پھول ہیں۔\nمیں روز صبح باغ میں جاتا ہوں۔",
+       "main_question": "درج ذیل عبارت کو درست لہجے اور صحیح تلفظ کے ساتھ پڑھیں۔"
+      }
+     ],
+     "Speaking": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "طالب علم اپنے پسندیدہ کھانے کے بارے میں مختصر بات کرے گا۔",
+       "blooms": "Apply",
+       "question": "میرا پسندیدہ کھانا",
+       "main_question": "دیے گئے موضوعات پر بات کریں",
+       "guiding_questions": [
+        "آپ کا پسندیدہ کھانا کون سا ہے؟",
+        "آپ یہ کھانا کس کے ساتھ کھانا پسند کرتے ہیں؟"
+       ]
+      },
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "طالب علم اپنے پسندیدہ جانور کے بارے میں مختصر بات کرے گا۔",
+       "blooms": "Apply",
+       "question": "میرا پسندیدہ جانور",
+       "main_question": "دیے گئے موضوعات پر بات کریں",
+       "guiding_questions": [
+        "آپ کو کون سا جانور پسند ہے؟",
+        "یہ جانور کیسا دکھتا ہے؟"
+       ]
+      }
+     ],
+     "Listening": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "passage": "میرا نام سارہ ہے۔ میں پانچ سال کی ہوں۔ میرا ایک چھوٹا بھائی ہے۔ ہم دونوں شام کو پارک میں کھیلتے ہیں۔",
+       "questions": [
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "پانچ سال کی",
+         "blooms": "Remember",
+         "question": "سارہ کتنے سال کی ہے؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "چھوٹا بھائی",
+         "blooms": "Remember",
+         "question": "سارہ کا بھائی کیسا ہے؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "پارک میں",
+         "blooms": "Understand",
+         "question": "سارہ اور اس کا بھائی کہاں کھیلتے ہیں؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "ب) سارہ",
+         "blooms": "Remember",
+         "options": [
+          "الف) عائشہ",
+          "ب) سارہ",
+          "ج) فاطمہ",
+          "د) زینب"
+         ],
+         "question": "سارہ کا نام کیا ہے؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "شام",
+         "blooms": "Remember",
+         "question": "سارہ اور اس کا بھائی ___ کے وقت پارک میں کھیلتے ہیں۔"
+        }
+       ],
+       "main_question": "عبارت کو غور سے سُنیں اور دیے گئے سوالات کے جوابات دیں"
+      },
+      {
+       "lines": 0,
+       "marks": 1,
+       "passage": "ایک چڑیا درخت پر رہتی تھی۔ وہ روز صبح میٹھے گیت گاتی تھی۔ سب بچے اس کی آواز سن کر خوش ہوتے تھے۔",
+       "questions": [
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "درخت پر",
+         "blooms": "Remember",
+         "question": "چڑیا کہاں رہتی تھی؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "میٹھے گیت گاتی تھی",
+         "blooms": "Understand",
+         "question": "چڑیا روز کیا کرتی تھی؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "خوش محسوس کرتے تھے",
+         "blooms": "Understand",
+         "question": "بچے چڑیا کی آواز سن کر کیسا محسوس کرتے تھے؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "الف) صبح",
+         "blooms": "Remember",
+         "options": [
+          "الف) صبح",
+          "ب) دوپہر",
+          "ج) شام",
+          "د) رات"
+         ],
+         "question": "چڑیا کس وقت گیت گاتی تھی؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "درخت",
+         "blooms": "Remember",
+         "question": "چڑیا ___ پر رہتی تھی۔"
+        }
+       ],
+       "main_question": "عبارت کو غور سے سُنیں اور دیے گئے سوالات کے جوابات دیں"
+      }
+     ],
+     "Brief Answers": []
+    },
+    "subjective": {
+     "Rewriting": [
+      {
+       "lines": 4,
+       "marks": 4,
+       "answer": "۱۔ میرا نام علی ہے۔\n۲۔ آپ کا نام کیا ہے؟\n۳۔ یہ میرا گھر ہے۔\n۴۔ کیا تم اسکول جاتے ہو؟",
+       "blooms": "Apply",
+       "question": "۱۔ میرا نام علی ہے\n۲۔ آپ کا نام کیا ہے\n۳۔ یہ میرا گھر ہے\n۴۔ کیا تم اسکول جاتے ہو",
+       "main_question": "درج ذیل جملوں کو درست رموزِ اوقاف کے ساتھ دوبارہ لکھیں"
+      }
+     ],
+     "Word Meanings": [
+      {
+       "lines": 5,
+       "marks": 5,
+       "words": [
+        "حیوان",
+        "پیڑ",
+        "ہر سو",
+        "شاخ",
+        "کہسار"
+       ],
+       "answer": "حیوان: جان ور، پیڑ: درخت، ہر سو: ہر طرف، شاخ: شہنی، کہسار: پہاڑ",
+       "blooms": "Remember",
+       "main_question": "دیے گئے الفاظ کے معنی لکھیں"
+      }
+     ],
+     "Word Sentences": [
+      {
+       "lines": 5,
+       "marks": 5,
+       "words": [
+        "حیوان",
+        "پیڑ",
+        "ہر سو",
+        "شاخ",
+        "کہسار"
+       ],
+       "answer": "حیوان: ہاتھی ایک بڑا حیوان ہے۔ پیڑ: پیڑ کے نیچے سایہ ہوتا ہے۔ ہر سو: باغ میں ہر سو پھول ہیں۔ شاخ: پرندہ شاخ پر بیٹھا ہے۔ کہسار: کہسار پر برف ہے۔",
+       "blooms": "Apply",
+       "main_question": "دیے گئے الفاظ کو جملوں میں استعمال کریں"
+      }
+     ],
+     "Comprehension Passage": [
+      {
+       "lines": 0,
+       "marks": 5,
+       "passage": "ایک چھوٹا سا خرگوش باغ میں رہتا تھا۔ وہ روز سبز گھاس کھاتا تھا۔ ایک دن اسے ایک میٹھی گاجر ملی۔ وہ بہت خوش ہوا اور اچھل کود کرنے لگا۔",
+       "questions": [
+        {
+         "lines": 2,
+         "marks": 1,
+         "answer": "باغ میں",
+         "blooms": "Remember",
+         "question": "خرگوش کہاں رہتا تھا؟"
+        },
+        {
+         "lines": 2,
+         "marks": 1,
+         "answer": "سبز گھاس",
+         "blooms": "Remember",
+         "question": "خرگوش روز کیا کھاتا تھا؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "الف) گاجر",
+         "blooms": "Understand",
+         "options": [
+          "الف) گاجر",
+          "ب) سیب",
+          "ج) کیلا",
+          "د) آم"
+         ],
+         "question": "خرگوش کو کیا ملا؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "باغ",
+         "blooms": "Remember",
+         "question": "خرگوش ___ میں رہتا تھا۔"
+        },
+        {
+         "lines": 2,
+         "marks": 1,
+         "answer": "اچھل کود کرنے لگا",
+         "blooms": "Understand",
+         "question": "خرگوش خوش ہو کر کیا کرنے لگا؟"
+        }
+       ],
+       "main_question": "عبارت پڑھ کر سوالوں کے جواب دیں"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "45b78ab1-9300-463c-9992-be390137e9b9",
+   "grade": 1,
+   "subject": "urdu",
+   "question_count": 2,
+   "asked": [
+    {
+     "id": "Story Completion",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Simple Writing",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [],
+     "MSQs": [],
+     "Reading": [],
+     "Speaking": [],
+     "Listening": [],
+     "True/False": [],
+     "Brief Answers": [],
+     "Match the Column": [],
+     "Fill in the blanks": []
+    },
+    "subjective": {
+     "Other": [],
+     "Essay Writing": [],
+     "Story Writing": [
+      {
+       "lines": 0,
+       "marks": 5,
+       "words": [
+        "کھیل",
+        "کتا",
+        "کتے",
+        "روٹی"
+       ],
+       "answer": "کھیل، کتا، کتے، روٹی",
+       "blooms": "Apply",
+       "question": "ایک دن بلال باغ میں ____ رہا تھا۔ اچانک اس نے ایک ____ دیکھا۔ وہ ____ کے پاس گیا اور اسے ____ کھلائی۔\n\nلفظوں کا ذخیرہ: کھیل، کتا، کتے، روٹی",
+       "main_question": "دی گئی کہانی کو خالی جگہ پر مناسب لفظ لکھ کر مکمل کریں"
+      }
+     ],
+     "Word Meanings": [],
+     "Letter Writing": [],
+     "Simple Writing": [
+      {
+       "lines": 2,
+       "marks": 5,
+       "words": [
+        "پھل",
+        "میٹھا",
+        "رنگ"
+       ],
+       "answer": "میرا پسندیدہ پھل آم ہے۔ یہ میٹھا اور پیلے رنگ کا ہوتا ہے۔",
+       "blooms": "Create",
+       "question": "اپنے پسندیدہ پھل کے بارے میں دو جملے لکھیں۔",
+       "main_question": "دیے گئے الفاظ کی مدد سے اپنے پسندیدہ پھل کے بارے میں جملے لکھیں"
+      }
+     ],
+     "Word Sentences": [],
+     "Paragraph Writing": [],
+     "Application Writing": [],
+     "Picture Description": [],
+     "Comprehension Passage": [],
+     "Project-Based Questions": []
+    }
+   }
+  },
+  {
+   "request_id": "5dfd15e6-e477-4865-b607-39dcec86815b",
+   "grade": 4,
+   "subject": "urdu",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "MCQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "MSQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Fill in the Blanks",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Missing Letters",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "True/False",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Match the Column",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Circle the Correct Answer",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Rewrite Sentences",
+     "count": 1,
+     "category": "objective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "ب) عبادات",
+       "blooms": "Apply",
+       "options": [
+        "الف) عبادتیں",
+        "ب) عبادات",
+        "ج) عبادتوں",
+        "د) عبادتائیں"
+       ],
+       "question": "لفظ 'عبادت' کی جمع کون سی ہے؟",
+       "main_question": "صحیح جواب کا انتخاب کریں"
+      }
+     ],
+     "MSQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "الف) رحمت، ج) حرکت",
+       "blooms": "Analyze",
+       "options": [
+        "الف) رحمت",
+        "ب) کرسی",
+        "ج) حرکت",
+        "د) لڑکا"
+       ],
+       "question": "ان الفاظ میں سے کون سے الفاظ کے آخر میں 'ت' یا 'ہ' ہونے کی وجہ سے ان کی جمع 'ات' لگا کر بنتی ہے؟",
+       "main_question": "صحیح جوابات کا انتخاب کریں"
+      }
+     ],
+     "True/False": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "True",
+       "blooms": "Understand",
+       "question": "ردیف ایسے الفاظ ہیں جو ہر شعر میں بغیر تبدیلی کے دہرائے جاتے ہیں۔",
+       "main_question": "درست یا غلط لکھیں"
+      }
+     ],
+     "Missing Letters": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "قدرت",
+       "blooms": "Remember",
+       "question": "ق_د_ت",
+       "main_question": "لفظ میں چھوٹے ہوئے حروف پُر کریں"
+      }
+     ],
+     "Match the Column": [
+      {
+       "lines": 0,
+       "marks": 5,
+       "answer": "بہار: بہاریں، آرزو: آرزوئیں، دیوار: دیواریں، سڑک: سڑکیں، کتاب: کتابیں",
+       "blooms": "Apply",
+       "column_a": [
+        "بہار",
+        "آرزو",
+        "دیوار",
+        "سڑک",
+        "کتاب"
+       ],
+       "column_b": [
+        "کتابیں",
+        "سڑکیں",
+        "دیواریں",
+        "آرزوئیں",
+        "بہاریں"
+       ],
+       "question": "واحد الفاظ کو ان کی درست جمع کی شکل سے ملائیں",
+       "main_question": "ملاپ کریں"
+      }
+     ],
+     "Rewrite Sentences": [
+      {
+       "lines": 2,
+       "marks": 1,
+       "answer": "یہ کتابیں میز پر رکھی ہیں۔",
+       "blooms": "Apply",
+       "question": "یہ کتاب میز پر رکھی ہے۔",
+       "main_question": "جملے کو دوبارہ لکھیں اور واحد اسم کو جمع میں تبدیل کریں"
+      }
+     ],
+     "Fill in the blanks": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "گھٹائیں",
+       "blooms": "Apply",
+       "question": "بارش سے پہلے آسمان پر کالی ___________ چھا جاتی ہیں۔",
+       "main_question": "خالی جگہ درست لفظ سے پُر کریں (لفظ بینک: ہوائیں، گھٹائیں، دعائیں)"
+      }
+     ],
+     "Circle the Correct Answer": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "الف) فضائیں",
+       "blooms": "Apply",
+       "options": [
+        "الف) فضائیں",
+        "ب) فضاتیں",
+        "ج) فضاوں",
+        "د) فضایاں"
+       ],
+       "question": "لفظ 'فضا' کی درست جمع منتخب کریں۔",
+       "main_question": "صحیح جمع پر دائرہ لگائیں"
+      }
+     ]
+    },
+    "subjective": {
+     "Other": [],
+     "Essay Writing": [],
+     "Story Writing": [],
+     "Word Meanings": [],
+     "Letter Writing": [],
+     "Word Sentences": [],
+     "Comprehension Passage": []
+    }
+   }
+  },
+  {
+   "request_id": "061e995e-1ec6-49a4-9ad7-10d34f056a43",
+   "grade": 4,
+   "subject": "urdu",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "Brief Answers",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Listening",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Speaking",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Reading",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Word Meanings",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Word Sentences",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Comprehension Passage",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Letter Writing",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "Reading": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "طالب علم درست تلفظ اور لب و لہجے کے ساتھ نظم پڑھے گا۔",
+       "blooms": "Apply",
+       "passage": "پھول کھلتے ہیں باغوں میں\nرنگ بکھرتے ہیں چاروں میں\nتتلیاں اڑتی ہیں ہوا میں\nخوشبو مہکتی ہے فضا میں\nقدرت کا یہ حسین نظارہ\nدل کو لگتا ہے بہت پیارا",
+       "main_question": "درج ذیل عبارت کو درست لہجے اور صحیح تلفظ کے ساتھ پڑھیں۔"
+      },
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "طالب علم درست تلفظ اور لب و لہجے کے ساتھ عبارت پڑھے گا۔",
+       "blooms": "Apply",
+       "passage": "سچائی ایک بہت اچھی عادت ہے۔ جو بچہ ہمیشہ سچ بولتا ہے، لوگ اس پر اعتماد کرتے ہیں۔ سچ بولنے والا بچہ اپنے دوستوں اور بڑوں میں عزت پاتا ہے۔ ہمیں چاہیے کہ ہم ہمیشہ سچ بولیں، چاہے حالات کیسے بھی ہوں۔ سچائی ہمیں ایک اچھا انسان بناتی ہے۔",
+       "main_question": "درج ذیل عبارت کو درست لہجے اور صحیح تلفظ کے ساتھ پڑھیں۔"
+      }
+     ],
+     "Speaking": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "طالب علم اپنے پسندیدہ موسم، اس میں کی جانے والی سرگرمیوں اور پسندیدگی کی وجہ بیان کرے گا۔",
+       "blooms": "Understand",
+       "question": "اپنے پسندیدہ موسم کے بارے میں بتائیں۔",
+       "main_question": "دیے گئے موضوع پر گفتگو کریں",
+       "guiding_questions": [
+        "آپ کا پسندیدہ موسم کون سا ہے؟",
+        "اس موسم میں آپ کیا کرنا پسند کرتے ہیں؟",
+        "یہ موسم آپ کو کیوں پسند ہے؟"
+       ]
+      },
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "طالب علم اپنے خاندان کے افراد، مشترکہ سرگرمیوں اور خاندانی روایت کے بارے میں بتائے گا۔",
+       "blooms": "Understand",
+       "question": "اپنے خاندان کے بارے میں بتائیں۔",
+       "main_question": "دیے گئے موضوع پر گفتگو کریں",
+       "guiding_questions": [
+        "آپ کے خاندان میں کتنے افراد ہیں؟",
+        "آپ کو اپنے خاندان کے ساتھ کیا کرنا پسند ہے؟",
+        "آپ کے خاندان کی کوئی خاص روایت بتائیں۔"
+       ]
+      }
+     ],
+     "Listening": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "passage": "روبینہ کے گھر کے پاس ایک چھوٹا سا باغ تھا۔ اس باغ میں رنگ برنگے پھول کھلتے تھے۔ روبینہ روزانہ شام کو باغ میں جاتی اور پھولوں کو پانی دیتی۔ ایک دن اس نے باغ میں ایک خوبصورت تتلی دیکھی جو پھولوں پر اڑ رہی تھی۔ روبینہ بہت خوش ہوئی اور اپنی امی کو بھی یہ تتلی دکھانے لے گئی۔",
+       "questions": [
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "ایک چھوٹا سا باغ",
+         "blooms": "Remember",
+         "question": "روبینہ کے گھر کے پاس کیا تھا؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "باغ میں جاتی اور پھولوں کو پانی دیتی",
+         "blooms": "Remember",
+         "question": "روبینہ روزانہ شام کو کیا کرتی تھی؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "ایک خوبصورت تتلی",
+         "blooms": "Understand",
+         "question": "روبینہ نے باغ میں کیا دیکھا؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "ج) شام",
+         "blooms": "Remember",
+         "options": [
+          "الف) صبح",
+          "ب) دوپہر",
+          "ج) شام",
+          "د) رات"
+         ],
+         "question": "روبینہ باغ میں کس وقت جاتی تھی؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "پھول",
+         "blooms": "Remember",
+         "question": "باغ میں ___________ کھلتے تھے۔"
+        }
+       ],
+       "main_question": "عبارت کو غور سے سُنیں اور دیے گئے سوالات کے جوابات دیں"
+      },
+      {
+       "lines": 0,
+       "marks": 1,
+       "passage": "احمد اور بلال اچھے دوست تھے۔ وہ دونوں ایک ہی اسکول میں پڑھتے تھے۔ ایک دن احمد کی کتاب کھو گئی اور وہ بہت پریشان ہوا۔ بلال نے اپنی کتاب احمد کے ساتھ شیئر کی تاکہ وہ سبق پڑھ سکے۔ احمد بہت خوش ہوا اور اس نے بلال کا شکریہ ادا کیا۔",
+       "questions": [
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "اچھے دوست",
+         "blooms": "Remember",
+         "question": "احمد اور بلال کیسے دوست تھے؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "کتاب",
+         "blooms": "Remember",
+         "question": "احمد کی کیا چیز کھو گئی؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "اپنی کتاب احمد کے ساتھ شیئر کی",
+         "blooms": "Understand",
+         "question": "بلال نے احمد کی مدد کیسے کی؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "ب) اسکول",
+         "blooms": "Remember",
+         "options": [
+          "الف) گھر",
+          "ب) اسکول",
+          "ج) باغ",
+          "د) بازار"
+         ],
+         "question": "احمد اور بلال کہاں پڑھتے تھے؟"
+        },
+        {
+         "lines": 0,
+         "marks": 1,
+         "answer": "کتاب",
+         "blooms": "Remember",
+         "question": "بلال نے اپنی ___________ احمد کے ساتھ شیئر کی۔"
+        }
+       ],
+       "main_question": "عبارت کو غور سے سُنیں اور دیے گئے سوالات کے جوابات دیں"
+      }
+     ],
+     "Brief Answers": [
+      {
+       "lines": 3,
+       "marks": 1,
+       "answer": "واحد اسم کے آخر میں 'اں' کا اضافہ کرکے جمع بنائی جاتی ہے، جیسے: کرسی سے کرسیاں۔",
+       "blooms": "Understand",
+       "question": "واحد سے جمع بنانے کے کسی ایک طریقے کو ایک مثال کے ذریعے واضح کریں۔",
+       "main_question": "درج ذیل سوال کا جواب دیں"
+      }
+     ]
+    },
+    "subjective": {
+     "Other": [],
+     "Word Meanings": [
+      {
+       "lines": 7,
+       "marks": 7,
+       "words": [
+        "جانب",
+        "تاب و قار",
+        "ذلت",
+        "نظام ہستی",
+        "قدرت",
+        "نفَس",
+        "شعلہ جاں"
+       ],
+       "answer": "جانب: طرف، تاب و قار: عزت کا تاج، ذلت: بدنامی اور رسوائی، نظام ہستی: کائنات کا نظام، قدرت: قدرت کا لکھا، نفَس: سانس، شعلہ جاں: زندگی کا شعلہ",
+       "blooms": "Remember",
+       "main_question": "دیے گئے الفاظ کے معنی لکھیں"
+      }
+     ],
+     "Letter Writing": [
+      {
+       "lines": 12,
+       "marks": 10,
+       "answer": "خط میں تاریخ، مخاطب کا نام، سلام، سالگرہ کی تقریب کی دعوت، وقت اور جگہ کی تفصیل، اختتامی کلمات اور اپنا نام شامل ہونا چاہیے۔",
+       "blooms": "Create",
+       "question": "اپنے دوست کو ایک خط لکھیں جس میں اسے اپنی سالگرہ کی تقریب میں مدعو کریں۔",
+       "main_question": "خط لکھیں"
+      }
+     ],
+     "Word Sentences": [
+      {
+       "lines": 7,
+       "marks": 7,
+       "words": [
+        "جانب",
+        "تاب و قار",
+        "ذلت",
+        "نظام ہستی",
+        "قدرت",
+        "نفَس",
+        "شعلہ جاں"
+       ],
+       "answer": "جانب: وہ اسکول کی جانب چل پڑا۔ تاب و قار: اس نے اپنی محنت سے تاب و قار حاصل کیا۔ ذلت: جھوٹ بولنے سے انسان کو ذلت ملتی ہے۔ نظام ہستی: نظام ہستی کو سمجھنا آسان نہیں۔ قدرت: قدرت کے کام بہت عجیب ہیں۔ نفَس: ہر نفَس اللہ کی نعمت ہے۔ شعلہ جاں: محبت دل میں شعلہ جاں کی طرح جلتی ہے۔",
+       "blooms": "Apply",
+       "main_question": "دیے گئے الفاظ کو جملوں میں استعمال کریں"
+      }
+     ],
+     "Comprehension Passage": [
+      {
+       "lines": 0,
+       "marks": 16,
+       "passage": "ہر سال موسم بدلتے رہتے ہیں۔ کبھی گرمی ہوتی ہے اور کبھی سردی۔ بارش کے موسم میں آسمان پر کالے بادل چھا جاتے ہیں اور ٹھنڈی ہوا چلتی ہے۔ موسم کی یہ تبدیلیاں قدرت کا ایک حسین نظام ہیں۔ ہر موسم ہمیں کچھ نہ کچھ سکھاتا ہے اور ہماری زندگی میں رنگ بھرتا ہے۔ ہمیں چاہیے کہ ہم قدرت کے اس نظام کا مشاہدہ کریں اور اس کی قدر کریں۔",
+       "questions": [
+        {
+         "lines": 2,
+         "marks": 2,
+         "answer": "گرمی اور سردی",
+         "blooms": "Remember",
+         "question": "موسم کتنی اقسام کے ہوتے ہیں؟ کوئی دو بیان کریں۔"
+        },
+        {
+         "lines": 2,
+         "marks": 2,
+         "answer": "آسمان پر کالے بادل چھا جاتے ہیں",
+         "blooms": "Understand",
+         "question": "بارش کے موسم میں آسمان کا منظر کیسا ہوتا ہے؟"
+        },
+        {
+         "lines": 2,
+         "marks": 2,
+         "answer": "اللہ تعالیٰ کا بنایا ہوا نظام یا کائنات کا نظام",
+         "blooms": "Understand",
+         "question": "لفظ 'قدرت' سے آپ کی کیا مراد ہے؟"
+        },
+        {
+         "lines": 2,
+         "marks": 2,
+         "answer": "موسموں کی تبدیلی کا خوبصورت اور ترتیب والا نظام",
+         "blooms": "Understand",
+         "question": "'حسین نظام' سے عبارت میں کیا مراد لیا گیا ہے؟"
+        },
+        {
+         "lines": 3,
+         "marks": 3,
+         "answer": "موسموں کی تبدیلی زراعت، صحت اور ماحول کے لیے فائدہ مند ہے اور زندگی میں تنوع لاتی ہے",
+         "blooms": "Analyze",
+         "question": "آپ کے خیال میں موسموں کی تبدیلی انسانوں کے لیے کیوں ضروری ہے؟"
+        },
+        {
+         "lines": 2,
+         "marks": 2,
+         "answer": "موسم (جمع: موسم / بادل کا واحد: بادل)",
+         "blooms": "Apply",
+         "question": "عبارت سے کوئی ایک جمع لفظ تلاش کرکے اس کا واحد لکھیں۔"
+        },
+        {
+         "lines": 3,
+         "marks": 3,
+         "answer": "عبارت میں موسموں کی تبدیلی کو قدرت کا حسین نظام قرار دیا گیا ہے جس کی ہمیں قدر کرنی چاہیے",
+         "blooms": "Evaluate",
+         "question": "عبارت کا مرکزی خیال اپنے الفاظ میں بیان کریں۔"
+        }
+       ],
+       "main_question": "عبارت پڑھ کر سوالوں کے جواب دیں"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "78348dae-5729-455c-9e61-4f1cdae05637",
+   "grade": 4,
+   "subject": "urdu",
+   "question_count": 4,
+   "asked": [
+    {
+     "id": "Application Writing",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Story Writing",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Essay Writing",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Paragraph Writing",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [],
+     "MSQs": [],
+     "True/False": [],
+     "Brief Answers": [],
+     "Match the Column": [],
+     "Fill in the blanks": []
+    },
+    "subjective": {
+     "Other": [],
+     "Essay Writing": [
+      {
+       "lines": 12,
+       "marks": 10,
+       "answer": "مضمون میں پسندیدہ موسم کا نام، اس کی خصوصیات (جیسے موسم کی سردی یا گرمی)، اس موسم میں کی جانے والی سرگرمیاں اور اس سے جڑی ذاتی یادیں شامل ہونی چاہییں۔",
+       "blooms": "Create",
+       "question": "\"میرا پسندیدہ موسم\" کے عنوان پر ایک مضمون لکھیں۔ اپنے پسندیدہ موسم کی خصوصیات، اس موسم میں کیے جانے والے کام اور اس سے جڑی اپنی پسندیدہ یادوں کا ذکر کریں۔",
+       "main_question": "مضمون لکھیں"
+      }
+     ],
+     "Story Writing": [
+      {
+       "lines": 12,
+       "marks": 10,
+       "answer": "کہانی میں ایک ایماندار لڑکے کا کردار، بٹوہ ملنے کا واقعہ، اس کی ایمانداری سے مالک کو واپس کرنے کا عمل اور کہانی کے آخر میں ایمانداری کا سبق شامل ہونا چاہیے۔",
+       "blooms": "Create",
+       "question": "ایک ایسے ایماندار لڑکے کی کہانی لکھیں جسے راستے میں ایک بٹوہ پیسوں سے بھرا ہوا ملا اور اس نے وہ بٹوہ اس کے مالک کو واپس کر دیا۔ کہانی میں کرداروں کا تعارف، واقعہ کی تفصیل اور سبق شامل کریں۔",
+       "main_question": "کہانی لکھیں"
+      }
+     ],
+     "Word Meanings": [],
+     "Word Sentences": [],
+     "Paragraph Writing": [
+      {
+       "lines": 10,
+       "marks": 8,
+       "answer": "پیراگراف میں پانی کی اہمیت، روزمرہ زندگی میں اس کا استعمال (پینا، نہانا، کھیتی باڑی)، پانی کے بغیر زندگی کا ناممکن ہونا اور پانی بچانے کی تدابیر جیسے نکات شامل ہونے چاہییں۔",
+       "blooms": "Create",
+       "question": "دیے گئے خاکے میں \"پانی کی اہمیت\" کے موضوع سے متعلق نکات کو مدِ نظر رکھتے ہوئے ایک مکمل پیراگراف لکھیں۔ اپنے پیراگراف میں پانی کے استعمال، اس کی ضرورت اور اسے بچانے کی تدابیر پر روشنی ڈالیں۔",
+       "main_question": "ذیل میں دیے گئے خاکے کی مدد سے پیراگراف لکھیں"
+      }
+     ],
+     "Application Writing": [
+      {
+       "lines": 10,
+       "marks": 8,
+       "answer": "درخواست میں درج ذیل نکات شامل ہونے چاہییں: تاریخ، محترم پرنسپل صاحب کو مخاطب کرنا، چھٹی کی وجہ (بیماری) کا واضح ذکر، چھٹی کے دنوں کی تعداد، ادب و احترام کے ساتھ درخواست کا اختتام اور طالب علم کا نام و جماعت۔",
+       "blooms": "Create",
+       "question": "اپنے اسکول کے پرنسپل کے نام ایک درخواست لکھیں جس میں آپ طبیعت خراب ہونے کی وجہ سے تین دن کی چھٹی کی درخواست کریں۔ درخواست میں تاریخ، مخاطب، وجہ اور دستخط شامل کریں۔",
+       "main_question": "درخواست لکھیں"
+      }
+     ],
+     "Comprehension Passage": []
+    }
+   }
+  },
+  {
+   "request_id": "66cafa58-631f-4450-a46e-7afbd6a25d78",
+   "grade": 1,
+   "subject": "maths",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "MCQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Fill in the Blanks",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "True/False",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Match the Column",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Mental Math (Viva)",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Sequences",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Short Questions",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Restricted Response Question",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "b) 7",
+       "blooms": "Remember",
+       "options": [
+        "a) 5",
+        "b) 7",
+        "c) 8",
+        "d) 9"
+       ],
+       "question": "Which number comes after 6? (Based on the chapter/concept: Arranging Numbers in Order)",
+       "main_question": "Choose the correct option"
+      }
+     ],
+     "Sequences": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "b) 6",
+       "blooms": "Apply",
+       "options": [
+        "a) 2",
+        "b) 6",
+        "c) 8",
+        "d) 9"
+       ],
+       "question": "3, 4, 5, ___, 7 (Based on the chapter/concept: Arranging Numbers in Order)",
+       "main_question": "Identify the pattern and fill in the missing number"
+      }
+     ],
+     "True/False": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "False",
+       "blooms": "Understand",
+       "question": "0 is greater than 5. (Based on the chapter/concept: Comparing two Groups)",
+       "main_question": "Write True or False"
+      }
+     ],
+     "Match the Column": [
+      {
+       "lines": 0,
+       "marks": 4,
+       "answer": "3 -> three, 5 -> five, 8 -> eight, 9 -> nine",
+       "blooms": "Remember",
+       "column_a": [
+        "3",
+        "5",
+        "8",
+        "9"
+       ],
+       "column_b": [
+        "nine",
+        "three",
+        "five",
+        "eight"
+       ],
+       "question": "Match Column A with Column B",
+       "main_question": "Match the numbers with their correct words"
+      }
+     ],
+     "Fill in the blanks": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "4",
+       "blooms": "Understand",
+       "options": [
+        "4",
+        "6"
+       ],
+       "question": "The number that comes before 5 is ___. (Based on the chapter/concept: Arranging Numbers in Order)",
+       "main_question": "Fill in the blank with the correct number"
+      }
+     ],
+     "Mental Math (Viva)": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "b) 5",
+       "blooms": "Remember",
+       "options": [
+        "a) 3",
+        "b) 5",
+        "c) 7",
+        "d) 8"
+       ],
+       "question": "What number comes between 4 and 6?",
+       "main_question": "Listen to the question carefully, calculate and answer the questions."
+      }
+     ]
+    },
+    "subjective": {
+     "Short Questions": [
+      {
+       "lines": 1,
+       "marks": 2,
+       "answer": "a) 7",
+       "blooms": "Apply",
+       "options": [
+        "a) 7",
+        "b) 4",
+        "c) Both are equal",
+        "d) Cannot tell"
+       ],
+       "question": "Which number is greater, 7 or 4?",
+       "main_question": "Choose the correct answer"
+      }
+     ],
+     "Restricted Response Question": [
+      {
+       "lines": 2,
+       "marks": 3,
+       "answer": "2, 4, 6, 9",
+       "blooms": "Apply",
+       "question": "Arrange the numbers 6, 2, 9, 4 in ascending order.",
+       "main_question": "Solve the following"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "dd7c852c-50fc-4a8b-85bc-72ea2750e3a2",
+   "grade": 1,
+   "subject": "maths",
+   "question_count": 2,
+   "asked": [
+    {
+     "id": "Word Problems",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Graphs & Geometric Problems",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "subjective": {
+     "Word Problems": [
+      {
+       "lines": 3,
+       "marks": 3,
+       "answer": "7 + 4 = 11 stones altogether.",
+       "blooms": "Apply",
+       "question": "Bunty collected 7 shiny stones on her walk. Babloo collected 4 shiny stones. How many stones did they collect altogether? (Apply)",
+       "main_question": "Read the question carefully and solve it."
+      }
+     ],
+     "Graphs & Geometric Problems": [
+      {
+       "lines": 5,
+       "marks": 5,
+       "answer": "Number line: 0,1,2,3,4,5,6,7,8,9. The number before 7 is 6, and the number after 7 is 8.",
+       "blooms": "Understand",
+       "question": "Draw a number line showing numbers from 0 to 9 in order. Mark the number that comes just before 7 and the number that comes just after 7. (Understand)",
+       "main_question": "Draw and answer the following on your answer sheet."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "c4931b03-6e69-42c2-8724-c8b30c813689",
+   "grade": 4,
+   "subject": "maths",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "MCQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Fill in the Blanks",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "True/False",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Match the Column",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Mental Math (Viva)",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Sequences",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Short Questions",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Restricted Response Question",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "C) 6,000",
+       "blooms": "Understand",
+       "options": [
+        "A) 60",
+        "B) 600",
+        "C) 6,000",
+        "D) 60,000"
+       ],
+       "question": "What is the place value of the digit '6' in the number 56,734? (Based on the chapter/concept: Place Value in 5-Digit Numbers)",
+       "main_question": "Choose the correct option."
+      }
+     ],
+     "Sequences": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "B) 36,000",
+       "blooms": "Apply",
+       "options": [
+        "A) 34,000",
+        "B) 36,000",
+        "C) 38,000",
+        "D) 35,000"
+       ],
+       "question": "Identify the pattern and complete the sequence: 24,000; 28,000; 32,000; ______; 40,000. (Based on the chapter/concept: 5-Digit Numbers)",
+       "main_question": "Identify the pattern and choose the correct number to complete the sequence."
+      }
+     ],
+     "True/False": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "True",
+       "blooms": "Understand",
+       "question": "67,890 rounded off to the nearest ten thousand is 70,000.",
+       "main_question": "Write True or False."
+      }
+     ],
+     "Match the Column": [
+      {
+       "lines": 0,
+       "marks": 4,
+       "answer": "XL to 40, LXX to 70, XC to 90, LX to 60",
+       "blooms": "Remember",
+       "column_a": [
+        "XL",
+        "LXX",
+        "XC",
+        "LX"
+       ],
+       "column_b": [
+        "60",
+        "90",
+        "40",
+        "70"
+       ],
+       "question": "Match the following Roman numerals with their numbers.",
+       "main_question": "Match the Roman numerals in Column A with their correct values in Column B."
+      }
+     ],
+     "Fill in the Blanks": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "4,000",
+       "blooms": "Understand",
+       "question": "The value of the digit '4' in the number 84,261 is __________. (Based on the chapter/concept: Place Value in 5-Digit Numbers)",
+       "main_question": "Fill in the blank with the correct value."
+      }
+     ],
+     "Mental Math (Viva)": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "A) LX",
+       "blooms": "Remember",
+       "options": [
+        "A) LX",
+        "B) XL",
+        "C) LXX",
+        "D) XC"
+       ],
+       "question": "What is the Roman numeral for 60?",
+       "main_question": "Listen to the question carefully, calculate and answer the questions."
+      }
+     ]
+    },
+    "subjective": {
+     "Short Questions": [
+      {
+       "lines": 3,
+       "marks": 3,
+       "answer": "Check the hundreds digit, which is 7. Since 7 is 5 or more, round up. 56,789 rounded to the nearest thousand is 57,000.",
+       "blooms": "Apply",
+       "question": "Round off 56,789 to the nearest thousand. Show the digit you checked to decide whether to round up or down.",
+       "main_question": "Solve the following question."
+      }
+     ],
+     "Restricted Response Question": [
+      {
+       "lines": 4,
+       "marks": 4,
+       "answer": "38,425 < 38,452 < 38,542. Ascending order: 38,425, 38,452, 38,542",
+       "blooms": "Analyze",
+       "question": "Compare the following numbers using <, >, or =, then arrange them in ascending order: 38,452   38,425   38,542",
+       "main_question": "Compare and arrange the numbers as instructed."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "8f82ae7b-7eb9-4d99-b208-0b060eb80307",
+   "grade": 4,
+   "subject": "maths",
+   "question_count": 2,
+   "asked": [
+    {
+     "id": "Word Problems",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Graphs & Geometric Problems",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "subjective": {
+     "Word Problems": [
+      {
+       "lines": 6,
+       "marks": 6,
+       "answer": "(a) 24,850 + 18,975 = 43,825. (b) The thousands digit after rounding check is the hundreds digit (8), which is 5 or more, so round up: 43,825 rounds to 44,000. (c) 43,825 is written as 'Forty-three thousand, eight hundred and twenty-five'.",
+       "blooms": "Apply",
+       "question": "Saba's school collected Rs. 24,850 in the first week and Rs. 18,975 in the second week for a charity fund. (a) What is the total amount collected in both weeks? (b) Round off the total amount to the nearest thousand. (c) Write the total amount in words. (Apply)",
+       "main_question": "Read the problem carefully and solve all parts."
+      }
+     ],
+     "Graphs & Geometric Problems": [
+      {
+       "lines": 8,
+       "marks": 8,
+       "answer": "Number line from 20,000 to 55,000 in steps of 5,000, with points marked at 29,999 (Art Kit), 36,210 (Story Book), 42,075 (Puzzle Set), and 50,320 (Globe). Ascending order: 29,999 < 36,210 < 42,075 < 50,320. Rounded to nearest ten thousand: Art Kit = 30,000; Story Book = 40,000; Puzzle Set = 40,000; Globe = 50,000.",
+       "blooms": "Analyze",
+       "question": "The prices of four items at a school fair are: Story Book - Rs. 36,210; Puzzle Set - Rs. 42,075; Art Kit - Rs. 29,999; Globe - Rs. 50,320. Draw a number line starting from 20,000 to 55,000 with equal intervals of 5,000. Mark and label the price of each item on your number line. Then arrange the four prices in ascending order and round off each price to the nearest ten thousand. (Analyze)",
+       "main_question": "Study the data given below and complete the tasks on your answer sheet."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "c4971864-b950-4896-a0cd-ffb7eed577a4",
+   "grade": 1,
+   "subject": "islamiat",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "MCQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "MSQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Fill in the Blanks",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Match the Column",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Listening",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Reading",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Short Questions",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Long Question",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "الف) ایک اور یکتا",
+       "blooms": "Remember",
+       "options": [
+        "الف) ایک اور یکتا",
+        "ب) دو",
+        "ج) تین",
+        "د) بہت سی"
+       ],
+       "question": "اللہ تعالیٰ کی ذات کیسی ہے؟",
+       "main_question": "درست جواب کا انتخاب کریں"
+      }
+     ],
+     "MSQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "الف) آنکھیں، ج) ہاتھ",
+       "blooms": "Understand",
+       "options": [
+        "الف) آنکھیں",
+        "ب) کھلونا",
+        "ج) ہاتھ",
+        "د) گاڑی"
+       ],
+       "question": "درج ذیل میں سے وہ چیزیں منتخب کریں جو اللہ تعالیٰ نے ہمیں عطا کی ہیں",
+       "main_question": "درست جوابات کا انتخاب کریں"
+      }
+     ],
+     "Reading": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "طالب علم درست تلفظ اور تجوید کے ساتھ سورۃ پڑھے۔",
+       "blooms": "Remember",
+       "passage": "قُلْ هُوَ اللّٰهُ اَحَدٌ ۚ اللّٰهُ الصَّمَدُ ۚ لَمْ يَلِدْ وَلَمْ يُولَدْ ۙ وَلَمْ يَكُن لَّهُ كُفُوًا اَحَدٌ",
+       "main_question": "سورۃ اخلاص درست تجوید کے ساتھ پڑھیں۔ (معلم سلیبس کے مطابق سورت یا آیات کا انتخاب کرے۔)"
+      }
+     ],
+     "Listening": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "ایک (احد)",
+       "blooms": "Understand",
+       "passage": "قُلْ هُوَ اللّٰهُ اَحَدٌ",
+       "questions": [
+        {
+         "lines": 1,
+         "marks": 1,
+         "answer": "ایک (احد)",
+         "question": "اس آیت میں اللہ تعالیٰ کو کیسا بتایا گیا ہے؟"
+        }
+       ],
+       "main_question": "درج ذیل آیت غور سے سنیں اور سوال کا جواب دیں۔ (معلم سلیبس کے مطابق سورت یا آیت کا انتخاب کرے۔)"
+      }
+     ],
+     "Match the Column": [
+      {
+       "lines": 0,
+       "marks": 4,
+       "answer": "اللہ تعالیٰ: ایک اور یکتا ہے، سورج اور چاند: اللہ تعالیٰ کی بڑی نعمت، زمین، درخت اور جانور: ہمارا رہنے کا گھر، نعمتوں پر شکر: الحمدللہ کہنا",
+       "blooms": "Understand",
+       "column_a": [
+        "اللہ تعالیٰ",
+        "سورج اور چاند",
+        "زمین، درخت اور جانور",
+        "نعمتوں پر شکر"
+       ],
+       "column_b": [
+        "ہمارا رہنے کا گھر",
+        "ایک اور یکتا ہے",
+        "الحمدللہ کہنا",
+        "اللہ تعالیٰ کی بڑی نعمت"
+       ],
+       "question": "کالم الف کو کالم ب سے صحیح طور پر ملائیں",
+       "main_question": "ملاپ کریں"
+      }
+     ],
+     "Fill in the blanks": [
+      {
+       "lines": 0,
+       "marks": 2,
+       "answer": "آنکھیں، کان",
+       "blooms": "Remember",
+       "question": "اللہ تعالیٰ نے ہمیں دیکھنے کے لیے ___________ اور سننے کے لیے ___________ عطا کیے ہیں۔",
+       "main_question": "درست لفظ کا استعمال کر کے خالی جگہ پر کریں"
+      }
+     ]
+    },
+    "subjective": {
+     "Long Questions": [
+      {
+       "lines": 10,
+       "marks": 8,
+       "answer": "توحید اللہ تعالیٰ کو ایک اور یکتا ماننے کا نام ہے۔ اللہ تعالیٰ نے زمین، سورج، چاند، ستارے، درخت، جانور اور پرندے سب پیدا کیے ہیں۔ اسی طرح اس نے ہمیں ہاتھ، پاؤں، آنکھیں، ناک، کان اور زبان عطا کی ہیں۔ چونکہ اللہ تعالیٰ ہی ہماری تمام ضروریات پوری کرتا ہے، اس لیے ہمیں اس کی نعمتوں پر الحمدللہ کہہ کر شکر ادا کرنا چاہیے اور صرف اسی کی عبادت کرنی چاہیے۔",
+       "blooms": "Analyze",
+       "question": "توحید کیا ہے؟ یہ بتائیں کہ اللہ تعالیٰ ایک اور یکتا کیوں ہے، اللہ تعالیٰ نے کون کون سی چیزیں پیدا کی ہیں، اور ہمیں اللہ تعالیٰ کی نعمتوں پر شکر کیوں ادا کرنا چاہیے۔",
+       "main_question": "درج ذیل سوال کا تفصیلی جواب دیں"
+      }
+     ],
+     "Short Questions": [
+      {
+       "lines": 3,
+       "marks": 3,
+       "answer": "آنکھیں، ہاتھ، زبان (یا سورج، چاند، درخت)",
+       "blooms": "Understand",
+       "question": "اللہ تعالیٰ کی عطا کردہ کوئی تین نعمتوں کے نام بتائیں۔",
+       "main_question": "درج ذیل سوال کا مختصر جواب دیں"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "91cdd011-783b-4f22-be08-179c577ddb7a",
+   "grade": 4,
+   "subject": "islamiat",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "MCQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "MSQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Fill in the Blanks",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Match the Column",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Listening",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Reading",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Short Questions",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Long Question",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "ج) حضرت اسرافیل علیہ السّلام",
+       "blooms": "Apply",
+       "options": [
+        "الف) حضرت جبریل علیہ السّلام",
+        "ب) حضرت میکائیل علیہ السّلام",
+        "ج) حضرت اسرافیل علیہ السّلام",
+        "د) حضرت عزرائیل علیہ السّلام"
+       ],
+       "question": "اگر کسی کو یہ جاننا ہو کہ قیامت کے دن صور کون پھونکے گا تو وہ کس فرشتے کا نام لے گا؟",
+       "main_question": "درست جواب کا انتخاب کریں۔"
+      }
+     ],
+     "MSQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "الف) کراماً کاتبین، ج) محافظ فرشتے",
+       "blooms": "Understand",
+       "options": [
+        "الف) کراماً کاتبین",
+        "ب) حضرت میکائیل علیہ السّلام",
+        "ج) محافظ فرشتے",
+        "د) حضرت اسرافیل علیہ السّلام"
+       ],
+       "question": "درج ذیل میں سے کون سے فرشتے انسان کے اعمال یا حفاظت سے متعلق کام کرتے ہیں؟",
+       "main_question": "درست جوابات کا انتخاب کریں۔"
+      }
+     ],
+     "Reading": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "طالب علم درست تلفظ اور تجوید کے ساتھ سورۃ الفاتحہ پڑھے۔",
+       "blooms": "Apply",
+       "passage": "سورۃ الفاتحہ",
+       "main_question": "سورۃ الفاتحہ درست تجوید کے ساتھ پڑھیں۔"
+      }
+     ],
+     "Listening": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "blooms": "Remember",
+       "passage": "فرشتے اللہ تعالیٰ کی نوری مخلوق ہیں۔ وہ ہر وقت اللہ تعالیٰ کی عبادت میں مشغول رہتے ہیں اور کبھی اس کے حکم کی نافرمانی نہیں کرتے۔ یہ جو کام بھی سونپا جائے، اسے پوری ذمہ داری سے انجام دیتے ہیں۔",
+       "questions": [
+        {
+         "lines": 2,
+         "marks": 1,
+         "answer": "فرشتے نور سے پیدا کیے گئے ہیں۔",
+         "question": "فرشتے کس چیز سے پیدا کیے گئے ہیں؟"
+        },
+        {
+         "lines": 2,
+         "marks": 1,
+         "answer": "فرشتے ہر وقت اللہ تعالیٰ کی عبادت میں مشغول رہتے ہیں۔",
+         "question": "فرشتے ہر وقت کیا کرتے رہتے ہیں؟"
+        }
+       ],
+       "main_question": "معلم مندرجہ ذیل عبارت بلند آواز سے پڑھیں، طلبہ غور سے سنیں اور سوالات کے جواب دیں۔"
+      }
+     ],
+     "Match the Column": [
+      {
+       "lines": 0,
+       "marks": 4,
+       "answer": "رضوان: جنت پر مقرر فرشتہ، مالک: جہنم پر مقرر فرشتہ، منکر نکیر: قبر میں سوال کرنے والے فرشتے، محافظ فرشتے: انسان کی حفاظت کرنا",
+       "blooms": "Understand",
+       "column_a": [
+        "رضوان",
+        "مالک",
+        "منکر نکیر",
+        "محافظ فرشتے"
+       ],
+       "column_b": [
+        "انسان کی حفاظت کرنا",
+        "جنت پر مقرر فرشتہ",
+        "قبر میں سوال کرنے والے فرشتے",
+        "جہنم پر مقرر فرشتہ"
+       ],
+       "question": "فرشتوں کے القاب کو اُن کی ذمہ داری سے ملائیں۔",
+       "main_question": "ملاپ کریں۔"
+      }
+     ],
+     "Fill in the blanks": [
+      {
+       "lines": 0,
+       "marks": 2,
+       "answer": "نور، نافرمانی",
+       "blooms": "Remember",
+       "question": "فرشتے ___________ کی مخلوق ہیں اور وہ کبھی اللہ تعالیٰ کے حکم کی ___________ نہیں کرتے۔",
+       "main_question": "درست الفاظ کا استعمال کر کے خالی جگہ پر کریں۔"
+      }
+     ]
+    },
+    "subjective": {
+     "Other": [],
+     "Long Questions": [
+      {
+       "lines": 10,
+       "marks": 8,
+       "answer": "1) فرشتوں پر ایمان لانا ایمانیات کا بنیادی حصہ ہے، جس طرح اللہ، رسولوں، کتابوں اور آخرت پر ایمان ضروری ہے۔ 2) فرشتے اللہ تعالیٰ کی نوری مخلوق ہیں جو ہر حکم کی تعمیل کرتے ہیں۔ 3) یہ عقیدہ انسان کو یہ سکھاتا ہے کہ ہمارے اعمال لکھے جا رہے ہیں، اس لیے نیکی کی طرف رغبت اور برائی سے بچاؤ ہوتا ہے۔ 4) محافظ فرشتوں پر یقین انسان کو اللہ کی حفاظت پر بھروسہ سکھاتا ہے۔ 5) عملی زندگی میں یہ ایمان انسان کو ہر وقت اللہ کی نگرانی کا احساس دلاتا ہے جس سے وہ گناہوں سے بچتا اور نیکیوں کی طرف مائل رہتا ہے۔",
+       "blooms": "Understand",
+       "question": "فرشتوں پر ایمان لانے کی اہمیت بیان کریں اور اس کے عملی زندگی میں اثرات پر تفصیل سے روشنی ڈالیں۔",
+       "main_question": "درج ذیل سوال کا تفصیلی جواب لکھیں۔"
+      }
+     ],
+     "Short Questions": [
+      {
+       "lines": 3,
+       "marks": 3,
+       "answer": "منکر نکیر وہ فرشتے ہیں جو انسان کے مرنے کے بعد قبر میں اس سے سوال کرتے ہیں۔",
+       "blooms": "Understand",
+       "question": "منکر نکیر کون سے فرشتے ہیں؟ مختصر بیان کریں۔",
+       "main_question": "درج ذیل سوال کا مختصر جواب لکھیں۔"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "e6d47708-d05f-40cf-89f9-0677d8aa3927",
+   "grade": 1,
+   "subject": "general_knowledge",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "MCQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "MSQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Fill in the Blanks",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "True/False",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Match the Column",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Short Questions",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Long Question",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Mind Map",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "ب) اپنا نام",
+       "blooms": "Remember",
+       "options": [
+        "الف) اپنا پسندیدہ کھانا",
+        "ب) اپنا نام",
+        "ج) اپنا پسندیدہ کھیل",
+        "د) اپنے دوست کا نام"
+       ],
+       "question": "جب ہم اپنا تعارف کرواتے ہیں تو سب سے پہلے کیا بتاتے ہیں؟",
+       "main_question": "درست جواب کا انتخاب کریں"
+      }
+     ],
+     "MSQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "الف) صبح جلدی اٹھنا، ج) بڑوں کا کہنا ماننا",
+       "blooms": "Understand",
+       "options": [
+        "الف) صبح جلدی اٹھنا",
+        "ب) کچرا سڑک پر پھینکنا",
+        "ج) بڑوں کا کہنا ماننا",
+        "د) دانت صاف نہ کرنا"
+       ],
+       "question": "درج ذیل میں سے اچھی عادات کون سی ہیں؟",
+       "main_question": "درست جوابات کا انتخاب کریں"
+      }
+     ],
+     "True/False": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "False",
+       "question": "ہر شخص کی پسند اور ناپسند ایک جیسی ہوتی ہے۔",
+       "main_question": "درست یا غلط لکھیں"
+      },
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "True",
+       "question": "بڑوں کی عزت کرنا ایک اچھی عادت ہے۔",
+       "main_question": "درست یا غلط لکھیں"
+      }
+     ],
+     "Match the Column": [
+      {
+       "lines": 0,
+       "marks": 4,
+       "answer": "گھر کے کاموں میں ہاتھ بٹانا: امی ابو کی مدد کرنا، کوڑا کوڑے دان میں ڈالنا: صفائی کا خیال رکھنا، دوستوں کا خیال رکھنا: دوستی نبھانا، سچ بولنا: درست بات بتانا",
+       "column_a": [
+        "گھر کے کاموں میں ہاتھ بٹانا",
+        "کوڑا کوڑے دان میں ڈالنا",
+        "دوستوں کا خیال رکھنا",
+        "سچ بولنا"
+       ],
+       "column_b": [
+        "صفائی کا خیال رکھنا",
+        "امی ابو کی مدد کرنا",
+        "درست بات بتانا",
+        "دوستی نبھانا"
+       ],
+       "question": "عادات کو ان کی وضاحت سے ملائیں",
+       "main_question": "ملاپ کریں"
+      }
+     ],
+     "Fill in the blanks": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "دانت",
+       "question": "ہمیں صبح اور شام ___________ صاف کرنے چاہئیں۔",
+       "main_question": "خالی جگہ درست لفظ سے بھریں"
+      },
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "کوڑے دان",
+       "question": "کچرا ہمیشہ ___________ میں ڈالنا چاہیے۔",
+       "main_question": "خالی جگہ درست لفظ سے بھریں"
+      }
+     ]
+    },
+    "subjective": {
+     "Other": [],
+     "Mind Map": [
+      {
+       "lines": 0,
+       "marks": 5,
+       "answer": "کچرا کوڑے دان میں ڈالنا، گھر کے کاموں میں ہاتھ بٹانا، دوستوں کا خیال رکھنا",
+       "blooms": "Analyze",
+       "diagram": {
+        "centre": "اچھی عادات",
+        "branches": [
+         "دانت صاف کرنا",
+         "",
+         "بڑوں کی عزت کرنا",
+         "",
+         "سچ بولنا",
+         ""
+        ]
+       },
+       "question": "اچھی عادات سے متعلق مائنڈ میپ مکمل کریں۔",
+       "main_question": "درست معلومات کے ساتھ شاخوں کو پُر کر کے اس جدول کو مکمل کریں۔"
+      }
+     ],
+     "Long Questions": [
+      {
+       "lines": 10,
+       "marks": 8,
+       "answer": "طالب علم اپنا نام، عمر، جماعت، پسندیدہ کھانا، پسندیدہ کھیل اور بڑے ہو کر بننے کی خواہش کو واضح طور پر بیان کرے گا، جیسے میرا نام علی ہے، میں چھے سال کا ہوں، میں پہلی جماعت میں پڑھتا ہوں، مجھے سیب پسند ہے، مجھے کرکٹ کھیلنا پسند ہے اور میں بڑا ہو کر ڈاکٹر بنوں گا۔",
+       "blooms": "Create",
+       "question": "اپنے بارے میں تفصیل سے بتائیں۔ آپ کا نام، عمر، جماعت، پسندیدہ کھانا، پسندیدہ کھیل اور بڑے ہو کر کیا بننا چاہتے ہیں، سب کا ذکر کریں۔",
+       "main_question": "تفصیلی جواب دیں"
+      }
+     ],
+     "Short Questions": [
+      {
+       "lines": 3,
+       "marks": 3,
+       "answer": "اچھی عادات سے ہم اچھے انسان بنتے ہیں، لوگ ہم سے خوش ہوتے ہیں اور ہماری زندگی بہتر ہوتی ہے۔",
+       "blooms": "Understand",
+       "question": "اچھی عادات کی اہمیت مختصر بیان کریں۔",
+       "main_question": "مختصر جواب دیں"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "request_id": "fadb2c86-2af0-48ee-a277-67e06e33960c",
+   "grade": 3,
+   "subject": "general_knowledge",
+   "question_count": 8,
+   "asked": [
+    {
+     "id": "MCQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "MSQs",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Fill in the Blanks",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "True/False",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Match the Column",
+     "count": 1,
+     "category": "objective"
+    },
+    {
+     "id": "Short Questions",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Long Question",
+     "count": 1,
+     "category": "subjective"
+    },
+    {
+     "id": "Mind Map",
+     "count": 1,
+     "category": "subjective"
+    }
+   ],
+   "unseen": {
+    "objective": {
+     "MCQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "ب) پتھر اور جانوروں کی ہڈیاں",
+       "blooms": "Remember",
+       "options": [
+        "الف) پلاسٹک اور کاغذ",
+        "ب) پتھر اور جانوروں کی ہڈیاں",
+        "ج) لوہا اور تانبا",
+        "د) شیشہ اور لکڑی"
+       ],
+       "question": "قدیم زمانے کے لوگ اپنے اوزار بنانے کے لیے کون سی چیزیں استعمال کرتے تھے؟",
+       "main_question": "درست جواب کا انتخاب کریں"
+      }
+     ],
+     "MSQs": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "الف) انسان نے آگ جلانا سیکھ لیا، ب) انسان نے فصلیں اگانا شروع کیں، د) پہیے کی ایجاد نے ترقی میں مدد دی",
+       "blooms": "Understand",
+       "options": [
+        "الف) انسان نے آگ جلانا سیکھ لیا",
+        "ب) انسان نے فصلیں اگانا شروع کیں",
+        "ج) انسان ہمیشہ غاروں میں رہتا رہا",
+        "د) پہیے کی ایجاد نے ترقی میں مدد دی"
+       ],
+       "question": "انسانی ترقی سے متعلق کون سے بیانات درست ہیں؟ (ایک سے زیادہ جواب منتخب کریں)",
+       "main_question": "درست جوابات کا انتخاب کریں"
+      }
+     ],
+     "True/False": [
+      {
+       "lines": 0,
+       "marks": 1,
+       "answer": "True",
+       "blooms": "Understand",
+       "question": "دھاتوں کی دریافت نے انسانی ترقی کے نئے راستے کھولے۔",
+       "main_question": "درست یا غلط لکھیں"
+      }
+     ],
+     "Match the Column": [
+      {
+       "lines": 0,
+       "marks": 4,
+       "answer": "قدیم دور کی خوراک: کچا گوشت، قدیم دور کی رہائش: غار، قدیم دور کا سفر کا ذریعہ: بیل گاڑی، قدیم دور کے اوزار: پتھر کے ہتھیار",
+       "blooms": "Remember",
+       "column_a": [
+        "قدیم دور کی خوراک",
+        "قدیم دور کی رہائش",
+        "قدیم دور کا سفر کا ذریعہ",
+        "قدیم دور کے اوزار"
+       ],
+       "column_b": [
+        "پتھر کے ہتھیار",
+        "غار",
+        "بیل گاڑی",
+        "کچا گوشت"
+       ],
+       "question": "قدیم دور کی چیزوں کو ان کی صحیح تفصیل سے ملائیں",
+       "main_question": "ملاپ کریں"
+      }
+     ],
+     "Fill in the blanks": [
+      {
+       "lines": 0,
+       "marks": 2,
+       "answer": "غاروں، جانوروں",
+       "blooms": "Remember",
+       "question": "قدیم دور کے لوگ ___________ میں رہتے تھے اور اپنی خوراک کے لیے ___________ کا شکار کرتے تھے۔",
+       "main_question": "درست الفاظ کا استعمال کر کے خالی جگہ پر کریں"
+      }
+     ]
+    },
+    "subjective": {
+     "Mind Map": [
+      {
+       "lines": 0,
+       "marks": 4,
+       "answer": "رہائش، تعلیمی ادارے",
+       "blooms": "Understand",
+       "diagram": {
+        "centre": "بدلتی دنیا",
+        "branches": [
+         "خوراک",
+         "",
+         "ذرائع آمد و رفت",
+         "اوزار",
+         ""
+        ]
+       },
+       "question": "بدلتی دنیا کے موضوع پر مائنڈ میپ مکمل کریں۔",
+       "main_question": "درست معلومات کے ساتھ شاخوں کو پُر کر کے اس جدول کو مکمل کریں۔"
+      }
+     ],
+     "Long Questions": [
+      {
+       "lines": 12,
+       "marks": 10,
+       "answer": "قدیم دور میں انسان غاروں میں رہتا تھا اور آج پکے مکانوں میں رہتا ہے۔ خوراک کے لحاظ سے پہلے کچا گوشت اور پھل کھائے جاتے تھے، آگ کی دریافت کے بعد پکا ہوا کھانا کھایا جانے لگا۔ اوزار پہلے پتھروں اور ہڈیوں سے بنتے تھے، دھاتوں کی دریافت کے بعد مضبوط اوزار بننے لگے۔ ذرائع آمد و رفت میں پہلے انسان پیدل یا جانوروں پر سفر کرتا تھا، پہیے کی ایجاد کے بعد گاڑیاں اور آج کاریں، ٹرینیں اور ہوائی جہاز استعمال ہوتے ہیں۔ پہیے کی ایجاد اور دھاتوں کی دریافت نے انسانی ترقی کے دروازے کھول دیے اور زندگی آسان، آرام دہ اور محفوظ ہو گئی۔",
+       "blooms": "Analyze",
+       "question": "قدیم زمانے سے لے کر جدید دور تک انسانی ترقی کے مختلف مراحل کی تفصیل سے وضاحت کریں۔ اپنے جواب میں خوراک، رہائش، اوزار، ذرائع آمد و رفت اور اہم ایجادات کا ذکر کریں۔",
+       "main_question": "مندرجہ ذیل سوال کا تفصیلی جواب دیں"
+      }
+     ],
+     "Short Questions": [
+      {
+       "lines": 3,
+       "marks": 3,
+       "answer": "انسان نے کھانا پکانا شروع کیا، اس سے خوراک محفوظ اور صحت بخش ہو گئی، اور زندگی پہلے سے زیادہ آسان ہو گئی۔",
+       "blooms": "Understand",
+       "question": "انسان نے آگ جلانا سیکھنے کے بعد اپنی زندگی میں کیا تبدیلیاں لائیں؟ مختصر بیان کریں۔",
+       "main_question": "مندرجہ ذیل سوال کا جواب دیں"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

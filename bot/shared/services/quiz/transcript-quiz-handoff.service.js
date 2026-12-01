@@ -86,7 +86,7 @@ async function sendHandoff(quizId, phone, { firstSend = false, prepared = null }
     quiz, session, questions, qRows, digest, teacherName, teacherLang, language,
   } = bundle;
   const meta = bundle.meta || {};
-  const quiet = phone === require('./report-page-quiz').PAGE_NO_SEND;
+  const quiet = phone === require('./page-no-send').PAGE_NO_SEND;
   const funnel = {
     quiz_id: quizId, teacher_id: quiz.teacher_id, source: quiz.quiz_source || 'transcript',
     channel: Funnel.channelOf(meta.source),
@@ -199,6 +199,7 @@ async function sendHandoff(quizId, phone, { firstSend = false, prepared = null }
   // Made in the page: nothing is sent; the page shows the message and the PDF.
   let pdfSent = false;
   let linkSent = false;
+  let windowClosed = null;   // bd-t9mxp.1: 'template' | 'window_closed' | 'template_refused' | 'error'
   if (!quiet) {
     // "what you taught" is true only of a recorded lesson; an lp_v8 quiz was planned.
     const intro = resolveUx(handoffIntroKey(quiz.quiz_source), {
@@ -215,29 +216,46 @@ async function sendHandoff(quizId, phone, { firstSend = false, prepared = null }
     // never the PDF.
     const forwardLine = await require('../first-touch/quiz-forward').lineFor({ quizId, surface: 'wa_handout', lang: teacherLang });
     const caption = forwardLine && [...`${head0}\n\n${forwardLine}`].length <= CAPTION_MAX ? `${head0}\n\n${forwardLine}` : head0;
-    if (tempPath) {
-      const { pdfFilename } = require('./transcript-quiz-generate.service');
-      pdfSent = await WhatsAppService.sendDocument(phone, tempPath, pdfFilename(quiz.topic), caption);
-      try { fs.unlinkSync(tempPath); } catch { /* not worth failing over */ }
+    // bd-t9mxp.1 — the hand-out goes only inside the 24 h window. Outside it Meta ACCEPTS the PDF (and the
+    // stand-in text, and the link) and refuses each later with 131047: 417 sheets in the week to 30 Nov
+    // were filed as sent and never arrived. Closed → nothing free-form; the guard sends the tap-to-get
+    // template, and her tap resends this hand-out (firstSend false, same code — doc-ready-tap.js).
+    const Guard = require('../document-window-guard');
+    const outcome = await Guard.deliverDocument({
+      phone, kind: 'quiz', ref: quizId, language: teacherLang,
+      label: Guard.labelFor('docReadyQuizSheet', teacherLang, { topic: quiz.topic || '' }),
+      sendFree: async () => {
+        if (!tempPath) return false;
+        const { pdfFilename } = require('./transcript-quiz-generate.service');
+        return WhatsAppService.sendDocument(phone, tempPath, pdfFilename(quiz.topic), caption);
+      },
+    });
+    if (tempPath) { try { fs.unlinkSync(tempPath); } catch { /* not worth failing over */ } }
+    if (outcome.route !== 'free') {
+      windowClosed = outcome.route === 'template' && outcome.sent ? 'template' : (outcome.reason || 'window_closed');
+    } else {
+      pdfSent = outcome.sent;
     }
-    if (!pdfSent) {
-      await WhatsAppService.sendMessage(phone, `${caption}\n\n${resolveUx('tqForwardThis', { language: teacherLang })}`);
-    }
-    await api.sleep(GAP_MS);
-    // THE forwardable message, alone — the one thing the class needs. Whether it
-    // arrived is recorded: `sent` used to be logged either way.
-    linkSent = Boolean(await WhatsAppService.sendMessage(phone, forwardable));
-    if (firstSend) {
+    if (!windowClosed) {
+      if (!pdfSent) {
+        await WhatsAppService.sendMessage(phone, `${caption}\n\n${resolveUx('tqForwardThis', { language: teacherLang })}`);
+      }
       await api.sleep(GAP_MS);
-      await WhatsAppService.sendMessage(phone, resolveUx('tqReportPromise', { language: teacherLang }));
-    }
-    // "Which class is this quiz for?" — only after the hand-out is out, so it can
-    // never hold the quiz back; a tap binds this code late.
-    if (resolved && resolved.state === 'ambiguous') {
-      await api.sleep(GAP_MS);
-      await require('./handout-class.service').askAfterHandout(phone, {
-        shareCodeId, quizId, userId: quiz.teacher_id, language: teacherLang,
-      }, resolved.classes);
+      // THE forwardable message, alone — the one thing the class needs. Whether it
+      // arrived is recorded: `sent` used to be logged either way.
+      linkSent = Boolean(await WhatsAppService.sendMessage(phone, forwardable));
+      if (firstSend) {
+        await api.sleep(GAP_MS);
+        await WhatsAppService.sendMessage(phone, resolveUx('tqReportPromise', { language: teacherLang }));
+      }
+      // "Which class is this quiz for?" — only after the hand-out is out, so it can
+      // never hold the quiz back; a tap binds this code late.
+      if (resolved && resolved.state === 'ambiguous') {
+        await api.sleep(GAP_MS);
+        await require('./handout-class.service').askAfterHandout(phone, {
+          shareCodeId, quizId, userId: quiz.teacher_id, language: teacherLang,
+        }, resolved.classes);
+      }
     }
   } else if (tempPath) {
     try { fs.unlinkSync(tempPath); } catch { /* not worth failing over */ }
@@ -249,6 +267,7 @@ async function sendHandoff(quizId, phone, { firstSend = false, prepared = null }
       ...meta, step: 'sent', share_code: code, share_code_id: shareCodeId, link,
       student_message: forwardable, pdf_key: pdfKey, pdf_sent: pdfSent, link_sent: linkSent, sent_at: new Date().toISOString(),
       ...(quiet ? { delivered_via: 'page' } : {}),
+      ...(windowClosed ? { window_closed: windowClosed } : {}),
     };
     await updateQuiz(quizId, { status: 'sent', meta: newMeta });
     logEvent('transcript_quiz.sent', {
@@ -262,11 +281,11 @@ async function sendHandoff(quizId, phone, { firstSend = false, prepared = null }
         quizId, coachingSessionId: quiz.coaching_session_id || null, ms: Number.isFinite(tapped) ? Date.now() - tapped : null,
         surface: meta.page_surface || null, pdf: Boolean(pdfKey),
       });
-      return { ok: true, code, pdfSent, reused };
+      return { ok: true, code, pdfSent, reused, ...(windowClosed ? { windowClosed: true } : {}) };
     }
     // The row is `sent` (the teacher has the document, and /quiz can resend the
     // link), but a class cannot join without the link: that is a failure to see.
-    if (!linkSent) Funnel.emit('send_failed', { ...funnel, reason: 'link_not_delivered' });
+    if (!linkSent) Funnel.emit('send_failed', { ...funnel, reason: windowClosed ? `window_closed:${windowClosed}` : 'link_not_delivered' });
 
     try {
       const SQSQueueService = require('../queue');
@@ -286,10 +305,10 @@ async function sendHandoff(quizId, phone, { firstSend = false, prepared = null }
     if (rerendered && pdfKey) {
       await updateQuiz(quizId, { meta: { ...meta, pdf_key: pdfKey } });
     }
-    logEvent('transcript_quiz.handoff_resent', { quizId, code, pdfSent });
+    logEvent('transcript_quiz.handoff_resent', { quizId, code, pdfSent, windowClosed });
   }
 
-  return { ok: true, code, pdfSent, reused };
+  return { ok: true, code, pdfSent, reused, ...(windowClosed ? { windowClosed: true } : {}) };
 }
 
 module.exports = {

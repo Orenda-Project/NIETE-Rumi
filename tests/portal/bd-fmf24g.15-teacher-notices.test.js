@@ -240,6 +240,16 @@ describe('markSeen / markOpened', () => {
     expect(await N().markSeen(update(false), TEACHER, `paper:${REQ}`)).toEqual({ ok: false, code: 'NOT_FOUND' });
   });
 
+  // bd-m8zwt1.14 — every plan the viewer shows is settled as `lesson:<render>`, but only a plan she WAITED for in the
+  // app has a portal delivery row (her own Make my own plan, a cached plan, one from WhatsApp do not). That open was a
+  // 404 on every plan open (testers, slow 3G). Nothing to mark is not an error: the open is already in niete_lp_opens.
+  it('a lesson plan with no portal delivery row of hers is ok, marked: false (no 404 on every plan open)', async () => {
+    const query = update(false);
+    expect(await N().markOpened(query, TEACHER, `lesson:${RENDER}`)).toEqual({ ok: true, marked: false });
+    expect(await N().markSeen(query, TEACHER, `lesson:${RENDER}`)).toEqual({ ok: true, marked: false });
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
   it('a malformed id is BAD_ID and the database is not asked', async () => {
     const query = update();
     expect(await N().markOpened(query, TEACHER, 'paper:nope')).toEqual({ ok: false, code: 'BAD_ID' });

@@ -15,7 +15,7 @@
 // supabase is required lazily (a test injects its own; requiring it exits the process when the env is missing)
 const lazySupabase = () => require('../../../config/supabase');
 const { logToFile } = require('../../../utils/logger');
-const { logEvent } = require('../../../utils/structured-logger');
+const { logEvent, logger } = require('../../../utils/structured-logger');
 const { inspectRecording, repairRecording } = require('./index');
 
 const FAILED_STEP = 'damaged_audio';
@@ -258,6 +258,16 @@ async function handleDamagedFailure({ coachingSessionId, error, phoneNumber, dep
       const { clampLanguage } = require('../../../config/ux-strings');
       const lang = clampLanguage((session.users && session.users.preferred_language) || 'ur');
       await d.sendMessage(to, getCoachingMessage('damagedRecording', lang));
+      // Operator, 1 Dec: every case where she is told leaves one warn row the team can find in Axiom by teacher and school.
+      // The teacher's UUID, never her phone.
+      logger.warn({
+        event: 'recording.unrecovered', feature: 'recording', action: 'unrecovered',
+        user_uuid: session.user_id || null,
+        school: (session.users && session.users.school_name) || null,
+        source: details.source, signature: details.signature || null, kind: details.kind || null,
+        container: details.container || null, bytes: details.bytes || null, reason: details.reason || null,
+        coachingSessionId, message_sent: true, language: lang,
+      }, 'recording.unrecovered');
     }
     const link = await storeOriginalForTeam({ details, session, coachingSessionId, deps: d });
     await alertTeam({ session, details, error, link, deps: d });

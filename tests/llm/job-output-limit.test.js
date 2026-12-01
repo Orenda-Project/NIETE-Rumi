@@ -77,7 +77,7 @@ const msgs = [{ role: 'system', content: 'The framework.' }, { role: 'user', con
 // The request the job's own call site makes (gpt5-mini.service.js enhanceAnalysisWithReflections): its own model, the
 // job's name, a system and a user message, 16,000 tokens, JSON asked for.
 const enhanceAsk = (extra = {}) => ({
-  model: 'gpt-5-mini-2025-08-07', job: JOB, messages: msgs, max_completion_tokens: 16000,
+  model: 'gpt-6-luna', job: JOB, messages: msgs, max_completion_tokens: 16000,
   response_format: { type: 'json_object' }, ...extra,
 });
 const moveTo = (job, model) => ({ ANTHROPIC_API_KEY: 'grant-key', LLM_JOB_MODELS: JSON.stringify({ [job]: model }) });
@@ -158,7 +158,7 @@ describe('nothing changes anywhere else', () => {
     await getClient().chat.completions.create(enhanceAsk());
     expect(mockState.an).toHaveLength(0);
     expect(mockState.or).toHaveLength(1);
-    expect(mockState.or[0].model).toBe('openai/gpt-5-mini-2025-08-07');   // the client's own OpenRouter spelling, as today
+    expect(mockState.or[0].model).toBe('openai/gpt-6-luna');   // the client's own OpenRouter spelling, as today
     expect(mockState.or[0].max_completion_tokens).toBe(16000);
     expect(mockState.or[0].max_tokens).toBeUndefined();
   });
@@ -179,7 +179,7 @@ describe('nothing changes anywhere else', () => {
     expect(mockState.an).toHaveLength(1);
     expect(mockState.an[0].max_tokens).toBe(32000);
     expect(mockState.or).toHaveLength(1);
-    expect(mockState.or[0].model).toBe('openai/gpt-5-mini-2025-08-07');
+    expect(mockState.or[0].model).toBe('openai/gpt-6-luna');
     expect(mockState.or[0].max_completion_tokens).toBe(16000);
     expect(mockState.or[0].max_tokens).toBeUndefined();
     const back = mockState.events.find((e) => e.name === 'llm.job_override_fallback');

@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { teacherPath } from '../../routes';
-import { DockButton, ListRow } from '../../ui';
-import { FOCUS, LIST_CARD } from '../../ui/styles';
+import { ChoiceChips, DockButton } from '../../ui';
+import { FOCUS } from '../../ui/styles';
 import { useCopy } from '../../i18n';
 import TeacherPage from '../../TeacherPage';
 import { lessonsUrl } from '../paths';
@@ -30,13 +30,24 @@ function Change({ c }: { c: ChangeAt }) {
   const [part, setPart] = useState<string | null>(c.part ?? null); // a section card names its section
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState<Refusal | 'error' | null>(null);
+  const [said, setSaid] = useState<Refusal | 'error' | 'pick' | null>(null);
+  // bd-snkn32.55 — at 360px the box for her words starts under the dock; a picked part brings her to it.
+  const box = useRef<HTMLTextAreaElement>(null);
+  const toBox = (focus: boolean) => {
+    const el = box.current;
+    if (!el) return;
+    if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
+    if (focus) el.focus();
+  };
+  useEffect(() => { if (c.part) toBox(false); }, [c.part]);
   const back = () => (location.key !== 'default' ? navigate(-1) : navigate(teacherPath('lessons'), { replace: true }));
 
   async function send() {
     if (busy) return;
+    // bd-snkn32.55 — the button is never a silent grey: it says what is missing.
+    if (!part) { setSaid('pick'); return; }
     const local = checkLocal(c.band, part, text);
-    if (local) { setSaid(local === 'bad_request' ? 'error' : local); return; }
+    if (local) { setSaid(local === 'bad_request' ? 'error' : local); if (local === 'too_short') toBox(true); return; }
     setBusy(true);
     setSaid(null);
     const r = await requestChange(c.own, part as string, text);
@@ -59,30 +70,27 @@ function Change({ c }: { c: ChangeAt }) {
       onBack={back}
       testId="own-change"
       dock={used ? undefined : (
-        <DockButton disabled={busy || !part || !text.trim()} testId="own-change-send" onClick={() => { void send(); }}>
+        <DockButton disabled={busy} testId="own-change-send" onClick={() => { void send(); }}>
           {said === 'error' ? C.tryAgain : C.changeMyPlan}
         </DockButton>
       )}
     >
       {used ? <ChangeEntry at={c} /> : (
         <>
-          <div className={LIST_CARD}>
-            {CHANGE_PARTS[c.band].map((p, i) => (
-              <ListRow
-                key={p}
-                variant="row"
-                first={i === 0}
-                label={C.partNames[p]}
-                state={part === p ? 'selected' : 'default'}
-                onPress={() => setPart(p)}
-                testId={`own-part-${p}`}
-              />
-            ))}
-          </div>
+          {/* bd-snkn32.55 — chips, not five tall rows: at 360px the rows pushed her words' box under the dock. */}
+          <ChoiceChips
+            label={C.whichPart}
+            hideLabel
+            options={CHANGE_PARTS[c.band].map((p) => ({ key: p, label: C.partNames[p] }))}
+            value={part}
+            onChange={(p) => { setPart(p); if (said === 'pick') setSaid(null); toBox(true); }}
+            testIdPrefix="own-part-"
+          />
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] font-semibold text-[#4b5563]">{C.whatToChange}</span>
             <span className="text-[13px] text-[#6b7280]">{C.changeHint}</span>
             <textarea
+              ref={box}
               value={text}
               maxLength={TEXT_MAX}
               onChange={(e) => setText(e.target.value)}
@@ -92,7 +100,7 @@ function Change({ c }: { c: ChangeAt }) {
           </label>
           {said ? (
             <p role="alert" className="text-[16px] font-semibold text-[#c8331f]">
-              {said === 'error' ? C.couldNotMake : C.refusals[said]}
+              {said === 'error' ? C.couldNotMake : said === 'pick' ? C.pickPart : C.refusals[said]}
             </p>
           ) : null}
         </>

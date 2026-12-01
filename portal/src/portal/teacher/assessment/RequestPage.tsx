@@ -48,7 +48,13 @@ import { NOTICES } from '../notices/copy';
 /** The card's count line: none when the count is not known (a board-pattern job before its pattern is read). */
 const countLine = (n: number | null, say: (n: number) => string) => (n != null ? say(n) : undefined);
 
-type Seen = { status: 'writing' | 'ready' | 'failed' | 'missing'; paperId?: string | null; errorCode?: string | null; pattern?: string | null };
+type Seen = { status: 'writing' | 'ready' | 'failed' | 'missing'; paperId?: string | null; errorCode?: string | null; pattern?: string | null; startedAt?: number | null };
+
+/** When the request was asked for (the status answer's created_at, a board-pattern request only), as ms; null when absent or unreadable. */
+const askedAt = (iso?: string | null): number | null => {
+  const t = iso ? Date.parse(iso) : NaN;
+  return Number.isFinite(t) ? t : null;
+};
 
 function useDirectStatus(requestId: string, ask: boolean): Seen | null {
   const [seen, setSeen] = useState<Seen | null>(null);
@@ -67,7 +73,8 @@ function useDirectStatus(requestId: string, ask: boolean): Seen | null {
         if (res.status === 'ready' && res.paperId) { settled = true; setSeen({ status: 'ready', paperId: res.paperId, pattern }); return; }
         if (res.status === 'failed') { settled = true; setSeen({ status: 'failed', errorCode: res.errorCode, pattern }); return; }
         if (res.status === 'not_found') { settled = true; setSeen({ status: 'missing' }); return; }
-        setSeen({ status: 'writing', pattern });
+        // FB20: a reopened page counts from when the request was asked for, not from when this tab opened.
+        setSeen({ status: 'writing', pattern, startedAt: askedAt(res.created_at) });
       } catch {
         if (!live) return;
       }
@@ -153,7 +160,11 @@ export function RequestPage() {
     if (fde) setPicks({ grade: spec?.grade ?? row?.grade ?? null, patternIntent: spec?.pattern ?? row?.pattern ?? 'fde', coverBy: 'fde', style: 'fde', pattern: null });
     navigate(newPaperPath('class'));
   };
-  const minutes = job ? Math.max(1, Math.floor((now - job.startedAt) / 60_000)) : 0;
+  // This tab's own job counts from when it started it; a reopened page (no job here) from the request's created_at.
+  const startedAt = job ? job.startedAt : direct?.startedAt ?? null;
+  const minutes = startedAt != null ? Math.max(1, Math.floor((now - startedAt) / 60_000)) : 0;
+  // A reopened board-pattern wait says how long ago it was started instead of "~3 min" (FB20).
+  const reopenedAt = !job && startedAt != null;
 
   let title: string = C.writingTitle;
   let body = <LoadState status="loading" onRetry={() => {}} />;
@@ -173,7 +184,7 @@ export function RequestPage() {
           {fde
             ? (job?.slow
               ? <><Chip tone="warn">{C.slow}</Chip><Chip tone="warn">{C.elapsed(minutes)}</Chip></>
-              : <><Chip tone="warn">{C.aboutThreeMin}</Chip><Chip>{patternChip}</Chip></>)
+              : <><Chip tone="warn">{reopenedAt ? C.elapsed(minutes) : C.aboutThreeMin}</Chip><Chip>{patternChip}</Chip></>)
             : <Chip tone="warn">{job?.slow ? C.slow : C.aboutAMinute}</Chip>}
         </div>
         {/* bd-fmf24g.15 — replaces the "Safe to leave" chip: the app tells her here when it is ready. */}
@@ -198,6 +209,8 @@ export function RequestPage() {
   } else if (seen?.status === 'failed') {
     title = C.notMadeTitle;
     const busy = retrying.has(requestId);
+    // Busy: the same choices will work in a minute, so no Change choices (bd-nr8mrm.10).
+    const hint = (seen.errorCode && C.failureHints[seen.errorCode]) || '';
     body = (
       <div className="flex flex-col items-center gap-4 pt-4">
         <span className="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-[#fee4e2] text-[#c8331f]">
@@ -207,7 +220,10 @@ export function RequestPage() {
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fee4e2] text-[#c8331f]">
             <AlertCircle className="h-5 w-5" aria-hidden="true" />
           </span>
-          <span className="flex-1 text-[17px] font-semibold">{failureLabel(seen.errorCode, C)}</span>
+          <span className="flex flex-1 flex-col">
+            <span className="text-[17px] font-semibold">{failureLabel(seen.errorCode, C)}</span>
+            {hint && <span className="text-[15px] text-[#4b5563]">{hint}</span>}
+          </span>
           {fde && <Chip>{patternChip}</Chip>}
         </div>
         <div className="w-full">{card}</div>
@@ -228,7 +244,7 @@ export function RequestPage() {
           {busy ? <Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" /> : <RotateCcw className="h-5 w-5" aria-hidden="true" />}
           {C.tryAgain}
         </button>
-        {spec && (
+        {spec && !hint && (
           <button
             type="button"
             onClick={() => { setPicks(fromSpec(spec, name || null)); navigate(newPaperPath('check')); }}

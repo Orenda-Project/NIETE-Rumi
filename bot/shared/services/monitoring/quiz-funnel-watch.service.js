@@ -29,8 +29,8 @@
  * WHAT IT READS. Axiom only — the `quiz_funnel.*` events (quiz-funnel.js) plus
  * the old digest's families. The one database read is the stall confirmation:
  * Axiom drops whole batches on an ingest failure (~0.2% of events, measured), so
- * before "this quiz is stuck" is sent, the candidate ids (≤ CONFIG.confirmMax,
- * one primary-key `in` read, only when a candidate exists) are checked against
+ * before "this quiz is stuck" is sent, the candidate ids (pages of CONFIG.confirmMax, ≤ confirmPages,
+ * primary-key `in` reads, only when a candidate exists) are checked against
  * `quizzes.status`. A quiz the teacher already has is never reported stuck
  * because its `sent` line was lost.
  *
@@ -99,7 +99,7 @@ const DEFAULTS = Object.freeze({
   observeDegradedMin: 3, observeDegradedRate: 0.5,
   childSendFailedMin: 5, mediaNotDeliveredMin: 30,
   kindDedupMin: 120, idDedupH: 24,
-  confirmMax: 25, idsShown: 8,
+  confirmMax: 25, confirmPages: 8, idsShown: 8,
 });
 
 function config(env = process.env) {
@@ -715,7 +715,7 @@ const NEVER_OWED_SOURCES = new Set(['evening_round']);
 
 /**
  * Confirm stall candidates against quizzes.status — bounded: the first
- * cfg.confirmMax ids across all stall incidents, ONE read, only when there is a
+ * cfg.confirmMax × confirmPages ids across all stall incidents, in pages, only when there is a
  * candidate. An id past the bound, or a read that fails, stays in the alert
  * marked unconfirmed rather than being dropped: a monitor that goes quiet when
  * the database is struggling is the wrong way round.
@@ -725,11 +725,14 @@ async function confirmStalls(incidents, confirm, cfg) {
   if (!stall.length) return incidents;
   const candidates = [...new Set(stall.flatMap((i) => i.ids))];
   if (!confirm) return incidents.map((i) => (STILL_STUCK[i.kind] ? { ...i, unconfirmed: true } : i));
-  const checked = candidates.slice(0, cfg.confirmMax);
+  // Pages of confirmMax ids, at most confirmPages of them: a class's evening rounds come 50 at a time (30 Nov 2026,
+  // bd-ilfwxy.1) and a single 25-id read left half of them alerted "not confirmed".
+  const checked = candidates.slice(0, cfg.confirmMax * cfg.confirmPages);
   let status;
   let neverOwed;
   try {
-    const rows = await confirm(checked);
+    const rows = [];
+    for (let k = 0; k < checked.length; k += cfg.confirmMax) rows.push(...((await confirm(checked.slice(k, k + cfg.confirmMax))) || []));
     status = new Map((rows || []).map((r) => [r.id, r.status]));
     neverOwed = new Set((rows || []).filter((r) => NEVER_OWED_SOURCES.has(r.source)).map((r) => r.id));
   } catch (err) {

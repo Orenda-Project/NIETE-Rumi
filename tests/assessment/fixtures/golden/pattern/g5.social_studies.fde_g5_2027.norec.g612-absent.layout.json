@@ -158,6 +158,7 @@
             "lines": 10,
             "book_page": null,
             "word_bank": false,
+            "fixed_page": 60,
             "title_en": "Map of Pakistan (paste or photocopy a blank outline map; label here)",
             "title_ur": "پاکستان کا نقشہ (خالی خاکہ چسپاں یا فوٹو کاپی کریں؛ نشاندہی یہاں کریں)",
             "supply_en": "Map of Pakistan",

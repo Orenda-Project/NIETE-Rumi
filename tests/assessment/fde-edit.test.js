@@ -295,7 +295,8 @@ describe('the edit routes answer for a board-pattern paper as for a plain one (E
     mockDb.tables.assessment_papers = [paper({ exam_json: plain })];
     const out = await Editor.questions({ userId: U, paperId: 'v1' });
     expect(Object.keys(out.paper).sort()).toEqual(
-      ['chapterNumber', 'grade', 'marks', 'paperId', 'questionCount', 'rtl', 'subject', 'version'],
+      // bd-ylyr8f: `pictures` says whether she may add her own pictures; it is not a pattern key.
+      ['chapterNumber', 'grade', 'marks', 'paperId', 'pictures', 'questionCount', 'rtl', 'subject', 'version'],
     );
   });
 

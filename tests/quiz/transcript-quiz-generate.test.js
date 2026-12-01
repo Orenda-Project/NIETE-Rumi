@@ -3,6 +3,12 @@
  * bd-mg9c7.11 — the generate step: author → validate → store → PDF → link →
  * three paced teacher messages. Idempotent per step, honest on failure.
  */
+// bd-t9mxp.1 — the hand-out here is the open-window one; the 24 h window guard has its own suite.
+jest.mock('../../bot/shared/services/quiz/quiz-delivery.service', () => {
+  const Actual = jest.requireActual('../../bot/shared/services/quiz/quiz-delivery.service');
+  Actual._hasOpenMessageWindow = async () => true;
+  return Actual;
+});
 jest.mock('../../bot/shared/config/supabase', () => ({ from: jest.fn() }));
 jest.mock('../../bot/shared/services/whatsapp.service', () => ({
   sendMessage: jest.fn().mockResolvedValue(true),
@@ -134,14 +140,16 @@ describe('process — happy path', () => {
   });
 
   test('the language SHE chose outranks the subject rule', async () => {
-    // An Urdu-subject lesson: the rule says 'ur'. She asked for English on the
-    // language ask, and that is what the row carries.
+    // A social-studies lesson: the rule says 'ur'. She asked for English on the
+    // language ask, and that is what the row carries. (Urdu and Islamiyat are
+    // never asked, so their row's language is only a door's default and the
+    // rule wins: transcript-quiz-home-urdu-language.test.js, bd-6sob7g.)
     const Digest = require('../../bot/shared/services/quiz/transcript-quiz-digest.service');
     Digest.run.mockResolvedValue({
-      digest: { ...DIGEST, subject: 'urdu' }, grade: '4', gradeSource: 'profile', lpHint: null, model: 'm', costUsd: 0.001,
+      digest: { ...DIGEST, subject: 'sst' }, grade: '4', gradeSource: 'profile', lpHint: null, model: 'm', costUsd: 0.001,
     });
     Author.author.mockResolvedValue({ questions: EIGHT, model: 'm', costUsd: 0.01, latencyMs: 100, lessonSummary: LESSON_SUMMARY });
-    wire({ quiz: { ...QUIZ, subject: 'urdu', language: 'en', meta: { grade: '4', step: 'digest' } } });
+    wire({ quiz: { ...QUIZ, subject: 'sst', language: 'en', meta: { grade: '4', step: 'digest' } } });
 
     await Gen.process(QID, {});
     expect(Author.author).toHaveBeenCalledWith(expect.objectContaining({ language: 'en' }));

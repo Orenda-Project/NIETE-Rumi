@@ -207,7 +207,7 @@ function liveEnd({ userId, liveId, drops, bytesSent }) { return post('live/end',
 function liveTaps({ userId, coachingSessionId, taps }) { return post('live/taps', { userId, coachingSessionId, taps }); }
 
 module.exports = {
-  presignUpload, piecesBegin, piecesSign, piecesJoin, startSession, submitReflection, answerClassCheck, recentPlans,
+  PIECES_JOIN_TIMEOUT_MS, presignUpload, piecesBegin, piecesSign, piecesJoin, startSession, submitReflection, answerClassCheck, recentPlans,
   pendingRecordings, checkDuplicate, // bd-c5reix
   startObservation, observeLessonQuestion, observeRecentPlans, listObservations, observationView, getObservationDraft,
   saveObservationDraft, observationTalkGuide, startObservationTalk, retryObservationTalk,

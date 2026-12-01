@@ -494,7 +494,11 @@ async function mark(query, userId, id, set, now = new Date()) {
     return markQuizOfferOpened(query, userId, parsed.ref, now.getTime());
   }
   const { rows } = await query(updateSql(parsed.kind, set), [parsed.ref, userId]);
-  return (rows || []).length ? { ok: true } : { ok: false, code: 'NOT_FOUND' };
+  if ((rows || []).length) return { ok: true };
+  // bd-m8zwt1.14 — the viewer settles every plan it shows, but only a plan she waited for in the app has a portal
+  // delivery row: her own plan, a cached one or one from WhatsApp has none. Nothing to mark, not a 404 on every open
+  // (the open itself is in niete_lp_opens). A paper keeps NOT_FOUND: only papers she asked for here are ever told.
+  return parsed.kind === 'lesson' ? { ok: true, marked: false } : { ok: false, code: 'NOT_FOUND' };
 }
 
 /** She closed the banner (X, or went to Home from it). Written once; a later call changes nothing. */

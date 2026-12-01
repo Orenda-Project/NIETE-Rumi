@@ -38,7 +38,15 @@ const BATCH_ROWS = 1000;
 const PAUSE_MS = 500;
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 /** The measures this job can read from the database (ab_tracker_metric_rows); any other is skipped and counted. */
-const DB_METRICS = { plan_fidelity: 'day', teachers_coming_back: 'week', child_quiz_objectives_secured: 'day', send_failures: 'day' };
+const DB_METRICS = {
+  plan_fidelity: 'day', teachers_coming_back: 'week', child_quiz_objectives_secured: 'day', send_failures: 'day', child_came_back_7d: 'day',
+};
+/**
+ * Measures that follow each unit for N days after its period (child_came_back_7d: did the child finish another quiz
+ * in the 7 days after the first?). Their window ends N + 1 days back, so only complete follow-ups are read and no
+ * partial value is written as final; ab_tracker_metric_rows holds back unfinished periods too (V1.10.15).
+ */
+const FOLLOW_UP_DAYS = { child_came_back_7d: 7 };
 
 /** On or off. true, or a well-formed {"at":"HH:MM"} (the pre-cadence value; its time is no longer used). */
 function parseSwitch(value) {
@@ -58,11 +66,12 @@ const isFullDay = (test, today) => monday(today) === today || today === test.rea
 /**
  * The window a test's measure is re-read for: {from, to} (Pakistan dates, to = today), or null before day one.
  * Usually from LOOKBACK_DAYS back; on a full day (and fullAllowed) from start_on (weekly: its Monday), full: true.
+ * A measure with a follow-up of N days ends its window N + 1 days back (the last period whose follow-up is over).
  */
-function windowFor(test, kind, today, fullAllowed = true) {
-  const to = today;
+function windowFor(test, kind, today, fullAllowed = true, followUpDays = 0) {
+  const to = followUpDays ? addDays(today, -(followUpDays + 1)) : today;
   const full = fullAllowed && isFullDay(test, today);
-  let from = full ? test.start_on : addDays(today, -LOOKBACK_DAYS);
+  let from = full ? test.start_on : addDays(to, -LOOKBACK_DAYS);
   if (test.start_on > from) from = test.start_on;
   if (kind === 'week') from = monday(from) < test.start_on ? monday(test.start_on) : monday(from);
   if (from > to) return null;
@@ -106,7 +115,7 @@ async function rollup({ reader, writer, today, fullAllowed, sleep, pauseMs, batc
   for (const t of tests) {
     for (const metric of t.metric_ids || []) {
       const kind = DB_METRICS[metric];
-      const w = kind ? windowFor(t, kind, today, fullAllowed) : null;
+      const w = kind ? windowFor(t, kind, today, fullAllowed, FOLLOW_UP_DAYS[metric] || 0) : null;
       if (!w) { counts.skipped_metrics += 1; continue; }
       if (w.full) counts.full_windows += 1;
       for (const s of slices(w)) {
@@ -191,5 +200,5 @@ async function run(deps = {}) {
 }
 
 module.exports = {
-  run, parseSwitch, windowFor, isFullDay, slices, SWITCH_KEY, TICK_KEY, DB_METRICS, BATCH_ROWS, PAUSE_MS, TICK_MIN, LOOKBACK_DAYS, SLICE_DAYS,
+  run, parseSwitch, windowFor, isFullDay, slices, SWITCH_KEY, TICK_KEY, DB_METRICS, FOLLOW_UP_DAYS, BATCH_ROWS, PAUSE_MS, TICK_MIN, LOOKBACK_DAYS, SLICE_DAYS,
 };

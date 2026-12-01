@@ -1680,6 +1680,12 @@ app.post('/webhook', WebhookSignature.requireMetaSignature({ route: 'webhook', r
           log: (event, data) => logToFile('🎬 HoS broadcast video tap', { event, ...data, userId: user?.id || null }),
         });
       }
+      // bd-t9mxp.1 — "Send it" on the document_ready template (a quiz sheet or register held back by a closed
+      // 24 h window). MUST stay above the bd-kggts fallthrough. The tap reopens the window; the handler re-runs
+      // that delivery to the tapper through its owning path (doc-ready-tap.js).
+      else if (buttonPayload && buttonPayload.startsWith('doc_ready_')) {
+        await require('./shared/services/doc-ready-tap').handleTap(buttonPayload, from, user);
+      }
       // "Make a quiz" on the coaching report template (closed window): the payload names the session; the tap is the yes.
       else if (buttonPayload && buttonPayload.startsWith('tqr_')) {
         const TranscriptQuizOffer = require('./shared/services/quiz/transcript-quiz-offer.service');

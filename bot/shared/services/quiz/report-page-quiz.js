@@ -34,11 +34,15 @@
 const SETTING = 'quiz_offer_closed_window';
 const HELD_REASON = 'window_closed';
 // The generate job's phone for a quiz made in the page: never a number, so no step sends it anything.
-const PAGE_NO_SEND = 'report_page:no_send';
+const { PAGE_NO_SEND } = require('./page-no-send');
 // A tap on a held row reads as "making" for this long, until the offer job turns the row.
 const TAP_FRESH_MS = 10 * 60 * 1000;
 const LANGS = Object.freeze(['ur', 'en']);
-const SURFACES = Object.freeze(['cq', 'cr']);
+// cq: the /cq page; cr: the block on the /cr report; portal: the block on the teacher's coaching screen in the portal / app
+const SURFACES = Object.freeze(['cq', 'cr', 'portal']);
+// The portal / app coaching screen's block: { "mode": "inline" | "page" }. Missing, not an object or unreadable = off.
+const PORTAL_SETTING = 'quiz_portal_report_block';
+const PORTAL_MODES = Object.freeze(['inline', 'page']);
 
 const OFF = Object.freeze({ reportPage: false, pageTemplate: null });
 /** Meta template names: lowercase letters, digits and underscores. */
@@ -70,6 +74,29 @@ async function readParts(db) {
 /** One read through the given client: report_page. Throws on a failed read (the caller decides: off). */
 async function fetchFrom(db) {
   return (await readParts(db)).reportPage;
+}
+
+/** { on, mode } from quiz_portal_report_block's value. Pure; anything unexpected is off; an unknown mode is inline. */
+function parsePortalBlock(value) {
+  let v = value;
+  if (typeof v === 'string') {
+    try { v = JSON.parse(v); } catch (_) { return { on: false, mode: null }; }
+  }
+  if (!v || typeof v !== 'object' || Array.isArray(v) || v.on === false) return { on: false, mode: null };
+  return { on: true, mode: PORTAL_MODES.includes(v.mode) ? v.mode : 'inline' };
+}
+
+/**
+ * The portal's question: is the block on? Both rows in one read; the block needs the /cq pages it embeds
+ * (quiz_offer_closed_window.report_page) as well as its own row. Throws on a failed read (the caller treats it as off).
+ */
+async function fetchPortalBlock(db) {
+  const { data, error } = await db.from('app_settings').select('key,value').in('key', [SETTING, PORTAL_SETTING]);
+  if (error) throw new Error(error.message || 'app_settings read failed');
+  const rows = data || [];
+  const valueOf = (k) => { const r = rows.find((x) => x.key === k); return r ? r.value : undefined; };
+  const block = parsePortalBlock(valueOf(PORTAL_SETTING));
+  return block.on && parseParts(valueOf(SETTING)).reportPage ? block : { on: false, mode: null };
 }
 
 let botSwitch = null;
@@ -109,6 +136,7 @@ function defaults() {
     log: (event, props) => require('../../utils/structured-logger').logEvent(event, props),
     presign: (key) => require('../../storage/r2').getPresignedGetUrl(key, 3600),
     preview: (code, ids) => require('./web-quiz-link').previewLink(code, ids),
+    eligible: (ids) => require('./transcript-quiz-offer.service').quizEligibleSession(ids),
     now: () => Date.now(),
   };
   /* eslint-enable global-require */
@@ -135,6 +163,12 @@ async function quizOf(d, sessionId) {
   return data || null;
 }
 
+// A model or provider fault: making it again can come out differently (the set /quiz remakes, quiz-sources.js), so
+// the page offers "Try again", at most MAX_PAGE_RETRIES times per quiz. A lesson-side cause keeps the /quiz line.
+const RETRY_REASONS = new Set(['model_failed', 'validator_failed', 'key_conflict', 'key_disagreement', 'queue_failed', 'generate_failed']);
+const MAX_PAGE_RETRIES = 2;
+const failureReasonOf = (meta) => require('./quiz-sources').failureReasonOf(meta); // eslint-disable-line global-require
+
 const isHeld = (q) => Boolean(q && q.status === 'skipped' && q.meta && q.meta.skip_reason === HELD_REASON);
 const byPage = (q) => Boolean(q && q.meta && q.meta.made_via === 'page');
 
@@ -148,6 +182,19 @@ async function questionsOf(d, quizId) {
     options: ['a', 'b', 'c', 'd'].filter((k) => typeof r[`option_${k}`] === 'string' && r[`option_${k}`].trim())
       .map((k) => ({ key: k.toUpperCase(), text: r[`option_${k}`], correct: String(r.correct_option || '').toUpperCase() === k.toUpperCase() })),
   }));
+}
+
+/** True when the children's code no longer opens (switched off or past its expiry). A failed read = open, as today. */
+async function codeClosed(d, shareCodeId) {
+  if (!shareCodeId) return false;
+  try {
+    const { data, error } = await d.db().from('quiz_share_codes').select('active, expires_at').eq('id', shareCodeId).maybeSingle();
+    if (error || !data) return false;
+    const expiry = Date.parse(data.expires_at || '');
+    return data.active === false || (Number.isFinite(expiry) && expiry < d.now());
+  } catch (_) {
+    return false;
+  }
 }
 
 /**
@@ -176,19 +223,43 @@ async function stateOf(d, q) {
     return {
       state: 'ready', page, quizId: q.id, message: meta.student_message, topic: q.topic || null, language: q.language || null,
       questions: await questionsOf(d, q.id), pdf: Boolean(meta.pdf_key), preview: preview || null,
+      ...(await codeClosed(d, meta.share_code_id) ? { closed: true } : {}),
     };
   }
   if (page && (q.status === 'failed' || q.status === 'skipped')) {
-    return { state: 'failed', page, reason: meta.skip_reason || meta.error || 'generate_failed' };
+    const reason = q.status === 'failed' ? failureReasonOf(meta) : (meta.skip_reason || 'generate_failed');
+    if (!RETRY_REASONS.has(reason)) return { state: 'failed', page, reason };
+    const remakes = Number(meta.page_remakes) || 0;
+    return remakes < MAX_PAGE_RETRIES
+      ? { state: 'failed', page, reason, retry: true, remakes } : { state: 'failed', page, reason, capped: true };
   }
   return { state: 'none', page };
 }
 
+/**
+ * The portal's coaching screen offers a quiz for any lesson that can take one, not only one a closed window held: a
+ * lesson with no quiz row yet, that the offer itself would take (quizEligibleSession), reads as held there, while
+ * quiz_portal_report_block is on. /cq and /cr are unchanged.
+ */
+async function freshForPortal(d, { q, sessionId, userId, surface }) {
+  if (surface !== 'portal' || q) return false;
+  try {
+    // any /cq token can post surface=portal: the door opens only while the block's own row is on (a failed read = off)
+    if (!(await fetchPortalBlock(d.db())).on) return false;
+    return Boolean(await d.eligible({ coachingSessionId: sessionId, userId }));
+  } catch (_) {
+    return false;
+  }
+}
+
 /** The page's state for this session, for its own teacher only (null = not theirs). */
-async function pageState({ sessionId, userId }, deps = {}) {
+async function pageState({ sessionId, userId, surface }, deps = {}) {
   const d = { ...defaults(), ...deps };
   if (!(await ownedSession(d, sessionId, userId))) return null;
-  return stateOf(d, await quizOf(d, sessionId));
+  const q = await quizOf(d, sessionId);
+  const state = await stateOf(d, q);
+  if (state.state === 'none' && await freshForPortal(d, { q, sessionId, userId, surface })) return { state: 'held', page: false };
+  return state;
 }
 
 /**
@@ -206,7 +277,10 @@ async function makeFromPage({ sessionId, userId, surface }, deps = {}) {
   }
   const q = await quizOf(d, sessionId);
   const before = await stateOf(d, q);
-  if (before.state !== 'held') return before;
+  if (before.state === 'failed' && before.retry) return retryFromPage(d, { q, session, sessionId, userId, where, reason: before.reason });
+  // the portal's door on a lesson with no quiz yet: the same accepted offer job; its claim keeps one quiz per lesson
+  const fresh = before.state === 'none' && await freshForPortal(d, { q, sessionId, userId, surface: where });
+  if (before.state !== 'held' && !fresh) return before;
   const tapAt = new Date(d.now()).toISOString();
   if (isHeld(q)) {
     await d.db().from('quizzes').update({ meta: { ...(q.meta || {}), page_make_at: tapAt, page_surface: where } })
@@ -217,6 +291,28 @@ async function makeFromPage({ sessionId, userId, surface }, deps = {}) {
     coachingSessionId: sessionId, userId, phone, accepted: true, page: true, tapAt, surface: where, source: 'offer',
   }, { delaySeconds: 0 });
   safeLog(d, 'transcript_quiz.page_make_tap', { coachingSessionId: sessionId, quizId: q ? q.id : null, surface: where });
+  return { state: 'making', page: true };
+}
+
+/**
+ * "Try again" after a model fault: the row goes back to held, marked as tapped, in one conditional write (a double tap
+ * moves it once), and the offer job is queued with the retry's count, which the offer carries onto the revived row.
+ */
+async function retryFromPage(d, { q, session, sessionId, userId, where, reason }) {
+  const meta = q.meta || {};
+  const remakes = (Number(meta.page_remakes) || 0) + 1;
+  const tapAt = new Date(d.now()).toISOString();
+  const { data: moved } = await d.db().from('quizzes').update({
+    status: 'skipped',
+    meta: { step: 'skipped', skip_reason: HELD_REASON, held_path: meta.held_path || null, made_via: 'page',
+      page_make_at: tapAt, page_surface: where, page_remakes: remakes, page_last_failure: reason },
+  }).eq('id', q.id).eq('status', q.status).select('id');
+  if (!moved || !moved.length) return stateOf(d, await quizOf(d, sessionId));
+  const phone = String((session.users && session.users.phone_number) || '').replace(/\D/g, '');
+  await d.queueJob(sessionId, 'quiz_offer', {
+    coachingSessionId: sessionId, userId, phone, accepted: true, page: true, tapAt, surface: where, source: 'offer', remakes,
+  }, { delaySeconds: 0 });
+  safeLog(d, 'transcript_quiz.page_make_tap', { coachingSessionId: sessionId, quizId: q.id, surface: where, retry: true, remakes });
   return { state: 'making', page: true };
 }
 
@@ -246,6 +342,7 @@ async function pdfFor({ sessionId, userId }, deps = {}) {
 function _resetCache() { if (botSwitch) botSwitch.reset(); }
 
 module.exports = {
-  SETTING, PAGE_NO_SEND, LANGS, SURFACES, parseParts, parseSwitch, fetchFrom, pageOffer, botSwitchOn,
+  SETTING, PORTAL_SETTING, PAGE_NO_SEND, LANGS, SURFACES, parseParts, parseSwitch, fetchFrom, parsePortalBlock,
+  fetchPortalBlock, pageOffer, botSwitchOn,
   pageState, makeFromPage, chooseLanguage, pdfFor, _resetCache,
 };
