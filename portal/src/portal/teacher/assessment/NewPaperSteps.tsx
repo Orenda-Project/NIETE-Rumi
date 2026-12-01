@@ -26,6 +26,7 @@ import { usePicks } from './store';
 import { readLink, readTopicLink, reportPicks, topicPicks } from './linkPicks';
 import { clearTopics, topicsApply } from './topics';
 import { useJobs } from './useJobs';
+import { useReloadIfStale } from '@/lib/staleBuild';
 import {
   CheckRow, Chip, Choice, CountRow, Label, ListCard, LoadState, PRIMARY, StepFrame, SwitchRow, Tabs,
 } from './ui';
@@ -70,6 +71,7 @@ const doorPick = (pattern: string | null): Partial<Picks> => (pattern
 /* ── 1 Class ─────────────────────────────────────────────────────────────── */
 
 export function ClassStep() {
+  useReloadIfStale(); // bd-nr8mrm.11 — a tab open across a deploy starts her paper on the new app
   const C = useCopy(ASSESSMENT);
   const [p, set] = usePicks();
   const navigate = useNavigate();
@@ -582,6 +584,7 @@ export function QuestionsStep() {
 /* ── 6 Check and make ────────────────────────────────────────────────────── */
 
 export function CheckStep() {
+  useReloadIfStale(); // and makes it on the new app; her picks survive the reload (sessionStorage)
   const [p] = usePicks();
   if (isFde(p)) return <FdeCheck />;
   return <PlainCheck />;
