@@ -999,6 +999,16 @@ Feature: Teacher lesson plans
     Then the plan is made and is not refused with OWN_NEEDS_BOARD
     And a plan that says "بورڈ پر لکھیں" is still refused
 
+  # bd-ehz254.26 (1 Dec) — prod refused an own plan on "looks at the price board picture" (p.107): a shop's price
+  # board in the book is not her board. Unit proof: tests/lp612/bd-ehz254-26-price-board.test.js.
+  # parked: same as OWN18 — the web lane has no driver for a model-written own plan; unit proof covers the gate.
+  @OWN19 @draft @config-gated
+  Scenario: A grades 1-5 own plan that reads a price board in the book picture is not refused as a board use
+    Given portal_lp_make_own is on and she did not tick Board in her answers
+    When she makes her own plan for a lesson whose book picture shows a shop's price board
+    Then the plan is made and is not refused with OWN_NEEDS_BOARD
+    And a plan that says "write the total on the board" is still refused
+
   # bd-zrdvmi.70 (25 Nov) — ICT feedback sheet rows 986 and 984: no copy of a plan to read without internet once
   # WhatsApp PDFs were switched off for ICT and GB (21 Nov). The plan screen's button saves the PDF on her phone.
   # Component proof: ViewerPage.download.test.tsx, lessonPlanOpen.test.ts; server: tests/portal/bd-zrdvmi.70-download-pdf.test.js.
