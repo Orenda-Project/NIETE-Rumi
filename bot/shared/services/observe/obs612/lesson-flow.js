@@ -48,9 +48,9 @@ function tapFor(t, grade, subject) {
   const g = Number(grade);
   if (BANDS.primary.includes(g)) return `o612:g:${t.kind}:${t.ref}:${g}`;
   // bd-31ziu8: a High lesson named with its subject (FICO-S) is a subject tap; without one, a class tap as before.
-  if (BANDS.high.includes(g) && O.normSubject(subject)) return `o612:s:${t.kind}:${t.ref}:${g}:${O.normSubject(subject)}`;
+  if (BANDS.high.includes(g) && O.normSubject(subject) && O.subjectOffered(g, subject)) return `o612:s:${t.kind}:${t.ref}:${g}:${O.normSubject(subject)}`;
   if (BANDS.high.includes(g)) return `o612:g:${t.kind}:${t.ref}:${g}`;
-  if (BANDS.middle.includes(g) && O.normSubject(subject)) return `o612:s:${t.kind}:${t.ref}:${g}:${O.normSubject(subject)}`;
+  if (BANDS.middle.includes(g) && O.normSubject(subject) && O.subjectOffered(g, subject)) return `o612:s:${t.kind}:${t.ref}:${g}:${O.normSubject(subject)}`;
   return null;
 }
 
@@ -84,7 +84,7 @@ function subjectData(s, grade) {
     heading: s.lf_subject_heading,
     grade_name: s.grade_row(grade),
     lbl: s.lf_subject_label,
-    options: O.SUBJECTS.map((sub) => ({
+    options: O.subjectsFor(grade).map((sub) => ({
       id: sub.key,
       title: s.subjects[sub.key] || sub.label,
       ...(sub.key === 'science' ? { description: s.science_desc } : {}),

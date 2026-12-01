@@ -240,7 +240,7 @@ function lessonOfArg(lesson) {
   // rubric stays FICO17 v6 (lessonIsPrimary); the class is only recorded (`observed`). Anything else is dropped.
   if (lesson.primary === true) {
     const pg = O.normGrade(lesson.grade);
-    const ps = O.normSubject(lesson.subject);
+    const ps = pg !== null && O.subjectOffered(pg, lesson.subject) ? O.normSubject(lesson.subject) : null;
     const observed = pg !== null && pg >= 1 && pg <= O.PRIMARY_MAX_GRADE ? { grade: pg, subject: ps || null } : null;
     return { primary: true, grade: null, subject: null, ...(observed ? { observed } : {}) };
   }
@@ -248,8 +248,8 @@ function lessonOfArg(lesson) {
   if (g === null || g <= O.PRIMARY_MAX_GRADE) return null;
   // bd-ra8xu.40 (operator, 12 Nov ~11:00): grades 9-12 stay on FICO, like grades 1-5: no subject, no FDE tool.
   // bd-31ziu8: the subject named is kept aside (named_subject) for a FICO-S visit, which decideStamp reads.
-  if (!O.isFdeGrade(g)) return { primary: true, grade: g, subject: null, named_subject: O.normSubject(lesson.subject) };
-  if (!O.normSubject(lesson.subject)) return null;
+  if (!O.isFdeGrade(g)) return { primary: true, grade: g, subject: null, named_subject: O.subjectOffered(g, lesson.subject) ? O.normSubject(lesson.subject) : null };
+  if (!O.normSubject(lesson.subject) || !O.subjectOffered(g, lesson.subject)) return null;
   // obs612/visit.js lessonFrom, from the pure rubric module (visit.js loads the database client at require time).
   const t = O.toolFor(g, lesson.subject);
   if (!t) return null;
@@ -395,7 +395,11 @@ async function classQuestion({ userId }, deps) {
     grades: O.GRADES.filter((g) => g > O.PRIMARY_MAX_GRADE),
     // bd-ra8xu.40: only FDE's grades (6-8) ask the subject; grades 9-12 are FICO lessons (FICO-S: all of 6-12).
     subjectGrades: ficoS ? O.FICO_S_GRADES.slice() : O.FDE_GRADES.slice(),
-    subjects: O.SUBJECTS.map((x) => x.key),
+    // The subjects offered for every grade; bd-0kkp3i (queue #338): the grade-scoped ones (Education and
+    // Tarjuma-tul-Quran, grades 11-12; no book behind them) come apart, as { '11': [keys], '12': [keys] }, so an older
+    // portal bundle that reads only `subjects` is unchanged.
+    subjects: O.SUBJECTS.filter((x) => !x.grades).map((x) => x.key),
+    extraSubjects: require('../../config/no-book-subjects').byGrade(),
   };
 }
 

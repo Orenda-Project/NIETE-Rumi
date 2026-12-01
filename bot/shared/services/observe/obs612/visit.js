@@ -114,7 +114,8 @@ function parseTap(id) {
     return { step, kind, ref, grade: g };
   }
   const g = O.normGrade(gradeRaw);
-  if (g === null || g <= O.PRIMARY_MAX_GRADE || !O.normSubject(subject)) return null;
+  // bd-0kkp3i: a grade-scoped subject (Education, Tarjuma-tul-Quran: grades 11-12) is refused for any other grade.
+  if (g === null || g <= O.PRIMARY_MAX_GRADE || !O.normSubject(subject) || !O.subjectOffered(g, subject)) return null;
   return { step, kind, ref, grade: g, subject };
 }
 
@@ -149,7 +150,7 @@ async function askClass(user, to, { kind, ref, teacherName = null, ficoS = false
 
 async function askSubject(user, to, { kind, ref, grade }) {
   const s = S(user);
-  const rows = O.SUBJECTS.map((sub) => ({
+  const rows = O.subjectsFor(grade).map((sub) => ({
     id: `o612:s:${kind}:${ref}:${grade}:${sub.key}`,
     title: cap(s.subjects[sub.key] || sub.label, 24),
     ...(sub.key === 'science' ? { description: cap(s.science_desc, 72) } : {}),
