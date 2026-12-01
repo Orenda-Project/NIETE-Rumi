@@ -26,7 +26,8 @@ jest.mock('../../bot/shared/config/supabase', () => ({
   from: () => ({ select: () => ({ in: async () => ({ data: [], error: null }) }) }),
 }));
 
-const TODAY = 'openai/gpt-5-mini-2025-08-07';
+// Both jobs' registry model since bd-lk7e3f.31.5 (gpt-5-mini shuts down on 11 Dec 2026).
+const TODAY = 'openai/gpt-6-luna';
 const MOVED = 'openai/gpt-4o';
 
 let sent; // every vendor completion: which consumer's prompt, and which model it went to
@@ -127,7 +128,7 @@ describe('the coach\'s debrief guide and feedback card are their own job (bd-gr4
     expect(JOBS['coaching.observeDebrief']).toEqual(expect.objectContaining({
       env: null, default: JOBS['coaching.completeJson'].default, site: 'shared/services/observe/observe-debrief.service.js',
     }));
-    expect(modelFor('coaching.observeDebrief')).toBe('gpt-5-mini-2025-08-07');
+    expect(modelFor('coaching.observeDebrief')).toBe('gpt-6-luna');
     expect(JSON_REPAIRED_BY_CALLER['coaching.observeDebrief']).toBe(JSON_REPAIRED_BY_CALLER['coaching.completeJson']);
   });
 });

@@ -148,3 +148,32 @@ describe('ledger', () => {
     expect(await Ledger.readArm(KID)).toBeNull();
   });
 });
+
+describe('phone group reads (bd-ek4vxb.4)', () => {
+  const SIB = '33333333-3333-4333-8333-333333333333';
+  const OTHER = '44444444-4444-4444-8444-444444444444';
+  const S = 'quiz_sessions';
+  const sess = (id, studentId, device) => ({ id, student_id: studentId, device_ref: device, quiz_id: 'qz' });
+  test('devicesOf: the distinct phones this child played on, no nulls', async () => {
+    use({ [S]: [sess('1', KID, 'd1'), sess('2', KID, 'd1'), sess('3', KID, 'd2'), sess('4', KID, null), sess('5', SIB, 'd9')] }, {}, [...STRICT, S]);
+    expect((await Pool.devicesOf(KID)).sort()).toEqual(['d1', 'd2']);
+  });
+  test('childrenOn: the other children seen on those phones, never the child, and no read without a phone', async () => {
+    const fake = use({ [S]: [sess('1', KID, 'd1'), sess('2', SIB, 'd1'), sess('3', SIB, 'd1'), sess('4', OTHER, 'd7')] }, {}, [...STRICT, S]);
+    expect(await Pool.childrenOn(['d1'], KID)).toEqual([SIB]);
+    const before = fake.calls.length;
+    expect(await Pool.childrenOn([], KID)).toEqual([]);
+    expect(fake.calls.length).toBe(before);
+  });
+  test('readArmsOf: this test\'s rows for those children; none asked → no read; an error → []', async () => {
+    const fake = use({ ab_assignment: [
+      { test_id: 'ict-quiz-practice-door', unit_id: SIB, arm: 'b', block: 'dv:1' },
+      { test_id: 'other-test', unit_id: OTHER, arm: 'a', block: 'x' }] });
+    expect(await Ledger.readArmsOf([SIB, OTHER])).toEqual([expect.objectContaining({ unit_id: SIB, arm: 'b', block: 'dv:1' })]);
+    const before = fake.calls.length;
+    expect(await Ledger.readArmsOf([])).toEqual([]);
+    expect(fake.calls.length).toBe(before);
+    supabase.from = () => { throw new Error('down'); };
+    expect(await Ledger.readArmsOf([SIB])).toEqual([]);
+  });
+});

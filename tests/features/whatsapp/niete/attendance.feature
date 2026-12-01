@@ -136,8 +136,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # sender now builds the token "<userId>:classes" (class-entry.service.js classManagerFlowToken);
     # flow-type-detector names it class_manager and the webhook only logs it.
 
-  @e2e @wip @flow @P1 @ATT11
+  @unit-only @e2e @wip @flow @P1 @ATT11
   Scenario: A second paste that overlaps a longer paste on the same class still enrols every child
+    # @unit-only: needs two devices saving overlapping pastes into one class at the same moment; the lane drives one Flow at a time. Unit: tests/classes/add-students-long-race.test.js
     Given a teacher's class is part-way through a 20-child paste saved from another device
     When the teacher saves a second paste of 5 children in the class manager (/class)
     Then all 5 children are enrolled with roll numbers no other child holds
@@ -149,8 +150,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # child leap (max + 2, + 4 ...), so contention alone never fails a paste. Nothing is renumbered.
     # Mock: tests/classes/add-students-long-race.test.js. Flow screens are emulated on the mock lane.
 
-  @e2e @wip @flow @P1 @ATT12
+  @unit-only @e2e @wip @flow @P1 @ATT12
   Scenario: A paste that could not be added is named on the saved screen, never "nothing changed"
+    # @unit-only: needs an enrolment that fails part-way (a roll clash past every retry); nothing on the lane can force that inside the class-manager save. Unit: tests/classes/roster-add-failure-named.test.js
     Given a teacher saves a paste in the class manager (/class) and some children could not be enrolled
     When the Flow lands on its saved screen
     Then the heading says not everything was saved
@@ -159,8 +161,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # classStudentsNotAddedHeading (en + ur) on the existing SAVED fields; classNoChanges only when
     # nothing was asked for. Mock: tests/classes/roster-add-failure-named.test.js.
 
-  @e2e @wip @flow @P2 @ATT13
+  @obsolete @e2e @wip @flow @P2 @ATT13
   Scenario: /edit-class opens the roster editor
+    # OBSOLETE 2026-12-01 (bd-kbo9h0.20): no "edit class" trigger exists any more (edit-class-trigger.js is gone); the roster is edited inside /class. Kept (not deleted) for the audit trail.
     Given the NIETE bot chat is open on a TEACHER account with a class
     When I send "edit class"
     Then the bot opens the roster editor for that class (or asks which class if several)
@@ -194,8 +197,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     Then teachers 2 and 5 are marked absent and the bot asks me to verify
     # parseMarkingInput:103 — comma indices = absent → handleMarkingInput:169.
 
-  @e2e @wip @new @P1 @ATT17
+  @obsolete @e2e @wip @new @P1 @ATT17
   Scenario: A principal marks a teacher on leave and picks the leave type
+    # OBSOLETE 2026-12-01 (bd-kbo9h0.20): the leave TYPE step was removed on purpose (bd-2729: Present / Absent / Leave only; leave_type is written NULL). Kept (not deleted) for the audit trail.
     Given a principal is at the teacher-marking step
     When I reply "3L"
     Then the bot asks the leave type for teacher 3 (casual / sick / official)
@@ -271,15 +275,17 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # resolveRegisterChoice → OPEN_REGISTER, flowToken "<userId>:student".
     # "My teachers" is unchanged: MARK_TEACHERS, "<userId>:teacher:<schoolId>".
 
-  @e2e @wip @new @role-fork @edge @P3 @ATT24
+  @obsolete @e2e @wip @new @role-fork @edge @P3 @ATT24
   Scenario: The role fork tolerates casing and whitespace
+    # OBSOLETE 2026-12-01 (bd-kbo9h0.20): its precondition cannot exist: users_role_check admits only teacher | principal | coach | unregistered, so a padded or mixed-case role is refused at write. Kept (not deleted) for the audit trail.
     Given a principal whose users.role is stored as " PRINCIPAL " (mixed case, padded)
     When I send "attendance"
     Then I am still forked to the teacher-marking channel (not the student flow)
     # attendance-router.service.js:34 isPrincipal — role.trim().toLowerCase()==='principal'.
 
-  @e2e @wip @edge @P3 @ATT25
+  @obsolete @e2e @wip @edge @P3 @ATT25
   Scenario: A teacher can resume a recent unfinished attendance session
+    # OBSOLETE 2026-12-01 (bd-kbo9h0.20): there is no session recovery any more: "attendance" asks the method question again; the marking Flow keeps its own state for 30 min. Kept (not deleted) for the audit trail.
     Given a teacher started but did not finish an attendance session under 30 minutes ago
     When I send "attendance" again
     Then the bot offers to resume the session or start fresh
@@ -302,8 +308,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # attendance-delivery.service.js checkExistingSession (list+date+sessionType)
     # → friendly "already recorded".
 
-  @e2e @wip @excel @new @edge @destructive @P1 @ATT28
+  @unit-only @e2e @wip @excel @new @edge @destructive @P1 @ATT28
   Scenario: Two registers with the same file name, delivered at once, each reach their own school
+    # @unit-only: needs two principals at different schools saving in the same second so their same-named registers race on disk. Unit: tests/attendance/register-delivery-temp-race.test.js
     Given two principals at different schools whose monthly registers carry the same file name
     When both save attendance within the same second
     Then each principal receives the register of their own school — never the other school's names or marks
@@ -319,8 +326,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # tests/attendance/register-delivery-temp-race.test.js (real deliverRegister + real sendDocument,
     # Graph API faked to read the upload stream 200 ms late).
 
-  @e2e @wip @edge @P3 @ATT29
+  @obsolete @e2e @wip @edge @P3 @ATT29
   Scenario: "Edit" at verification returns to marking
+    # OBSOLETE 2026-12-01 (bd-kbo9h0.20): verification is the Flow's CONFIRM screen; there is no typed "edit" step (going back is the client's back arrow). Kept (not deleted) for the audit trail.
     Given a teacher (or principal) is at the verification step
     When I reply "edit"
     Then the bot returns me to the marking step with my current marks
@@ -345,8 +353,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
 
   # ═════════════════════════════════ NEGATIVE ══════════════════════════════════
 
-  @e2e @wip @voice @negative @P2 @ATT31
+  @obsolete @e2e @wip @voice @negative @P2 @ATT31
   Scenario: Text sent while awaiting a voice roll-call is redirected
+    # OBSOLETE 2026-12-01 (bd-kbo9h0.20): text is no longer intercepted while the voice wait is armed; it goes on to the general handlers and the wait stays armed. Kept (not deleted) for the audit trail.
     Given a teacher is at the voice marking step (AWAITING_VOICE_INPUT)
     When I send a text message instead of a voice note
     Then the bot asks me to send a voice note (or reply "2" to switch to tap)
