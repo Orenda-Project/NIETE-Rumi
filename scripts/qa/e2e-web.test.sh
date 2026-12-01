@@ -175,4 +175,11 @@ chk "W17h commit-ledger-row.sh is called twice in all: the single-run record + t
 # W5 — wired into npm, like e2e:mock.
 chk "W5 npm run e2e:web" "$(node -p "require('$ROOT/package.json').scripts['e2e:web']" 2>/dev/null)" "bash scripts/qa/e2e-web.sh"
 
+# W26 — a parallel run given --run-id names its children <id>-<feature> (bd-kbo9h0.18.3.1): commit-e2e names the
+# portal run so promote-auto can find its results; without it a parent was always parallel-<time>.
+pr=$(bash "$SH" portal-login,teacher-lessons --parallel --run-id MYRUN --print-plan 2>&1 | sed -nE 's|^RUN_DIR=.*/||p' | sort | tr '\n' ' ')
+chk "W26 --parallel --run-id names the children" "$pr" "MYRUN-portal-login MYRUN-teacher-lessons "
+pn=$(bash "$SH" portal-login,teacher-lessons --parallel --print-plan 2>&1 | sed -nE 's|^RUN_DIR=.*/||p' | grep -c '^parallel-')
+chk "W26b no --run-id keeps parallel-<time>" "$pn" "2"
+
 echo; echo "  $PASS passed, $FAIL failed"; [ "$FAIL" -eq 0 ]
