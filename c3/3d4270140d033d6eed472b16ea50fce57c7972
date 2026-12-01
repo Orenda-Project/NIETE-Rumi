@@ -8,3 +8,4 @@
 {"ts":"2026-11-29T05:59:39Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"c33d4270140d","branch":"bd-0q8b4x-main","user":""}
 {"ts":"2026-11-29T05:59:40Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"c33d4270140d","branch":"bd-0q8b4x-main","user":""}
 {"ts":"2026-11-30T03:16:08Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"c33d4270140d","branch":"bd-0q8b4x-main","user":""}
+{"ts":"2026-12-01T05:52:11Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"c33d4270140d","branch":"bd-0q8b4x-main","user":""}
