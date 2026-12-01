@@ -7,7 +7,8 @@
  *
  * Arm: QA's force_b list → B. Else the arm the ledger holds. Else a draw by phone group (assignArm, launch gate G1),
  * recorded only once the test is in ab/registry.json, so no child is pinned to the control arm before the test
- * starts. A child with no live phone binding draws on their own id (logged, no ids).
+ * starts. A child whose phone already carries a drawn child joins that child's group and arm; otherwise the group
+ * key is the phone binding, else the phone they play on (device_ref); with neither, their own id (logged, no ids).
  */
 const path = require('path');
 const AB = require('../../ab-assign.service');
@@ -36,12 +37,20 @@ async function armOf(flag, studentId) {
   if (flag.forceB.has(studentId)) return 'b';
   const held = await Ledger.readArm(studentId);
   if (held === 'a' || held === 'b') return held;
-  let bindings = [];
-  try { bindings = await Bindings.activeForChild(studentId); } catch (e) { warn(`bindings ${e.message}`); }
-  const g = Arm.groupKeyOf(bindings, studentId);
-  if (g.fallback) warn('unit fallback: no live phone binding, drawn on the child');
-  const arm = Arm.drawArm({ flag, studentId, groupKey: g.key, assign: (t) => AB.assignArm(t, { log: abLog }) });
-  if (registered()) await Ledger.writeArm(studentId, arm, g.key);
+  const devices = await Pool.devicesOf(studentId);
+  const joined = Arm.inherit(await Ledger.readArmsOf(await Pool.childrenOn(devices, studentId)));
+  if (joined && joined.meet) warn('groups meet: children drawn into different arms share a phone');
+  let arm; let key;
+  if (joined) ({ arm, block: key } = joined);
+  else {
+    let bindings = [];
+    try { bindings = await Bindings.activeForChild(studentId); } catch (e) { warn(`bindings ${e.message}`); }
+    const g = Arm.groupKeyOf(bindings, studentId, devices);
+    if (g.fallback) warn('unit fallback: no phone binding or device, drawn on the child');
+    key = g.key;
+    arm = Arm.drawArm({ flag, studentId, groupKey: key, assign: (t) => AB.assignArm(t, { log: abLog }) });
+  }
+  if (registered()) await Ledger.writeArm(studentId, arm, key);
   return arm;
 }
 

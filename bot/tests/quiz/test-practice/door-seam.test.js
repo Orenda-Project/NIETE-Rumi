@@ -18,6 +18,8 @@ const Door = require('../../../shared/services/quiz/test-practice/door');
 
 const KID = '11111111-1111-4111-8111-111111111111';
 const NOW = new Date('2026-11-27T06:00:00Z');
+const SIB = '33333333-3333-4333-8333-333333333333';
+const REG = { ok: true, entries: [{ test_id: 'ict-quiz-practice-door', flag_key: 'ab_quiz_practice_door', card_sha256: 'f'.repeat(64) }] };
 const st = T.signSession({ sessionId: 's1', deviceRef: 'dev-1', shareCodeId: 'sc1' });
 const score = { score: { correct: 2, total: 5, pct: 40 } };
 const lpQuiz = (o = {}) => ({ id: 'qz', teacher_id: 't1', grade: '3', subject: 'English', topic: 'Nouns', quiz_source: 'lp_v8', status: 'sent', created_at: '2026-11-01T00:00:00Z',
@@ -25,11 +27,11 @@ const lpQuiz = (o = {}) => ({ id: 'qz', teacher_id: 't1', grade: '3', subject: '
 
 let fake;
 function seed(opts = {}) {
-  const { session = {}, quiz = {}, ledger = [], rounds = [], bindings = [] } = opts;
+  const { session = {}, quiz = {}, ledger = [], rounds = [], bindings = [], extraSessions = [] } = opts;
   const flag = 'flag' in opts ? opts.flag : { on: true, force_b: [KID] };
   const db = {
     app_settings: flag === undefined ? [] : [{ key: 'ab_quiz_practice_door', value: flag }],
-    quiz_sessions: [{ id: 's1', student_id: KID, user_id: null, invited_by_student_id: null, share_code_id: 'sc1', quiz_id: 'qz', ...session }],
+    quiz_sessions: [{ id: 's1', student_id: KID, user_id: null, invited_by_student_id: null, share_code_id: 'sc1', quiz_id: 'qz', ...session }, ...extraSessions],
     quizzes: [lpQuiz(quiz), ...rounds],
     ab_assignment: ledger,
     child_phone_bindings: bindings,
@@ -87,6 +89,10 @@ describe('switch on', () => {
   });
   test('unregistered: the draw serves A and nothing is written (no child is pinned to A before the test starts)', async () => {
     seed({ flag: true });
+    // ab/registry.json now lists this test, so pin both reads to a registry without it.
+    jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [] });
+    const real = AB.assignArm;
+    jest.spyOn(AB, 'assignArm').mockImplementation((t, o) => real(t, { ...o, repoRoot: require('os').tmpdir() }));
     expect(await field()).toEqual({});
     expect(fake.db.ab_assignment).toEqual([]);
   });
@@ -107,6 +113,43 @@ describe('switch on', () => {
     const draw = jest.spyOn(AB, 'assignArm').mockReturnValue('a');
     expect(await field()).toEqual({});
     expect(draw.mock.calls[0][0].unitId).toMatch(/^pg:[0-9a-f]{32}$/);
+  });
+  test('no binding: the draw is on the phone the child plays on (quiz_sessions.device_ref), recorded under that key', async () => {
+    seed({ flag: true, session: { device_ref: 'dev-1' } });
+    jest.spyOn(AB, 'readRegistry').mockReturnValue(REG);
+    const draw = jest.spyOn(AB, 'assignArm').mockReturnValue('b');
+    expect(await field()).toEqual({ practice_door: { rounds_left: 3 } });
+    expect(draw.mock.calls[0][0].unitId).toMatch(/^dv:[0-9a-f]{32}$/);
+    expect(fake.db.ab_assignment).toEqual([expect.objectContaining({ unit_id: KID, arm: 'b', block: draw.mock.calls[0][0].unitId })]);
+    expect(logToFile.mock.calls.map((c) => String(c[0])).some((l) => /fallback/.test(l))).toBe(false);
+  });
+  test('a sibling already drawn on the same phone: the child takes the sibling\'s arm and group, no new draw', async () => {
+    seed({ flag: true, session: { device_ref: 'dev-1' },
+      extraSessions: [{ id: 's9', student_id: SIB, user_id: null, share_code_id: 'sc9', quiz_id: 'qz', device_ref: 'dev-1' }],
+      ledger: [{ test_id: 'ict-quiz-practice-door', unit_id: SIB, arm: 'b', block: `st:${SIB}` }] });
+    jest.spyOn(AB, 'readRegistry').mockReturnValue(REG);
+    const draw = jest.spyOn(AB, 'assignArm').mockReturnValue('a');
+    expect(await field()).toEqual({ practice_door: { rounds_left: 3 } });
+    expect(draw).not.toHaveBeenCalled();
+    expect(fake.db.ab_assignment).toContainEqual(expect.objectContaining({ unit_id: KID, arm: 'b', block: `st:${SIB}` }));
+  });
+  test('two drawn groups meet on one phone: logged without ids, the child still gets one stable arm', async () => {
+    const OTHER = '44444444-4444-4444-8444-444444444444';
+    seed({ flag: true, session: { device_ref: 'dev-1' },
+      extraSessions: [{ id: 's9', student_id: SIB, device_ref: 'dev-1', quiz_id: 'qz' }, { id: 's8', student_id: OTHER, device_ref: 'dev-1', quiz_id: 'qz' }],
+      ledger: [{ test_id: 'ict-quiz-practice-door', unit_id: SIB, arm: 'a', block: `st:${SIB}` }, { test_id: 'ict-quiz-practice-door', unit_id: OTHER, arm: 'b', block: `st:${OTHER}` }] });
+    jest.spyOn(AB, 'readRegistry').mockReturnValue(REG);
+    await field();
+    const lines = logToFile.mock.calls.map((c) => String(c[0]));
+    expect(lines.some((l) => /groups meet/.test(l))).toBe(true);
+    expect(lines.join('\n')).not.toContain(SIB);
+    expect(lines.join('\n')).not.toContain(KID);
+  });
+  test('the child\'s own held arm still beats a sibling\'s', async () => {
+    seed({ flag: true, session: { device_ref: 'dev-1' },
+      extraSessions: [{ id: 's9', student_id: SIB, device_ref: 'dev-1', quiz_id: 'qz' }],
+      ledger: [{ test_id: 'ict-quiz-practice-door', unit_id: KID, arm: 'a', block: `st:${KID}` }, { test_id: 'ict-quiz-practice-door', unit_id: SIB, arm: 'b', block: `st:${SIB}` }] });
+    expect(await field()).toEqual({});
   });
   test('a read that throws is {} and logged', async () => {
     seed();
