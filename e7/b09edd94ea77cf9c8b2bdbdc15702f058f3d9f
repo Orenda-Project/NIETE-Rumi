@@ -2,3 +2,4 @@
 {"ts":"2026-12-01T15:06:57Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"e7b09edd94ea","branch":"bd-ylyr8f-pin-staging","user":""}
 {"ts":"2026-12-01T15:07:03Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.2 in: impact.py spec_quality.py validate_specs.py check-scenario-coverage.py","sha":"e7b09edd94ea","branch":"bd-ylyr8f-pin-staging","user":""}
 {"ts":"2026-12-01T15:07:09Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.2 in: impact.py spec_quality.py validate_specs.py check-scenario-coverage.py","sha":"e7b09edd94ea","branch":"bd-ylyr8f-pin-staging","user":""}
+{"ts":"2026-12-01T15:16:20Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"e7b09edd94ea","branch":"bd-ylyr8f-pin-staging","user":""}
