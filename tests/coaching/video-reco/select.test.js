@@ -37,10 +37,10 @@ test('reasoning effort: low by default, VIDEO_RECO_REASONING overrides; the LLM 
   expect(completeJson.mock.calls[0][1].reasoningEffort).toBe('minimal');
 });
 
-test('the registry knows the job (env VIDEO_RECO_MODEL, default gpt-5-mini) and how its caller parses', () => {
+test('the registry knows the job (env VIDEO_RECO_MODEL, default gpt-6-luna since bd-lk7e3f.31.9) and how its caller parses', () => {
   const R = require('../../../bot/shared/config/model-registry');
   delete process.env.VIDEO_RECO_MODEL;
-  expect(R.modelFor('coaching.videoReco')).toBe('gpt-5-mini-2025-08-07');
+  expect(R.modelFor('coaching.videoReco')).toBe('gpt-6-luna');
 });
 
 test('a hung call is abandoned at the timeout (rejects; the engine turns it into an error row)', async () => {
