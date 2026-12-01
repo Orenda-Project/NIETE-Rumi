@@ -891,7 +891,8 @@ export type ObserveLesson = { primary: true; grade?: number; subject?: string } 
  * bd-ra8xu.60 — `observationNotes: true`: her observation_notes switch is on, so Record and Check and send take Observation
  * Notes. Absent means off (the answer is byte-identical to before while it is off).
  */
-export type ObserveLessonQuestion = { ask: boolean; grades?: number[]; subjects?: string[]; subjectGrades?: number[]; observationNotes?: boolean };
+/** `extraSubjects` (bd-0kkp3i): the subjects offered for ONE grade only, by grade ({ "11": ["education", …] }); absent from an older bot. */
+export type ObserveLessonQuestion = { ask: boolean; grades?: number[]; subjects?: string[]; extraSubjects?: Record<string, string[]>; subjectGrades?: number[]; observationNotes?: boolean };
 /**
  * bd-ra8xu.60 — one Observation Note as POST /leader/observe/start takes it: what she saw that the recording cannot hear.
  * `rec_time` is the recording clock ('MM:SS') when typed on Record; absent for one added on Check and send. Text at most
