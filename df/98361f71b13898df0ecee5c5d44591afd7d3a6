@@ -1,1 +1,2 @@
 {"ts":"2026-12-01T07:00:58Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.9.0","sha":"df98361f71b1","branch":"bd-9nb6s0.24-07601","user":""}
+{"ts":"2026-12-01T07:01:02Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.9.0","sha":"df98361f71b1","branch":"bd-9nb6s0.25-07606","user":""}
