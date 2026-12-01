@@ -179,8 +179,11 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # Operator, 2026-10-16: she can never add a school; she finishes without one and the school
     # features stay locked until a coach links her.
 
-  @e2e @flow @negative @P3 @wip
+  @e2e @flow @negative @P3 @wip @obsolete
   Scenario: A search that matches nothing offers only "My school isn't here"
+    # OBSOLETE 2026-12-01 (bd-kbo9h0.19): a duplicate of R13, whose walk searches a school that does not exist and
+    # checks that "My school isn't here" is the only way out (evidence onlyWayOut) before finishing. Kept (not
+    # deleted) for the audit trail; proposed for deletion.
     Given the NIETE bot chat is open
     And I am on the ROLE_SCHOOL screen
     When I search "zzqx no such school"

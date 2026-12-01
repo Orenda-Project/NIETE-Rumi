@@ -10,6 +10,11 @@ const SEARCH_EMIS = '215';
 const SEARCH_HIT = /G-7\/3-2/;
 const SEARCH_TITLE = 'IMSG G-7/3-2';
 
+// The welcome card in either language: a never-seen number (the mock lane's fresh tester) starts in the tenant's default
+// language, Urdu, where the shared chrome-lane driver keeps her English choice (bd-kbo9h0.19).
+const WELCOME = /Welcome|خوش آمدید/i;
+const CTA = 'Get started|شروع کریں';
+
 async function runChromeLane({ api, rec, sleep, want }) {
   const t = () => Date.now();
   let s, r;
@@ -19,7 +24,7 @@ async function runChromeLane({ api, rec, sleep, want }) {
   s = t();
   r = await api.sendWait('/register');
   rec('R01', '/register opens the registration Flow',
-      ...V(/Welcome/i.test(r.txt) && r.btns.some(b => /Get started/i.test(b)),
+      ...V(WELCOME.test(r.txt) && r.btns.some(b => new RegExp(CTA, 'i').test(b)),
            { head: (r.txt || '').split('\n')[0], btns: r.btns, botWaitMs: r.waitedMs }), t() - s);
 
   if (want('R06')) {
@@ -27,7 +32,7 @@ async function runChromeLane({ api, rec, sleep, want }) {
     s = t();
     r = await api.sendWait('/REGISTER');
     rec('R06', '/register is case-insensitive',
-        ...V(/Welcome/i.test(r.txt) || /already registered/i.test(r.txt),
+        ...V(WELCOME.test(r.txt) || /already registered/i.test(r.txt),
              { head: (r.txt || '').split('\n')[0], botWaitMs: r.waitedMs }), t() - s);
   }
 
@@ -40,13 +45,13 @@ async function runChromeLane({ api, rec, sleep, want }) {
     // Screens: name + language → role (Teacher/Principal) + school search → pick a school → grades +
     // subjects → done. The first screen is static and bilingual ("Name / نام", "Language / زبان").
     s = t();
-    const op = await api.openFlow('Get started');
+    const op = await api.openFlow(CTA);
     let first = op.ok ? await api.flowProbe() : { text: '' };
     const onFirst = (txt) => /Name/i.test(txt) && /Language|زبان/i.test(txt);
     if (op.ok && !onFirst(first.text)) {      // resumed mid-journey — restart it
       await api.resetFlow();
       await api.sendWait('/register');
-      const op2 = await api.openFlow('Get started');
+      const op2 = await api.openFlow(CTA);
       if (op2.ok) first = await api.flowProbe();
     }
     rec('R02', 'The registration Flow first screen asks for a name and a language',
@@ -175,7 +180,7 @@ async function runChromeLane({ api, rec, sleep, want }) {
     const schoolBefore = ((before.user || '').split('\n').find(l => l.includes('"school_id"'))) || '';
     await api.resetFlow();
     await api.sendWait('/register');
-    const o13 = await api.openFlow('Get started');
+    const o13 = await api.openFlow(CTA);
     if (o13.ok) {
       await api.flowType('Mahnoor');
       await api.flowClick('Next / آگے', { exact: true, settleMs: 2000 });
@@ -271,13 +276,13 @@ async function runChromeLane({ api, rec, sleep, want }) {
     api.db('unregister');
     await api.resetFlow();
     const r10open = await api.sendWait('/register');
-    const o10 = await api.openFlow('Get started');
+    const o10 = await api.openFlow(CTA);
     await api.flowAria('Cancel', 1500);
     api.closeFlow();
     const after = api.db('lookup');
     const fnLine = ((after.user || '').split('\n').find(l => l.includes('"name"'))) || '';
     const stillUnreg = /null/i.test(fnLine);
-    const canReopen = /Welcome/i.test(r10open.txt || '');
+    const canReopen = WELCOME.test(r10open.txt || '');
     rec('R10', 'Abandoning the Flow leaves the teacher unregistered',
         (stillUnreg && canReopen && o10.ok) ? 'PASS' : 'FAIL',
         { reopened: canReopen, flowOpened: o10.ok, dbName: fnLine.trim(), stillUnregistered: stillUnreg }, t() - s);
@@ -288,7 +293,21 @@ async function runChromeLane({ api, rec, sleep, want }) {
 
 exports.run = async ({ api, rec, sleep, want = () => true }) => {
   const itu = require('../registration-itu.cjs');
-  if (api.caps && api.caps.method === 'mock') itu.deferChromeLane(rec, want); else await runChromeLane({ api, rec, sleep, want });
-  const r = await itu.drive({ api, rec, sleep, want });
-  r('R23'); r('R24'); r('R25'); r('R26'); r('R27'); r('R28'); r('R29'); r('R32'); r('R33');
+  const ituRun = async () => {
+    const r = await itu.drive({ api, rec, sleep, want });
+    r('R23'); r('R24'); r('R25'); r('R26'); r('R27'); r('R28'); r('R29'); r('R32'); r('R33');
+  };
+  if (api.caps && api.caps.method === 'mock') {
+    // The shared driver is registered before this feature runs (the stack is shared and the bot caches it), so the
+    // Flow walk runs as a NEW, never-registered number on the run's own database — the same move R24–R29 make
+    // (bd-kbo9h0.19). Tester 9: registration-itu's per-scenario numbers stay clear of it. "Is this you?" runs
+    // FIRST: the walk registers a teacher at the QA school and purges that school at its end, which leaves R24–R30
+    // with the wrong school on the shared run database.
+    await ituRun();
+    const fresh = itu.phonesFor(process.env.E2E_DRIVER || (api.tenant && api.tenant.driver) || '0', 9).me;
+    await runChromeLane({ api: api.as(fresh), rec, sleep, want });
+  } else {
+    await runChromeLane({ api, rec, sleep, want });
+    await ituRun();
+  }
 };
