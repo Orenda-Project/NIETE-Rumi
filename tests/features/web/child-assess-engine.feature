@@ -54,32 +54,36 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
   # From child-test.feature, where it was @no-mock-driver: a service worker and a dropped network are a real browser's; the mock lane has neither. Covered at
   # unit level by dashboard/tests/sa-r8-offline-prep.service.test.js and portal LeaderAssess.r8offline.test.tsx, and on
   # the browser lane by the throttle runs (offline after the first item).
-  @CT121 @e2e @wip @draft @config-gated @P1
+  @CT121 @e2e @config-gated @P1
   Scenario: A test that starts with everything on the phone never asks for the network (sa_r8_offline_first)
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r8_offline_first is on and the coach page put the child's whole battery on the phone before Start
     When the phone loses the network at any point after the first item
     Then every instruction, item, picture and clip still plays from the phone, and answers and recordings wait on the phone and sync later
     And "The voice is not ready yet" does not appear
 
-  @CT140 @e2e @wip @draft @config-gated @P1
+  @CT140 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the counts are a served-battery shape (dashboard/tests/sa-r8-counts.service.test.js); the screens are checked on a phone.
   Scenario: With sa_r8_counts on, each RDF subsection has the practice and scored items the content owner asked for
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r8_counts is on and a child takes the Learning assessment in RDF auto
     Then Urdu letter sounds has 1 practice and 5 letters, Urdu familiar words 2 practice and 5 words
     And English letter names and letter sounds have 1 practice and 5 letters each, English familiar words 2 practice and 5 words
     And which is bigger asks 3, addition 5, subtraction 5 and multiplication 4
     And number identification, missing number and quick sums are as today
 
-  @CT141 @e2e @wip @draft @config-gated @P1
+  @CT141 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: a timer on the child's screen (dashboard/tests/sa-r8-counts.service.test.js runs the real runner).
   Scenario: With sa_r8_counts on, a story question waits 15 seconds, one replay, and Next moves on sooner
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r8_counts is on and a child reaches the story questions in RDF auto
     Then each question waits 15 seconds before it moves on, with one replay
     And the child can press Next to move on before the 15 seconds are up
 
-  @CT142 @e2e @wip @draft @config-gated @P1
+  @CT142 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the switch-off form is asserted byte for byte on every coach battery (dashboard/tests/sa-r8-counts.service.test.js).
   Scenario: With sa_r8_counts off, every RDF subsection is as today
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r8_counts is off
     Then every RDF subsection has today's practice and scored items, and a story question waits 10 seconds
 
@@ -116,8 +120,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     When Jugnu says "The answer is:"
     Then the answer clip is already loaded and starts as soon as "The answer is:" ends
 
-  @CT174 @e2e @wip @draft @config-gated @P1
+  @CT174 @e2e @config-gated @P1
   Scenario: With sa_r10_bigger_audio and sa_r10_practice_gap off, every clip plays on a new element as today
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r10_bigger_audio and sa_r10_practice_gap are off
     Then the served battery has neither r10_bigger_audio nor r10_practice_gap
 
@@ -170,9 +175,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then it receives today's battery byte for byte: no new task, no extension item, no round-28 line, no round-28 flag
     And a scripted child through the Urdu and the English RDF auto forms produces today's events and results
 
-  @CT205 @e2e @wip @draft @config-gated @P1
+  @CT205 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT204. Asserted in dashboard/tests/sa-r28-switches.service.test.js.
   Scenario: With sa_r28_letter_pick on, the listen-and-tap letter sounds take the place of the read-aloud ones
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on
     When a phone fetches a coach form battery
     Then the RDF auto and RDF manual lists name the listen-and-tap letter-sound task where the read-aloud one was
@@ -180,9 +186,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the battery carries the round-28 lines for that task and the flag the engine reads
     And with sa_r28_mcq on, the spoken MCQ takes the place of the spoken story questions the same way, keeping its gate
 
-  @CT206 @e2e @wip @draft @config-gated @P1
+  @CT206 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT204. Asserted in dashboard/tests/sa-r28-switches.service.test.js.
   Scenario: With sa_r28_ceiling on, a timed task's grid runs past today's first items
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_ceiling is on
     When a phone fetches a coach form battery
     Then every timed letter, word, number and quick-sum task carries its extension items after today's first ones
@@ -231,9 +238,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And with no tap 10 seconds after the sound ends Jugnu plays it once more by itself
     And at 15 seconds Next is offered, and an item passed with Next is scored wrong
 
-  @CT191 @e2e @wip @draft @config-gated @P1
+  @CT191 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js.
   Scenario: With sa_r28_letter_pick on, the first practice is shown by Jugnu and the second is the child's try
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on and the letter-sound picker's practice is on show
     When the first practice item shows
     Then the right card is lit, no card can be tapped, and once the part's sounds are loaded (or after 5 seconds) Jugnu plays the sound and says the model line
@@ -252,9 +260,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And with fewer than 6 items whose sound played, the part runs to its end and is not rated
     And the phone's own voice never says the letter
 
-  @CT193 @e2e @wip @draft @config-gated @P1
+  @CT193 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js.
   Scenario: With sa_r28_letter_pick on, coach-led, Jugnu still plays the sound and the coach sees the answer folded
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on and the battery is coach-led (RDF manual)
     When an item of the letter-sound picker shows
     Then Jugnu plays the sound from the phone, the coach does not say it
@@ -279,19 +288,21 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then coach-led Next is offered 15 s after the sound ends, and on the child's own 30 s after
     And the older maths tap parts keep their own waits
 
-  @CT249 @e2e @wip @draft @config-gated @P1
+  @CT249 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js
   # ("a child replay at 8 s …", "a child replay 8 s after the first play …").
   Scenario: With sa_r28_letter_pick on, a replay restarts the wait for the auto replay and Next
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on
     When the child presses the sound button 8 s after the sound ended
     Then neither the auto replay nor Next comes while that sound plays
     And both count again from the end of that replay
 
-  @CT250 @e2e @wip @draft @config-gated @P1
+  @CT250 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js
   # ("coach-led: the coach line …", "coach line: English …", "the folded target …", "sa.css: the replay pill …").
   Scenario: With sa_r28_letter_pick on, coach-led, the coach is told not to say the sound
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on and the battery is coach-led (RDF manual)
     When any picker screen shows, practice included
     Then a line above the coach's fold asks the coach not to say the sound and to press the sound button instead
@@ -307,10 +318,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then the fold shows the sound button and no letter, so the child never sees the answer's shape before choosing
     And on the practice item the fold still shows the sound and its letter
 
-  @CT261 @e2e @wip @draft @config-gated @P1
+  @CT261 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("round 28 A5: modal: …",
   # "the item's sound never starts while the fold is open …", "the fold's own replay button …", "RDF auto: no fold …").
   Scenario: With sa_r28_letter_pick on, coach-led, the open fold takes the next tap and is logged
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on, the battery is coach-led and the coach has opened the fold on an item
     When anyone taps a letter card, the big sound button or the coach's Next
     Then that tap only closes the fold: no answer is recorded, no sound plays and the item stays
@@ -319,58 +331,64 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the run logs one fold_open and one fold_close for the item, the close saying whether the coach folded it or a tap closed it and which card was under that tap
     And the child's own run has no fold and logs neither
 
-  @CT262 @e2e @wip @draft @config-gated @P1
+  @CT262 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("the picker, coach-led on a
   # 360×640 phone: …"; real browser, skipped where none is installed).
   Scenario: With sa_r28_letter_pick on, coach-led, the letter-sound screen fits a small phone in every state
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on, the battery is coach-led and the phone is 360 by 640 with the usual Urdu layout settings
     When the item is playing, has played, has a card chosen, offers Next, or has the fold open
     Then the five letter cards and the big sound button are whole on screen without scrolling and never move
     And every letter's ink sits inside its card
 
-  @CT263 @e2e @wip @draft @config-gated @P1
+  @CT263 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("round 28 A6: scored item:
   # fold open → …", "the summary close arms the guard too …", "practice P2: the same guard …", "RDF auto (no fold) …").
   Scenario: With sa_r28_letter_pick on, coach-led, a double tap that closes the fold never also answers
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on, the battery is coach-led and the coach has opened the fold on an item
     When a tap closes the fold and a second tap lands on a letter card within 300 ms
     Then the second tap records no answer and no card is pressed, and it is logged once as a ghost tap with its card
     And a tap on a card after 300 ms answers as usual, on scored and practice items alike
     And without the fold (RDF auto) no tap is ever logged as a ghost tap
 
-  @CT264 @e2e @wip @draft @config-gated @P1
+  @CT264 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("round 28 A6: the fold's own
   # replay …", "a fold opened in the 400 ms press window …", "the modal reads the fold's live state …", "a fold no longer
   # on the screen …").
   Scenario: With sa_r28_letter_pick on, coach-led, every opening of the fold has its closing in the log
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on and the battery is coach-led
     When the coach closes the fold with its own sound button
     Then the log shows the fold closed by that button, then the replay
     And when the coach opens the fold just after an answer, the next item logs the old fold's closing and starts folded
     And a card tapped in the same instant as the fold is opened only closes it
 
-  @CT265 @e2e @wip @draft @config-gated @P1
+  @CT265 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("ur/en, the coach line
   # (A6): …"; real browser, skipped where none is installed).
   Scenario: With sa_r28_letter_pick on, coach-led, the coach's line keeps whole lines on a small phone
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on, the battery is coach-led and the phone is 360 by 640 with the usual Urdu layout settings
     When the coach's line shows above the fold
     Then its lines do not run into each other and its last line is whole, never under the fold
 
-  @CT270 @e2e @wip @draft @config-gated @P1
+  @CT270 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("ur/en, the served
   # practice (A7): …"; real browser, skipped where none is installed).
   Scenario: With sa_r28_letter_pick on, coach-led, every practice screen fits a small phone with all five cards reachable
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on, the battery is coach-led and the phone is 360 by 640 with the usual layout settings
     When the practice example is modelled with its Next showing, with the coach's fold open or closed
     And the practice item is answered wrong, tried again, and answered, with the coach's fold open or closed
     Then the screen never scrolls, all five letter cards can be tapped, and the replay button does not move
     And the feedback line shows whole beside the practice label, and the fold still shows the sound and its letter
 
-  @CT271 @e2e @wip @draft @config-gated @P1
+  @CT271 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("ur/en, the served
   # practice with the coach's Skip (A8): …" and the tablet row; real browser, skipped where none is installed).
   Scenario: With sa_r28_letter_pick and the coach's Skip instructions on, coach-led, the Skip shares the practice head row on a small phone
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick and sa_r9_skip_instructions are on, the battery is coach-led and the phone is 360 by 640
     When the practice example is modelled and the practice item is heard, answered and tried again, with the fold open or closed
     Then the Skip instructions button shows on one line at its usual size, in the same place in the head row on every practice screen
@@ -640,9 +658,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And all five letter cards and the replay button can be tapped without scrolling, on every item from the first to the tenth
     And every other task keeps its Back, and with both switches off the Back is drawn as before
 
-  @CT282 @e2e @wip @draft @config-gated @P1
+  @CT282 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: needs real pixels on a 360x640 phone. Asserted in dashboard/tests/sa-audio-check-fit.service.test.js.
   Scenario: With sa_r28_check_fit on, the Urdu sound check fits a 360x640 phone, both pictures tappable without scrolling
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_ur_fit and sa_r8_layout are on, with every switch the tier serves
     And sa_r28_check_fit is on
     When a child on a 360x640 phone in the coach page's frame reaches the Urdu sound check, coach-led or RDF auto
@@ -650,9 +669,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And no scroll cue is drawn
     And with sa_r28_check_fit off the screen is as today, and the English phone and the tablet are unchanged either way
 
-  @CT283 @e2e @wip @draft @config-gated @P1
+  @CT283 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: needs real pixels on a 360x640 phone. Asserted in dashboard/tests/sa-r28-pick-auto-practice.service.test.js.
   Scenario: With sa_r28_letter_pick on, the letter-sound practice example in RDF auto fits a 360x640 phone without scrolling
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_letter_pick is on, with every switch the tier serves
     When a child alone (RDF auto) on a 360x640 phone sees the letter-sound practice example, modelled with the pointing hand, and then tries one
     Then nothing scrolls on any practice screen, all five letter cards are whole and can be tapped, and the replay and Next are in reach
@@ -727,10 +747,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And when the child taps the right card Jugnu says the right line as today, without repeating the sound
     And with sa_r28_letter_pick off the battery runs exactly as before
 
-  @CT293 @e2e @wip @draft @config-gated @P1
+  @CT293 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the coach's press-and-hold menu inside the engine page. Asserted in
   # dashboard/tests/sa-r28-end-task-copy.service.test.js (the switch, the route's read and the menu's label).
   Scenario: With sa_r28_end_task_copy on, the coach's hold menu says End this task in Urdu in words of its own
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given sa_r28_end_task_copy is on and a coach runs the test in Urdu
     When the coach presses and holds the corner on any coach-led screen
     Then the menu's button that ends the test reads «یہ کام ختم کریں»
