@@ -582,6 +582,8 @@ export const TRAINING_COPY = {
   startExam: 'Start exam',
   /** The rules, as chips — numbers only from the gate (bd-2489). */
   toPass: (pct?: number) => `${pct ?? 0}% to pass`,
+  /** bd-cer47q (call 37A): a failed check at a 100% bar says what it takes. */
+  getAllRight: 'Get every answer right',
   waitIfFailed: (h?: number) => `${h ?? 0}h wait if failed`,
   wait: 'Wait',
   noExam: 'No exam',
