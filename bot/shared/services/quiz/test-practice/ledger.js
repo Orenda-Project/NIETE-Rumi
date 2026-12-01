@@ -27,4 +27,15 @@ async function writeArm(studentId, arm, block) {
   } catch (e) { warn(`write ${e.message}`); return false; }
 }
 
-module.exports = { readArm, writeArm };
+// Ledger rows ({arm, block}) of these children, for joining a group already drawn on the same phone.
+async function readArmsOf(studentIds) {
+  if (!studentIds || !studentIds.length) return [];
+  try {
+    const { data, error } = await supabase.from('ab_assignment').select('unit_id, arm, block')
+      .eq('test_id', TEST_ID).in('unit_id', studentIds.slice(0, 200));
+    if (error) { warn(`read group ${error.code || ''}`); return []; }
+    return data || [];
+  } catch (e) { warn(`read group ${e.message}`); return []; }
+}
+
+module.exports = { readArm, writeArm, readArmsOf };

@@ -198,6 +198,41 @@ async function fb11(page, ctx) {
   }
 }
 
+// bd-zrdvmi.97 — AG row 32: the Syllabus row says Choose chapters, the tray says to untick what is not taught, and the
+// request carries only the two kept units with the board pattern.
+async function fb27(page, ctx) {
+  await patternSwitch(ctx, true);
+  try {
+    await asRole(page, ctx, 'teacher', 'teacherV2');
+    const sent = [];
+    await page.route('**/api/portal/assessment/generate', (r) => { sent.push(r.request().postDataJSON()); return asJson(r, { success: true, requestId: 'e2e-fb27' }, 202); });
+    await page.route('**/api/portal/assessment/status/**', (r) => asJson(r, { success: true, status: 'generating', pattern: PATTERN }));
+    await toCheck(page, ctx, 'English');
+    const row = page.getByTestId('fde-row-syllabus');
+    const rowText = await row.innerText();
+    expect(rowText.includes('Choose chapters'), 'the Syllabus row should say "Choose chapters", got ' + JSON.stringify(rowText));
+    await row.click();
+    const syl = page.getByTestId('fde-syllabus-tray');
+    await syl.waitFor({ state: 'visible' });
+    const hint = await syl.getByTestId('fde-untick-hint').innerText();
+    expect(hint === 'Untick chapters not taught yet · FDE sections and marks stay', 'the tray hint should be the untick line, got ' + JSON.stringify(hint));
+    const boxes = syl.getByRole('checkbox');
+    const n = await boxes.count();
+    for (let i = 2; i < n; i++) await boxes.nth(i).click(); // keep the first two units
+    await syl.getByRole('button', { name: 'Done', exact: true }).click();
+    await page.getByTestId('step-next').click();
+    const deadline = Date.now() + 15000;
+    while (!sent.length && Date.now() < deadline) await page.waitForTimeout(250);
+    expect(sent.length === 1, 'Make my paper should send one request');
+    const b = sent[0];
+    expect(b.pattern === PATTERN && JSON.stringify(b.chapterNumbers) === '[1,2]', 'the request should carry the pattern and units 1 and 2, got ' + JSON.stringify({ p: b.pattern, c: b.chapterNumbers, scope: b.scope }));
+    return { blocked: NO_PAPER + 'that the paper keeps the FDE sections and marks cannot be checked. Proved: the row says Choose chapters, '
+      + 'the tray shows the untick line, and the request carries ' + PATTERN + ' with units [1,2]' };
+  } finally {
+    await patternSwitch(ctx, false);
+  }
+}
+
 async function fb12(page, ctx) {
   await addBook(ctx, 5, 'urdu');
   await patternSwitch(ctx, true);
@@ -526,6 +561,7 @@ const SANDBOX = [
   { id: 'FB24', title: 'A failed read on the FDE door keeps the teacher on Class with Try again', run: fb24 },
   { id: 'FB25', title: 'A paper for any other grade is unchanged', run: fb25 },
   { id: 'FB26', title: 'A board-pattern paper never offers Select from the book', run: fb26 },
+  { id: 'FB27', title: 'A board-pattern paper says Choose chapters and keeps only the chapters taught', run: fb27 },
 ];
 
 const scenarios = [

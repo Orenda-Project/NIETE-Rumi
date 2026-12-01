@@ -42,7 +42,7 @@ describe('bd-2342 — GPT5MiniService.completeJson', () => {
     expect(usage.total_tokens).toBe(42);
     expect(lastArgs.response_format).toEqual({ type: 'json_object' });
     expect(lastArgs.max_completion_tokens).toBe(1234);
-    expect(lastArgs.model).toBe('gpt-5-mini-2025-08-07');
+    expect(lastArgs.model).toBe('gpt-6-luna');
     // GPT-5 mini only supports the default temperature — must NOT be set
     expect(lastArgs.temperature).toBeUndefined();
   });

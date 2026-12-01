@@ -207,3 +207,12 @@ Feature: FDE board-pattern paper for Grade 5
     When a Grade 5 teacher picks the FDE pattern and reaches Check
     Then no "Select from the book" is shown and the request carries no picked book questions
     And choosing her own paper instead, by chapters, shows "Select from the book" on Questions
+
+  @FB27 @sandbox
+  # bd-zrdvmi.97 — AG row 32 (1 Dec): teachers who had not finished the book never found the chapter tick-list.
+  Scenario: A board-pattern paper says Choose chapters and keeps only the chapters taught
+    Given the board-pattern switch is on
+    When a Grade 5 English teacher picks the FDE pattern and reaches Check
+    Then the Syllabus row's action says "Choose chapters" instead of "Edit"
+    And the Syllabus tray says "Untick chapters not taught yet · FDE sections and marks stay"
+    And unticking all but two chapters makes a paper from those two with the FDE sections and marks

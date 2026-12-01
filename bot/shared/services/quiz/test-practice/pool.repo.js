@@ -33,7 +33,21 @@ async function one(label, build) {
 }
 
 const sessionOf = (id) => one('session', () => supabase.from('quiz_sessions')
-  .select('id, student_id, user_id, invited_by_student_id, share_code_id, quiz_id').eq('id', id).maybeSingle());
+  .select('id, student_id, user_id, invited_by_student_id, share_code_id, quiz_id, device_ref').eq('id', id).maybeSingle());
+
+// The phones (device_ref) this child has played on, and the other children seen on those phones. Bounded reads.
+async function devicesOf(studentId) {
+  const rows = await one('devices', () => supabase.from('quiz_sessions').select('device_ref')
+    .eq('student_id', studentId).not('device_ref', 'is', null).limit(200));
+  return [...new Set((rows || []).map((r) => r.device_ref).filter(Boolean))];
+}
+
+async function childrenOn(deviceRefs, studentId) {
+  if (!deviceRefs.length) return [];
+  const rows = await one('device children', () => supabase.from('quiz_sessions').select('student_id')
+    .in('device_ref', deviceRefs.slice(0, CHUNK)).not('student_id', 'is', null).limit(500));
+  return [...new Set((rows || []).map((r) => r.student_id).filter((id) => id && id !== studentId))];
+}
 
 const quizOf = (id) => one('quiz', () => supabase.from('quizzes').select(QUIZ_COLS).eq('id', id).maybeSingle());
 
@@ -133,6 +147,6 @@ async function updateRound(id, patch) {
 const _resetCache = () => { blockCache = new Map(); };
 
 module.exports = {
-  POOL_LIMIT, sessionOf, quizOf, answersOf, poolQuizzes, questionsOf, seenQuizIds, practiceRows, roundsSince,
+  POOL_LIMIT, sessionOf, devicesOf, childrenOn, quizOf, answersOf, poolQuizzes, questionsOf, seenQuizIds, practiceRows, roundsSince,
   seenOfRounds, blockedTexts, insertRound, updateRound, _resetCache,
 };
