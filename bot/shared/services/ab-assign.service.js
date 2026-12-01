@@ -94,11 +94,13 @@ function assignArm(test, opts = {}) {
 }
 
 // The bandit (bd-9nb6s0.25.1): test.bandit = app_settings ab_bandit:<test_id>, written nightly by ab-bandit.service.
-// Its shares_bp are used only when their arms are exactly the card's arms and they add up to 10000; otherwise null.
+// Its shares_bp are used only when the card has three or more arms (Amena, bd-9nb6s0.25), their arms are exactly the
+// card's arms and they add up to 10000; otherwise null.
 function banditShares(bandit, cardBp) {
   const bp = bandit && typeof bandit === 'object' ? bandit.shares_bp : null;
   if (!bp || typeof bp !== 'object') return null;
   const card = Object.keys(cardBp).sort();
+  if (card.length < 3) return null;
   const mine = Object.keys(bp).sort();
   if (card.length !== mine.length || card.some((a, i) => a !== mine[i])) return null;
   if (mine.some((a) => !Number.isInteger(bp[a]) || bp[a] < 0)) return null;

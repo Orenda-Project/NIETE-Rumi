@@ -13,11 +13,13 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `hero-text.js` | Re-renders a coaching hero report's text from its session so a driver can read the FICO image; mock lane, refuses prod |
 | `local-db-bootstrap.sql` | Provides Supabase roles, extensions schema and auth.uid/role/jwt on plain Postgres for local golden databases (bd-z3ze4) |
 | `local-db-linux.test.sh` | Hermetic test of local-db install-tools and doctor on Linux with shimmed apt, sudo and curl (bd-z3ze4.8) |
+| `local-db-pool.test.sh` | (unmapped) |
 | `local-db-proxy.js` | Tiny proxy mapping supabase-js /rest/v1 URLs to the local PostgREST root; other Supabase paths return 501 (bd-z3ze4) |
 | `local-db.sh` | Manages the mock lane's per-run local Postgres+PostgREST database: up, down, baseline, seed-pull and seed-publish (bd-z… |
 | `local-db.test.sh` | Hermetic test of local-db.sh: supabase-js access, clean per run, baseline refuses non-sandbox refs (bd-z3ze4) |
 | `local-r2.js` | Local stand-in for Cloudflare R2: writes stay in the run folder, reads fall back read-only to a base snapshot (bd-z3ze4… |
 | `local-r2.test.js` | Tests local-r2.js: writes never reach upstream and reads fall back to the read-only upstream bucket (bd-z3ze4.1) |
+| `local-stack-down.test.sh` | (unmapped) |
 | `local-stack-env.test.sh` | Pins record-env.sh: real vendor keys once, all other settings from the lane, no prod settings leak (bd-hnhlgn.18) |
 | `local-stack-keys.test.sh` | Regression: keys dir resolves to the level holding niete-local.env, not an empty shadow keys folder |
 | `local-stack-ports.test.sh` | Pins that a second run on a taken slot refuses before touching anything and never kills the first run (bd-d2zge) |

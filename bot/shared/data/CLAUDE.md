@@ -1,7 +1,7 @@
 # data — Static data the bot loads: child-test banks, LP SLO tags, Urdu term lists
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/data kg=f15dfc3d9cd6 gen=22ac55b1dd28 overflow=2 rendered=2026-11-20 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/data kg=a3fc46b8e30d gen=776abb666ef9 overflow=2 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `child-test/` — EGRA/EGMA item banks and passages
@@ -20,7 +20,7 @@ Full index: `CLAUDE.index.md`
 
 ## Who reads this (generated)
 - `lp612-fbise-slo-tags.json` ← imported by `bot/shared/services/lp612-fbise-tags.js:11:3246f1c6` · `bot/shared/services/lp612-own-slo.js:9:3246f1c6`
-- `lp-own-goal-words.json` ← imported by `bot/shared/services/lp-own-goal-guard.js:18:e65316a6`
+- `lp-own-goal-words.json` ← imported by `bot/shared/services/lp-own-goal-guard.js:23:e65316a6`
 - `lp-own-rubric-v3.json` ← imported by `bot/shared/services/lp612-own-rubric.js:14:c67d6de7`
 - `video-reco-urdu-terms.v1.json` ← imported by `bot/shared/services/coaching/video-reco/urdu-terms.js:11:b8bb2c00`
 

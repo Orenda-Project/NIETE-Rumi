@@ -1,7 +1,7 @@
 # providers — Lesson providers for /quiz that make a quiz from a Grades 6-12 lesson plan
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/quiz/providers kg=c86d9b897683 gen=4ce946efb6c7 overflow=7 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/quiz/providers kg=616149885f8e gen=bd382757738e overflow=7 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `lp612.provider.js` — lists received 6-12 plans and creates the lp612 quiz only when tapped
@@ -14,7 +14,7 @@ Full index: `CLAUDE.index.md`
 
 ## Who reads this (generated)
 - table `quizzes` (written by `lp612.provider.js`) ← read by `bot/scripts/quiz-teacher-edit-revert.js:72:2bad8432`? · `bot/scripts/quiz/backfill-bank-quiz-audio.js:134:6e461853`? (+74)
-- column `quizzes.meta` (written by `lp612.provider.js`) ← read by `bot/scripts/quiz-teacher-edit-revert.js:72:2bad8432` · `bot/scripts/quiz/backfill-bank-quiz-audio.js:134:6e461853` (+37)
+- column `quizzes.meta` (written by `lp612.provider.js`) ← read by `bot/scripts/quiz-teacher-edit-revert.js:72:2bad8432` · `bot/scripts/quiz/backfill-bank-quiz-audio.js:134:6e461853` (+38)
 - column `quizzes.quiz_source` (written by `lp612.provider.js`) ← read by `bot/scripts/quiz/backfill-bank-quiz-audio.js:135:8cb71b1f` · `bot/scripts/quiz/gb-quiz-readiness.js:44:fa852d64` (+35)
 - column `quizzes.status` (written by `lp612.provider.js`) ← read by `bot/scripts/quiz/backfill-bank-quiz-audio.js:135:8cb71b1f` · `bot/scripts/quiz/gb-quiz-readiness.js:44:fa852d64` (+32)
 - column `quizzes.teacher_id` (written by `lp612.provider.js`) ← read by `bot/scripts/quiz/gb-quiz-readiness.js:44:fa852d64` · `bot/shared/routes/quiz-flow-endpoint.js:230:98889254` (+30)

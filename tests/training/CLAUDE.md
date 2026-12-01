@@ -1,7 +1,7 @@
 # training — Tests teacher training: levels, quizzes, exams, certificates, I-SAPS and portal routes
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=tests/training kg=39d97b6001a9 gen=60c5285a0d66 overflow=88 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=tests/training kg=18602b552e74 gen=e99e900821ca overflow=90 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `portal-grand-quiz.test.js` — portal level-exam endpoints; `quiz-delivery` tests list WhatsApp side
@@ -14,14 +14,14 @@ Full index: `CLAUDE.index.md`
 |---|---|
 | `bd-arghnv-3-blank-stem-never-served.test.js` | (unmapped) |
 | `web*` | 3 files; most used `web-training-link.test.js`: Pins opening Training sending the training_open_v1 web-link template when web_training_enabled allows the teacher |
-| `bd-r2uzg1-18-1-isaps-high-only.test.js` | (unmapped) |
 | `isaps*` | 11 files; most used `isaps-golive-gates.test.js`: bd-vej4h: I-SAPS go-live gates: open modules, per-module unit chaining, module exam waits for its units |
 | `quiz*` | 6 files; most used `quiz-multi-select-flow.test.js`: bd-2501: multi-answer quiz questions go out as a Flow CheckboxGroup (token has attempt and index); single stays a list |
+| `bd-hrurui-crq-resweep.test.js` | (unmapped) |
+| `bd-r2uzg1-18-1-isaps-high-only.test.js` | (unmapped) |
 | `bd-r2uzg1-10-one-level-number.test.js` | (unmapped) |
 | `bd-w2daa-8-fewer-bubbles.test.js` | bd-w2daa.8: Teacher Training merges verdict and next question into fewer billed WhatsApp sends, same words |
 | `capstone*` | 4 files; most used `capstone-reachable.test.js`: bd-2472/2473/2474: the capstone is offered after the last quizzed module of a Beacon House level; no dead end |
-| `portal-grand-quiz-served.test.js` | bd-klecr.7: the portal level exam serves the bot's per-attempt paper, resumes the same attempt on reload |
-| … | 133 more → `CLAUDE.index.md` |
+| … | 135 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

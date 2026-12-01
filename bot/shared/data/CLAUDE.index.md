@@ -15,7 +15,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `video-reco-urdu-terms.v1.json` | Urdu terms the video-recommendation engine may use in teacher-facing reason lines, owned by the pedagogy panel |
 
 ## Who reads this (all, generated)
-- `lp-own-goal-words.json` ← imported by `bot/shared/services/lp-own-goal-guard.js:18:e65316a6`
+- `lp-own-goal-words.json` ← imported by `bot/shared/services/lp-own-goal-guard.js:23:e65316a6`
 - `lp-own-rubric-v3.json` ← imported by `bot/shared/services/lp612-own-rubric.js:14:c67d6de7`
 - `lp612-fbise-slo-tags.json` ← imported by `bot/shared/services/lp612-fbise-tags.js:11:3246f1c6` · `bot/shared/services/lp612-own-slo.js:9:3246f1c6`
 - `video-reco-urdu-terms.v1.json` ← imported by `bot/shared/services/coaching/video-reco/urdu-terms.js:11:b8bb2c00`

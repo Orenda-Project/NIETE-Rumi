@@ -1,6 +1,6 @@
 # features — Gherkin specs for the NIETE bot (WhatsApp) and portal (web) E2E lanes
 
-<!-- kg:meta repo=NIETE-Rumi dir=tests/features kg=2fd4c295082f gen=992161d7b0f9 overflow=0 rendered=2026-10-29 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=tests/features kg=63f1423db2a1 gen=52f8870984d3 overflow=0 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `whatsapp/niete/_suite.md` — feature to agent map, targets, run history
@@ -11,7 +11,7 @@
 ## Children (generated)
 | path | purpose |
 |---|---|
-| `web/` | → (no door; 16 files: 0 test + 16 support) |
+| `web/` | → (no door; 18 files: 0 test + 18 support) |
 | `whatsapp/` | Gherkin specs for WhatsApp bots; only the NIETE (ICT) tenant lives here → `whatsapp/CLAUDE.md` |
 
 ## Who reads this (generated)

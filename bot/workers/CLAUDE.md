@@ -1,7 +1,7 @@
 # workers — SQS job worker, cron sweeps and per-job handlers run outside the web process
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/workers kg=83a799581235 gen=71afcf400772 overflow=177 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/workers kg=4a5a87298e41 gen=443b739d7fee overflow=183 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `sqs-worker.js` — queue poller and jobType router
@@ -15,12 +15,12 @@ Full index: `CLAUDE.index.md`
 | `lp612*` | 3 files; most used `lp612-author.worker.js`: SQS job authoring, rendering, storing and delivering a 6-12 lesson for one segment/lang/template version |
 | `stale-session.worker.js` | 15-minute Railway cron sweeping stuck coaching sessions: reminders, auto-complete, recovery |
 | `lesson-plan-generation.worker.js` | SQS lesson-plan generation worker with retries, apology on max failures and free-form track routing |
-| … | 17 more → `CLAUDE.index.md` |
+| … | 18 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `coaching_sessions` (written by `lesson-plan-extraction.worker.js` (+2)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+104)
+- table `coaching_sessions` (written by `lesson-plan-extraction.worker.js` (+2)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
 - table `quiz_sessions` (written by `quiz-job-handler.js`) ← read by `bot/scripts/quiz/backfill-bank-quiz-audio.js:144:a4d322ab`? · `bot/shared/handlers/text-message.handler.js:270:e211522c`? (+51)
-- … 85 more → `CLAUDE.index.md`
+- … 86 more → `CLAUDE.index.md`
 
 ## Never (human)
 - lp612_author runs under a visibility heartbeat, not one fixed extension (sqs-worker.js:674, :703, bd-awqt3)
@@ -30,7 +30,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/observe/cancelled-observation-stays-cancelled.test.js` (sqs-worker.js, stale-session.worker.js)
 - `bot/tests/qfix-keys/quiz-key-review-schedule.test.js` (quiz-key-review-schedule.js, sqs-worker.js)
-- … 111 more → `CLAUDE.index.md`
+- … 115 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `coaching`? · `video-generation`?
