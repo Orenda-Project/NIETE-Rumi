@@ -21,6 +21,8 @@ const { logToFile } = require('../utils/logger');
 const AttendanceRegister = require('./attendance-register.service');
 const { loadStaffRoster } = require('./attendance-write.service');
 const { rosterLabel } = require('./classes/roster-label');
+// Logs carry the teacher's keyed reference, never the raw id (tests/setup/log-raw-ids).
+const logKey = (userId) => { try { return require('./quiz/web-quiz-kid').tk(userId); } catch (_) { return null; } };
 
 /** First 12 hex chars of a sha256 — enough to tell two registers apart in a log line. */
 function shortSha256(buf) {
@@ -47,7 +49,7 @@ async function loadSchool(schoolId) {
 
 async function loadPrincipal(userId) {
   const { data } = await supabase
-    .from('users').select('id, phone_number, name').eq('id', userId).maybeSingle();
+    .from('users').select('id, phone_number, name, preferred_language').eq('id', userId).maybeSingle();
   return data || null;
 }
 
@@ -232,6 +234,7 @@ async function deliverRegister({
     const tempPath = path.join(dir, fileName);
     let fileSha256 = null;
     let sentOk = true;
+    let windowClosed = null;
 
     try {
       fs.writeFileSync(tempPath, buffer);
@@ -239,16 +242,38 @@ async function deliverRegister({
       // principal is sent. Logged beside the buffer's so a mismatch is visible.
       fileSha256 = shortSha256(fs.readFileSync(tempPath));
       const WhatsAppService = require('./whatsapp.service');
-      // sendDocument never throws: it answers false when Meta refuses (outside the 24 h window, a bad token).
-      // That is NOT a delivery (bd-fmf24g.36): the portal showed "Sent on WhatsApp" for a file that never arrived.
-      sentOk = (await WhatsAppService.sendDocument(
-        recipient.phone_number, tempPath, fileName,
-        buildCaption(label, bounds, date, todayTally, resolvedSubject),
-      )) !== false;
+      // bd-t9mxp.1 — only inside the 24 h window. Outside it Meta ACCEPTS the document and refuses it later
+      // (131047), so sendDocument said true for a register that never arrived. Closed → the tap-to-get
+      // template; her tap re-runs the portal's own send (attendance-portal sendRegister) for this register.
+      const Guard = require('./document-window-guard');
+      const language = require('../config/ux-strings').clampLanguage(recipient.preferred_language);
+      const outcome = await Guard.deliverDocument({
+        phone: recipient.phone_number,
+        kind: 'reg',
+        ref: `${resolvedSubject === 'student' ? target : 'staff'}_${String(date).slice(0, 7)}`,
+        label: Guard.labelFor('docReadyRegister', language, {
+          label, month: AttendanceRegister.MONTH_NAMES[bounds.month - 1], year: bounds.year,
+        }),
+        language,
+        // sendDocument never throws: it answers false when Meta refuses (a bad token, a bad file).
+        // That is NOT a delivery (bd-fmf24g.36): the portal showed "Sent on WhatsApp" for a file that never arrived.
+        sendFree: async () => (await WhatsAppService.sendDocument(
+          recipient.phone_number, tempPath, fileName,
+          buildCaption(label, bounds, date, todayTally, resolvedSubject),
+        )) !== false,
+      });
+      sentOk = outcome.route === 'free' && outcome.sent;
+      if (outcome.route !== 'free') {
+        windowClosed = outcome.route === 'template' && outcome.sent ? 'window_closed_template_sent' : (outcome.reason || 'window_closed');
+      }
     } finally {
       try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* a temp file is not worth an error */ }
     }
 
+    if (windowClosed) {
+      logToFile('⚠️ Register generated but the 24 h window is closed — not sent as a file', { tk: logKey(who), subject: resolvedSubject, target, fileName, outcome: windowClosed }, 'warn');
+      return { delivered: false, fileName, url, error: windowClosed };
+    }
     if (!sentOk) {
       logToFile('⚠️ Register generated but WhatsApp refused the send', { userId: who, subject: resolvedSubject, target, fileName }, 'warn');
       return { delivered: false, fileName, url, error: 'send_refused' };
