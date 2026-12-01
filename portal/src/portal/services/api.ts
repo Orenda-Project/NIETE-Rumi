@@ -23,6 +23,8 @@ const API_BASE_URL = getApiBaseUrl();
 const PIECES_ASK_MS = 30_000;
 /** A join reads every piece back from storage and writes the whole file (the bot allows it 120 s). */
 const PIECES_JOIN_MS = 150_000;
+/** bd-8l7i23 — the report screen's quiz-block ask gives up after this (the screen keeps today's quiz button). */
+export const REPORT_QUIZ_BLOCK_TIMEOUT_MS = 3_000;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -404,7 +406,7 @@ export const portal = {
    */
   getReportQuizBlock: async (id: string): Promise<{ mode: 'inline' | 'page'; url: string } | null> => {
     try {
-      const response = await api.get(`/teacher/coaching/${encodeURIComponent(id)}/quiz-block`);
+      const response = await api.get(`/teacher/coaching/${encodeURIComponent(id)}/quiz-block`, { timeout: REPORT_QUIZ_BLOCK_TIMEOUT_MS });
       if (response.status !== 200) return null;
       const d = response.data as { success?: unknown; mode?: unknown; url?: unknown } | undefined;
       if (!d || d.success !== true) return null;
