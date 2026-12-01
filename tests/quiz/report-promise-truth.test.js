@@ -15,6 +15,8 @@
  * a video-lesson quiz); the schedule they are checked against is the real
  * reportTargetUtc, so a later change to the schedule reddens this suite.
  */
+// bd-t9mxp.1 — the hand-out here is the open-window one; the 24 h window guard has its own suite.
+jest.mock('../../bot/shared/services/quiz/quiz-delivery.service', () => ({ _hasOpenMessageWindow: async () => true }));
 jest.mock('../../bot/shared/config/supabase', () => ({ from: jest.fn() }));
 jest.mock('../../bot/shared/services/whatsapp.service', () => ({
   sendMessage: jest.fn().mockResolvedValue(true),

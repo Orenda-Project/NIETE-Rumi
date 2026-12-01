@@ -355,3 +355,38 @@ Feature: Teacher assessment
     And it offers Try again and Dismiss, and no Change choices
     When a paper comes back not made because the chapter has no text
     Then the page shows "No chapter text" with Change choices, and no "Try again in a minute"
+
+  # bd-nr8mrm.11 — a tab left open across a deploy ran the old app: a 40-question 1-page paper got no "needs N
+  # pages" heads-up a day after it shipped. @unit-only: it needs a deploy between opening the tab and reaching New
+  # paper, which no local lane can stage. Unit: portal/src/lib/staleBuild.test.ts
+  @unit-only
+  Scenario: A tab open across a deploy starts and makes her paper on the new app
+    Given a teacher's tab has been open since before the last portal deploy
+    When she opens the Class step, or Check, of a new paper
+    Then the page reloads once onto the new app
+    And her picks so far are still there
+    And a tab already on the new app, or offline, does not reload
+
+  @sandbox @real-paper
+  # bd-ylyr8f (queue #473) — ICT Feedback sheet, Assessment Generator rows 19 (Javeria Nayyab: a picture-description
+  # question printed with no picture) and 27 (Rabia Javed, point 1: pictures and diagrams to label). Amena 1 Dec: "a
+  # teacher can add her own picture to a question". Behind app_settings assessment_teacher_pictures_enabled.
+  Scenario: Teacher adds her own picture to a question and it prints in the paper and the answer key
+    Given teacher pictures are on
+    And a teacher editing a Grade 4 Science paper she made
+    When she opens question 2 and taps "Choose picture" and picks a photo from her phone
+    Then the photo shows under the question with "Remove picture"
+    When she taps "Done" and saves the paper
+    Then the new version prints her photo under question 2, inside the page, and the answer key prints a small copy beside its answer
+    When she does the same on a Grade 4 Urdu paper using "Take photo"
+    Then the Urdu paper prints her photo under the question, right to left around it
+
+  @sandbox
+  Scenario: Drawing questions need her picture, and pictures follow the switch
+    Given teacher pictures are on
+    And a teacher editing a Grade 4 Science paper she made
+    When she adds a "Label the Diagram" question without a picture and taps "Done"
+    Then she sees "Picture needed" and the question is not added
+    When teacher pictures are switched off
+    Then no question shows "Choose picture" and "Label the Diagram" is not offered under New question
+    And a board-pattern paper never shows "Choose picture"

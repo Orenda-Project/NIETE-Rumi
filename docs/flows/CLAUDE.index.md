@@ -50,7 +50,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - (none)
 
 ## Tests (all, generated)
-- `assessment-gen-flow.json` ← `tests/assessment/assessment-answer-key-always.test.js` · `tests/assessment/save-paper-threading.test.js`
+- `assessment-gen-flow.json` ← `tests/assessment/assessment-answer-key-always.test.js` · `tests/assessment/flow-page-count.test.js` · `tests/assessment/save-paper-threading.test.js`
 - `attendance-marking-flow.json` ← `tests/attendance/absent-then-leave.test.js` · `tests/attendance/empty-roster-dead-end.test.js` · `tests/attendance/empty-roster-renders.test.js` · `tests/attendance/flow-preamble.test.js` · `tests/attendance/principal-teachers-only.test.js` · `tests/attendance/student-flow-four-asks.test.js`
 - `attendance-setup-flow.json` ← `tests/attendance/class-setup-endpoint.test.js`
 - `child-test-review.json` ← `tests/child-test/L39/review-v3-flow-contract.test.js`

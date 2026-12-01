@@ -1,7 +1,7 @@
 # lib — Small shared helpers: feature flags, edge switches, date rules, COACHIP insights job
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=dashboard/lib kg=6ccb15846f1b gen=9af58895494d overflow=121 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=dashboard/lib kg=5f645daabc59 gen=de53575250f4 overflow=125 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `feature-flags.js` — fail-closed app_settings flags shared with the bot
@@ -17,13 +17,13 @@ Full index: `CLAUDE.index.md`
 | `portal*` | 3 files; most used `portal-auth.js`: (unmapped) |
 | `teacher-app.js` | (unmapped) |
 | `leader-role.js` | Middleware gating the Leader Portal (My Patch, roster) to the school-leader role family; bd-2434, port of bd-2385. |
-| … | 30 more → `CLAUDE.index.md` |
+| … | 31 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - `feature-flags.js` ← imported by `dashboard/routes/app-login.routes.js:116:132c2e3b` · `dashboard/routes/coach-card.routes.js:36:2687a7b5` (+26)
 - `portal-auth.js` ← imported by `dashboard/routes/app-feedback.routes.js:58:7365b659` · `dashboard/routes/attendance.routes.js:57:7725a0c7` (+26)
 - `teacher-app.js` ← imported by `dashboard/routes/app-login.routes.js:117:24ae2e7c` · `dashboard/routes/portal-help.routes.js:18:24ae2e7c` (+14)
-- … 32 more → `CLAUDE.index.md`
+- … 33 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Never treat a non-boolean app_settings value as ON; only JSON true counts (`closed-way-back-switch.js:5`)
@@ -33,7 +33,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/portal/analytics-organization-scope.test.js` (analytics-lists.js, analytics-viewer.js, feature-flags.js)
 - `tests/portal/analytics-schools-route.test.js` (analytics-viewer.js, feature-flags.js, leader-role.js)
-- … 69 more → `CLAUDE.index.md`
+- … 71 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `dashboard/CLAUDE.md`? · `docs/onboarding/local-portal.md`? · `docs/teacher-activity-store.md`? · `portal/ANDROID.md`? · `portal/src/portal/newui/DESIGN.md`?

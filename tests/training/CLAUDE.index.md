@@ -52,6 +52,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-arghnv-certify-every-provider.test.js` | (unmapped) |
 | `bd-bos0ki-crq-rubric-reaches-grader.test.js` | bd-bos0ki: the question rubric reaches the CRQ grader on both the WhatsApp and portal background grading paths |
 | `bd-fj1fdi-certified-level-not-chain-locked.test.js` | (unmapped) |
+| `bd-hrurui-crq-resweep.test.js` | (unmapped) |
 | `bd-mo5pru-portal-grade-no-null-send.test.js` | bd-mo5pru: a portal-graded module exam with no phone never sends a WhatsApp to a missing recipient |
 | `bd-qd1p3-multi-program-level-exam.test.js` | bd-qd1p3: a teacher on two programs can still submit a portal level exam; one-program path unchanged |
 | `bd-r2uzg1-10-one-level-number.test.js` | (unmapped) |
@@ -64,6 +65,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-s42dye-4-legacy-vendor-coach-only.test.js` | bd-s42dye.4: the TALEEMABAD_LEGACY vendor is coach-library only, hidden from teachers, never certified |
 | `bd-s42dye5-release-held-attempts.test.js` | bd-s42dye.5: releasing held I-SAPS CRQ attempts script: flag pre-check, dry-run versus --apply, backfill |
 | `bd-s42dye5-retry-copy-follows-cooldown.test.js` | bd-s42dye.5: failed-exam retry copy quotes the vendor's real cooldown_hours (0 immediate, 48 etc.), not a fixed 24 |
+| `bd-tsa15l-narrow-backfill.test.js` | (unmapped) |
 | `bd-w2daa-8-fewer-bubbles.test.js` | bd-w2daa.8: Teacher Training merges verdict and next question into fewer billed WhatsApp sends, same words |
 | `bd-yef5iq-6-isaps-level2-readings.test.js` | bd-yef5iq.6: I-SAPS Level 2 reading lists (13 mandatory) linked per module, via readingsForCourse |
 | `bd-yef5iq-isaps-level2-certificate.test.js` | bd-yef5iq: the I-SAPS certificate body line names the level finished, while Level 1 wording is unchanged |

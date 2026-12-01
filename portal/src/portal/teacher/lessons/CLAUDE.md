@@ -1,7 +1,7 @@
 # lessons — Teacher Lesson Plans: new plan steps, chapters, lists, viewer, All lesson plans
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/teacher/lessons kg=c464ee144f90 gen=f62d95f710b8 overflow=109 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/teacher/lessons kg=1d8879981d47 gen=459dea332d91 overflow=110 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `routes.tsx` — pages under /portal/teacher/lessons; `paths.ts` — URLs carrying state in the query
@@ -31,7 +31,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `portal/src/portal/teacher/lessons/lessons.ur.test.tsx` (ChaptersPage.tsx, LessonsHome.tsx, LessonsPage.tsx, NewLessonPage.tsx, PreparingPage.tsx, ViewerPage.tsx, copy.ts, lessonHistory.ts, paths.ts)
 - `portal/src/portal/teacher/lessons/frame.test.tsx` (ChaptersPage.tsx, LessonsAll.tsx, LessonsHome.tsx, LessonsPage.tsx, PreparingPage.tsx, ViewerPage.tsx, copy.ts, paths.ts)
-- … 47 more → `CLAUDE.index.md`
+- … 48 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `portal/src/portal/newui/checks/CLAUDE.md`? · `portal/src/portal/teacher/CLAUDE.md`? · `portal/src/portal/teacher/share/CLAUDE.md`?

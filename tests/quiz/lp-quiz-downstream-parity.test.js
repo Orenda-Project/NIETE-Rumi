@@ -28,6 +28,8 @@
 const { createMemorySupabase } = require('./helpers/memory-supabase');
 
 let mockDb;
+// bd-t9mxp.1 — the hand-out here is the open-window one; the 24 h window guard has its own suite.
+jest.mock('../../bot/shared/services/quiz/quiz-delivery.service', () => ({ _hasOpenMessageWindow: async () => true }));
 jest.mock('../../bot/shared/config/supabase', () => ({
   from: (t) => mockDb.from(t),
   rpc: (n, a) => mockDb.rpc(n, a),

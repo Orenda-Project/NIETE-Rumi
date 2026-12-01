@@ -293,6 +293,13 @@ export const ASSESSMENT_V2_COPY = {
   typeTally: (type: string, n: number) => `${type} ${n}`,
   done: 'Done',
   checking: 'Checking',
+  /* bd-ylyr8f: her own picture on a question */
+  picture: 'Picture',
+  choosePicture: 'Choose picture',
+  takePhoto: 'Take photo',
+  removePicture: 'Remove picture',
+  pictureNeeded: 'Picture needed',
+  pictureFailed: 'Picture not added',
   newItem: 'New',
   editingOff: 'Editing off',
   /* loading */
@@ -646,6 +653,12 @@ export const ASSESSMENT_V2_COPY_UR: Words<typeof ASSESSMENT_V2_COPY> = {
   typeTally: (type: string, n: number) => `${type} ⁦${n}⁩`,
   done: 'مکمل',
   checking: 'جانچ ہو رہی ہے',
+  picture: 'تصویر', // machine-drafted, needs review
+  choosePicture: 'تصویر چنیں', // machine-drafted, needs review
+  takePhoto: 'تصویر کھینچیں', // machine-drafted, needs review
+  removePicture: 'تصویر ہٹائیں', // machine-drafted, needs review
+  pictureNeeded: 'تصویر ضروری ہے', // machine-drafted, needs review
+  pictureFailed: 'تصویر نہیں لگی', // machine-drafted, needs review
   newItem: 'نیا',
   editingOff: 'ترمیم بند',
   loadFailed: 'لوڈ نہیں ہو سکا',

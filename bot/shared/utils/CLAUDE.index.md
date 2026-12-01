@@ -84,7 +84,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `lazy-client.js` ← imported by `bot/shared/services/aws-textract.service.js:3:cefd900d` · `bot/shared/services/coaching/reflective-questions/llm-router.service.js:45:ce0c2ed9` · `bot/shared/services/coaching/transcript-enhancer.service.js:19:0f3248c3` · `bot/shared/storage/r2.js:10:cefd900d`
 - `lesson-ref.js` ← imported by `bot/shared/services/coaching/subject-resolution.js:37:bde41855` · `bot/shared/services/quiz/lp-quiz-digest.service.js:45:bde41855` · `dashboard/services/coach-school-card.service.js:43:93b95255` · `dashboard/services/lp-engagement.service.js:68:93b95255`
 - `letter-name-mapping.js` ← imported by `bot/shared/services/reading/fluency.service.js:26:8cdbddc5`
-- `logger.js` ← imported by `bot/scripts/ab-tracker-cron.js:13:ec72845d` · `bot/shared/calls/call-forwarder.js:18:9949d551` · `bot/shared/calls/call-log.service.js:19:9949d551` · `bot/shared/config/feature-flags.js:13:9949d551` (+722: `python3 kg/kg.py who-reads logger.js`)
+- `logger.js` ← imported by `bot/scripts/ab-tracker-cron.js:13:ec72845d` · `bot/shared/calls/call-forwarder.js:18:9949d551` · `bot/shared/calls/call-log.service.js:19:9949d551` · `bot/shared/config/feature-flags.js:13:9949d551` (+727: `python3 kg/kg.py who-reads logger.js`)
 - `lp-intent.js` ← imported by `bot/shared/handlers/text-message.handler.js:52:ac1a2b1e`
 - `merge-within-cap.js` ← imported by `bot/shared/services/nudges/lp-quiz-offer.service.js:62:22be3b58` · `bot/shared/services/observe/observe-coach-feedback.js:388:22be3b58` · `bot/shared/services/observe/observe-debrief.service.js:29:22be3b58` · `bot/shared/services/observe/observe-send.service.js:26:22be3b58`
 - `model-cost.js` ← imported by `bot/shared/services/data-analyst/answering.js:14:a4244066` · `bot/shared/services/llm-client.js:39:6fa1282d`
@@ -105,7 +105,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `soft-delete.js` ← imported by `bot/shared/services/observe/teacher-edit.service.js:26:3efec63f`
 - `sqs-visibility-heartbeat.js` ← imported by `bot/workers/sqs-worker.js:44:fdfe945a`
 - `startup-banner.js` ← imported by `bot/whatsapp-bot.js:3056:fd8d9387`
-- `structured-logger.js` ← imported by `bot/scripts/ab-tracker-cron.js:25:034a322d` · `bot/shared/handlers/exam-checker.handler.js:14:6565d9d3` · `bot/shared/handlers/image-message.handler.js:28:b00ce36f` · `bot/shared/routes/child-test-check-endpoint.js:32:fada67b3` (+202: `python3 kg/kg.py who-reads structured-logger.js`)
+- `structured-logger.js` ← imported by `bot/scripts/ab-tracker-cron.js:25:034a322d` · `bot/shared/handlers/exam-checker.handler.js:14:6565d9d3` · `bot/shared/handlers/image-message.handler.js:28:b00ce36f` · `bot/shared/routes/child-test-check-endpoint.js:32:fada67b3` (+203: `python3 kg/kg.py who-reads structured-logger.js`)
 - `teacher-level.js` ← imported by `bot/shared/handlers/observe-visit-flow.handler.js:1653:f6858fb9` · `bot/shared/routes/internal-api.routes.js:38:e01c7399` · `bot/shared/routes/teacher-training-endpoint.js:31:e01c7399` · `bot/shared/services/coaching/fico-visit-grade.js:18:4cf81746` (+9: `python3 kg/kg.py who-reads teacher-level.js`)
 - `tex-to-unicode.js` ← imported by `bot/shared/services/lp612-serving.service.js:42:124d4709` · `bot/shared/services/quiz/quiz-math.js:37:9e842b49`
 - `text-format.js` ← imported by `bot/shared/routes/transcript-quiz-flow-endpoint.js:46:8dd1209b` · `bot/shared/services/openai.service.js:9:4c357e6e` · `bot/shared/services/quiz/video-quiz-report.service.js:29:b6cab053` · `bot/shared/services/quiz/web-quiz.service.js:30:68e47b0a` (+1: `python3 kg/kg.py who-reads text-format.js`)
@@ -115,10 +115,10 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `version-check.js` ← imported by `bot/whatsapp-bot.js:3075:7e4b5ef2`
 - `web-drain.js` ← imported by `bot/whatsapp-bot.js:6:5183c38a`
 - `word-grid-generator.js` ← imported by `bot/shared/services/reading/passage-generation.service.js:28:ab676e5c`
-- column `users.language_locked` (written by `language-cache.js`) ← read by `bot/shared/routes/registration-endpoint.js:105:713d0c02` · `dashboard/routes/portal.routes.js:9567:6505fa79` · `scripts/language-floor-flip.js:314:1ecb6fd7`
-- column `users.preferred_language` (written by `language-cache.js`) ← read by `bot/shared/calls/call-context.repo.js:36:6776a642` · `bot/shared/handlers/flow-response.handler.js:767:6d7fc8d6` · `bot/shared/routes/assessment-gen-endpoint.js:1051:578cc074` · `bot/shared/routes/class-manager-endpoint.js:143:aa90cbd2` (+83: `python3 kg/kg.py who-reads users.preferred_language`)
-- table `users` whole row (`*`) (written by `language-cache.js`) ← read by `bot/shared/database/bot-helpers.js:33:2ebcf687`? · `bot/shared/database/queries.js:14:77bc023b`? · `dashboard/database/queries.js:692:7a0c163a`? · `dashboard/routes/portal.routes.js:291:d2b02c3e`? (+1: `python3 kg/kg.py who-reads users`)
-- table `users` (written by `language-cache.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? · `bot/shared/calls/call-tools.repo.js:247:774e00e5`? · `bot/shared/database/bot-helpers.js:22:61dfd735`? (+219: `python3 kg/kg.py who-reads users`)
+- column `users.language_locked` (written by `language-cache.js`) ← read by `bot/shared/routes/registration-endpoint.js:105:713d0c02` · `dashboard/routes/portal.routes.js:9595:6505fa79` · `scripts/language-floor-flip.js:314:1ecb6fd7`
+- column `users.preferred_language` (written by `language-cache.js`) ← read by `bot/shared/calls/call-context.repo.js:36:6776a642` · `bot/shared/handlers/flow-response.handler.js:767:6d7fc8d6` · `bot/shared/routes/assessment-gen-endpoint.js:1051:578cc074` · `bot/shared/routes/class-manager-endpoint.js:143:aa90cbd2` (+84: `python3 kg/kg.py who-reads users.preferred_language`)
+- table `users` whole row (`*`) (written by `language-cache.js`) ← read by `bot/shared/database/bot-helpers.js:33:2ebcf687`? · `bot/shared/database/queries.js:14:77bc023b`? · `dashboard/database/queries.js:692:7a0c163a`? · `dashboard/routes/portal.routes.js:294:d2b02c3e`? (+1: `python3 kg/kg.py who-reads users`)
+- table `users` (written by `language-cache.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? · `bot/shared/calls/call-tools.repo.js:247:774e00e5`? · `bot/shared/database/bot-helpers.js:22:61dfd735`? (+220: `python3 kg/kg.py who-reads users`)
 - env `ASSESSMENT_GEN_FLOW_ID` read at `bot/shared/utils/constants.js:75:751abbfb`
 - env `ASSESSMENT_REVIEW_FLOW_ID` read at `bot/shared/utils/constants.js:80:e2729069`
 - env `ATTENDANCE_MARKING_FLOW_ID` read at `bot/shared/utils/constants.js:23:e080b7be`
@@ -205,7 +205,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `language-canon.js` ← `tests/config/language-canon.test.js`
 - `language-detector.js` ← `tests/coaching/bd2413-output-language.test.js`
 - `lesson-ref.js` ← `tests/region/lesson-ref.test.js`
-- `logger.js` ← `bot/scripts/e2e/dns-pin.js` · `bot/tests/child-test/sa-score-timeouts.test.js` · `bot/tests/first-touch/maker-fallback.test.js` · `bot/tests/first-touch/maker.routes.test.js` · `bot/tests/first-touch/mount-failed.test.js` · `bot/tests/first-touch/teacher-home.quick.test.js` (+181: `python3 kg/kg.py who-reads bot/shared/utils/logger.js`)
+- `logger.js` ← `bot/scripts/e2e/dns-pin.js` · `bot/tests/child-test/sa-score-timeouts.test.js` · `bot/tests/first-touch/maker-fallback.test.js` · `bot/tests/first-touch/maker.routes.test.js` · `bot/tests/first-touch/mount-failed.test.js` · `bot/tests/first-touch/teacher-home.quick.test.js` (+182: `python3 kg/kg.py who-reads bot/shared/utils/logger.js`)
 - `lp-intent.js` ← `bot/tests/first-touch/maker.cards.test.js` · `bot/tests/handlers/template-button-fallthrough.test.js` · `bot/tests/lp-v8/lp-intent.test.js`
 - `model-cost.js` ← `tests/llm/cost-user-attribution.test.js` · `tests/lp612/cost-names-the-lesson.test.js`
 - `output-language-check.js` ← `tests/config/output-language-check.test.js`
@@ -223,7 +223,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `soft-delete.js` ← `tests/database/soft-delete.test.js`
 - `sqs-visibility-heartbeat.js` ← `tests/lp612/sqs-visibility-heartbeat.test.js`
 - `startup-banner.js` ← `bot/tests/unit/bd-04od7-startup-banner-no-secrets.test.js`
-- `structured-logger.js` ← `bot/tests/coaching/bd-v0toag-127-template-error-detail.test.js` · `bot/tests/first-touch/door-bound-seam.test.js` · `bot/tests/first-touch/door-on.test.js` · `bot/tests/first-touch/maker-empty.golden.test.js` · `bot/tests/first-touch/maker.cards.test.js` · `bot/tests/first-touch/maker.cta-seam.test.js` (+324: `python3 kg/kg.py who-reads bot/shared/utils/structured-logger.js`)
+- `structured-logger.js` ← `bot/tests/coaching/bd-v0toag-127-template-error-detail.test.js` · `bot/tests/first-touch/door-bound-seam.test.js` · `bot/tests/first-touch/door-on.test.js` · `bot/tests/first-touch/maker-empty.golden.test.js` · `bot/tests/first-touch/maker.cards.test.js` · `bot/tests/first-touch/maker.cta-seam.test.js` (+325: `python3 kg/kg.py who-reads bot/shared/utils/structured-logger.js`)
 - `teacher-level.js` ← `tests/users/teacher-level.test.js`
 - `tex-to-unicode.js` ← `tests/lp612/caret-exponent-body.test.js` · `tests/lp612/tex-mixed-number.test.js`
 - `text-format.js` ← `bot/tests/quiz/transcript-quiz-flow-endpoint.test.js` · `bot/tests/quiz/video-quiz-report-guidance-clean.test.js` · `bot/tests/quiz/video-quiz-report-template.test.js` · `tests/quiz/report-class-labels.test.js` · `tests/quiz/report-labels-and-guidance-box.test.js`

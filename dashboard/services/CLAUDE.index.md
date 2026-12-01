@@ -136,37 +136,37 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `access-scope.service.js` ← imported by `dashboard/index.js:75:1e0a6ccd` · `dashboard/services/invitation.service.js:15:cfcf45a5`
 - `ama.service.js` ← imported by `dashboard/index.js:72:b5ab1a24` · `dashboard/workers/portal-sqs-worker.js:214:cc7134d2`
 - `app-feedback.client.js` ← imported by `dashboard/routes/app-feedback.routes.js:14:18615139`
-- `assessment.service.js` ← imported by `dashboard/routes/portal.routes.js:3487:19fa3ae5` · `dashboard/services/grade-subjects.service.js:142:481bd8c6`
-- `attendance-detail.service.js` ← imported by `dashboard/routes/portal.routes.js:186:ab4e8b67`
+- `assessment.service.js` ← imported by `dashboard/routes/portal.routes.js:3492:19fa3ae5` · `dashboard/services/grade-subjects.service.js:142:481bd8c6`
+- `attendance-detail.service.js` ← imported by `dashboard/routes/portal.routes.js:189:ab4e8b67`
 - `attendance-repository.service.js` ← imported by `bot/workers/attendance-bigquery-export.worker.js:34:34f5025b` · `dashboard/routes/attendance.routes.js:38:d777d415`
 - `auth.service.js` ← imported by `dashboard/index.js:29:8ef35abd` · `dashboard/routes/settings.js:8:fffb4120`
 - `billing.service.js` ← imported by `dashboard/routes/billing.routes.js:10:ac59fdc1`
 - `byof-agent.service.js` ← imported by `dashboard/routes/byof.routes.js:11:16a032fb`
 - `byof.service.js` ← imported by `dashboard/routes/byof.routes.js:10:f7ffd89f` · `dashboard/services/byof-agent.service.js:14:236f5ba4`
-- `certificates.service.js` ← imported by `dashboard/routes/portal.routes.js:4881:987b6967`
+- `certificates.service.js` ← imported by `dashboard/routes/portal.routes.js:4889:987b6967`
 - `coach-card-token.js` ← imported by `dashboard/routes/coach-card.routes.js:19:864c80cf` · `dashboard/services/coach-visit-request.js:21:df247ede`
-- `coach-disagreement-clip.js` ← imported by `dashboard/lib/insights/clips.js:12:baa561a2` · `dashboard/routes/coach-disagreements.routes.js:23:59ca3a41` · `dashboard/routes/portal.routes.js:2528:571db6ca` · `dashboard/routes/web-quiz-story-assets.js:82:4aa7fc7d` (+1: `python3 kg/kg.py who-reads coach-disagreement-clip.js`)
+- `coach-disagreement-clip.js` ← imported by `dashboard/lib/insights/clips.js:12:baa561a2` · `dashboard/routes/coach-disagreements.routes.js:23:59ca3a41` · `dashboard/routes/portal.routes.js:2533:571db6ca` · `dashboard/routes/web-quiz-story-assets.js:82:4aa7fc7d` (+1: `python3 kg/kg.py who-reads coach-disagreement-clip.js`)
 - `coach-disagreement-evidence.js` ← imported by `dashboard/services/coach-disagreements.service.js:25:05ec6692` · `dashboard/services/coach-school-card.service.js:47:7d2dd38e`
 - `coach-disagreement-pattern.js` ← imported by `dashboard/services/coach-disagreements.service.js:26:d65ddfd0`
-- `coach-disagreement-plan.js` ← imported by `dashboard/routes/portal.routes.js:2498:6cffc86f` · `dashboard/services/coach-disagreements.service.js:27:8c18d643`
-- `coach-disagreements.service.js` ← imported by `dashboard/routes/portal.routes.js:2494:b1dd5a42`
-- `coach-note-store.js` ← imported by `dashboard/routes/portal.routes.js:2495:83ebe4aa` · `dashboard/services/coach-visit-request.js:76:a071f04d`
+- `coach-disagreement-plan.js` ← imported by `dashboard/routes/portal.routes.js:2503:6cffc86f` · `dashboard/services/coach-disagreements.service.js:27:8c18d643`
+- `coach-disagreements.service.js` ← imported by `dashboard/routes/portal.routes.js:2499:b1dd5a42`
+- `coach-note-store.js` ← imported by `dashboard/routes/portal.routes.js:2500:83ebe4aa` · `dashboard/services/coach-visit-request.js:76:a071f04d`
 - `coach-ping-page.js` ← imported by `dashboard/routes/coach-card.routes.js:20:138d1d01` · `dashboard/routes/coaching-report.routes.js:29:a6bbd322` · `dashboard/services/coaching-report-page.js:16:45e0e625`
 - `coach-ping-reasons.js` ← imported by `dashboard/routes/coaching-report.routes.js:30:dfa4f06a` · `dashboard/services/coach-disagreement-evidence.js:13:fb11beed` · `dashboard/services/coach-disagreements.service.js:24:fb11beed` · `dashboard/services/coach-ping-page.js:12:f61633ca` (+1: `python3 kg/kg.py who-reads coach-ping-reasons.js`)
-- `coach-progress.service.js` ← imported by `dashboard/routes/portal.routes.js:2668:0da3f145`
-- `coach-report.service.js` ← imported by `dashboard/routes/portal.routes.js:2602:1eafeacd`
-- `coach-school-admin.service.js` ← imported by `dashboard/routes/portal.routes.js:199:89029801`
+- `coach-progress.service.js` ← imported by `dashboard/routes/portal.routes.js:2673:0da3f145`
+- `coach-report.service.js` ← imported by `dashboard/routes/portal.routes.js:2607:1eafeacd`
+- `coach-school-admin.service.js` ← imported by `dashboard/routes/portal.routes.js:202:89029801`
 - `coach-school-card.service.js` ← imported by `dashboard/routes/coach-school-card.routes.js:24:3d906b0e` · `dashboard/routes/portal-principal.routes.js:31:29d6fe60` · `dashboard/services/where-to-coach.service.js:29:6ddfaddb`
-- `coach-teacher-admin.service.js` ← imported by `dashboard/routes/portal.routes.js:196:9e9a1fb0`
-- `coach-v2.service.js` ← imported by `dashboard/routes/portal.routes.js:2438:bf093f00` · `dashboard/services/coach-progress.service.js:30:40872fd6` · `dashboard/services/coach-school-admin.service.js:26:c56d46cd`
+- `coach-teacher-admin.service.js` ← imported by `dashboard/routes/portal.routes.js:199:9e9a1fb0`
+- `coach-v2.service.js` ← imported by `dashboard/routes/portal.routes.js:2441:bf093f00` · `dashboard/services/coach-progress.service.js:30:40872fd6` · `dashboard/services/coach-school-admin.service.js:26:c56d46cd`
 - `coach-visit-request.js` ← imported by `dashboard/routes/coach-card.routes.js:46:fc38d1ea` · `dashboard/routes/coaching-report.routes.js:34:d0d60971`
-- `coach-week.service.js` ← imported by `dashboard/routes/portal.routes.js:2603:8dddde9e` · `dashboard/services/coach-progress.service.js:29:20176b8d`
-- `coaching-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:155:c03c726c`
-- `coaching-breakdown.service.js` ← imported by `dashboard/routes/portal.routes.js:3031:b9ac8227`
-- `coaching-frameworks.service.js` ← imported by `dashboard/routes/coaching-report.routes.js:89:d94a16bf` · `dashboard/routes/portal.routes.js:163:fb9750c6` · `dashboard/services/coach-disagreements.service.js:38:45776e29` · `dashboard/services/coach-school-card.service.js:39:2e344cce` (+12: `python3 kg/kg.py who-reads coaching-frameworks.service.js`)
+- `coach-week.service.js` ← imported by `dashboard/routes/portal.routes.js:2608:8dddde9e` · `dashboard/services/coach-progress.service.js:29:20176b8d`
+- `coaching-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:158:c03c726c`
+- `coaching-breakdown.service.js` ← imported by `dashboard/routes/portal.routes.js:3036:b9ac8227`
+- `coaching-frameworks.service.js` ← imported by `dashboard/routes/coaching-report.routes.js:89:d94a16bf` · `dashboard/routes/portal.routes.js:166:fb9750c6` · `dashboard/services/coach-disagreements.service.js:38:45776e29` · `dashboard/services/coach-school-card.service.js:39:2e344cce` (+12: `python3 kg/kg.py who-reads coaching-frameworks.service.js`)
 - `coaching-observability.service.js` ← imported by `dashboard/index.js:51:7a03acff`
 - `coaching-report-page.js` ← imported by `dashboard/routes/coach-card.routes.js:21:190caeeb` · `dashboard/routes/coaching-report.routes.js:28:a05add50` · `dashboard/routes/video-reco.routes.js:26:190caeeb`
-- `coaching-report-style.js` ← imported by `dashboard/services/coach-ping-page.js:11:d00a0515` · `dashboard/services/coaching-report-page.js:12:d00a0515` · `dashboard/services/report-quiz-page.js:19:d00a0515` · `dashboard/services/video-reco-page.js:20:1b931c89`
+- `coaching-report-style.js` ← imported by `dashboard/services/coach-ping-page.js:11:d00a0515` · `dashboard/services/coaching-report-page.js:12:d00a0515` · `dashboard/services/report-quiz-page.js:21:d00a0515` · `dashboard/services/video-reco-page.js:20:1b931c89`
 - `coaching-report-view.js` ← imported by `dashboard/routes/coaching-report.routes.js:31:5f31ca87` · `dashboard/services/coach-disagreements.service.js:182:6ea40ae5` · `dashboard/services/coach-visit-request.js:178:6ea40ae5` · `dashboard/services/coaching-report-page.js:13:aa49823a`
 - `coaching-useful.js` ← imported by `dashboard/routes/coaching-report.routes.js:33:3034ffe3`
 - `coachip-clip.service.js` ← imported by `dashboard/routes/portal-coachip-media.routes.js:16:8fd477a9`
@@ -189,47 +189,47 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `held-topic-nudge.service.js` ← imported by `dashboard/routes/portal-topic-paper.routes.js:18:f43f76b7`
 - `help-videos.service.js` ← imported by `dashboard/routes/portal-help.routes.js:20:cd8541dd`
 - `invitation.service.js` ← imported by `dashboard/index.js:81:8f00ab4b`
-- `leader-assignment.service.js` ← imported by `dashboard/routes/portal.routes.js:203:07ab842f`
-- `leader-observations.service.js` ← imported by `dashboard/routes/portal.routes.js:191:d05b6158`
-- `leader-overview.service.js` ← imported by `dashboard/routes/portal.routes.js:176:218b7dd3`
-- `leader-patch.service.js` ← imported by `dashboard/routes/hcp.routes.js:40:894affdf` · `dashboard/routes/portal-fln-send.routes.js:27:894affdf` · `dashboard/routes/portal.routes.js:174:2920771b` · `dashboard/services/coach-teacher-admin.service.js:19:0dff6350` (+4: `python3 kg/kg.py who-reads leader-patch.service.js`)
-- `leader-schedule-write.service.js` ← imported by `dashboard/routes/portal.routes.js:193:3962c0c3`
-- `leader-teacher-detail.service.js` ← imported by `dashboard/routes/portal.routes.js:188:dfb3f948`
+- `leader-assignment.service.js` ← imported by `dashboard/routes/portal.routes.js:206:07ab842f`
+- `leader-observations.service.js` ← imported by `dashboard/routes/portal.routes.js:194:d05b6158`
+- `leader-overview.service.js` ← imported by `dashboard/routes/portal.routes.js:179:218b7dd3`
+- `leader-patch.service.js` ← imported by `dashboard/routes/hcp.routes.js:40:894affdf` · `dashboard/routes/portal-fln-send.routes.js:27:894affdf` · `dashboard/routes/portal.routes.js:177:2920771b` · `dashboard/services/coach-teacher-admin.service.js:19:0dff6350` (+4: `python3 kg/kg.py who-reads leader-patch.service.js`)
+- `leader-schedule-write.service.js` ← imported by `dashboard/routes/portal.routes.js:196:3962c0c3`
+- `leader-teacher-detail.service.js` ← imported by `dashboard/routes/portal.routes.js:191:dfb3f948`
 - `lp-activity.service.js` ← imported by `dashboard/routes/portal-fln.routes.js:47:6f3a367c` · `dashboard/routes/portal.routes.js:53:6f3a367c` · `dashboard/services/coach-v2.service.js:29:a12faede` · `dashboard/services/grade-subjects.service.js:140:6583d3cd` (+3: `python3 kg/kg.py who-reads lp-activity.service.js`)
-- `lp-catalogue.service.js` ← imported by `dashboard/routes/portal-teacher-lessons.routes.js:20:5d8c401d` · `dashboard/routes/portal.routes.js:3029:5d8c401d` · `dashboard/services/grade-subjects.service.js:141:01b06451`
-- `lp-engagement.service.js` ← imported by `dashboard/routes/portal.routes.js:9891:4c3828de` · `dashboard/services/coach-school-card.service.js:45:fddf5a04`
+- `lp-catalogue.service.js` ← imported by `dashboard/routes/portal-teacher-lessons.routes.js:20:5d8c401d` · `dashboard/routes/portal.routes.js:3034:5d8c401d` · `dashboard/services/grade-subjects.service.js:141:01b06451`
+- `lp-engagement.service.js` ← imported by `dashboard/routes/portal.routes.js:9935:4c3828de` · `dashboard/services/coach-school-card.service.js:45:fddf5a04`
 - `lp-history.service.js` ← imported by `dashboard/routes/portal-teacher-lessons.routes.js:19:5d80e1fc` · `dashboard/services/teacher-coaching.service.js:16:6a9de3e6`
 - `lp-open-survey.client.js` ← imported by `dashboard/services/lp-reader.service.js:51:a9b12197`
 - `lp-reader.service.js` ← imported by `dashboard/routes/portal-fln.routes.js:48:81842d36` · `dashboard/routes/portal-lp-feedback.routes.js:54:c0a693c2` · `dashboard/routes/portal.routes.js:63:81842d36`
-- `lp612.service.js` ← imported by `dashboard/routes/portal-lp-feedback.routes.js:89:15dc6df3` · `dashboard/routes/portal.routes.js:3234:a4b08fd4` · `dashboard/services/grade-subjects.service.js:186:769b13e4`
+- `lp612.service.js` ← imported by `dashboard/routes/portal-lp-feedback.routes.js:89:15dc6df3` · `dashboard/routes/portal.routes.js:3239:a4b08fd4` · `dashboard/services/grade-subjects.service.js:186:769b13e4`
 - `materialized-views.service.js` ← imported by `dashboard/database/queries.js:18:3d4e1345` · `dashboard/index.js:78:3d7a2e1b` · `dashboard/services/mv-refresh-scheduler.service.js:34:6b533c81` · `dashboard/services/retention.service.js:13:6b533c81`
 - `mv-refresh-scheduler.service.js` ← imported by `dashboard/index.js:3874:701d14a4`
-- `observations-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:156:33ff4964`
-- `observe-notice.service.js` ← imported by `dashboard/routes/portal.routes.js:194:f8e36ec7`
-- `observe-teacher-admin.client.js` ← imported by `dashboard/routes/portal.routes.js:197:b350ff3a`
-- `observer-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:159:63f986af`
-- `password-reset.service.js` ← imported by `dashboard/routes/portal.routes.js:790:428c28e7`
+- `observations-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:159:33ff4964`
+- `observe-notice.service.js` ← imported by `dashboard/routes/portal.routes.js:197:f8e36ec7`
+- `observe-teacher-admin.client.js` ← imported by `dashboard/routes/portal.routes.js:200:b350ff3a`
+- `observer-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:162:63f986af`
+- `password-reset.service.js` ← imported by `dashboard/routes/portal.routes.js:793:428c28e7`
 - `portal-child-test.client.js` ← imported by `dashboard/routes/portal-child-test.routes.js:56:ec0733e4`
-- `portal-coaching.client.js` ← imported by `dashboard/routes/portal.routes.js:8223:e3869eed`
+- `portal-coaching.client.js` ← imported by `dashboard/routes/portal.routes.js:8248:e3869eed`
 - `progress.service.js` ← imported by `dashboard/routes/portal.routes.js:64:f5b0c126`
 - `r2.service.js` ← imported by `dashboard/index.js:88:9abc3fe3` · `dashboard/lib/media-url.js:7:a206d415` · `dashboard/routes/portal.routes.js:46:193f114b` · `dashboard/routes/recording-file.routes.js:17:4c7e28fb` (+3: `python3 kg/kg.py who-reads r2.service.js`)
 - `redis-cache.service.js` ← imported by `dashboard/services/byof-agent.service.js:15:1bd19dde`
-- `report-extras.js` ← imported by `dashboard/routes/portal.routes.js:165:002da4b2`
-- `report-narrative-view.js` ← imported by `dashboard/routes/portal.routes.js:164:7bafb190`
+- `report-extras.js` ← imported by `dashboard/routes/portal.routes.js:168:002da4b2`
+- `report-narrative-view.js` ← imported by `dashboard/routes/portal.routes.js:167:7bafb190`
 - `report-page-time.js` ← imported by `dashboard/routes/coaching-report.routes.js:36:d3e5f011`
-- `report-quiz-page.js` ← imported by `dashboard/routes/coaching-report.routes.js:40:f0d39fb7`
+- `report-quiz-page.js` ← imported by `dashboard/routes/coaching-report.routes.js:40:67cb78b0`
 - `resend-email.service.js` ← imported by `dashboard/index.js:84:812c3951` · `dashboard/routes/settings.js:9:72f2cdfb`
 - `retention.service.js` ← imported by `dashboard/index.js:69:18ebac15`
 - `role-switch.service.js` ← imported by `dashboard/routes/portal-role-switch.routes.js:26:f107b67a`
-- `school-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:179:30146389`
-- `schools-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:154:58eeeb5b` · `dashboard/services/coach-school-card.service.js:42:5209c65f` · `dashboard/services/coaching-analytics.service.js:63:071acc09` · `dashboard/services/lp-engagement.service.js:65:8db0e813` (+3: `python3 kg/kg.py who-reads schools-analytics.service.js`)
+- `school-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:182:30146389`
+- `schools-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:157:58eeeb5b` · `dashboard/services/coach-school-card.service.js:42:5209c65f` · `dashboard/services/coaching-analytics.service.js:63:071acc09` · `dashboard/services/lp-engagement.service.js:65:8db0e813` (+3: `python3 kg/kg.py who-reads schools-analytics.service.js`)
 - `steps-grid.service.js` ← imported by `dashboard/services/observations-analytics.service.js:65:78aad438` · `dashboard/services/observer-analytics.service.js:53:ed98a078` · `dashboard/services/school-analytics.service.js:36:286b03de` · `dashboard/services/schools-analytics.service.js:96:794dfc45`
-- `steps-presence.service.js` ← imported by `dashboard/routes/portal.routes.js:183:69e763b3`
-- `steps-remarks.service.js` ← imported by `dashboard/routes/portal.routes.js:184:f87f3484`
+- `steps-presence.service.js` ← imported by `dashboard/routes/portal.routes.js:186:69e763b3`
+- `steps-remarks.service.js` ← imported by `dashboard/routes/portal.routes.js:187:f87f3484`
 - `subject-vocabulary.service.js` ← imported by `dashboard/services/coach-school-card.service.js:46:79a14646` · `dashboard/services/grade-subjects.service.js:32:efaeaac2` · `dashboard/services/lp-engagement.service.js:66:4feb8c0d` · `dashboard/services/lp-history.service.js:33:f04fed96` (+1: `python3 kg/kg.py who-reads subject-vocabulary.service.js`)
 - `teacher-activity-store.js` ← imported by `dashboard/routes/portal-analytics-journey.routes.js:19:fbc7c76c` · `dashboard/routes/portal-teacher-home.routes.js:52:67ba9997` · `dashboard/routes/portal-teacher-journey.routes.js:20:9e579660`
 - `teacher-attendance.service.js` ← imported by `dashboard/routes/portal-teacher-attendance.routes.js:34:3486f1f0`
-- `teacher-coaching.service.js` ← imported by `dashboard/routes/portal-teacher-coaching.routes.js:27:5a18e3f1`
+- `teacher-coaching.service.js` ← imported by `dashboard/routes/portal-teacher-coaching.routes.js:32:5a18e3f1`
 - `teacher-home-activity.js` ← imported by `dashboard/routes/portal-teacher-home.routes.js:53:d5b2339e`
 - `teacher-home-order.service.js` ← imported by `dashboard/routes/portal-teacher-home.routes.js:50:f1a55e85`
 - `teacher-journey-view.service.js` ← imported by `dashboard/routes/portal-analytics-journey.routes.js:20:3300587c` · `dashboard/routes/portal-teacher-journey.routes.js:21:c9080b72`
@@ -238,7 +238,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `telemetry.service.js` ← imported by `dashboard/lib/auth-rate-limits.js:22:2aa9b460` · `dashboard/middleware/latency-logger.js:28:2aa9b460` · `dashboard/routes/app-funnel.routes.js:30:2aa9b460` · `dashboard/routes/app-login.routes.js:21:2aa9b460` (+17: `python3 kg/kg.py who-reads telemetry.service.js`)
 - `thing-to-try.service.js` ← imported by `dashboard/routes/portal-teacher-thing-to-try.routes.js:20:2942d56d` · `dashboard/routes/portal.routes.js:54:2942d56d`
 - `training-bands.service.js` ← imported by `dashboard/routes/portal.routes.js:44:eb91bd32`
-- `training-levels-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:1967:79fabdbd`
+- `training-levels-analytics.service.js` ← imported by `dashboard/routes/portal.routes.js:1970:79fabdbd`
 - `training-library.service.js` ← imported by `dashboard/routes/training-library.routes.js:18:94154b77`
 - `training-rules.service.js` ← imported by `dashboard/routes/portal.routes.js:68:5f36753b`
 - `transcript-processor.service.js` ← imported by `dashboard/index.js:91:fce50392` · `dashboard/workers/portal-sqs-worker.js:55:ff7cdd25` · `dashboard/scripts/backfill-processed-transcripts.js:17:4befdff3`
@@ -246,7 +246,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `video-observability.service.js` ← imported by `dashboard/index.js:60:eafba43c`
 - `video-reco-events.js` ← imported by `dashboard/routes/coaching-report.routes.js:35:9f83ee11` · `dashboard/routes/video-reco.routes.js:27:f4421b6d`
 - `video-reco-page.js` ← imported by `dashboard/routes/video-reco.routes.js:24:74889a78`
-- `video-reco-portal.js` ← imported by `dashboard/routes/portal.routes.js:166:15432886`
+- `video-reco-portal.js` ← imported by `dashboard/routes/portal.routes.js:169:15432886`
 - `whatsapp-broadcast.service.js` ← imported by `dashboard/index.js:3091:c1295629`
 - `where-to-coach.engine.js` ← imported by `dashboard/services/where-to-coach.service.js:30:4a3ae449`
 - `where-to-coach.library.js` ← imported by `dashboard/services/where-to-coach.service.js:31:9b81da03`
@@ -269,14 +269,14 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - column `users.conversation_state_expires_at` (written by `role-switch.service.js`) ← read by `bot/shared/services/conversation-state.service.js:94:5655e58b`
 - column `users.role` (written by `role-switch.service.js`) ← read by `bot/shared/calls/call-context.repo.js:36:6776a642` · `bot/shared/handlers/flow-response.handler.js:543:e1438837` · `bot/shared/handlers/observe-visit-flow.handler.js:1293:45738629` · `bot/shared/routes/attendance-marking-endpoint.js:381:10ac4b67` (+53: `python3 kg/kg.py who-reads users.role`)
 - table `dashboard_users` whole row (`*`) (written by `byof.service.js`) ← read by `dashboard/services/auth.service.js:19:d2b02c3e`?
-- table `users` whole row (`*`) (written by `password-reset.service.js`, `role-switch.service.js`) ← read by `bot/shared/database/bot-helpers.js:33:2ebcf687`? · `bot/shared/database/queries.js:14:77bc023b`? · `dashboard/database/queries.js:692:7a0c163a`? · `dashboard/routes/portal.routes.js:291:d2b02c3e`? (+1: `python3 kg/kg.py who-reads users`)
+- table `users` whole row (`*`) (written by `password-reset.service.js`, `role-switch.service.js`) ← read by `bot/shared/database/bot-helpers.js:33:2ebcf687`? · `bot/shared/database/queries.js:14:77bc023b`? · `dashboard/database/queries.js:692:7a0c163a`? · `dashboard/routes/portal.routes.js:294:d2b02c3e`? (+1: `python3 kg/kg.py who-reads users`)
 - table `access_scopes` (written by `access-scope.service.js`) ← read by `dashboard/services/auth.service.js:43:2be8f4d7`?
-- table `coach_visit_requests` (written by `coach-disagreement-plan.js`, `coach-disagreements.service.js`, `coach-visit-request.js`) ← read by `bot/shared/services/coach-voice-note-retention.service.js:31:447a8a54`? · `dashboard/routes/coach-card.routes.js:33:d4b16243`? · `dashboard/routes/portal.routes.js:2520:1fdcb761`? · `dashboard/services/coach-disagreement-plan.js:29:9ee72eab`? (+2: `python3 kg/kg.py who-reads coach_visit_requests`)
+- table `coach_visit_requests` (written by `coach-disagreement-plan.js`, `coach-disagreements.service.js`, `coach-visit-request.js`) ← read by `bot/shared/services/coach-voice-note-retention.service.js:31:447a8a54`? · `dashboard/routes/coach-card.routes.js:33:d4b16243`? · `dashboard/routes/portal.routes.js:2525:1fdcb761`? · `dashboard/services/coach-disagreement-plan.js:29:9ee72eab`? (+2: `python3 kg/kg.py who-reads coach_visit_requests`)
 - table `coaching_quality_metrics` (written by `coaching-useful.js`) ← read by `bot/shared/services/coaching/coaching-feedback.service.js:99:df6ad5d9`? · `bot/shared/services/coaching/coaching-helpers.service.js:115:d42443b2`? · `bot/shared/services/coaching/weekly-report/reader.js:108:527a292b`?
 - table `dashboard_users` (written by `auth.service.js`, `byof.service.js`, `invitation.service.js`) ← read by `dashboard/index.js:544:36baffc0`? · `dashboard/middleware/auth.js:76:9a69d293`? · `dashboard/middleware/rbac/feature-access.js:53:9a69d293`? · `dashboard/middleware/rbac/rbac.js:49:9a69d293`? (+5: `python3 kg/kg.py who-reads dashboard_users`)
 - table `invitations` (written by `invitation.service.js`) ← read by `dashboard/index.js:2035:535a79c0`?
 - table `teacher_attendance_records` (written by `attendance-repository.service.js`) ← read by `bot/shared/routes/attendance-marking-endpoint.js:898:cac7d040`? · `bot/shared/services/attendance-portal.service.js:563:cac7d040`? · `bot/shared/services/attendance-register-delivery.service.js:66:cac7d040`? · `bot/shared/services/attendance-write.service.js:228:cac7d040`? (+2: `python3 kg/kg.py who-reads teacher_attendance_records`)
-- table `users` (written by `password-reset.service.js`, `role-switch.service.js`, `teacher-region.service.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? · `bot/shared/calls/call-tools.repo.js:247:774e00e5`? · `bot/shared/database/bot-helpers.js:22:61dfd735`? (+220: `python3 kg/kg.py who-reads users`)
+- table `users` (written by `password-reset.service.js`, `role-switch.service.js`, `teacher-region.service.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? · `bot/shared/calls/call-tools.repo.js:247:774e00e5`? · `bot/shared/database/bot-helpers.js:22:61dfd735`? (+221: `python3 kg/kg.py who-reads users`)
 - env `ANTHROPIC_API_KEY` read at `dashboard/services/billing.service.js:11:6137f7d4` · `dashboard/services/byof-agent.service.js:22:4eda5959`
 - env `ATTENDANCE_REPO` read at `dashboard/services/attendance-repository.service.js:364:b04b8587`
 - env `AXIOM_DATASET` read at `dashboard/services/telemetry.service.js:43:2d836a2a`
@@ -295,7 +295,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - env `EMAIL_USER` read at `dashboard/services/email.service.js:15:1289f07d`
 - env `FLN_CORPUS_BASE` read at `dashboard/services/fln-corpus.service.js:95:8ee6f939`
 - env `FLN_CORPUS_FILE` read at `dashboard/services/fln-corpus.service.js:123:23cfd1e9`
-- env `FLN_CORPUS_VERSION` read at `dashboard/services/fln-corpus.service.js:85:49d5e58f`
+- env `FLN_CORPUS_VERSION` read at `dashboard/services/fln-corpus.service.js:85:2fb54c04`
 - env `GITHUB_BRANCH_BOT` read at `dashboard/services/github-api.service.js:16:7bfcc624`
 - env `GITHUB_ORG` read at `dashboard/services/github-api.service.js:11:7f60d0a9`
 - env `GITHUB_REPO_BOT` read at `dashboard/services/github-api.service.js:15:3976b97a`
@@ -355,7 +355,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `coach-progress.service.js` ← `tests/portal/bd-o15qnr.28.1-coach-progress.test.js`
 - `coach-report.service.js` ← `tests/observe/q186-trainings-weekly-only.test.js` · `tests/observe/q230-no-raw-rubric-keys.test.js` · `tests/portal/bd-o15qnr.51-fico612-no-lp-report.test.js` · `tests/portal/coach-report-app.test.js` · `tests/portal/lp-check-report.test.js`
 - `coach-school-admin.service.js` ← `tests/portal/bd-97daxo.22-gb-school-without-emis.test.js` · `tests/portal/bd-bfagiy-school-search.test.js` · `tests/portal/coach-school-admin.test.js`
-- `coach-school-card.service.js` ← `tests/portal/bd-hl4a4y-card-training-route.test.js` · `tests/portal/coach-school-card-gb-ids.test.js` · `tests/portal/coach-school-card-service.test.js` · `tests/portal/obs612-portal.test.js` · `tests/portal/where-to-coach-service.test.js` · `tests/training/bd-r2uzg1-18-1-isaps-high-only.test.js`
+- `coach-school-card.service.js` ← `tests/portal/bd-hl4a4y-card-training-route.test.js` · `tests/portal/coach-school-card-gb-ids.test.js` · `tests/portal/coach-school-card-service.test.js` · `tests/portal/damaged-lessons-card.test.js` · `tests/portal/obs612-portal.test.js` · `tests/portal/where-to-coach-service.test.js` (+1: `python3 kg/kg.py who-reads dashboard/services/coach-school-card.service.js`)
 - `coach-teacher-admin.service.js` ← `tests/portal/bd-o15qnr.11-edit-teacher.test.js` · `tests/portal/bd-o15qnr.13-edit-fields.test.js`
 - `coach-v2.service.js` ← `tests/observe/obs612-portal.test.js` · `tests/portal/bd-15y1pc-one-step-model.test.js` · `tests/portal/bd-97daxo.22-gb-school-without-emis.test.js` · `tests/portal/bd-bfagiy-school-search.test.js` · `tests/portal/bd-f5a245-failed-analysis-listed.test.js` · `tests/portal/bd-o15qnr-coach-v2-service.test.js` (+14: `python3 kg/kg.py who-reads dashboard/services/coach-v2.service.js`)
 - `coach-visit-request.js` ← `tests/coaching/bd-v0toag.38.9-agree-ping-service.test.js` · `tests/coaching/bd-v0toag.45-coach-visit-service.test.js`
@@ -399,12 +399,13 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `observe-notice.service.js` ← `tests/portal/bd-xorfy-portal-visit-notice.test.js`
 - `observer-analytics.service.js` ← `tests/portal/observer-analytics.service.test.js`
 - `password-reset.service.js` ← `dashboard/tests/password-reset-language.service.test.js`
-- `portal-coaching.client.js` ← `tests/coaching/bd-bmc9a0.2-iab-save-and-24h.test.js` · `tests/observe/bd-o15qnr.32-evidence-review-routes.test.js` · `tests/observe/obs612-portal-routes.test.js` · `tests/portal/bd-eygg2f-reflection-voice-client.test.js` · `tests/portal/bd-q261rec-pieces-routes.test.js`
+- `portal-coaching.client.js` ← `tests/coaching/bd-bmc9a0.2-iab-save-and-24h.test.js` · `tests/coaching/bd-ehz254.25-pieces-join-budget.test.js` · `tests/observe/bd-o15qnr.32-evidence-review-routes.test.js` · `tests/observe/obs612-portal-routes.test.js` · `tests/portal/bd-eygg2f-reflection-voice-client.test.js` · `tests/portal/bd-q261rec-pieces-routes.test.js`
 - `progress.service.js` ← `tests/portal/progress-counts.db.test.js`
 - `r2.service.js` ← `dashboard/tests/web-quiz-story-object.service.test.js` · `tests/portal/bd-5rz1v-coaching-portal-routes.test.js` · `tests/portal/portal-coaching-upload.test.js`
 - `redis-cache.service.js` ← `dashboard/tests/redis-cache.test.js`
 - `report-extras.js` ← `tests/portal/bd-z3cadk-report-extras.test.js`
 - `report-narrative-view.js` ← `tests/portal/bd-fmf24g.10-report-narrative-view.test.js` · `tests/portal/bd-z3cadk-report-extras.test.js`
+- `report-quiz-page.js` ← `tests/qfix-offers/report-page-make.test.js`
 - `school-analytics.service.js` ← `dashboard/tests/school-analytics.service.test.js` · `tests/portal/dc-v6-leader-readers.test.js` · `tests/portal/school-analytics-observations.test.js` · `tests/portal/teacher-analytics.test.js`
 - `schools-analytics.service.js` ← `tests/coaching/fico17-v6-never-averaged.test.js` · `tests/coaching/obs612-never-averaged.test.js` · `tests/identity/bd-apnnh2.16-analytics-skip-retired.test.js` · `tests/portal/analytics-framework-scores.test.js` · `tests/portal/analytics-lists-v8.test.js` · `tests/portal/analytics-organization-scope.test.js` (+8: `python3 kg/kg.py who-reads dashboard/services/schools-analytics.service.js`)
 - `steps-grid.service.js` ← `tests/portal/observations-analytics.service.test.js` · `tests/portal/r2-schools-analytics.test.js` · `tests/portal/steps-removed.test.js`
@@ -419,9 +420,9 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `teacher-journey-view.service.js` ← `tests/portal/teacher-journey-view.service.test.js`
 - `teacher-notices.service.js` ← `tests/portal/bd-fmf24g.15-teacher-notices.test.js` · `tests/portal/qfix-offers-app-quiz-card.test.js`
 - `teacher-region.service.js` ← `tests/portal/bd-rj6w0n.14.2-teacher-region.test.js`
-- `telemetry.service.js` ← `tests/lp-v8/web-lessons-portal-link.test.js` · `tests/qfix-offers/report-page-edit.test.js` · `tests/qfix-offers/report-page-make.test.js` · `tests/training/web-training-portal-link.test.js`
+- `telemetry.service.js` ← `tests/lp-v8/web-lessons-portal-link.test.js` · `tests/qfix-offers/report-page-edit.test.js` · `tests/qfix-offers/report-page-make.test.js` · `tests/qfix-offers/report-portal-block.test.js` · `tests/training/web-training-portal-link.test.js`
 - `thing-to-try.service.js` ← `tests/portal/bd-v0toag.130-thing-to-try-leak.test.js` · `tests/portal/bd-v0toag.8-thing-to-try-step.test.js` · `tests/portal/bd-v0toag.8-thing-to-try.test.js`
-- `training-levels-analytics.service.js` ← `tests/portal/training-levels-analytics.service.test.js`
+- `training-levels-analytics.service.js` ← `tests/portal/bd-tsa15l-training-population.test.js` · `tests/portal/training-levels-analytics.service.test.js`
 - `training-rules.service.js` ← `tests/portal/training-rules-client.test.js` · `tests/training/portal-grand-quiz-served.test.js`
 - `transcript-ux-helpers.service.js` ← `dashboard/tests/transcript-ux-helpers.test.js`
 - `vector-db.service.js` ← `dashboard/tests/vector-db.test.js`
@@ -435,4 +436,4 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `where-to-coach.service.js` ← `tests/portal/where-to-coach-service.test.js`
 
 ## Related (all, generated)
-- docs: `dashboard/CLAUDE.md`? · `docs/attendance-bigquery-sync.md`? · `docs/lesson-plan-data-model-debt.md`? · `docs/migration/DEPLOYMENT.md`? · `docs/teacher-activity-store.md`? · `infrastructure/templates/README.md`?
+- docs: `dashboard/CLAUDE.md`? · `docs/attendance-bigquery-sync.md`? · `docs/hashir-rules-implemented-bd-tsa15l.md`? · `docs/ict-teacher-count-bd-tsa15l.md`? · `docs/lesson-plan-data-model-debt.md`? · `docs/migration/DEPLOYMENT.md`? · `docs/teacher-activity-store.md`? · `infrastructure/templates/README.md`?

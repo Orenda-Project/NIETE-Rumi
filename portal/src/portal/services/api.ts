@@ -672,6 +672,15 @@ export const portal = {
     return response.data;
   },
 
+  /** bd-ylyr8f: her (already shrunk) photo, sent as its own bytes; the key goes in the question's edit. */
+  uploadAssessmentPicture: async (paperId: string, photo: Blob): Promise<{ key: string; url: string }> => {
+    const response = await api.post(`/assessment/edit/${encodeURIComponent(paperId)}/picture`, photo, {
+      headers: { 'Content-Type': photo.type || 'image/jpeg' },
+      timeout: 60000,
+    });
+    return response.data;
+  },
+
   saveAssessmentVersion: async (
     paperId: string,
     changes: EditChanges
@@ -891,7 +900,8 @@ export type ObserveLesson = { primary: true; grade?: number; subject?: string } 
  * bd-ra8xu.60 — `observationNotes: true`: her observation_notes switch is on, so Record and Check and send take Observation
  * Notes. Absent means off (the answer is byte-identical to before while it is off).
  */
-export type ObserveLessonQuestion = { ask: boolean; grades?: number[]; subjects?: string[]; subjectGrades?: number[]; observationNotes?: boolean };
+/** `extraSubjects` (bd-0kkp3i): the subjects offered for ONE grade only, by grade ({ "11": ["education", …] }); absent from an older bot. */
+export type ObserveLessonQuestion = { ask: boolean; grades?: number[]; subjects?: string[]; extraSubjects?: Record<string, string[]>; subjectGrades?: number[]; observationNotes?: boolean };
 /**
  * bd-ra8xu.60 — one Observation Note as POST /leader/observe/start takes it: what she saw that the recording cannot hear.
  * `rec_time` is the recording clock ('MM:SS') when typed on Record; absent for one added on Check and send. Text at most
@@ -1251,6 +1261,8 @@ export type EditFields = {
   msq?: boolean; show_correct?: boolean; show_answer_text?: boolean;
   pairs?: { left: string; right: string }[]; passage?: string;
   subs?: { index: number; text: string; marks: number | null }[];
+  /** bd-ylyr8f: her own picture's key ('' when none) and a short-lived link to show it. */
+  picture?: string; picture_url?: string;
 };
 export type EditItem = {
   id: string; number: number | null; removed: boolean; type: string;
@@ -1260,7 +1272,9 @@ export type EditItem = {
   subs?: { index: number; fields: EditFields }[];
 };
 export type EditPaper = { paperId: string; version: number; grade: number; subject: string;
-  chapterNumber: number | null; rtl: boolean; questionCount: number; marks: number };
+  chapterNumber: number | null; rtl: boolean; questionCount: number; marks: number;
+  /** bd-ylyr8f: she may add her own pictures to questions. */
+  pictures?: boolean };
 export type EditVersion = { paperId: string; version: number | null; status: 'ready' | 'failed' | 'generating';
   createdAt: string; questionCount: number | null; marks: number | null; editedFrom: string | null; latest: boolean };
 export type AddLayout = 'standard' | 'options' | 'columns' | 'words' | 'comprehension';
@@ -1273,6 +1287,7 @@ export type AddKind = {
   msq?: boolean;           // several correct
   presetOptions?: string[]; // True/False: ['True','False']
   meanings?: boolean;      // Word Meanings: a meaning beside each word
+  needsPicture?: boolean;  // bd-ylyr8f: a drawing type, added only with her picture
 };
 export type EditChanges = {
   edits?: { id: string; edit: Record<string, unknown> }[];

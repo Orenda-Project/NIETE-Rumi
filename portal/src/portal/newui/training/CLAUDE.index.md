@@ -45,9 +45,9 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `TrainingLevel.tsx` ← imported by `portal/src/portal/pages/PortalTrainingPage.tsx:11:b66d3892` · `portal/src/portal/teacher/training/LevelExamPage.tsx:4:5405095f` · `portal/src/portal/teacher/training/TrainingLevelPage.tsx:5:5dbc8c0b`
 - `TrainingLevelExam.tsx` ← imported by `portal/src/portal/pages/PortalTrainingPage.tsx:15:a70e815e` · `portal/src/portal/teacher/training/LevelExamPage.tsx:5:81c207c5`
 - `TrainingLevels.tsx` ← imported by `portal/src/portal/pages/PortalTrainingPage.tsx:10:c74443a4`
-- `TrainingModuleExam.tsx` ← imported by `portal/src/portal/pages/PortalTrainingPage.tsx:16:14539dd1` · `portal/src/portal/teacher/training/ModuleExamPage.tsx:5:d043dd11`
+- `TrainingModuleExam.tsx` ← imported by `portal/src/portal/pages/PortalTrainingPage.tsx:16:14539dd1` · `portal/src/portal/teacher/training/ModuleExamPage.tsx:5:f9b47391`
 - `TrainingPart.tsx` ← imported by `portal/src/portal/pages/PortalTrainingPage.tsx:13:4735a0ae` · `portal/src/portal/teacher/training/PartPage.tsx:8:d2003a95`
-- `TrainingQuiz.tsx` ← imported by `portal/src/portal/pages/PortalTrainingPage.tsx:14:71837fb5` · `portal/src/portal/teacher/training/QuickCheckPage.tsx:5:b74c897a`
+- `TrainingQuiz.tsx` ← imported by `portal/src/portal/pages/PortalTrainingPage.tsx:14:71837fb5` · `portal/src/portal/teacher/training/QuickCheckPage.tsx:5:4ca1b86e`
 - `certificateFile.ts` ← imported by `portal/src/portal/components/CertificatesPanel.tsx:53:05801542` · `portal/src/portal/teacher/training/CertificatesPage.tsx:6:f065c924` · `portal/src/portal/teacher/training/PartPage.tsx:7:f07dd54e` · `portal/src/portal/teacher/training/parts.tsx:9:41e01a61` (+4: `python3 kg/kg.py who-reads certificateFile.ts`)
 - `continue.ts` ← imported by `portal/src/portal/teacher/training/TrainingHub.tsx:6:7e20696d` · `portal/src/portal/teacher/training/model.ts:10:616e5cad` · `portal/src/portal/newui/training/TrainingHome.tsx:13:bcc0f62f`
 - `examParts.tsx` ← imported by `portal/src/portal/newui/training/TrainingLevelExam.tsx:13:b5d8d89c` · `portal/src/portal/newui/training/TrainingModuleExam.tsx:14:50c62726`
@@ -64,7 +64,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `TrainingLevels.tsx` ← `portal/src/portal/newui/training/TrainingLevels.test.tsx`?
 - `TrainingModuleExam.tsx` ← `portal/src/portal/newui/training/TrainingModuleExam.test.tsx`?
 - `TrainingPart.tsx` ← `portal/src/portal/newui/training/TrainingPart.test.tsx`?
-- `TrainingQuiz.tsx` ← `portal/src/portal/newui/training/TrainingQuiz.test.tsx`?
+- `TrainingQuiz.tsx` ← `portal/src/portal/teacher/training/quickCheckHint.test.tsx`
 - `certificateFile.ts` ← `portal/src/portal/newui/training/certificateFile.test.ts`
 - `continue.ts` ← `portal/src/portal/newui/training/continue.test.ts`
 - `trainingApi.ts` ← `portal/src/portal/newui/training/TrainingLevelExam.test.tsx` · `portal/src/portal/newui/training/continue.test.ts` · `portal/src/portal/newui/training/courseName.test.ts` · `portal/src/portal/newui/training/legacyProviderName.test.ts` · `portal/src/portal/newui/training/providerNames.test.ts` · `portal/src/portal/teacher/training/examLeft.test.tsx` (+3: `python3 kg/kg.py who-reads portal/src/portal/newui/training/trainingApi.ts`)

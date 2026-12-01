@@ -34,7 +34,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `gb_reader.py` ← imported by `scripts/lib/test_gb_reader.py:14:347ce981`
 - `legacy-media-rehost.rules.js` ← imported by `scripts/rehost-legacy-training-media.js:91:b653db42`
 - `textbook_import.py` ← imported by `scripts/lib/corpus_reader.py:43:00575dd4` · `scripts/lib/gb_reader.py:34:204bd090` · `scripts/lib/test_textbook_import.py:11:f7838b5f`
-- `training-band-derivation.js` ← imported by `scripts/backfill-training-assignments.js:63:f4d9178f`
+- `training-band-derivation.js` ← imported by `scripts/backfill-training-assignments-programme-teachers.js:35:f4d9178f` · `scripts/backfill-training-assignments.js:63:f4d9178f`
 
 ## Tests (all, generated)
 - `certificate-issuing-env.js` ← `tests/training/bd-r2uzg1-16-cert-scripts-need-production-env.test.js`

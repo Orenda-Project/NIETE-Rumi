@@ -19,6 +19,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `TrainingProviderPage.tsx` | A provider: redirects to the open level on a ladder or single level; lists subjects as rows for open-order providers |
 | `checks.test.tsx` | Style and copy guard for Training pages: logical start/end, motion-safe, copy.ts words, 56px targets (bd-fmf24g.5) |
 | `copy.ts` | English and Urdu words for Training screens plus TRAINING_INNER, the reused new-UI training words, as COPY_ENTRIES |
+| `examFailedParts.test.tsx` | (unmapped) |
 | `examLeft.test.tsx` | (unmapped) |
 | `inner.test.ts` | Tests partRows and answerStates: part numbering, done/next/locked, minutes and best score kept (bd-fmf24g.12) |
 | `inner.ts` | Shapes course part rows and answer states for the v2 Training inner screens from the new UI hooks' data |
@@ -26,6 +27,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `model.ts` | Pure Training model: TRAINING_V2_BASE, provider logos, teaching levels, course tiles and certificate shaping |
 | `parts.readonly.test.tsx` | Pins ChoiceList read-only rows and QuestionPrompt shared by teacher Training and the coach library (bd-s42dye.6) |
 | `parts.tsx` | Shared v2 Training pieces: V2Row, HeroCard, dock buttons, question dots, answer choices, written box, certificate card |
+| `quickCheckHint.test.tsx` | (unmapped) |
 | `routes.tsx` | Registers lazy Training pages (hub, provider, level, course, part, quizzes, exams, certificates, grades) via TeacherGate |
 | `training.ur.test.tsx` | Renders Training hub and failure states in Urdu, incl. reused new-UI words via TRAINING_INNER (bd-fmf24g.13) |
 
@@ -47,12 +49,14 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `parts.tsx` ← imported by `portal/src/portal/coach/training/LibraryPages.tsx:17:40b552fe` · `portal/src/portal/teacher/training/CertificatesPage.tsx:12:a11b130a` · `portal/src/portal/teacher/training/CoursePage.tsx:9:3f51918a` · `portal/src/portal/teacher/training/GradesPage.tsx:8:d9f116e0` (+4: `python3 kg/kg.py who-reads parts.tsx`)
 
 ## Tests (all, generated)
+- `ModuleExamPage.tsx` ← `portal/src/portal/teacher/training/examFailedParts.test.tsx`
+- `QuickCheckPage.tsx` ← `portal/src/portal/teacher/training/quickCheckHint.test.tsx`
 - `TrainingFrame.tsx` ← `portal/src/portal/components/loadingStates.test.tsx` · `portal/src/portal/teacher/TeacherPage.test.tsx` · `portal/src/portal/teacher/training/checks.test.tsx` · `portal/src/portal/teacher/training/parts.readonly.test.tsx` · `portal/src/portal/teacher/training/training.ur.test.tsx`
 - `TrainingHub.tsx` ← `portal/src/portal/teacher/training/training.ur.test.tsx`
 - `TrainingLevelPage.tsx` ← `portal/src/portal/teacher/training/examLeft.test.tsx`
 - `copy.ts` ← `portal/src/portal/teacher/training/checks.test.tsx` · `portal/src/portal/teacher/training/examLeft.test.tsx` · `portal/src/portal/teacher/training/training.ur.test.tsx`
 - `inner.ts` ← `portal/src/portal/teacher/training/inner.test.ts`
-- `model.ts` ← `portal/src/portal/newui/training/providerNames.test.ts` · `portal/src/portal/teacher/training/checks.test.tsx` · `portal/src/portal/teacher/training/examLeft.test.tsx` · `portal/src/portal/teacher/training/model.test.ts`
+- `model.ts` ← `portal/src/portal/newui/training/providerNames.test.ts` · `portal/src/portal/teacher/training/checks.test.tsx` · `portal/src/portal/teacher/training/examFailedParts.test.tsx` · `portal/src/portal/teacher/training/examLeft.test.tsx` · `portal/src/portal/teacher/training/model.test.ts`
 - `parts.tsx` ← `portal/src/portal/teacher/training/checks.test.tsx` · `portal/src/portal/teacher/training/parts.readonly.test.tsx` · `portal/src/portal/teacher/training/training.ur.test.tsx`
 - `routes.tsx` ← `portal/src/portal/teacher/training/checks.test.tsx`
 

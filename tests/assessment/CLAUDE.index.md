@@ -12,7 +12,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `board-wiring/` | → (no door; 8 tests) |
 | `board-writer/` | (no description yet) → `board-writer/CLAUDE.md` |
 | `board/` | → (no door; 8 tests) |
-| `fixtures/` | → (no door; 540 files: 0 test + 540 support) |
+| `fixtures/` | → (no door; 541 files: 0 test + 541 support) |
 | `helpers/` | Shared fakes and replay helpers for the assessment tests (not test files themselves) → `helpers/CLAUDE.md` |
 | `topics/` | Tests for assessment topics: curriculum-matrix grouping, topic papers, topic answer key → `topics/CLAUDE.md` |
 | `answer-key-marks.test.js` | Pins renderAnswerKey (assessment-paper.renderer) printing each question's marks beside its answer, comprehension too |
@@ -62,6 +62,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `assessment-orchestrator.service.test.js` | Unit tests for the orchestrator: queued request to delivered paper, recorded steps, and actionable failure messages |
 | `assessment-order.test.js` | (unmapped) |
 | `assessment-paper-fde.renderer.test.js` | Pins the printed board-pattern paper and marking scheme: recomputed counts, header total 100, choiceLine (fde renderer) |
+| `assessment-paper-leakage.test.js` | (unmapped) |
 | `assessment-paper-view-routes.test.js` | Route tests for the portal paper-view endpoint in internal-assessment-view.routes |
 | `assessment-paper-view.test.js` | bd-fmf24g.31: buildPaperView reads a finished paper's questions for the portal paper page; owner-only, answers withheld |
 | `assessment-paper.renderer.test.js` | Pins the printed A4 paper (marking header, instructions, six question shapes) rendered by assessment-paper.renderer |
@@ -112,6 +113,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `deploy-killed-paper.test.js` | Pins orchestrator stale take-over and the worker keeping a live paper's row fresh so a deploy cannot strand it |
 | `draw-it-prompt.test.js` | Pins the prompt for Mind Map, Flow Chart and Graph types the child draws from text (generation.service) |
 | `drawn-items-picture.test.js` | (unmapped) |
+| `early-section-levels-tos.test.js` | (unmapped) |
 | `english-medium-gk-sst-menu.test.js` | (unmapped) |
 | `english-medium-gk-sst-paper.test.js` | (unmapped) |
 | `eval-plan.test.js` | Unit tests for scripts/assessment/eval-plan: which chapters get an exam and what each exam spec asks for |
@@ -151,6 +153,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `fde-level-target-wiring.test.js` | (unmapped) |
 | `fde-level-target.test.js` | (unmapped) |
 | `fde-listening-check.test.js` | (unmapped) |
+| `fde-map-book-page.test.js` | (unmapped) |
 | `fde-match-block.test.js` | bd-5jmnfj.4.23: pins match Column B ordering: sorted, turned so no answer sits beside its stem (fde-match-block) |
 | `fde-match.test.js` | bd-5jmnfj.4.23: pins the Urdu match slot printing two columns of stems and shuffled answers (patterns, fde renderer) |
 | `fde-maths-angle-options.test.js` | bd-5jmnfj.11: pins Maths Q4 printing its three angle options i) ii) iii) through layout, scheme and renderer |
@@ -178,6 +181,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `fde-named-child-pronoun.test.js` | bd-5jmnfj.23: pins that a named child or a boy/girl is never 'they' in generated stems (generation.service) |
 | `fde-no-arrows.test.js` | (unmapped) |
 | `fde-no-disclaimer.test.js` | bd-5jmnfj.4.26: pins that no pattern prints the 'not an official paper' disclaimer (patterns, fde renderer) |
+| `fde-options-three.test.js` | (unmapped) |
 | `fde-options.test.js` | Pins POST /assessment/options telling the app about a board pattern, only when flagged on and grade+subject have one |
 | `fde-oral-sheet.test.js` | bd-5jmnfj.4.4: pins the oral teacher sheet in Grade 1-2 marking schemes: scripts, rubric, class grid (fde-oral-sheet) |
 | `fde-oral-teacher-fills.test.js` | (unmapped) |
@@ -195,6 +199,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `fde-picture-optional.test.js` | (unmapped) |
 | `fde-picture-place.test.js` | (unmapped) |
 | `fde-picture-svg.test.js` | bd-5jmnfj.4.3: pins SVG drawing of dots, shapes and a clock face; unsupported pictures throw (fde-picture-svg) |
+| `fde-picture-word-check.test.js` | (unmapped) |
 | `fde-pictures.test.js` | bd-5jmnfj.4.3: pins resolving every Grade 1-2 picture before save: SVG in place, R2 cache, else image model, one retry |
 | `fde-plant-label.test.js` | bd-5jmnfj.4.33: pins the G2 GK Q9 'label the plant' picture and slot, no arrows (fde-picture-svg, early-prompt) |
 | `fde-prompt-cache.test.js` | Pins writing the shared pattern prompt prefix to the Anthropic cache once before the sections read it (model-settings) |
@@ -276,6 +281,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `fde-revision.test.js` | Pins a board-pattern new version re-rendering both paper and marking scheme with their own PDF options (E8.4) |
 | `fde-scheme-cover.test.js` | (unmapped) |
 | `fde-scheme-figures.test.js` | (unmapped) |
+| `fde-science-key-judge-wiring.test.js` | (unmapped) |
+| `fde-science-key-judge.test.js` | (unmapped) |
 | `fde-science-key-stem.test.js` | (unmapped) |
 | `fde-science-mcq-reask.test.js` | (unmapped) |
 | `fde-science-option-keys.test.js` | (unmapped) |
@@ -286,6 +293,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `fde-section-reask.test.js` | Pins a short board-pattern section being asked once more before the paper fails (PATTERN_SHORT_SLOT) |
 | `fde-slot-head-label-nowrap.test.js` | (unmapped) |
 | `fde-split-retry-setting.test.js` | bd-5jmnfj.18: pins assessment_fde_split_retry read by the orchestrator per pattern paper and failing safe |
+| `fde-split-tags.test.js` | (unmapped) |
 | `fde-sst-levels.test.js` | (unmapped) |
 | `fde-status-versions.test.js` | Pins that POST /assessment/status and /edit/versions name a board-pattern request so a reopened page can resume |
 | `fde-stem-check-engine.test.js` | bd-5jmnfj.22: pins the stem check inside the paper writer: rewords unclear questions, records changes, billed |
@@ -474,6 +482,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `fde-v42-accept-line-partial.test.js` | (unmapped) |
 | `fde-v42-short-slot-fit.test.js` | (unmapped) |
 | `fde-work-space.test.js` | (unmapped) |
+| `flow-page-count.test.js` | (unmapped) |
 | `flow-pages-printed-range.test.js` | (unmapped) |
 | `free-secondary-a8-prompts.test.js` | (unmapped) |
 | `free-secondary-a8-wiring.test.js` | (unmapped) |
@@ -514,7 +523,13 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `mcq-answer-check.test.js` | (unmapped) |
 | `orchestrator-duplicate-delivery.test.js` | Pins one request, one paper, one model call when SQS delivers the job twice (orchestrator.service) |
 | `orchestrator-patch-error.test.js` | (unmapped) |
+| `page-estimate-scripts.test.js` | (unmapped) |
+| `page-fit-build.test.js` | (unmapped) |
+| `page-fit-render.test.js` | (unmapped) |
+| `page-fit.test.js` | (unmapped) |
 | `paper-diagram.test.js` | (unmapped) |
+| `paper-fixed-set-wiring.test.js` | (unmapped) |
+| `paper-fixed-set.test.js` | (unmapped) |
 | `paper-reuse-plain-key.test.js` | (unmapped) |
 | `paper-reuse-wiring.test.js` | (unmapped) |
 | `paper-reuse.test.js` | (unmapped) |
@@ -542,6 +557,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `standard-marks-wiring.test.js` | (unmapped) |
 | `standard-marks.test.js` | (unmapped) |
 | `subject-config.test.js` | (unmapped) |
+| `unseen-type-fit-generate.test.js` | (unmapped) |
+| `unseen-type-fit.test.js` | (unmapped) |
 | `worker-assessment-heartbeat.test.js` | Pins the SQS worker keeping an assessment message invisible while a paper is made and finishing it on deploy |
 
 ## Who reads this (all, generated)
@@ -551,4 +568,4 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - (none)
 
 ## Related (all, generated)
-- docs: `bot/scripts/assessment/CLAUDE.md`? · `bot/shared/services/assessment/CLAUDE.md`? · `bot/shared/services/assessment/patterns/CLAUDE.md`? · `bot/shared/services/assessment/patterns/early/CLAUDE.md`? · `scripts/assessment/CLAUDE.md`? · `tests/CLAUDE.md`? · `todo.md`?
+- docs: `bot/scripts/assessment/CLAUDE.md`? · `bot/shared/services/assessment/CLAUDE.md`? · `bot/shared/services/assessment/patterns/CLAUDE.md`? · `bot/shared/services/assessment/patterns/early/CLAUDE.md`? · `tests/CLAUDE.md`? · `todo.md`?

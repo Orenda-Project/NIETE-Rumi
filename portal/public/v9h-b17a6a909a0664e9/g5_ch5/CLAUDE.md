@@ -1,7 +1,7 @@
 # g5_ch5 — Hosted v9 pages, Grade 5 chapter 5 (26 segs: English 7, Math 9, Urdu 10)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g5_ch5 kg=0e5bab005c29 gen=ee74cbe11da9 overflow=16 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g5_ch5 kg=f9a6f7361e0e gen=3e6f14ed50cb overflow=20 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `g5_ch5_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -18,11 +18,11 @@ Full index: `CLAUDE.index.md`
 | `g5_ch5_English_seg5.v9.html` | Hosted v9 lesson page G5 English ch5 seg5 (en): Grammar Playground: Word Transformer + Verb Forms Relay + SVO Puzzle |
 | `g5_ch5_English_seg6.v9.html` | Hosted v9 lesson page G5 English ch5 seg6 (en): Imagination Canvas: Mastering Apostrophes + Imagery & Character Sketch |
 | `g5_ch5_English_seg7.v9.html` | Hosted v9 lesson page G5 English ch5 seg7 (en): Connect and Create: Inventor's Comic Strip |
+| `g5_ch5_Islamiat_seg1.v9.html` | (unmapped) |
 | `g5_ch5_Maths_seg1.v9.html` | Hosted v9 lesson page G5 Math ch5 seg1 (en): Compare & order fractions (LCM/common-denominator method) |
 | `g5_ch5_Maths_seg2.v9.html` | Hosted v9 lesson page G5 Math ch5 seg2 (en): Compare/order fractions consolidation |
 | `g5_ch5_Maths_seg3.v9.html` | Hosted v9 lesson page G5 Math ch5 seg3 (en): Add & subtract unlike fractions and mixed numbers |
-| `g5_ch5_Maths_seg4.v9.html` | Hosted v9 lesson page G5 Math ch5 seg4 (en): Add & subtract fractions practice |
-| … | 16 more → `CLAUDE.index.md` |
+| … | 20 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

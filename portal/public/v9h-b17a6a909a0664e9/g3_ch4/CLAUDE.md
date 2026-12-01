@@ -1,7 +1,7 @@
 # g3_ch4 — Hosted v9 pages, Grade 3 chapter 4 (22 segs: English 9, Math 7, Urdu 6)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g3_ch4 kg=e6332bbf49a0 gen=1b85a2add988 overflow=12 rendered=2026-10-29 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g3_ch4 kg=c7a090f1f0f7 gen=62b16371d540 overflow=12 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `g3_ch4_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -20,6 +20,7 @@ Full index: `CLAUDE.index.md`
 | `g3_ch4_English_seg7.v9.html` | Hosted v9 lesson page G3 English ch4 seg7 (en): Masculine & Feminine (grammatical gender) + Action Adventure (verbs) |
 | `g3_ch4_English_seg8.v9.html` | Hosted v9 lesson page G3 English ch4 seg8 (en): Expressive Words in Wondrous Worlds (multi-syllable (+ more topics) |
 | `g3_ch4_English_seg9.v9.html` | Hosted v9 lesson page G3 English ch4 seg9 (en): Connect and Create: My Mini-Travel Diary + Time-Travel Souvenir |
+| `g3_ch4_Islamiat_seg1.v9.html` | (unmapped) |
 | `g3_ch4_Maths_seg1.v9.html` | Hosted v9 lesson page G3 Math ch4 seg1 (en): Division concept + dividing mentally |
 | … | 12 more → `CLAUDE.index.md` |
 

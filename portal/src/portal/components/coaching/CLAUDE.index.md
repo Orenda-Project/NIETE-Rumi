@@ -32,7 +32,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `ChalkboardIcon.tsx` ← imported by `portal/src/portal/components/coaching/SendLessonButton.tsx:2:724bd433`
 - `CoachingHome.tsx` ← imported by `portal/src/portal/newui/coaching/CoachingMain.tsx:5:834bd6a7` · `portal/src/portal/newui/coaching/useSendFlow.ts:3:834bd6a7` · `portal/src/portal/pages/PortalCoaching.tsx:15:acd2e5d7` · `portal/src/portal/pages/PortalCoachingRecord.tsx:20:1f5b6183`
 - `LessonPage.tsx` ← imported by `portal/src/portal/pages/PortalCoachingDetail.tsx:16:92dcd2ce`
-- `LibraryPicker.tsx` ← imported by `portal/src/portal/coach/pages/CoachCheckSend.tsx:21:21554af0` · `portal/src/portal/pages/LeaderObserveRecord.tsx:11:a2b5b96a` · `portal/src/portal/pages/PortalCoachingRecord.tsx:13:a2b5b96a`
+- `LibraryPicker.tsx` ← imported by `portal/src/portal/coach/pages/CoachCheckSend.tsx:21:21554af0` · `portal/src/portal/coach/pages/RecordPlanButton.tsx:8:21554af0` · `portal/src/portal/pages/LeaderObserveRecord.tsx:11:a2b5b96a` · `portal/src/portal/pages/PortalCoachingRecord.tsx:13:a2b5b96a`
 - `NeedsAnswerBanner.tsx` ← imported by `portal/src/portal/components/coaching/CoachingHome.tsx:5:5f4621d4` · `portal/src/portal/components/coaching/LessonPage.tsx:5:5f4621d4`
 - `Obs612Block.tsx` ← imported by `portal/src/portal/coach/card/SessionReportPage.tsx:14:68561ebd` · `portal/src/portal/coach/pages/CoachObservation.tsx:27:68561ebd` · `portal/src/portal/teacher/coaching/ReportPage.tsx:27:f6b363a7`
 - `RecordIcon.tsx` ← imported by `portal/src/portal/pages/LeaderObserveTalk.tsx:8:00c65e2a` · `portal/src/portal/components/coaching/SendLessonSheet.tsx:4:c6c7407e`

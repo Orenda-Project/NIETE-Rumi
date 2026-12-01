@@ -15,6 +15,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `author-brief-poem-paraphrase.test.js` | (unmapped) |
 | `author-brief-reading-step.test.js` | (unmapped) |
 | `author-brief-science-hands-on.test.js` | (unmapped) |
+| `author-deadline.test.js` | (unmapped) |
 | `author-key-repair.test.js` | (unmapped) |
 | `author-ladder-stop.test.js` | bd-wbvtb: pins the authoring revision ladder stopping when only non-blocking BUDGET defects remain (zero rounds) |
 | `author-religious-marks-blocking.test.js` | Pins RELIGIOUS_MARKS as a blocking defect: a lesson missing an honorific is refused by the ladder, never delivered |
@@ -25,6 +26,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `author.test.js` | Pins lp612-author.service (port of author_lp.py): model resolution, revision ladder and prompts, with llm-client doubled |
 | `bd-2zopnc-own-gb.test.js` | (unmapped) |
 | `bd-3emr5-diagram-latex.test.js` | bd-3emr5: pins diagram.spec text rendering maths as Unicode, never raw TeX, in the PDF panels |
+| `bd-ehz254-22-urdu-sign-board.test.js` | (unmapped) |
 | `bd-fwz1uy-endpoint-own-k5.test.js` | (unmapped) |
 | `bd-iceyyu-catalog-lead.test.js` | (unmapped) |
 | `bd-iceyyu-endpoint-own.test.js` | (unmapped) |
@@ -87,6 +89,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `flow-placement.test.js` | bd-a8veu.10: pins common mistakes and differentiation rendering inline in the lesson flow, not in Reference |
 | `flow-v31-asset.test.js` | Pins the pakistan-lp-flow v3.1 asset: both lesson screens can route to SELECT_LANGUAGE |
 | `footer-page-ref-visible.test.js` | bd-5o0ay.10.38: pins the footer page reference in its own run after the chapter so ellipsis cannot eat it |
+| `gate-stages-figures.test.js` | (unmapped) |
 | `gb-feedback-format.test.js` | (unmapped) |
 | `gb-k5-coming-soon.test.js` | (unmapped) |
 | `gb-k5-curriculum.test.js` | (unmapped) |
@@ -110,9 +113,11 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `import-salutation-carried.test.js` | bd-d6c8y: pins import-lp612-segments carrying the book's salutation into menu rows naming the Prophet |
 | `import.test.js` | Pins import-lp612-segments loading the segmentation corpus idempotently, computing is_religious at import |
 | `join-waiters-portal-dedupe.test.js` | (unmapped) |
+| `key-repair-union.test.js` | (unmapped) |
 | `key-repair.test.js` | (unmapped) |
 | `key-words-not-a-pill.test.js` | bd-3wjme: pins a key-word entry not rendered as a pill (radius wrong beyond one line) in the template |
 | `labelact.test.js` | Pins LABELACT lint: a board draw_order line must open with an imperative verb, not just name what is there |
+| `ladder-keeps-page-fit.test.js` | (unmapped) |
 | `language-menu.test.js` | Pins the final language step (Urdu/English) under LP_612_LANG_MENU: off serves stored preference immediately |
 | `language-serving.test.js` | Pins lp612-serving's two language territories: document lang frozen into job/R2 key vs UI-language acks and caption |
 | `language-worker.test.js` | Pins the worker's overlay_dropped persistence for an Urdu render of an English-medium book lacking its overlay |
@@ -165,6 +170,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `own-change-service.test.js` | (unmapped) |
 | `own-children.test.js` | (unmapped) |
 | `own-close.test.js` | (unmapped) |
+| `own-dedupe.test.js` | (unmapped) |
 | `own-edit-guard.test.js` | (unmapped) |
 | `own-edit-instruction.test.js` | (unmapped) |
 | `own-extend-store.test.js` | (unmapped) |
@@ -174,9 +180,11 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `own-gloss.test.js` | (unmapped) |
 | `own-goal-accuracy.test.js` | (unmapped) |
 | `own-goal-check.test.js` | (unmapped) |
+| `own-goal-guard-ranking.test.js` | (unmapped) |
 | `own-goal-guard.test.js` | (unmapped) |
 | `own-goal-instruction.test.js` | (unmapped) |
 | `own-goal-k5-fix.test.js` | (unmapped) |
+| `own-goal-k5-split-days.test.js` | (unmapped) |
 | `own-goal-k5.test.js` | (unmapped) |
 | `own-goal-note-guard.test.js` | (unmapped) |
 | `own-goal-refusals.test.js` | (unmapped) |
@@ -184,6 +192,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `own-goal-skills.test.js` | (unmapped) |
 | `own-goal-still-refused.test.js` | (unmapped) |
 | `own-goal-store.test.js` | (unmapped) |
+| `own-goal-two-left.test.js` | (unmapped) |
 | `own-goal-worker.test.js` | (unmapped) |
 | `own-goal.test.js` | (unmapped) |
 | `own-grr-gate.test.js` | (unmapped) |
@@ -194,7 +203,9 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `own-k5-fonts.test.js` | (unmapped) |
 | `own-k5-goal-bidi.test.js` | (unmapped) |
 | `own-k5-html.test.js` | (unmapped) |
+| `own-k5-keep.test.js` | (unmapped) |
 | `own-k5-layout.test.js` | (unmapped) |
+| `own-k5-minutes.test.js` | (unmapped) |
 | `own-k5-pages-wiring.test.js` | (unmapped) |
 | `own-k5-pages.test.js` | (unmapped) |
 | `own-k5-service.test.js` | (unmapped) |

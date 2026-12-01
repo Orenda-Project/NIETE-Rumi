@@ -29,16 +29,29 @@ def parse_version(filename):
     return m.group(1) if m else None
 
 
+_SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+
+
+def is_version(v):
+    return isinstance(v, str) and bool(_SEMVER.match(v))
+
+
 def _key(v):
-    return tuple(int(p) for p in v.split("."))
+    """Semver order; anything that is not N.N.N sorts after every version, by its text,
+    so one hand-typed ledger row cannot crash the audit."""
+    if is_version(v):
+        return (0, tuple(int(p) for p in v.split(".")), "")
+    return (1, (), str(v))
 
 
 def diff_versions(files, applied):
     file_versions = {v for v in (parse_version(f) for f in files) if v}
     applied = set(applied)
+    malformed = {v for v in applied if not is_version(v)}
     return {
         "missing_from_ledger": sorted(file_versions - applied, key=_key),
-        "unknown_in_ledger": sorted(applied - file_versions, key=_key),
+        "unknown_in_ledger": sorted(applied - file_versions - malformed, key=_key),
+        "malformed_in_ledger": sorted(malformed, key=_key),
     }
 
 

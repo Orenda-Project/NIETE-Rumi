@@ -1271,6 +1271,16 @@ const UX_STRINGS = {
     en: 'There’s already an account for {name} at {school}. Is it yours? If it is, I’ll link it to this number.',
     ur: '⁨{school}⁩ میں ⁨{name}⁩ کے نام سے ایک اکاؤنٹ پہلے سے موجود ہے۔ کیا یہ آپ کا ہے؟ اگر ہاں، تو میں اسے اس نمبر سے جوڑ دوں گی۔',
   },
+  // bd-apnnh2.28.2: "Is this you?" about an account in use: a Yes goes to a person, so the closing sentence asks
+  // for a check instead of promising a link. Same words, isolates and punctuation as regFormItuBody / NoDigits.
+  regFormItuBodyCheck: {
+    en: 'There’s already an account for {name} at {school}, made with a number ending in {last2}. Is it yours? If it is, I’ll ask for it to be linked to this number.',
+    ur: '⁨{school}⁩ میں ⁨{name}⁩ کے نام سے ایک اکاؤنٹ پہلے سے موجود ہے، جو ⁦{last2}⁩ پر ختم ہونے والے نمبر سے بنا تھا۔ کیا یہ آپ کا ہے؟ اگر ہاں، تو میں اسے اس نمبر سے جوڑنے کی درخواست کروں گی۔',
+  },
+  regFormItuBodyCheckNoDigits: {
+    en: 'There’s already an account for {name} at {school}. Is it yours? If it is, I’ll ask for it to be linked to this number.',
+    ur: '⁨{school}⁩ میں ⁨{name}⁩ کے نام سے ایک اکاؤنٹ پہلے سے موجود ہے۔ کیا یہ آپ کا ہے؟ اگر ہاں، تو میں اسے اس نمبر سے جوڑنے کی درخواست کروں گی۔',
+  },
   regFormItuLabel: { en: 'Your answer', ur: 'آپ کا جواب' },
   regFormItuYes: { en: 'Yes, it’s mine', ur: 'جی ہاں، یہ میرا ہے' },
   regFormItuNo: { en: 'No, it’s someone else’s', ur: 'نہیں، یہ کسی اور کا ہے' },
@@ -2810,6 +2820,17 @@ const UX_STRINGS = {
   tqHandoffIntroLp: {
     en: '📝 Your quiz: {lesson} — {n} questions.\n\nThis PDF is for you: what you planned, what the quiz checks, and every question with its correct answer marked.\n\nThe NEXT message is for your students — forward it to the class group.',
     ur: '\u200F📝 آپ کا quiz: {lesson}، {n} سوالات۔\n\nیہ PDF آپ کے لیے ہے: آپ کے سبق کا منصوبہ، quiz کیا جانچتا ہے، اور ہر سوال کے ساتھ درست جواب نشان زد۔\n\nاگلا پیغام طلبہ کے لیے ہے — اسے class group میں forward کریں۔',
+  },
+  // bd-t9mxp.1 — the {{1}} of the document_ready_v1 template (window closed: "Ready for you: {{1}}.").
+  // A noun phrase with no article and no verb, so it never has to agree with the teacher. Read RAW
+  // (document-window-guard labelFor), never through resolveUx: a template parameter takes no direction mark.
+  docReadyQuizSheet: {
+    en: 'Quiz sheet — {topic}',
+    ur: 'سبق کی quiz شیٹ — {topic}',
+  },
+  docReadyRegister: {
+    en: 'Attendance register — {label}, {month} {year}',
+    ur: 'حاضری رجسٹر — {label}، {month} {year}',
   },
   tqForwardThis: {
     en: 'Forward THIS message to your students:',
