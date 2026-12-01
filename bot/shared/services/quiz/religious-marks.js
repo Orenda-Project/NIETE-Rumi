@@ -53,6 +53,11 @@ const PROPHET_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${PROPHET_ALT})(?![\\p{L}\\
 // LAST element. Demanding it after the first is what reported one Islamiyat
 // lesson's every mention as bare while ﷺ sat two words to the right.
 const PROPHET_CONTINUES = new RegExp(`^[\\s،:]{0,3}(?:${PROPHET_ALT})`);
+// bd-ilfwxy.4 — «ایک نبی» (a prophet), «کوئی نبی» (no prophet), «ہر نبی» (every
+// prophet), «کسی نبی» (some prophet) is the common noun, not the Prophet, and ﷺ
+// is his alone. Only the bare token «نبی» is exempted, and only straight after
+// one of these words; a title («نبی کریم») is always him.
+const GENERIC_BEFORE_NABI = /(?:^|[^\p{L}\p{N}])(?:ایک|کوئی|ہر|کسی)\s+$/u;
 
 // The honorific may be the ligature or spelled out; a comma, a colon or a
 // quote may sit between the name and it.
@@ -159,6 +164,7 @@ function checkReligiousMarks(text) {
     // The name continues into another Prophet token: that later mention is the
     // one the honorific has to follow, and this loop reaches it next.
     if (PROPHET_CONTINUES.test(after)) continue;
+    if (m[0] === 'نبی' && GENERIC_BEFORE_NABI.test(s.slice(Math.max(0, m.index - 12), m.index))) continue;
     if (!HONORIFIC_RE.test(after)) {
       errs.push(`prophet mention without ﷺ: …${s.slice(Math.max(0, m.index - 15), m.index + m[0].length + 20)}`);
       break;
