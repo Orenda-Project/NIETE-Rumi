@@ -1,0 +1,2 @@
+{"ts":"2026-12-01T08:02:23Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,portal-login,teacher-assessment,fde-board-pattern,portal-smoke spec_sync=true","sha":"7fb9b50675e6","branch":"bd-ylyr8f-07137","user":""}
+{"ts":"2026-12-01T08:03:18Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training,portal-login,teacher-assessment,fde-board-pattern,portal-smoke owe their Gherkin","sha":"7fb9b50675e6","branch":"bd-ylyr8f-07137","user":""}
