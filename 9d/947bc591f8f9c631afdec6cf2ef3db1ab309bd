@@ -6,3 +6,4 @@
 {"ts":"2026-11-30T03:22:07Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"9d947bc591f8","branch":"bd-zrdvmi.89-main","user":""}
 {"ts":"2026-11-30T03:22:07Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"9d947bc591f8","branch":"bd-zrdvmi.89-main","user":""}
 {"ts":"2026-12-01T05:54:21Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"9d947bc591f8","branch":"bd-zrdvmi.89-main","user":""}
+{"ts":"2026-12-01T05:54:22Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"9d947bc591f8","branch":"bd-zrdvmi.89-main","user":""}
