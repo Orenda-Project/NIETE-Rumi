@@ -1,1 +1,2 @@
 {"ts":"2026-12-01T04:33:55Z","hook":"pre-push","event":"pushed-undriven","switch":"","detail":"bd-q8wt5e.42-web: E-NODRIVER:child-test","sha":"31ef8a9aa0c7","branch":"bd-q8wt5e.42-web","user":"Mah Noor"}
+{"ts":"2026-12-01T04:33:56Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.8.0, newer than this machine's engine 2.7.1","sha":"31ef8a9aa0c7","branch":"bd-q8wt5e.42-web","user":"Mah Noor"}
