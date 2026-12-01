@@ -6,3 +6,4 @@
 {"ts":"2026-12-01T08:07:51Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"ab297e1c-7115-4115-9500-76e1db10c252","sha":"12b0228e3b42","branch":"bd-ylyr8f-07137","user":""}
 {"ts":"2026-12-01T08:08:43Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=teacher-assessment spec_sync=true","sha":"12b0228e3b42","branch":"bd-ylyr8f-07137","user":""}
 {"ts":"2026-12-01T08:17:13Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (WhatsApp assessment flow unchanged; pictures flag only passed from the app editor)","sha":"12b0228e3b42","branch":"bd-ylyr8f-07137","user":""}
+{"ts":"2026-12-01T08:17:13Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"portal-login=none-needed (portal.routes.js gains one picture route; login untouched)","sha":"12b0228e3b42","branch":"bd-ylyr8f-07137","user":""}
