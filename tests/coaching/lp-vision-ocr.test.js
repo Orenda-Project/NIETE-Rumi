@@ -47,7 +47,7 @@ describe('lp-vision-ocr (bd-o1m1m)', () => {
     await ocr.extractTextFromPdf(Buffer.from('p'), { pdfToPngs: async () => [Buffer.from('X')], getClient: m.getClient });
     expect(m.calls[0].model).toBe('google/gemini-2.5-flash-lite');
     if (prev === undefined) delete process.env.LP_EXTRACTION_VISION_MODEL; else process.env.LP_EXTRACTION_VISION_MODEL = prev;
-    expect(ocr.DEFAULT_VISION_MODEL).toBe('google/gemini-2.5-flash');
+    expect(ocr.DEFAULT_VISION_MODEL).toBe('google/gemini-3.5-flash-lite');
   });
 
   test('a failing page is skipped, the rest still return (non-fatal)', async () => {

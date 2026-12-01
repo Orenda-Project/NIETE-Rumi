@@ -88,12 +88,12 @@ describe('bd-b8k7h — the net holds once a job has actually moved', () => {
 
   it('does nothing while the job still runs its own frozen fallback', async () => {
     const { getClientForModel } = load();
-    const { client } = getClientForModel('google/gemini-2.5-flash', { job: 'quiz.transcript' });
+    const { client } = getClientForModel('google/gemini-3.5-flash-lite', { job: 'quiz.transcript' });
     failWith = err(503, 'upstream unavailable');
-    await expect(client.chat.completions.create({ model: 'google/gemini-2.5-flash', messages: [] }))
+    await expect(client.chat.completions.create({ model: 'google/gemini-3.5-flash-lite', messages: [] }))
       .rejects.toThrow('upstream unavailable');
     // exactly one attempt: falling back to the model that just failed would be theatre
-    expect(attempts).toEqual(['google/gemini-2.5-flash']);
+    expect(attempts).toEqual(['google/gemini-3.5-flash-lite']);
   });
 
   it('catches the job once its model has moved to Anthropic', async () => {
@@ -109,9 +109,9 @@ describe('bd-b8k7h — the net holds once a job has actually moved', () => {
     failWith = err(503, 'anthropic unavailable');
     const res = await client.chat.completions.create({ model: moved, messages: [] });
 
-    expect(attempts).toEqual(['anthropic/claude-sonnet-5', 'google/gemini-2.5-flash']);
+    expect(attempts).toEqual(['anthropic/claude-sonnet-5', 'google/gemini-3.5-flash-lite']);
     expect(res.usage.provider_fallback).toBe(true);
-    expect(res.usage.provider_fallback_to).toBe('google/gemini-2.5-flash');
+    expect(res.usage.provider_fallback_to).toBe('google/gemini-3.5-flash-lite');
   });
 
   it('falls back to what the job used to run, never to a blanket OpenAI model', async () => {
@@ -120,7 +120,7 @@ describe('bd-b8k7h — the net holds once a job has actually moved', () => {
     const { client } = getClientForModel('anthropic/claude-opus-5', { job: 'quiz.transcript' });
     failWith = err(402, 'insufficient credits');
     await client.chat.completions.create({ model: 'anthropic/claude-opus-5', messages: [] });
-    expect(attempts[1]).toBe('google/gemini-2.5-flash');
+    expect(attempts[1]).toBe('google/gemini-3.5-flash-lite');
     expect(attempts[1]).not.toMatch(/gpt-4o/);
   });
 
@@ -132,7 +132,7 @@ describe('bd-b8k7h — the net holds once a job has actually moved', () => {
     await client.chat.completions.create({ model: 'anthropic/claude-sonnet-5', messages: [] });
     const hit = logged.find((l) => l.event === 'llm.vendor_fallback');
     expect(hit.payload.from).toBe('anthropic/claude-sonnet-5');
-    expect(hit.payload.to).toBe('google/gemini-2.5-flash');
+    expect(hit.payload.to).toBe('google/gemini-3.5-flash-lite');
     expect(hit.payload.status).toBe(402);
   });
 
