@@ -843,7 +843,8 @@ export type CoachObservationView = {
 /** bd-o15qnr.40.7 — a grades 1-5 lesson may name its grade and subject (the Lesson Plan picker); the bot keeps FICO17 v6. */
 export type ObserveLesson = { primary: true; grade?: number; subject?: string } | { grade: number; subject?: string };
 /** bd-ra8xu.40 — ask: FDE's tools are on for her, so Check and send asks the class; the grades and subject keys to offer. */
-export type ObserveLessonQuestion = { ask: boolean; grades?: number[]; subjects?: string[]; subjectGrades?: number[] };
+/** `extraSubjects` (bd-0kkp3i): the subjects offered for ONE grade only, by grade ({ "11": ["education", …] }); absent from an older bot. */
+export type ObserveLessonQuestion = { ask: boolean; grades?: number[]; subjects?: string[]; extraSubjects?: Record<string, string[]>; subjectGrades?: number[] };
 
 export type DraftOption = { id: string; title: string };
 export type DraftIndicator = {

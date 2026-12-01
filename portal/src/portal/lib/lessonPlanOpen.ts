@@ -82,22 +82,39 @@ export async function fetchLessonPlanPdf(
     : source.lane === 'paper'
       ? `/assessment/paper/${encodeURIComponent(source.paperId)}/file`
       : `/lp612/file/${encodeURIComponent(source.renderId)}`;
+  const get = () => api.get(path, {
+    ...(source.lane === 'k5' ? { params: { kind: source.assetKind } } : {}),
+    ...(source.lane === 'paper' ? { params: { artifact: source.artifact } } : {}),
+    responseType: 'arraybuffer',
+    timeout: 120_000,
+    onDownloadProgress: (e: { loaded: number; total?: number }) => {
+      if (onProgress && e.total) onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)));
+    },
+  });
   try {
-    const res = await api.get(path, {
-      ...(source.lane === 'k5' ? { params: { kind: source.assetKind } } : {}),
-      ...(source.lane === 'paper' ? { params: { artifact: source.artifact } } : {}),
-      responseType: 'arraybuffer',
-      timeout: 120_000,
-      onDownloadProgress: (e: { loaded: number; total?: number }) => {
-        if (onProgress && e.total) onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)));
-      },
-    });
-    return res.data as ArrayBuffer;
+    try {
+      return (await get()).data as ArrayBuffer;
+    } catch (first) {
+      // bd-zrdvmi.89 (ICT sheet row 868) — most plans that fail to open die mid-download on a dropped
+      // connection or a 5xx; one more try, after a short pause, opens most of them.
+      if (!isPassingDrop(first)) throw first;
+      await new Promise((r) => setTimeout(r, RETRY_PAUSE_MS));
+      return (await get()).data as ArrayBuffer;
+    }
   } catch (err) {
     const status = (err as { response?: { status?: number } })?.response?.status;
     if (status === 404 || status === 409) throw new LessonPlanNotReady();
     throw err;
   }
+}
+
+const RETRY_PAUSE_MS = 1_500;
+
+/** A dropped connection (no answer, not our 2-minute timeout) or a server error: worth one more try. */
+function isPassingDrop(err: unknown): boolean {
+  const e = err as { response?: { status?: number }; code?: string };
+  if (e?.response?.status) return e.response.status >= 500;
+  return e?.code !== 'ECONNABORTED' && e?.code !== 'ERR_CANCELED';
 }
 
 /**

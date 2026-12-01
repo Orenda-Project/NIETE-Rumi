@@ -33,6 +33,7 @@
 const { canonicalSubject } = require('../../bot/shared/services/coaching/subject-resolution');
 const { normalizeSubject, SUBJECT_NAMES_UR } = require('../../bot/shared/config/lp612-subject-order');
 const { SUBJECT_LABELS } = require('../../bot/shared/config/ux-strings');
+const NoBook = require('../../bot/shared/config/no-book-subjects');
 const { SUBJECT_LABEL: ASSESSMENT_LABEL } = require('../../bot/shared/services/assessment/assessment-vocabulary');
 
 const slug = (s) => s.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -61,6 +62,9 @@ const titleCase = (key) => key.split('_').filter(Boolean)
  */
 function subjectName(key, lang = 'en') {
   const k = String(key || '');
+  // bd-0kkp3i: the Grade 11-12 subjects with no book name themselves (FBISE HSSC scheme).
+  const noBook = NoBook.nameOf(k, lang);
+  if (noBook) return noBook;
   const label = SUBJECT_LABELS[k];
   if (lang === 'ur') {
     if (label && label.ur) return label.ur;

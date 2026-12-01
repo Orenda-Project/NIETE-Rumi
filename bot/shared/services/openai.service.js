@@ -70,7 +70,10 @@ class OpenAIService {
       for (const msg of dbHistory) {
         history.push({
           role: msg.role,
-          content: msg.content
+          content: msg.content,
+          // bd-zrdvmi.77.3.3: when it was said, so a plan follow-up can read only the chat
+          // since that plan landed. Stripped before anything reaches the model.
+          at: msg.created_at || null
         });
       }
 
@@ -515,14 +518,31 @@ ${WHATSAPP_TEXT_SHAPE}`;
       // Create a temporary conversation history with format-specific system prompt
       let systemPrompt = this._getFormatAwareSystemPrompt(format, language, firstName, opts);
 
-      // Phase 2: Inject feature context if provided (conditional injection)
-      if (featureContext) {
+      // bd-wpupy (ported to staging, bd-zrdvmi.77.3), behind LP_CONTEXT_V2_ENABLED: appended to the
+      // system prompt, featureContext sits ~10 turns away from her message and loses to recency — "give
+      // this to me in text form" bound to the previous ASSISTANT reply instead of the lesson plan. With
+      // the switch on, the context rides as its own system message IMMEDIATELY BEFORE her turn, with the
+      // reply language stated inside it (bd-eb1ec: a 4,000-char Urdu lesson block otherwise sets the reply
+      // language). Switch off = exactly the old behaviour. Built fresh per turn, so the stale-system-
+      // message filter below does not apply to it.
+      const adjacentOn = process.env.LP_CONTEXT_V2_ENABLED === 'true';
+      if (featureContext && !adjacentOn) {
         systemPrompt = systemPrompt + '\n\n' + featureContext;
         logToFile('Feature context injected into system prompt', {
           userId,
           contextLength: featureContext.length
         });
+      } else if (featureContext) {
+        logToFile('Feature context injected adjacent to the user turn', {
+          userId,
+          contextLength: featureContext.length
+        });
       }
+      const adjacentContext = featureContext && adjacentOn
+        ? `REPLY LANGUAGE: ${this._languageName(language)}. Write the whole reply in ${this._languageName(language)}, `
+          + 'even if the reference material below is in another language — translate as you rewrite.\n\n'
+          + featureContext
+        : null;
 
       // Get existing conversation history (without system message)
       // No .slice(1): getConversationHistory no longer seeds a system message, so
@@ -538,6 +558,16 @@ ${WHATSAPP_TEXT_SHAPE}`;
       const existingHistory = (await this.getConversationHistory(userId))
         .filter((m) => m.role !== 'system');
 
+      // bd-zrdvmi.77.3.3: a follow-up about the plan she was just given reads only the chat
+      // since that plan landed (opts.historySince, set by injectLpContext). Older turns — a
+      // different topic she typed minutes before — outranked the plan on staging. Turns with
+      // no time are left out under the cut. Storage below still keeps the whole history.
+      const sinceMs = opts && opts.historySince ? new Date(opts.historySince).getTime() : NaN;
+      const shownHistory = (Number.isFinite(sinceMs)
+        ? existingHistory.filter((m) => m.at && new Date(m.at).getTime() >= sinceMs)
+        : existingHistory
+      ).map((m) => ({ role: m.role, content: m.content }));
+
       // A child's reply language is decided by the caller for this turn and
       // stated right before the child's message: a rule in the system prompt,
       // ~10 turns away, lost to the language of the chat's earlier replies.
@@ -548,7 +578,8 @@ ${WHATSAPP_TEXT_SHAPE}`;
       // Build new history with format-specific system prompt
       const messages = [
         { role: 'system', content: systemPrompt },
-        ...existingHistory,
+        ...shownHistory,
+        ...(adjacentContext ? [{ role: 'system', content: adjacentContext }] : []),
         ...(studentLanguageNote ? [{ role: 'system', content: studentLanguageNote }] : []),
         { role: 'user', content: userMessage }
       ];
@@ -564,7 +595,9 @@ ${WHATSAPP_TEXT_SHAPE}`;
         model: modelFor('chat.respond'),
         job: 'chat.respond',
         messages: messages,
-        max_tokens: format === 'voice' ? voiceMaxTokens : 500,
+        // bd-f9hmw: a lesson written out ran past the 500 cap and stopped mid-step; room to finish it
+        // when an adjacent lesson block rides (switch on). Voice keeps its 60-second cap.
+        max_tokens: format === 'voice' ? voiceMaxTokens : (adjacentContext ? 1200 : 500),
         temperature: 0.7,
       });
 
@@ -580,8 +613,8 @@ ${WHATSAPP_TEXT_SHAPE}`;
       // system prompt is composed fresh per request; history is turns only.
       const newHistory = [
         ...existingHistory,
-        { role: 'user', content: userMessage },
-        { role: 'assistant', content: aiResponse }
+        { role: 'user', content: userMessage, at: new Date().toISOString() },
+        { role: 'assistant', content: aiResponse, at: new Date().toISOString() }
       ];
 
       // Keep only last N messages to manage memory

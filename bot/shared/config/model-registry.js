@@ -198,16 +198,35 @@ const JOBS = {
   'helper.capabilityDefault': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
   'helper.guidance': { env: null, default: 'gpt-4o', site: 'shared/services/helper-agent.service.js' },
   'helper.stuckRecovery': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
+  // bd-lk7e3f.31.5: OpenAI shuts gpt-5-mini down on 11 Dec 2026, and a settings row cannot save a job from that: a moved
+  // job keeps this default behind the row, and the kill switch puts every job back on it. So five defaults below move
+  // (completeJson, observeDebrief, enhance, acknowledgement, narrative), each to the cheaper of OpenAI's two named
+  // successors that did as well as gpt-5-mini on real inputs (offline, 26-30 Nov 2026: each request built by this code,
+  // only the model id changed): delivered, in shape and in the report's language. The client sends a bare id as
+  // `openai/<id>`, as before; no field of any request changes. OpenRouter's price on OpenAI's endpoint, read from
+  // openrouter.ai/api/v1/models on 1 Dec 2026, $ per million tokens (input / output / cache read / cache write):
+  // gpt-6-luna 0.10 / 0.50 / 0.01 / 0.125 and gpt-6.1-terra 1.00 / 5.00 / 0.05 / 1.25, both twice that above 272,000
+  // prompt tokens; gpt-5-mini 0.25 / 2.00 / 0.025. For reading only: spend is what OpenRouter bills (usage.cost,
+  // utils/model-cost.js), never a table. coaching.pedagogy stays: no successor kept the scores teachers see, and that
+  // shift is a product decision of its own.
+  // bd-lk7e3f.31.9: the last four on gpt-5-mini (observe2.moments, coaching.videoReco, coaching.commitmentCard,
+  // coaching.cardLocalise) move to gpt-6-luna, NOT CHECKED on these jobs. Each runs only on a hand-back, the kill switch
+  // or a removed row: 17 Nov-1 Dec the card ran 2,362 times on Claude Sonnet 5 with 1 hand-back, the localisation 545
+  // with 1, the moments and the video pick not at all. gpt-6-luna delivered the main bot's commitment card 8/8 as a
+  // backup (offline, 26 Nov 2026). Their requests are unchanged but the id, the video pick's low effort included.
   'coaching.pedagogy': { env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/gpt5-mini.service.js' },
-  'coaching.completeJson': { env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/gpt5-mini.service.js' },
+  // gpt-6-luna: the teacher's debrief notes and the judge, valid and in her language 8/8 and 8/8 (gpt-5-mini 7/8, 5/8).
+  'coaching.completeJson': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
   // bd-gr4fy.15: the coach's /observe debrief guide and feedback card (and its repair), through completeJson's
   // `job` option under their own name, so they and its other consumers can run on different models.
+  // gpt-6-luna: the feedback card 19/20 (gpt-5-mini 7/20). Its evidence comes back in English where gpt-5-mini quoted
+  // the officer's Urdu word for word (found in the transcript 1 of 58, gpt-5-mini 28 of 57).
   'coaching.observeDebrief': {
-    env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/observe/observe-debrief.service.js',
+    env: null, default: 'gpt-6-luna', site: 'shared/services/observe/observe-debrief.service.js',
   },
   // bd-08qvls.1: the /observe2 moments call and its label check, through completeJson's `job` option under their
   // own name, so they can run on Claude Sonnet 5.5 (16 Oct eval) without moving the other completeJson consumers.
-  'observe2.moments': { env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/observe/observe2/moments.js' },
+  'observe2.moments': { env: null, default: 'gpt-6-luna', site: 'shared/services/observe/observe2/moments.js' }, // NOT CHECKED (31.9)
   // bd-aqotzx: "does this portal recording sound like a class being taught?" — one small call after transcription,
   // through completeJson's `job` option. gpt-4.1-mini is the model the 4,760-session dry run measured.
   'coaching.classCheck': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/coaching/portal-class-check.js' },
@@ -215,27 +234,34 @@ const JOBS = {
   // completeJson's `job` option under its own name, so it can be moved or priced apart from the other consumers.
   // `reasoning`: a 6-way choice with a fixed quote needs no long hidden reasoning (evals 18:47Z: 2,000–2,800 tokens, 22–33 s at the default).
   'coaching.videoReco': {
-    env: 'VIDEO_RECO_MODEL', default: 'gpt-5-mini-2025-08-07', site: 'shared/services/coaching/video-reco/select.js',
+    // gpt-6-luna, NOT CHECKED (bd-lk7e3f.31.9, above); VIDEO_RECO_MODEL still overrides it.
+    env: 'VIDEO_RECO_MODEL', default: 'gpt-6-luna', site: 'shared/services/coaching/video-reco/select.js',
     reasoning: { env: 'VIDEO_RECO_REASONING', default: 'low' },
   },
   'coaching.fidelityFallback': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
-  'coaching.enhance': { env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/gpt5-mini.service.js' },
+  // gpt-6-luna: as good as gpt-5-mini on every count; gpt-6.1-terra left two debrief criteria null on every lesson.
+  'coaching.enhance': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.reflectiveQuestion': { env: null, default: 'gpt-4o', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.inferTopic': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.inferSubject': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.priorFeedback': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.voiceDebrief': { env: null, default: 'gpt-4o', site: 'shared/services/gpt5-mini.service.js' },
+  // gpt-6-luna, NOT CHECKED. In the week looked at (19-26 Nov 2026) this ran once on gpt-5-mini, a hand-back with no
+  // correlation or user id, so no input could be shown to be this site's own request and nothing was run on it. Chosen
+  // as the cheaper successor; watch its hand-backs after the move.
   'coaching.acknowledgement': {
-    env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/coaching/reflective-conversation.service.js',
+    env: null, default: 'gpt-6-luna', site: 'shared/services/coaching/reflective-conversation.service.js',
   },
+  // gpt-6.1-terra: delivered, in shape and in the report's language 8/8; gpt-6-luna wrote one English report in Urdu.
   'coaching.narrative': {
-    env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/coaching/report-v2/narrative.service.js',
+    env: null, default: 'gpt-6.1-terra', site: 'shared/services/coaching/report-v2/narrative.service.js',
   },
+  // gpt-6-luna, NOT CHECKED on NIETE (bd-lk7e3f.31.9, above): the backup behind Claude Sonnet 5 for both.
   'coaching.commitmentCard': {
-    env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/coaching/coaching-card/commitment-card.service.js',
+    env: null, default: 'gpt-6-luna', site: 'shared/services/coaching/coaching-card/commitment-card.service.js',
   },
   'coaching.cardLocalise': {
-    env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/coaching/coaching-card/commitment-card.service.js',
+    env: null, default: 'gpt-6-luna', site: 'shared/services/coaching/coaching-card/commitment-card.service.js',
   },
   // Its own OpenRouter client and ladder: this model twice, then FALLBACK['coaching.questionRouter'].
   'coaching.questionRouter': {

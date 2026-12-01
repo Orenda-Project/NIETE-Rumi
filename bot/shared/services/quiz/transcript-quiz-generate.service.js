@@ -21,9 +21,10 @@ const supabase = require('../../config/supabase');
 const WhatsAppService = require('../whatsapp.service');
 const { logToFile } = require('../../utils/logger');
 const { logEvent } = require('../../utils/structured-logger');
-const { resolveUx } = require('../../config/ux-strings');
+const { resolveUx, digitsFor } = require('../../config/ux-strings');
 const Digest = require('./transcript-quiz-digest.service');
 const Author = require('./transcript-quiz-author.service');
+const { fillFromReserves } = require('./transcript-quiz-reserves');
 const {
   validate, MIN_QUESTIONS, MAX_QUESTIONS, figureDensity, latinNames, nameLexicon,
 } = require('./transcript-quiz-validator');
@@ -32,7 +33,9 @@ const { duplicateQuestionErrors, confirmsSameFact, solverDuplicateComplaint } = 
 const { answerLeakErrors, findLeaks, finalLeakRepair, settleLeakFaults } = require('./transcript-quiz-answer-leaks');
 const {
   teacherLanguageFor, quizLanguageFor, formatLessonDate, topicFor, lessonLabel, canonicalSubject,
+  needsLanguageAsk,
 } = require('./transcript-quiz-language');
+
 const { SESSION_SELECT, MIN_TRANSCRIPT_CHARS } = require('./transcript-quiz-offer.service');
 const {
   TRANSCRIPT, LP_V8, LP612, isPlanQuiz, lp612SourceOn, lessonSessionFor, failureCopyKey, digestFailureReason,
@@ -53,6 +56,17 @@ const ChildReasons = require('./transcript-quiz-child-reasons');
 const SloStamp = require('./quiz-slo-stamp');
 const Anchors = require('./quiz-anchors');
 const { completeJson } = require('./transcript-quiz-llm');
+
+/**
+ * bd-6sob7g — a recording's quiz language. Urdu and Islamiyat are never asked,
+ * so a language on their row is only a door's default (Teacher Home passes the
+ * PAGE's language): the subject rule wins. Every other subject was asked, and
+ * the row holds the teacher's choice.
+ */
+function recordingQuizLanguage(stored, subject, transcriptLanguage) {
+  const rule = quizLanguageFor(subject, transcriptLanguage);
+  return needsLanguageAsk(subject) ? (stored || rule) : rule;
+}
 
 /** The teacher of an lp_v8 quiz — the same fields SESSION_SELECT joins for a transcript quiz. */
 const LP_USER_SELECT = 'name, id, phone_number, preferred_language, grades_taught, subjects_taught';
@@ -587,14 +601,17 @@ const { teacherLabel } = require('./quiz-teacher-label');
 function studentMessage({ teacherName, topic, date, link, language, web = false }) {
   // The message a teacher forwards to the class is text: a topic carrying TeX
   // maths reads "1/2", never "$\frac{1}{2}$" (quiz-math.js). The web page asks
-  // only the child's name, so a web link gets its own last line.
+  // only the child's name, so a web link gets its own last line. A child reads
+  // the Urdu one, so its {date} takes Urdu digits ("۲۵ نومبر", next to "۵ منٹ");
+  // formatLessonDate keeps Western digits for its teacher callers.
   const { mathForChat } = require('./quiz-math');
   return resolveUx(web ? 'tqStudentMessageWeb' : 'tqStudentMessage', {
     language,
     params: {
       teacher: teacherLabel(teacherName, language),
       topic: mathForChat(topic) || resolveUx('tqTodaysLesson', { language }),
-      date, link,
+      date: language === 'ur' && date ? digitsFor(date, 'ur') : date,
+      link,
     },
   });
 }
@@ -652,7 +669,10 @@ async function updateQuiz(quizId, patch) {
 async function tellTeacherFailed(phone, lang, quizId, reason, quizSource = TRANSCRIPT, extra = {}, failedMeta = null) {
   // failedMeta: the row as failed, for a start failure's next-step line (quiz-sources startFailureCopyKey).
   // A class's evening round has no teacher to tell (its phone is the no-send marker): logged, never sent.
-  if (phone !== require('./web-quiz-evening-round').NO_SEND) await WhatsAppService.sendMessage(phone, resolveUx(failureCopyKey(reason, quizSource, { meta: failedMeta }), { language: lang }));
+  // A quiz made in the report's page (report-page-quiz.js) is told on the page, which reads the failed row.
+  const pageMade = phone === require('./page-no-send').PAGE_NO_SEND;
+  if (pageMade) logEvent('transcript_quiz.page_make_failed', { quizId, reason: 'generate_failed', cause: reason, step: extra.step || null });
+  if (!pageMade && phone !== require('./web-quiz-evening-round').NO_SEND) await WhatsAppService.sendMessage(phone, resolveUx(failureCopyKey(reason, quizSource, { meta: failedMeta }), { language: lang }));
   logEvent('transcript_quiz.failed', { quizId, reason, quiz_source: quizSource, ...extra });
   Funnel.emit('generation_failed', { quiz_id: quizId, source: quizSource, reason, step: extra.step });
 }
@@ -1303,8 +1323,10 @@ async function runSourceFidelity(api, {
       it.outcome = outcome(it.index) || (cand.dropped.includes(it.index) ? 'dropped' : 'kept_unfixed');
     });
     attempts.push({ attempt: 'source_fidelity_result', status: record.status, dropped: cand.dropped, errors: cand.softFaults || [] });
+    // What it dropped is kept for the blind solve, which may need one back at the floor (bd-ilfwxy.2).
     return finish({
       changed: true, questions: cand.questions, figureUrls, cardUrls, draftedRows: drafted, softFaults: cand.softFaults,
+      reserves: cand.dropped.map((i) => current[i]),
     });
   } catch (figErr) {
     // The repaired set cannot be drawn: the authored set ships as it was, counted.
@@ -1812,7 +1834,7 @@ async function runSummaryTruth(api, {
  */
 async function runKeyVerify(api, {
   questions, digest, language, quizId, teacherId, lessonSummary, gradeBand, grade, quizSource, attempts, knownNames = null,
-  sourceText = '', round = false,
+  sourceText = '', round = false, reserves = [],
 }) {
   const KeyVerify = require('./transcript-quiz-key-verify.service');
   const startedAt = Date.now();
@@ -2071,6 +2093,36 @@ async function runKeyVerify(api, {
   // ── 3. drop what still disagrees — or, under the floor, replace it ────────
   const ctx = { language, subject: digest.subject, digest, quizId, lessonSummary };
   let replacedOnce = false;
+  let reservesTried = false;
+  // At the floor, a question the source check set aside takes a wrong key's place, held to both
+  // solves and the validator; null when any slot stays unfilled (bd-ilfwxy.2).
+  const fromReserves = async (set, left, replaced = []) => {
+    if (reservesTried || !reserves.length) return null;
+    reservesTried = true;
+    const filled = await fillFromReserves(set, left, reserves, async (qs, index) => {
+      try {
+        const re = await solve(qs, [index]);
+        record.cost_usd += Number(re.costUsd) || 0;
+        const reBare = await withoutLesson(qs, re.verdicts, null);
+        record.cost_usd += reBare.costUsd;
+        if (reBare.verdicts.some(flagged)) return false;
+      } catch (err) {
+        record.recheck_error = failOpen('re-solve', err);
+        return false;
+      }
+      return validate(qs, { ...ctx, nExpected: qs.length }).errors.every((e) => isSoft(e));
+    });
+    if (!filled) return null;
+    const v = validate(filled.questions, { ...ctx, nExpected: filled.questions.length });
+    record.reserved = filled.used.length;
+    filled.used.forEach((i) => repeatAt.delete(i));
+    return {
+      questions: v.questions, dropped: [], softFaults: v.errors.length ? v.errors : null, replaced, reserved: filled.used,
+    };
+  };
+  const setAside = () => (reserves.length
+    ? `; none of the ${reserves.length} the source check set aside passed the blind solve`
+    : '; the source check set none aside');
   const dropFrom = async (set, indices) => {
     if (!indices.length) return { questions: set, dropped: [], softFaults };
     const errs = indices.map((i) => `q${i}: KEY_DISAGREEMENT — a blind solver still disagrees with the key`);
@@ -2108,7 +2160,15 @@ async function runKeyVerify(api, {
           questions: s2.questions, dropped: s2.dropped, softFaults: (s2.softFaults && s2.softFaults.length) ? s2.softFaults : null, replaced: r.replaced,
         };
       }
-      record.refused = `a replacement from the lesson was tried and ${r.left.length} of ${indices.length} still fail the blind solve: ${(s2 && s2.refused) || s.refused}`;
+      const res = await fromReserves(r.questions, r.left, r.replaced);
+      if (res) return res;
+      record.refused = `a replacement from the lesson was tried and ${r.left.length} of ${indices.length} still fail the blind solve: ${(s2 && s2.refused) || s.refused}${setAside()}`;
+      return null;
+    }
+    if (s && s.floor) {
+      const res = await fromReserves(set, indices);
+      if (res) return res;
+      record.refused = `${s.refused}${setAside()}`;
       return null;
     }
     record.refused = (s && s.refused) || 'nothing could be dropped';
@@ -2136,11 +2196,14 @@ async function runKeyVerify(api, {
         record.same_fact.shipped = [...new Set(record.same_fact.confirmed.map(([, j]) => j))].sort((a, b) => a - b);
       }
       const replaced = cand.replaced || [];
+      const reserved = cand.reserved || [];
       record.dropped = cand.dropped.length;
       // keys that were all true stay 'clean'; the repeats have their own record
-      record.status = !bad.length ? 'clean' : (replaced.length ? 'replaced' : (cand.dropped.length ? 'dropped' : 'fixed'));
+      record.status = !bad.length ? 'clean'
+        : (reserved.length ? 'reserved' : (replaced.length ? 'replaced' : (cand.dropped.length ? 'dropped' : 'fixed')));
       record.disagreements.forEach((d) => {
-        if (replaced.includes(d.index)) d.outcome = 'replaced';
+        if (reserved.includes(d.index)) d.outcome = 'reserved';
+        else if (replaced.includes(d.index)) d.outcome = 'replaced';
         else d.outcome = gone.includes(d.index) ? 'dropped' : 'fixed';
       });
       attempts.push({ attempt: 'key_verify_result', status: record.status, dropped: cand.dropped, errors: cand.softFaults || [] });
@@ -2452,7 +2515,7 @@ async function processQuiz(quizId, payload, flight) {
     // The teacher's own choice, stored on the row when the language ask was
     // answered, outranks the subject rule. The rule is what a legacy row (or
     // a skipped ask) falls back to.
-    const language = lpLanguage || quiz.language || quizLanguageFor(r.digest.subject, session.transcript_language);
+    const language = lpLanguage || recordingQuizLanguage(quiz.language, r.digest.subject, session.transcript_language);
     quiz.language = language;
     quiz.subject = r.digest.subject;
     quiz.topic = topicFor(r.digest, language) || quiz.topic;
@@ -2467,7 +2530,16 @@ async function processQuiz(quizId, payload, flight) {
   if (quiz.status !== 'ready' || meta.step !== 'ready') {
     meta = await SloStamp.stamp(meta, { slideScript, quizId, quizSource });
   }
-  const language = quiz.language || quizLanguageFor(digest.subject, session.transcript_language);
+  const language = isLp
+    ? (quiz.language || quizLanguageFor(digest.subject, session.transcript_language))
+    : recordingQuizLanguage(quiz.language, digest.subject, session.transcript_language);
+  // A retry holding its digest (the home page's English on an Islamiyat lesson):
+  // the row and everything after it follow the subject rule too.
+  if (quiz.language && language !== quiz.language) {
+    quiz.language = language;
+    quiz.topic = topicFor(digest, language) || quiz.topic;
+    await updateQuiz(quizId, { language, topic: quiz.topic || 'Lesson' });
+  }
   // A complaint logged by the authoring loop can quote a person's name (a
   // URDU_NAME_LATIN line, a rejected teacher note): each is logged hashed (D4).
   const redactLog = logRedactor(digest, nameLexicon(digest).lessonWords);
@@ -2952,6 +3024,7 @@ async function processQuiz(quizId, payload, flight) {
     // questions the key checks may ask for (replaceFromSource). Off: unused.
     const lessonSourceText = !authorGates ? ''
       : (isLp ? (slideScript ? LpDigest.lessonExcerpts(slideScript, { authorGates }) : '') : (session && session.transcript_text) || '');
+    let reserves = [];
     if (authorGates) {
       const sf = await runSourceFidelity(api, {
         questions, digest, language, quizId, teacherId: quiz.teacher_id, lessonSummary: readyLessonSummary,
@@ -2960,6 +3033,7 @@ async function processQuiz(quizId, payload, flight) {
       });
       meta.source_fidelity = sf.record;
       meta.cost_usd = (meta.cost_usd || 0) + (sf.record.cost_usd || 0);
+      reserves = sf.reserves || [];
       if (sf.changed) {
         questions = sf.questions;
         figureUrls = sf.figureUrls;
@@ -3002,7 +3076,7 @@ async function processQuiz(quizId, payload, flight) {
       questions, digest, language, quizId, teacherId: quiz.teacher_id,
       lessonSummary: readyLessonSummary, gradeBand: digest.grade_band || meta.grade,
       grade: quiz.grade || meta.grade || digest.grade_band || null, quizSource, attempts, knownNames: nameSpellings,
-      sourceText: lessonSourceText, round: isRound,
+      sourceText: lessonSourceText, round: isRound, reserves,
     });
     meta.key_verify = kv.record;
     // A round's flagged item rides on as authored, marked (applyMedia -> media.key_held): the round never serves it.

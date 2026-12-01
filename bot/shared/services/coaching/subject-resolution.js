@@ -35,6 +35,7 @@
  */
 
 const { parseLessonRef } = require('../../utils/lesson-ref');
+const NoBook = require('../../config/no-book-subjects');
 
 /**
  * Mirror of the DB `subjects` registry (the V1.1.3 seed plus V1.2.6's islamiat),
@@ -54,6 +55,9 @@ const SUBJECT_ALIASES = {
   social_studies: ['social_studies', 'social studies', 'social studies / pak st.', 'معاشرتی علوم'],
   general_knowledge: ['general_knowledge', 'general knowledge', 'gk', 'عمومی معلومات'],
   islamiat: ['islamiat', 'islamiyat', 'islamic studies', 'اسلامیات'],
+  // bd-0kkp3i (queue #338): Grade 11-12 subjects with no book (FBISE HSSC). Registry spellings, in no SUBJECT_GROUP:
+  // the rubric has no subject-specific indicator for them, so the three subject-tagged rows stay out, as for Islamiat.
+  ...Object.fromEntries(NoBook.NO_BOOK_SUBJECTS.map((x) => [x.key, x.aliases.slice()])),
 };
 
 /**

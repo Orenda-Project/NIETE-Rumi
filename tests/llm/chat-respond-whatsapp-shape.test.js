@@ -99,7 +99,8 @@ describe('chat.respond: a text reply is shaped for WhatsApp (bd-gr4fy.5.10)', ()
     const out = await svc.getResponseWithFormat('Two quick ideas?', 'user-2', 'text', language, null, null, opts);
     expect(out).toBe('*Two ideas*\n*ایک:* Think-pair-share.\n*Two:* use slates, and *praise* every try. 2 * 3 = 6');
     const history = svc.conversationHistory.get('user-2');
-    expect(history[history.length - 1]).toEqual({ role: 'assistant', content: out });
+    // Each history entry also carries `at` (when it was said), so a follow-up can read only the chat since a plan.
+    expect(history[history.length - 1]).toEqual({ role: 'assistant', content: out, at: expect.any(String) });
   });
 
   test('a VOICE reply is left exactly as the model wrote it, and its prompt carries no text shape', async () => {

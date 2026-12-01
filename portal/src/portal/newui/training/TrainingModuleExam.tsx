@@ -41,7 +41,7 @@ type Question = { id: number; index: number; question_text: string; options: str
  * words sent as a picked option (chosen_option is varchar(32)).
  */
 export const isWritten = (q: Question) => q.is_open_ended || (!(q.options || []).length && !(q.option_images || []).length);
-type Attempt = {
+export type Attempt = {
   id: string;
   status: 'pending_review' | 'failed' | 'passed';
   started_at: string;

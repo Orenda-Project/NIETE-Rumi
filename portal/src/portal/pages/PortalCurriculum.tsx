@@ -100,6 +100,11 @@ const NOT_PUBLISHED = {
   title: 'Not ready yet',
   description: 'This lesson has not been published. Please try another, or check back soon.',
 };
+/** bd-5rz1v.29 — the lesson is there; only its answer key is not. Say that, not "not published". */
+const KEY_NOT_READY = {
+  title: 'Not ready yet',
+  description: "This lesson's answer key isn't ready yet. Please check back soon.",
+};
 
 /** The Curriculum page every teacher had before the new UI — and still has with the flag off. */
 const ClassicCurriculum = () => {
@@ -282,7 +287,7 @@ const ClassicCurriculum = () => {
     setOpening(true);
     try {
       const result = await openLessonPlanOutside(source);
-      if (result === 'not_ready') toast(NOT_PUBLISHED);
+      if (result === 'not_ready') toast(kind === 'answer_key' ? KEY_NOT_READY : NOT_PUBLISHED);
     } catch {
       toast({ title: 'Could not open this lesson plan', variant: 'destructive' });
     } finally { setOpening(false); }
@@ -384,7 +389,8 @@ const ClassicCurriculum = () => {
           recording={recording}
           onClose={closeViewer}
           onNotReady={() => {
-            toast(viewing.source.lane === 'k5' ? NOT_PUBLISHED : { title: 'That lesson is not ready yet' });
+            const src = viewing.source;
+            toast(src.lane !== 'k5' ? { title: 'That lesson is not ready yet' } : src.assetKind === 'answer_key' ? KEY_NOT_READY : NOT_PUBLISHED);
             closeViewer();
           }}
         />

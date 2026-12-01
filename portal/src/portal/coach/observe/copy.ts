@@ -157,6 +157,8 @@ export const OBSERVE_COPY = {
   subjects: {
     english: 'English', urdu: 'Urdu', maths: 'Maths', science: 'Science', social_studies: 'Social Studies',
     islamiat: 'Islamiat', computer: 'Computer', other: 'Other',
+    // bd-0kkp3i (queue #338): Grade 11-12 subjects with no book (FBISE HSSC), named for the record
+    education: 'Education', tarjuma_tul_quran: 'Tarjuma-tul-Quran',
   },
 
   /* sending, in the background */
@@ -342,6 +344,7 @@ export const OBSERVE_COPY_UR: Words<typeof OBSERVE_COPY> = {
   subjects: {
     english: 'انگریزی', urdu: 'اردو', maths: 'ریاضی', science: 'سائنس', social_studies: 'معاشرتی علوم',
     islamiat: 'اسلامیات', computer: 'کمپیوٹر', other: 'کوئی اور',
+    education: 'تعلیم', tarjuma_tul_quran: 'ترجمۃ القرآن',
   },
 
   sending: 'بھیجا جا رہا ہے',

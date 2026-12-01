@@ -177,7 +177,8 @@ describe('GET /config — features.newUi', () => {
   test('the existing fields are unchanged in shape', async () => {
     const { payload } = await getConfig();
     expect(Object.keys(payload.features).sort()).toEqual([
-      'assessmentEditing', 'assessmentGenerator', 'assessmentGeneratorMessage', 'childTest', 'childTestSa', 'coachDisagreements',
+      // bd-nr8mrm.4 — the Pages box on a new paper (assessment_page_fit, fail-closed).
+      'assessmentEditing', 'assessmentGenerator', 'assessmentGeneratorMessage', 'assessmentPageFit', 'childTest', 'childTestSa', 'coachDisagreements',
       // bd-o15qnr.26 — the coach visit flow v2, a real false unless portal_coach_flow_v2 (with v2 and the full app) names her.
       'coachFlowV2', 'coachFullApp', 'coachObservation', 'coachReportsApp', 'coachV2', 'helpVideos',
       // bd-snkn32 — Make my own lesson plan, a real false unless portal_lp_make_own (and the teacher app) are on for her.
@@ -199,6 +200,7 @@ describe('GET /config — features.newUi', () => {
       // bd-o15qnr.27 (v6) — the flow switch for a principal on the principal app, a real false unless both name her.
       'principalFlowV2',
       // bd-ma9jiy (queue #262) — the teacher's kept DC recording reopens paused: a real false unless portal_recording_resume names her.
+      'recordingRepair', // bd-8sr958 (queue #320) — damaged-recording check at the pick; a real false unless app_settings.recording_repair is true.
       'recordingResume',
       'roleSwitch', 'schoolCard', 'selfObservation',
       // The activity Home and My journey: real false unless portal_teacher_home_activity / portal_teacher_journey name her.

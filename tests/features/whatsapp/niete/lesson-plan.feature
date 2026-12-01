@@ -1072,6 +1072,17 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # bd-snkn32.52, queue #134 B (shelf reviewer 5D: 146 of 276 grades 1-5 own plans scored 1-2). Unit:
     # tests/lp612/own-k5-close.test.js.
 
+  @e2e @L61 @no-mock-driver @config-gated @P2
+  Scenario: My own plan shows real children: a girl's and a boy's name and places they know
+    Given "portal_lp_make_own" is on for me
+    When I make my own plan for a Grades 1-5 day
+    Then the Opening starts with one line asking me to use a girl's and a boy's name from my class, a place the children know, and a child's own example
+    And the examples in the plan use both a girl's and a boy's name
+    When I make my own plan for a Grades 6-12 lesson
+    Then its examples use both a girl's and a boy's name, and the plan has no extra printed line
+    # bd-snkn32.53, queue #134 D (shelf reviewer 6B: 115 of 276 grades 1-5 own plans failed it). Unit:
+    # tests/lp612/own-children.test.js.
+
   @e2e @L29 @no-mock-driver @config-gated @P2
   Scenario: My own Grades 6-12 Science plan names each key word in Urdu too
     Given "portal_lp_make_own" is on for me and I pick a Grades 9 Physics lesson
@@ -1169,3 +1180,68 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And a teacher whose school is in the coaching test gets what her group gets, switch on or off
     # bd-zrdvmi.71, queue #343: 82+ "plan too long" rows on the ICT feedback sheet (decision bd-jrarr).
     # Off by default. Unit: tests/lp-v8/lp-card-for-all.test.js.
+
+  # ADDED 2026-11-28 (bd-zrdvmi.77.3, ICT feedback sheet Lesson Plan rows 936, 937, 942, 951).
+  @e2e @L154 @no-mock-driver @config-gated @P1
+  Scenario: Right after a lesson plan, "give me this in text form" or "improve the lp" is answered from that plan
+    Given "LP_CONTEXT_V2_ENABLED" is on
+    And I have just been sent a Grades 1-5 lesson plan PDF
+    When I type "Give me this lesson plan in text form"
+    Then the reply writes that lesson's steps out as plain text, in my reply language
+    And it does not answer from older chat, ask which lesson, or open the lesson-plan menu
+    When I type "Can you improve the lp", or send a voice note "change something in the given LP"
+    Then the reply is about the plan I was just sent
+    When I type "New lp"
+    Then the lesson-plan menu opens, as before
+    # @no-mock-driver: the mock lane does not render or deliver plans, so there is no delivered plan to refer to.
+    # Unit: tests/lp-v8/bd-zrdvmi77-sheet-rows.test.js, bd-wpupy-followup-context.test.js, bd-wpupy-context-position.test.js.
+
+  # ADDED 2026-11-28 (bd-zrdvmi.77.3.3, staging phone check of rows 936, 937, 942, 951).
+  @e2e @L156 @no-mock-driver @config-gated @P1
+  Scenario: A topic typed earlier does not outrank the plan I have just opened
+    Given "LP_CONTEXT_V2_ENABLED" is on
+    And I typed "Grade 5 Science, topic: transparent, translucent and opaque objects" a few minutes ago
+    And I have just opened the Grade 5 Mathematics chapter 3 day 1 plan in the teacher app
+    When I type "give me this lesson plan in text form"
+    Then the reply writes out the Grade 5 Mathematics chapter 3 day 1 plan
+    And it does not promise a science plan, or say "give me a moment" with nothing after it
+    When I type "improve the lp"
+    Then the reply improves that maths plan and keeps its steps, not a new general plan
+    # @no-mock-driver: the mock lane does not open plans in the app, so there is no plan to refer to.
+    # Unit: tests/lp-v8/bd-zrdvmi77-3-3-history-since.test.js.
+
+  # ADDED 2026-11-29 (bd-zrdvmi.77.3.4, staging phone check 29 Nov: the plan's opening came back as a generic outline).
+  @e2e @L157 @no-mock-driver @P1
+  Scenario: A question about the plan I have just opened is answered from that plan's own words
+    Given I have just opened the Grade 5 Mathematics chapter 3 day 1 plan in the teacher app
+    When I type "what is the opening question about?"
+    Then the reply is about Bunty's 10,000 balloons at Rs. 4 on page 43
+    And it does not give a general opening such as "recalling multiplication facts"
+    When I type "give me this lesson plan in text form"
+    Then the reply names that plan's own I Do, We Do and You Do work, not five general steps
+    # @no-mock-driver: the mock lane does not open plans in the app, so there is no plan to refer to.
+    # Unit: tests/lp-v8/lp-context-plan-text.test.js, bd-zrdvmi77-3-4-plan-text-in-block.test.js.
+
+  @e2e @flow @coverage @no-mock-driver @P2 @L159
+  Scenario: A plan whose download drops once still opens in the teacher app
+    Given my phone's connection drops while a lesson plan is downloading in the teacher app
+    When the connection comes back within a moment
+    Then the app tries the download once more by itself and the plan opens
+    And a plan that is not ready yet, or a download that already waited 2 minutes, is not tried again
+    # bd-zrdvmi.89 (ICT sheet, Lesson Plan row 868 "Open nhi ho rha"): lp_viewer.failed showed ~100 failures in
+    # 14 days, nearly all mid-download (dropped connection, some 502s), none while drawing. @coverage, not a live
+    # drive: no driver can drop a phone's connection mid-download. Executed by
+    # portal/src/portal/lib/lessonPlanOpen.retry.test.ts.
+
+  # @unit-only: the plan's wording is a live AI answer; no lane can make the model write a gendered verb.
+  # Unit: tests/lp612/own-neutral-address.test.js
+  @e2e @content-driven @coverage @unit-only @P2 @L161
+  Scenario: My own plan in Urdu speaks to me the same way whether I am a man or a woman
+    Given I make my own version of a lesson plan from an Urdu book, in the teacher app
+    When the plan is written for my class, or rewritten after I ask for a change
+    Then every line that tells me what to do uses the polite آپ form, such as «پوچھیں» or «دکھائیں»
+    And no line speaks to me only as a woman («پوچھ سکتی ہیں», «کریں گی») or only as a man («پوچھ سکتے ہیں», «کریں گے»)
+    And the children in the lesson keep their own names and genders
+    # bd-gz8uro (Amena, 1 Dec 2026: "neutral tones"). Every Make my own rewrite, Grades 1-5 and 6-12, make and
+    # change, is told the rule (lp612-own-ways TEACHER_ADDRESS_LINE). @coverage, not a live drive: the wording is
+    # the model's. Executed by tests/lp612/own-neutral-address.test.js.

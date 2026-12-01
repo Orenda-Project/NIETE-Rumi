@@ -1,5 +1,5 @@
 {
- "_about": "bd-snkn32.58.2 (queue #155 B): words for the Make my own typed-topic guard (lp-own-goal-guard.js). roman: Roman-Urdu school words -> English and Urdu words the official goals use. synonyms: everyday English -> the words the official goals use (poem -> poetry, aloud -> orally). blocked: a small list that refuses a topic or drops a note (en, ur, Roman Urdu); exact words only, so 'skills' never trips 'kill'. Our list, not official; extend here, never in code.",
+ "_about": "bd-snkn32.58.2 (queue #155 B): words for the Make my own typed-topic guard (lp-own-goal-guard.js). roman: Roman-Urdu school words -> English and Urdu words the official goals use. synonyms: everyday English -> the words the official goals use (poem -> poetry, aloud -> orally). Urdu-script words map to the English words of the same roman entry (جمع -> add), so an Urdu word finds an English goal. allowed: school phrases that contain a blocked word ('kill germs') and so are not refused. blocked: a small list that refuses a topic or drops a note (en, ur, Roman Urdu); exact words only, so 'skills' never trips 'kill'. Our list, not official; extend here, never in code.",
  "roman": {
   "jama": [
    "add",
@@ -218,6 +218,14 @@
   "hawa": [
    "air",
    "ہوا"
+  ],
+  "paudon": [
+   "plants",
+   "پودوں"
+  ],
+  "paude": [
+   "plants",
+   "پودے"
   ]
  },
  "synonyms": {
@@ -291,8 +299,38 @@
   ],
   "shapes": [
    "shape"
+  ],
+  "addition": [
+   "add"
+  ],
+  "adding": [
+   "add"
+  ],
+  "subtraction": [
+   "subtract"
+  ],
+  "subtracting": [
+   "subtract"
+  ],
+  "multiplication": [
+   "multiply"
+  ],
+  "multiplying": [
+   "multiply"
+  ],
+  "division": [
+   "divide"
+  ],
+  "dividing": [
+   "divide"
   ]
  },
+ "allowed": [
+  "kill germs",
+  "kills germs",
+  "killing germs",
+  "germs kill"
+ ],
  "blocked": {
   "en": [
    "sex",

@@ -195,6 +195,11 @@ class SQSCoachingWorker {
       replicaId: REPLICA_ID  // Issue #43 Phase 2: Track parallel worker replicas
     });
 
+    // bd-8sr958: is the damaged-recording repair engine (node-av in a child process) usable on THIS deploy? Logged once.
+    require('../shared/services/coaching/recording-repair').probeEngine()
+      .then((r) => require('../shared/utils/structured-logger').logEvent('recording.engine', r))
+      .catch(() => {});
+
     this.isRunning = true;
 
     // The quiz queue polls in its own loop beside main/video (see _quizOwnLoop).
@@ -1965,6 +1970,12 @@ function schedulePeriodicChecks({ worker: w = null } = {}) {
     require('./web-quiz-voice-watch-schedule').scheduleWebQuizVoiceWatch({ worker: w, hasMainQueue: SQSCoachingWorker._enabledQueues().has('main') });
   } catch (error) {
     logToFile('Error scheduling the web quiz voice alarm (non-fatal)', { error: error && error.message }, 'error');
+  }
+  try {
+    // bd-hrurui — re-marks I-SAPS module exams whose written answer failed to mark (a model-key outage); silent.
+    require('./crq-resweep-schedule').scheduleCrqResweep({ worker: w, hasMainQueue: SQSCoachingWorker._enabledQueues().has('main') });
+  } catch (error) {
+    logToFile('Error scheduling the CRQ re-sweep (non-fatal)', { error: error && error.message }, 'error');
   }
   try {
     // The nightly answer-key review flag into quiz_item_reviews; a no-op until app_settings quiz_key_review_job is set.

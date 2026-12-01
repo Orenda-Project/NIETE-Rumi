@@ -28,7 +28,7 @@ import { LESSONS_HOME, LESSONS_VIEWER, lessonsUrl } from '../paths';
 import { ChangePage } from './ChangePage';
 import { ChangeEntry } from './ChangeEntry';
 import { LESSONS_CHANGE, changeUrl, type ChangeAt } from './change';
-import { OWN_COPY as C } from './copy';
+import { OWN_COPY as C, OWN_COPY_UR } from './copy';
 
 const http = api as unknown as { get: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn> };
 const AT: ChangeAt = { own: 'own-1', band: 'k5', left: 2, grade: 4, subject: 'math', chapter: '1', lesson: 'g4m2', title: 'Adding' };
@@ -104,15 +104,42 @@ describe('the viewer\'s entry', () => {
 });
 
 describe('Change this plan', () => {
-  it('grades 1–5: the five steps to pick from; Send waits for a part and her words', async () => {
+  it('grades 1–5: the five steps to pick from', async () => {
     at(changeUrl(AT));
     for (const p of ['hook', 'i_do', 'we_do', 'you_do', 'wrap']) expect(await screen.findByTestId(`own-part-${p}`)).toBeTruthy();
     expect(screen.queryByTestId('own-part-whole')).toBeNull();
-    expect(screen.getByTestId('own-change-send')).toBeDisabled();
-    fireEvent.click(screen.getByTestId('own-part-we_do'));
-    expect(screen.getByTestId('own-change-send')).toBeDisabled();
+  });
+
+  // bd-snkn32.55 — live, 86 of 90 visits to this page left with nothing sent. At 360px the box for her words sits under
+  // the grey button, and the grey button never said why. Now the button always answers, and a picked part leads to the box.
+  it('Send is never a silent grey: with no part picked it says to pick one, and nothing is sent', async () => {
+    at(changeUrl(AT));
+    const send = await screen.findByTestId('own-change-send');
+    expect(send).not.toBeDisabled();
     fireEvent.change(screen.getByTestId('own-change-text'), { target: { value: words } });
-    expect(screen.getByTestId('own-change-send')).not.toBeDisabled();
+    fireEvent.click(send);
+    expect(await screen.findByRole('alert')).toHaveTextContent(C.pickPart);
+    expect(http.post).not.toHaveBeenCalled();
+  });
+
+  it('a part but no words: she is asked for them, the box gets the cursor, and nothing is sent', async () => {
+    at(changeUrl(AT));
+    fireEvent.click(await screen.findByTestId('own-part-we_do'));
+    fireEvent.click(screen.getByTestId('own-change-send'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(C.refusals.too_short);
+    expect(document.activeElement).toBe(screen.getByTestId('own-change-text'));
+    expect(http.post).not.toHaveBeenCalled();
+  });
+
+  it('picking a part takes her to the box for her words', async () => {
+    at(changeUrl(AT));
+    fireEvent.click(await screen.findByTestId('own-part-i_do'));
+    expect(document.activeElement).toBe(screen.getByTestId('own-change-text'));
+  });
+
+  it('the pick-a-part line is in English and Urdu', () => {
+    expect(C.pickPart).toBe('First select the part to change.');
+    expect(OWN_COPY_UR.pickPart).toBeTruthy();
   });
 
   // bd-snkn32.19 — no "whole plan" at any grade: a change is one section, so I do / We do / You do always stays.
@@ -126,8 +153,8 @@ describe('Change this plan', () => {
   // bd-snkn32.19 — "Change this section" on a section card opens the change page with that section picked.
   it('a section named in the address comes picked', async () => {
     at(changeUrl({ ...AT, part: 'we_do' }));
-    expect((await screen.findByTestId('own-part-we_do')).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByTestId('own-part-hook').getAttribute('aria-pressed')).toBe('false');
+    expect((await screen.findByTestId('own-part-we_do')).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('own-part-hook').getAttribute('aria-checked')).toBe('false');
   });
 
   it('sends her words and opens the waiting screen on the change', async () => {

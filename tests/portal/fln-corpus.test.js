@@ -99,6 +99,8 @@ describe('load', () => {
     await C.ensure();
     expect(fetchMock.mock.calls[0][0]).toBe('https://cdn.example.test/fln/corpus/v1-20261018-786b5bff/corpus.json');
     expect(console.warn).toHaveBeenCalled();
+    // bd-5rshmj: the field naming where the bad value came from is 'source', not 'from'.
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('ignoring a malformed version'), { source: 'app_settings', length: 16 });
   });
 
   it('concurrent callers share ONE fetch', async () => {

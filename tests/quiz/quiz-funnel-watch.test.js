@@ -486,12 +486,18 @@ describe('8 · a stall is confirmed against the quiz row before it is sent', () 
     expect(text).not.toContain(Q(1).slice(0, 8));
   });
 
-  test('the confirmation read is bounded: at most 25 ids, one call, only when there is a candidate', async () => {
+  test('the confirmation read is bounded: at most 25 ids a call, 8 calls, only when there is a candidate', async () => {
     const many = Array.from({ length: 40 }, (_, i) => life(Q(i + 1), 'accepted', 'transcript', pkt(3, 0) - 70 * MIN));
     const d = deps({ query: world({ lifecycle: many }) });
     await W.run({ now: pkt(3, 0), ...d });
-    expect(d.confirm).toHaveBeenCalledTimes(1);
-    expect(d.confirm.mock.calls[0][0].length).toBeLessThanOrEqual(25);
+    expect(d.confirm).toHaveBeenCalledTimes(2);
+    for (const [ids] of d.confirm.mock.calls) expect(ids.length).toBeLessThanOrEqual(25);
+
+    const huge = Array.from({ length: 300 }, (_, i) => life(Q(i + 1), 'accepted', 'transcript', pkt(3, 0) - 70 * MIN));
+    const h = deps({ query: world({ lifecycle: huge }) });
+    await W.run({ now: pkt(3, 0), ...h });
+    expect(h.confirm).toHaveBeenCalledTimes(8);
+    expect(h.post.mock.calls[0][0]).toMatch(/not confirmed/i);
 
     const quiet = deps();
     await W.run({ now: pkt(3, 0), ...quiet });

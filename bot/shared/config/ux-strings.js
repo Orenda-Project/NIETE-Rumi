@@ -4535,6 +4535,16 @@ const UX_STRINGS = {
     en: 'Your file did not reach us: it is bigger than WhatsApp allows (100 MB). Please send a shorter or smaller file.',
     ur: 'آپ کی فائل ہم تک نہیں پہنچی، یہ واٹس ایپ کی حد سے بڑی ہے۔ براہ کرم چھوٹی فائل بھیجیں۔',
   },
+
+  // ── her own grades 1-5 plan: the children-visible line (bd-snkn32.53) ────────
+  // services/lp-k5-own-children.js — printed at the top of the Opening, in the BOOK's language (classroom content,
+  // frozen with the plan), never the teacher's UI language. Not a WhatsApp string.
+  lpOwnChildrenLine: {
+    en: 'Make it theirs: use a girl\'s and a boy\'s name from your class in the examples (for example Ayesha and Bilal), '
+      + 'a place the children know (home, the bazaar, the school), and ask one child for their own example.',
+    ur: 'سبق کو بچوں کا بنائیں: مثالوں میں اپنی جماعت کی ایک لڑکی اور ایک لڑکے کا نام لیں (جیسے عائشہ اور بلال)، '
+      + 'کوئی جانی پہچانی جگہ لیں (گھر، بازار، اسکول)، اور ایک بچے سے اس کی اپنی مثال پوچھیں۔',
+  },
   // bd-f3b562 (queue #233) — the same refusal while her observation waits on THAT recording: said every time (2-min
   // burst guard), naming the step, so a refused debrief never looks like a stuck one. The visit is safe; the way through
   // is a Document (the debrief and lesson routers take an audio Document of any length), or for the debrief, the mic.
@@ -4692,6 +4702,192 @@ const UX_STRINGS = {
   qfix_class_link_rounds_played: {
     en: '{n} children played',
     ur: '{n} بچوں نے کھیلا',
+  },
+  // ─── qfix offers (append-only): "Make a quiz" on the page the closed-window report opens (/cr block, /cq page) ───
+  // quiz/report-page-quiz.js, dashboard/services/report-quiz-page.js; app_settings quiz_offer_closed_window.report_page.
+  // The quiz is made IN the page (no message to us), then copied or shared from it. «واٹس ایپ» carries U+00A0 everywhere.
+  qfix_offers_cr_quiz_head: {
+    en: 'A quiz for your class',
+    ur: 'آپ کی کلاس کے لیے کوئز',
+  },
+  qfix_offers_cr_quiz_body: {
+    en: 'We can make a short quiz from this lesson for your students. It takes a few minutes; you can stay on this page.',
+    ur: 'اس سبق سے آپ کے طلبہ کے لیے ایک مختصر کوئز بنایا جا سکتا ہے۔ اس میں چند منٹ لگتے ہیں؛ اس دوران آپ اسی صفحے پر رہیں۔',
+  },
+  qfix_offers_cr_quiz_button: {
+    en: 'Make a quiz',
+    ur: 'کوئز بنائیں',
+  },
+  // the quiz-only page (/cq, dashboard/services/report-quiz-page.js) once the quiz is made
+  qfix_offers_cq_send: {
+    en: 'Send it to your class on WhatsApp',
+    ur: 'واٹس ایپ پر اپنی کلاس کو بھیجیں',
+  },
+  // the quiz-only page when the offer is neither held nor made: the /quiz door, the page's own noun (کوئز)
+  qfix_offers_cq_none: {
+    en: 'This quiz offer has closed. You can still make a quiz for any lesson: send /quiz to us on WhatsApp.',
+    ur: 'کوئز کی یہ پیشکش اب بند ہو گئی ہے۔ کسی بھی سبق کا کوئز اب بھی بنایا جا سکتا ہے: واٹس ایپ پر ہمیں \u2066/quiz\u2069 بھیجیں۔',
+  },
+  qfix_offers_cq_open_wa: {
+    en: 'Open WhatsApp',
+    ur: 'واٹس ایپ کھولیں',
+  },
+  // making → (language) → ready, all on the page; the page updates itself while the quiz is made
+  qfix_offers_cq_making: {
+    en: 'Making your quiz… This page will update by itself.',
+    ur: 'آپ کا کوئز بن رہا ہے… یہ صفحہ خود بخود بدل جائے گا۔',
+  },
+  qfix_offers_cq_slow: {
+    en: 'This is taking longer than usual. You can close this page and open it again later: your quiz will be here.',
+    ur: 'اس میں معمول سے زیادہ وقت لگ رہا ہے۔ یہ صفحہ بند کر کے بعد میں دوبارہ کھولا جا سکتا ہے: آپ کا کوئز یہیں ہو گا۔',
+  },
+  qfix_offers_cq_lang_q: {
+    en: 'Which language should the quiz be in?',
+    ur: 'کوئز کس زبان میں ہو؟',
+  },
+  qfix_offers_cq_lang_ur_note: {
+    en: 'Urdu: English terms stay in English letters.',
+    ur: 'اردو: انگریزی اصطلاحات انگریزی حروف ہی میں رہیں گی۔',
+  },
+  qfix_offers_cq_lang_en_note: {
+    en: 'English: the whole quiz in English.',
+    ur: 'انگریزی: پورا کوئز انگریزی میں۔',
+  },
+  qfix_offers_cq_ready: {
+    en: 'Your quiz is ready. Send this message to your class:',
+    ur: 'آپ کا کوئز تیار ہے۔ یہ پیغام اپنی کلاس کو بھیجیں:',
+  },
+  qfix_offers_cq_copy: {
+    en: 'Copy message',
+    ur: 'پیغام کاپی کریں',
+  },
+  qfix_offers_cq_copied: {
+    en: 'Copied',
+    ur: 'کاپی ہو گیا',
+  },
+  qfix_offers_cq_copy_manual: {
+    en: 'Press and hold the message to copy it.',
+    ur: 'پیغام کاپی کرنے کے لیے اسے دبا کر رکھیں۔',
+  },
+  // {n} in the page language's own digits (digitsFor)
+  qfix_offers_cq_questions: {
+    en: 'See the questions ({n})',
+    ur: 'سوالات دیکھیں ({n})',
+  },
+  qfix_offers_cq_correct: {
+    en: 'Correct answer',
+    ur: 'درست جواب',
+  },
+  qfix_offers_cq_pdf: {
+    en: 'Download PDF',
+    ur: 'پی ڈی ایف ڈاؤن لوڈ کریں',
+  },
+  qfix_offers_cq_try: {
+    en: 'Try it as a student',
+    ur: 'بچوں والا کوئز خود آزما کر دیکھیں',
+  },
+  qfix_offers_cq_failed: {
+    en: 'We could not make a quiz from this lesson. You can make one for any lesson on WhatsApp: send /quiz.',
+    ur: 'ہم اس سبق سے کوئز نہیں بنا سکے۔ کسی بھی سبق کا کوئز واٹس ایپ پر بنایا جا سکتا ہے: ہمیں \u2066/quiz\u2069 بھیجیں۔',
+  },
+  qfix_offers_cq_failed_subject: {
+    en: 'We do not make quizzes for this subject yet. You can make one for another lesson on WhatsApp: send /quiz.',
+    ur: 'اس مضمون کے کوئز ابھی نہیں بنتے۔ کسی اور سبق کا کوئز واٹس ایپ پر بنایا جا سکتا ہے: ہمیں \u2066/quiz\u2069 بھیجیں۔',
+  },
+  // a model or provider fault on a page-made quiz: the same make once more, at most twice (bd-pdwwk4.2.8)
+  // the button below retries at once, so the line says what to tap now (bd-kjpdq1)
+  qfix_offers_cq_failed_retry: {
+    en: 'We could not make it this time. Tap Try again to make it once more.',
+    ur: 'یہ کوئز اس بار نہیں بن سکا۔ اسے ایک بار پھر بنانے کے لیے «دوبارہ کوشش کریں» دبائیں۔',
+  },
+  // after the first retry also failed: the second and last one
+  qfix_offers_cq_failed_retry_last: {
+    en: 'That try did not work either. Tap Try again once more, for the last time.',
+    ur: 'یہ کوشش بھی کامیاب نہیں ہوئی۔ آخری بار کوشش کے لیے «دوبارہ کوشش کریں» دبائیں۔',
+  },
+  qfix_offers_cq_retry: {
+    en: 'Try again',
+    ur: 'دوبارہ کوشش کریں',
+  },
+  // after the second retry also failed: what happened, and the /quiz door for another lesson (bd-kjpdq1)
+  qfix_offers_cq_failed_capped: {
+    en: 'We tried a few times and could not make a quiz from this lesson. You can make one for another lesson on WhatsApp: send /quiz.',
+    ur: 'ہم نے کئی بار کوشش کی، مگر اس سبق سے کوئز نہیں بن سکا۔ کسی اور سبق کا کوئز واٹس ایپ پر بنایا جا سکتا ہے: ہمیں \u2066/quiz\u2069 بھیجیں۔',
+  },
+  // a made quiz whose children's code no longer opens: no Copy, Send or Try
+  qfix_offers_cq_closed: {
+    en: 'This quiz is now closed to children. Its questions are below.',
+    ur: 'یہ کوئز اب بچوں کے لیے بند ہے۔ اس کے سوالات نیچے ہیں۔',
+  },
+  qfix_offers_cq_closed_new: {
+    en: 'To make a new quiz, send /quiz to us.',
+    ur: 'نیا کوئز بنانے کے لیے ہمیں \u2066/quiz\u2069 بھیجیں۔',
+  },
+  // The teacher edits the quiz in the page (the bot's quiz edit routes, /api/internal/wqedit). One line per outcome.
+  qfix_offers_cq_edit: {
+    en: 'Edit',
+    ur: 'ترمیم کریں',
+  },
+  qfix_offers_cq_edit_text: {
+    en: 'Question',
+    ur: 'سوال',
+  },
+  qfix_offers_cq_edit_answers: {
+    en: 'Answers (mark the right one)',
+    ur: 'جوابات (درست جواب پر نشان لگائیں)',
+  },
+  qfix_offers_cq_save: {
+    en: 'Save',
+    ur: 'محفوظ کریں',
+  },
+  qfix_offers_cq_remove: {
+    en: 'Remove this question',
+    ur: 'یہ سوال ہٹا دیں',
+  },
+  qfix_offers_cq_saved: {
+    en: 'Saved. Children who open the quiz now get this version.',
+    ur: 'محفوظ ہو گیا۔ اب کوئز کھولنے والے بچوں کو یہی صورت ملے گی۔',
+  },
+  qfix_offers_cq_edit_none: {
+    en: 'Nothing was changed.',
+    ur: 'کوئی تبدیلی نہیں ہوئی۔',
+  },
+  qfix_offers_cq_locked: {
+    en: 'Children have started this quiz, so its words stay as they are. You can still fix a right answer: it counts for answers from now on, and earlier answers keep their marks.',
+    ur: 'بچوں نے کوئز شروع کر دیا ہے، اس لیے اس کے الفاظ ویسے ہی رہیں گے۔ درست جواب اب بھی ٹھیک کیا جا سکتا ہے: یہ آگے کے جوابات پر لاگو ہو گا، اور پہلے کے جوابات کے نمبر وہی رہیں گے۔',
+  },
+  // {n}: the fewest questions a quiz keeps, in the page language's digits
+  qfix_offers_cq_floor: {
+    en: 'A quiz keeps at least {n} questions, so this one cannot be removed.',
+    ur: 'کوئز میں کم از کم {n} سوال رہتے ہیں، اس لیے یہ سوال نہیں ہٹایا جا سکتا۔',
+  },
+  qfix_offers_cq_stale: {
+    en: 'This quiz changed a moment ago. Here is the latest version: please make your change again.',
+    ur: 'یہ کوئز ابھی ابھی بدلا ہے۔ یہ تازہ صورت ہے: براہِ کرم اپنی تبدیلی دوبارہ کریں۔',
+  },
+  qfix_offers_cq_too_long: {
+    en: 'That is too long for the quiz page. Please make it shorter.',
+    ur: 'یہ کوئز کے صفحے کے لیے بہت لمبا ہے۔ براہِ کرم اسے مختصر کریں۔',
+  },
+  qfix_offers_cq_empty: {
+    en: 'A question and its answers cannot be empty.',
+    ur: 'سوال اور اس کے جوابات خالی نہیں ہو سکتے۔',
+  },
+  qfix_offers_cq_not_text: {
+    en: 'An answer that is a picture cannot be changed here.',
+    ur: 'تصویر والا جواب یہاں نہیں بدلا جا سکتا۔',
+  },
+  qfix_offers_cq_not_editable: {
+    en: 'This kind of question cannot be changed here.',
+    ur: 'اس قسم کا سوال یہاں نہیں بدلا جا سکتا۔',
+  },
+  qfix_offers_cq_edit_failed: {
+    en: 'That change could not be saved. Please try again.',
+    ur: 'یہ تبدیلی محفوظ نہیں ہو سکی۔ براہِ کرم دوبارہ کوشش کریں۔',
+  },
+  qfix_offers_cq_pdf_pending: {
+    en: 'The PDF is being made again with your changes. Tap Download PDF again in a minute.',
+    ur: 'پی ڈی ایف آپ کی تبدیلیوں کے ساتھ دوبارہ بن رہی ہے۔ ایک منٹ بعد پی ڈی ایف دوبارہ ڈاؤن لوڈ کریں۔',
   },
 };
 

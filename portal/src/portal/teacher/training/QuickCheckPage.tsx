@@ -2,7 +2,7 @@ import { Check, ChevronRight, ClipboardCheck, Play, RotateCcw, X } from 'lucide-
 import { useCopy } from '../i18n';
 import { cn } from '@/lib/utils';
 import { TRAINING, TRAINING_INNER } from './copy';
-import { quickCheckNext, useQuickCheck } from '../../newui/training/TrainingQuiz';
+import { notPassedHint, quickCheckNext, useQuickCheck } from '../../newui/training/TrainingQuiz';
 import { ListRow, StatusChip } from '../ui';
 import { CARD } from '../ui/styles';
 import { answerStates } from './inner';
@@ -43,6 +43,7 @@ export function QuickCheckPage() {
           testId="training-quiz-result"
         >
           <StatusChip text={T.pct(pct)} tone={attempt.is_passed ? 'done' : 'info'} />
+          {notPassedHint(attempt, T) ? <StatusChip text={notPassedHint(attempt, T) as string} tone="info" /> : null}
         </HeroCard>
         {result.results.length ? (
           <>

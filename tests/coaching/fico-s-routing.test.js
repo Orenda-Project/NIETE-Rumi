@@ -436,3 +436,115 @@ describe('fico_s_dc: a FICO 6-12 visit for the Digital Coach', () => {
     expect(off.fdeLesson.dc).toBeUndefined();
   });
 });
+
+// bd-0kkp3i (queue #338, operator 1 Dec): Education and Tarjuma-tul-Quran for grades 11-12 — named for the record in the
+// HITL pickers (FBISE HSSC scheme); no book, no lesson plan, no change to any prompt or to the rubric the lesson gets.
+describe('Grade 11-12 subjects with no book: Education and Tarjuma-tul-Quran', () => {
+  const Visit = () => require('../../bot/shared/services/observe/obs612/visit');
+  const WA = () => require('../../bot/shared/services/whatsapp.service');
+  const ObserveState = () => require('../../bot/shared/services/observe/observe-state.service');
+  const LF = () => require('../../bot/shared/services/observe/obs612/lesson-flow');
+  const O = () => require('../../bot/shared/services/coaching/frameworks/obs612');
+  const Svc = () => require('../../bot/shared/services/observe/portal-observe.service');
+  const ict = { ...row(ICT_COACH), preferred_language: 'en' };
+  const token = `${ICT_COACH}:o612lesson:o:n1`;
+  const askState = () => ({
+    state: 'awaiting_audio', origin: 'observe', obs612Ask: 'n1', obs612Visit: { teacherUserId: T_ICT_MIDDLE, schoolExtId: 'niete:100' },
+  });
+  const lastLesson = () => {
+    const calls = ObserveState().setState.mock.calls.filter((c) => c[2] && c[2].obs612Lesson);
+    return calls.length ? calls[calls.length - 1][2].obs612Lesson : null;
+  };
+  const keys = (grade) => O().subjectsFor(grade).map((s) => s.key);
+  const EVERY = ['english', 'urdu', 'maths', 'science', 'social_studies', 'islamiat', 'computer', 'other'];
+
+  test('the picker list: grades 11 and 12 add the two (before Other); every other grade is exactly as before', () => {
+    const extra = ['english', 'urdu', 'maths', 'science', 'social_studies', 'islamiat', 'computer', 'education', 'tarjuma_tul_quran', 'other'];
+    expect(keys(11)).toEqual(extra);
+    expect(keys(12)).toEqual(extra);
+    for (const g of [6, 7, 8, 9, 10]) expect(keys(g)).toEqual(EVERY);
+    expect(O().subjectOffered(11, 'Education')).toBe(true);
+    expect(O().subjectOffered(10, 'education')).toBe(false);
+  });
+
+  test('/observe, grade 11 with FICO-S: the chat list holds ten rows with the two named as FBISE does', async () => {
+    mockSettings = { ...PROD_ROWS(), fico_s_coach: ON_FOR(ICT_COACH) };
+    mockState.value = askState();
+    await Visit().handleTap(ict, '9230', 'o612:g:o:n1:11');
+    const rows = WA().sendInteractiveMessage.mock.calls[0][1].action.sections[0].rows;
+    expect(rows).toHaveLength(10);
+    expect(rows.map((r) => r.title)).toEqual(expect.arrayContaining(['Education', 'Tarjuma-tul-Quran']));
+    expect(rows.map((r) => r.id)).toEqual(expect.arrayContaining(['o612:s:o:n1:11:education', 'o612:s:o:n1:11:tarjuma_tul_quran']));
+    rows.forEach((r) => expect([...r.title].length).toBeLessThanOrEqual(24));
+  });
+
+  test('/observe, grade 10 and grade 7 lists do not offer them', async () => {
+    mockSettings = { ...PROD_ROWS(), fico_s_coach: ON_FOR(ICT_COACH) };
+    for (const g of [10, 7]) {
+      jest.clearAllMocks();
+      mockState.value = askState();
+      await Visit().handleTap(ict, '9230', `o612:g:o:n1:${g}`);
+      const rows = WA().sendInteractiveMessage.mock.calls[0][1].action.sections[0].rows;
+      expect(rows.map((r) => r.id.split(':').pop())).toEqual(EVERY);
+    }
+  });
+
+  test.each([[11, 'education'], [12, 'tarjuma_tul_quran'], [12, 'education'], [11, 'tarjuma_tul_quran']])(
+    'grade %i %s with FICO-S → a FICO-S lesson (same rubric as any other subject), the subject kept for the record', async (g, subject) => {
+      mockSettings = { ...PROD_ROWS(), fico_s_coach: ON_FOR(ICT_COACH) };
+      mockState.value = askState();
+      await Visit().handleTap(ict, '9230', `o612:s:o:n1:${g}:${subject}`);
+      expect(lastLesson()).toEqual(LESSON(g, subject, 'ficos', 'fico_s_v1_2'));
+    },
+  );
+
+  test('a stale tap naming one of them for a grade that has none is not understood, and starts no visit', async () => {
+    mockSettings = { ...PROD_ROWS(), fico_s_coach: ON_FOR(ICT_COACH) };
+    mockState.value = askState();
+    await Visit().handleTap(ict, '9230', 'o612:s:o:n1:10:education');
+    await Visit().handleTap(ict, '9230', 'o612:s:o:n1:7:tarjuma_tul_quran');
+    expect(lastLesson()).toBeNull();
+  });
+
+  test('"Plan my visit" Flow: the SUBJECT screen of grade 11/12 carries them in both languages; grade 10 does not', async () => {
+    const deps = (lang) => ({ userLang: () => lang, teacherName: () => null, ficoS: () => true });
+    const screen = (g, lang) => LF().handleRequest({ action: 'data_exchange', flow_token: token, data: { step: 'grade', grade: String(g) } }, deps(lang));
+    const en = await screen(11, 'en');
+    expect(en.screen).toBe('SUBJECT');
+    expect(en.data.options.map((o) => o.title)).toEqual(expect.arrayContaining(['Education', 'Tarjuma-tul-Quran']));
+    const ur = await screen(12, 'ur');
+    expect(ur.data.options.map((o) => o.title)).toEqual(expect.arrayContaining(['تعلیم', 'ترجمۃ القرآن']));
+    ur.data.options.forEach((o) => expect([...o.title].length).toBeLessThanOrEqual(30));
+    expect((await screen(10, 'en')).data.options.map((o) => o.id)).toEqual(EVERY);
+    const done = await LF().handleRequest({ action: 'data_exchange', flow_token: token, data: { step: 'subject', grade: '11', subject: 'education' } }, deps('en'));
+    expect(done.data.extension_message_response.params.tap).toBe('o612:s:o:n1:11:education');
+    const stale = await LF().handleRequest({ action: 'data_exchange', flow_token: token, data: { step: 'subject', grade: '10', subject: 'education' } }, deps('en'));
+    // not offered for grade 10: never a subject tap with it (the grade alone, as when no subject is named)
+    expect(stale.data.extension_message_response.params.tap).toBe('o612:g:o:n1:10');
+  });
+
+  test('the portal: the class question names them per grade and keeps `subjects` as it was', async () => {
+    mockSettings = { fico_s_coach: ON_FOR(ICT_COACH) };
+    const d = { supabase: require('../../bot/shared/config/supabase'), principalApp: () => Promise.resolve(true) };
+    const q = await Svc().lessonQuestion({ userId: ICT_COACH }, d);
+    expect(q.subjects).toEqual(EVERY);
+    expect(q.extraSubjects).toEqual({ 11: ['education', 'tarjuma_tul_quran'], 12: ['education', 'tarjuma_tul_quran'] });
+    // FICO-S off: grades 6-8 only ask the subject, so there is nothing to name for 11-12
+    FicoSSwitch._resetCache();
+    Obs612Switch._resetCache();
+    mockSettings = PROD_ROWS();
+    const fde = await Svc().lessonQuestion({ userId: ICT_COACH }, d);
+    expect(fde.extraSubjects).toBeUndefined();
+  });
+
+  test('the portal stamp: grade 11 Education and grade 12 Tarjuma-tul-Quran are FICO-S lessons; grade 9 is refused them', async () => {
+    mockSettings = { ...PROD_ROWS(), fico_s_coach: ON_FOR(ICT_COACH) };
+    const d = { supabase: require('../../bot/shared/config/supabase'), principalApp: () => Promise.resolve(true) };
+    const a = await Svc()._decideStamp(d, row(ICT_COACH), T_ICT_MIDDLE, { grade: 11, subject: 'education' }, 'niete:100');
+    expect(a.fdeLesson).toMatchObject({ rubricId: 'fico_s_v1_2', tool: 'ficos', grade: 11, subject: 'education' });
+    const b = await Svc()._decideStamp(d, row(ICT_COACH), T_ICT_MIDDLE, { grade: 12, subject: 'tarjuma_tul_quran' }, 'niete:100');
+    expect(b.fdeLesson).toMatchObject({ rubricId: 'fico_s_v1_2', tool: 'ficos', grade: 12, subject: 'tarjuma_tul_quran' });
+    const c = await Svc()._decideStamp(d, row(ICT_COACH), T_ICT_MIDDLE, { grade: 9, subject: 'education' }, 'niete:100');
+    expect(c.fdeLesson ? c.fdeLesson.subject : null).not.toBe('education');
+  });
+});

@@ -64,7 +64,8 @@ function logOnce(log, flagKey, why) {
   log(`ab-assign: ${flagKey} serves control only (${why}); a frozen card must be registered first (G1)`);
 }
 
-// test = {flagKey, unitId, salt, sharesBp, controlArm}; opts = {repoRoot, log}
+// test = {flagKey, unitId, salt, sharesBp, controlArm, switch?, sticky?, heldArm?, bandit?}; opts = {repoRoot, log}
+// Order: switch winner > held arm (sticky callers) > bandit weights (sticky callers) > the card split.
 function assignArm(test, opts = {}) {
   const log = opts.log || ((m) => console.warn(m));
   if (!String(test.flagKey).startsWith('ab_')) {
@@ -84,7 +85,26 @@ function assignArm(test, opts = {}) {
   const sw = test.switch;
   if (sw && typeof sw === 'object' && typeof sw.winner === 'string'
       && Object.prototype.hasOwnProperty.call(test.sharesBp, sw.winner)) return sw.winner;
+  if (test.sticky === true) {
+    if (typeof test.heldArm === 'string' && Object.prototype.hasOwnProperty.call(test.sharesBp, test.heldArm)) return test.heldArm;
+    const bp = banditShares(test.bandit, test.sharesBp);
+    if (bp) return armFor(test.salt, test.unitId, bp);
+  }
   return armFor(test.salt, test.unitId, test.sharesBp);
+}
+
+// The bandit (bd-9nb6s0.25.1): test.bandit = app_settings ab_bandit:<test_id>, written nightly by ab-bandit.service.
+// Its shares_bp are used only when the card has three or more arms (Amena, bd-9nb6s0.25), their arms are exactly the
+// card's arms and they add up to 10000; otherwise null.
+function banditShares(bandit, cardBp) {
+  const bp = bandit && typeof bandit === 'object' ? bandit.shares_bp : null;
+  if (!bp || typeof bp !== 'object') return null;
+  const card = Object.keys(cardBp).sort();
+  if (card.length < 3) return null;
+  const mine = Object.keys(bp).sort();
+  if (card.length !== mine.length || card.some((a, i) => a !== mine[i])) return null;
+  if (mine.some((a) => !Number.isInteger(bp[a]) || bp[a] < 0)) return null;
+  return mine.reduce((s, a) => s + bp[a], 0) === 10000 ? bp : null;
 }
 
 // The switch (bd-9nb6s0.6): once the ledger concludes a test, V1.10.13 writes {winner, test_id} under the flag's key.
@@ -113,8 +133,21 @@ async function readSwitch(flagKey, { reader = defaultReader, ttlMs = SWITCH_TTL_
   return value;
 }
 
+// A sticky caller (it stores each unit's arm and passes it back as heldArm) of a registry entry with
+// allocation.kind 'bandit' also gets the bandit's weights, but only while app_settings bandit_allocation_enabled is JSON true.
+// Flag absent = OFF: the weights are never read.
+async function readBandit(test, opts) {
+  if (test.sticky !== true) return null;
+  const reg = cachedRegistry(opts.repoRoot || REPO_ROOT);
+  const entry = reg.ok ? reg.entries.find((e) => e.flag_key === test.flagKey) : null;
+  if (!entry || !entry.allocation || entry.allocation.kind !== 'bandit') return null;
+  if ((await readSwitch('bandit_allocation_enabled', opts)) !== true) return null;
+  return readSwitch(`ab_bandit:${entry.test_id}`, opts);
+}
+
 async function assignArmLive(test, opts = {}) {
-  return assignArm({ ...test, switch: await readSwitch(test.flagKey, opts) }, opts);
+  const sw = await readSwitch(test.flagKey, opts);
+  return assignArm({ ...test, switch: sw, bandit: await readBandit(test, opts) }, opts);
 }
 
 module.exports = {

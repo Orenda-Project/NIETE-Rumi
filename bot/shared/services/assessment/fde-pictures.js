@@ -18,6 +18,11 @@
  *
  * A picture with a grey frame round it is never printed (bd-5jmnfj.4.36): a framed
  * cache hit is drawn again, and a framed drawing counts as a failed one.
+ *
+ * A picture must show its word (bd-5jmnfj.4.41, fde-picture-check): a look-model checks every
+ * object, count and action scene, cached or new. One that does not show its word is drawn again,
+ * told what it was mistaken for. Still wrong after FRAME_TRIES: the last drawing prints (the check
+ * never fails a paper), is not cached, and is logged.
  */
 
 const crypto = require('crypto');
@@ -26,6 +31,7 @@ const Kie = require('./fde-picture-kie');
 const Describe = require('./fde-picture-describe');
 const { circuitPicture } = require('./fde-circuit-frame');
 const { insetFramed } = require('./fde-picture-inset-frame');
+const WordCheck = require('./fde-picture-check');
 
 // v3: pictures cached under v2 carry arrows and scan edges (bd-5jmnfj.4.30) and are never reused.
 const PREFIX = 'fde-pictures/v3';
@@ -97,6 +103,7 @@ function realDeps() {
     generateImage: (prompt) => Kie.generateImage(prompt),
     log: require('../../utils/logger').logToFile,
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    check: (picture, buf) => WordCheck.checkPicture(picture, buf),
     shrink: (buf) => sharp(buf).resize(320, 320, { fit: 'inside' }).grayscale().jpeg({ quality: 80 }).toBuffer(),
     gray: async (buf) => {
       const { data, info } = await sharp(buf).grayscale().raw().toBuffer({ resolveWithObject: true });
@@ -163,20 +170,37 @@ const isFramed = async (buf, d) => framed(await d.gray(buf));
 
 async function modelPicture(picture, d) {
   const key = cacheKey(picture);
+  const check = d.check || (async () => ({ ok: true }));
   const head = await d.headObject(key);
+  let mistaken = null;
   if (head && head.exists) {
     const cached = await d.downloadFromR2(key);
-    if (!(await isFramed(cached, d))) return cached;
+    if (!(await isFramed(cached, d))) {
+      const v = await check(picture, cached);
+      if (v.ok) return cached;
+      mistaken = v.sees || null;
+    }
   }
   const prompt = Kie.promptFor(picture);
+  let wrong = null;
   for (let tries = 0; tries < FRAME_TRIES; tries += 1) {
-    const jpg = await d.shrink(await draw(tries ? `${prompt} ${NO_BOX}` : prompt, d));
+    const told = (tries ? `${prompt} ${NO_BOX}` : prompt) + (mistaken ? ` ${notLike(picture, mistaken)}` : '');
+    const jpg = await d.shrink(await draw(told, d));
     if (await isFramed(jpg, d)) continue;
+    const v = await check(picture, jpg);
+    if (!v.ok) { wrong = jpg; mistaken = v.sees || mistaken; continue; }
     await d.uploadBuffer(jpg, key, 'image/jpeg', { cacheControl: CACHE_CONTROL });
     return jpg;
   }
+  if (wrong) {
+    if (d.log) d.log('[assessment] picture does not show its word', { name: picture.name || picture.describe || null, sees: mistaken, tries: FRAME_TRIES });
+    return wrong;
+  }
   throw new Error(`the picture came back with a grey frame ${FRAME_TRIES} times`);
 }
+
+// The retry is told what the last drawing was mistaken for (bd-5jmnfj.4.41).
+const notLike = (picture, sees) => `It must look plainly like ${WordCheck.targetOf(picture)}, not ${sees}.`;
 
 /** Sets picture.src on every item that carries a picture. Throws PICTURE_FAILED on the first it cannot draw. */
 async function resolvePictures(examJson, deps = null) {

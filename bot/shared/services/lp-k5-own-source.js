@@ -9,6 +9,11 @@
  * own reads that version's own authored document (source_url, on R2) in full instead (lp-k5-own-html). A v8 day's
  * stored script is already the full plan and is used as stored. The request check (k5Lesson) never downloads.
  *
+ * bd-9ebg86 — a re-print (e.g. the 27 Nov phone pages) can become a day's current version with no stored script of its
+ * own. Make my own then starts from the newest older version of that day that has one, instead of answering "not
+ * found". This is a Make-my-own rule only: the quiz keeps the store's exact-version rule (a quiz must match the page
+ * in her hand; a rewrite starts from the day's plan, which a re-print does not change).
+ *
  * Reads only. Dependencies injectable for tests (createK5Source).
  */
 const { toK5Script } = require('./lp-k5-own-html');
@@ -38,19 +43,38 @@ function createK5Source(deps) {
     };
   }
 
+  /** A stored script that is a day plan: has an I-Do, and a v9/v10 digest has its whole document beside it. */
+  function usable(src) {
+    const script = src && src.slideScript;
+    if (!script || typeof script !== 'object' || !script.iDo) return false;
+    return !isV9(src) || Boolean(src.sourceUrl); // the digest alone is not a day plan
+  }
+
+  const resolve = (lessonId, a) => d.resolveSlideScript({ lessonId, versionStamp: a.version_stamp, contentHash: a.content_hash });
+
+  /** The current version's script; else (bd-9ebg86) the newest older version's that is usable; else null. */
+  async function usableSource(lessonId, current) {
+    const src = await resolve(lessonId, current);
+    if (usable(src)) return src;
+    const history = d.assetHistory ? (await d.assetHistory(lessonId)) || [] : [];
+    for (const a of history) {
+      if (a.content_hash === current.content_hash && a.version_stamp === current.version_stamp) continue;
+      const older = await resolve(lessonId, a); // eslint-disable-line no-await-in-loop
+      if (usable(older)) return older;
+    }
+    return null;
+  }
+
   /** The day's current plan as a slide script, with its book; null when there is none to start from. */
   async function loadK5(lessonId, { full = true } = {}) {
     const b = book(lessonId);
     if (!b) return null;
     const asset = await d.currentAsset(lessonId);
     if (!asset) return null;
-    const src = await d.resolveSlideScript({ lessonId, versionStamp: asset.version_stamp, contentHash: asset.content_hash });
-    let script = src && src.slideScript;
-    if (!script || typeof script !== 'object' || !script.iDo) return null;
-    if (isV9(src)) {
-      if (!src.sourceUrl) return null; // the digest alone is not a day plan
-      if (full) script = toK5Script(String(await d.readHtml(src.sourceUrl)), { lessonId });
-    }
+    const src = await usableSource(lessonId, asset);
+    if (!src) return null;
+    let script = src.slideScript;
+    if (full && isV9(src)) script = toK5Script(String(await d.readHtml(src.sourceUrl)), { lessonId });
     return { ...b, script };
   }
 
@@ -70,6 +94,12 @@ const source = () => {
   live = live || createK5Source({
     lessonById: (id) => require('./lp-v8-catalog.service').lessonById(id),
     currentAsset: (id) => require('./lp-v8-delivery.service').currentAssetFor(id, 'lesson'),
+    assetHistory: async (id) => { // every stored version of the day's lesson asset, newest first (bd-9ebg86)
+      const { data } = await require('../config/supabase').from('niete_lp_assets')
+        .select('version_stamp, content_hash, created_at').eq('lesson_id', id).eq('asset_kind', 'lesson')
+        .order('created_at', { ascending: false }).limit(20);
+      return data || [];
+    },
     resolveSlideScript: (key) => require('./quiz/lp-asset-source.store').resolveSlideScript(key),
     readHtml: async (key) => (await require('../storage/r2').downloadFromR2(key)).toString('utf8'),
   });

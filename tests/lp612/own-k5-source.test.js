@@ -68,3 +68,42 @@ describe('bd-snkn32.12 — a v9/v10 day starts from its whole document, not the 
     expect(deps.readHtml).not.toHaveBeenCalled();
   });
 });
+
+describe('bd-9ebg86 — a day whose current version has no stored script starts from the newest version that has one', () => {
+  const HISTORY = [
+    { version_stamp: 'v10card_phone_q372_27Nov', content_hash: 'phone', is_current: true },
+    { version_stamp: 'v10card_14Oct', content_hash: 'card', is_current: false },
+    { version_stamp: 'v8-1', content_hash: 'h1', is_current: false },
+  ];
+  const OLD = { goal: 'old', iDo: { steps: [] } };
+  const byHash = { card: { slideScript: SCRIPT }, h1: { slideScript: OLD } };
+  const fb = (over = {}) => src({
+    currentAsset: jest.fn(async () => HISTORY[0]),
+    assetHistory: jest.fn(async () => HISTORY),
+    resolveSlideScript: jest.fn(async (k) => byHash[k.contentHash] || null),
+    ...over,
+  });
+
+  it('falls back to the newest older version with a script (the phone re-print keeps the plan of 14 Oct)', async () => {
+    const { s, deps } = fb();
+    expect((await s.loadK5('grade_3_math_ch1_seg1')).script).toBe(SCRIPT);
+    expect(await s.k5Lesson('grade_3_math_ch1_seg1')).toEqual(expect.objectContaining({ lessonId: 'grade_3_math_ch1_seg1' }));
+    expect(deps.resolveSlideScript).toHaveBeenCalledWith({ lessonId: 'grade_3_math_ch1_seg1', versionStamp: 'v10card_14Oct', contentHash: 'card' });
+    expect(deps.resolveSlideScript).not.toHaveBeenCalledWith(expect.objectContaining({ contentHash: 'h1' }));
+  });
+
+  it('skips an older version whose script is not a day plan (no I-Do) and takes the next', async () => {
+    const { s } = fb({ resolveSlideScript: jest.fn(async (k) => ({ card: { slideScript: { goal: 'digest' } }, h1: { slideScript: OLD } }[k.contentHash] || null)) });
+    expect((await s.loadK5('grade_3_math_ch1_seg1')).script).toBe(OLD);
+  });
+
+  it('the current version is still used when it has a script: history is never read', async () => {
+    const { s, deps } = fb({ resolveSlideScript: jest.fn(async () => ({ slideScript: SCRIPT })) });
+    expect((await s.loadK5('grade_3_math_ch1_seg1')).script).toBe(SCRIPT);
+    expect(deps.assetHistory).not.toHaveBeenCalled();
+  });
+
+  it('no version with a script at all: still nothing to rewrite', async () => {
+    expect(await fb({ resolveSlideScript: async () => null }).s.k5Lesson('grade_3_math_ch1_seg1')).toBeNull();
+  });
+});

@@ -18,7 +18,8 @@ module.exports = makeSubject({
     {
       id: 'A',
       label_en: 'Numbers and counting',
-      levels: { Remember: 3, Understand: 14, Apply: 8 },
+      // bd-5jmnfj.4.60: R3/U14/A8 + R2/U11/A7 summed to 11/56/33 against the ToS; set to the ToS 20/50/30 (Haroon to confirm).
+      levels: { Remember: 5, Understand: 12, Apply: 8 },
       slots: [
         { slot: 'g1.maths.A.Q1', label_en: 'Q1.', type: 'Missing Numbers', generate: 5, marks_each: 1,
           instruction_en: 'Write the missing numbers.',
@@ -37,7 +38,7 @@ module.exports = makeSubject({
     {
       id: 'B',
       label_en: 'Sums, shapes and measuring',
-      levels: { Remember: 2, Understand: 11, Apply: 7 },
+      levels: { Remember: 4, Understand: 10, Apply: 6 },
       note_en: 'Teacher: the teacher reads each story in Q5 and Q6 aloud, twice; the child listens and writes the working.', // v37 G1 Maths Q5/Q6: a 6-year-old hears the story
       slots: [
         { slot: 'g1.maths.B.Q5', label_en: 'Q5.', type: 'Addition Word Problems', generate: 5, marks_each: 1, lines: 2,

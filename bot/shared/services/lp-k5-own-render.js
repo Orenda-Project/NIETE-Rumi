@@ -81,7 +81,8 @@ function opening(s, W) {
   const h = s.hook || {};
   const words = (h.keyWords || []).map((k) => (k && typeof k === 'object' ? `<b>${esc(k.term || '')}</b>${has(k.def) ? ` — ${esc(k.def)}` : ''}` : esc(k)));
   const mats = (h.materials || []).filter(has);
-  return [mats.length ? line(W.materials, mats.join(' · ')) : '', line(W.ask, g(h, 'warmUp', 'teacherAsks')), line(W.listen, g(h, 'warmUp', 'expectedAnswer')), p(h.story),
+  // bd-snkn32.53 — the children-visible line (lp-k5-own-children), first.
+  return [p(h.childrenLine), mats.length ? line(W.materials, mats.join(' · ')) : '', line(W.ask, g(h, 'warmUp', 'teacherAsks')), line(W.listen, g(h, 'warmUp', 'expectedAnswer')), p(h.story),
     (h.conversation || []).map((c) => line(W.ask, c && c.teacherAsks)).join(''), moves(h.steps),
     words.length ? box(W.words, `<p>${words.join(' · ')}</p>`) : '',
     box(W.board, [p(g(h, 'board', 'instruction')), has(g(h, 'board', 'content')) ? `<p>${esc(h.board.content).replace(/\n/g, '<br>')}</p>` : ''].join(''))].join('');
@@ -137,6 +138,7 @@ function renderK5Own(script, { lang = 'en', grade, subject, way, pages = null, f
   const num = (v) => (ur ? URDU_DIGITS(v) : v); // the reviewer: the header's digits match the Urdu body's (۲, not 2)
   const W = WORDS[ur ? 'ur' : 'en'];
   const s = script || {};
+  const mins = (o, k) => { const v = g(o, k, 'minutes'); return has(v) ? num(v) : null; };
   const m = s.meta || {};
   const day = has(m.day) ? `${W.day} ${esc(num(m.day))}${has(m.total) ? ` ${W.of} ${esc(num(m.total))}` : ''}` : '';
   const head = `<div class="hd"><div class="k"><span><b>${W.grade} ${esc(num(grade ?? m.grade ?? ''))} · ${esc(subjectFor(subject || m.subject || '', ur))}</b></span>`
@@ -144,11 +146,12 @@ function renderK5Own(script, { lang = 'en', grade, subject, way, pages = null, f
     + `<h1>${esc(m.topic || '')}</h1><div class="goal" dir="auto">${esc(s.goal || '')}</div></div>`
     + (has(way) ? `<div class="info"><b>${W.way}</b><span>${esc(way)}</span></div>` : '');
   const body = [
-    section('open', W.open, null, opening(s, W)),
-    section('explain', W.explain, g(s, 'iDo', 'minutes'), explain(s, W)),
-    section('we', W.we, g(s, 'weDo', 'minutes'), weDo(s, W)),
-    section('you', W.you, g(s, 'youDo', 'minutes'), youDo(s, W)),
-    section('check', W.check, null, check(s, W)),
+    // bd-1m511c — all five parts carry minutes since bd-snkn32.30, so all five print them (in the plan's digits).
+    section('open', W.open, mins(s, 'hook'), opening(s, W)),
+    section('explain', W.explain, mins(s, 'iDo'), explain(s, W)),
+    section('we', W.we, mins(s, 'weDo'), weDo(s, W)),
+    section('you', W.you, mins(s, 'youDo'), youDo(s, W)),
+    section('check', W.check, mins(s, 'wrap'), check(s, W)),
     section('hw', W.hw, null, homework(s)),
   ].join('\n');
   return `<!doctype html><html lang="${ur ? 'ur' : 'en'}"${ur ? ' dir="rtl"' : ''}><head><meta charset="utf-8">`

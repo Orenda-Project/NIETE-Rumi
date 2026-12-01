@@ -433,11 +433,23 @@ const codePoints = (s) => [...String(s || '')].length;
 
 // ── paper blocks ───────────────────────────────────────────────────────────
 
+// Three choices never split 2 + 1 (bd-5jmnfj.4.42: v18 G1 GK Q2 v printed (ج) alone under (الف)):
+// three columns while the longest fits a third of the line, else one under another.
+const THIRD_OF_LINE = 22;
+function optionsGrid(opts) {
+  const longest = Math.max(0, ...opts.map(codePoints));
+  if (longest <= 14) return 'four';
+  if (opts.length !== 3) return 'two';
+  return longest <= THIRD_OF_LINE ? 'three' : 'one';
+}
+
 function optionsBlock(q, slot, ctx) {
   const opts = (q.options || []).map(bareOption);
-  const long = opts.some((o) => codePoints(o) > 14);
   const cells = opts.map((o, i) => `<span class="opt"><span class="ol">${esc(optionLabel(slot.option_labels, i))}</span> ${textOf(o, ctx)}</span>`);
-  return `<div class="opts ${long ? 'two' : 'four'}">${cells.join('')}</div>`;
+  const grid = optionsGrid(opts);
+  // three / one carry their columns inline, so every other paper's HTML stays byte for byte (goldens are add-only)
+  const cols = { three: ' style="grid-template-columns: repeat(3, 1fr)"', one: ' style="grid-template-columns: 1fr"' }[grid] || '';
+  return `<div class="opts ${grid}"${cols}>${cells.join('')}</div>`;
 }
 
 function tableBlock(table, ctx) {
@@ -1503,4 +1515,5 @@ module.exports = {
   substitute,
   itemNumber,
   bareOption,
+  optionsGrid,
 };

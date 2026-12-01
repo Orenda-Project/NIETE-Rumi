@@ -110,7 +110,7 @@ function moveBox(title, v, L, lang, imageSrc) {
 const CSS = `
   @page { size: A4; margin: 14mm 12mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Lexend', 'Inter', Arial, sans-serif; color: #1f2937; font-size: 11.5pt; line-height: 1.5; }
+  body { margin: 0; font-family: 'Lexend', 'Inter', Arial, sans-serif; color: #1f2937; font-size: 11.5pt; line-height: 1.5; overflow-wrap: anywhere; }
   [dir=rtl] body, html[dir=rtl] body { font-family: 'Noto Nastaliq Urdu', 'Lexend', serif; line-height: 2.1; }
   .kick { color: #2f855a; font-weight: 700; font-size: 10pt; }
   h1 { margin: 2px 0 4px; font-size: 18pt; color: #333748; }
