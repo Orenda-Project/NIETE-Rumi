@@ -1,3 +1,4 @@
 {"ts":"2026-11-30T19:52:31Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,teacher-coaching spec_sync=true","sha":"12dca50d2574","branch":"HEAD","user":"Haroon Yasin"}
 {"ts":"2026-11-30T20:13:59Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.8.0, newer than this machine's engine 2.7.0","sha":"12dca50d2574","branch":"bd-qdhadt-50059","user":"Haroon Yasin"}
 {"ts":"2026-11-30T20:14:15Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.8.0, newer than this machine's engine 2.7.0","sha":"12dca50d2574","branch":"bd-qdhadt-50059","user":"Haroon Yasin"}
+{"ts":"2026-12-01T00:33:14Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"12dca50d2574","branch":"bd-qdhadt-50059","user":"Haroon Yasin"}
