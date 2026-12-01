@@ -77,25 +77,42 @@ describe('switch on', () => {
     expect(await Door.field({ st }, {}, { now: NOW })).toEqual({});
   });
   test('the ledger arm stands: a child recorded in A never sees the door, even when the draw would say B', async () => {
-    seed({ flag: true, ledger: [{ test_id: 'ict-quiz-practice-door', unit_id: KID, arm: 'a' }] });
+    seed({ flag: true, ledger: [{ test_id: 'ict-quiz-practice-door-r2', unit_id: KID, arm: 'a' }] });
     jest.spyOn(AB, 'assignArm').mockReturnValue('b');
     expect(await field()).toEqual({});
   });
   test('a child recorded in B sees the door', async () => {
-    seed({ flag: true, ledger: [{ test_id: 'ict-quiz-practice-door', unit_id: KID, arm: 'b' }] });
+    seed({ flag: true, ledger: [{ test_id: 'ict-quiz-practice-door-r2', unit_id: KID, arm: 'b' }] });
     expect(await field()).toEqual({ practice_door: { rounds_left: 3 } });
+  });
+  test('restart (bd-ek4vxb.5.3): a B draw recorded under the first run is never read; the child is drawn afresh under r2', async () => {
+    seed({ flag: true, ledger: [{ test_id: 'ict-quiz-practice-door', unit_id: KID, arm: 'b' }] });
+    jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [{ test_id: 'ict-quiz-practice-door-r2', flag_key: 'ab_quiz_practice_door', card_sha256: 'f'.repeat(64) }] });
+    jest.spyOn(AB, 'assignArm').mockReturnValue('a');
+    expect(await field()).toEqual({});
+    expect(fake.db.ab_assignment).toEqual([
+      expect.objectContaining({ test_id: 'ict-quiz-practice-door', arm: 'b' }),
+      expect.objectContaining({ test_id: 'ict-quiz-practice-door-r2', unit_id: KID, arm: 'a' }),
+    ]);
+  });
+  test('restart: a registry naming only the first run leaves r2 unregistered, so the door stays shut and nothing is written', async () => {
+    seed({ flag: true });
+    jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [{ test_id: 'ict-quiz-practice-door', flag_key: 'ab_quiz_practice_door', card_sha256: 'f'.repeat(64) }] });
+    expect(await field()).toEqual({});
+    expect(fake.db.ab_assignment).toEqual([]);
   });
   test('unregistered: the draw serves A and nothing is written (no child is pinned to A before the test starts)', async () => {
     seed({ flag: true });
+    jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [] });
     expect(await field()).toEqual({});
     expect(fake.db.ab_assignment).toEqual([]);
   });
   test('registered: the draw is by phone group and recorded once; no binding falls back to the child and is logged without ids', async () => {
     seed({ flag: true });
-    jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [{ test_id: 'ict-quiz-practice-door', flag_key: 'ab_quiz_practice_door', card_sha256: 'f'.repeat(64) }] });
+    jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [{ test_id: 'ict-quiz-practice-door-r2', flag_key: 'ab_quiz_practice_door', card_sha256: 'f'.repeat(64) }] });
     const draw = jest.spyOn(AB, 'assignArm').mockReturnValue('b');
     expect(await field()).toEqual({ practice_door: { rounds_left: 3 } });
-    expect(draw.mock.calls[0][0]).toMatchObject({ flagKey: 'ab_quiz_practice_door', unitId: `st:${KID}`, salt: 'ict-quiz-practice-door:2026-11:v1' });
+    expect(draw.mock.calls[0][0]).toMatchObject({ flagKey: 'ab_quiz_practice_door', unitId: `st:${KID}`, salt: 'ict-quiz-practice-door-r2:2026-12:v1' });
     expect(fake.db.ab_assignment).toEqual([expect.objectContaining({ unit_id: KID, arm: 'b', block: `st:${KID}` })]);
     const lines = logToFile.mock.calls.map((c) => String(c[0]));
     expect(lines.some((l) => /fallback/.test(l))).toBe(true);
@@ -103,7 +120,7 @@ describe('switch on', () => {
   });
   test('a bound child draws by the phone group', async () => {
     seed({ flag: true, bindings: [{ id: 'b1', canonical_id: KID, phone_norm: 'n', phone_tomb: 'tomb-1', revoked_at: null, expires_at: '2027-01-01T00:00:00Z', bound_at: '2026-11-01T00:00:00Z' }] });
-    jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [{ test_id: 'ict-quiz-practice-door', flag_key: 'ab_quiz_practice_door', card_sha256: 'f'.repeat(64) }] });
+    jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [{ test_id: 'ict-quiz-practice-door-r2', flag_key: 'ab_quiz_practice_door', card_sha256: 'f'.repeat(64) }] });
     const draw = jest.spyOn(AB, 'assignArm').mockReturnValue('a');
     expect(await field()).toEqual({});
     expect(draw.mock.calls[0][0].unitId).toMatch(/^pg:[0-9a-f]{32}$/);

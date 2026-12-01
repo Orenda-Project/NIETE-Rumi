@@ -12,8 +12,8 @@
 const crypto = require('crypto');
 
 const FLAG_KEY = 'ab_quiz_practice_door';
-const TEST_ID = 'ict-quiz-practice-door';
-const SALT = `${TEST_ID}:2026-11:v1`;
+const TEST_ID = 'ict-quiz-practice-door-r2'; // restarted 1 Dec 2026 (bd-ek4vxb.5.3): first-run draws stay under ict-quiz-practice-door, never read here
+const SALT = `${TEST_ID}:2026-12:v1`;
 const SHARES_BP = Object.freeze({ a: 5000, b: 5000 });
 const CONTROL = 'a';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

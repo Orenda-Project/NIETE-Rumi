@@ -115,10 +115,10 @@ describe('ledger', () => {
   test('the row carries the test, the child, the arm and the phone group as block', async () => {
     const fake = use({ ab_assignment: [] });
     await Ledger.writeArm(KID, 'a', 'st:x');
-    expect(fake.db.ab_assignment[0]).toMatchObject({ test_id: 'ict-quiz-practice-door', unit_id: KID, arm: 'a', block: 'st:x' });
+    expect(fake.db.ab_assignment[0]).toMatchObject({ test_id: 'ict-quiz-practice-door-r2', unit_id: KID, arm: 'a', block: 'st:x' });
   });
   test('a write the database refuses (no card lock yet, or a duplicate) is logged, not thrown', async () => {
-    use({ ab_assignment: [{ test_id: 'ict-quiz-practice-door', unit_id: KID, arm: 'a' }] }, { uniques: { ab_assignment: ['test_id', 'unit_id'] } });
+    use({ ab_assignment: [{ test_id: 'ict-quiz-practice-door-r2', unit_id: KID, arm: 'a' }] }, { uniques: { ab_assignment: ['test_id', 'unit_id'] } });
     expect(await Ledger.writeArm(KID, 'b', 'pg:x')).toBe(false);
     expect(await Ledger.readArm(KID)).toBe('a');
     expect(logToFile).toHaveBeenCalled();
