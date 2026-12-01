@@ -238,6 +238,8 @@ def audit(conn, target, plan):
         print(f"[{target}] migration files={len(plan)} ledger rows={len(recorded)}")
         print(f"  ledger rows with NO file ({len(d['unknown_in_ledger'])}): "
               f"{', '.join(d['unknown_in_ledger']) or '-'}")
+        print(f"  ledger rows that are NOT a version ({len(d['malformed_in_ledger'])}): "
+              f"{', '.join(d['malformed_in_ledger']) or '-'}")
         print()
         print(f"  {'version':<9} {'recorded':<9} {'verdict':<13} file / what is missing")
 
