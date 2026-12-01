@@ -1001,6 +1001,7 @@ Feature: Teacher lesson plans
 
   # bd-ehz254.26 (1 Dec) — prod refused an own plan on "looks at the price board picture" (p.107): a shop's price
   # board in the book is not her board. Unit proof: tests/lp612/bd-ehz254-26-price-board.test.js.
+  # parked: same as OWN18 — the web lane has no driver for a model-written own plan; unit proof covers the gate.
   @OWN19 @draft @config-gated
   Scenario: A grades 1-5 own plan that reads a price board in the book picture is not refused as a board use
     Given portal_lp_make_own is on and she did not tick Board in her answers
