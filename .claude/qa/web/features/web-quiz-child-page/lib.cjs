@@ -43,6 +43,19 @@ const codeRow = (ctx, code) => one(ctx, 'select id from quiz_share_codes where c
 const teacherOf = (ctx, code) => one(ctx, 'select teacher_user_id from quiz_share_codes where code = ' + q(code));
 const studentNamed = (ctx, name) => one(ctx, 'select id from students where student_name = ' + q(name) + ' and list_id is not null order by roll_number limit 1');
 
+// A code of its own for a scenario that finishes, misses or keeps tries: a copy of a demo code's row (same quiz, teacher,
+// language, class) under a new code. Scenarios of one shard share one database, and a finish on a shared demo code moves
+// that code's league, "Who played?" and hardest question for every scenario after it (bd-q8wt5e.42: three wrong answers
+// on AB12CD made WQ051's hardest question another one). Idempotent; returns the code.
+async function ownCode(ctx, code, from) {
+  const cols = (await ctx.sql("select string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_name = 'quiz_share_codes' "
+    + "and column_name not in ('id', 'code', 'uses_count', 'created_at', 'report_sent_at', 'invited_by_student_id', 'parent_share_code_id')")).trim();
+  await ctx.sql('insert into quiz_share_codes (code, uses_count, created_at, ' + cols + ') select ' + q(code) + ', 0, now(), ' + cols
+    + ' from quiz_share_codes where code = ' + q(from || CODES.OPEN) + ' on conflict (code) do nothing');
+  expect(await codeRow(ctx, code), 'could not make the code ' + code + ' from ' + (from || CODES.OPEN));
+  return code;
+}
+
 // ── the bot's own tokens: the token module from THIS run's bot tree, signing with the stack's key ─────────────────
 function tokens(ctx) {
   expect(ctx.runDir && ctx.internalKey, 'no run dir / internal key on ctx (e2e-web.sh passes WEB_RUN_DIR + WEB_INTERNAL_KEY)');
@@ -251,7 +264,7 @@ async function finishAsNew(page, ctx, code, name) {
 // writes it after a finish (wq.js sset: wq_s_<code>, wq_d, wq_kids). Opening the quiz then lands on that child's card.
 // Only the journey scenarios (WQ01-WQ05) play a whole quiz in the browser; everything that checks a screen AFTER the
 // quiz starts here (bd-cbzu86).
-async function finishFast(page, ctx, code, name, { wrongAt = -1, open = true } = {}) {
+async function finishFast(page, ctx, code, name, { wrongAt = -1, open = true, cls = null } = {}) {
   if (!/^https?:/.test(page.url()) || !page.url().startsWith(ctx.baseUrl)) await page.goto(ctx.baseUrl + '/wq/probe.html', { waitUntil: 'domcontentloaded' });
   const dref = await stored(page, 'wq_d');
   const call = async (method, p, body) => {
@@ -261,7 +274,7 @@ async function finishFast(page, ctx, code, name, { wrongAt = -1, open = true } =
     return json;
   };
   const quiz = (await call('GET', 'quiz/' + code)).quiz;
-  const s = await call('POST', 'session', { code, new: { name, cls: String(quiz.grade || ''), force: true }, ...(dref ? { device_ref: dref } : {}) });
+  const s = await call('POST', 'session', { code, new: { name, cls: cls != null ? cls : String(quiz.grade || ''), force: true }, ...(dref ? { device_ref: dref } : {}) });
   const slotFor = (x, i) => (i === wrongAt ? wrongSlot(x) : String(x.correct_slot));
   await call('POST', 'answers', { st: s.st, a: quiz.questions.map((x, i) => ({ qid: x.qid, slot: slotFor(x, i), ms: 1200 })) });
   const result = await call('POST', 'finish', { st: s.st });
@@ -372,6 +385,6 @@ function events(page) {
   };
 }
 
-module.exports = { showing, waitOr, idSwitches, idSwitchesOn, urPolish, reachPlan, reachGo, reachFast, finishFast, local, tap, flatLog, answerRight, nextQ, unesc, og, setFlag, botLog, workerLog, portalLog, expect, watch, WAIT, CODES, TOPIC, text, inner, count, boot, onScreen, screen, sleep, healthy,
+module.exports = { ownCode, showing, waitOr, idSwitches, idSwitchesOn, urPolish, reachPlan, reachGo, reachFast, finishFast, local, tap, flatLog, answerRight, nextQ, unesc, og, setFlag, botLog, workerLog, portalLog, expect, watch, WAIT, CODES, TOPIC, text, inner, count, boot, onScreen, screen, sleep, healthy,
   q, one, rows, codeRow, teacherOf, studentNamed, tokens, bot, setMode, openQuiz, startAsNew, current, wrongSlot,
   tapAndNext, play, toResults, finishAsNew, newPhone, stored, remember, chipFor, events, base };
