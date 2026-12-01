@@ -1,7 +1,7 @@
 # services — Business logic: analytics, coach/teacher app reads, COACHIP, bot HTTP clients, email
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=dashboard/services kg=877eebd2dd42 gen=7ec6ad8044b0 overflow=421 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=dashboard/services kg=be136fddc29b gen=eac7f1ef82b9 overflow=425 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `telemetry.service.js` — portal logging; the bot's logger is not usable here
@@ -18,7 +18,7 @@ Full index: `CLAUDE.index.md`
 | … | 122 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `password-reset.service.js` (+2)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+222)
+- table `users` (written by `password-reset.service.js` (+2)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
 - column `users.role` (written by `role-switch.service.js`) ← read by `bot/shared/calls/call-context.repo.js:36:6776a642` · `bot/shared/handlers/flow-response.handler.js:543:e1438837` (+55)
 - … 197 more → `CLAUDE.index.md`
 
@@ -31,7 +31,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/coaching/bd-v0toag.38.9-agree-ping-service.test.js` (coach-card-token.js, coach-ping-reasons.js, coach-visit-request.js)
 - `tests/coaching/bd-v0toag.79-neutral-question.test.js` (coach-ping-page.js, coaching-report-page.js, coaching-report-view.js)
-- … 205 more → `CLAUDE.index.md`
+- … 209 more → `CLAUDE.index.md`
 
 ## Related (generated)
-- docs: `dashboard/CLAUDE.md`? · `docs/attendance-bigquery-sync.md`? · `docs/lesson-plan-data-model-debt.md`? · `docs/migration/DEPLOYMENT.md`? · `docs/teacher-activity-store.md`? · `infrastructure/templates/README.md`?
+- docs: `dashboard/CLAUDE.md`? · `docs/attendance-bigquery-sync.md`? · `docs/hashir-rules-implemented-bd-tsa15l.md`? · `docs/ict-teacher-count-bd-tsa15l.md`? · `docs/lesson-plan-data-model-debt.md`? · `docs/migration/DEPLOYMENT.md`? (+2)

@@ -1,7 +1,7 @@
 # g3_ch10 — Hosted v9 pages, Grade 3 chapter 10 (18 segs: English 7, Math 5, Urdu 6)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g3_ch10 kg=db823b822722 gen=a034cb2e7a32 overflow=7 rendered=2026-10-29 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g3_ch10 kg=4c8e050cf3d9 gen=5b9fec3bf0c1 overflow=8 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `g3_ch10_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -18,11 +18,11 @@ Full index: `CLAUDE.index.md`
 | `g3_ch10_English_seg5.v9.html` | Hosted v9 lesson page G3 English ch10 seg5 (en): Grammar: More Adverbs (regular/irregular degrees) + Connectors |
 | `g3_ch10_English_seg6.v9.html` | Hosted v9 lesson page G3 English ch10 seg6 (en): A Trip to the Past with Pinky (past simple) |
 | `g3_ch10_English_seg7.v9.html` | Hosted v9 lesson page G3 English ch10 seg7 (en): Imagination Canvas + Connect and Create: Healthy Day / (+ more topics) |
+| `g3_ch10_GK_seg1.v9.html` | (unmapped) |
 | `g3_ch10_Maths_seg1.v9.html` | Hosted v9 lesson page G3 Math ch10 seg1 (en): Units of mass: kilograms, grams, milligrams |
 | `g3_ch10_Maths_seg2.v9.html` | Hosted v9 lesson page G3 Math ch10 seg2 (en): Reading scales + measuring mass: Practice, Discovery + Skill Sharpener |
 | `g3_ch10_Maths_seg3.v9.html` | Hosted v9 lesson page G3 Math ch10 seg3 (en): Mass word problems: add & subtract (CUBES) |
-| `g3_ch10_Maths_seg4.v9.html` | Hosted v9 lesson page G3 Math ch10 seg4 (en): Mass problems: Discovery + Skill Sharpener |
-| … | 7 more → `CLAUDE.index.md` |
+| … | 8 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

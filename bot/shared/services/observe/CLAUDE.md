@@ -1,7 +1,7 @@
 # observe — /observe: coach observations, debrief, report to teacher, scheduling, calendar
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/observe kg=8bf015083ab4 gen=765173ab334d overflow=441 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/observe kg=8746ae2be819 gen=b2ccedc6b019 overflow=441 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `observe-debrief.service.js` — guided debrief entry, recording intake, coach feedback
@@ -19,8 +19,8 @@ Full index: `CLAUDE.index.md`
 | … | 61 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `bound-teacher.js` (+3)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+222)
-- table `coaching_sessions` (written by `coach-report-whatsapp.service.js` (+8)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+104)
+- table `users` (written by `bound-teacher.js` (+3)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
+- table `coaching_sessions` (written by `coach-report-whatsapp.service.js` (+8)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
 - … 134 more → `CLAUDE.index.md`
 
 ## Never (human)

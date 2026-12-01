@@ -13,6 +13,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g5_ch5_English_seg5.v9.html` | Hosted v9 lesson page G5 English ch5 seg5 (en): Grammar Playground: Word Transformer + Verb Forms Relay + SVO Puzzle |
 | `g5_ch5_English_seg6.v9.html` | Hosted v9 lesson page G5 English ch5 seg6 (en): Imagination Canvas: Mastering Apostrophes + Imagery & Character Sketch |
 | `g5_ch5_English_seg7.v9.html` | Hosted v9 lesson page G5 English ch5 seg7 (en): Connect and Create: Inventor's Comic Strip |
+| `g5_ch5_Islamiat_seg1.v9.html` | (unmapped) |
 | `g5_ch5_Maths_seg1.v9.html` | Hosted v9 lesson page G5 Math ch5 seg1 (en): Compare & order fractions (LCM/common-denominator method) |
 | `g5_ch5_Maths_seg2.v9.html` | Hosted v9 lesson page G5 Math ch5 seg2 (en): Compare/order fractions consolidation |
 | `g5_ch5_Maths_seg3.v9.html` | Hosted v9 lesson page G5 Math ch5 seg3 (en): Add & subtract unlike fractions and mixed numbers |
@@ -23,6 +24,9 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g5_ch5_Maths_seg8.v9.html` | Hosted v9 lesson page G5 Math ch5 seg8 (en): Fraction word problems consolidation |
 | `g5_ch5_Maths_seg9.v9.html` | Hosted v9 lesson page G5 Math ch5 seg9 (en): Connect & Create: Create Your Own Fraction Story |
 | `g5_ch5_Science_seg1.v9.html` | (unmapped) |
+| `g5_ch5_Science_seg3.v9.html` | (unmapped) |
+| `g5_ch5_Science_seg5.v9.html` | (unmapped) |
+| `g5_ch5_Science_seg6.v9.html` | (unmapped) |
 | `g5_ch5_Urdu_seg1.v9.html` | Hosted v9 lesson page G5 Urdu ch5 seg1 (ur): حکایت کا تعارف + نئے الفاظ |
 | `g5_ch5_Urdu_seg10.v9.html` | Hosted v9 lesson page G5 Urdu ch5 seg10 (ur): جانیں اور تخلیق کریں — معاشرتی اقدار کی پزیرائی |
 | `g5_ch5_Urdu_seg2.v9.html` | Hosted v9 lesson page G5 Urdu ch5 seg2 (ur): ارکان سازی — حکایت کے الفاظ کے اجزا |

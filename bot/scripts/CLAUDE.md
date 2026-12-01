@@ -1,7 +1,7 @@
 # scripts — Operator scripts: LP corpus builds, backfills, template and Flow registration
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/scripts kg=ce5d83184e6c gen=18e2c38e7ddd overflow=129 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/scripts kg=b60879ec757a gen=7d3255a6da07 overflow=130 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `check-syntax.js` — parse every tracked JS file before deploy
@@ -30,7 +30,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/lp-v8/catalog-splits.test.js` (build-lp-catalog.js, lp-catalog-splits.js)
 - `bot/tests/lp-v8/elective-catalog-merge.test.js` (build-lp-catalog.js, lp-catalog-merge.js)
-- … 57 more → `CLAUDE.index.md`
+- … 58 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/CLAUDE.md`? · `docs/LP_PATHS.md`? · `docs/ab-tracker-store.md`? · `docs/e2e-mock-lane.md`? · `docs/fico17-v6.md`? · `docs/lesson-plan-data-model-debt.md`? (+1)

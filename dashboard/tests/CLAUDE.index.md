@@ -76,6 +76,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `qfix-reminders-landed-qa.service.test.js` | (unmapped) |
 | `qfix-reminders-listen-host.service.test.js` | (unmapped) |
 | `qfix-reminders-meters.service.test.js` | (unmapped) |
+| `qfix-reminders-one-app.service.test.js` | (unmapped) |
 | `qfix-reminders-played.service.test.js` | (unmapped) |
 | `qfix-reminders-primer.service.test.js` | (unmapped) |
 | `qfix-reminders-ps.service.test.js` | (unmapped) |
@@ -173,6 +174,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `sa-r28-v5-clips.service.test.js` | (unmapped) |
 | `sa-r29-letter-name-kaf.service.test.js` | (unmapped) |
 | `sa-r29-letter-names-practice-switch.service.test.js` | (unmapped) |
+| `sa-r29-letter-pick-j.service.test.js` | (unmapped) |
 | `sa-r29-letter-picks.service.test.js` | (unmapped) |
 | `sa-r4-cell-pace-cap.service.test.js` | Tests sa_cell_pace 10 s cap in sa-core: continuous voice moves on at 10 s; next cell gets its own 10 s |
 | `sa-r4-cell-pace.service.test.js` | Tests sa_cell_pace in sa-core/sa-engine: silent child moves at 5 s, trying child waits 3 s after last voice |

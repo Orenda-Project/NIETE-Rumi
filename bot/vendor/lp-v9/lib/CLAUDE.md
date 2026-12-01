@@ -1,7 +1,7 @@
 # lib — Renderer support: template, rich text, fonts, overlay, validation, fact lint
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/vendor/lp-v9/lib kg=c425bb7f412e gen=bf80a15844db overflow=31 rendered=2026-11-24 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/vendor/lp-v9/lib kg=4f9e0f3b4743 gen=1e21a79f7741 overflow=31 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `template.js` — builds the two-page A4 HTML

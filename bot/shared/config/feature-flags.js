@@ -305,6 +305,15 @@ async function isFlagEnabledForUser(key, userId) {
 const REGISTRATION_IS_THIS_YOU_KEY = 'registration_is_this_you_enabled';
 const isRegistrationIsThisYouEnabled = (userId) => isFlagEnabledForUser(REGISTRATION_IS_THIS_YOU_KEY, userId);
 
+/**
+ * "Is this you?" also asks about an account in use (a message or portal sign-in in the last 30 days), as state "active";
+ * a Yes about it goes to a person at Finish (record_active), never a claim (bd-apnnh2.28.2, operator 30 Nov 2026: a
+ * teacher with an account in use makes a second one on a new number). Same reading as the switch above: off by
+ * default; true or "true" for everyone; a JSON list of users.id for testers. Read only when the other account is active.
+ */
+const REGISTRATION_IS_THIS_YOU_ACTIVE_KEY = 'registration_is_this_you_include_active';
+const isRegistrationIsThisYouIncludeActive = (userId) => isFlagEnabledForUser(REGISTRATION_IS_THIS_YOU_ACTIVE_KEY, userId);
+
 module.exports = {
   ASSESSMENT_GENERATOR_KEY, ASSESSMENT_EDITING_KEY, ASSESSMENT_DOCX_KEY, ASSESSMENT_VERSIONS_KEY,
   isFlagEnabled, isAssessmentGeneratorEnabled, isAssessmentEditingEnabled,
@@ -321,4 +330,5 @@ module.exports = {
   ASSESSMENT_GRADES_6_12_KEY, ASSESSMENT_GRADES_6_12_KILL_KEY, ASSESSMENT_GRADES_6_12_KILL_CELLS_KEY,
   GradeGateSettings, isFlagEnabledForUser,
   REGISTRATION_IS_THIS_YOU_KEY, isRegistrationIsThisYouEnabled,
+  REGISTRATION_IS_THIS_YOU_ACTIVE_KEY, isRegistrationIsThisYouIncludeActive,
 };

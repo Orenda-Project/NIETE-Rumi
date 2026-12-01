@@ -20,6 +20,17 @@ class Diff(unittest.TestCase):
         self.assertEqual(d["missing_from_ledger"], ["1.2.3", "1.10.0"])   # semver order, not string order
         self.assertEqual(d["unknown_in_ledger"], ["9.9.9"])
 
+    def test_a_non_numeric_ledger_row_is_an_anomaly_not_a_crash(self):
+        # NIETE staging, 25 Nov 2026: a row with version='quiz_attempts' made int() raise.
+        files = ["V1.0.0__baseline.sql", "V1.10.8__lp_own_units.sql"]
+        d = m.diff_versions(files, ["1.0.0", "quiz_attempts", "9.9.9", "1.x"])
+        self.assertEqual(d["missing_from_ledger"], ["1.10.8"])
+        self.assertEqual(d["unknown_in_ledger"], ["9.9.9"])
+        self.assertEqual(d["malformed_in_ledger"], ["1.x", "quiz_attempts"])
+
+    def test_a_well_formed_ledger_reports_no_malformed_rows(self):
+        self.assertEqual(m.diff_versions(["V1.0.0__a.sql"], ["1.0.0"])["malformed_in_ledger"], [])
+
 
 
 # ── what each migration would prove about itself ───────────────────────────────────────

@@ -7,6 +7,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | path | purpose |
 |---|---|
 | `ClassLinkCard.mount.test.tsx` | (unmapped) |
+| `ClassLinkCard.share.test.tsx` | (unmapped) |
 | `ClassLinkCard.test.tsx` | (unmapped) |
 | `ClassLinkCard.tsx` | (unmapped) |
 | `NoticeHost.test.tsx` | Pins the shell notices on a real screen: Being made strip, ready and failed banners, tap targets (bd-fmf24g.15) |
@@ -37,7 +38,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `ReadyForYou.tsx` ← imported by `portal/src/portal/teacher/home/look/LookHome.tsx:11:23ed8f25` · `portal/src/portal/teacher/pages/Home.tsx:11:4c5cbbf0`
 - `RemindCard.tsx` ← imported by `portal/src/portal/teacher/home/look/LookHome.tsx:13:d27b9a04` · `portal/src/portal/teacher/pages/Home.tsx:13:3d38321c`
 - `TopicPaperCard.tsx` ← imported by `portal/src/portal/teacher/home/look/LookHome.tsx:15:3e49cda9` · `portal/src/portal/teacher/pages/Home.tsx:15:553cce52`
-- `copy.ts` ← imported by `portal/src/portal/coach/pages/CoachSending.tsx:6:c0782935` · `portal/src/portal/coach/reports/Debrief.tsx:20:c0782935` · `portal/src/portal/teacher/assessment/RequestPage.tsx:31:a1ddbfc0` · `portal/src/portal/teacher/coaching/NewObservation.tsx:37:a1ddbfc0` (+3: `python3 kg/kg.py who-reads copy.ts`)
+- `copy.ts` ← imported by `portal/src/portal/coach/pages/CoachSending.tsx:6:c0782935` · `portal/src/portal/coach/reports/Debrief.tsx:20:c0782935` · `portal/src/portal/teacher/assessment/RequestPage.tsx:31:a1ddbfc0` · `portal/src/portal/teacher/coaching/NewObservation.tsx:41:a1ddbfc0` (+3: `python3 kg/kg.py who-reads copy.ts`)
 - `model.ts` ← imported by `portal/src/portal/coach/observe/sender.ts:7:ed644ba8` · `portal/src/portal/teacher/assessment/useJobs.ts:5:a8cb86da` · `portal/src/portal/teacher/lessons/PreparingPage.tsx:11:54361853` · `portal/src/portal/teacher/notices/NoticeHost.tsx:18:e50cc637` (+3: `python3 kg/kg.py who-reads model.ts`)
 - `serverNotices.ts` ← imported by `portal/src/portal/teacher/notices/tracker.ts:8:e14efeb5`
 - `tracker.ts` ← imported by `portal/src/portal/coach/observe/ObservePage.tsx:5:72d45190` · `portal/src/portal/coach/observe/sender.ts:8:240a3291` · `portal/src/portal/teacher/assessment/useJobs.ts:6:e91cf5c8` · `portal/src/portal/teacher/home/look/LookHome.tsx:12:353dd602` (+4: `python3 kg/kg.py who-reads tracker.ts`)
@@ -45,7 +46,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `useOpenNotice.ts` ← imported by `portal/src/portal/teacher/notices/NoticeHost.tsx:17:a963b389` · `portal/src/portal/teacher/notices/ReadyForYou.tsx:11:a963b389`
 
 ## Tests (all, generated)
-- `ClassLinkCard.tsx` ← `portal/src/portal/teacher/notices/ClassLinkCard.test.tsx`
+- `ClassLinkCard.tsx` ← `portal/src/portal/teacher/notices/ClassLinkCard.share.test.tsx` · `portal/src/portal/teacher/notices/ClassLinkCard.test.tsx`
 - `NoticeHost.tsx` ← `portal/src/portal/teacher/assessment/fde.r8.banner.test.tsx` · `portal/src/portal/teacher/notices/NoticeHost.test.tsx` · `portal/src/portal/teacher/notices/observation.test.tsx`
 - `ReadyForYou.tsx` ← `portal/src/portal/teacher/notices/ReadyForYou.quizOffer.test.tsx` · `portal/src/portal/teacher/notices/ReadyForYou.test.tsx`
 - `RemindCard.tsx` ← `portal/src/portal/teacher/notices/RemindCard.test.tsx`

@@ -40,6 +40,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `lp-quiz-generate-v9-source.test.js` | Quiz source is the served version: v8 slide script or v9 lesson HTML; a missing source fails with a stated reason |
 | `lp-quiz-generate.test.js` | R8 lane D 3.2: process() for an lp_v8 quiz with no coaching session digests the served script; teacher from teacher_id |
 | `lp-quiz-handoff.test.js` | R8 lane D 3.3: resend-link on an lp_v8 quiz with no coaching session still states the lesson date via lessonSessionFor |
+| `lp-quiz-home-urdu-language.test.js` | (unmapped) |
 | `lp-quiz-key-check.test.js` | An LP-born quiz never keys the lesson's own planted misconception as correct: key-check rewrites or drops such items |
 | `lp-quiz-language-ask.test.js` | LP-born quiz asks which language to write in, same ask and buttons as the recording quiz; queues only after the answer |
 | `lp-quiz-offer-612.test.js` | (unmapped) |
@@ -98,6 +99,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `quiz-funnel-children.test.js` | Quiz funnel, children's side: child_joined to report_sent events carry the quiz stream; report_sent_at stamping finding |
 | `quiz-funnel-generate.test.js` | Quiz funnel generate to hand-off: generation_started, generated, generation_failed, sent, send_failed plus row trace |
 | `quiz-funnel-offers.test.js` | Quiz funnel teacher side: offer_made, offer_answered, accepted for every channel (coaching, 15:00, /quiz, make again) |
+| `quiz-funnel-watch-evening-round.test.js` | (unmapped) |
 | `quiz-funnel-watch-owed.test.js` | (unmapped) |
 | `quiz-funnel-watch.test.js` | Quiz funnel watcher: one stream to the operator, no spam; per-stream funnel from quiz_funnel rows, 2-hourly summary |
 | `quiz-funnel-worker-wiring.test.js` | Pins that the worker runs the quiz funnel watcher on its timer, never throws, and the hourly digest is gone |
@@ -107,6 +109,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `quiz-helped-by.test.js` | bd-v0toag.10 (c): who-helped one tap (no one/classmate/teacher/family, en/ur) stored on quiz_sessions.helped_by |
 | `quiz-intent-detector.test.js` | Tests the quiz-intent detector's deterministic regex priors: head-noun and header-style matches, negatives |
 | `quiz-job-handler.test.js` | Tests SQS-side quiz job handlers: cancel flag, idempotency, cascade re-queue dedup and firing (deps mocked) |
+| `quiz-key-verify-reserves.test.js` | (unmapped) |
 | `quiz-lesson-link.test.js` | (unmapped) |
 | `quiz-lesson-providers.test.js` | /quiz lists K-5 lesson plans a teacher took and makes a quiz only on tap, once per lesson whichever door asked |
 | `quiz-math-equation-runs.test.js` | An equation written outside maths dollars reads as one expression in order on every surface, incl. an Urdu isolate |
@@ -115,6 +118,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `quiz-multi-flow-json.test.js` | Structural test of quiz-multi-select-flow.json: static Flow, one terminal PICK screen, per-send navigate data |
 | `quiz-queue-uses-driver.test.js` | Pins that every quiz job goes through the queue driver (QUEUE_DRIVER=bullmq or sqs), never the SQS singleton by name |
 | `quiz-report-template.test.js` | Tests the quiz-report HTML template: full doc, embedded Lexend and Nastaliq fonts, escaping, no leaks |
+| `quiz-reserves-fill.test.js` | (unmapped) |
 | `quiz-retest-schedule.test.js` | bd-v0toag.10 (b): day-3 retest sweep runs on main-queue replicas only: boot run at 2 min then hourly; throws swallowed |
 | `quiz-retest-sweep.test.js` | bd-v0toag.10 (b): day-3 retest sweep makes a new quiz on the same SLOs via quiz_generate, behind quiz_slo_retest_enabled |
 | `quiz-row-no-quiz-wording.test.js` | One phrase in /quiz for no quiz made yet: the Flow and list message say the same words for plans and recordings |
@@ -126,6 +130,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `quiz-source-fidelity-reason.test.js` | Source fidelity: an invented reason (answer to a why question the lesson never gives) is refused (chameleon item) |
 | `quiz-source-fidelity.test.js` | Pure source-fidelity gates (transcript-quiz-source-fidelity): quote must carry the key; unused-number problems refused |
 | `quiz-v21-flag.test.js` | bd-v0toag.10: quiz_slo_retest_enabled gates every v21 quiz change; default off, a failed read fails closed and logs |
+| `religious-marks-generic-nabi.test.js` | (unmapped) |
 | `religious-marks.test.js` | bd-mg9c7.9: Islamiyat marks rule: Prophet mentions carry the honorific, no sacred names in Latin, no invented quotes |
 | `reminder-stop-handler.test.js` | STOP via the real text handler for the reminder template: quiz STOP keeps priority; switch off routes as before |
 | `reminder-stop.test.js` | Tests reminder-stop: STOP or روکیں to the window-closed quiz reminder template records opt-out and one confirmation |

@@ -19,6 +19,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g5_ch7_Maths_seg3.v9.html` | Hosted v9 lesson page G5 Math ch7 seg3 (en): Convert %/F/D in real-life word contexts |
 | `g5_ch7_Maths_seg4.v9.html` | Hosted v9 lesson page G5 Math ch7 seg4 (en): Real-life conversion consolidation |
 | `g5_ch7_Maths_seg5.v9.html` | Hosted v9 lesson page G5 Math ch7 seg5 (en): Connect & Create: Creating a Flyer (discount %) |
+| `g5_ch7_Science_seg1.v9.html` | (unmapped) |
 | `g5_ch7_Urdu_seg1.v9.html` | Hosted v9 lesson page G5 Urdu ch7 seg1 (ur): آغازِ سفر، نئے الفاظ اور ارکان سازی |
 | `g5_ch7_Urdu_seg2.v9.html` | Hosted v9 lesson page G5 Urdu ch7 seg2 (ur): نظم "ندی کی فریاد" کی بلند خوانی |
 | `g5_ch7_Urdu_seg3.v9.html` | Hosted v9 lesson page G5 Urdu ch7 seg3 (ur): گہرائی تک پہنچنا — ندی کی فریاد کی تفہیم |

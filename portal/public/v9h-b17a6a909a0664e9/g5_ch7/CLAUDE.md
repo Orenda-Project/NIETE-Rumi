@@ -1,7 +1,7 @@
 # g5_ch7 — Hosted v9 pages, Grade 5 chapter 7 (20 segs: English 8, Math 5, Urdu 7)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g5_ch7 kg=88d7617c6e50 gen=28e41638b6ce overflow=9 rendered=2026-10-29 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g5_ch7 kg=c3893ce37612 gen=d2892bbb2c09 overflow=10 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `g5_ch7_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -22,7 +22,7 @@ Full index: `CLAUDE.index.md`
 | `g5_ch7_Maths_seg1.v9.html` | Hosted v9 lesson page G5 Math ch7 seg1 (en): Percentages as fractions & decimals |
 | `g5_ch7_Maths_seg2.v9.html` | Hosted v9 lesson page G5 Math ch7 seg2 (en): %/fraction/decimal consolidation |
 | `g5_ch7_Maths_seg3.v9.html` | Hosted v9 lesson page G5 Math ch7 seg3 (en): Convert %/F/D in real-life word contexts |
-| … | 9 more → `CLAUDE.index.md` |
+| … | 10 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

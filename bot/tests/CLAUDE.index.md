@@ -12,7 +12,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `coaching/` | Jest suites for coaching: guards, report sending, language, subject resolution → `coaching/CLAUDE.md` |
 | `fa-video/` | (no description yet) → `fa-video/CLAUDE.md` |
 | `first-touch/` | Tests for one door, quiz maker and teacher home, with recorded goldens → `first-touch/CLAUDE.md` |
-| `fixtures/` | → (no door; 44 files: 0 test + 44 support) |
+| `fixtures/` | → (no door; 45 files: 0 test + 45 support) |
 | `handlers/` | → (no door; 12 tests) |
 | `helpers/` | Shared test doubles: Supabase table double and switch-off matrix → `helpers/CLAUDE.md` |
 | `howto/` | → (no door; 2 tests) |
@@ -27,25 +27,26 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `onboarding/` | → (no door; 1 tests) |
 | `push/` | → (no door; 6 tests) |
 | `qfix-class-link-fix/` | → (no door; 1 tests) |
-| `qfix-class-link/` | → (no door; 32 tests) |
-| `qfix-forward/` | → (no door; 9 tests) |
-| `qfix-keys/` | → (no door; 10 tests) |
+| `qfix-class-link/` | → (no door; 33 tests) |
+| `qfix-forward/` | → (no door; 10 tests) |
+| `qfix-keys/` | → (no door; 11 tests) |
 | `qfix-reminders/` | → (no door; 17 tests) |
 | `qfix-report/` | → (no door; 15 files: 13 test + 2 support) |
 | `qfix-shuffle/` | → (no door; 3 tests) |
-| `qfix-voice/` | → (no door; 6 tests) |
+| `qfix-voice/` | → (no door; 7 tests) |
 | `quiz/` | Jest suites for the quiz stack: video/chat quiz, reports, student door, web quiz → `quiz/CLAUDE.md` |
+| `recording-repair/` | synthetic-audio tests for the damaged-recording repair (bd-8sr958) → `recording-repair/CLAUDE.md` |
 | `registration/` | → (no door; 8 tests) |
 | `routes/` | → (no door; 4 tests) |
 | `sa-game/` | → (no door; 4 tests) |
-| `services/` | → (no door; 36 tests) |
+| `services/` | → (no door; 37 tests) |
 | `settings/` | → (no door; 2 tests) |
 | `training/` | → (no door; 1 tests) |
 | `unit/` | → (no door; 22 tests) |
 | `video/` | → (no door; 10 tests) |
 | `welcome/` | → (no door; 2 tests) |
 | `whatsapp/` | → (no door; 2 tests) |
-| `workers/` | → (no door; 12 tests) |
+| `workers/` | → (no door; 13 tests) |
 | `bug-003-false-promise.test.js` | Pins that 'Mathematics for grade 2' style messages classify as lesson_plan intent, not general (BUG-003 false promise) |
 | `bug-005-audio-document.test.js` | Pins that an audio document under 15 minutes is not treated as classroom audio and gets a clear reply (BUG-005) |
 | `bug-014-video-language.test.js` | Pins that video script prompts give Punjabi explicit vocabulary guidance so narration is not Urdu (BUG-014) |

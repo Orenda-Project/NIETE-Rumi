@@ -11,10 +11,14 @@
  * P(best) = share of draws in which the arm is best (largest, or smallest when direction is 'lower').
  * Weights = floor + (1 - floor * arms) * P(best): every arm keeps at least the floor; the rest follows P(best).
  * Warm-up: fewer than min_units_per_arm units with data in any arm keeps the card split (shares_bp null).
+ * Arms (Amena, bd-9nb6s0.25): the bandit runs only on a test with MIN_ARMS (3) or more arms; a two-arm test keeps its
+ * card split (eligible refuses it, computeWeights skips it). The bandit never calls a winner (DESIGN.md D2).
  */
 
 const DEFAULT_DRAWS = 4000;
 const MIN_FLOOR = 0.1;
+const MIN_ARMS = 3;
+const ARMS_WHY = 'a bandit needs three or more arms (a two-arm test keeps its card split)';
 const LIVE_UNIT_KINDS = new Set(['teacher', 'phone_group']);
 
 function rng(seed) {
@@ -129,6 +133,9 @@ function toSharesBp(w) {
 }
 
 function computeWeights({ rows, alloc, seed = 1, draws = DEFAULT_DRAWS }) {
+  if (!Array.isArray(alloc.arms) || alloc.arms.length < MIN_ARMS) {
+    return { skipped: true, why: ARMS_WHY, warmup: false, shares_bp: null, p_best: null, inputs: null };
+  }
   const values = unitValues(rows, alloc);
   const byArm = Object.fromEntries(alloc.arms.map((a) => [a, values[a] || []]));
   const stats = Object.fromEntries(alloc.arms.map((a) => [a, summary(byArm[a])]));
@@ -148,7 +155,7 @@ function computeWeights({ rows, alloc, seed = 1, draws = DEFAULT_DRAWS }) {
 // lock = the test's ab_card_lock row. {ok:true} or {ok:false, why} in words an operator can act on.
 function eligible(lock, alloc) {
   if (!alloc || alloc.kind !== 'bandit') return { ok: false, why: 'the registry entry is not a bandit (allocation.kind)' };
-  if (!Array.isArray(alloc.arms) || alloc.arms.length < 2) return { ok: false, why: 'a bandit needs two or more arms' };
+  if (!Array.isArray(alloc.arms) || alloc.arms.length < MIN_ARMS) return { ok: false, why: ARMS_WHY };
   if (!['binary', 'continuous'].includes(alloc.measure)) return { ok: false, why: 'the measure must be binary or continuous' };
   const floor = Number(alloc.floor);
   if (!(floor >= MIN_FLOOR && floor <= 1 / alloc.arms.length)) {
@@ -168,5 +175,5 @@ function eligible(lock, alloc) {
 }
 
 module.exports = {
-  rng, normal, gamma, beta, unitValues, probBest, applyFloor, toSharesBp, computeWeights, eligible, MIN_FLOOR,
+  rng, normal, gamma, beta, unitValues, probBest, applyFloor, toSharesBp, computeWeights, eligible, MIN_FLOOR, MIN_ARMS,
 };

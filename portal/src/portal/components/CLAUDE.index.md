@@ -49,11 +49,15 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `ExamAttempts.tsx` | bd-2exhl: lists each submitted module-exam sitting with plain-language status and the teacher's written answers |
 | `LegacyAttendanceRedirect.tsx` | Redirects old Attendance URLs to the Analytics Attendance tab, keeping teacherId/from/to query |
 | `LessonPlanCard.tsx` | Card for one lesson plan (title, date, link) in the old-UI lesson list |
+| `LessonPlanOpenRow.tsx` | (unmapped) |
 | `LessonPlanPage.retry.test.tsx` | (unmapped) |
 | `LessonPlanPage.test.tsx` | bd-v0toag.60: PdfPage draws on canvas, reports its ratio, fails upward and carries the step outline |
 | `LessonPlanPage.tsx` | One lesson-plan page drawn by pdf.js on a canvas only when near the screen, with step outline overlay (bd-v0toag.60) |
+| `LessonPlanSheet.test.tsx` | (unmapped) |
+| `LessonPlanSheet.tsx` | (unmapped) |
 | `LessonPlanViewer.ready.test.tsx` | (unmapped) |
 | `LessonPlanViewer.report.test.tsx` | (unmapped) |
+| `LessonPlanViewer.session.test.tsx` | (unmapped) |
 | `LessonPlanViewer.step.test.tsx` | bd-v0toag.8: viewer outlines the heading of the highlighted step and jumps to it on highlight.jump |
 | `LessonPlanViewer.tsx` | bd-5rz1v.10: in-portal lesson-plan PDF reader (pdf.js pages, step highlight, open-outside fallback) |
 | `LevelCertificateRow.exams.test.tsx` | I-SAPS certificate card: module exams are the only gate, no chaining (supersedes bd-60163 composite) |
@@ -106,11 +110,15 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `ScoreBreakdown.tsx` | Coaching score breakdown by the framework (FICO) actually assessed, in bands, replacing six OECD goal bars |
 | `ScoreIndicator.bands.test.tsx` | Pins ScoreIndicator and ScoreBreakdown showing a performance band instead of a percentage number |
 | `ScoreIndicator.tsx` | Shared score badge: renders a band for a percentage, used on dashboard, session list/report and Analytics |
+| `SessionLessonPlanButton.test.tsx` | (unmapped) |
+| `SessionLessonPlanButton.tsx` | (unmapped) |
 | `Skeleton.look.test.tsx` | (unmapped) |
 | `Skeleton.tsx` | bd-fxk3t8: shimmer placeholder blocks (line/chip/tile) matching index.html app-shell, shown instead of spinners |
 | `StatCard.tsx` | Shared stat tile: title, value, icon and optional trend, used on old-UI dashboards |
 | `UrduAware.tsx` | Renders text per field as RTL Urdu when it contains Urdu script (isUrdu), else normal; coaching transcripts |
 | `VideoCard.tsx` | Card for one VideoRequest with pending/processing/done status chip in the old-UI video list |
+| `lessonPlanSheetCopy.test.ts` | (unmapped) |
+| `lessonPlanSheetCopy.ts` | (unmapped) |
 | `loadingStates.test.tsx` | bd-fxk3t8: every shared loading state and the teacher v2 lists show Skeleton placeholders, no spinner |
 | `stepMark.test.tsx` | bd-v0toag.8: useStepMark/jumpToMark/useStepJump find, outline and jump to the step heading in a plan |
 | `stepMark.tsx` | bd-v0toag.8: finds a coaching step's heading in the PDF text, outlines it, and jumps to it on tap |
@@ -135,8 +143,10 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `ExamAttempts.tsx` ← imported by `portal/src/portal/components/ModuleExamPanel.tsx:44:7b8634ac`
 - `LegacyAttendanceRedirect.tsx` ← imported by `portal/src/App.tsx:18:d1f8bde0`
 - `LessonPlanCard.tsx` ← imported by `portal/src/portal/pages/PortalLessonPlans.tsx:5:b9f7ce02`
+- `LessonPlanOpenRow.tsx` ← imported by `portal/src/portal/coach/observe/PlanState.tsx:10:17e3283b` · `portal/src/portal/coach/pages/RecordPlanButton.tsx:6:17e3283b` · `portal/src/portal/teacher/coaching/NewObservation.tsx:23:7aaa3110` · `portal/src/portal/components/SessionLessonPlanButton.tsx:4:0f0b74ad`
 - `LessonPlanPage.tsx` ← imported by `portal/src/portal/components/LessonPlanViewer.tsx:8:8a3e9d33`
-- `LessonPlanViewer.tsx` ← imported by `portal/src/portal/newui/lessons/LessonPlanPages.tsx:7:c476811a` · `portal/src/portal/pages/PortalCurriculum.tsx:45:2ac3c53d` · `portal/src/portal/teacher/assessment/RequestPage.tsx:5:c476811a` · `portal/src/portal/teacher/lessons/ViewerPage.tsx:6:c476811a`
+- `LessonPlanSheet.tsx` ← imported by `portal/src/portal/coach/observe/PlanState.tsx:11:0bf3d13f` · `portal/src/portal/coach/pages/RecordPlanButton.tsx:7:0bf3d13f` · `portal/src/portal/teacher/coaching/NewObservation.tsx:22:430bd039` · `portal/src/portal/components/SessionLessonPlanButton.tsx:5:649977a3`
+- `LessonPlanViewer.tsx` ← imported by `portal/src/portal/newui/lessons/LessonPlanPages.tsx:7:c476811a` · `portal/src/portal/pages/PortalCurriculum.tsx:45:2ac3c53d` · `portal/src/portal/teacher/assessment/RequestPage.tsx:5:c476811a` · `portal/src/portal/teacher/lessons/ViewerPage.tsx:6:c476811a` (+1: `python3 kg/kg.py who-reads LessonPlanViewer.tsx`)
 - `LevelCertificateRow.tsx` ← imported by `portal/src/portal/pages/PortalTrainingV2.tsx:65:57468839`
 - `LevelExamCard.tsx` ← imported by `portal/src/portal/pages/PortalTraining.tsx:36:3595ebbf` · `portal/src/portal/pages/PortalTrainingV2.tsx:64:3595ebbf`
 - `LoadingState.tsx` ← imported by `portal/src/portal/pages/LeaderHome.tsx:8:5cc42ac4` · `portal/src/portal/pages/LeaderObservation.tsx:5:63cbbcf9` · `portal/src/portal/pages/LeaderObservations.tsx:10:5cc42ac4` · `portal/src/portal/pages/LeaderObserveDraft.tsx:5:63cbbcf9` (+22: `python3 kg/kg.py who-reads LoadingState.tsx`)
@@ -153,9 +163,11 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `RemarksSection.tsx` ← imported by `portal/src/portal/pages/PortalCoachingAnalytics.tsx:7:db857156` · `portal/src/portal/pages/SchoolAnalytics.tsx:10:87ca9ab4`
 - `ScoreBreakdown.tsx` ← imported by `portal/src/portal/pages/PortalCoachingDetail.tsx:6:0a83fdf7`
 - `ScoreIndicator.tsx` ← imported by `portal/src/portal/pages/LeaderObservations.tsx:9:1255d77f` · `portal/src/portal/pages/LeaderTeacherDetail.tsx:9:1255d77f` · `portal/src/portal/pages/LeaderTeachers.tsx:10:1255d77f` · `portal/src/portal/pages/PortalCoaching.tsx:2:6bc5406c` (+6: `python3 kg/kg.py who-reads ScoreIndicator.tsx`)
+- `SessionLessonPlanButton.tsx` ← imported by `portal/src/portal/teacher/coaching/ReportPage.tsx:28:0098ffb5`
 - `Skeleton.tsx` ← imported by `portal/src/App.tsx:30:2648ae31` · `portal/src/portal/auth/AnalyticsLogin.tsx:8:e21a4d15` · `portal/src/portal/coach/card/CoachLanding.tsx:1:c2987858` · `portal/src/portal/coach/card/frame.tsx:5:c2987858` (+27: `python3 kg/kg.py who-reads Skeleton.tsx`)
 - `StatCard.tsx` ← imported by `portal/src/portal/pages/LeaderHome.tsx:7:273f3985` · `portal/src/portal/pages/LeaderTeacherDetail.tsx:6:273f3985` · `portal/src/portal/pages/PortalDashboard.tsx:16:a854d5cb`
 - `UrduAware.tsx` ← imported by `portal/src/portal/pages/PortalCoachingDetail.tsx:7:023eb6ee` · `portal/src/portal/components/ScoreBreakdown.tsx:20:8be957ab`
+- `lessonPlanSheetCopy.ts` ← imported by `portal/src/portal/coach/pages/RecordPlanButton.tsx:5:58bf137b` · `portal/src/portal/components/LessonPlanOpenRow.tsx:3:1f20c24c` · `portal/src/portal/components/LessonPlanSheet.tsx:4:1f20c24c`
 - `stepMark.tsx` ← imported by `portal/src/portal/components/LessonPlanPage.tsx:2:37cb3e3d` · `portal/src/portal/components/LessonPlanViewer.tsx:7:bcbb0e1b`
 
 ## Tests (all, generated)
@@ -170,7 +182,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `CertificatesPanel.tsx` ← `portal/src/portal/components/CertificatesPanel.reload.test.tsx` · `portal/src/portal/components/CertificatesPanel.test.tsx` · `portal/src/portal/components/CertificatesShelf.test.tsx`
 - `LegacyAttendanceRedirect.tsx` ← `portal/src/portal/pages/steps-removed.test.tsx`
 - `LessonPlanPage.tsx` ← `portal/src/portal/components/LessonPlanPage.retry.test.tsx` · `portal/src/portal/components/LessonPlanPage.test.tsx`
-- `LessonPlanViewer.tsx` ← `portal/src/portal/components/LessonPlanViewer.ready.test.tsx` · `portal/src/portal/components/LessonPlanViewer.report.test.tsx` · `portal/src/portal/components/LessonPlanViewer.step.test.tsx`
+- `LessonPlanSheet.tsx` ← `portal/src/portal/components/LessonPlanSheet.test.tsx`
+- `LessonPlanViewer.tsx` ← `portal/src/portal/components/LessonPlanViewer.ready.test.tsx` · `portal/src/portal/components/LessonPlanViewer.report.test.tsx` · `portal/src/portal/components/LessonPlanViewer.session.test.tsx` · `portal/src/portal/components/LessonPlanViewer.step.test.tsx`
 - `LevelCertificateRow.tsx` ← `portal/src/portal/components/LevelCertificateRow.exams.test.tsx` · `portal/src/portal/components/LevelCertificateRow.scores.test.tsx`
 - `LevelExamCard.tsx` ← `portal/src/portal/components/LevelExamCard.test.tsx`
 - `LoadingState.tsx` ← `portal/src/portal/components/loadingStates.test.tsx`
@@ -185,7 +198,9 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `RecordingBar.tsx` ← `portal/src/portal/components/PortalLayout.newUi.test.tsx` · `portal/src/portal/components/RecordingBar.v6.test.tsx` · `portal/src/portal/newui/coaching/RecordingBar.newUi.test.tsx` · `portal/src/portal/pages/PortalCoaching.flagOff.test.tsx`
 - `ScoreBreakdown.tsx` ← `portal/src/portal/components/ScoreIndicator.bands.test.tsx`
 - `ScoreIndicator.tsx` ← `portal/src/portal/components/ScoreIndicator.bands.test.tsx`
+- `SessionLessonPlanButton.tsx` ← `portal/src/portal/components/SessionLessonPlanButton.test.tsx`
 - `Skeleton.tsx` ← `portal/src/portal/auth/auth.skeleton.test.tsx` · `portal/src/portal/components/Skeleton.look.test.tsx` · `portal/src/portal/components/loadingStates.test.tsx`
+- `lessonPlanSheetCopy.ts` ← `portal/src/portal/components/lessonPlanSheetCopy.test.ts`
 - `stepMark.tsx` ← `portal/src/portal/components/stepMark.test.tsx`
 
 ## Related (all, generated)

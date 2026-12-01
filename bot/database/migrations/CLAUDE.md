@@ -1,7 +1,7 @@
 # migrations — Hand-applied SQL migrations (no runner); newer ones carry a *_rollback.sql file
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/database/migrations kg=a5c05edd5125 gen=937470fd8dd2 overflow=474 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/database/migrations kg=21be8620dbf8 gen=ddd30b0ab308 overflow=475 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `web_quiz_challenge_registry.sql` — shows the requires/NON-DESTRUCTIVE/rollback convention
@@ -15,12 +15,12 @@ Full index: `CLAUDE.index.md`
 | `create*` | 4 files; most used `create_video_quiz_tables.sql`: Ports the main bot's video-quiz schema to NIETE: quiz_questions changes, share codes, invites, identity (bd-2482) |
 | `web_quiz_challenge_registry.sql` | Creates the five Challenge registry tables: passages, items, periods, equating links and draws |
 | `002_add_registration_fields.sql` | Adds teacher-onboarding columns to users (registration fields, v3.2.0) |
-| … | 150 more → `CLAUDE.index.md` |
+| … | 151 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `002_add_registration_fields.sql` (+4)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+222)
-- column `coaching_sessions.id` (written by `003_classroom_coaching.sql`) ← read by `bot/scripts/quiz/backfill-quiz-lesson-links.js:77:eb3d7381` · `bot/shared/calls/call-context.repo.js:64:24fe63d9` (+88)
-- column `users.preferred_language` (written by `add_preferred_language_to_users.sql`) ← read by `bot/shared/calls/call-context.repo.js:36:6776a642` · `bot/shared/handlers/flow-response.handler.js:767:6d7fc8d6` (+86)
+- table `users` (written by `002_add_registration_fields.sql` (+4)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
+- column `coaching_sessions.id` (written by `003_classroom_coaching.sql`) ← read by `bot/scripts/quiz/backfill-quiz-lesson-links.js:77:eb3d7381` · `bot/shared/calls/call-context.repo.js:64:24fe63d9` (+91)
+- column `users.preferred_language` (written by `add_preferred_language_to_users.sql`) ← read by `bot/shared/calls/call-context.repo.js:36:6776a642` · `bot/shared/handlers/flow-response.handler.js:767:6d7fc8d6` (+87)
 - … 377 more → `CLAUDE.index.md`
 
 ## Never (human)
