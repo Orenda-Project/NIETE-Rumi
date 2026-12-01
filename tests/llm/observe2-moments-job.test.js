@@ -32,6 +32,9 @@ jest.mock('../../bot/shared/services/whatsapp.service', () => ({
 }));
 
 const TODAY = 'openai/gpt-5-mini-2025-08-07';
+// The notes and the remark run as coaching.completeJson, whose registry model is gpt-6-luna since bd-lk7e3f.31.5
+// (gpt-5-mini shuts down on 11 Dec 2026). observe2.moments was not part of that move.
+const NOTES_TODAY = 'openai/gpt-6-luna';
 const MOVED = 'openai/gpt-4o';
 
 const TRANSCRIPT = [
@@ -130,8 +133,8 @@ describe('the /observe2 moments are their own job, observe2.moments (bd-08qvls.1
     expect(r.stored.moments).toHaveLength(2);
     const jobs = r.cost.map((e) => e.job);
     expect(jobs.slice(0, 2)).toEqual(['observe2.moments', 'observe2.moments']);
-    expect(r.by('notes').map((x) => x.model)).toEqual([TODAY]);
-    expect(r.by('remark').map((x) => x.model)).toEqual([TODAY]);
+    expect(r.by('notes').map((x) => x.model)).toEqual([NOTES_TODAY]);
+    expect(r.by('remark').map((x) => x.model)).toEqual([NOTES_TODAY]);
     expect(jobs.slice(2)).toEqual(['coaching.completeJson', 'coaching.completeJson']);
   });
 
@@ -139,8 +142,8 @@ describe('the /observe2 moments are their own job, observe2.moments (bd-08qvls.1
     const r = await run({ 'observe2.moments': MOVED });
     expect(r.by('moments').map((x) => x.model)).toEqual([MOVED]);
     expect(r.by('labels').map((x) => x.model)).toEqual([MOVED]);
-    expect(r.by('notes').map((x) => x.model)).toEqual([TODAY]);
-    expect(r.by('remark').map((x) => x.model)).toEqual([TODAY]);
+    expect(r.by('notes').map((x) => x.model)).toEqual([NOTES_TODAY]);
+    expect(r.by('remark').map((x) => x.model)).toEqual([NOTES_TODAY]);
   });
 
   test('a move of coaching.completeJson no longer moves the moments', async () => {
@@ -151,11 +154,12 @@ describe('the /observe2 moments are their own job, observe2.moments (bd-08qvls.1
     expect(r.by('remark').map((x) => x.model)).toEqual([MOVED]);
   });
 
-  test('the registry holds the new job like completeJson: same model, its site, its reply checked as its caller parses it', () => {
+  test('the registry holds the new job beside completeJson: its own model, its site, its reply checked as its caller parses it', () => {
     jest.resetModules();
     const { JOBS, JSON_REPAIRED_BY_CALLER, modelFor } = require('../../bot/shared/config/model-registry');
+    // It ran completeJson's model when it was split out; completeJson has since moved (bd-lk7e3f.31.5) and it has not.
     expect(JOBS['observe2.moments']).toEqual(expect.objectContaining({
-      env: null, default: JOBS['coaching.completeJson'].default, site: 'shared/services/observe/observe2/moments.js',
+      env: null, default: 'gpt-5-mini-2025-08-07', site: 'shared/services/observe/observe2/moments.js',
     }));
     expect(modelFor('observe2.moments')).toBe('gpt-5-mini-2025-08-07');
     expect(JSON_REPAIRED_BY_CALLER['observe2.moments']).toBe(JSON_REPAIRED_BY_CALLER['coaching.completeJson']);
