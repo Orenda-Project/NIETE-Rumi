@@ -81,7 +81,8 @@ describe('GET /config — the flag reads run together', () => {
     // + Make my own a whole unit (bd-snkn32.59, list-only).
     // bd-oe6r47 (queue #278): + upload-only recording (portal_observe_upload_only); bd-mcksos (queue #279): + its two
     // per-person rows (portal_observe_upload_only_on / _off), read at once with it.
-    expect(started).toBe(34);
+    // bd-nr8mrm.4: + assessment_page_fit.
+    expect(started).toBe(35);
     expect(payload.features).toMatchObject({
       assessmentGenerator: true,
       assessmentEditing: true,
