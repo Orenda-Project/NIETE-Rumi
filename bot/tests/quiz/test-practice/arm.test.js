@@ -128,14 +128,14 @@ describe('drawArm', () => {
     const flag = Arm.parseFlag(true);
     expect(Arm.drawArm({ flag, studentId: KID, groupKey: 'pg:x', assign })).toBe('a');
     expect(assign).toHaveBeenCalledWith({
-      flagKey: 'ab_quiz_practice_door', unitId: 'pg:x', salt: 'ict-quiz-practice-door:2026-11:v1',
+      flagKey: 'ab_quiz_practice_door', unitId: 'pg:x', salt: 'ict-quiz-practice-door-r2:2026-12:v1',
       sharesBp: { a: 5000, b: 5000 }, controlArm: 'a', switch: true,
     });
   });
   test('an arm outside a/b reads as control', () => {
     expect(Arm.drawArm({ flag: Arm.parseFlag(true), studentId: KID, groupKey: 'pg:x', assign: () => 'zz' })).toBe('a');
   });
-  test('with the real assignArm and no registry entry, everyone gets control (G1)', () => {
+  test('with the real assignArm and no registry, everyone gets control (G1)', () => {
     const AB = require('../../../shared/services/ab-assign.service');
     const empty = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'no-registry-'));
     const out = Arm.drawArm({ flag: Arm.parseFlag(true), studentId: KID, groupKey: 'pg:x',
