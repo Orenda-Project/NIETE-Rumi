@@ -139,11 +139,85 @@ test('EA2b: in Urdu, an account in use is asked about with the Urdu check wordin
   expect(res.data.t_body).not.toContain('جوڑ دوں گی');
 });
 
-test('EA3b: a silent account (last message 45 days ago) keeps today\'s link wording with the setting on', async () => {
-  world({ users: [her(), record({ first_message_at: ago(90 * DAY), last_message_at: ago(45 * DAY) })], active: true });
+// bd-apnnh2.28.4: a Yes claims only a never-used account. A used one that has gone quiet (silent) goes to a person at
+// Finish (record_used), so its question asks for a check too; only an unused account keeps the promise to link.
+const silent = (o = {}) => record({ first_message_at: ago(90 * DAY), last_message_at: ago(45 * DAY), ...o });
+
+test('EA3b: a silent account (last message 45 days ago) is asked about with the check wording, never the link promise', async () => {
+  world({ users: [her(), silent()], active: true });
   const res = await pick();
   expect(res.screen).toBe('IS_THIS_YOU');
-  expect(res.data.t_body).toMatch(/If it is, I’ll link it to this number\.$/);
+  expect(res.data.t_body).toMatch(/If it is, I’ll ask for it to be linked to this number\.$/);
+  expect(res.data.t_body).not.toContain('I’ll link it');
+});
+
+test('EA3c: without the include-active setting (today), a silent account is still asked about, with the check wording', async () => {
+  world({ users: [her(), silent()] });
+  const res = await pick();
+  expect(res.screen).toBe('IS_THIS_YOU');
+  expect(res.data.t_body).toMatch(/made with a number ending in .*47.*\. Is it yours\? If it is, I’ll ask for it to be linked to this number\.$/);
+  expect(stashed().itu).toMatchObject({ candidateId: REC, state: 'silent' });
+});
+
+test('EA3d: in Urdu, a silent account is asked about with the Urdu check wording, never the link promise', async () => {
+  mockRedisStore.set(`reg_flow:${TOKEN}`, JSON.stringify({ v: 5, full_name: 'Ayesha Siddiqa', language: 'ur', role: 'teacher' }));
+  world({ users: [her({ preferred_language: 'ur' }), silent()] });
+  const res = await pick();
+  expect(res.screen).toBe('IS_THIS_YOU');
+  expect(res.data.t_body).toContain('جوڑنے کی درخواست کروں گی');
+  expect(res.data.t_body).not.toContain('جوڑ دوں گی');
+});
+
+test('EA3e: an account used only through lesson plans (no message ever) is silent: the check wording', async () => {
+  world({ users: [her(), record()], lesson_plans: [{ id: 'lp-1', user_id: REC }] });
+  const res = await pick();
+  expect(res.screen).toBe('IS_THIS_YOU');
+  expect(res.data.t_body).toMatch(/If it is, I’ll ask for it to be linked to this number\.$/);
+  expect(stashed().itu).toMatchObject({ state: 'silent' });
+});
+
+test('EA3f: a silent account whose number has fewer than ten digits: the check wording without digits', async () => {
+  world({ users: [her(), silent({ phone_number: '4471' })] });
+  const res = await pick();
+  expect(res.screen).toBe('IS_THIS_YOU');
+  expect(res.data.t_body).toMatch(/^There’s already an account for .*Ayesha.* at .+\. Is it yours\? If it is, I’ll ask for it to be linked to this number\.$/);
+  expect(res.data.t_body).not.toMatch(/ending in/);
+});
+
+test.each([[undefined], [null], ['record_admin']])('EA3g: an offer with a state it does not know (%p: an older form, a future state) never promises a link', async (state) => {
+  world({ users: [her(), record()] });
+  jest.spyOn(ItU, 'offer').mockResolvedValue({ ask: true, why: null, state, candidate: { id: REC, last2: '47' } });
+  const res = await pick();
+  expect(res.screen).toBe('IS_THIS_YOU');
+  expect(res.data.t_body).toMatch(/If it is, I’ll ask for it to be linked to this number\.$/);
+});
+
+test('EA3i: in Urdu, a never-used account keeps the Urdu promise to link', async () => {
+  mockRedisStore.set(`reg_flow:${TOKEN}`, JSON.stringify({ v: 5, full_name: 'Ayesha Siddiqa', language: 'ur', role: 'teacher' }));
+  world({ users: [her({ preferred_language: 'ur' }), record()] });
+  const res = await pick();
+  expect(res.screen).toBe('IS_THIS_YOU');
+  expect(res.data.t_body).toContain('جوڑ دوں گی');
+  expect(res.data.t_body).not.toContain('جوڑنے کی درخواست کروں گی');
+});
+
+test('EA3j: a never-used account whose number has fewer than ten digits keeps the promise to link, without digits', async () => {
+  world({ users: [her(), record({ phone_number: '4471' })] });
+  const res = await pick();
+  expect(res.screen).toBe('IS_THIS_YOU');
+  expect(res.data.t_body).toMatch(/^There’s already an account for .*Ayesha.* at .+\. Is it yours\? If it is, I’ll link it to this number\.$/);
+});
+
+test('EA3h: Yes about a silent account: Finish sends it to a person (record_used), and nothing moves', async () => {
+  world({ users: [her(), silent()] });
+  await pick();
+  await answer('yes');
+  const res = await finish();
+  expect(identity(res)).toBe('review');
+  expect(row(REC).phone_number).toBe(fx(247));
+  expect(row(HER).phone_number).toBe(fx(1));
+  const [esc] = audits('edit_phone_escalated');
+  expect(esc && esc.detail).toMatchObject({ via: 'registration_claim', reason: 'record_used' });
 });
 
 test('EA4: Yes about an account in use: Finish sends it to a person (record_active), and nothing moves', async () => {
