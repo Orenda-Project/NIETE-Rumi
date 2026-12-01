@@ -313,6 +313,7 @@ const TABLE = [
   { id: 'WQ289', title: 'In arm B a child plays a practice round in English or Urdu and sees the lesson\'s worked answers' },
   { id: 'WQ290', title: 'A child in arm B gets at most 3 practice rounds a day' },
   { id: 'WQ291', title: 'A child reopening a quiz finished more than 7 days ago can still start a lesson from \'more videos\'' },
+  { id: 'WQ293', title: 'After a practice round in arm B, a child who missed a topic with a reviewed video gets one "Watch a short video"' },
 ];
 
 const scenarios = TABLE.map(({ id, title }, i) => ({ id, title, run: runs[id] || notYet(id), _i: i }))
