@@ -182,4 +182,14 @@ chk "W26 --parallel --run-id names the children" "$pr" "MYRUN-portal-login MYRUN
 pn=$(bash "$SH" portal-login,teacher-lessons --parallel --print-plan 2>&1 | sed -nE 's|^RUN_DIR=.*/||p' | grep -c '^parallel-')
 chk "W26b no --run-id keeps parallel-<time>" "$pn" "2"
 
+# W27 — what a run writes itself (its ledger row, results, pending markers) never makes the NEXT row "dirty"
+# (bd-kbo9h0.18.3.2): in a parallel run the first child's row made every later row dirty, and promote-auto refuses a
+# dirty run. Same exclusions as the mock lane's ledger_row.py. Counted before/after, so other edits do not matter.
+w27res=$(mktemp); printf '{"feature":"portal-login","duration_ms":1,"results":[{"id":"PL01","status":"PASS"}]}' > "$w27res"
+dcount(){ bash "$SH" --row-from "$w27res" --run-id 20261201-0000-portal-login --commit abc123 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['dirty_files'])"; }
+LED="$ROOT/.claude/qa/ledgers/runs.jsonl"; cp "$LED" "$LED.w27"
+d0=$(dcount); echo '{"run_id":"w27"}' >> "$LED"; mkdir -p "$ROOT/.claude/.e2e-pending"; : > "$ROOT/.claude/.e2e-pending/w27.marker"
+d1=$(dcount); mv "$LED.w27" "$LED"; rm -f "$ROOT/.claude/.e2e-pending/w27.marker"
+[ -n "$d0" ] && chk "W27 the run's own ledger append and markers are not 'dirty'" "$d1" "$d0" || no "W27 could not read dirty_files" "d0=[$d0] d1=[$d1]"; rm -f "$w27res"
+
 echo; echo "  $PASS passed, $FAIL failed"; [ "$FAIL" -eq 0 ]
