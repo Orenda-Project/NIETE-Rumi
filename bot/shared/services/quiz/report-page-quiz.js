@@ -165,7 +165,8 @@ async function quizOf(d, sessionId) {
 
 // A model or provider fault: making it again can come out differently (the set /quiz remakes, quiz-sources.js), so
 // the page offers "Try again", at most MAX_PAGE_RETRIES times per quiz. A lesson-side cause keeps the /quiz line.
-const RETRY_REASONS = new Set(['model_failed', 'validator_failed', 'key_conflict', 'key_disagreement', 'queue_failed', 'generate_failed']);
+const RETRY_REASONS = new Set(['model_failed', 'validator_failed', 'key_conflict', 'key_disagreement', 'queue_failed', 'generate_failed',
+  'builds_off']); // new builds were switched off: it can be made once they are on, and a stopped try is given back
 const MAX_PAGE_RETRIES = 2;
 const failureReasonOf = (meta) => require('./quiz-sources').failureReasonOf(meta); // eslint-disable-line global-require
 
