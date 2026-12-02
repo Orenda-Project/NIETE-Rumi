@@ -589,7 +589,8 @@ Feature: NIETE (ICT) Teacher Training
     Then the bot says it is making the quiz now, and the quiz arrives
     # app_settings quiz_new_builds = "off" (config/quiz-build-switch; no row, any other value or a failed read = on).
     # Checked in the generate step (every source, before the daily cap, the cache and any model call), in the recording
-    # offer (its digest calls the model before any quiz job) and in the retest sweep. Fails as builds_off: a recording
+    # offer (its digest calls the model before any quiz job), in the retest sweep, and before the 15:00 lesson-plan offer
+    # is sent (skipped as builds_off, so no one is offered a quiz that cannot be made). Fails as builds_off: a recording
     # says tqCouldNotStartLater, a lesson plan lpQuizCouldNotStartLater; evening rounds and untapped offers are silent.
     # A build already past the check finishes. A stopped one gives back its /quiz remake, page retry or round try.
     # tests/quiz/quiz-build-switch*.test.js. @config-gated: the setting has to be changed on a test environment. @wip.

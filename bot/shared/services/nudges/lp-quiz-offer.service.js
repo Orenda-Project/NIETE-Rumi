@@ -44,6 +44,7 @@ const { logEvent } = require('../../utils/structured-logger');
 const { pagedRows } = require('../../utils/postgrest-paged');
 const PktTime = require('./pkt-time');
 const { flagOn } = require('./flags');
+const BuildSwitch = require('../../config/quiz-build-switch');
 const Store = require('./teacher-nudges.store');
 const WhatsAppService = require('../whatsapp.service');
 const { resolveUx } = require('../../config/ux-strings');
@@ -874,6 +875,9 @@ async function send(row, { now, windowTemplate = WindowClosedTemplate } = {}) {
   };
 
   if (!enabled()) return skip('disabled');
+  // New quiz builds switched off (app_settings quiz_new_builds, config/quiz-build-switch): no quiz could be made, so
+  // a teacher who said yes would only get a second message saying it could not start.
+  if (await BuildSwitch.newBuildsOff()) return skip(BuildSwitch.BUILDS_OFF);
   // Never at night. `prepare` builds the cohort on any tick from the send hour to
   // midnight and books every row for the send hour, so a late build is due at once;
   // an offer about today's lessons at 22:00 is stale, not deferred (the coaching ask
