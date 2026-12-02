@@ -179,12 +179,11 @@ const SCENARIOS = [
   ['CT309', 'A Gilgit-Baltistan leader the Learning Assessment does not open for is told so in one line, and no button to a page that would refuse them', 'L4'],
   ['CT310', 'When the link cannot be made, the leader is told so and where to find the page', 'L4'],
   ['CT312', 'Someone with no account, a child\'s handset and a parent keep today\'s path for "Jugnu"', 'L4'],
-  // The version-1 letter-name lists and plain waw / ye (switches sa_letter_lists_v1, sa_letters_plain_hamza): the coach
-  // app's assessment page and the scoring sweep, never WhatsApp — recorded BLOCKED (LETTER_LISTS below).
-  ['CT317', 'With sa_letter_lists_v1 and sa_letters_plain_hamza off, every battery is served and scored exactly as today', 'L4'],
-  ['CT318', 'With sa_letter_lists_v1 on, the letter names show every letter once, and start again only while the minute runs', 'L4'],
+  // The version-1 letter-name lists and plain waw / ye (switches sa_letter_lists_v1, sa_letters_plain_hamza): the marks
+  // the scoring sweep gives. The page and the served battery (CT317 CT318 CT320) are driven on the web lane
+  // (child-assess-engine.feature); these two are recorded BLOCKED (LETTER_MARKS below).
   ['CT319', 'With sa_letter_lists_v1 on, each letter is scored once, at its first showing, and the new lists are reported on their own', 'L4'],
-  ['CT320', 'With sa_letters_plain_hamza on, the other Urdu letter activities show plain waw and ye', 'L4'],
+  ['CT321', 'With sa_letters_plain_hamza on, the Urdu letter-sounds card is marked against the plain waw and ye the child was shown', 'L4'],
 ];
 const JUGNU_IDS = ['CT304', 'CT307', 'CT314', 'CT316', 'CT308', 'CT309', 'CT310', 'CT312'];
 const NAME = Object.fromEntries(SCENARIOS.map(([id, n]) => [id, n]));
@@ -279,10 +278,10 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
   record('CT103', ...B(APP_ONLY)); record('CT104', ...B(APP_ONLY)); record('CT105', ...B(APP_ONLY)); record('CT106', ...B(APP_ONLY));
   record('CT108', ...B(APP_ONLY)); record('CT109', ...B(APP_ONLY)); record('CT110', ...B(APP_ONLY)); record('CT111', ...B(APP_ONLY));
   record('CT112', ...B(APP_ONLY)); record('CT113', ...B(APP_ONLY)); record('CT114', ...B(APP_ONLY));
-  // The letter-name lists and plain waw / ye: the served battery and the phone's runner are the coach app's page, and the
-  // marks come from the scoring sweep against a model — no WhatsApp step to drive. Recorded BLOCKED by name.
-  const LETTER_LISTS = 'the coach app\'s Learning assessment page and the scoring sweep, not WhatsApp: the mock lane never opens the page and child speech is never recorded into a cassette — check it in a browser on sandbox with the switch on; unit-tested in dashboard/tests/sa-letter-lists.service.test.js, bot/tests/child-test/sa-letter-lists-score.test.js and portal cohortStats.letterLists.test.ts';
-  record('CT317', ...B(LETTER_LISTS)); record('CT318', ...B(LETTER_LISTS)); record('CT319', ...B(LETTER_LISTS)); record('CT320', ...B(LETTER_LISTS));
+  // The letter-name lists and plain waw / ye, as marked: the scoring sweep against a model, on a child's recording —
+  // no WhatsApp step, and child speech is never recorded into a cassette. Recorded BLOCKED by name, as CT90-CT97 are.
+  const LETTER_MARKS = 'needs real marks from the scoring sweep on a child\'s letter recording, and child speech is never recorded into a cassette; the page and the served battery are driven on the web lane (child-assess-engine CT317 CT318 CT320); jest-proven in bot/tests/child-test/sa-letter-lists-score.test.js (+ portal cohortStats.letterLists.test.ts for the dashboard rows)';
+  record('CT319', ...B(LETTER_MARKS)); record('CT321', ...B(LETTER_MARKS));
   if (done.size === SCENARIOS.length) return;
 
   // 2. Stack + data preconditions. Anything missing blocks the remaining ids with the reason.

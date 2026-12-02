@@ -47,7 +47,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # real phone (album grouping, bubble legibility); those run on the chrome lane only.
   # The child's assessment page (the battery engine) and the coach app's Learning assessment / Results scenarios
   # (CT107-CT299 and the coach-app half of CT305-CT315) moved, ids unchanged, to the web lane's
-  # tests/features/web/child-assess-engine.feature and child-assess-coach.feature (bd-q8wt5e.41).
+  # tests/features/web/child-assess-engine.feature and child-assess-coach.feature (bd-q8wt5e.41). So did CT317, CT318
+  # and CT320 (the letter-name lists and plain waw / ye as the page serves them); their scoring stays here (CT319, CT321).
   #
   # Scenarios grouped POSITIVE · BUSINESS RULES · NEGATIVE · EDGE.
 
@@ -1303,31 +1304,6 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And with sa_r28_story_minute off every story's marks are exactly as before and carry no minute stamp
 
 
-  @e2e @wip @draft @config-gated @P1 @CT317 @unit-only
-  # Unit only (no E2E lane can drive it): the battery is served to the coach app's assessment page, not WhatsApp.
-  # Asserted in dashboard/tests/sa-letter-lists.service.test.js (all 16 served batteries, with every other switch off
-  # and with the sandbox's usual switches on) and bot/tests/child-test/sa-letter-lists-score.test.js.
-  Scenario: With sa_letter_lists_v1 and sa_letters_plain_hamza off, every battery is served and scored exactly as today
-    Given sa_letter_lists_v1 and sa_letters_plain_hamza are off
-    When a coach opens the Learning assessment for a child, in Urdu or in English
-    Then every coach and game battery is served exactly as today, with today's five-letter letter-name task and its extra letters
-    And the Urdu Letters and Urdu letter-sounds activities still show waw-hamza (ؤ) and ye-hamza (ئ) where they do today
-    And a letter-name recording and a letter-sounds card are scored exactly as before
-
-  @e2e @wip @draft @config-gated @P1 @CT318 @unit-only
-  # Unit only (no E2E lane can drive it): the child's assessment page, not WhatsApp. Asserted in
-  # dashboard/tests/sa-letter-lists.service.test.js (the served battery, and the runner's passes and Back).
-  Scenario: With sa_letter_lists_v1 on, the letter names show every letter once, and start again only while the minute runs
-    Given sa_letter_lists_v1 is on
-    When a child takes the letter-name part in English or in Urdu
-    Then English shows the 26 letters A to Z once each, 13 capital and 13 small, in a mixed order, not alphabetical
-    And Urdu shows 38 letters once each in a mixed order: the 36 plain letters with noon ghunna (ں) and do-chashmi he (ھ), and no hamza or madda form
-    And the part keeps today's instruction, practice, title and minute, one card at a time
-    And a child who passes the last card with time left sees the first card again, and the list goes on until the minute ends
-    And a child who passes the last card after the minute is up, or whom the minute stops first, sees no repeat
-    And Back during a repeat undoes only that repeat's card, never a card of the first pass
-    And the part is a new task (en.letter_names26, ur.letter_names38) in the place the five-letter task had, in the auto and the coach-led lists
-
   @e2e @wip @draft @config-gated @P1 @CT319 @unit-only
   # Unit only (no E2E lane can drive it): the scoring sweep runs against a model. Asserted in
   # bot/tests/child-test/sa-letter-lists-score.test.js (the real scoring path, the clip and the model stand-ins)
@@ -1342,16 +1318,14 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And Results head the part "Letter names" / «حروف کے نام», and the leader dashboard shows each new list on its own row, never counted in the five-letter row
     And a recording of today's five-letter task is scored exactly as before
 
-  @e2e @wip @draft @config-gated @P2 @CT320 @unit-only
-  # Unit only (no E2E lane can drive it): the child's assessment page and the scoring sweep. Asserted in
-  # dashboard/tests/sa-letter-lists.service.test.js and bot/tests/child-test/sa-letter-lists-score.test.js.
-  Scenario: With sa_letters_plain_hamza on, the other Urdu letter activities show plain waw and ye
-    Given sa_letters_plain_hamza is on
-    When a child takes the Urdu Letters part (hear a letter, tap it) or reads the Urdu letter-sounds card aloud
-    Then waw-hamza (ؤ) is shown as plain waw (و) and ye-hamza (ئ) as plain ye (ی), in the card grid, the options and the letter asked for
-    And Jugnu asks for the plain letter with that letter's own recording, and no item ends up with two identical options
-    And the letter-name part and every English part are unchanged
-    And the letter-sounds recording is marked against the plain letters the child was shown
+  @e2e @wip @draft @config-gated @P2 @CT321 @unit-only
+  # Unit only (no E2E lane can drive it): the marks are the scoring sweep's, on a recording already uploaded. Asserted in
+  # bot/tests/child-test/sa-letter-lists-score.test.js (the real scoring path, the clip and the model stand-ins).
+  Scenario: With sa_letters_plain_hamza on, the Urdu letter-sounds card is marked against the plain waw and ye the child was shown
+    Given sa_letters_plain_hamza is on, so the Urdu letter-sounds card showed plain waw (و) and ye (ی) and the child's result says so
+    When the letter-sounds recording is scored
+    Then the card the model marks the recording against shows plain waw and ye, and no waw-hamza or ye-hamza
+    And a result that does not say so, as from every phone today, is marked against waw-hamza (ؤ) and ye-hamza (ئ) as before
 
 
   # ═══════════════ JUGNU, AND A SCHOOL WITH NOBODY ON ITS ROSTER ═══════════════
