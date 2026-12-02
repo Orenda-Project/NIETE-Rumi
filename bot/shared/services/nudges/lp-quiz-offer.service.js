@@ -112,6 +112,9 @@ const SKIP_REASONS_USED = [
   // At send time only: a cohort built late (the worker was down at 15:00, or the
   // switch went on in the evening) is due the moment it exists.
   'quiet_hours',
+  // At send time only: new quiz builds are switched off (app_settings quiz_new_builds), so a yes could only end in
+  // "could not start" (bd-x0339t).
+  'builds_off',
 ];
 
 // ─── flags ───────────────────────────────────────────────────────────────────

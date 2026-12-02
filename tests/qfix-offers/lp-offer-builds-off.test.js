@@ -61,6 +61,29 @@ test.each([['no row', undefined], ['on', 'on'], ['OFF in capitals', 'OFF'], ['a 
     expect(sends()).toBe(0);
   });
 
+test('the skip is RECORDED as a skip: the real store accepts builds_off, and the row ends skipped, not failed', async () => {
+  wire('off');
+  const outcome = await Offer.send({ ...ROW, context: { classes: [{ lessons: [{ lesson_id: 'L1' }] }] } }, { now: SEND_AT });
+  // The sweeper hands outcome.skipped to store.markSkipped (teacher-nudges.sweeper), which throws on a reason
+  // outside its closed list, and the sweeper then marks the row FAILED. Run it through the real store.
+  const row = { id: 'n-1', status: 'sending', context: { classes: [] } };
+  supabase.from.mockImplementation((table) => {
+    if (table === 'app_settings') return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { value: 'off' }, error: null }) }) }) };
+    const read = { select: () => read, eq: () => read, maybeSingle: async () => ({ data: row, error: null }) };
+    return {
+      ...read,
+      update: (patch) => {
+        const q = { eq: () => q, select: async () => { Object.assign(row, patch); return { data: [row], error: null }; } };
+        return q;
+      },
+    };
+  });
+  const Store = require('../../bot/shared/services/nudges/teacher-nudges.store');
+  await expect(Store.markSkipped(row.id, outcome.skipped)).resolves.toBe(true);
+  expect(row).toMatchObject({ status: 'skipped', context: { skip_reason: 'builds_off' } });
+  expect(Offer.SKIP_REASONS_USED).toContain('builds_off');
+});
+
 test('the offer\'s own switch still comes first', async () => {
   wire('off');
   delete process.env.LP_QUIZ_OFFER_ENABLED;

@@ -97,6 +97,9 @@ const SKIP_REASONS = Object.freeze([
   // 5+ tested children with a skill under the line (a small group is never spoken about).
   'no_class_list',
   'no_weak_skill',
+  // New quiz builds are switched off (app_settings quiz_new_builds, config/quiz-build-switch), so the LP quiz offer
+  // is not sent: a yes could only end in "could not start" (bd-x0339t).
+  'builds_off',
 ]);
 
 /** What a teacher can have answered. `class:<key>` is the list-row pick. */
