@@ -135,7 +135,7 @@ async function letterRun(page, ctx, lang, press, backAt = null) {
 }
 
 const until = {
-  off: (b) => !T(b, NEW.ur) && !T(b, NEW.en) && !(T(b, 'ur.letters') || {}).hamza_plain,
+  off: (b) => !!T(b, OLD.ur) && !T(b, NEW.ur) && !T(b, NEW.en) && !(T(b, 'ur.letters') || {}).hamza_plain,
   listsOn: (b) => !!T(b, NEW.ur) && !!T(b, NEW.en) && (b.ui || {}).back_button === true,
   listsOff: (b) => !!T(b, OLD.ur) && !T(b, NEW.ur) && (b.ui || {}).back_button === true,
   hamzaOn: (b) => (T(b, 'ur.letters') || {}).hamza_plain === true,
@@ -196,14 +196,16 @@ const runs = {
     });
   },
 
-  // CT317 (OFF): every coach battery, both rows removed and both rows false, served the same, today's tasks only
+  // CT317 (OFF): every coach battery, both rows removed and both rows false, served the same, today's tasks only. The
+  // five-letter task is served only with sa_rdf_w3_forms on (as on sandbox), so that row is set in both stages.
   async CT317(page, ctx) {
-    const unset = await P.withSwitches(ctx, { [LISTS]: null, [HAMZA]: null }, until.off, () => every(ctx, (f, b) => {
+    const W3 = { sa_rdf_w3_forms: true };
+    const unset = await P.withSwitches(ctx, { ...W3, [LISTS]: null, [HAMZA]: null }, until.off, () => every(ctx, (f, b) => {
       const bad = check.off(f, b);
       L.expect(!bad.length, f + ' (neither switch set): ' + bad.join('; '));
       return sha(b);
     }));
-    const off = await P.withSwitches(ctx, { [LISTS]: false, [HAMZA]: false }, until.off, () => every(ctx, (f, b) => {
+    const off = await P.withSwitches(ctx, { ...W3, [LISTS]: false, [HAMZA]: false }, until.off, () => every(ctx, (f, b) => {
       const bad = check.off(f, b);
       L.expect(!bad.length, f + ' (both false): ' + bad.join('; '));
       L.expect(sha(b) === unset[f], f + ' served ' + sha(b).slice(0, 12) + ' with both switches false, ' + unset[f].slice(0, 12) + ' with neither set');

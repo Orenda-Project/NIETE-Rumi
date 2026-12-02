@@ -815,7 +815,8 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
   # dashboard/tests/sa-letter-lists.service.test.js (all 16 served batteries byte for byte, every other switch off and the
   # sandbox's usual switches on). Driven on the web lane over HTTP: child-assess-engine/page-letter-lists.cjs.
   Scenario: With sa_letter_lists_v1 and sa_letters_plain_hamza off, every battery is served exactly as today
-    Given sa_letter_lists_v1 and sa_letters_plain_hamza are off
+    Given sa_rdf_w3_forms is on, as on sandbox, so the five-letter letter-name task is served
+    And sa_letter_lists_v1 and sa_letters_plain_hamza are off
     When a phone asks for each coach battery, in Urdu and in English
     Then each battery is the same as with neither switch set at all, with today's five-letter letter-name task in its place
     And no battery holds the new letter-name lists, a repeat, a list version or a plain-letter marker
