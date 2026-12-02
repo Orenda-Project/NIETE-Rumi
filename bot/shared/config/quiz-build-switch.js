@@ -2,12 +2,14 @@
 /**
  * One switch that stops every NEW quiz build: app_settings `quiz_new_builds` = "off".
  *
- * Read in two places, both before any model call:
+ * Read before any model call, and before any offer of a quiz that could not be made:
  *   - transcript-quiz-generate processQuiz: the one step that writes a quiz from a recording, a lesson plan or a
  *     class's evening round. A queued build is stopped when its job starts, and a redelivered job is checked again;
  *     a build already past the check finishes, and a written quiz that is only being handed over is never stopped.
  *   - transcript-quiz-offer processOffer: a recording's offer reads the lesson with the quiz model before any quiz
  *     job exists, so the first check alone would leave those calls running.
+ *   - quiz-retest-sweep: nobody asks for a retest, so none is made while builds are off.
+ *   - lp-quiz-offer send(): the 15:00 offer is not sent, since a yes could only end in "could not start".
  *
  * Only exactly "off" stops builds. No row, any other value, or a read that fails: builds run, and a failed read is
  * logged. Not cached, so a change reaches the next build at once.
