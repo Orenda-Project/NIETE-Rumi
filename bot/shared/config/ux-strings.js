@@ -2508,6 +2508,12 @@ const UX_STRINGS = {
     en: "You've reached today's limit for new quizzes, so I haven't made this one. I can make it tomorrow: send /quiz then and pick this lesson.",
     ur: 'آج کے نئے quiz کی حد پوری ہو گئی ہے، اس لیے یہ quiz نہیں بنایا گیا۔ یہ کل بن سکتا ہے: کل ⁦/quiz⁩ بھیجیں اور یہی سبق چنیں۔',
   },
+  // builds_off on a quiz from a RECORDING (config/quiz-build-switch): never started, so
+  // nothing about writing it; the lesson-plan line is lpQuizCouldNotStartLater.
+  tqCouldNotStartLater: {
+    en: 'I couldn’t start the quiz for this lesson just now — sorry. The problem was on my side, not your recording. Try it again from /quiz a little later.',
+    ur: 'معذرت، اس سبق کا quiz ابھی شروع نہیں ہو سکا۔ مسئلہ میری طرف سے تھا، آپ کی ریکارڈنگ میں نہیں۔ کچھ دیر بعد \u2066/quiz\u2069 سے دوبارہ کوشش کریں۔',
+  },
   tqCouldNotMakeModel: {
     en: 'Sorry — something went wrong on my side while writing the quiz for this lesson, so it could not be finished. The problem was not your recording. Send /quiz and pick this lesson to try again.',
     ur: 'معذرت — اس سبق کا quiz لکھتے ہوئے میری طرف سے خرابی ہو گئی، اس لیے یہ مکمل نہیں ہو سکا۔ مسئلہ آپ کی ریکارڈنگ میں نہیں تھا۔ دوبارہ کوشش کے لیے ⁦/quiz⁩ بھیجیں اور یہی سبق چنیں۔',
@@ -2925,6 +2931,12 @@ const UX_STRINGS = {
   tqFlowResultsFailedModel: {
     en: 'Something went wrong on my side while writing this quiz, so it could not be finished. The problem was not your recording. You can try again.',
     ur: '‏quiz لکھتے ہوئے میری طرف سے خرابی ہو گئی، اس لیے یہ مکمل نہیں ہو سکا۔ مسئلہ آپ کی ریکارڈنگ میں نہیں تھا۔ دوبارہ کوشش کی جا سکتی ہے۔',
+  },
+  // builds_off on a recording's quiz, on the /quiz lesson screen (config/quiz-build-switch): never
+  // started, so nothing about writing it.
+  tqFlowResultsFailedStart: {
+    en: 'This quiz could not be started on my side. The problem was not your recording. You can try again a little later.',
+    ur: 'یہ quiz میری طرف سے شروع نہیں ہو سکا۔ مسئلہ آپ کی ریکارڈنگ میں نہیں تھا۔ کچھ دیر بعد دوبارہ کوشش کی جا سکتی ہے۔',
   },
   // The chat's tqCouldNotMakeAuthor on the lesson screen: the questions never
   // passed our checks (validator_failed, and every row written before reasons
