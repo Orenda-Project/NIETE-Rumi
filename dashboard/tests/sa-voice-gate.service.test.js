@@ -45,7 +45,7 @@ describe('(a) the service worker\'s fetches', () => {
   });
 
   test('the worker\'s version moved on (sa-4)', () => {
-    expect(sw.CORE).toBe('sa-core-sa-52'); // sa-52: the English letter-sound picker's j in place of d (SESSION v36)
+    expect(sw.CORE).toBe('sa-core-sa-53'); // sa-53: sa-core.js, a repeat task's list again from the first card (letter lists v1)
   });
 });
 
