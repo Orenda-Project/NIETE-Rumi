@@ -4,3 +4,4 @@
 {"ts":"2026-11-30T10:51:48Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"efeccaaf-eb60-49c6-aa20-91b1c93ca8bb","sha":"c762445e5977","branch":"bd-q8wt5e.41-sbx","user":"Mah Noor"}
 {"ts":"2026-12-01T04:45:45Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.7.1","sha":"c762445e5977","branch":"bd-q8wt5e.41.2-sbx","user":"Mah Noor"}
 {"ts":"2026-12-01T04:45:55Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.7.1","sha":"c762445e5977","branch":"bd-q8wt5e.41.4-sbx","user":"Mah Noor"}
+{"ts":"2026-12-02T05:03:54Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.9.2","sha":"c762445e5977","branch":"bd-q8wt5e.41.4-sbx","user":"Mah Noor"}
