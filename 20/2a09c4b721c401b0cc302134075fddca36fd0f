@@ -1,0 +1,2 @@
+{"ts":"2026-12-02T09:55:46Z","hook":"post-commit","event":"armed","switch":"","detail":"features=observe spec_sync=true","sha":"202a09c4b721","branch":"bd-pen1nx-picks","user":"Mah Noor"}
+{"ts":"2026-12-02T10:01:29Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"observe=none-needed (temporary fixup commit squashed into the #6409 cherry-pick; it only keeps id-less scenarios parked as on staging)","sha":"202a09c4b721","branch":"bd-pen1nx-picks","user":"Mah Noor"}
