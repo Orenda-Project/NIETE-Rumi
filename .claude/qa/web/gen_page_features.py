@@ -447,6 +447,35 @@ EXTRA['teacher-home'].append(('../flows/teacher-home-class-link.cjs', [
     "    And no page error or 5xx happened",
     "",
 ]))
+# bd-q8wt5e.42 — the quiz home's foot (T709 "Open my portal", T995 "Try it as a student"), moved from training.feature;
+# its Gherkin is carried here like the other teacher-home flows', so a re-run of this generator keeps it.
+EXTRA['teacher-home'].append(('../flows/teacher-quiz-home-foot.cjs', [
+    "",
+    "  # The foot of the teacher's quiz home (moved from whatsapp/niete/training.feature, bd-q8wt5e.42): the quiz home is a page the",
+    "  # bot serves through the portal, so it is opened on the web lane; driver .claude/qa/web/flows/teacher-quiz-home-foot.cjs.",
+    "  @T709 @quiz @config-gated @wip @draft @P2",
+    "  Scenario: The teacher's quiz home has a way to the portal Home",
+    "    Given app_settings \"quiz_teacher_home_portal_link\" is true",
+    "    And I am a registered teacher who opened my quiz home from WhatsApp (\"quiz\", then \"Open my quiz home\")",
+    "    Then the foot of my quiz home has \"Open my portal\" (Urdu «اپنا پورٹل کھولیں»)",
+    "    When I tap \"Open my portal\"",
+    "    Then the portal opens already signed in as me, on my Home",
+    "    And a teacher who opened the quiz home from the portal's own card gets no such link (the browser's back is the way)",
+    "    # ADDED 2026-10-27: teacher-home.routes.js portalHref = PORTAL_URL/go/<app-login-link 'menu'>, the /portal",
+    "    # command's own 24 h link, minted on the server; the switch rides the page read (PAGE_KEYS). Off: the page and its",
+    "    # JSON are today's byte for byte. Unit: bot/tests/first-touch/teacher-home.portal-link.test.js.",
+    "",
+    "  # @T995 was @T1176 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.",
+    "  @T995 @web @quiz @config-gated @wip @draft @P1",
+    "  Scenario: With web_quiz_practice_play on, every teacher's quiz home offers \"Try it as a student\"",
+    "    Given app_settings \"web_quiz_practice_play\" is true",
+    "    When a teacher who is not a coach opens their quiz home",
+    "    Then the foot offers \"Try it as a student\", the grade-only practice join that writes nothing",
+    "    And the home's open event says whose home it is, coach or teacher, and never a name",
+    "    But with the switch off or absent only a coach or a leader is offered it, as before",
+    "    # teacher-home.routes.js practiceUrl (the switch read beside the user read) and roleTag.",
+    "    # Unit: bot/tests/first-touch/teacher-home.routes.test.js (\"Try it as a student\" for every teacher). @wip.",
+]))
 
 EXTRA['coach-portal'] = [EXTRA['coach-portal'], ('../flows/coach-school-card.cjs', [
     "  # The School card, with its switch (portal_coach_school_card) on and off. The driver waits for /config to agree",
@@ -535,7 +564,7 @@ EXTRA['coach-portal'] = [EXTRA['coach-portal'], ('../flows/coach-school-card.cjs
     "    And it shows no transcript and no \"Focus here\"",
     "    And no page error or 5xx happened",
     "",
-]), (None, [
+]), ('../flows/coach-lesson-plans.cjs', [
     "  # bd-4joiqz — the coach app's Lesson Plans tab: the teacher Lesson Plans pages, read as a leader. Written by hand; the",
     "  # web driver has no code for it yet (@draft). The full journey is teacher-lessons LDR01.",
     "  @LDR07 @draft",
@@ -552,6 +581,13 @@ EXTRA['coach-portal'] = [EXTRA['coach-portal'], ('../flows/coach-school-card.cjs
     "    Then /portal/teacher/lessons/all does not open for them",
     "",
 ])]
+
+# bd-q8wt5e.6.6 — driver code for the hand-written teacher-lessons and leader-portal scenarios. Their Gherkin is written by
+# hand in the specs and is NOT carried here yet (bd-q8wt5e.22: re-running this generator drops it), so these entries add
+# the drivers' requires only; the empty Gherkin lists keep the generated part of each spec as it is.
+EXTRA['teacher-lessons'] = [('../flows/teacher-lessons-fln.cjs', []), ('../flows/teacher-lessons-leaders.cjs', []),
+                            ('../flows/teacher-lessons-own.cjs', []), ('../flows/teacher-lessons-viewer.cjs', [])]
+EXTRA['leader-portal'] = [('../flows/leader-assess.cjs', [])]
 
 ROLE_TXT = {'teacher': 'demo teacher 0300' '0000911', 'coach': 'demo coach 0300' '0000901', 'principal': 'demo principal 0300' '0000902'}
 MODE_TXT = {'classic': 'the teacher app v2 and the coach app v2 are off', 'teacherV2': 'the teacher app v2 is on and the coach app v2 is off',

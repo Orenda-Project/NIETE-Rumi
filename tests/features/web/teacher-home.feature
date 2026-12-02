@@ -270,3 +270,28 @@ Feature: Teacher home, analytics, more and profile
     When children of the class finish the round and the teacher opens Home again
     Then the count reads «… بچوں نے آج شام کا کوئز کھیلا» above «شام کے راؤنڈ دیکھیں»
     And no page error or 5xx happened
+
+  # The foot of the teacher's quiz home (moved from whatsapp/niete/training.feature, bd-q8wt5e.42): the quiz home is a page the
+  # bot serves through the portal, so it is opened on the web lane; driver .claude/qa/web/flows/teacher-quiz-home-foot.cjs.
+  @T709 @quiz @config-gated @wip @draft @P2
+  Scenario: The teacher's quiz home has a way to the portal Home
+    Given app_settings "quiz_teacher_home_portal_link" is true
+    And I am a registered teacher who opened my quiz home from WhatsApp ("quiz", then "Open my quiz home")
+    Then the foot of my quiz home has "Open my portal" (Urdu «اپنا پورٹل کھولیں»)
+    When I tap "Open my portal"
+    Then the portal opens already signed in as me, on my Home
+    And a teacher who opened the quiz home from the portal's own card gets no such link (the browser's back is the way)
+    # ADDED 2026-10-27: teacher-home.routes.js portalHref = PORTAL_URL/go/<app-login-link 'menu'>, the /portal
+    # command's own 24 h link, minted on the server; the switch rides the page read (PAGE_KEYS). Off: the page and its
+    # JSON are today's byte for byte. Unit: bot/tests/first-touch/teacher-home.portal-link.test.js.
+
+  # @T995 was @T1176 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T995 @web @quiz @config-gated @wip @draft @P1
+  Scenario: With web_quiz_practice_play on, every teacher's quiz home offers "Try it as a student"
+    Given app_settings "web_quiz_practice_play" is true
+    When a teacher who is not a coach opens their quiz home
+    Then the foot offers "Try it as a student", the grade-only practice join that writes nothing
+    And the home's open event says whose home it is, coach or teacher, and never a name
+    But with the switch off or absent only a coach or a leader is offered it, as before
+    # teacher-home.routes.js practiceUrl (the switch read beside the user read) and roleTag.
+    # Unit: bot/tests/first-touch/teacher-home.routes.test.js ("Try it as a student" for every teacher). @wip.

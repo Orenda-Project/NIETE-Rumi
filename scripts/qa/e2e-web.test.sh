@@ -88,10 +88,15 @@ grep -q 'PORTAL_URL=http://localhost:\$port' "$ROOT/scripts/dev-portal.sh" \
 for drv in "$ROOT"/.claude/qa/web/features/*.cjs; do
   f=$(basename "$drv" .cjs); spec="$ROOT/tests/features/web/$f.feature"
   if [ ! -f "$spec" ]; then no "W10 $f has tests/features/web/$f.feature"; continue; fi
-  s_ids=$(grep -oE '^\s*@[A-Z]{2}[0-9]+' "$spec" | tr -d ' @' | sort -u | tr '\n' ' ')
+  # every @ID (letters then digits: TL01, LDR07, GOAL20) of the spec (bd-q8wt5e.6.6). The driver must drive every one that is
+  # not @obsolete, and may drive an @obsolete one (it is still reported), but nothing the spec does not name.
+  s_ids=$(grep -oE '^\s*@[A-Z]+[0-9]+' "$spec" | tr -d ' @' | LC_ALL=C sort -u | tr '\n' ' ')
+  live_ids=$(grep -E '^\s*@[A-Z]+[0-9]+' "$spec" | grep -v '@obsolete' | grep -oE '^\s*@[A-Z]+[0-9]+' | tr -d ' @' | LC_ALL=C sort -u | tr '\n' ' ')
   c_ids=$(node -e "console.log(require('$drv').scenarios.map(s=>s.id).sort().join(' ')+' ')" 2>/dev/null)
-  [ -n "$s_ids" ] && [ "$s_ids" = "$c_ids" ] && ok "W10 $f: spec and driver name the same scenarios" \
-    || no "W10 $f: spec and driver name the same scenarios" "spec [$s_ids] code [$c_ids]"
+  extra=$(comm -13 <(tr ' ' '\n' <<<"$s_ids" | LC_ALL=C sort -u) <(tr ' ' '\n' <<<"$c_ids" | LC_ALL=C sort -u) | tr '\n' ' ' | xargs)
+  missing=$(comm -23 <(tr ' ' '\n' <<<"$live_ids" | LC_ALL=C sort -u) <(tr ' ' '\n' <<<"$c_ids" | LC_ALL=C sort -u) | tr '\n' ' ' | xargs)
+  [ -n "$s_ids" ] && [ -z "$extra" ] && [ -z "$missing" ] && ok "W10 $f: spec and driver name the same scenarios" \
+    || no "W10 $f: spec and driver name the same scenarios" "driver runs, spec lacks [$extra] · spec has, driver lacks [$missing]"
 done
 # W11 — the portal is covered area by area: at least these drivers exist.
 for f in portal-login portal-smoke teacher-home teacher-lessons teacher-coaching teacher-training teacher-classes teacher-assessment coach-portal leader-portal portal-account web-quiz-child-page; do
@@ -174,5 +179,22 @@ chk "W17h commit-ledger-row.sh is called twice in all: the single-run record + t
 
 # W5 — wired into npm, like e2e:mock.
 chk "W5 npm run e2e:web" "$(node -p "require('$ROOT/package.json').scripts['e2e:web']" 2>/dev/null)" "bash scripts/qa/e2e-web.sh"
+
+# W26 — a parallel run given --run-id names its children <id>-<feature> (bd-kbo9h0.18.3.1): commit-e2e names the
+# portal run so promote-auto can find its results; without it a parent was always parallel-<time>.
+pr=$(bash "$SH" portal-login,teacher-lessons --parallel --run-id MYRUN --print-plan 2>&1 | sed -nE 's|^RUN_DIR=.*/||p' | sort | tr '\n' ' ')
+chk "W26 --parallel --run-id names the children" "$pr" "MYRUN-portal-login MYRUN-teacher-lessons "
+pn=$(bash "$SH" portal-login,teacher-lessons --parallel --print-plan 2>&1 | sed -nE 's|^RUN_DIR=.*/||p' | grep -c '^parallel-')
+chk "W26b no --run-id keeps parallel-<time>" "$pn" "2"
+
+# W27 — what a run writes itself (its ledger row, results, pending markers) never makes the NEXT row "dirty"
+# (bd-kbo9h0.18.3.2): in a parallel run the first child's row made every later row dirty, and promote-auto refuses a
+# dirty run. Same exclusions as the mock lane's ledger_row.py. Counted before/after, so other edits do not matter.
+w27res=$(mktemp); printf '{"feature":"portal-login","duration_ms":1,"results":[{"id":"PL01","status":"PASS"}]}' > "$w27res"
+dcount(){ bash "$SH" --row-from "$w27res" --run-id 20261201-0000-portal-login --commit abc123 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['dirty_files'])"; }
+LED="$ROOT/.claude/qa/ledgers/runs.jsonl"; cp "$LED" "$LED.w27"
+d0=$(dcount); echo '{"run_id":"w27"}' >> "$LED"; mkdir -p "$ROOT/.claude/.e2e-pending"; : > "$ROOT/.claude/.e2e-pending/w27.marker"
+d1=$(dcount); mv "$LED.w27" "$LED"; rm -f "$ROOT/.claude/.e2e-pending/w27.marker"
+[ -n "$d0" ] && chk "W27 the run's own ledger append and markers are not 'dirty'" "$d1" "$d0" || no "W27 could not read dirty_files" "d0=[$d0] d1=[$d1]"; rm -f "$w27res"
 
 echo; echo "  $PASS passed, $FAIL failed"; [ "$FAIL" -eq 0 ]

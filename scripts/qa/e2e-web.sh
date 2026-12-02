@@ -72,7 +72,11 @@ total_spec = max(len(spec_ids), len(rs))
 def git(*a):
     p = subprocess.run(["git", "-C", repo] + list(a), capture_output=True, text=True)
     return p.stdout.strip() if p.returncode == 0 else ""
-dirty = [l for l in git("status", "--porcelain").splitlines() if l.strip()]
+# The tree's cleanliness minus what a run writes itself (its ledger row, results, pending markers) — otherwise, in a
+# parallel run, the first child's row makes every later row "dirty" and promote-auto refuses the run (bd-kbo9h0.18.3.2).
+# Same exclusions as the engine's ledger_row.py.
+dirty = [l for l in git("status", "--porcelain", "--", ".", ":(exclude).claude/qa/ledgers", ":(exclude).claude/qa/results",
+                        ":(exclude).claude/.e2e-pending").splitlines() if l.strip()]
 row = {
     "run_id": run_id,
     "ts": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -134,7 +138,8 @@ if [ -n "$PARALLEL" ]; then
   passthru=""; [ -n "$REQ_HEADED" ] && passthru="--headed"; [ -n "$KEEP" ] && passthru="$passthru --keep"
   # ONE run: its children share one run id (<this>-<feature>, like run-suite.sh's BASE_ID-<feature>) and commit
   # nothing themselves (E2E_NO_COMMIT=1) — the parent commits every row once, after the last child finishes.
-  PRUN="parallel-$(date +%Y%m%d-%H%M%S)"
+  # A caller's --run-id names the run (commit-e2e: <stamp>-web, so promote-auto finds its results — bd-kbo9h0.18.3.1).
+  PRUN="${RUN_ID:-parallel-$(date +%Y%m%d-%H%M%S)}"
 
   if [ -n "$PLAN" ]; then
     echo "PARALLEL=$NPAR"
