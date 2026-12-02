@@ -30,6 +30,10 @@ niete_lp612_segments
 pre_generated_lps
 lesson_plan_catalog
 
+# the video library: the lesson bank a teacher sends a class (student_videos — grade, subject, topic, link; the same for
+# every teacher). Without it the video scenarios read "absent from the seed" (bd-kbo9h0.24)
+student_videos
+
 # settings
 app_settings
 region_features

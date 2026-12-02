@@ -327,10 +327,20 @@ down() {
   return 0
 }
 
-sandbox_ref() {   # one source of truth with the DB tooling (same lookup as provision-local-keys.sh)
-  local line
+# Which database the baseline and the seed are copied FROM: the sandbox (default), or the staging database when asked
+# by name — LOCAL_DB_SOURCE_ENV=staging (bd-kbo9h0.24: the sandbox DB missed migrations the repo's guards require).
+# Nothing else: production is never a source, whatever is asked.
+source_env() {
+  case "${LOCAL_DB_SOURCE_ENV:-sandbox}" in
+    sandbox|staging) printf '%s' "${LOCAL_DB_SOURCE_ENV:-sandbox}" ;;
+    *) log "REFUSED: LOCAL_DB_SOURCE_ENV='${LOCAL_DB_SOURCE_ENV}' — only sandbox or staging can be a source. Nothing written."; exit 3 ;;
+  esac
+}
+
+sandbox_ref() {   # the SOURCE database's project ref; one source of truth with the DB tooling (provision-local-keys.sh)
+  local line env; env=$(source_env) || exit 3
   line=$(grep -E '^ENV_REFS' "$REPO/.claude/qa/shared/niete_training_db.py" 2>/dev/null | head -1)
-  printf '%s' "$line" | sed -nE 's/.*"sandbox": "([a-z0-9]+)".*/\1/p'
+  printf '%s' "$line" | sed -nE "s/.*\"$env\": \"([a-z0-9]+)\".*/\\1/p"
 }
 
 dump_bin() {   # pg_dump/pg_restore at least as new as the sandbox's Postgres 17: libpq's (18) when present
@@ -348,18 +358,19 @@ sandbox_source() {
   local url="${1:-}" what="$2"
   if [ -z "$url" ]; then
     # -p names the project, so this works from any checkout (a worktree is not `railway link`ed).
-    url=$(railway variables -p "${LOCAL_DB_RAILWAY_PROJECT:-NIETE-Rumi Staging}" -s bot --environment sandbox --kv 2>/dev/null \
+    url=$(railway variables -p "${LOCAL_DB_RAILWAY_PROJECT:-NIETE-Rumi Staging}" -s bot --environment "$(source_env)" --kv 2>/dev/null \
       | sed -nE 's/^DATABASE_URL=(.*)$/\1/p' | tr -d '"') || true
   fi
   [ -n "$url" ] || { log "no $what source: log in to railway (the sandbox DATABASE_URL) — railway login"; exit 3; }
   if [ "${LOCAL_DB_TEST_LOCAL_SOURCE:-}" = 1 ] && printf '%s' "$url" | grep -qE '^postgres(ql)?://[^@]*@127\.0\.0\.1:'; then
     printf '%s' "$url"; return 0
   fi
-  local want ref
-  want=$(sandbox_ref); [ -n "$want" ] || want="olvritwoqujtjvwfulbh"
+  local want ref env; env=$(source_env) || exit 3
+  want=$(sandbox_ref); [ -n "$want" ] || { [ "$env" = sandbox ] && want="olvritwoqujtjvwfulbh"; }
+  [ -n "$want" ] || { log "REFUSED: no project ref for the $env source (ENV_REFS). Nothing written."; exit 3; }
   ref=$(printf '%s' "$url" | sed -nE 's#^postgres(ql)?://postgres\.([a-z0-9]+):.*#\2#p')
   [ -n "$ref" ] || ref=$(printf '%s' "$url" | sed -nE 's#.*@db\.([a-z0-9]+)\.supabase\.co.*#\1#p')
-  if [ "$ref" != "$want" ]; then log "REFUSED: $what source is project '${ref:-?}', not the sandbox ($want). Nothing written."; exit 3; fi
+  if [ "$ref" != "$want" ]; then log "REFUSED: $what source is project '${ref:-?}', not the $env ($want). Nothing written."; exit 3; fi
   printf '%s' "$url" | sed -E 's#(pooler\.supabase\.com):6543#\1:5432#'   # session pooler: pg_dump needs a session
 }
 
@@ -487,7 +498,7 @@ rows = {}
 for line in os.environ["PULL_COUNTS"].splitlines():
     if "=" in line:
         k, v = line.split("=", 1); rows[k] = int(v) if v.isdigit() else v
-json.dump({"source": "sandbox:" + ref, "pulled_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+json.dump({"source": os.environ.get("LOCAL_DB_SOURCE_ENV", "sandbox") + ":" + ref, "pulled_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
            "tables_sha": tsha, "dump_sha": dsha, "rows": rows,
            "files": json.loads(os.environ.get("PULL_FILES") or "{}")}, open(out, "w"), indent=1)
 MANIFEST
@@ -591,11 +602,14 @@ baseline() {
   mkdir -p "$(dirname "$out")"
   local tmp="$out.tmp.$$"
   {
-    echo "-- NIETE sandbox schema baseline (project $want), schema only — no rows."
+    echo "-- NIETE $(source_env) schema baseline (project $want), schema only — no rows."
     echo "-- Regenerate: bash bot/scripts/e2e/local-db.sh baseline · dumped $(date -u +%Y-%m-%dT%H:%MZ)"
     "$dump" "$url" --schema-only --schema=public --no-owner --no-comments --no-publications --no-subscriptions \
       | grep -vE '^\\(un)?restrict ' \
-      | grep -vE '^CREATE SCHEMA public;$|^COMMENT ON SCHEMA public '
+      | grep -vE '^CREATE SCHEMA public;$|^COMMENT ON SCHEMA public ' \
+      | sed -E 's/public\.vector([^_a-zA-Z0-9]|$)/extensions.vector\1/g'
+    # ^ a source that keeps pgvector in public (the staging DB) dumps public.vector; the local cluster installs vector in
+    #   extensions (local-db-bootstrap.sql), as Supabase does — written so either source builds (bd-kbo9h0.24).
   } > "$tmp" || { rm -f "$tmp"; log "pg_dump failed"; exit 3; }
   mv "$tmp" "$out"
   [ "$out" = "$REPO/supabase/baseline/schema.sql" ] && stamp_migrations   # the committed copy: what it already carries
