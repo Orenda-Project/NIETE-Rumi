@@ -124,11 +124,6 @@ features:
     - bot/shared/handlers/exam-checker.handler.js
     - bot/shared/routes/exam-generator-endpoint.js
     - bot/shared/routes/exam-confirm-endpoint.js
-    - bot/shared/routes/assessment-gen-endpoint.js
-    - bot/shared/routes/assessment-gen-callback.routes.js
-    - bot/shared/routes/internal-assessment-view.routes.js    # a finished paper's questions for the portal paper page (bd-fmf24g.31)
-    - bot/shared/services/assessment-*.service.js
-    - bot/shared/services/assessment/**                     # the generator the assessment routes call (bd-gr4fy.8 map gap)
     - bot/workers/exam-grading.worker.js
     - bot/workers/quiz-job-handler.js
     - bot/shared/templates/quiz-report.template.js
@@ -172,14 +167,16 @@ features:
     # (10 services + the author worker), so every change to it armed the SAFE
     # subset and authored no spec. Reached from pakistan-lp-endpoint.js and
     # text-message.handler.js, both already lesson-plan.
-    - bot/shared/services/lp612-*.service.js
-    # Not every module on that lane carries the `.service.js` suffix, and the glob above
-    # misses the ones that do not. The pre-gate Latin-honorific normaliser is required only
-    # by lp612-author.service.js, so it is lesson-plan-owned like the rest of the lane.
-    - bot/shared/services/lp612-latin-honorific.js
-    # The delivery ledger (one row per 6-12 lesson a teacher received) — written by the
-    # serving path, read by the /quiz lp612 provider (training owns quiz/**).
-    - bot/shared/services/lp612-deliveries.store.js
+    # Matched by PREFIX, not by suffix (bd-2dpco): the survey's shared constants
+    # landed as `lp612-feedback.shared.js` when the feedback file was split, and a
+    # `lp612-*.service.js` glob silently did not own it — an unmapped file arms the
+    # SAFE subset and authors no spec. The same gap had already been patched twice
+    # by hand (the pre-gate Latin-honorific normaliser `lp612-latin-honorific.js`,
+    # and the delivery ledger `lp612-deliveries.store.js`, written by the serving
+    # path and read by the /quiz lp612 provider). The lane is the `lp612-` prefix;
+    # a sibling of it is not a different feature because someone chose a different
+    # suffix.
+    - bot/shared/services/lp612-*.js
     - bot/workers/lp612-*.worker.js
     # The vendored authoring/rendering engine behind that lane: the author briefs,
     # the diagram type manifest, the linter, the renderer.
@@ -237,6 +234,12 @@ features:
     - bot/shared/services/language-detector.service.js
     - bot/shared/services/urdu-tts-normalizer.js
     - bot/shared/services/elevenlabs.service.js
+    # The voice gateway: every synthesised voice note asks it, and configuration
+    # (TTS_PROVIDER, TTS_PROVIDER_<USE_CASE>[_<SITE>]) decides which vendor and
+    # voice speaks and how the text is prepared for it. Owned here like the
+    # ElevenLabs service it now fronts; the surfaces that speak through it are
+    # listed under `shared:` below.
+    - bot/shared/services/tts/**
 
   status:
     - bot/shared/services/status/**
@@ -256,8 +259,8 @@ features:
     - bot/shared/handlers/observe-command.handler.js
     - bot/shared/handlers/observe-visit-flow.handler.js
     - bot/shared/routes/observe-mewaka-endpoint.js
-    - bot/shared/routes/observe2-form-endpoint.js       # observe2's live field form (the parts, the seal, CONTINUE)
     - bot/shared/routes/observe2-check-endpoint.js      # observe2's check Flow + the brief (sandbox)
+    - bot/shared/routes/observe2-form-endpoint.js       # observe2's live field form (the parts, the seal, CONTINUE)
     - bot/docs/flows/observe-*.json
     - bot/shared/templates/observe-*.js
     - bot/shared/templates/observation-report.template.js
@@ -276,6 +279,7 @@ features:
     - bot/workers/attendance-*.worker.js
     - bot/shared/services/roster/**                         # register photos -> a class roster (bd-gr4fy.8 map gap)
     - bot/shared/routes/roster-flow-endpoint.js             # the roster Flow that calls it
+    - bot/shared/services/classes/**                        # ClassService: classes, rosters, enrolments (bd-5b3u70.18)
 
   # The coach's five-minute child test (/egra), epic bd-s1oo0, sandbox only, all @wip until driven.
   # Module layout: golive CONTRACT.md §1 (06_Logs & Misc/Reports/Active/EGRA Student Assessment - Sep 2026).
@@ -306,12 +310,12 @@ shared:
   bot/shared/services/whatsapp.service.js: "*"
   bot/shared/services/region-features.service.js: "*"
   bot/shared/config/region-config.js: "*"
-  # bd-gr4fy.8 map gaps, attributed by the real require graph (audit_feature_map.py, 6 Oct 2026).
-  bot/shared/config/lp612-flags.js: [coaching, lesson-plan, menu, observe, status, training]
-  bot/shared/services/lp-vision-ocr.service.js: [coaching, lesson-plan, menu, observe, training]
-  bot/shared/services/voice-attendance.service.js: [attendance, coaching, lesson-plan, menu, training]
   # Every LLM job's model id (lesson plans, coaching, quiz, child-test scoring, …).
   bot/shared/config/model-registry.js: "*"
+  # bd-gr4fy.8 map gaps, attributed by the real require graph (audit_feature_map.py, 6 Oct 2026).
+  bot/shared/config/lp612-flags.js: [child-test, coaching, lesson-plan, menu, observe, status, training]
+  bot/shared/services/lp-vision-ocr.service.js: [child-test, coaching, lesson-plan, menu, observe, training]
+  bot/shared/services/voice-attendance.service.js: [attendance, child-test, coaching, lesson-plan, menu, training]
   # The template sender behind the portal's "Send on WhatsApp" (lesson plan, paper, coaching report, observation)
   # and the closed-window coaching report, incl. its clip and "Make a quiz" siblings (bd-pdwwk4.2).
   bot/shared/services/share-send.service.js: [coaching, lesson-plan, observe, training]
@@ -392,6 +396,11 @@ shared:
     [coaching, observe]
   bot/shared/services/coaching/report-v2/score-adapters/**:
     [coaching, observe]
+  # The observation-score band rule (Excellent … Needs support). Read by the
+  # report-v2 hero template, the coaching card and the voice note, so it has
+  # the report's owners.
+  bot/shared/config/score-bands.js:
+    [coaching, observe]
   bot/shared/services/exam-checker/**:
     [coaching, training]
   bot/shared/services/queue/**:
@@ -453,6 +462,20 @@ shared:
   bot/shared/services/conversation-state.service.js:
     [menu, status, training]
   bot/shared/services/elevenlabs.service.js:
+    [coaching, language, lesson-plan, observe, registration]
+  # The voice gateway took over every call site of the ElevenLabs/AudioService
+  # speech seam above, so it carries the same reach. Its direct requirers are
+  # voice-message.handler.js (voice replies — lesson-plan by voice, language
+  # switch, name retry), coaching/reflective-conversation.service.js (question,
+  # closer) and coaching/report-generator.service.js (report voice note; observe
+  # reaches it through coaching-orchestrator), feature-registration.service.js
+  # (the spoken name question), plus reading/voice-feedback.service.js and
+  # video/video-script.service.js, which are not_covered surfaces. The graph also
+  # reaches it from menu, status and training, but only through
+  # student-mode.service.js importing feature-registration.service.js, which
+  # never asks for a voice on those paths — the same edges elevenlabs.service.js
+  # is deliberately not mapped for.
+  bot/shared/services/tts/**:
     [coaching, language, lesson-plan, observe, registration]
   bot/shared/services/feature-intro.service.js:
     [coaching, lesson-plan, menu]
@@ -545,6 +568,12 @@ not_covered:
   bot/shared/services/student-video-feedback.service.js: "Student video feedback — no feature file"
   bot/shared/routes/student-videos-endpoint.js: "Student video feedback — no feature file"
   bot/shared/constants/feature-videos.js: "Feature intro videos — no feature file"
+
+  bot/shared/routes/assessment-gen-endpoint.js: "Assessment generator (topic/board papers) — training.feature has no paper scenario; the portal side is the web lane's teacher-assessment (bd-nkx9me)"
+  bot/shared/routes/assessment-gen-callback.routes.js: "Assessment generator (topic/board papers) — training.feature has no paper scenario; the portal side is the web lane's teacher-assessment (bd-nkx9me)"
+  bot/shared/routes/internal-assessment-view.routes.js: "Assessment generator (topic/board papers) — training.feature has no paper scenario; the portal side is the web lane's teacher-assessment (bd-nkx9me)"
+  bot/shared/services/assessment-*.service.js: "Assessment generator (topic/board papers) — training.feature has no paper scenario; the portal side is the web lane's teacher-assessment (bd-nkx9me)"
+  bot/shared/services/assessment/**: "Assessment generator (topic/board papers) — training.feature has no paper scenario; the portal side is the web lane's teacher-assessment (bd-nkx9me)"
 
   bot/shared/handlers/homework-trigger.js: "Homework bundles — no homework.feature"
   bot/shared/routes/homework-request-endpoint.js: "Homework bundles — no homework.feature"
@@ -725,6 +754,10 @@ web:
       portal/src/portal/pages/PortalClasses.tsx: [TK02]
       dashboard/routes/portal-teacher-attendance.routes.js: [TK01, TK02]
       dashboard/routes/attendance.routes.js: [TK01, TK02]
+      # The class screens save through the bot (portal route → internal API → ClassService: classes, students,
+      # class_enrollments). A change to it runs the scenarios that save through it, and the commit-time sync is told
+      # they cover its writes (spec_sync data_writes[] → a data step there; data E2E, bd-5b3u70.18).
+      bot/shared/services/classes/class.service.js: [TK03, TK04, TK05, TK06]
     teacher-assessment:
       portal/src/portal/teacher/assessment/**: [TA01]
       portal/src/portal/newui/assessment/**: [TA01]
@@ -801,6 +834,9 @@ web:
       - dashboard/routes/portal-fln.routes.js
       - dashboard/services/fln-corpus.service.js
       - dashboard/lib/fln-access.js
+      # bot services this area saves through (portal -> /api/internal -> bot); data E2E, bd-5b3u70.19
+      - bot/shared/services/lp-in-app-feedback.service.js
+      - bot/shared/services/nudges/lp-coaching-ask.service.js
     teacher-coaching:
       - portal/src/portal/teacher/coaching/**
       - portal/src/portal/teacher/observations/**
@@ -809,39 +845,71 @@ web:
       - portal/src/portal/components/RecordingBar.tsx
       - portal/src/portal/components/coaching/**
       - dashboard/routes/portal-teacher-coaching.routes.js
+      # bot services this area saves through (portal -> /api/internal -> bot); data E2E, bd-5b3u70.19
+      - bot/shared/services/coaching/live-moves/**
+      - bot/shared/services/coaching/portal-class-check.js
+      - bot/shared/services/coaching/portal-coaching.service.js
+      - bot/shared/services/observe/portal-observe.service.js
+      - bot/shared/services/quiz/report-page-quiz.js
     teacher-training:
       - portal/src/portal/teacher/training/**
       - portal/src/portal/pages/PortalTraining*.tsx
       - portal/src/portal/pages/PortalVideo*.tsx
       - portal/src/portal/newui/training/**
+      # bot services this area saves through (portal -> /api/internal -> bot); data E2E, bd-5b3u70.19
+      - bot/shared/services/training/band-selection.service.js
+      - bot/shared/services/training/capstone-delivery.service.js
+      - bot/shared/services/training/certificate.service.js
+      - bot/shared/services/training/certificate-pdf.service.js
+      - bot/shared/services/training/quiz-delivery.service.js
     teacher-classes:
       - portal/src/portal/teacher/classes/**
       - portal/src/portal/teacher/attendance/**
       - portal/src/portal/pages/PortalClasses.tsx
       - dashboard/routes/portal-teacher-attendance.routes.js
       - dashboard/routes/attendance.routes.js
+      - bot/shared/services/classes/class.service.js     # the bot service the class screens save through (bd-5b3u70.18)
     teacher-assessment:
       - portal/src/portal/teacher/assessment/**
       - portal/src/portal/pages/PortalAssessment.tsx
       - portal/src/portal/pages/ClassicAssessment.tsx
       - portal/src/portal/pages/PortalReadingAssessment*.tsx
       - portal/src/portal/newui/assessment/**
+      # bot services this area saves through (portal -> /api/internal -> bot); data E2E, bd-5b3u70.19
+      - bot/shared/services/assessment/assessment-request.service.js
     fde-board-pattern:
       - portal/src/portal/teacher/assessment/**        # the door, Check and make, the refusals the app shows
       - dashboard/services/assessment.service.js       # the proxy: pattern/scope, errorCode, 409 passthrough
       - dashboard/lib/assessment-rate-limit.js         # the soft limit (FB06/FB07)
+      # bot services this area saves through (portal -> /api/internal -> bot); data E2E, bd-5b3u70.19
+      - bot/shared/services/assessment/assessment-request.service.js
     web-quiz-child-page:
       - dashboard/routes/web-quiz.routes.js            # /q/<code>: the server-rendered page, og tags, the API proxy to the bot
       - dashboard/routes/web-quiz-class-link.js
       - dashboard/public/wq/**                       # wq.js and friends: the child's page itself
+      # bot services this area saves through (portal -> /api/internal -> bot); data E2E, bd-5b3u70.19
+      - bot/shared/services/quiz/web-quiz*.js
+      - bot/shared/services/quiz/story-teacher.service.js
     coach-portal:
       - portal/src/portal/coach/**
       - dashboard/services/coach-v2.service.js
+      # bot services this area saves through (portal -> /api/internal -> bot); data E2E, bd-5b3u70.19
+      - bot/shared/services/coaching/portal-coaching.service.js
+      - bot/shared/services/observe/portal-observe.service.js
+      - bot/shared/services/observe/observe-schedule.service.js
+      - bot/shared/services/observe/observe-school-admin.service.js
+      - bot/shared/services/observe/observe-teacher-admin.service.js
+      - bot/shared/services/observe/teacher-edit-commit.service.js
     leader-portal:
       - portal/src/portal/pages/Leader*.tsx
       - portal/src/portal/pages/SchoolAnalytics.tsx
       - portal/src/portal/pages/SchoolLessons.tsx
       - dashboard/routes/portal-child-test.routes.js
+      # bot services this area saves through (portal -> /api/internal -> bot); data E2E, bd-5b3u70.19
+      - bot/shared/services/observe/observe-schedule.service.js
+      - bot/shared/services/observe/observe-school-admin.service.js
+      - bot/shared/services/observe/observe-teacher-admin.service.js
+      - bot/shared/services/observe/teacher-edit-commit.service.js
     portal-account:
       - portal/src/portal/pages/PortalAccount.tsx
       - portal/src/portal/pages/PortalPrivacy.tsx

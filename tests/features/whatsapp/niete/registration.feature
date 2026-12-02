@@ -143,7 +143,7 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # A Principal is granted directly (operator, 2026-10-16) — it opens her school's My Patch.
     # @destructive: creates/updates the account.
 
-  @e2e @flow @destructive @P1
+  @e2e @flow @destructive @P1 @R30
   Scenario: Searching a school's EMIS code links the account to that school
     Given the NIETE bot chat is open
     And I am a fresh test teacher on the ROLE_SCHOOL screen
@@ -179,8 +179,11 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # Operator, 2026-10-16: she can never add a school; she finishes without one and the school
     # features stay locked until a coach links her.
 
-  @e2e @flow @negative @P3 @wip
+  @obsolete @e2e @flow @negative @P3 @wip @R31
   Scenario: A search that matches nothing offers only "My school isn't here"
+    # OBSOLETE 2026-12-01 (bd-kbo9h0.19): a duplicate of R13, whose walk searches a school that does not exist and
+    # checks that "My school isn't here" is the only way out (evidence onlyWayOut) before finishing. Kept (not
+    # deleted) for the audit trail; proposed for deletion.
     Given the NIETE bot chat is open
     And I am on the ROLE_SCHOOL screen
     When I search "zzqx no such school"
@@ -194,8 +197,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
   # slash near-misses never opened the Flow, and a new number got no welcome at all.
   # Sender: services/registration-invite.service.js. Matcher: utils/registration-intent.js.
 
-  @e2e @wip @draft @flow @P1 @R14
+  @e2e @flow @P1 @R14
   Scenario Outline: Every way of asking to register opens the registration Flow
+    # Verified on mock (2026-12-01, run 20261201-062807-12053e8-mock, commit 12053e8) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am not yet registered
     When I send "<message>"
@@ -230,7 +234,7 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     And I am a fresh test number that has never messaged the bot
     When I send "Assalam o alaikum, can you help me plan a lesson?"
     Then the bot answers my message first
-    And after the answer the bot sends the registration Flow
+    And after the answer the bot sends a "One more thing" registration Flow that does not greet me again
     When I send another message without registering
     Then the bot answers it and does not send the registration Flow again
     # text-message.handler.js handleTextMessage → offerRegistrationAfterReply →
@@ -238,8 +242,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # registered teacher, a child's quiz handset, or during an account-lookup outage.
     # @destructive: stamps registration_started_at on the account.
 
-  @e2e @wip @draft @flow @P2 @R17
+  @e2e @flow @P2 @R17
   Scenario: /portal from someone not yet registered opens the registration Flow
+    # Verified on mock (2026-12-01, run 20261201-062807-12053e8-mock, commit 12053e8) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am not yet registered
     When I send "/portal"
@@ -248,8 +253,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # Before 2026-10-16 /portal handed an unregistered sender a setup link for an account
     # with no name, role or school behind it. Registered teachers are unchanged.
 
-  @e2e @wip @draft @flow @P2 @R18
+  @e2e @flow @P2 @R18
   Scenario Outline: A feature that needs a school asks an unregistered person to register first
+    # Verified on mock (2026-12-01, run 20261201-062807-12053e8-mock, commit 12053e8) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am not yet registered
     When I send "<command>"
@@ -309,6 +315,28 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # not — except an admin-set coach/AEO, whose schools are allocated. The form's INIT pre-fills
     # what is on file, so she only picks the school.
 
+  # ═══════════ ADDED 2026-10-19 · one greeting, not two (code-grounded, not yet driven live) ═══════════
+  # Sandbox, 2026-10-19: a brand-new person who said "hi" got the general AI reply AND the invite —
+  # two greetings. utils/greeting.js isGreetingOnly; the greeting door in text-message.handler.js.
+
+  @e2e @wip @draft @flow @P1 @destructive @R22
+  Scenario Outline: A greeting-only first message gets one message — the welcome invite
+    Given the NIETE bot chat is open
+    And I am a fresh test number that has never been offered the registration form
+    When I send "<greeting>"
+    Then the bot sends exactly one message: a "Welcome to NIETE" registration Flow that names lesson plans, feedback on a recorded lesson and teacher training
+    And it does not also send a general chat reply
+    When I send "<greeting>" again
+    Then the bot answers it as usual and does not send the registration Flow again
+    Examples:
+      | greeting          |
+      | hi                |
+      | Assalam o alaikum |
+      | السلام علیکم      |
+    # "aoa lesson plan chahiye" is NOT greeting-only: it is answered, then R16's follow-up invite.
+    # @destructive: stamps users.registration_started_at (reset it to test again on one number).
+
+
   @e2e @wip @draft @flow @P1 @destructive @R23
   Scenario Outline: A lesson-plan first message gets the catalogue alone; the registration Flow comes on a later turn
     # SPEC_FTUE §12 (NIETE row): «registration Flow after, not with, the plan». Behind REGISTRATION_AFTER_PLAN=true on the
@@ -341,8 +369,12 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
   # bd-apnnh2.28.4: a Yes links only an unused account, so the question about a silent one (used before, quiet for
   # over 30 days) ends with the same request for a check, whatever the include-active setting says (R33).
 
-  @e2e @wip @draft @flow @P1 @destructive @R24
+  # Data steps (bd-5b3u70.8, data E2E): "no other teacher's account is added, changed or removed" and "no number has two
+  # accounts" are read from the run's own database around Finish; her new account and the "other account" are the
+  # scenario's own. Off the run's own database they read NOT CHECKED in the evidence and never decide the verdict.
+  @e2e @flow @P1 @destructive @R24
   Scenario: A first-time registrant next to an unused account in her name is asked "Is this you?"
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am a fresh test teacher with the "Is this you?" switch on for my account
     And my school has one unused account in my name, made with a number ending in 47
@@ -350,48 +382,62 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     Then the next screen asks "Is this you?" with my first name, the school and the digits 47
     And it shows nothing else about that account
 
-  @e2e @wip @draft @flow @P1 @destructive @R25
+  @e2e @flow @P1 @destructive @R25 @data
   Scenario: Yes on an unused account links my number to it
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given I was asked "Is this you?" about an unused account at my school
     When I answer "Yes, it's mine" and finish the Flow
     Then registration completes on that account, which now opens with my number
     And the welcome ends "This number is now linked to your existing account."
     And the empty account my phone had just made is retired
+    And no other teacher's account is added, changed or removed
+    And no number has two accounts
 
-  @e2e @wip @draft @flow @P2 @R26
+  @e2e @flow @P2 @R26 @data
   Scenario Outline: An answer that cannot be acted on safely asks for a check and moves nothing
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given I was asked "Is this you?" about <the account> at my school
     When I answer "<answer>" and finish the Flow
     Then registration completes on my own account and both accounts keep their numbers
     And the welcome ends "I've asked for that account to be checked. If it's yours, it will be linked to this number."
+    And no other teacher's account is added, changed or removed
+    And no number has two accounts
 
     Examples:
       | the account                              | answer         |
       | an unused account                        | I'm not sure   |
       | an account that holds a training record  | Yes, it's mine |
 
-  @e2e @wip @draft @flow @P2 @R27
+  @e2e @flow @P2 @R27 @data
   Scenario: No keeps both accounts
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given I was asked "Is this you?" about an unused account at my school
     When I answer "No, it's someone else's" and finish the Flow
     Then registration completes on my own account and the other account is unchanged
     And the welcome is the usual one, with no line about another account
+    And no other teacher's account is added, changed or removed
+    And no number has two accounts
 
-  @e2e @wip @draft @flow @negative @P2 @R28
+  @e2e @flow @negative @P2 @R28
   Scenario: An account used in the last 30 days is never offered
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given I am a fresh test teacher with the "Is this you?" switch on for my account
     And my school has an account in my name that sent a message 3 days ago
     When I open the registration Flow, type my name and pick that school
     Then the next screen is the classes screen, with no "Is this you?" question
 
-  @e2e @wip @draft @flow @edge @P3 @R29
+  @e2e @flow @edge @P3 @R29 @data
   Scenario: A session opened on the previous form finishes without the question
+    # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
     Given I opened the registration Flow before v6 was published, and my school has an unused account in my name
     When I pick that school and finish the Flow
     Then the next screen after the school is the classes screen, and registration completes as before
+    And no other teacher's account is added, changed or removed
+    And no number has two accounts
 
-  @e2e @wip @draft @flow @P2 @R32
+  @e2e @flow @P2 @R32
   Scenario: With accounts in use included, an account used in the last 30 days is asked about, and a Yes asks for a check
+    # Verified on mock (2026-12-02, run 20261202-054944-4ec45e8-mock, commit 4ec45e8) — promoted by promote-auto
     Given I am a fresh test teacher with the "Is this you?" switch and the include-active setting on for my account
     And my school has an account in my name that sent a message 3 days ago
     When I open the registration Flow, type my name and pick that school
@@ -400,8 +446,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     Then registration completes on my own account and both accounts keep their numbers
     And the welcome ends "I've asked for that account to be checked. If it's yours, it will be linked to this number."
 
-  @e2e @wip @draft @flow @P2 @R33
+  @e2e @flow @P2 @R33
   Scenario: An account used before and quiet for over 30 days is asked about with a request for a check, and a Yes goes to a person
+    # Verified on mock (2026-12-02, run 20261202-054944-4ec45e8-mock, commit 4ec45e8) — promoted by promote-auto
     Given I am a fresh test teacher with the "Is this you?" switch on for my account
     And my school has an account in my name that sent its last message 45 days ago
     When I open the registration Flow, type my name and pick that school

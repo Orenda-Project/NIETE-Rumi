@@ -1,6 +1,12 @@
 Feature: Web child quiz page on the portal
   A child opens the quiz link the teacher forwarded and plays it on a web page,
   in WhatsApp's in-app browser or the phone's own browser.
+  # Web lane: `npm run e2e:web -- web-quiz-child-page` drives the @WQnn scenarios (driver .claude/qa/web/features/web-quiz-child-page.cjs)
+  # on the demo seed's quiz AB12CD (bot/scripts/e2e/portal-demo-seed.js). Scenarios without a @WQ tag are not driven yet.
+  # @Tnnn scenarios were moved here from tests/features/whatsapp/niete/training.feature with their ids unchanged once a
+  # driver part proved them in the browser (bd-q8wt5e.42); they are driven exactly like the @WQ ones.
+  # Covers: dashboard/routes/web-quiz.routes.js (/q/<code>), dashboard/public/wq/** (the page), bot/shared/routes/web-quiz-internal.routes.js,
+  # bot/shared/services/quiz/web-quiz.service.js.
 
   Background:
     Given a quiz share code "AB12CD" that is active
@@ -371,11 +377,15 @@ Feature: Web child quiz page on the portal
     When the same child confirms their roll number on another phone and plays again
     Then the second play is practice and the teacher's report keeps the first finish
 
-  @WQ048
+  @WQ048 @obsolete
   Scenario: The Urdu page shows the roll-number pad in Urdu digits
     Given an Urdu quiz and the roster switch is on
     When the child opens "Whose turn is it?"
     Then the keys and the "no one has number" line use Urdu digits
+    # OBSOLETE 2026-10-16 (bd-jgc160): the page renders Western digits on every pad (dashboard/public/wq/wq.js
+    # digitsFor is the identity) and the later rows @T726 "Numbers on the trail are Western digits in Urdu too" and
+    # @T727 "the old challenge menu writes Western digits too" make Western digits the rule. Proposed for deletion —
+    # not deleted. The web-lane driver reports it as blocked.
 
   @WQ049
   Scenario: The teacher fixes a child who typed a name instead of a roll number
@@ -911,13 +921,6 @@ Feature: Web child quiz page on the portal
     Given the trail is on and the child plays in Urdu
     Then every number the page writes is a Western digit set left to right, like the keypad
 
-  @WQ122 @T727
-  Scenario: With the Urdu polish on, the old challenge menu writes Western digits too
-    Given app setting "web_quiz_ur_polish" is on and the trail is off
-    When a child opens Jugnu's Challenge in Urdu
-    Then the minutes, the counters and the scores are Western digits set left to right
-    But with the polish off the page keeps today's Urdu digits, and English never changes
-
   @WQ121 @T753
   Scenario: Listen and answer reads each answer option aloud, with a play button that never answers
     Given app setting "web_quiz_challenge_option_audio" is on and a child is on a Listen question
@@ -927,6 +930,13 @@ Feature: Web child quiz page on the portal
     And tapping an option answers at once and stops the reading
     And an option whose clip is not recorded yet shows no 🔊 and is skipped in the reading
     But with the setting off the options are printed only, as before
+
+  @WQ122 @T727
+  Scenario: With the Urdu polish on, the old challenge menu writes Western digits too
+    Given app setting "web_quiz_ur_polish" is on and the trail is off
+    When a child opens Jugnu's Challenge in Urdu
+    Then the minutes, the counters and the scores are Western digits set left to right
+    But with the polish off the page keeps today's Urdu digits, and English never changes
 
   @WQ123 @T532
   Scenario: Today's read-aloud cap leaves "Which is bigger?" only
@@ -1318,13 +1328,6 @@ Feature: Web child quiz page on the portal
     Then it lists only the sibling who played there, never the other one
     And the other sibling's hub, library and challenge do not open on that phone
 
-  @WQ177 @T565
-  Scenario: The results card opens the child's own quizzes, videos and challenges
-    Given the hub door is switched on and a child of the class finished the teacher's quiz on their phone
-    When the child taps "My quizzes, videos and challenges" on their card
-    Then their own hub opens on that phone, with the video library and the challenge
-    And the same link opened on another phone shows no child's name and starts nothing
-    But a friend who played from a challenge link sees no such button
 
   @WQ174 @T590
   Scenario: A shared card or challenge link shows its picture in the WhatsApp message before the child taps send
@@ -1348,20 +1351,20 @@ Feature: Web child quiz page on the portal
     And every question the child reaches after the clips land is read in the quiz's recorded voice, in Urdu as in English
     And a quiz whose clips are already recorded never asks again
 
+  @WQ177 @T565
+  Scenario: The results card opens the child's own quizzes, videos and challenges
+    Given the hub door is switched on and a child of the class finished the teacher's quiz on their phone
+    When the child taps "My quizzes, videos and challenges" on their card
+    Then their own hub opens on that phone, with the video library and the challenge
     And the hub link carries the card's language (lang=en or ur), and with web_quiz_challenge_v2 on the hub, its challenge and library links open in it
+    And the same link opened on another phone shows no child's name and starts nothing
+    But a friend who played from a challenge link sees no such button
   @WQ178 @T592
   Scenario: Every portal worker answers a link preview fast, whichever one the phone reaches
     Given the portal runs several worker processes and only one of them served the child's quiz page
     When WhatsApp's link-preview fetch for the child's card or challenge link reaches any other worker
     Then that worker answers the page head from the bot's remembered link facts, never a whole quiz load
     And the share picture is answered from the bot's memory once the scorecard has fetched it
-
-  @WQ180 @T593
-  Scenario: A child who taps Share the moment the scorecard appears still sends the picture
-    Given a child has just finished a quiz on a slow connection
-    When the scorecard appears and the child taps "Share to class group" or "Challenge a friend" straight away
-    Then the card and invite pictures were already drawn when the quiz finished, so the link preview shows the picture
-    And the finish itself is never slower for it, and a picture that cannot be drawn never stops the scorecard
 
   @WQ179 @T595
   Scenario: The hub door is on the first screen of the card, and a forwarded door link says how to get your own
@@ -1371,13 +1374,19 @@ Feature: Web child quiz page on the portal
     When the same hub link is opened on another phone
     Then the lock screen says to finish your own quiz and tap "My quizzes, videos and challenges", and also how to get a new link with /quiz
 
+  @WQ180 @T593
+  Scenario: A child who taps Share the moment the scorecard appears still sends the picture
+    Given a child has just finished a quiz on a slow connection
+    When the scorecard appears and the child taps "Share to class group" or "Challenge a friend" straight away
+    Then the card and invite pictures were already drawn when the quiz finished, so the link preview shows the picture
+    And the finish itself is never slower for it, and a picture that cannot be drawn never stops the scorecard
+
   @WQ181 @T571
   Scenario: A teacher whose stored name already carries a title is named once, without the title
     Given a teacher stored as "Mr Kamran" (or «استانی رفعت», or «کامران صاحب»)
     When a child opens the teacher's quiz page or reads the forwarded quiz message
     Then the teacher is named "Teacher Kamran" («استاد رفعت», «استاد کامران»), never "Teacher Mr Kamran"
     And a name that only begins with the same letters, like "Mrinal", is left as it is
-
   @WQ182 @T594
   Scenario: With the hub door, a class child's card opens on the score, the name notice, "Share to class group" and the door
     Given the hub door is switched on and a class child finishes a teacher's quiz on a 360x740 phone, in English or Urdu
@@ -1418,11 +1427,6 @@ Feature: Web child quiz page on the portal
     When its read-aloud clips are recorded
     Then no clip is recorded for a question or option the bank already voices, and options are all recorded or all generated within a question
     And a lone letter is read by its name ("letter s", «عین»), and a fill-in blank is a pause, never "underscore" or "dash"
-  @WQ191 @T624
-  Scenario: A question or option with a word too long for the phone wraps inside the screen
-    Given a question whose stem holds a long run with no spaces, like "quantity,quality,shape,color,size", or options with long words and their own speaker
-    When a child opens it on a 360x740 phone, in English or Urdu
-    Then the words break inside the card, the page never scrolls sideways, and the question's speaker stays on the screen
 
   @WQ188 @T625
   Scenario: The class table's shared link previews with its picture already drawn
@@ -1430,12 +1434,6 @@ Feature: Web child quiz page on the portal
     When the child taps "Share the table" and sends the link from WhatsApp
     Then the link preview's class picture (places, animals, scores, nobody named) was drawn when the table opened
     And WhatsApp's fetch of that picture is answered without waiting for a draw, while the child's own "(me)" picture is still the one shared as a file
-  @WQ194 @T632
-  Scenario: The bank's "answer" clip plays before the answer only when the question is about that sound
-    Given a library question that holds a clip in the bank's stimulus slot
-    When its stem is a listen item ("Listen and tap.", "the word with the following sound:", "sounds like:", «یہ کس حرف کی آواز ہے؟», «یہ لفظ کیسے لکھتے ہیں؟»)
-    Then "Play the sound" plays that clip before the child answers
-    But for an ordinary question that only says "following" or talks about sound ("Which of the following is a noun?", "Musical sounds are:") no clip plays before the answer
   @WQ189 @T636
   Scenario: The class table's preview picture is drawn when a child finishes, before anyone opens the table
     Given a child in a class finishes the quiz, in English or Urdu, and has not opened the class table
@@ -1448,6 +1446,11 @@ Feature: Web child quiz page on the portal
     When the page logs that it opened
     Then the log names the app as whatsapp, webview, samsung or browser from the browser's own user agent
     And the in-app-browser flag is on only for WhatsApp's own browser, including the one whose user agent says "WA4A"
+  @WQ191 @T624
+  Scenario: A question or option with a word too long for the phone wraps inside the screen
+    Given a question whose stem holds a long run with no spaces, like "quantity,quality,shape,color,size", or options with long words and their own speaker
+    When a child opens it on a 360x740 phone, in English or Urdu
+    Then the words break inside the card, the page never scrolls sideways, and the question's speaker stays on the screen
   @WQ192 @T630
   Scenario: A sound item shows sound tiles: the tile plays the sound, "This one" answers
     Given a listen-and-identify library item whose options each have their own recorded sound, or an audio-only item ("Sound 1", "Sound 2")
@@ -1461,6 +1464,13 @@ Feature: Web child quiz page on the portal
     When the child taps "Watch the lesson again"
     Then the lesson plays over the question, and Close returns to the same question with nothing answered
     But a quiz with no video shows no such button
+  @WQ194 @T632
+  Scenario: The bank's "answer" clip plays before the answer only when the question is about that sound
+    Given a library question that holds a clip in the bank's stimulus slot
+    When its stem is a listen item ("Listen and tap.", "the word with the following sound:", "sounds like:", «یہ کس حرف کی آواز ہے؟», «یہ لفظ کیسے لکھتے ہیں؟»)
+    Then "Play the sound" plays that clip before the child answers
+    But for an ordinary question that only says "following" or talks about sound ("Which of the following is a noun?", "Musical sounds are:") no clip plays before the answer
+
   @WQ195 @T633
   Scenario: A library lesson's page speaks the lesson's language, not the class's
     Given a child of an English class opens the video library from their quiz or their hub
@@ -1474,6 +1484,38 @@ Feature: Web child quiz page on the portal
     Given a child of an English class has just finished an Urdu lesson from the library
     When the child opens their hub or sends /quiz again
     Then the hub and the /quiz reply stay in English
+
+  @WQ197 @T638
+  Scenario: An old WhatsApp link from a phone the bot already knows opens the web page as that same child
+    Given the one-shot handset link is switched on
+    And a child who played the chat quiz from their parent's phone texts an old QUIZ link from that phone
+    When the bot answers with the one "Start quiz" button
+    Then the button's address carries only a signed one-hour nonce in its fragment, never the phone, never a child's id
+    And the page drops the fragment from the address bar before anything else loads
+    And the page opens straight in as the child the phone already is, with the same student record on both routes
+
+  @WQ198 @T639
+  Scenario: Siblings on one phone pick themselves; a name typed on that phone that is one of them is confirmed, never duplicated
+    Given the one-shot handset link is switched on
+    And two children of one phone are known to the bot
+    When the button from an old link is tapped on that phone
+    Then the page shows "Who is playing?" with those two children only
+    And a name typed under "Someone else" that is one of them gets "Is this you?" with that one card
+
+  @WQ199 @T640
+  Scenario: A forwarded button is spent by its first tap; the owner is simply asked their name
+    Given the one-shot handset link is switched on
+    And the button's message is forwarded to another phone which taps it first
+    When the owner taps the same button afterwards
+    Then the owner's page asks who is playing, as for any new phone
+    And nothing about the other phone's children is written or merged by the first tap
+
+  @WQ200 @T641
+  Scenario: With the handset link off, nothing changes
+    Given the one-shot handset link is switched off
+    When a known phone texts an old QUIZ link
+    Then the button's address is the plain page address, as before
+    And the page never calls the bind endpoint
 
   @WQ201 @T642
   Scenario: A figure's "look at" line is spoken from the shared recorded voices
@@ -1782,6 +1824,7 @@ Feature: Web child quiz page on the portal
     Then it links the web manifest, the browser's own prompt is counted as door_shown install and an accepted install as door_tap install
     But no install card is drawn until its copy exists, and with the switch "off" there is no manifest link
 
+  @WQ292
   Scenario: One Jugnu app on a phone, whichever door installed it
     Given web_quiz_install_prompt and web_quiz_install_android are "on"
     When the hub manifest and the quiz finish manifest are fetched
@@ -2027,15 +2070,6 @@ Feature: Web child quiz page on the portal
     And the page's reading result is answered and no child row, story event or key row is written
     But with "web_quiz_practice_your_turn" off the book has no "Your turn" and the key is refused, as before
 
-  @WQ285
-  Scenario: A class link that names one Jugnu game opens that game for the picked child
-    Given web_quiz_class_link, web_quiz_challenge_v2 and web_quiz_challenge are "on" and a teacher forwarded the weak-skill nudge's game link /j/<code>?ex=missing
-    When a child takes the class link's steps and is picked
-    Then the page goes to that child's hub carrying ex=missing and on to the challenge page at #missing, where "Missing number" opens by itself
-    And ex=numbers opens the number warm-up and ex=bigger opens "Which is bigger?"
-    But any other ex, a locked hub, a teacher's preview or a hub with no child picked shows the hub as today
-    And with the class link off, /j/<code>?ex=missing is exactly the page an unknown /q/ code shows
-
   # ── the class link's "Whose turn?", its preview, and the class evening round (the link: app_settings web_quiz_class_link; the round: web_quiz_evening_round) ──
   # On a school day the round is written for a class that has a live standing link, from the class's lesson of the day: a short
   # quiz the children play from the class link. Both switches are off by default. Unit: bot/tests/qfix-class-link/*, dashboard/tests/qfix-class-link/*.
@@ -2268,6 +2302,15 @@ Feature: Web child quiz page on the portal
     Then the card says "7 questions" / «۷ سوال», the number the child will play, and the link preview says the same
     But a teacher's own quiz counts all its questions as before
 
+  @WQ285
+  Scenario: A class link that names one Jugnu game opens that game for the picked child
+    Given web_quiz_class_link, web_quiz_challenge_v2 and web_quiz_challenge are "on" and a teacher forwarded the weak-skill nudge's game link /j/<code>?ex=missing
+    When a child takes the class link's steps and is picked
+    Then the page goes to that child's hub carrying ex=missing and on to the challenge page at #missing, where "Missing number" opens by itself
+    And ex=numbers opens the number warm-up and ex=bigger opens "Which is bigger?"
+    But any other ex, a locked hub, a teacher's preview or a hub with no child picked shows the hub as today
+    And with the class link off, /j/<code>?ex=missing is exactly the page an unknown /q/ code shows
+
   @WQ286
   Scenario: A quiz reopened after its saved place has expired starts fresh instead of pretending to save
     Given a child answered 3 of 5 questions and the phone kept the place
@@ -2329,3 +2372,114 @@ Feature: Web child quiz page on the portal
     When the link is opened again and the child taps a lesson under "more videos"
     Then the lesson's page opens with no "oops" message
     And the lesson's quiz starts for the same child with no name to pick
+
+  # The page's brand, as configuration (moved from training.feature, bd-q8wt5e.42): driver web-quiz-child-page/brand.cjs
+  @T185 @api @quiz @web @P2
+  Scenario: The web quiz wears this deployment's brand, chosen by configuration
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given nothing names a brand for the web quiz
+    When a child opens my web quiz link, or the link's preview shows in the class group
+    Then the page, its bar, its scorecard, its closed page, its tab icon and its link preview carry the NIETE mark and colours
+    And the bar shows the NIETE monogram over "FOR STUDENTS", and the count says how many children in Islamabad played today
+    # bot/shared/config/web-quiz-brand.js (DEFAULT_BRAND), dashboard/routes/web-quiz.routes.js (head, boot brand, closed page).
+    # Unit: bot/tests/quiz/web-quiz/web-quiz-brand.test.js, dashboard/tests/web-quiz-edge.service.test.js. @wip.
+
+  @T187 @api @quiz @web @P3
+  Scenario: Right and wrong keep their own colours whatever the brand
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given the web quiz wears any brand
+    When a child answers right, answers wrong or finishes
+    Then right answers and praise are green, "not yet" is amber and stars are gold, never the brand's colour
+    # wq.css semantic tokens (--right, --notyet, --star) are not overridden by the brand. @wip.
+
+  @T186 @api @quiz @web @wip @draft @config-gated @P2
+  Scenario: A deployment that names another brand gets that brand on every screen, with no NIETE left
+    Given app_settings "web_quiz_brand" is "rumi", or ORG_NAME (else BOT_NAME) names Rumi, e.g. "Rumi Education", and no setting is stored
+    When a child opens a web quiz link
+    Then the page wears the Rumi mark, navy and coral, and the Rumi link preview
+    And no screen, preview or page title says NIETE or Islamabad
+    And no help text names a button by its colour (the colour is the brand's)
+    And a brand the configuration does not know is ignored and the default brand is used
+    # web-quiz-brand.js brandKey (setting, then ORG_NAME, then default; 5-minute cache of the app_settings row).
+    # Unit: bot/tests/quiz/web-quiz/web-quiz-brand.test.js, bot/tests/quiz/web-quiz/web-quiz.service.test.js (E2 brand). @wip.
+
+  # How the page draws (moved from training.feature, bd-q8wt5e.42): driver web-quiz-child-page/look.cjs
+  @T160 @api @quiz @web @wip @draft @P2
+  Scenario: In Urdu, each child's animal sits inside its circle on "Whose turn is it?"
+    Given a web quiz in Urdu, and names remembered on this phone and in the class
+    When the child opens "Whose turn is it?"
+    Then every name chip shows its animal inside its round badge, as it does in English
+    And the animal sits in line with the name on the "Is this you?" card, the scorecard and the class league table
+    # wq.js ani() wraps every animal in .wq-ani; wq.css .wq-ani keeps the system font and line-height 1.
+    # Unit: dashboard/tests/web-quiz-page-badge.service.test.js. @wip.
+
+  @T206 @api @quiz @web @P2
+  Scenario: A mascot picture that does not load is never a broken-image box
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given a web quiz open on a phone with patchy data
+    When one of Jugnu's pictures fails to load (no signal, or the server answers 404 or 500)
+    Then the page shows Jugnu's older still picture of the same pose instead
+    And when that fails too, Jugnu's place is left out and the screen still works, with no broken-image icon
+    # wq.js jugBroken (capture-phase error listener on the page root); wq.css .wq-jgone.
+    # Unit: dashboard/tests/web-quiz-mascot.service.test.js, dashboard/tests/web-quiz-page-mascot-diet.service.test.js. @wip.
+
+  # @T991 was @T201 (duplicate of @T201 (line 2025 keeps it)); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T991 @api @quiz @web @P1
+  Scenario: An Urdu quiz opens in a Nastaliq font a child can read, from the first screen
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given a web quiz in Urdu, opened on an Android phone on a slow connection
+    When the first screen appears
+    Then its Urdu is already in the quiz's Nastaliq font, never first in an Arabic-style font that later jumps
+    And the font comes from the portal itself as one small file, and an English quiz does not download it
+    # web-quiz.routes head(): preload /wq/fonts/wq-nastaliq-1.woff2 (Beaconhouse Nastaliq, OFL, Urdu subset);
+    # wq.css @font-face "WQ Nastaliq". Unit: dashboard/tests/web-quiz-urdu-font.service.test.js. @wip.
+
+  @T162 @api @quiz @web @P2
+  Scenario: A class with no label never leaves a dangling dot on the card or the league table
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given a brand-new code whose class has no label yet
+    When the child finishes and sees the scorecard and the league table
+    Then the card's header reads "NIETE" with nothing after it, and no line starts or ends with a dot
+    # wq.js dotJoin(). Unit: dashboard/tests/web-quiz-page-card.service.test.js. @wip.
+
+  # Keeping every try, web_quiz_keep_attempts (moved from training.feature, bd-q8wt5e.42): driver web-quiz-child-page/keep.cjs
+  # @T949 was @T1251 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T949 @quiz @config-gated @P2
+  Scenario: With keeping tries off, finishing a web quiz keeps nothing extra and replies the same
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given app_settings "web_quiz_keep_attempts" is false, missing, or anything but JSON true
+    When a child finishes a web quiz
+    Then the result screen is exactly as before and no try is kept
+
+  # @T948 was @T1250 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T948 @quiz @config-gated @P2
+  Scenario: With keeping tries on, a child's second try is kept beside the first, and the result screen is unchanged
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given app_settings "web_quiz_keep_attempts" is true for this environment
+    And a child has finished a web quiz once
+    When the child plays the same quiz again and finishes it
+    Then the result screen shows the same score, card and next step it shows with the switch off
+    And two tries are kept for that child and quiz, and the first try's answers and score are unchanged
+    # web-quiz.service finishSessionTimed -> quiz-attempt-log keep (never awaited; a failed write is swallowed). @wip.
+
+  # Which question pictures the page shows (moved from training.feature, bd-q8wt5e.42): driver web-quiz-child-page/pictures.cjs
+  @T200 @api @quiz @web @P1
+  Scenario: A child on the web quiz never sees a question picture that contradicts or ignores the answer
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given a quiz question whose picture was reviewed against its question and answer and judged to contradict it or to show nothing the question asks about
+    When a child plays the quiz on the web page
+    Then the question is shown without that picture, on its text alone
+    And a question that tells the child to look at the picture is left out of the web quiz instead
+    And a picture that was reviewed and found fine, or never reviewed, is shown as before
+    And the WhatsApp quiz is unchanged
+    # web-quiz-figure pictureHidden (media.picture_check.verdict contradicts|ignores); web-quiz.service questionImageOf + figureFor + playable + media(). Unit: bot/tests/quiz/web-quiz/web-quiz-picture-check.test.js. @wip.
+
+  @T245 @api @quiz @web @P2
+  Scenario: An old question that supposes a missing picture is left out of my web quiz
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given my quiz was made before the picture rule and has "If a diagram shows four concentric circles…, which circle is the mantle?" with no diagram
+    When a child plays it on the web page
+    Then that question is not asked, and the rest of the quiz plays
+    And the same question with its picture, or a question that names no picture, is asked as before
+    And the WhatsApp quiz is unchanged
+    # web-quiz.service playable() uses quiz-author-gates-v2 presupposesPicture. Unit: bot/tests/quiz/web-quiz/web-quiz-picture-supposed.test.js. @wip.

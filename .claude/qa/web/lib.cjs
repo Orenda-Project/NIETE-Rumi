@@ -15,15 +15,56 @@ const MODES = {
 
 function expect(cond, msg) { if (!cond) throw new Error(msg); }
 
+// ── the page's own boot reads (bd-q8wt5e.33). A portal page decides where it belongs (a redirect, a switch-gated page
+// leaving for its fallback, a signed-out bounce) only once the app has drawn (index.html's [data-app-shell] outline is
+// gone) and its GET /api/portal/config and /api/portal/me have answered. On a quiet machine that is under 1.5 s; on a
+// loaded one /config took up to 46.7 s, so a fixed settle judged the page before it had decided. track(page) follows
+// those two reads for the page's whole life; call it BEFORE page.goto (open, visit and lessons-lib.go do), or a read
+// already on its way is not seen and the settle falls back to the address alone.
+const BOOT_READ = /^\/api\/portal\/(config|me)$/;
+const BOOT_MAX_MS = 60000; // the upper bound on waiting for the app and its boot reads (46.7 s measured, bd-q8wt5e.33)
+function track(page) {
+  if (page.__boot) return page.__boot;
+  const b = { inflight: new Set(), lastEnd: 0 };
+  const isBoot = (r) => { try { return BOOT_READ.test(new URL(r.url()).pathname); } catch (_) { return false; } };
+  page.on('request', (r) => {
+    // a new document: reads of the old one are gone with it (their end events may never come)
+    if (r.isNavigationRequest() && r.frame() === page.mainFrame()) b.inflight.clear();
+    if (isBoot(r)) b.inflight.add(r);
+  });
+  const end = (r) => { if (b.inflight.delete(r)) b.lastEnd = Date.now(); };
+  page.on('requestfinished', end); page.on('requestfailed', end);
+  page.__boot = b;
+  return b;
+}
+const pendingReads = (page) => [...((page.__boot && page.__boot.inflight) || [])].map((r) => new URL(r.url()).pathname);
+// The app has drawn: index.html's outline is gone (a page that is not the portal app has none, so it counts as drawn).
+async function appDrawn(page) {
+  return page.evaluate(() => !document.querySelector('[data-app-shell]')).catch(() => false);
+}
+// Wait (up to ms) until the app has drawn and no boot read is on its way. Returns '' or what it was still waiting for.
+async function bootIdle(page, ms = BOOT_MAX_MS) {
+  const b = track(page);
+  const deadline = Date.now() + ms;
+  let drawn = false;
+  while (Date.now() < deadline) {
+    drawn = drawn || await appDrawn(page);
+    if (drawn && !b.inflight.size) return '';
+    await page.waitForTimeout(100);
+  }
+  return !drawn ? 'the app had not drawn after ' + ms + ' ms' : 'its ' + pendingReads(page).join(' and ') + ' read had not answered after ' + ms + ' ms';
+}
+
 async function open(page, ctx) {
+  track(page);
   await page.goto(ctx.baseUrl + '/portal/login', { waitUntil: 'domcontentloaded' });
+  // the sign-in form draws once the app has loaded and read who she is: wait for that, not a fixed 20 s from the load
+  const why = await bootIdle(page);
+  expect(!why, '/portal/login: ' + why);
   await page.waitForSelector('#phoneNumber', { state: 'visible', timeout: 20000 });
 }
 
 async function signIn(page, phone, password) {
-  // bd-x7aprz.3: the login opens on the WhatsApp code; the password sign-in is one tap away.
-  const toPassword = page.getByRole('button', { name: /use password instead/i });
-  if (await toPassword.count()) await toPassword.click();
   await page.fill('#phoneNumber', phone);
   await page.fill('#password', password);
   await page.click('button[type="submit"]');
@@ -32,28 +73,44 @@ async function signIn(page, phone, password) {
 // Where she ENDS UP. Pages redirect onward (login → /portal/dashboard → /portal/leader → /portal/teacher), so the
 // first URL is not the answer: wait until the path has not changed for SETTLE_MS, then compare. Reading the first
 // stop passed headless by winning a race and failed the moment the browser was slowed down (--headed).
+// withQuery: settle on path + ?query, so a page that rewrites or drops its query is still moving (visit uses it).
+// bd-q8wt5e.33: "unchanged for SETTLE_MS" counts only once the app has drawn and no /config or /me read is on its way,
+// and runs from the LAST of: the last move, the last boot read's answer (the app acts on that answer). So a redirect
+// that waits on a slow /config is waited for, up to BOOT_MAX_MS; with nothing in flight the old 20 s bound holds.
+// What it was still waiting for at the bound is kept on page.__settleWhy, for the caller's message.
 const SETTLE_MS = 1500;
-async function settledPath(page, notOn) {
-  const deadline = Date.now() + 20000;
-  let last = new URL(page.url()).pathname, since = Date.now();
-  while (Date.now() < deadline) {
+async function settledPath(page, notOn, withQuery) {
+  const b = track(page);
+  const at = () => { const u = new URL(page.url()); return withQuery ? u.pathname + u.search : u.pathname; };
+  const t0 = Date.now();
+  let last = at(), since = Date.now(), drawn = false, busy = true;
+  page.__settleWhy = '';
+  for (;;) {
     await page.waitForTimeout(100);
-    const now = new URL(page.url()).pathname;
-    if (now !== last) { last = now; since = Date.now(); continue; }
-    if (now !== notOn && Date.now() - since >= SETTLE_MS) break;
+    const now = at();
+    if (now !== last) { last = now; since = Date.now(); drawn = false; continue; }
+    drawn = drawn || await appDrawn(page);
+    busy = !drawn || b.inflight.size > 0;
+    if (now !== notOn && !busy && Date.now() - Math.max(since, b.lastEnd) >= SETTLE_MS) break;
+    const spent = Date.now() - t0;
+    if (spent >= BOOT_MAX_MS || (!busy && spent >= 20000)) break;
   }
+  if (busy) page.__settleWhy = !drawn ? ' (the app had not drawn after ' + BOOT_MAX_MS / 1000 + ' s)'
+    : ' (its ' + pendingReads(page).join(' and ') + ' read had not answered after ' + BOOT_MAX_MS / 1000 + ' s)';
   return last;
 }
 // a sign-in token in the path never reaches a log or results.json
 const redact = (p) => p.replace(/\/go\/.+/, '/go/<token>');
 async function landsOn(page, path) {
   const last = await settledPath(page, '/portal/login');
-  expect(last.startsWith(path), 'expected to settle on ' + path + ', settled on ' + redact(last));
+  expect(last.startsWith(path), 'expected to settle on ' + path + ', settled on ' + redact(last) + (page.__settleWhy || ''));
   return last;
 }
 
-// App switches live in app_settings and are read per request; a scenario sets the ones it depends on, on THIS
-// run's own database, so it never rides on whatever the seed copied.
+// App switches live in app_settings; a scenario sets the ones it depends on, on THIS run's own database, so it never
+// rides on whatever the seed copied. The portal caches each switch in-process (dashboard/lib/feature-flags.js,
+// FLAG_CACHE_TTL_MS, 30 s by default): scripts/qa/e2e-web.sh starts the test portal with FLAG_CACHE_TTL_MS=0, so a
+// switch set here is what the very next request reads. (The bot's own switch cache is 1 s on the mock lane.)
 async function setSetting(ctx, key, json) {
   await ctx.sql("insert into app_settings (key, value) values ('" + key + "', '" + json + "'::jsonb) "
     + "on conflict (key) do update set value = excluded.value, updated_at = now()");
@@ -82,6 +139,16 @@ function watch(page) {
   return w;
 }
 
+// Did a page settle where it was sent? The path must match exactly; every query parameter the expectation names must
+// still be there with its value (a dropped ?recording=whatsapp is a failure), and a parameter the page adds on its own
+// (a default ?period=week) is allowed. An expectation with no query compares the path only.
+function sameStop(got, want) {
+  const g = new URL(got, 'http://x'), w = new URL(want, 'http://x');
+  if (g.pathname !== w.pathname) return false;
+  for (const [k, v] of w.searchParams) if (!g.searchParams.getAll(k).includes(v)) return false;
+  return true;
+}
+
 const ERROR_SCREEN = /something went wrong|couldn.t load|error loading|unexpected error|page not found/i;
 
 // visit(page, ctx, path, { settle, heading }) — open `path` and require that it is HEALTHY:
@@ -93,10 +160,11 @@ async function visit(page, ctx, path, opts) {
   const o = opts || {};
   const w = watch(page);
   w.errors.length = 0; w.fivexx.length = 0;
+  track(page);
   await page.goto(ctx.baseUrl + path, { waitUntil: 'domcontentloaded' });
   const want = o.settle || path;
-  const got = await settledPath(page, '__never__');
-  expect(got === want, path + ': expected to settle on ' + want + ', settled on ' + redact(got));
+  const got = await settledPath(page, '__never__', true);
+  expect(sameStop(got, want), path + ': expected to settle on ' + want + ', settled on ' + redact(got) + (page.__settleWhy || ''));
   let headings = [];
   if (o.heading) {
     const deadline = Date.now() + 15000;
@@ -133,8 +201,8 @@ async function mock(ctx, method, p, body) {
   return r.json();
 }
 // Send `text` from `phone` and wait for a reply whose text or button URL matches `re`. The bot caches its app
-// switches for 30 s (app-redirect.service.js FLAG_TTL_MS), so a switch just set may not be seen yet: re-send until
-// it is, for up to `forMs`. Returns { url, item, tries }.
+// switches (app-redirect.service.js FLAG_TTL_MS: 30 s, 1 s on the mock lane's APP_SETTINGS_FLAG_TTL_MS), so a switch
+// just set may not be seen yet: re-send until it is, for up to `forMs`. Returns { url, item, tries }.
 async function sendUntilLink(ctx, phone, text, re, forMs) {
   const deadline = Date.now() + forMs;
   let tries = 0;
@@ -156,5 +224,5 @@ async function sendUntilLink(ctx, phone, text, re, forMs) {
   throw new Error('no reply matching ' + re + ' to "' + text + '" from ' + phone + ' within ' + forMs + ' ms (' + tries + ' tries)');
 }
 
-module.exports = { PASSWORD, DEMO, MODES, expect, open, signIn, settledPath, landsOn, setSetting, setFlags,
+module.exports = { PASSWORD, DEMO, MODES, expect, open, signIn, settledPath, landsOn, track, bootIdle, BOOT_MAX_MS, setSetting, setFlags,
   asRole, watch, visit, pagesScenario, mock, sendUntilLink };

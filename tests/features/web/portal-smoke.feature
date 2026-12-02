@@ -51,14 +51,14 @@ Feature: Portal-wide smoke — every main page, every role
     Then it opens healthy
 
   @PS03
-  Scenario: Coach app v2: the Training Library and her account open healthy, every other coach page lands on the Training Library
+  Scenario: Coach app v2: the Training Library, My schools and her account open healthy, every other coach page lands on the Training Library
     Given the teacher app v2 is off and the coach app v2 is on
     And demo coach 03000000901 is signed in
     When she opens /portal/coach/training
     Then it opens healthy
-    When she opens /portal/coach
-    Then it opens healthy (settles on /portal/coach/training)
     When she opens /portal/coach/people
+    Then it opens healthy
+    When she opens /portal/coach
     Then it opens healthy (settles on /portal/coach/training)
     When she opens /portal/coach/schedule
     Then it opens healthy (settles on /portal/coach/training)
@@ -104,8 +104,8 @@ Feature: Portal-wide smoke — every main page, every role
     When she opens /portal/delete-account
     Then it opens healthy
 
-  # bd-4joiqz — the leader family on the Lesson Plans pages. Written by hand; the web driver has no code for it yet
-  # (@draft).
+  # bd-4joiqz — the leader family on the Lesson Plans pages. Written by hand; driven by
+  # .claude/qa/web/flows/portal-smoke-leader-lessons.cjs (bd-q8wt5e.6.5).
   @LDR08 @draft
   Scenario: Leader family: the Lesson Plans pages open healthy for a coach and a principal off the teacher app
     Given the teacher app v2 and the coach app v2 are off

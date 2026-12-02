@@ -152,6 +152,34 @@ Feature: Teacher assessment
     When she scrolls to the end, ticks Simple Writing and taps Done
     Then the drawer closes and Simple Writing is on the page at 1
 
+  # Seen (book) questions by type (bd-e5n2jf, Mubashar Zia 20 Nov): the single "as in the book" box stays until she adds
+  # a book type; the first type takes that count, each type then steps on its own, and removing the last brings the
+  # single box back. Test ids: count-seen, add-seen-type, seen-types-tray, seen-type-count-<Type>, questions-total.
+  @TA20
+  Scenario: Teacher splits her book questions by type and the paper's total holds
+    Given a Grade 4 Science teacher is on Questions with 5 book questions and 4 MCQs
+    When she taps Add a book type and ticks MCQs
+    Then the single book box is gone, book MCQs shows 5, and the total still reads 9 questions
+    When she adds True/False from the book and taps its plus
+    Then book True/False shows 2 and the total reads 11 questions
+    When she removes both book types
+    Then the single "as in the book" box is back
+    When she adds MCQs and True/False again and taps the True/False plus
+    Then Check and make lists the book types as "MCQs 5 · True/False 2" and the request carries them as seenTypes
+
+  @TA21
+  Scenario: The stem choice offers "NIETE Teaching Assistant chooses", never "Rumi chooses"
+    Given a Grade 1 English teacher has picked topics whose MCQs carry question stems
+    When she opens Questions
+    Then the stem chips start on "NIETE Teaching Assistant chooses"
+    And the word Rumi appears nowhere on the screen
+
+  @TA22
+  Scenario: Paper ready asks the teacher to check the answers before she uses them
+    Given a plain Grade 4 Science paper with an answer key is ready
+    When she opens the paper
+    Then under the paper it says "Please check the answers before you use them. Some may be wrong."
+
   @TA15
   Scenario: The old Question types and Marks and lines links land on Questions
     Given a plain New paper is under way for a Grade 4 Science class
@@ -205,7 +233,7 @@ Feature: Teacher assessment
 
   # The soft paper limit (dashboard flag assessment_rate_limit_enabled) counts plain papers too. Run on sandbox by the QA
   # agent with a teacher's ten requests of the last hour seeded and the flag on for the run only.
-  @sandbox
+  @TA23 @sandbox
   Scenario: A plain paper refused for the hour's limit says so above the rows
     Given the soft paper limit is on
     And the teacher has asked for 10 papers in the last hour
@@ -213,7 +241,7 @@ Feature: Teacher assessment
     Then the screen says "Paper limit reached · try again at" with the time, above the rows, in the teacher's language
 
   # The A/B source tag (bd-pw1ccr.1). Run on sandbox by the QA agent, reading the request row after each paper.
-  @sandbox
+  @TA24 @sandbox
   Scenario: A paper made from the class report's button is marked as one; the next paper she starts is not
     Given the demo teacher opened the paper maker from the report link for Grade 3, English, chapter 4
     When she taps Make my paper
@@ -222,7 +250,7 @@ Feature: Teacher assessment
     Then that request carries no report mark
     And a request whose grade has no such subject keeps her on Class, still marked as from the report
 
-  @sandbox @real-paper
+  @TA25 @sandbox @real-paper
   # bd-zrdvmi.24 — ICT Feedback sheet, Assessment Generator rows 6-7 (an RM asked to see Bloom's levels while choosing).
   Scenario: Edit paper shows each question's Bloom's level and a summary that follows Remove
     Given a plain paper whose questions carry Bloom's levels is open in Edit paper
@@ -234,7 +262,7 @@ Feature: Teacher assessment
     And the printed paper and answer key show no levels and no summary
     And a paper whose questions carry no level shows no summary, as before
 
-  @sandbox @real-paper
+  @TA26 @sandbox @real-paper
   # bd-zrdvmi.50.2 — ICT Feedback sheet, Assessment Generator row 7 point 7 (Amena 21 Nov): FDE's expected mix to compare.
   Scenario: Edit paper shows FDE's target thinking-level mix for Grades 1-5 beside the paper's own mix by marks
     Given a Grade 5 Maths paper whose questions carry Bloom's levels is open in Edit paper
@@ -246,7 +274,7 @@ Feature: Teacher assessment
     And a Grade 6-12 paper, or a subject FDE gives no table for, shows no FDE target
     And nothing stops the teacher keeping a paper that differs from the target
 
-  @sandbox
+  @TA27 @sandbox
   # bd-zrdvmi.50.3 — ICT Feedback sheet, Assessment Generator row 12 (Saba Kokab; Amena 21 Nov): a group of MCQs or
   # blanks under one heading counts as one question toward the 50.
   Scenario: A group of MCQs, blanks or true/false counts as one question toward the 50
@@ -260,7 +288,7 @@ Feature: Teacher assessment
     Then Next is held with "Printed items: up to 100"
     And on WhatsApp the same paper is accepted on the counts screen, and 51 written questions are refused naming 50
 
-  @sandbox @real-paper
+  @TA28 @sandbox @real-paper
   # bd-zrdvmi.50.4 — ICT Feedback sheet, Assessment Generator row 21 (Hafsa; Amena 21 Nov: a tick-list): after
   # choosing a chapter she sees that chapter's own questions and picks the ones she wants. Behind
   # app_settings assessment_book_picker_enabled.
@@ -277,7 +305,7 @@ Feature: Teacher assessment
     When she makes the paper
     Then the paper's seen questions are those 3, word for word, each with marks and an answer
 
-  @sandbox
+  @TA29 @sandbox
   Scenario: Select from the book follows the chapters on the paper and the switch
     Given the book picker is on
     And a teacher on Questions for a Grade 4 Urdu paper on two chapters
@@ -302,30 +330,7 @@ Feature: Teacher assessment
     When the page-fit setting is switched off
     Then Check shows no Pages box and no warning
 
-  @sandbox @real-paper
-  # bd-ylyr8f (queue #473) — ICT Feedback sheet, Assessment Generator rows 19 (Javeria Nayyab: a picture-description
-  # question printed with no picture) and 27 (Rabia Javed, point 1: pictures and diagrams to label). Amena 1 Dec: "a
-  # teacher can add her own picture to a question". Behind app_settings assessment_teacher_pictures_enabled.
-  Scenario: Teacher adds her own picture to a question and it prints in the paper and the answer key
-    Given teacher pictures are on
-    And a teacher editing a Grade 4 Science paper she made
-    When she opens question 2 and taps "Choose picture" and picks a photo from her phone
-    Then the photo shows under the question with "Remove picture"
-    When she taps "Done" and saves the paper
-    Then the new version prints her photo under question 2, inside the page, and the answer key prints a small copy beside its answer
-    When she does the same on a Grade 4 Urdu paper using "Take photo"
-    Then the Urdu paper prints her photo under the question, right to left around it
-
-  @sandbox
-  Scenario: Drawing questions need her picture, and pictures follow the switch
-    Given teacher pictures are on
-    And a teacher editing a Grade 4 Science paper she made
-    When she adds a "Label the Diagram" question without a picture and taps "Done"
-    Then she sees "Picture needed" and the question is not added
-    When teacher pictures are switched off
-    Then no question shows "Choose picture" and "Label the Diagram" is not offered under New question
-    And a board-pattern paper never shows "Choose picture"
-
+  @TA32 @sandbox @real-paper
   # bd-nr8mrm.4 — Notion FEAT-209 "EG page-count option" (Ramisha Riaz): the teacher says how many pages the paper may
   # take. Behind app_settings assessment_page_fit (off = no box, papers print as before).
   Scenario: Teacher sets a page limit and the paper is tightened to fit it, never cutting a question
@@ -361,3 +366,27 @@ Feature: Teacher assessment
     Then the page reloads once onto the new app
     And her picks so far are still there
     And a tab already on the new app, or offline, does not reload
+
+  @sandbox @real-paper
+  # bd-ylyr8f (queue #473) — ICT Feedback sheet, Assessment Generator rows 19 (Javeria Nayyab: a picture-description
+  # question printed with no picture) and 27 (Rabia Javed, point 1: pictures and diagrams to label). Amena 1 Dec: "a
+  # teacher can add her own picture to a question". Behind app_settings assessment_teacher_pictures_enabled.
+  Scenario: Teacher adds her own picture to a question and it prints in the paper and the answer key
+    Given teacher pictures are on
+    And a teacher editing a Grade 4 Science paper she made
+    When she opens question 2 and taps "Choose picture" and picks a photo from her phone
+    Then the photo shows under the question with "Remove picture"
+    When she taps "Done" and saves the paper
+    Then the new version prints her photo under question 2, inside the page, and the answer key prints a small copy beside its answer
+    When she does the same on a Grade 4 Urdu paper using "Take photo"
+    Then the Urdu paper prints her photo under the question, right to left around it
+
+  @sandbox
+  Scenario: Drawing questions need her picture, and pictures follow the switch
+    Given teacher pictures are on
+    And a teacher editing a Grade 4 Science paper she made
+    When she adds a "Label the Diagram" question without a picture and taps "Done"
+    Then she sees "Picture needed" and the question is not added
+    When teacher pictures are switched off
+    Then no question shows "Choose picture" and "Label the Diagram" is not offered under New question
+    And a board-pattern paper never shows "Choose picture"

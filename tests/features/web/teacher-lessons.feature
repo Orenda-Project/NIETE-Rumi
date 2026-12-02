@@ -184,8 +184,9 @@ Feature: Teacher lesson plans
   # Plans pages a teacher uses. Written by hand like the FLN block above; the web driver has no code for them yet
   # (@draft). Re-running the generator rewrites this file — carry this block over when it does.
 
-  @LDR01 @draft
+  @LDR01
   Scenario: A coach on the coach app opens Lesson Plans from the menu and reads a grade 1–5 plan
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 is off and the coach app v2 is on
     And demo coach 03000000901 is signed in
     When they open /portal/coach/training
@@ -209,8 +210,9 @@ Feature: Teacher lesson plans
     When they open a grade 9 plan
     Then the plan opens in the viewer, with no Start DC observation and no Send on WhatsApp
 
-  @LDR03 @draft
+  @LDR03
   Scenario: A teacher's Lesson Plans, and a principal's on the teacher app, are unchanged
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 is on and the coach app v2 is off
     And demo teacher 03000000911 is signed in
     When they open /portal/teacher/lessons
@@ -284,7 +286,8 @@ Feature: Teacher lesson plans
   # Covers dashboard/routes/portal-fln-pdf.routes.js, dashboard/services/fln-pdf-sign.js, fln/plan/DownloadPdf.tsx.
   # @draft: needs scripts/fln-pdf/render.js run against the sandbox bucket for the live corpus version first.
   # Pinned by tests/portal/fln-pdf-route.test.js (root) and downloadPdf.test.tsx (portal).
-  @FLNPDF01 @draft @config-gated
+  # @TL03 was @FLNPDF01 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @TL03 @draft @config-gated
   Scenario: FLN plan page: Download PDF saves the plan, and the button is hidden when no PDF exists
     Given portal_fln_lessons is on for demo teacher 03000000911
     And the plan's PDF was rendered to the bucket for the live corpus version
@@ -313,6 +316,19 @@ Feature: Teacher lesson plans
     When she opens a grade 9 plan
     Then there is no Print button
 
+  @OWN01 @draft @config-gated
+  Scenario: Make my own for grades 1–5: she sees the day's book pages and can add the next day's
+    Given Make my own is on for demo teacher 03000000911
+    And she is signed in
+    When she opens Make my own on a grade 1–5 chapter and picks a day whose list shows "p.3-4"
+    Then the From page and To page boxes read 3 and 4
+    When she taps "Add the next day's pages"
+    Then To page reads the next day's last page and OK is enabled
+    When she types a To page before the From page
+    Then "Check the pages" shows and OK is disabled
+    When she sets the pages back to a valid range, answers the rest and reaches the check screen
+    Then the check screen shows the day with her pages, and the plan she gets names those pages in its header
+
   # bd-9ebg86 — 27-29 Nov re-prints (phone pages) became a day's current version with no stored plan script, so Make my
   # own answered 404 and the portal showed the could-not-make screen. Written by hand like the blocks above (@draft:
   # the demo stack cannot turn portal_lp_make_own on). Pinned by tests/lp612/own-k5-source.test.js.
@@ -326,6 +342,24 @@ Feature: Teacher lesson plans
     And her plan is written from the day's older stored plan
     When she opens Make my own on a day where no version has a stored plan script
     Then the could-not-make screen shows, as before
+
+  # bd-snkn32.39 — testers (13 Nov): "the first screen should clearly separate ready-made lesson plans from Make my
+  # own". Written by hand like the blocks above; the web driver has no code for it yet (@draft): the demo stack cannot
+  # turn portal_lp_make_own on. Pinned by StartChoice.test.tsx (portal). Carry this block over on a regenerate.
+
+  @OWN02 @config-gated
+  Scenario: The Lesson Plans first screen offers ready-made plans and Make my own as two separate choices
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given portal_teacher_v2 and portal_lp_make_own are true
+    And demo teacher 03000000911 is signed in
+    When she opens /portal/teacher/lessons
+    Then the first screen shows "Ready-made lesson plans" with "Open a plan already written for your chapter"
+    And below it a separate card "Make my own" with "Make a plan for your own class, in about 1 minute"
+    When she taps "Ready-made lesson plans"
+    Then the grade and subject steps open, as "New lesson plan" did before
+    When she goes back and taps "Make my own"
+    Then the Make my own steps open
+    And with portal_lp_make_own false, or for a coach, the screen shows the single "New lesson plan" card as before
 
   # bd-snkn32.61 — operator, 20 Nov: "doesnt make sense to show chapters, we can focus on FLN related skills and if
   # teachers want something else, they are free to add those". Written by hand like the blocks above (@draft): the demo
@@ -353,6 +387,143 @@ Feature: Teacher lesson plans
     Then her grade's learning goals show as one list, with no chapter name as a heading or under any goal
     And "Search goals" still narrows the list as she types
 
+  # bd-2zopnc — operator, 16 Nov: Make my own and the "Made by a teacher" shelf are not live for GB. Pinned by
+  # tests/portal/lp612-own-route.test.js, lp612-shelf-route.test.js, lp612-own-shelf-config-flag.test.js.
+  @OWN03 @config-gated @negative
+  Scenario: A GB teacher gets neither Make my own nor the shelf, even with both switches on for teachers
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given portal_teacher_v2 is on and portal_lp_make_own and portal_lp_own_shelf are "teachers"
+    And a GB teacher is signed in
+    When she opens /portal/teacher/lessons
+    Then the screen shows the single "New lesson plan" card as before, with no "Make my own" and no shelf
+    And a direct call to Make my own or the shelf answers 404
+
+  # bd-snkn32.13 — "Make my own" for grades 6–12: what the lesson is for, the band's teaching ways, and (Grade 9–12, a
+  # lesson whose FBISE SLOs mix Summative and Formative) which outcomes come first. Written by hand like the blocks
+  # above; the web driver has no code for them yet (@draft): the demo stack carries no 6–12 catalogue to walk.
+  # Pinned by OwnPage.test.tsx (portal) and tests/lp612/own-ways.test.js (bot). Carry this block over on a regenerate.
+
+  @MKO01 @draft @config-gated
+  Scenario: A Grade 8 teacher says what the lesson is for, and gets ways for a subject lesson
+    Given portal_teacher_v2 and portal_lp_make_own are true
+    And demo teacher 03000000911 is signed in
+    When she opens Make my own on a Grade 8 Science chapter and answers pages, children, what she has and her class
+    Then "What is this lesson for?" offers Teach new, Revise and Re-teach, and no Board exam practice
+    And OK stays off until she picks one
+    When she picks Revise
+    Then the teaching ways start with "Demonstration or practical", marked suggested
+    And none of the grades 1–5 ways is offered (Teach at each child's level, Things → pictures → numbers, Sounds first)
+    When she keeps the suggestion and taps Make my plan
+    Then POST /lp612/own carries way practical and purpose revise, and Preparing opens on her plan
+
+  @MKO02 @draft @config-gated
+  Scenario: A Grade 10 teacher preparing for the board exam is suggested past-paper practice
+    Given portal_teacher_v2 and portal_lp_make_own are true
+    And demo teacher 03000000911 is signed in
+    When she opens Make my own on a Grade 10 Chemistry lesson and reaches "What is this lesson for?"
+    Then Board exam practice is offered
+    When she picks Board exam practice
+    Then "Past-paper practice" is the first teaching way, marked suggested
+
+  @MKO03 @draft @config-gated
+  Scenario: A Grade 10 lesson whose SLOs are mixed asks which outcomes come first; one that is not mixed does not
+    Given portal_teacher_v2 and portal_lp_make_own are true
+    And demo teacher 03000000911 is signed in
+    And GET /lp612/own/slo/<segment> says the lesson mixes Summative and Formative SLOs
+    When she answers through the teaching way and taps OK
+    Then "Which outcomes first?" offers Board exam (Summative) and Classroom (Formative), each with its SLO codes
+    When she picks Board exam (Summative) and taps Make my plan
+    Then POST /lp612/own carries focus summative
+    When she makes her own plan on a lesson that is not mixed
+    Then OK on the teaching way goes straight to "Your plan"
+
+  # UPDATED 2026-11-20 (bd-snkn32.63): Grades 1–5 now ask what the lesson is for too (operator, 20 Nov), never exam practice.
+  @MKO04 @draft @config-gated
+  Scenario: A Grade 1–5 teacher says what the lesson is for, from a book day or a learning goal, with no exam practice
+    Given portal_teacher_v2 and portal_lp_make_own are true
+    And demo teacher 03000000911 is signed in
+    When she opens Make my own on a Grade 4 Math chapter, picks a day and taps OK
+    Then "What is this lesson for?" offers Teach new, Revise and Re-teach, with Teach new already picked
+    And Revise says "Practise what they already learned", and there is no Board exam practice and no outcomes step
+    When she picks Re-teach and answers through the teaching way
+    Then "Your plan" shows "Lesson for: Re-teach" and the teaching ways are the grades 1–5 ones, as before
+    And POST /lp612/own carries purpose reteach
+    When she starts again from a learning goal on Grade 3 Math and picks a goal
+    Then the next screen is "What is this lesson for?" with the same three choices
+
+  # Make my own, Grades 6–12: "Add the next lesson's pages" (bd-snkn32.14). Behind app_settings `portal_lp_make_own`.
+  # Hand-written after the generated TL scenarios, like the FLN block: not page-health rows, so gen_page_features.py
+  # cannot express them and the web driver has no code for them yet (@draft). The component-level proof is
+  # portal/src/portal/teacher/lessons/own/OwnExtend.test.tsx; the server-side refusal is tests/lp612/own-extend.test.js.
+  # Re-running the generator rewrites this file — carry this block over when it does.
+
+  # @OWN15 was a second @OWN02 (bd-q8wt5e.6.6: ids are never reused)
+  @OWN15 @draft @config-gated
+  Scenario: Make my own offers the next lesson's pages, and the plan she asks for covers both lessons
+    Given portal_lp_make_own is on for demo teacher 03000000911
+    And she opens Make my own on a Grades 6–12 chapter and picks a lesson that is not the chapter's last
+    Then "Add the next lesson's pages" is shown under the lessons, naming the next lesson, with "No, just these pages" chosen
+    And it offers "Cover more in one period" and "Double period"
+    When she picks "Double period" and answers the rest
+    Then the check screen shows "Next lesson" as "Double period" with the next lesson's name
+    When she makes the plan
+    Then her plan is made from both lessons' pages, at two periods' length
+
+  # @OWN16 was a second @OWN03 (bd-q8wt5e.6.6: ids are never reused)
+  @OWN16 @draft @config-gated
+  Scenario: On the last lesson of a chapter there is no next lesson to add
+    Given portal_lp_make_own is on for demo teacher 03000000911
+    When she opens Make my own on a Grades 6–12 chapter and picks its last lesson
+    Then "Add the next lesson's pages" is not shown, and the plan she makes covers that lesson's pages only
+
+  @OWN04 @draft @config-gated
+  Scenario: Changing the lesson clears the next-lesson choice
+    Given portal_lp_make_own is on for demo teacher 03000000911
+    And she has picked a lesson and "Cover more in one period"
+    When she picks a different lesson
+    Then "No, just these pages" is chosen again, so a choice made for one lesson never rides on another
+
+  # bd-snkn32.42 — "Made by a teacher": a teacher's own plan is listed for others when the AI reviewer passed it
+  # (bd-snkn32.46: app_settings `lp_own_library_rule`, default 'ai'; a person can still Reject, which takes it off;
+  # 'ai_and_person' brings back the approval step). Behind app_settings `portal_lp_own_shelf` (the shelf) and `portal_lp_own_reviewers` (a
+  # list of user ids who may approve). Hand-written like the blocks above (@draft: the demo stack cannot set either key).
+  # Proof: portal/src/portal/teacher/lessons/shelf/*.test.tsx, tests/lp612/own-approval.test.js,
+  # tests/portal/lp612-shelf-route.test.js, tests/lp612/own-library-rule.test.js. Carry this block over on a regenerate.
+
+  @SHF04 @draft @config-gated
+  Scenario: An AI-passed plan is listed with no person's approval
+    Given portal_lp_own_shelf is on for demo teacher 03000000939 and lp_own_library_rule is unset
+    And a teacher's own plan on a chapter's lesson passed the AI reviewer and nobody has approved or rejected it
+    When she opens that chapter's lesson plans
+    Then "Made by a teacher" lists the plan by its lesson, never by who made it
+
+  @SHF01 @draft @config-gated
+  Scenario: A reviewer approves an AI-passed plan, and it appears under "Made by a teacher"
+    Given portal_lp_own_reviewers lists demo teacher 03000000939 and portal_lp_own_shelf is on for her
+    And a teacher's own plan on a chapter's lesson passed the AI reviewer
+    When she opens /portal/teacher/lessons/check
+    Then the plan shows its lesson, its score, the checks rated below 3, the checks not assessed at its grade, and Open the PDF
+    When she taps Approve
+    Then the card reads "Approved"
+    When she opens that chapter's lesson plans
+    Then "Made by a teacher" follows the ready plans and lists the plan by its lesson, never by who made it
+    When she taps it
+    Then it opens on Preparing and then the viewer, as her own plans do
+
+  @SHF02 @draft @config-gated
+  Scenario: A rejection needs a reason, and a rejected plan is never listed
+    Given portal_lp_own_reviewers lists demo teacher 03000000939
+    When she opens /portal/teacher/lessons/check and taps Reject on a plan
+    Then "Reject this plan" is disabled until she writes a reason
+    When she writes a reason and sends it
+    Then the card reads "Rejected" and the plan does not appear under "Made by a teacher"
+
+  @SHF03 @draft @config-gated
+  Scenario: Someone not listed cannot reach the check
+    Given portal_lp_own_reviewers does not list demo teacher 03000000911
+    When she opens /portal/teacher/lessons/check
+    Then she lands on Lesson Plans, and the review API answers 404
+
   # bd-zrdvmi.21 (18 Nov) — ICT Feedback sheet, GB tab rows 2-3 (14 Nov, portal).
   @GBS01 @draft @config-gated @obsolete
   Scenario: A GB teacher sends a Gilgit-Baltistan plan she opened in the app to her WhatsApp
@@ -365,8 +536,9 @@ Feature: Teacher lesson plans
     And the bot logs share_send.sent with an itemRef naming the GB segment
 
   # bd-ain69z (23 Nov) — Send on WhatsApp removed for ICT and GB; GB still showed a grey one.
-  @GBS04 @draft @negative
+  @GBS04 @negative
   Scenario: A GB or ICT teacher's plan screen has no Send on WhatsApp, grey or green
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 is on
     And a GB teacher is signed in
     When she opens a ready GB grade 1 Urdu plan from Lesson Plans
@@ -374,8 +546,9 @@ Feature: Teacher lesson plans
     And there is no "Send on WhatsApp" and no "Not available yet" anywhere on it
     And the same holds for an ICT teacher opening a grade 1-5 plan
 
-  @GBS02 @draft @negative
+  @GBS02 @negative
   Scenario: When the reader cannot show a plan, it says which step failed in the logs
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 is on
     And demo teacher 03000000911 is signed in
     And the plan's file request fails or the plan cannot be drawn on her phone
@@ -471,12 +644,29 @@ Feature: Teacher lesson plans
     Then Activity is selected
     And the box for her words and the Change my plan button are on the first screen
 
+  # bd-2q8l2u (operator, sandbox 19 Nov: Make my own "shows only chapters 4 onwards"). The app kept one window scroll
+  # across screens, so a chapter list opened part-way down when she had scrolled Grade and subject to reach her subject.
+  # TeacherPage now opens every new page at its top. Unit: portal/src/portal/teacher/TeacherPage.scroll.test.tsx.
+  # Hand-written (@draft): the web driver has no scroll step yet.
+  # @TL04 was @OWNSCROLL01 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @TL04
+  Scenario: Make my own: after scrolling down Grade and subject, the chapter list opens at chapter 1
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
+    Given the teacher app v2 is on and Make my own is on for demo teacher 03000000911
+    And demo teacher 03000000911 is signed in on a 360 px phone
+    When she opens /portal/teacher/lessons/new?pick=own
+    And she scrolls down the page and taps a Grades 1-5 subject
+    Then the chapter list opens at its top with chapter 1 the first row in view
+    When she picks a chapter and moves through the Make my own steps
+    Then each step keeps the page where it is
+    And no page error or 5xx happened
   # bd-snkn32.56, queue #151 (#134 E) — Make my own from a learning goal or topic, no textbook in class (grades 6–12).
   # Behind the LIST-ONLY app_settings key `portal_lp_own_goal_start` (a list of user ids). Component proof:
   # OwnPage.goal.test.tsx, GoalStep.test.tsx, state.goal.test.ts; server: tests/lp612/own-goal*.test.js,
   # tests/portal/lp612-own-goal-route.test.js, tests/portal/lp612-own-goal-config-flag.test.js.
-  @GOAL01 @draft @config-gated
+  @GOAL01 @config-gated
   Scenario: A listed teacher starts a plan from a learning goal and it is made with no textbook
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she opens Make my own on a Grades 6–12 chapter
     Then step 1 offers "Start from a learning goal or topic"
@@ -485,15 +675,17 @@ Feature: Teacher lesson plans
     Then her answers carry her goal and the lesson under it, with no textbook and no book pages
     And the Preparing page opens on her plan's id
 
-  @GOAL02 @draft @config-gated
+  @GOAL02 @config-gated
   Scenario: A typed topic with no lesson behind it is said plainly
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she types a topic no lesson of her grade shares a word with and taps Find
     Then she sees "Not found in your grade’s lessons. Try other words, or select a learning goal."
     And OK stays disabled
 
-  @GOAL03 @draft @config-gated @negative
+  @GOAL03 @config-gated @negative
   Scenario: A teacher not on the list never sees the goal start
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 and "portal_lp_make_own" are on for her, but she is not on "portal_lp_own_goal_start"
     When she opens Make my own on a Grades 6–12 chapter
     Then step 1 has no "Start from a learning goal or topic"
@@ -512,8 +704,9 @@ Feature: Teacher lesson plans
 
   # bd-snkn32.58.1, queue #155 A (Amena 19 Nov: "wrong flow, From textbook chapter OR Start from a learning goal").
   # Same LIST-ONLY switch. Component proof: OwnTwoStarts.test.tsx, GoalStep.test.tsx; server: tests/lp612/own-goal-skills.test.js.
-  @GOAL05 @draft @config-gated
+  @GOAL05 @config-gated
   Scenario: Make my own opens on two equal starts, and the goal start needs no chapter
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she taps "Make my own" on the Lesson Plans main page
     Then she sees two equal cards "From a textbook chapter" and "From a learning goal", and no class picker yet
@@ -531,8 +724,9 @@ Feature: Teacher lesson plans
     When she types "multiply" in "Search goals"
     Then only goals with that word are listed
 
-  @GOAL07 @draft @config-gated @negative
+  @GOAL07 @config-gated @negative
   Scenario: With the goal switch off, Make my own's first screen is unchanged
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 and "portal_lp_make_own" are on for her, but she is not on "portal_lp_own_goal_start"
     When she taps "Make my own" on the Lesson Plans main page
     Then she sees Grade and subject, as before, with no "From a learning goal" card
@@ -635,8 +829,9 @@ Feature: Teacher lesson plans
     And in Urdu it reads "ریاضی"
 
   # bd-m8zwt1.8 / bd-m8zwt1.9 (queue #164 testing), pinned by PreparingPage.retry.test.tsx and Check.test.tsx.
-  @GOAL15 @draft @config-gated
+  @GOAL15 @config-gated
   Scenario: Try again after her own plan failed takes her back to her own answers
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the demo teacher's own plan failed while it was being made
     When she taps "Try again" on the Preparing page
     Then she is on "Your plan" with the answers she gave
@@ -648,12 +843,14 @@ Feature: Teacher lesson plans
     When she taps "Make my plan" again
     Then the refusal is the first thing on "Your plan" and is scrolled into view, not hidden behind the button
 
-  # bd-96f69c (queue #153): the survey bar at the end of a grades 1-5 plan (portal_lp_feedback_bar), written by hand.
+  # bd-96f69c (queue #153): the survey bar at the end of a grades 1-5 plan, ICT or GB (portal_lp_feedback_bar; GB grades 1-5
+  # plans open on the 6-12 lane, so the plan's grade decides, bd-m8zwt1.16), written by hand.
   # @draft: the web lane's demo data has no lesson-plan PDF in its local file store, so the viewer never reaches its
   # last page here. Covered by portal/src/portal/teacher/lessons/FeedbackBar.test.tsx + ViewerPage tests (vitest) and
   # tests/portal/lp-feedback-route.test.js, tests/feedback/lp-in-app-feedback*.test.js (one row per teacher per plan,
   # trigger_mode 'in_app', the grades 1-5 column). Checked by hand on sandbox with a test teacher.
-  @LPBAR01 @draft @config-gated
+  # @TL05 was @LPBAR01 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @TL05 @draft @config-gated
   Scenario: Teacher app v2: with the survey bar on, a grades 1-5 plan ends with "This plan · Useful · Not useful", and Useful asks In class
     Given the teacher app v2 is on and the survey bar is on for the demo teacher
     And she opens one of her grades 1-5 lesson plans in the viewer
@@ -661,18 +858,55 @@ Feature: Teacher lesson plans
     Then "In class" asks "Taught it today · Planning to · Not yet" in the same place, never as a pop-up
     And tapping "Taught it today" shows "Thanks" and saves one answer for her and this plan
 
-  @LPBAR02 @draft @config-gated @negative
+  # @TL06 was @LPBAR02 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @TL06 @draft @config-gated @negative
   Scenario: Teacher app v2: a plan she already answered, in the app or on WhatsApp, shows no survey bar
     Given the survey bar is on for the demo teacher and she has already answered this grades 1-5 plan
     When she opens the plan and reaches its end
     Then no survey bar is drawn
 
+  # bd-m8zwt1.15 / bd-m8zwt1.16 (queue #164 testing), pinned by FeedbackBar.test.tsx and ViewerPage.feedback.test.tsx.
+  # bd-96f69c.16 (21 Nov): grades 6-12 plans get the bar too, so the grades 7 line now expects it.
+  # @TL07 was @LPBAR03 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @TL07 @draft @config-gated
+  Scenario: Teacher app v2: a GB plan ends with the survey bar, grades 3 or grades 7
+    Given the survey bar is on for a GB teacher
+    When she opens a grades 3 plan and reaches its end
+    Then "This plan · Useful · Not useful" is drawn
+    And a grades 7 plan ends with the same survey bar
+
+  # @TL08 was @LPBAR04 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @TL08 @draft @config-gated @negative
+  Scenario: Teacher app v2: the same plan open in two tabs follows the answer already saved
+    Given she answered "Useful" for a plan in one tab
+    When she taps "Not useful" for the same plan in a second tab
+    Then the second tab shows what is saved ("In class"), never the "What was wrong" box
+
+  # bd-96f69c.16 (21 Nov): the survey bar on grades 6-12 plans, asked per render (kind g612). Opening one tells the bot the
+  # survey is in the app, so it sends no WhatsApp survey for that open. Pinned by ViewerPage.feedback.test.tsx,
+  # lessonPlansApi.test.ts, own/ChangePage.test.tsx (portal) and tests/portal/lp-feedback-bar-open-survey.test.js.
+  # @TL09 was @LPBAR05 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @TL09 @draft @config-gated
+  Scenario: Teacher app v2: a grades 6-12 plan ends with the survey bar, and no WhatsApp survey follows the open
+    Given the teacher app v2 is on and the survey bar is on for an ICT grades 9 teacher
+    When she opens one of her grades 9 lesson plans and reaches its end
+    Then "This plan · Useful · Not useful" is drawn, asked for this plan's render
+    And her open is recorded as surveyed in the app, so the bot sends her no WhatsApp survey for it
+
+  # @TL10 was @LPBAR06 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
+  @TL10 @draft @config-gated @negative
+  Scenario: Teacher app v2: a grades 6-12 shelf plan or her own made plan shows no survey bar
+    Given the survey bar is on for an ICT grades 9 teacher
+    When she opens another teacher's plan from the shelf, or a plan she made herself
+    Then no survey bar is drawn, and nothing is asked of the survey
+
   # bd-snkn32.59.1 (queue #165) — Make my own → A whole unit (grades 1–5, from her book's chapters), behind the list-only
   # portal_lp_own_unit. Written by hand like the blocks above (@draft): the demo stack cannot turn the switch on.
   # Pinned by own/Unit.test.tsx and own/unitEdit.test.ts (portal), tests/lp612/own-unit-*.test.js and
   # tests/portal/lp-own-unit-route.test.js.
-  @OWN07 @draft @config-gated
+  @OWN07 @config-gated
   Scenario: A whole unit: chapters, period and pace give a day-by-day outline she can change and save
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given portal_lp_make_own and portal_lp_own_unit are on for demo teacher 03000000911
     And she is signed in
     When she opens Make my own and taps "A whole unit", then picks Grade 3 Math
@@ -685,16 +919,18 @@ Feature: Teacher lesson plans
     When she taps "Save unit" and reopens the unit from "My units"
     Then the same 20 days show, and a new unit for Grade 3 Math starts with "35 min" chosen
 
-  @OWN08 @draft @config-gated
+  @OWN08 @config-gated
   Scenario: A unit day's plan is made only when she opens it; a review day opens the book's own day
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given demo teacher 03000000911 has a saved Grade 3 Math unit and has picked her class size and level
     When she taps "Open plan" on a lesson day
     Then exactly one plan is made for that day and Preparing opens
     When she taps "Open plan" on a review day
     Then the book's own review day opens and no plan is made
 
-  @OWN09 @draft @config-gated @negative
+  @OWN09 @config-gated @negative
   Scenario: With the unit switch off, Make my own is unchanged
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given portal_lp_own_unit does not name demo teacher 03000000911
     When she opens Make my own
     Then there is no "A whole unit" card
@@ -720,32 +956,6 @@ Feature: Teacher lesson plans
     When she adds her own goal with a word that is not a school topic
     Then she is told it is not a school topic and nothing is added
     And "See the days" stays off until she has two goals
-
-  # bd-96f69c.16 (21 Nov, promoted to staging): any plan on the 6-12 lane carries the bar, asked by its render id. A GB
-  # grades 1-5 plan opens on that lane too, so it gets the bar (GB scenario from sandbox's bd-m8zwt1.16 block).
-  # Pinned by ViewerPage.feedback.test.tsx.
-  @LPBAR03 @draft @config-gated
-  Scenario: Teacher app v2: a GB plan ends with the survey bar, grades 3 or grades 7
-    Given the survey bar is on for a GB teacher
-    When she opens a grades 3 plan and reaches its end
-    Then "This plan · Useful · Not useful" is drawn
-    And a grades 7 plan ends with the same survey bar
-
-  # bd-96f69c.16 (21 Nov): the survey bar on grades 6-12 plans, asked per render (kind g612). Opening one tells the bot the
-  # survey is in the app, so it sends no WhatsApp survey for that open. Pinned by ViewerPage.feedback.test.tsx,
-  # lessonPlansApi.test.ts, own/ChangePage.test.tsx (portal) and tests/portal/lp-feedback-bar-open-survey.test.js.
-  @LPBAR05 @draft @config-gated
-  Scenario: Teacher app v2: a grades 6-12 plan ends with the survey bar, and no WhatsApp survey follows the open
-    Given the teacher app v2 is on and the survey bar is on for an ICT grades 9 teacher
-    When she opens one of her grades 9 lesson plans and reaches its end
-    Then "This plan · Useful · Not useful" is drawn, asked for this plan's render
-    And her open is recorded as surveyed in the app, so the bot sends her no WhatsApp survey for it
-
-  @LPBAR06 @draft @config-gated @negative
-  Scenario: Teacher app v2: a grades 6-12 shelf plan or her own made plan shows no survey bar
-    Given the survey bar is on for an ICT grades 9 teacher
-    When she opens another teacher's plan from the shelf, or a plan she made herself
-    Then no survey bar is drawn, and nothing is asked of the survey
 
   @OWN12 @draft @config-gated
   Scenario: A book-path note with an everyday lesson word is kept; only a goal start drops a blocked-word note
@@ -805,6 +1015,16 @@ Feature: Teacher lesson plans
     Then the plan is made and is not refused with OWN_NEEDS_BOARD
     And a plan that says "بورڈ پر لکھیں" is still refused
 
+  # bd-ehz254.26 (1 Dec) — prod refused an own plan on "looks at the price board picture" (p.107): a shop's price
+  # board in the book is not her board. Unit proof: tests/lp612/bd-ehz254-26-price-board.test.js.
+  # parked: same as OWN18 — the web lane has no driver for a model-written own plan; unit proof covers the gate.
+  @OWN19 @draft @config-gated
+  Scenario: A grades 1-5 own plan that reads a price board in the book picture is not refused as a board use
+    Given portal_lp_make_own is on and she did not tick Board in her answers
+    When she makes her own plan for a lesson whose book picture shows a shop's price board
+    Then the plan is made and is not refused with OWN_NEEDS_BOARD
+    And a plan that says "write the total on the board" is still refused
+
   # bd-zrdvmi.70 (25 Nov) — ICT feedback sheet rows 986 and 984: no copy of a plan to read without internet once
   # WhatsApp PDFs were switched off for ICT and GB (21 Nov). The plan screen's button saves the PDF on her phone.
   # Component proof: ViewerPage.download.test.tsx, lessonPlanOpen.test.ts; server: tests/portal/bd-zrdvmi.70-download-pdf.test.js.
@@ -818,3 +1038,50 @@ Feature: Teacher lesson plans
     Then the phone saves the plan as a PDF file named for the lesson, rather than only showing it
     And with the internet off she can open that file from her phone's downloads
     And while a lesson is recording there is no Download PDF
+
+  # A plan opened in the teacher app and its WhatsApp survey (moved from whatsapp/niete/lesson-plan.feature, bd-q8wt5e.42).
+  # They need the portal and the bot together, so they run on the web lane (driver .claude/qa/web/flows/
+  # teacher-lessons-app-survey.cjs). The open is the viewer's /pdf read: the demo stack has no plan PDFs, so the viewer
+  # falls back to it, and that read records the open and tells the bot.
+  @L71 @e2e @config-gated @slow @P1
+  Scenario: A plan I read in the teacher app gets the same "Was it useful?" survey on WhatsApp
+    Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
+    And I messaged the bot within the last 24 hours to ask for a Grades 1–5 lesson plan
+    And that lesson plan has not been delivered to me on WhatsApp
+    When I open it from the "Open in app" button and the plan opens in the teacher app
+    Then about 30 seconds later the chat receives the same "Was it useful?" survey, with the same "👍 Yes, useful" and "👎 Not really" buttons, that a WhatsApp-delivered plan gets
+    And tapping 👍 is acknowledged by a 🙏 reaction on my tap, and my answer is stored against that lesson plan
+    # bd-qvevax.2: since 12 Oct the app link replaced the WhatsApp delivery, and only deliveries asked
+    # the survey (lp_feedback 613/day → 49/day). The portal tells the bot an open happened — its viewer, or a
+    # hand-off to another app, which only ever starts inside the app (bd-2wgr3d.22.1)
+    # (POST /api/internal/lp/open-survey); the bot hands over to the SAME survey services. Grades 6–12
+    # behave the same (survey keyed by segment + language). Needs the portal AND a teacher-app session,
+    # so it cannot run on the WhatsApp-only mock lane or the Chrome lane alone.
+    # Unit: tests/lp-v8/app-open-survey.test.js, tests/portal/lp-open-survey-trigger.test.js.
+    # The same open also books the coaching ask a WhatsApp-delivered Grades 1–5 plan books (coaching.feature
+    # @COA80/@COA81; tests/lp-v8/lp-coaching-ask-app-open.test.js).
+
+  @L91 @e2e @config-gated @negative @P1
+  Scenario: Opening the same plan in the app a second time asks nothing
+    Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
+    And I opened a lesson plan in the teacher app and its "Was it useful?" survey has arrived
+    When I open the same lesson plan in the teacher app again an hour later
+    Then no second "Was it useful?" survey arrives for it
+    # One survey per teacher per plan: an earlier open of the plan, viewer or hand-off (either language for
+    # 6–12), is the guard (skip reason earlier_open). Another plan is still surveyed.
+
+  @L92 @e2e @config-gated @negative @P1
+  Scenario: A plan that was already delivered to me on WhatsApp is not asked about again when I open it in the app
+    Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
+    And a lesson plan was delivered to me on WhatsApp and its survey was asked there
+    When I open that same lesson plan in the teacher app
+    Then no "Was it useful?" survey arrives for it
+    # Skip reason delivered_on_whatsapp (niete_lp_downloads 'sent' / niete_lp612_deliveries surface 'whatsapp').
+
+  @L93 @e2e @config-gated @negative @P1
+  Scenario: Outside my 24-hour WhatsApp window a plan opened in the app sends nothing, not even a template
+    Given the NIETE bot chat is open on a teacher who has not messaged the bot for more than 24 hours
+    When I open a lesson plan in the teacher app
+    Then the chat receives no "Was it useful?" survey and no template message
+    # Skip reason window_closed: a survey is never worth a paid template to someone who has not spoken
+    # for a day. She normally IS inside the window, because she asked for the link on WhatsApp.

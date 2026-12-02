@@ -97,8 +97,9 @@ KNOWN_TAGS = frozenset(GATING_TAGS | {
     "certificates", "data", "vendor", "content-driven", "defensive",
     "role-fork", "debrief", "voice", "audio", "acceptance", "scheduling",
     "excel", "harm-gate", "seeded", "out-of-band", "i18n", "coverage", "new",
-    # lane: the documented escape hatch of check-scenario-coverage.py (chrome-only, no mock driver)
-    "no-mock-driver",
+    # lane: the documented excuses of check-scenario-coverage.py — no mock driver (a browser-lane driver or a unit test
+    # covers it), and covered by unit tests only, no E2E lane can drive it (bd-q8wt5e.40)
+    "no-mock-driver", "unit-only",
     # priority
     "p1", "p2", "p3",
     # backend

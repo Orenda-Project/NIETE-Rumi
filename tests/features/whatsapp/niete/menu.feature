@@ -202,7 +202,7 @@ Feature: NIETE (ICT) WhatsApp bot — the /menu surface
     # portal_password_hash NULL. bd-kkpg4t sent them the set-up invite; now no account is asked for a password —
     # the WhatsApp sign-in link is the way in, password or not (portal-command.handler.js).
 
-  @obsolete @config-gated @P3
+  @obsolete @config-gated @P3 @M37
   Scenario: /settings degrades gracefully when the Settings Flow is not configured
     # OBSOLETE 2026-09-16 (operator): removed from the E2E lane — its precondition (SETTINGS_FLOW_ID unset) cannot be met on any reachable env here, so it only ever SKIPped; the degrade path stays covered by unit tests. Kept (not deleted) for the audit trail.
     Given the NIETE bot chat is open
@@ -235,15 +235,31 @@ Feature: NIETE (ICT) WhatsApp bot — the /menu surface
   # the text path, so its copy is NOT teacher-visible. The scenario pins what teachers see.
 
   @e2e @menu @negative @copy @P3 @M13
-  Scenario: A menu number outside 1-4 gets the choose-an-option nudge and starts nothing
+  Scenario: Free text after /menu is answered as an ordinary message, not with a choose-1-4 nudge
     Given the NIETE bot chat is open
     And I have just sent "/menu"
     When I send "7"
-    Then the bot reply contains "choose an option (1-4)"
-    And the reply offers "/menu" to see the menu again
+    Then the bot answers the message
+    And the reply does NOT contain "choose an option (1-4)"
     And no feature is started
-    # HelperAgentService.getEscapePathMessage('AWAITING_MENU_CHOICE') — "📋 Please choose an
-    # option (1-4) from the menu above.\n\nOr type /menu to see the menu again."
+    # UPDATED 2026-10-01 (Meta bill cut, NO3): the menu a teacher sees is a WhatsApp LIST of named
+    # rows with no 1-4 in it, and the wait it parks (AWAITING_MENU_CHOICE) lasts an hour. Any free
+    # text in that hour used to get "📋 Please choose an option (1-4) from the menu above…" and was
+    # dropped — 712 a week, 478 of them real requests, 562 followed by the teacher writing again
+    # within 5 minutes. Free text now ENDS the menu wait (flow-scoped) and is routed like any other
+    # message (text-message.handler.js, the AWAITING_MENU_CHOICE block). A digit 1-4 still picks from
+    # the numbered TEXT menu, which is sent when the list cannot be.
+
+  @e2e @menu @edge @P2 @M38
+  Scenario: Tapping a menu row ends the menu wait, so the next free text is answered
+    Given the NIETE bot chat is open
+    And I have just sent "/menu"
+    When I tap a menu row that opens a Flow, such as "Lesson Plans"
+    And I then send "Lesson for class 4 Urdu"
+    Then the bot answers that message as a request
+    And it does NOT reply "choose an option (1-4)"
+    # menu.service.js handleMenuButtonResponse clears the 'menu' flow's wait (flow-scoped — another
+    # feature's work in progress is untouched) before routing the row.
   # ═══════ ROLE-BASED ROWS (row 122, 2026-09-15) · DC and HITL by persona ═══════
   # The four rows above are the TEACHER menu and remain exactly that. Two of the
   # features are role-shaped and the menu used to say so nowhere: DC is "coach ME
@@ -333,7 +349,7 @@ Feature: NIETE (ICT) WhatsApp bot — the /menu surface
   # lpAskYesReply — the same copy the lesson-plan coaching ask's "Record my lesson"
   # sends (intended: it changes every entry). Driven by the E2E lane.
 
-  @e2e @menu @wip @draft @P1
+  @e2e @menu @wip @draft @P1 @M39
   Scenario: The coaching prompt says 20–45 minutes
     Given the NIETE bot chat is open
     And my role is "teacher"
@@ -363,7 +379,7 @@ Feature: NIETE (ICT) WhatsApp bot — the /menu surface
   # WhatsApp lesson-plan menu until the switch is true. Unit: tests/app-redirect/app-link-leader-lesson-plan.test.js.
   # UPDATED 2026-10-23 (bd-a73p5m): the row (and its number) opens the Lesson Plans tab now (/portal/teacher/lessons),
   # not Send a lesson plan, and needs no FLN share. Unit: tests/app-redirect/app-link-leader-lessons-doors.test.js.
-  @obsolete @menu @config-gated @P1
+  @obsolete @menu @config-gated @P1 @M40
   Scenario: A coach tapping the Lesson Plans row gets one button that opens Send a lesson plan
     # OBSOLETE 2026-10-23 (bd-a73p5m): the row opens the Lesson Plans tab now — replaced by "A coach tapping the Lesson Plans row gets one button that opens the Lesson Plans tab" below. Kept (not deleted) for the audit trail.
     Given the NIETE bot chat is open on a coach account
@@ -374,7 +390,7 @@ Feature: NIETE (ICT) WhatsApp bot — the /menu surface
     Then I get one message with a "Send a plan" button that opens Send a lesson plan, signed in
     And no lesson-plan menu opens
 
-  @e2e @menu @config-gated @P1
+  @e2e @menu @config-gated @P1 @M41
   Scenario: A coach tapping the Lesson Plans row gets one button that opens the Lesson Plans tab
     Given the NIETE bot chat is open on a coach account
     And lesson plans for leaders open in the app (leader_app_lesson_plan is on)
@@ -392,15 +408,17 @@ Feature: NIETE (ICT) WhatsApp bot — the /menu surface
   # Presentations are no longer routed (operator, 2026-10-20). Unit: tests/menu-match/*,
   # tests/handlers/slash-command-similarity.test.js. Eval on a week of production messages: the investigation's v1.
 
-  @e2e @menu @edge @wip @draft @P1 @M23
+  @e2e @menu @edge @P1 @M23
   Scenario: A slip of a command opens that command
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given the NIETE bot chat is open
     When I send "/assesments"
     Then the bot opens the Test Paper (the "Open app" button, or the assessment form when the app is off)
     And the bot does NOT reply conversationally
 
-  @e2e @menu @content-driven @wip @draft @P1 @M24
+  @e2e @menu @content-driven @P1 @M24
   Scenario: Naming a menu entry in words opens it
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given the NIETE bot chat is open
     When I send "Exam generator"
     Then the bot opens the Test Paper (the "Open app" button, or the assessment form when the app is off)
@@ -441,15 +459,17 @@ Feature: NIETE (ICT) WhatsApp bot — the /menu surface
     Then the bot opens the quiz menu (the same reply as "/quiz")
     And the "See what I do" list is not shown
 
-  @e2e @menu @negative @wip @draft @P2 @M26
+  @e2e @menu @negative @P2 @M26
   Scenario: An unknown one-word command gets "not sure" and the menu, never the AI chat
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given the NIETE bot chat is open
     When I send "/xyzzy"
     Then the bot reply contains "not sure which feature you meant"
     And the bot then opens the menu (the "Open app" Home button, or the "See what I do" list)
 
-  @e2e @ask @content-driven @wip @draft @P2 @M27
+  @e2e @ask @content-driven @P2 @M27
   Scenario: A presentation request is not promised
+    # Verified on mock (2026-12-01, run 20261201-060009-d82b307-mock, commit d82b307) — promoted by promote-auto
     Given the NIETE bot chat is open
     When I send "make a presentation about photosynthesis"
     Then no presentation is started

@@ -35,13 +35,28 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # (FeatureIntroService); on an account that already used coaching it won't
     # appear — needs a fresh account or a feature-usage reset.
 
+  @e2e @first-use @wip @draft @P2 @COA71
+  Scenario: The first AI-coaching request sends the intro film with its introducing line as the caption
+    Given the NIETE bot chat is open on an Urdu-speaking teacher who has never seen the Digital Coach intro film
+    When I tap the AI coaching chip
+    Then ONE message arrives: the Digital Coach intro film, captioned "تین منٹ میں دیکھیں NIETE ڈیجیٹل کوچ کیا کرتا ہے — …"
+    And no separate text announcing the film arrives before it
+    And the next AI-coaching request does not send the film again
+    # UPDATED 2026-10-01 (Meta bill cut, NO3 / N2-M03): feature-intro.service.js
+    # sendFirstUseIntroIfNeeded used to send the line as a text and, a second later, the film with no
+    # caption — two billed messages for one thing (331 a week on the AI-coaching chip). The line is
+    # now the film's caption (FIRST_USE_INTRO_MESSAGES, every entry far inside 1,024 code points).
+
   @e2e @content-driven @P2 @COA03
   Scenario: Uploading a classroom recording is detected and confirmed for analysis
     Given the NIETE bot chat is open
     And I have chosen Classroom Coaching (awaiting audio)
     When I upload a >=15-minute classroom audio recording
     Then the bot replies "I detected a <N>-minute audio recording. Is this classroom audio you'd like me to analyze using research-based pedagogical frameworks?"
+    And the same message ends "For a full lesson this can take up to 15 minutes — no need to wait here, I'll message you as each step finishes."
     And a "Yes, Analyze" / "No" choice is offered
+    # UPDATED 2026-10-01 (Meta bill cut NC1): the wait sentence that Step 1/5 carried rides
+    # on this prompt (coaching_confirmAudio, en/ur), so the Yes tap no longer needs a text.
     # Verified live on PROD (2026-08-04) with fixture hameeda_classroom.m4a (25 MB,
     # ~26 min): the bot read the duration correctly ("I detected a 26-minute audio
     # recording") and offered Yes,Analyze / No. Upload via Attach → **Document** (the
@@ -60,7 +75,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And my account language is English
     And I have uploaded a classroom recording and it was detected
     When I tap "Yes, Analyze"
-    Then the bot posts "Step 1/5: Transcribing your classroom audio"
+    Then my "Yes, Analyze" tap gets a ⏳ reaction and NO "Step 1/5: Transcribing your classroom audio" text follows
+    # UPDATED 2026-10-01 (Meta bill cut NC1): the confirm prompt already stated the wait,
+    # so Step 1/5 is a free ⏳ reaction (coaching-orchestrator handleConfirmation →
+    # transcription job `step1Announced`). If the reaction cannot go out (no wamid, pacer
+    # skip) the job still sends Step 1/5 — the steps below still apply in that case.
     # UPDATED 2026-09-18 (bd-di5ap): the "Long Lesson Detected" step that stood
     # here is gone, and the acknowledgement no longer praises the lesson. Both
     # were sent before any analysis had run — the second was a GPT-4o line that
@@ -74,14 +93,19 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # (CLASSROOM_AUDIO_THRESHOLD = 900) and transcription was measured in the
     # 880-990s band, so "30-60 seconds" was wrong by more than an order of
     # magnitude — and the warning that used to qualify it had just been removed.
-    And that step states the wait in minutes and does NOT promise "30-60 seconds"
+    And the wait was stated in minutes (on the confirm prompt) and nothing promises "30-60 seconds"
     And it does NOT warn "Long Lesson Detected" — that engineering threshold is telemetry only
     And it sends NO acknowledgement of the recording at all before the photo prompt
     And in particular no message carries a verdict on the teaching — no "engaging", "impactful" or similar
     And it asks whether I want to add up to 3 photos, naming the useful ones (the board with the objective/task, a student's notebook or worksheet, the materials used) and that a photo of the class at their desks does not help
+    And the photo offer ends by saying to tap Yes and send the photos one at a time, board first
     And when I decline it asks whether I have a lesson plan for this class
-    And when I decline it replies "No problem! I'll analyze your classroom audio without the lesson plan."
-    And it continues "Step 2/5: Analyzing your teaching using research-based pedagogical frameworks"
+    And when I decline ONE message arrives: "No problem! I'll analyze your classroom audio without the lesson plan." followed, in the same bubble, by "Step 2/5: Analyzing your teaching using research-based pedagogical frameworks"
+    # UPDATED 2026-10-01 (Meta bill cut NC3): the lesson-plan outcome rides on the analysis
+    # job's Step 2/5 (payload lpOutcomeKey + one Redis claim). If the job has not started
+    # 20 s later the outcome is sent on its own and Step 2/5 follows plain (LP_OUTCOME_ACK_FALLBACK_MS).
+    # UPDATED 2026-10-01 (FX1, bd-w2daa.22): "typing…" shows at once after the decline / pick and stays
+    # until that bubble arrives — never the 👍 alone followed by silence.
     And then "Step 3/5: Let's reflect on your teaching together"
     # Verified live on PROD (2026-08-04), fixture hameeda_classroom.m4a (26 min):
     # after "Yes, Analyze" the pipeline emits numbered progress steps AND two optional-
@@ -96,8 +120,12 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And I have confirmed analysis and answered the optional-context prompts
     When the async worker finishes steps 4/5 and 5/5
     Then it returns coaching feedback referencing the FICO / ICT rubric
-    And Step 5/5 is followed by the voice note ITSELF — exactly one message stands
-    And that one message is the Step 5/5 announcement, in my own language, not a second line restating it
+    And the report image's caption ends with the Step 5/5 announcement, in my own language
+    And the voice note follows the report image with NO separate Step 5/5 message between them
+    # UPDATED 2026-10-01 (Meta bill cut NC2): "Step 5/5: Creating your personalized voice
+    # debrief…" moved from its own text onto the hero image caption (report-generator
+    # _composeHeroCaption). A caption that would pass 1,024 code points keeps the old text;
+    # a retry (no voice note follows) carries no Step 5/5 line at all.
     # UPDATED 2026-09-20 (bd-sk206, DC row 132): a caption used to sit between
     # Step 5/5 and the audio — "🎤 Here's your personalized voice summary:". In
     # Urdu it restated the announcement almost word for word (both "a summary …
@@ -165,8 +193,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # All @wip @draft, excluded from safe runs until verified.
 
   # ── POSITIVE ──
-  @e2e @wip @draft @P2 @COA06
+  @e2e @P2 @COA06
   Scenario: The reflective step asks exactly one question and closes after the answer
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my coaching analysis has reached the reflective step (3/5)
     When the bot asks its reflection question and I answer it
@@ -204,14 +233,33 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # htmlToImage, brand:'niete') → sendImage + caption. A PDF is only the fallback
     # if the hero render throws. (The @wip rubric scenario above asserts CONTENT; this asserts FORM.)
 
-  @e2e @wip @draft @P3 @COA08
+  @e2e @wip @draft @P1 @COA61
+  Scenario: A recording the grader reads as a different lesson keeps its score and adds one soft line
+    Given the NIETE bot chat is open
+    And I selected a lesson plan for one lesson
+    When I send a classroom recording of a clearly different lesson and the report arrives
+    Then the Lesson Plan Fidelity row shows its score and its usual explanation
+    And the explanation is followed by "Perhaps the lesson plan you chose was for a different lesson? Next time, pick the plan for the lesson you are teaching." (in Urdu on an Urdu report)
+    And the report's next horizon is not Lesson Plan Fidelity
+    And a coach visit flagged the same way has no such line
+    # bd-r2uzg1.12 (ICT sheet DC row 142, plan #10) replaces bd-5lrgh's fixed "does not match ... 0%" line. The
+    # operator, 13 Nov: "I dont know how reliably we can tell if the lesson was mismatched. How about if we add both?"
+    # The grader sets moderators.note = lesson_mismatch; narrative.service.js explains Section B with the plan's
+    # moves as on production; lesson-mismatch-note.js appends the reportLpMismatchSoft catalogue line (en/ur) on the
+    # hero image and the portal report page, for the teacher's own recording only (observation_type empty).
+
+  @e2e @P3 @COA08
   Scenario: Accepting the classroom-photo prompt folds photos into the analysis
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And the coaching pipeline has asked whether I want to add photos
+    And the offer itself ends: tap Yes, then send the photos one at a time, board first, and that it will read what is on them and use it alongside the recording
     When I tap Yes
-    Then the bot says to send the photos one at a time, board first, and that it will read what is on them and use it alongside the recording
+    Then no further instruction text arrives — the tap's 👍 is the acknowledgement
     When I send a board photo, a notebook photo and a class photo
     Then the bot collects all 3 and folds every one into the analysis
+    # UPDATED 2026-10-01 (Meta bill cut NC4 / N2-C06): coachingPhotoSendNow's words moved
+    # to the END of coachingPhotoOffer; photo-yes.service sends no text.
     And with COACHING_PHOTO_MODE=both the scorer receives the vision description AND the photos, and the session records photo_mode "both" and photo_count_analysed 3
     And with the flag unset the session records photo_mode "note" and the scoring prompt is unchanged from before
     And any indicator the photo informed carries evidence starting "Photo:" — in the coach's editable draft as well
@@ -330,8 +378,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # tests/handlers/audio-service-temp-collision.test.js.
 
   # ── NEGATIVE ──
-  @e2e @wip @draft @negative @P2 @COA11
+  @e2e @negative @P2 @COA11
   Scenario: A teacher's under-15-minute recording does not start a coaching analysis
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have chosen Classroom Coaching (awaiting audio)
     When I upload a classroom audio recording shorter than 15 minutes
@@ -377,8 +426,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # LP step. Before, "Yes" on the photo prompt re-opened a cancelled observation
     # while its sibling "No" refused. Copy: ux-strings coachingSessionCancelled.
 
-  @e2e @wip @draft @negative @P2 @COA16
+  @e2e @negative @P2 @COA16
   Scenario Outline: The reflective question still arrives as text when its voice note <failure>
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my coaching analysis has reached the reflective step (3/5)
     When the voice note carrying the question <failure>
@@ -414,8 +464,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # the same words go as text and the report is queued. Before, the closer waited on the voice
     # vendor for as long as it took, and the report waited with it.
 
-  @e2e @wip @draft @P1 @COA25
+  @e2e @P1 @COA25
   Scenario: An Urdu teacher's five step messages are all in Urdu, counted in digits
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my account language is Urdu
     And I have uploaded a classroom recording and it was detected
@@ -445,8 +496,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # A teacher who never picked a language belongs on THIS path, not the English
     # one: LANGUAGE_OFFER is ['ur','en'], so the floor is Urdu.
 
-  @e2e @wip @draft @content-driven @P2 @COA26
+  @e2e @content-driven @P2 @COA26
   Scenario: An English-account teacher's reflective question is written in English
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my account language is English
     When my coaching analysis reaches the reflective step (3/5)
@@ -459,7 +511,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # replays recorded vendor answers, so it could only replay whatever spelling was recorded. Covered at unit
   # level by tests/coaching/corpus-time-anchor.test.js (prompt anchors + the deterministic normaliser) and run
   # on the chrome lane.
-  @e2e @wip @draft @content-driven @no-mock-driver @P2 @COA78
+  @e2e @wip @draft @content-driven @unit-only @P2 @COA78
   Scenario: An Urdu reflective question places the moment with «قریب», never the misspelling «کریب»
     Given the NIETE bot chat is open
     And my account language is Urdu
@@ -474,7 +526,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # @no-mock-driver: whether the question and the card put her in a gendered verb is a property of the live
   # model's answer to the new prompt; the mock lane replays recorded vendor answers. Covered at unit level by
   # tests/coaching/gender-neutral-urdu-address.test.js (detector, the rewrite, the card's one regeneration).
-  @e2e @wip @draft @content-driven @no-mock-driver @P1 @COA79
+  @e2e @wip @draft @content-driven @unit-only @P1 @COA79
   Scenario: An Urdu reflective question and commitment card never put the teacher in a gendered verb
     Given the NIETE bot chat is open
     And my account language is Urdu
@@ -493,6 +545,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then the bot says "I'm putting together your coaching report from your class recording now. 📊"
     And a teacher WITH a saved name is greeted "Hi <name>! …" in the same sentence
     And either form is in the teacher's own language
+    And no "Step 2/5" or "Step 4/5" text follows it before the report
+    # UPDATED 2026-10-01 (Meta bill cut NC5 / N2-C05): the notice now goes first and the
+    # analysis/report jobs are told it went out (progressNoticeSent) — Step 2/5 and Step 4/5
+    # said the same thing a minute later. The sweep now selects users.preferred_language,
+    # which it never did (the notice was English for every teacher).
     # stale-session.worker.js + coaching + remark surfaces (bd-gc1ge): the greeting was a
     # raw `Hi ${session.users.name}!`, which read "Hi null!" for every nameless account
     # (6,282 on prod) and "Hi !" for the 117 blank ones — and always in English. Copy:
@@ -546,8 +603,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # The substitution rules added to grader-prompt.js in the same change (bd-b3pop.32, Eval 12 D37) are a calibration
     # of the grader's verdicts, not a new user-visible flow: Spec-Sync coaching=none-needed for that part.
 
-  @e2e @wip @draft @negative @P2 @COA13
+  @e2e @negative @P2 @COA13
   Scenario: A non-lesson-plan document is rejected, not silently analysed
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And the coaching flow asked for a lesson plan and I upload a non-LP document (e.g. a leave letter)
     Then the bot tells me it is not a lesson plan rather than analysing it
@@ -580,8 +638,66 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # +90 s copy. A tap before the session completes creates the metrics row, and
     # recordQualityMetrics updates that row rather than inserting a second.
 
-  @e2e @wip @draft @P2 @COA32
+  # ADDED 2026-10-02 (Meta bill cut FX4, bd-w2daa.26): the survey's thank-yous are a free 🙏, as the
+  # lesson-plan survey's are (FX1). The 👎 follow-up still ASKS, so it stays a message.
+  @e2e @wip @draft @P2 @COA72
+  Scenario: "👍 Yes" on the coaching-report survey is answered with a 🙏, not a message
+    Given the NIETE bot chat is open
+    And the "Was this coaching report useful to you?" survey is on screen
+    When I tap the yes button
+    Then a 🙏 appears on my tap and no message is sent
+    And the chat header does not show "typing…" before the 🙏, however long the answer takes to record
+    And my answer is recorded as useful
+    And when the 🙏 cannot be sent, the bot sends "Thanks — glad it was useful." in my selected language instead
+    # coaching-feedback.service handleFeedbackButton → ack-reaction reactOrSay (soleAck). Urdu fallback:
+    # «شکریہ — خوشی ہے کہ یہ کام آئی۔» Unit: tests/meta-bill-cut/fx4-round3.test.js (FX4-2).
+    # UPDATED 2026-10-02 (FX7, bd-w2daa.31): reaction-only taps are settled at the webhook door
+    # (reaction-only-taps.js) before the handler's writes — a 3 s write no longer puts "typing…" up first
+    # (sandbox 18:03:56Z, TRIAGE #46). Axiom: inbound_typing.reaction_only_tap. Unit: fx7-reaction-only-taps.test.js.
+
+  @e2e @wip @draft @P2 @COA73
+  Scenario: The reason I type after "👎 Not really" is answered with a 🙏
+    Given the NIETE bot chat is open
+    And the "Was this coaching report useful to you?" survey is on screen
+    When I tap the no button
+    Then the bot asks what could have been better, as a message
+    When I type my reason
+    Then a 🙏 appears on my reason and no message is sent
+    And the chat header does not show "typing…" before the 🙏
+    And my reason is recorded against this coaching session
+    # handlePendingReason (text-message.handler passes the inbound wamid). No wamid / refused → the
+    # coachingSurveyReasonThanks text in my language. UPDATED 2026-10-02 (FX6, bd-w2daa.28): the reason-window
+    # typing hold now covers this survey's window, and the handler settles the turn once the window is found
+    # (sandbox run 4 showed typing at 2,000 ms before the 🙏, 15:08:03Z). Unit: fx6-round4.test.js (FX6-2).
+
+  # ADDED 2026-10-02 (FX6, bd-w2daa.28 / bd-foiys): the reason window closes after ONE reason. It never closed
+  # (redisService.del() does not exist; the TypeError was swallowed), so for 10 minutes every text — a pasted
+  # lesson plan for a NEW session included — was stored as another 👎 reason and answered with 🙏.
+  @e2e @wip @draft @P1 @COA75
+  Scenario: After my 👎 reason, my next message is not taken as another reason
+    Given the NIETE bot chat is open
+    And I tapped "👎 Not really" on the coaching-report survey and typed my reason
+    When I start a new coaching session and paste my lesson plan into the chat within 10 minutes
+    Then my lesson plan is attached to the new session and the bot moves on to "Step 2/5"
+    And no 🙏 appears on my lesson plan
+    # coaching-feedback.service handlePendingReason → redisService.delete(REDIS_REASON_KEY). Unit:
+    # tests/meta-bill-cut/fx6-round4.test.js (FX6-4), tests/coaching/coaching-feedback.test.js.
+
+  # ADDED 2026-10-02 (FX4, bd-w2daa.26): a plan pasted as text is answered by the analysis job's
+  # Step 2/5 — nothing is sent in between, so "typing…" must cover the wait.
+  @e2e @wip @draft @P2 @COA74
+  Scenario: After I paste my lesson plan as text, "typing…" shows until Step 2/5 arrives
+    Given the NIETE bot chat is open
+    And my coaching session is asking whether I have a lesson plan
+    When I paste my lesson plan into the chat as a message
+    Then the chat header shows "typing…" at once
+    And the next message is "Step 2/5: Analyzing your teaching using research-based pedagogical frameworks"
+    And no separate "lesson plan received" message arrives
+    # lesson-plan-processor handlePastedLessonPlan → InboundTyping.answerLater() before the jobs are queued.
+
+  @e2e @P2 @COA32
   Scenario: The commitment question opens by saying the coaching session is over
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have received a coaching report with a commitment card
     When the commitment question arrives
@@ -598,15 +714,41 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # With no commitment card, the standalone getCoachingMessage('sessionComplete')
     # line is still sent before scheduleTranscriptQuiz() / suggestNext().
 
-  @e2e @wip @draft @negative @known-fail @P3 @COA15
+  @e2e @negative @known-fail @P3 @COA15
   Scenario: The commitment-card buttons on the report are handled
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have received a coaching report with a commitment card
     When I tap "Yes" on the commitment card
     Then the bot records my commitment
-    # ⚠ ORPHAN BUG: card_yes_/later_/no_ have NO handler (card-response.service.js is
-    # never called) → prioritized_action.teacher_response never becomes 'yes' and the
-    # agency reminder can't fire. Expected to FAIL until wired.
+    And my tap gets a ✅ reaction and no text acknowledgement
+    # ⚠ ORPHAN BUG on main: card_yes_/later_/no_ have NO handler there. Sandbox wires
+    # them (card-response.service handleCardButton). UPDATED 2026-10-01 (Meta bill cut
+    # N2-C11): the acknowledgement is a free ✅ reaction on the tap; the coachingCardAck*
+    # text goes only when no wamid is available or the reaction cannot go out.
+    # UPDATED 2026-10-02 (FX6): "Maybe later" → 👌 and "Not for me" → 🙏 (COA76) — never ✅.
+
+  # ADDED 2026-10-02 (FX6, bd-w2daa.28): a ✅ on "Not for me" read as "agreed" (e2e run 4). Each answer has its
+  # own reaction. "Maybe later" schedules nothing (only a "yes" is read back), so 👌 loses no promise.
+  @e2e @wip @draft @P2 @COA76
+  Scenario Outline: Each commitment-card answer gets its own reaction
+    Given the NIETE bot chat is open
+    And I have received a coaching report with a commitment card
+    When I tap "<answer>" on the commitment card
+    Then my answer is recorded
+    And my tap gets a <reaction> reaction and no message is sent
+    And the chat header does not show "typing…" before the reaction
+    And when the reaction cannot be sent, the bot sends "<text>" in my selected language instead
+
+    Examples:
+      | answer          | reaction | text                                                                    |
+      | Yes, I'll try!  | ✅       | Noted — we will look for it in your next lesson. Good luck!             |
+      | Maybe later     | 👌       | No problem — it will be here whenever you are ready.                    |
+      | Not for me      | 🙏       | Thanks for telling us — we will suggest something different next time. |
+    # card-response.service ACK_REACTION. Unit: tests/meta-bill-cut/fx6-round4.test.js (FX6-1).
+    # UPDATED 2026-10-02 (FX7, bd-w2daa.31): reaction-only taps are settled at the webhook door
+    # (reaction-only-taps.js) before the handler's writes — a 3 s write no longer puts "typing…" up first
+    # (sandbox 18:03:56Z, TRIAGE #46). Axiom: inbound_typing.reaction_only_tap. Unit: fx7-reaction-only-taps.test.js.
 
   @e2e @wip @draft @P1 @COA96
   Scenario: The lesson-plan list says a photo, a PDF, or typing the plan all work
@@ -619,8 +761,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # only "Send or paste", so a coach holding a paper plan had no hint a photo works. Asked by the
     # operator on 2 Oct 2026 (lp-selection-list.service.js; 38 / 41 code points against the 72 cap).
 
-  @e2e @wip @draft @P1 @COA33
+  @e2e @P1 @COA33
   Scenario: A lesson plan typed into the chat is attached to the waiting observation
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And the coaching flow has asked me for a lesson plan
     When I paste my lesson plan into the chat as an ordinary message
@@ -637,8 +780,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # its own (DC feedback 2026-09-23): the old "thanks for typing it out" line
     # arrived just before Step 2/5 and read as the same message twice.
 
-  @e2e @wip @draft @negative @P3 @COA35
+  @e2e @negative @P3 @COA35
   Scenario: Pasted text that is not a lesson plan gets the same rejection as a file
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And the coaching flow has asked me for a lesson plan
     When I paste a long message that is not a lesson plan
@@ -667,8 +811,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # LP_COACHING_ASK_ENABLED on the sandbox bot + sqs-worker; the driver's role is
   # 'teacher' (coaches are never asked). Driven and promoted by the E2E lane.
 
-  @e2e @wip @draft @lp-ask @P1 @COA39
+  @e2e @lp-ask @P1 @COA39
   Scenario: The first lesson plan of the day brings one coaching ask
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And no coaching ask has been sent to me today
     And my last message to the bot was under 24 hours ago
@@ -677,8 +822,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then the bot sends a message that begins "You planned a lesson with me today"
     And it has the buttons "Record my lesson" and "Not today"
 
-  @e2e @wip @draft @lp-ask @edge @P1 @COA40
+  @e2e @lp-ask @edge @P1 @COA40
   Scenario: A lesson planned after 14:00 is asked about the next morning without saying today
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And no coaching ask has been sent to me today
     When I take a lesson plan at 16:30 PKT
@@ -692,23 +838,25 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # and names the date instead ("You planned this lesson with me on 18 Sep").
     # @wip — authored with the change, driven and promoted by the sandbox E2E run.
 
-  @e2e @wip @draft @lp-ask @negative @P1 @COA41
+  @e2e @lp-ask @negative @P1 @COA41
   Scenario: A second lesson plan the same day brings no second ask
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I took a lesson plan earlier today and the coaching ask was booked
     When I take another lesson plan the same day
     And I wait for the coaching-ask delay plus one sweep
     Then no second coaching ask arrives today
 
-  @e2e @wip @draft @lp-ask @P2 @COA42
+  @e2e @lp-ask @P2 @COA42
   Scenario: Not today is remembered
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the coaching ask is on screen
     When I tap "Not today"
     Then the bot replies that Classroom Coaching is in the menu whenever I want it
     And nothing else about coaching is sent to me today
     And my answer is stored as "no" on today's ask
 
-  @e2e @config-gated @no-mock-driver @lp-ask @P1 @COA80
+  @e2e @config-gated @unit-only @lp-ask @P1 @COA80
   Scenario: A Grades 1–5 lesson plan read in the teacher app brings the same coaching ask
     Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
     And no coaching ask has been sent to me today
@@ -722,7 +870,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # the open time as the delivery time. No switch (bd-2wgr3d.22.1). Event
     # coaching_ask.app_open {outcome, reason}. Unit: tests/lp-v8/lp-coaching-ask-app-open.test.js.
 
-  @e2e @config-gated @no-mock-driver @lp-ask @negative @P1 @COA81
+  # @unit-only: needs a portal app open and a same-day WhatsApp delivery, then the coaching-ask sweep after its delay;
+  # the mock lane has no portal and cannot move the sweep clock. Unit: tests/lp-v8/lp-coaching-ask-app-open.test.js
+  @e2e @config-gated @unit-only @lp-ask @negative @P1 @COA81
   Scenario: A lesson plan taken in the app and on WhatsApp the same day brings one coaching ask
     Given the NIETE bot chat is open on a teacher with "Open in app" on for Lesson Plans
     And I opened a Grades 1–5 lesson plan in the teacher app this morning and the coaching ask was booked
@@ -734,7 +884,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
 
   # ADDED 2026-11-22 (bd-pdwwk4.2). @no-mock-driver: the mock lane cannot age the teacher's last message past
   # 24 hours. Executed through the real sweeper in tests/qfix-offers/held-path.test.js.
-  @e2e @config-gated @no-mock-driver @lp-ask @negative @P2 @COA141
+  @e2e @config-gated @unit-only @lp-ask @negative @P2 @COA141
   Scenario: A coaching ask held back because my window closed says so on its row
     Given I took a lesson plan before 14:00 PKT and the coaching ask was booked
     And my last message to the bot was more than 24 hours before the sweep that would send it
@@ -745,8 +895,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # lp-coaching-ask send(): skip(row, 'window_closed', {held_path: 'none'}) when the switch's trace is on; off =
     # today's skip with no context. No message, string or button changes.
 
-  @e2e @wip @draft @lp-ask @P1 @COA43
+  @e2e @lp-ask @P1 @COA43
   Scenario: Yes asks for a 20–45 minute mic recording, with the how-to clip the first two times
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the coaching ask is on screen
     And the how-to clip is configured for my language
     When I tap "Record my lesson"
@@ -756,8 +907,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # The clip (LP_COACHING_HOWTO_VIDEO_EN/_UR) rides the ask itself as its video header
     # on the first and second asks only (feature intro 'lp_coaching_howto', count < 2).
 
-  @e2e @wip @draft @lp-ask @P2 @COA44
+  @e2e @lp-ask @P2 @COA44
   Scenario: The how-to clip arrives as the coaching ask's own video, never after it
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the how-to clip is configured for my language
     And I have been shown the clip fewer than two times
     When the coaching ask is sent to me
@@ -771,8 +923,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # A header send that fails falls back to the plain ask (howto false, not counted as shown); the third
     # ask onwards carries no clip. @wip — authored with the change, driven by the sandbox E2E run.
 
-  @e2e @wip @draft @lp-ask @negative @P1 @COA45
+  @e2e @lp-ask @negative @P1 @COA45
   Scenario: An 11-minute recording after yes is answered as too short
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I tapped "Record my lesson" within the last 8 hours
     When I send an 11-minute voice note
     Then the bot replies that the recording is about 11 minutes and too short to coach
@@ -781,16 +934,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # Keyed on the PROBED length (ffprobe runs on files >= 500 KB). Under 5 minutes
     # is an ordinary voice message; 15 minutes and over starts coaching as always.
 
-  @e2e @wip @draft @lp-ask @P2 @COA46
+  @e2e @lp-ask @P2 @COA46
   Scenario: A classroom-length voice note gets no "send it as a document" warning
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have chosen Classroom Coaching (awaiting audio)
     When I send a 20-minute recording with the WhatsApp mic button
     Then the bot detects a classroom recording and starts the coaching flow
     And no message tells me to send the recording as a document
 
-  @e2e @coaching @quiz @wip @draft @config-gated @negative @P2 @COA47
+  @e2e @coaching @quiz @config-gated @negative @P2 @COA47
   Scenario: Saying yes to the coaching ask means no quiz offer arrives that afternoon
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took a lesson plan this morning
     And the coaching ask that followed it arrived
     When I tap "Record my lesson"
@@ -810,8 +965,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # And a classroom recording that starts a coaching session ends the "send me your recording" wait, so
   # nothing afterwards asks for it again. Needs TEACHER_NUDGES_ENABLED + LP_COACHING_ASK_ENABLED.
 
-  @e2e @wip @draft @lp-ask @config-gated @P1 @COA48
+  @e2e @lp-ask @config-gated @P1 @COA48
   Scenario: The coaching ask waits while the lesson-plan survey is asking what did not work
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took their first K-5 lesson plan of the day before 14:00 PKT
     And the "Was it useful for planning?" survey arrived and I tapped "Not really"
     And the bot asked "What didn't work? (one line is enough)"
@@ -835,8 +991,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # Every id a teacher can hold on a lesson-plan day reaches exactly one owner in the button router
     # (lp_feedback_, lp_used_, lp612_fb_, lp612_used_, lpask_, lpquiz_, tq_, coaching_fb_, resume_).
 
-  @e2e @wip @draft @lp-ask @P1 @COA50
+  @e2e @lp-ask @P1 @COA50
   Scenario: After my recording has started coaching the bot stops waiting for a recording
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I tapped "Record my lesson" on the coaching ask
     And I sent a 20-minute recording and the bot confirmed it detected a classroom recording
     When I type a question to the bot after my coaching report arrives
@@ -845,8 +1002,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # Before the fix the six-hour AWAITING_CLASSROOM_AUDIO wait outlived the recording: on production 62% of
     # the "Please send your classroom audio" replies went to teachers whose session had already started.
 
-  @e2e @wip @draft @lp-ask @negative @slow @P1 @COA51
+  @e2e @lp-ask @negative @slow @P1 @COA51
   Scenario: Nobody offers to pick up a lesson that was already coached
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I tapped "Record my lesson" this morning
     And my recording was coached before six hours had passed
     When six hours have passed since I tapped it
@@ -855,15 +1013,17 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # (coaching-session initiateSession, flow-scoped). On production 46% of the daytime coaching resume
     # offers went to a teacher whose own session had started in the six hours before.
 
-  @e2e @wip @draft @lp-ask @slow @P2 @COA52
+  @e2e @lp-ask @slow @P2 @COA52
   Scenario: A teacher who said yes and never recorded is still offered it back
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given I tapped "Record my lesson" this morning
     And I have not sent a recording
     When six hours have passed since I tapped it
     Then the bot asks whether to pick up the classroom observation where I left off
 
-  @e2e @quiz @wip @draft @slow @negative @P2 @COA53
+  @e2e @quiz @slow @negative @P2 @COA53
   Scenario: "Only N children have started" arrives at most once a morning, even for quizzes made on earlier days
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have three quizzes made from lessons recorded on different earlier days
     And I send all three quiz links to my class late one evening and no child starts any of them
@@ -881,8 +1041,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # Both default ON (unset = the fix); false / 0 / off = the behaviour before the fix, exactly.
   # Read per call, so an operator can turn either off in production without a deploy.
 
-  @e2e @wip @draft @lp-ask @config-gated @P2 @COA54
+  @e2e @lp-ask @config-gated @P2 @COA54
   Scenario: With COACHING_RECORDING_ENDS_WAIT off the recording no longer ends the wait
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given COACHING_RECORDING_ENDS_WAIT is "off" on the bot service
     And I tapped "Record my lesson" on the coaching ask
     When I send a 20-minute recording and the bot confirms it detected a classroom recording
@@ -890,15 +1051,17 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # The old behaviour, kept reachable: the six-hour AWAITING_CLASSROOM_AUDIO wait runs its course
     # and the resume sweep offers it back when it lapses. Unset or "true" = the recording ends it.
 
-  @e2e @wip @draft @lp-ask @config-gated @P2 @COA55
+  @e2e @lp-ask @config-gated @P2 @COA55
   Scenario: With NUDGE_OPEN_QUESTION_DEFER off the coaching ask no longer waits for the survey
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given NUDGE_OPEN_QUESTION_DEFER is "off" on the worker that runs the teacher-nudge sweep
     And I tapped "Not really" on the lesson-plan survey and the bot asked what did not work
     When the coaching-ask delay passes while that question is still open
     Then the coaching ask arrives on the first sweep, as it did before the hold-back
     And no teacher_nudges.deferred event is logged for it
-  @e2e @coaching @i18n @wip @draft @P2 @COA56
+  @e2e @coaching @i18n @P2 @COA56
   Scenario: In Urdu, the coaching messages never guess my gender
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open and my language is Urdu
     When I send a classroom recording and go through the coaching flow to the commitment question
     Then the photo offer asks «کیا 3 تک تصاویر بھی شامل کریں؟», never «… شامل کرنا چاہیں گے؟»
@@ -924,7 +1087,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # the asset served at the open), newest use first, one row per lesson. No switch (bd-2wgr3d.22.1).
     # Unit: tests/coaching/fidelity/recent-fidelity-lps-app-opens.test.js.
 
-  @e2e @wip @draft @no-mock-driver @P1 @COA83
+  @e2e @wip @draft @unit-only @P1 @COA83
   Scenario: A lesson I record in the teacher app sends no step messages to my WhatsApp, only the report
     Given the NIETE bot chat is open on a teacher who can record in the teacher app
     When I record a 20-minute lesson in the teacher app and send it
@@ -939,7 +1102,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # Unit: tests/observe/bd-5rz1v.6.9-portal-observation-no-step-messages.test.js,
     # tests/coaching/bd-s7c31y-portal-report-no-step-messages.test.js.
 
-  @e2e @wip @draft @no-mock-driver @P1 @COA84
+  @e2e @wip @draft @unit-only @P1 @COA84
   Scenario: A report section the analysis could not complete says "not assessed", never 0
     Given the NIETE bot chat is open on a teacher
     And the analysis of my recording comes back without one of its four sections, even after one retry
@@ -965,8 +1128,13 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     When I tap "Change lesson plan"
     Then the bot sends my recent lesson-plan list again
     When I tap the plan I meant and then "Yes"
-    Then the bot says the lesson plan is linked
+    Then ONE message says the lesson plan is linked and, in the same bubble, "Step 2/5: Analyzing your teaching…"
     And the analysis continues with that plan
+    # UPDATED 2026-10-01 (Meta bill cut NC3): "✅ Lesson plan linked!…" opens the analysis
+    # job's Step 2/5 (20 s fallback sends it alone if the job is slow; FX1: "typing…" shows meanwhile).
+    # UPDATED 2026-10-02 (FX4, bd-w2daa.26): on the "Yes" tap "typing…" shows within a moment — it used to
+    # wait for the 2 s deadline, because the link took 2.24 s to reach its hand-off (sandbox 1 Oct 18:23Z).
+    # The webhook reads the session kind alongside the user lookup (lpconfirm_yes_ / lp_none_ / lessonplan_no_).
     # bd-2c1gj: the HITL row-189 confirmation, widened on 2026-09-30 to the teacher's own Digital Coach flow
     # (operator). Same handler and ids as the coach's observation: lp-list-selection.handler.js sends
     # lessonPlan_confirm_prompt with lpconfirm_yes_{asset}_{session} / lpconfirm_no_{session}. In Urdu the
@@ -986,13 +1154,145 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then I get one message telling me to use the NIETE app, with the NIETE Play Store link
     And the bot does not ask me to record my lesson
 
+  # ═══════════ ADDED 2026-10-01 · Meta bill cut — fewer billed bubbles, same words (@wip) ═══════════
+  # From 1 Oct 2026 Meta bills every message. These pin the merges/reactions that are not already
+  # covered above. Unit: tests/coaching/meta-bill-*.test.js.
+
+  @e2e @wip @draft @P2 @COA63
+  Scenario: Photos sent seconds apart get ONE receipt prompt with the running count
+    Given the NIETE bot chat is open
+    And the coaching pipeline is waiting for my classroom photos
+    When I send 2 photos within a few seconds of each other
+    Then ONE prompt arrives: "📸 2 of 3 photos received. Would you like to add another photo?" with "Add another" / "Done"
+    And a single photo sent on its own is answered "📸 Photo 1 of 3 received. Would you like to add another photo?"
+    # capture.service promptOncePerBurst: a Redis token per arrival, COACHING_PHOTO_PROMPT_DEBOUNCE_MS
+    # (default 5 s); only the last arrival of a burst prompts, with the count re-read from the row.
+    # No Redis → every photo is answered at once (the old behaviour).
+
+  # UPDATED 2026-10-01 (FX3, bd-w2daa.24 / bd-fr45b): photos sent together no longer overwrite each
+  # other — before, two photos in one go were stored as ONE and the prompt said "Photo 1 of 3".
+  @e2e @P1 @COA142
+  Scenario: Photos sent together in one go are all kept, and the one prompt counts them all
+    Given the NIETE bot chat is open
+    And the coaching pipeline is waiting for my classroom photos
+    When I pick 2 photos in the gallery and send them together
+    Then each photo gets a 👍
+    And ONE prompt arrives about 5 seconds later: "📸 2 of 3 photos received. Would you like to add another photo?" with "Add another" / "Done"
+    And when I tap "Done", my coaching session has both photos
+    # Same for the coach's /observe photo step (it shares the gate) and for photos sent while the
+    # recording is still being processed (a 📸 on each, both kept). Unit:
+    # tests/meta-bill-cut/fx3-photo-burst-lock.test.js. capture.service appendPhotoLocked: fresh read
+    # under a per-session lock (in-process queue + Redis lock); no Redis / lock held too long →
+    # appended anyway. The photo that is absorbed into the burst shows no "typing…" of its own.
+
+  @e2e @wip @draft @P2 @COA64
+  Scenario: The third photo's "maximum reached" line opens the lesson-plan question
+    Given the NIETE bot chat is open
+    And I have sent 2 classroom photos
+    When I send a 3rd photo
+    Then ONE message arrives: the lesson-plan question, opening with "📸 Photo 3 received. Maximum reached."
+    And no separate "Maximum reached" text arrives
+
+  @e2e @wip @draft @P2 @COA65
+  Scenario: "Add another" and a photo sent during the analysis are acknowledged with a 📸 reaction
+    Given the NIETE bot chat is open
+    And the coaching pipeline has asked whether I want to add another photo
+    When I tap "Add another"
+    Then my tap gets a 📸 reaction and no "Send the next classroom photo" text
+    And the chat header does not show "typing…" before the 📸
+    When I send a classroom photo while my recording is still being transcribed
+    Then my photo gets a 📸 reaction and no "Got your classroom photo" text
+    # A parked photo re-attached after "which teacher is this for?" has no wamid → the text, as before.
+    # UPDATED 2026-10-02 (FX7, bd-w2daa.31): "Add another" can also answer with a message (closed / at the cap),
+    # so it is not in the door registry; add-another.service settles the turn once the session is re-openable,
+    # before its writes. Unit: fx7-reaction-only-taps.test.js (FX7-2).
+
+  @e2e @wip @draft @P2 @COA66
+  Scenario: Last time's commitment opens the photo question
+    Given the NIETE bot chat is open
+    And I said "Yes, I'll try!" to the commitment question after my previous coaching report
+    When my next classroom recording has been transcribed
+    Then ONE message arrives: the photo question, opening with "💡 Quick reminder: Last time, you committed to: …"
+    # transcription-processor → photo-prompt.service buildPhotoPromptWithLead; a reminder that would push
+    # the body past 1,024 code points is still sent on its own first.
+
+  @e2e @wip @draft @P2 @COA67
+  Scenario: Several stale sessions bring ONE reminder, about the newest
+    Given the NIETE bot chat is open
+    And I have three coaching sessions waiting at the reflective step for more than 2 hours
+    When the stale-session sweep runs, and runs again 15 minutes later
+    Then I get exactly ONE "incomplete coaching session" reminder, for my newest session
+    # stale-session.worker pickReminderSessions: per teacher, the newest reminder-eligible session, and
+    # never one older than a session already reminded.
+
+  @e2e @wip @draft @P2 @COA68
+  Scenario: An unconfirmed recording that the bot goes ahead with sends ONE notice, in my language
+    Given the NIETE bot chat is open
+    And my account language is Urdu
+    And I sent a classroom recording and never answered "Yes, Analyze"
+    When the confirmation-gate sweep goes ahead with it
+    Then ONE Urdu message tells me the analysis has started and that it can take up to 15 minutes
+    And no "Step 1/5" text follows it
+    # coachingConfirmGateProceeding(NoName) en/ur; the transcription job is queued with step1Announced
+    # only when the notice actually went out.
+
+  @e2e @wip @draft @P2 @COA69
+  Scenario: A session auto-completed after 12 hours says so on the report, not in a separate message
+    Given the NIETE bot chat is open
+    And I left a coaching session at the reflective step for more than 12 hours
+    When the report is generated for me
+    Then no "I noticed you didn't get back…" message arrives
+    And the report image's caption carries one line saying the session was not finished, so the report is based on my classroom audio
+    # reportCaption_autoCompletedAudioOnly / reportCaption_autoCompletedWithReflections (en/ur).
+
+  @e2e @wip @draft @P2 @COA70
+  Scenario: Each report piece arrives once even if the report job runs twice
+    Given the NIETE bot chat is open
+    And my coaching report job has run once for my session
+    When the same report job runs a second time for that session
+    Then I receive the report image, the voice note and the commitment question exactly once each
+    And the reflective question is asked once — "Continue Now" may still ask it again on purpose
+    # report-piece-once.js: a Redis SET NX per (session, piece), 24 h; a failed send gives its claim back.
+
+  # ── A teacher-app lesson she never reflected on (bd-bmc9a0.2, ICT IAB rows 31 + 32) ──
+  # "Save recording" in the teacher app sends the lesson as Submit does, so it is analysed and its reflection question
+  # waits in the app. Behind app_settings dc_iab_unreflected_report_24h (fails closed), the recovery sweep waits 24
+  # hours, not 12, before sending such a lesson's report to her chat, with ICT's line. Production waits 24 hours;
+  # COACHING_IAB_AUTO_COMPLETE_MINUTES shortens it only for a test run. If her WhatsApp window has closed the report
+  # goes as the approved share template, whose fixed body cannot carry the line: the report arrives, the line does not.
+  # Unit: tests/coaching/bd-bmc9a0.2-iab-save-and-24h.test.js.
+  @e2e @wip @draft @config-gated @unit-only @P1 @COA102
+  Scenario: A lesson I saved in the teacher app and never reflected on reaches my chat after 24 hours with the "did not reflect" line
+    Given the NIETE bot chat is open on a teacher who can record in the teacher app
+    And app_settings has dc_iab_unreflected_report_24h set to true
+    And I saved a class recording of at least 15 minutes in the teacher app with "Save recording"
+    And its reflection question is waiting for me in the teacher app
+    When 12 hours pass without my answer and the recovery sweep runs
+    Then no report arrives in my WhatsApp chat yet
+    When 24 hours pass without my answer and the recovery sweep runs
+    Then the report image arrives in my WhatsApp chat
+    And its caption carries "You did not reflect on this lesson, but here is your feedback report."
+    And it arrives once, however many worker copies run the sweep
+    # In Urdu the line is «آپ نے اس سبق پر Reflection نہیں کیا، لیکن یہ رہی آپ کی فیڈ بیک رپورٹ۔» (Reflection isolated).
+
+  @e2e @wip @draft @config-gated @unit-only @negative @P1 @COA103
+  Scenario: With the 24-hour switch off, a teacher-app lesson I did not reflect on keeps today's 12-hour report and line
+    Given the NIETE bot chat is open on a teacher who can record in the teacher app
+    And app_settings has no dc_iab_unreflected_report_24h row
+    And I sent a class recording in the teacher app and did not answer its reflection question
+    When 12 hours pass and the recovery sweep runs
+    Then the report image arrives in my WhatsApp chat
+    And its caption says the session was not finished, so the report is based on my classroom audio
+    And it does not carry "You did not reflect on this lesson"
+    # A lesson recorded on WhatsApp keeps 12 hours and today's line whether the switch is on or off.
+
   # ── The report template with a "Make a quiz" button (ADDED 2026-11-22, bd-pdwwk4.2) ──
   # With the window closed the report goes as the approved share template. Behind app_settings
   # "quiz_offer_closed_window".report_template it goes as that template's quiz sibling instead: the same header
-  # and body, plus one quick-reply button. training.feature T1240–T1243 cover the tap and the quiz.
+  # and body, plus one quick-reply button. training.feature T979–T982 (were T1240–T1243) cover the tap and the quiz.
   # @no-mock-driver: the mock lane cannot age the teacher's last message past 24 hours, and the sibling template is
   # not approved on any WABA yet. Executed with Meta mocked in tests/qfix-offers/closed-window-offer.test.js.
-  @e2e @wip @draft @config-gated @no-mock-driver @P1 @COA140
+  @e2e @wip @draft @config-gated @unit-only @P1 @COA140
   Scenario: With my window closed, my report arrives once, with the same picture and words, plus "Make a quiz"
     Given I have not written to the bot for more than 24 hours and my coaching report is ready
     And app_settings "quiz_offer_closed_window" names a report quiz template
@@ -1010,7 +1310,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # hers to see only once the coach has SENT her the report
   # (teacher_delivery.status = 'sent'). Never the draft, the review or the debrief.
 
-  @e2e @P1
+  @e2e @P1 @COA143
   Scenario: A coach's observation appears in the teacher's portal only once the report is sent to her
     Given a coach has observed the teacher's lesson and is still checking the draft
     When the teacher opens Coaching in the portal
@@ -1020,62 +1320,12 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And her Coaching list shows the lesson with "Observed by" and the coach's name
     And its page shows the report picture, its caption and the coach's note, with who observed her and when
 
-  @e2e @negative @P1
+  @e2e @negative @P1 @COA144
   Scenario: The coach's debrief and her own feedback never reach the teacher's portal
     Given a coach has sent the teacher the report of an observation
     When the teacher opens that lesson in the portal
     Then she sees the report as WhatsApp delivered it
     And she does not see the coach's conversation transcript or the feedback written for the coach
-
-  # v10 A/B groups C and D only (ab_v10_enabled on; A, B and teachers outside the draw: today's caption and
-  # reminder). bd-v0toag.100.8, from Quratulain's week-1 review: a G2 English ask was checked on a G5 lesson,
-  # and the check judged moves that only shared the ask's practice tag. An ask now belongs to the grade and
-  # subject of the lesson it was set on, stays until a recording of that grade and subject shows it done, and
-  # the ask itself is judged against the transcript. Units: tests/coaching/thing-to-try-{scope,judge,pick}.test.js,
-  # tests/coaching/thing-to-try.test.js, tests/portal/bd-v0toag.8-thing-to-try{,-step}.test.js.
-  @e2e @wip @draft @config-gated @P1 @COA97
-  Scenario: The thing to try shows only on plans of its own grade and subject
-    Given I am in v10 group C or D
-    And my last Grade 2 English recording gave me a thing to try
-    When I get my next Grade 2 English lesson plan
-    Then its caption ends with that thing to try
-    When I get a Grade 5 English or a Grade 2 Maths lesson plan
-    Then its caption does not name the Grade 2 English thing to try
-
-  @e2e @wip @draft @config-gated @P1 @COA98
-  Scenario: The thing to try stays on my plans until a recording shows I did it
-    Given I am in v10 group C or D
-    And I have a Grade 2 English thing to try
-    When I send a Grade 2 English recording where I did not do it
-    Then my report's "Try one thing tomorrow" is the same thing to try, with its own step
-    And my next Grade 2 English plan still names it
-    When I send a Grade 2 English recording where I did it
-    Then my report gives a new thing to try, or none if the lesson gave nothing new to try
-
-  @e2e @wip @draft @config-gated @P1 @COA99
-  Scenario: A recording in another subject or grade leaves my thing to try alone
-    Given I am in v10 group C or D
-    And I have a Grade 2 English thing to try
-    When I send a Grade 5 English recording
-    Then the Grade 2 English thing to try is not checked against that lesson
-    And my next Grade 2 English plan still names it
-
-  @e2e @wip @draft @config-gated @P1 @COA100
-  Scenario: The ask itself is judged, not a move that shares its practice
-    Given I am in v10 group C or D
-    And my thing to try is a move in the We Do step
-    When my next recording of that grade and subject is checked
-    Then the check reads the ask's own words against my transcript, wherever in the lesson I did it
-    And the record names the move it judged, a quote from my lesson and one sentence on why
-    # coaching.thing_to_try.checked: outcome did | partly | not_done | couldnt_tell | not_graded, plus
-    # judgedMoveId, evidence, why, carried. No transcript, no graded plan or a failed call → not_graded, never
-    # a crash; the report still arrives.
-
-  @e2e @wip @draft @negative @P1 @COA101
-  Scenario: Outside groups C and D nothing about the thing to try changes
-    Given I am in v10 group A or B, or outside the draw
-    When I get a lesson plan or a coaching report
-    Then the caption and the "Quick reminder" are exactly as before
 
   # ─── bd-gzfdu9 (VIDREC): the recommended training clip ──────────────────────────────────────────────
   # Behind VIDEO_RECO_ENABLED (unset = off: every message, image and page exactly as today). The engine picks
@@ -1198,7 +1448,57 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then my report arrives with no clip message, no clip on the image and no clip card
     And the video recommendation row for that session says aligned:later_off
 
-  @e2e @draft @P2
+  # v10 A/B groups C and D only (ab_v10_enabled on; A, B and teachers outside the draw: today's caption and
+  # reminder). bd-v0toag.100.8, from Quratulain's week-1 review: a G2 English ask was checked on a G5 lesson,
+  # and the check judged moves that only shared the ask's practice tag. An ask now belongs to the grade and
+  # subject of the lesson it was set on, stays until a recording of that grade and subject shows it done, and
+  # the ask itself is judged against the transcript. Units: tests/coaching/thing-to-try-{scope,judge,pick}.test.js,
+  # tests/coaching/thing-to-try.test.js, tests/portal/bd-v0toag.8-thing-to-try{,-step}.test.js.
+  @e2e @wip @draft @config-gated @P1 @COA97
+  Scenario: The thing to try shows only on plans of its own grade and subject
+    Given I am in v10 group C or D
+    And my last Grade 2 English recording gave me a thing to try
+    When I get my next Grade 2 English lesson plan
+    Then its caption ends with that thing to try
+    When I get a Grade 5 English or a Grade 2 Maths lesson plan
+    Then its caption does not name the Grade 2 English thing to try
+
+  @e2e @wip @draft @config-gated @P1 @COA98
+  Scenario: The thing to try stays on my plans until a recording shows I did it
+    Given I am in v10 group C or D
+    And I have a Grade 2 English thing to try
+    When I send a Grade 2 English recording where I did not do it
+    Then my report's "Try one thing tomorrow" is the same thing to try, with its own step
+    And my next Grade 2 English plan still names it
+    When I send a Grade 2 English recording where I did it
+    Then my report gives a new thing to try, or none if the lesson gave nothing new to try
+
+  @e2e @wip @draft @config-gated @P1 @COA99
+  Scenario: A recording in another subject or grade leaves my thing to try alone
+    Given I am in v10 group C or D
+    And I have a Grade 2 English thing to try
+    When I send a Grade 5 English recording
+    Then the Grade 2 English thing to try is not checked against that lesson
+    And my next Grade 2 English plan still names it
+
+  @e2e @wip @draft @config-gated @P1 @COA100
+  Scenario: The ask itself is judged, not a move that shares its practice
+    Given I am in v10 group C or D
+    And my thing to try is a move in the We Do step
+    When my next recording of that grade and subject is checked
+    Then the check reads the ask's own words against my transcript, wherever in the lesson I did it
+    And the record names the move it judged, a quote from my lesson and one sentence on why
+    # coaching.thing_to_try.checked: outcome did | partly | not_done | couldnt_tell | not_graded, plus
+    # judgedMoveId, evidence, why, carried. No transcript, no graded plan or a failed call → not_graded, never
+    # a crash; the report still arrives.
+
+  @e2e @wip @draft @negative @P1 @COA101
+  Scenario: Outside groups C and D nothing about the thing to try changes
+    Given I am in v10 group A or B, or outside the draw
+    When I get a lesson plan or a coaching report
+    Then the caption and the "Quick reminder" are exactly as before
+
+  @e2e @draft @P2 @COA145
   Scenario: The chapter's close-out lessons are named for what they are in the lesson list
     Given I am choosing which lesson my recording was for
     When the list shows a chapter's two close-out lessons

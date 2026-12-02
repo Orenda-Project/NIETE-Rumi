@@ -146,8 +146,8 @@ const TABLE = [
   { id: 'WQ118', title: 'A phone without a microphone sees those stops waiting, never failed' },
   { id: 'WQ119', title: '\'On your own, or with help?\' is asked once per sitting' },
   { id: 'WQ120', title: 'Numbers on the trail are Western digits in Urdu too' },
-  { id: 'WQ122', title: 'With the Urdu polish on, the old challenge menu writes Western digits too' },
   { id: 'WQ121', title: 'Listen and answer reads each answer option aloud, with a play button that never answers' },
+  { id: 'WQ122', title: 'With the Urdu polish on, the old challenge menu writes Western digits too' },
   { id: 'WQ123', title: 'Today\'s read-aloud cap leaves \'Which is bigger?\' only' },
   { id: 'WQ124', title: 'Read aloud live: the words light up as the child reads and the words-a-minute bar moves' },
   { id: 'WQ125', title: 'Read aloud live: the result shows the moment the reading ends, and the checked count follows' },
@@ -199,13 +199,13 @@ const TABLE = [
   { id: 'WQ171', title: 'A library link from the hub opened on another phone says whose link it is' },
   { id: 'WQ172', title: 'A hub quiz link plays as the child on the family phone even for a teacher with many players' },
   { id: 'WQ173', title: 'A shared phone that one sibling played on sees only that sibling from the family\'s hub link' },
-  { id: 'WQ177', title: 'The results card opens the child\'s own quizzes, videos and challenges' },
   { id: 'WQ174', title: 'A shared card or challenge link shows its picture in the WhatsApp message before the child taps send' },
   { id: 'WQ175', title: 'A link-preview fetch is answered fast and a child\'s browser still gets the live quiz' },
   { id: 'WQ176', title: 'The first child to open a quiz whose voice is still being recorded hears the recorded voice as soon as it exists' },
+  { id: 'WQ177', title: 'The results card opens the child\'s own quizzes, videos and challenges' },
   { id: 'WQ178', title: 'Every portal worker answers a link preview fast, whichever one the phone reaches' },
-  { id: 'WQ180', title: 'A child who taps Share the moment the scorecard appears still sends the picture' },
   { id: 'WQ179', title: 'The hub door is on the first screen of the card, and a forwarded door link says how to get your own' },
+  { id: 'WQ180', title: 'A child who taps Share the moment the scorecard appears still sends the picture' },
   { id: 'WQ181', title: 'A teacher whose stored name already carries a title is named once, without the title' },
   { id: 'WQ182', title: 'With the hub door, a class child\'s card opens on the score, the name notice, \'Share to class group\' and the door' },
   { id: 'WQ183', title: 'The card picture is drawn straight after the finish answers, without slowing the finish' },
@@ -213,15 +213,19 @@ const TABLE = [
   { id: 'WQ185', title: 'A library question plays the bank\'s own recorded voice, and each option has its own tap-to-hear' },
   { id: 'WQ186', title: 'A listen-and-identify item never plays its options before the child answers' },
   { id: 'WQ187', title: 'Only what the bank does not already voice is recorded, and a voice never misreads a letter or a blank' },
-  { id: 'WQ191', title: 'A question or option with a word too long for the phone wraps inside the screen' },
   { id: 'WQ188', title: 'The class table\'s shared link previews with its picture already drawn' },
-  { id: 'WQ194', title: 'The bank\'s \'answer\' clip plays before the answer only when the question is about that sound' },
   { id: 'WQ189', title: 'The class table\'s preview picture is drawn when a child finishes, before anyone opens the table' },
   { id: 'WQ190', title: 'Opening the quiz page logs which app\'s browser opened it' },
+  { id: 'WQ191', title: 'A question or option with a word too long for the phone wraps inside the screen' },
   { id: 'WQ192', title: 'A sound item shows sound tiles: the tile plays the sound, \'This one\' answers' },
   { id: 'WQ193', title: 'A library question can reopen its lesson video without losing the question' },
+  { id: 'WQ194', title: 'The bank\'s \'answer\' clip plays before the answer only when the question is about that sound' },
   { id: 'WQ195', title: 'A library lesson\'s page speaks the lesson\'s language, not the class\'s' },
   { id: 'WQ196', title: 'Playing a lesson in another language does not change the child\'s own language' },
+  { id: 'WQ197', title: 'An old WhatsApp link from a phone the bot already knows opens the web page as that same child' },
+  { id: 'WQ198', title: 'Siblings on one phone pick themselves; a name typed on that phone that is one of them is confirmed, never duplicated' },
+  { id: 'WQ199', title: 'A forwarded button is spent by its first tap; the owner is simply asked their name' },
+  { id: 'WQ200', title: 'With the handset link off, nothing changes' },
   { id: 'WQ201', title: 'A figure\'s \'look at\' line is spoken from the shared recorded voices' },
   { id: 'WQ202', title: 'A library question recorded end to end gives its reason in the same recorded voice' },
   { id: 'WQ203', title: 'A sum that ends in \'= ?\' or a blank is read with a word in the gap' },
@@ -257,6 +261,7 @@ const TABLE = [
   { id: 'WQ233', title: 'The Story Time shelf tags NEW only a story the child has never met' },
   { id: 'WQ234', title: 'The hub\'s doors are counted once per view, only with the new events on' },
   { id: 'WQ235', title: 'The hub can be added to the home screen without an install card' },
+  { id: 'WQ292', title: 'One Jugnu app on a phone, whichever door installed it' },
   { id: 'WQ236', title: 'Jugnu\'s Book lamps come only from the child\'s rung rows' },
   { id: 'WQ237', title: 'The class lights stay hidden until five children of the class have lit one this term' },
   { id: 'WQ238', title: 'Days this week are lit dots only and a new week starts empty' },
@@ -284,7 +289,6 @@ const TABLE = [
   { id: 'WQ260', title: 'The preview\'s games never ask for the microphone' },
   { id: 'WQ261', title: 'A phone that cannot play Ogg Opus hears the storybook voices as mp3' },
   { id: 'WQ262', title: 'With Your turn on, the teacher\'s class preview reads a storybook page aloud, counted against the teacher' },
-  { id: 'WQ285', title: 'A class link that names one Jugnu game opens that game for the picked child' },
   { id: 'WQ263', title: '\'Whose turn?\' marks a child whose class quiz is waiting with \'Quiz ready\', and a child who has played it with \'Done for tonight!\'' },
   { id: 'WQ264', title: 'The badge reads in the class\'s language: \'Quiz ready\' in English and «کوئز تیار» in Urdu' },
   { id: 'WQ265', title: 'With the evening round off, or no round ready for the class, \'Whose turn?\' has no badge and is exactly as before' },
@@ -307,6 +311,7 @@ const TABLE = [
   { id: 'WQ282', title: 'A class quiz\'s title drops the lesson plan\'s bracket of answer formats' },
   { id: 'WQ283', title: 'Without a class-link canary row no class gets an evening round' },
   { id: 'WQ284', title: 'A class quiz\'s start card counts the questions a sitting serves' },
+  { id: 'WQ285', title: 'A class link that names one Jugnu game opens that game for the picked child' },
   { id: 'WQ286', title: 'A quiz reopened after its saved place has expired starts fresh instead of pretending to save' },
   { id: 'WQ287', title: 'With the practice door switch off, the finish screen has no door and practice asks are refused' },
   { id: 'WQ288', title: 'With the switch on, a quiz that is not a grades 1-5 English lesson quiz shows no door' },
@@ -314,10 +319,27 @@ const TABLE = [
   { id: 'WQ290', title: 'A child in arm B gets at most 3 practice rounds a day' },
   { id: 'WQ291', title: 'A child reopening a quiz finished more than 7 days ago can still start a lesson from \'more videos\'' },
   { id: 'WQ293', title: 'After a practice round in arm B, a child who missed a topic with a reviewed video gets one "Watch a short video"' },
+  { id: 'T185', title: 'The web quiz wears this deployment\'s brand, chosen by configuration' },
+  { id: 'T187', title: 'Right and wrong keep their own colours whatever the brand' },
+  { id: 'T186', title: 'A deployment that names another brand gets that brand on every screen, with no NIETE left' },
+  { id: 'T160', title: 'In Urdu, each child\'s animal sits inside its circle on \'Whose turn is it?\'' },
+  { id: 'T206', title: 'A mascot picture that does not load is never a broken-image box' },
+  { id: 'T991', title: 'An Urdu quiz opens in a Nastaliq font a child can read, from the first screen' },
+  { id: 'T162', title: 'A class with no label never leaves a dangling dot on the card or the league table' },
+  { id: 'T949', title: 'With keeping tries off, finishing a web quiz keeps nothing extra and replies the same' },
+  { id: 'T948', title: 'With keeping tries on, a child\'s second try is kept beside the first, and the result screen is unchanged' },
+  { id: 'T200', title: 'A child on the web quiz never sees a question picture that contradicts or ignores the answer' },
+  { id: 'T245', title: 'An old question that supposes a missing picture is left out of my web quiz' },
 ];
 
 const scenarios = TABLE.map(({ id, title }, i) => ({ id, title, run: runs[id] || notYet(id), _i: i }))
   .sort((a, b) => (MODE_RANK[modes[a.id] || 'off'] - MODE_RANK[modes[b.id] || 'off']) || (a._i - b._i))
   .map(({ id, title, run }) => ({ id, title, run }));
 
-module.exports = { feature: 'web-quiz-child-page', spec: 'tests/features/web/web-quiz-child-page.feature', scenarios };
+// Run-wide set-up, once per run before any scenario (web-runner.cjs runBefore). The challenge runs' provenance columns
+// used to be patched by the first challenge scenario only; a shard without one (e2e-web.sh E2E_WEB_SHARDS) then served
+// /c/ and /ch/ as 503. Every shard is its own database, so the patch belongs to the run.
+const { ensureProvenance } = require(path.join(PARTS_DIR, 'challenge.cjs'));
+async function before(ctx) { await ensureProvenance(ctx); }
+
+module.exports = { feature: 'web-quiz-child-page', spec: 'tests/features/web/web-quiz-child-page.feature', scenarios, before };
