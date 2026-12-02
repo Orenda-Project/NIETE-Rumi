@@ -809,3 +809,40 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the four answers stay 56 px tall and at least 8 px apart, on the practice and on the scored questions
     And English, the coach-led phone and the tablet show these screens as before
     And with sa_r28_mcq off there is no story question screen and nothing changes
+
+  @CT317 @e2e @wip @draft @config-gated @P1
+  # From child-test.feature: the battery route serves a JSON file to the child's page, not a chat. Asserted in
+  # dashboard/tests/sa-letter-lists.service.test.js (all 16 served batteries byte for byte, every other switch off and the
+  # sandbox's usual switches on). Driven on the web lane over HTTP: child-assess-engine/page-letter-lists.cjs.
+  Scenario: With sa_letter_lists_v1 and sa_letters_plain_hamza off, every battery is served exactly as today
+    Given sa_rdf_w3_forms is on, as on sandbox, so the five-letter letter-name task is served
+    And sa_letter_lists_v1 and sa_letters_plain_hamza are off
+    When a phone asks for each coach battery, in Urdu and in English
+    Then each battery is the same as with neither switch set at all, with today's five-letter letter-name task in its place
+    And no battery holds the new letter-name lists, a repeat, a list version or a plain-letter marker
+    And the Urdu Letters activity still shows waw-hamza (ؤ) and ye-hamza (ئ) where it does today
+
+  @CT318 @e2e @wip @draft @config-gated @P1
+  # From child-test.feature: the child's assessment page, not a chat. Asserted in dashboard/tests/sa-letter-lists.service.test.js
+  # (the served battery, and the runner's passes and Back). Driven on the web lane: child-assess-engine/page-letter-lists.cjs.
+  Scenario: With sa_letter_lists_v1 on, the letter names show every letter once, and start again only while the minute runs
+    Given sa_letter_lists_v1 is on
+    When a child takes the letter-name part in English or in Urdu
+    Then English shows the 26 letters A to Z once each, 13 capital and 13 small, in a mixed order, not alphabetical
+    And Urdu shows 38 letters once each in a mixed order: the 36 plain letters with noon ghunna (ں) and do-chashmi he (ھ), and no hamza or madda form
+    And the part is a new task (en.letter_names26, ur.letter_names38) in the place the five-letter task had, in the auto and the coach-led lists
+    And a child who passes the last card with time left sees the first card again, and the list goes on until the minute ends
+    And a child whom the minute stops before the last card sees no repeat
+    And Back during a repeat undoes only that repeat's card, never a card of the first pass
+    And the child's result says where the first pass ended and how many cards came after it
+
+  @CT320 @e2e @wip @draft @config-gated @P2
+  # From child-test.feature: the battery route serves a JSON file to the child's page, not a chat. Asserted in
+  # dashboard/tests/sa-letter-lists.service.test.js. Driven on the web lane over HTTP: child-assess-engine/page-letter-lists.cjs.
+  Scenario: With sa_letters_plain_hamza on, the other Urdu letter activities show plain waw and ye
+    Given sa_letters_plain_hamza is on
+    When a phone asks for an Urdu coach battery
+    Then the Urdu Letters part (hear a letter, tap it) and the Urdu letter-sounds card show plain waw (و) for waw-hamza (ؤ) and plain ye (ی) for ye-hamza (ئ), in the card grid, the options and the letter asked for
+    And Jugnu asks for the plain letter with that letter's own recording, and no item ends up with two identical options
+    And each changed part carries the plain-letter marker, so its result says what the child was shown
+    And the letter-name part and every English part are unchanged

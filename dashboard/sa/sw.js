@@ -114,7 +114,11 @@
 // sa-51: the letter-sound picker's and the Urdu letter-names practice's items as the content owner reviewed them
 //   (SESSION v35); no worker code changes.
 // sa-52: the English letter-sound picker's j in place of d (SESSION v36); no worker code changes.
-var VERSION = 'sa-52';
+// sa-53: sa-core.js (a task the route serves with repeat 'from_start', the version-1 letter-name lists behind
+//   sa_letter_lists_v1, shows its list again from the first card only when the child finishes it with time left, and its
+//   result says where the first pass ended; a task served with list_version or hamza_plain records it). SESSION
+//   unchanged: no clip or battery changed; no worker code changes.
+var VERSION = 'sa-53';
 var CORE = 'sa-core-' + VERSION;
 // v2: v1 may hold the portal's page cached as a clip (a missing clip used to answer 200 HTML); it is dropped.
 // v3: letter-sound clips re-made under the same keys (one held "ssss", not "s s s"); a kept copy would play the old one.

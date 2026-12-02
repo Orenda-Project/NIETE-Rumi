@@ -53,6 +53,7 @@ const crypto = require('crypto');
 const { visitKeyFor } = require('../draw/visit-key');
 const { BLOCK_NAMES } = require('../tasks');
 const blockHistory = require('./block-history');
+const { titleFor: letterListTitle } = require('../sa/letter-lists');
 const rdfSwitch = require('./rdf-switch');
 const rdfW3Switch = require('./rdf-w3-switch');
 const resumeRepick = require('./resume-repick-switch');
@@ -1028,7 +1029,8 @@ function shapeResults(session, rowsIn, bank, stops = false, level = null, mcqFlo
   const f = formOf(bank, session);
   const titleOf = (taskId) => {
     const t = f && bank.tasks && bank.tasks[`${f.formId}/${taskId}`];
-    return t && t.title && typeof t.title === 'object' ? { en: t.title.en || null, ur: t.title.ur || null } : null;
+    // the version-1 letter-name lists are served in place of a bank task (sa/letter-lists.js): the letter-name title
+    return t && t.title && typeof t.title === 'object' ? { en: t.title.en || null, ur: t.title.ur || null } : letterListTitle(taskId);
   };
   return {
     status: 'ok',

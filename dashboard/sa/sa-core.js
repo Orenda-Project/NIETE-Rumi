@@ -110,6 +110,13 @@
  * Coach-led (opts.manual, RDF manual): nothing moves on by itself; session_start says admin_mode 'manual'.
  * Next only (opts.cell_next_only, switch sa_cell_next_only, round 5): an Urdu or English letter/word cell never moves on
  * by itself, in any mode (it wins over cell_pace); only Next does. The task's clock still runs; no silence stop for it.
+ * Repeat (a task's data says repeat 'from_start': the version-1 letter-name lists, switch sa_letter_lists_v1 on the
+ * route): every card shows once; only when the child moves past the last card with the task's time still running does
+ * the first card show again, and so on until the clock ends. Cells of a later pass carry pass: 2, 3 …; Back never
+ * crosses into an earlier pass and last_item_index stays the furthest card of the first pass. The result adds
+ * first_pass_ms (the clock when the list's last card closed the first time, null when the list was not finished),
+ * repeat_cells (cards shown after it) and rec_start_ms (the clock when the recorder opened), so the scorer marks each
+ * letter once, at its first showing. A task without repeat runs, and reports, as before.
  *
  * Round 8: battery.ui.r8_comp_wait_next — a reading or listening comprehension question has no per-question timeout:
  * the child answers, then presses Next (the page says a stuck child can press it). Other spoken parts keep theirs.
@@ -245,6 +252,11 @@
     if (t.kind === 'pick') r.kind = 'pick';
     // Round 28 (sa_r28_ceiling): the base the route served (base_n), recorded on the result for the scorer
     if (t.base_n != null) r.base_n = t.base_n;
+    // The version-1 letter-name lists (repeat from the first card, list_version) and plain waw / ye (hamza_plain): only
+    // on a task the route served with them, so every other task's runtime shape is as before
+    if (t.repeat === 'from_start' && timed) r.repeat = 'from_start';
+    if (t.list_version != null) r.list_version = t.list_version;
+    if (t.hamza_plain === true) r.hamza_plain = true;
     if (mode === 'oral') {
       r.item_timeout_s = t.question_timeout_s || t.item_timeout_s || TIMED_ITEM_S;
     } else if (mode === 'tap' || mode === 'keypad' || mode === 'keyboard') {
@@ -416,8 +428,9 @@
       var e = { i: c.i, at_ms: Math.round(c.at - st.started), ms: Math.round(now() - c.at), how: how };
       var it = task().items[c.i];
       if (it && it.id) e = { i: c.i, item_id: it.id, at_ms: e.at_ms, ms: e.ms, how: how };
+      if (c.pass > 1) e.pass = c.pass;
       st.cells.push(e);
-      st.last_item_index = c.i;
+      if (!(c.pass > 1)) st.last_item_index = c.i;
       st.cell = null;
       ev('cell_next', { task_id: st.task_id, value: e });
     }
@@ -425,9 +438,16 @@
       var t = task();
       if (st.phase !== 'running' || !st.cell) return;
       var i = st.cell.i;
+      var pass = st.cell.pass || 1;
       closeCell(how);
-      if (i + 1 >= cellsOf(t).length) { finish(STOP.COMPLETE); return; }
-      st.cell = { i: i + 1, at: now() };
+      if (i + 1 >= cellsOf(t).length) {
+        // a repeat task: the list's end; with the task's time still running, the first card shows again (next pass)
+        if (t.repeat && pass === 1 && st.first_pass_ms == null) st.first_pass_ms = Math.min(Math.round(now() - st.started), limitMs(t) || Infinity);
+        if (t.repeat && limitMs(t) != null && now() - st.started < limitMs(t)) { st.cell = { i: 0, at: now(), pass: pass + 1 }; return; }
+        finish(STOP.COMPLETE);
+        return;
+      }
+      st.cell = pass > 1 ? { i: i + 1, at: now(), pass: pass } : { i: i + 1, at: now() };
     }
 
     function ev(type, extra) {
@@ -438,6 +458,8 @@
         st.recorded = true;
         // sa_section_recording: the oral task's one recording starts here; the items' marks count from it.
         if (sectionRec && !e.item_id && st.rec_t0 == null) { st.rec_t0 = now(); st.rec_marks = []; }
+        // a repeat task: the scorer cuts the recording at the end of the first pass, counted from here
+        if (task() && task().repeat && st.started != null && st.rec_at == null) st.rec_at = now();
       }
       emit(e);
       return e;
@@ -534,7 +556,7 @@
       if (st.cell) closeCell(reason);
       if (ceilingOn && closedByClock) {
         var lastCell = st.cells[st.cells.length - 1];
-        if (lastCell && lastCell.ms < SHORT_CELL_MS) st.last_item_index = st.cells.length > 1 ? st.cells[st.cells.length - 2].i : null;
+        if (lastCell && lastCell.ms < SHORT_CELL_MS && !(lastCell.pass > 1)) st.last_item_index = st.cells.length > 1 ? st.cells[st.cells.length - 2].i : null;
       }
       var used = st.started == null ? 0 : Math.round(now() - st.started);
       // The clock as it really ran (a throttled tab, a late time-up): never capped, unlike time_used_ms.
@@ -587,6 +609,14 @@
         }
       }
       if (st.cells) r.cells = st.cells.slice();
+      // a repeat task: where the first pass ended, how many cards came after it, and when the recorder opened
+      if (t.repeat) {
+        r.first_pass_ms = st.first_pass_ms != null ? st.first_pass_ms : null;
+        r.repeat_cells = (st.cells || []).filter(function (c) { return c.pass > 1; }).length;
+        r.rec_start_ms = st.rec_at != null && st.started != null ? Math.round(st.rec_at - st.started) : null;
+      }
+      if (t.list_version != null) r.list_version = t.list_version;
+      if (t.hamza_plain === true) r.hamza_plain = true;
       // round 8 item 35 (battery.ui.r8_counts): the number of items this phone SERVED (the counts form's 5 sums), so the
       // scorer reads the form from what was served, never from how far the child got (cells .01 and .02 fit both forms);
       // with the switch off the result is as before
@@ -1144,6 +1174,14 @@
         if (st.cell) {
           var i = st.cell.i;
           if (i <= 0) return false;
+          var pass = st.cell.pass || 1;
+          if (pass > 1) {
+            // a repeat task's later pass: only that pass's card is undone; the first pass's cells and reach stay
+            st.cells = st.cells.filter(function (c) { return !(c.i === i - 1 && c.pass === pass); });
+            st.cell = { i: i - 1, at: now(), pass: pass };
+            ev('back', { task_id: t.id, value: { by: who, from: i, to: i - 1 } });
+            return true;
+          }
           st.cells = st.cells.filter(function (c) { return c.i !== i - 1; });
           st.last_item_index = st.cells.length ? st.cells[st.cells.length - 1].i : null;
           st.cell = { i: i - 1, at: now() };

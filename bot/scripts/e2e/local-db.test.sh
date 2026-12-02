@@ -230,10 +230,33 @@ t "AC9 seed-status after the table list changes is stale" "$(bash "$LDB" seed-st
 out=$(bash "$LDB" doctor 2>&1); rc=$?
 t "doctor names the stale seed" "$rc:$out" "1:seed stale (local-db.sh seed-pull)"
 
+# ---- AC12b (bd-kbo9h0.24): a source that keeps pgvector in PUBLIC (the staging database does) still gives a baseline
+# the local cluster can build: the dump says public.vector, the cluster installs vector in extensions.
+"$PSQL17" -X -q -h 127.0.0.1 -p "$LOCAL_DB_PG_PORT" -U postgres -d postgres -c "create database vec_in_public" >/dev/null 2>&1
+"$PSQL17" -X -q -h 127.0.0.1 -p "$LOCAL_DB_PG_PORT" -U postgres -d vec_in_public \
+  -c "create extension if not exists vector with schema public" -c "create table public.emb (id int primary key, e public.vector(3))" >/dev/null 2>&1
+LOCAL_DB_BASELINE_URL="postgresql://postgres@127.0.0.1:$LOCAL_DB_PG_PORT/vec_in_public" LOCAL_DB_TEST_LOCAL_SOURCE=1 \
+  bash "$LDB" baseline "$tmp/vecpub/schema.sql" >/dev/null 2>&1
+t "AC12b a public.vector column is written as extensions.vector" \
+  "$(grep -c 'extensions\.vector(3)' "$tmp/vecpub/schema.sql" 2>/dev/null):$(grep -c 'public\.vector' "$tmp/vecpub/schema.sql" 2>/dev/null)" "1:0"
+
 # ---- AC3: baseline refuses a non-sandbox ref before it connects
 out=$(LOCAL_DB_BASELINE_URL="postgresql://postgres.ihzciabopbttygxxgrkm:x@127.0.0.1:1/postgres" bash "$LDB" baseline "$tmp/never.sql" 2>&1); rc=$?
 t "AC3 baseline refuses a non-sandbox ref (exit 3)" "$rc" "3"
 t "AC3 nothing written" "$([ -e "$tmp/never.sql" ] && echo written || echo none)" "none"
+# AC3b-e: the source may be the STAGING database when asked by name (LOCAL_DB_SOURCE_ENV=staging; bd-kbo9h0.24 — the
+# sandbox DB lacks migrations the repo's guards require). Only sandbox or staging, each checked against its own ref;
+# production is refused whatever is asked. A source that passes the guard then fails to connect (port 1) — not REFUSED.
+STG="postgresql://postgres.rpqkekcfvumypldbejhp:x@127.0.0.1:1/postgres"; SBX="postgresql://postgres.olvritwoqujtjvwfulbh:x@127.0.0.1:1/postgres"
+out=$(LOCAL_DB_BASELINE_URL="$STG" bash "$LDB" baseline "$tmp/never.sql" 2>&1); rc=$?
+t "AC3b by default a staging ref is refused" "$rc:$(echo "$out" | grep -c REFUSED)" "3:1"
+out=$(LOCAL_DB_SOURCE_ENV=staging LOCAL_DB_BASELINE_URL="$STG" bash "$LDB" baseline "$tmp/never.sql" 2>&1)
+t "AC3c LOCAL_DB_SOURCE_ENV=staging admits the staging ref" "$(echo "$out" | grep -c REFUSED)" "0"
+out=$(LOCAL_DB_SOURCE_ENV=staging LOCAL_DB_BASELINE_URL="$SBX" bash "$LDB" baseline "$tmp/never.sql" 2>&1); rc=$?
+t "AC3d staging asked: the sandbox ref is refused" "$rc:$(echo "$out" | grep -c REFUSED)" "3:1"
+out=$(LOCAL_DB_SOURCE_ENV=prod LOCAL_DB_BASELINE_URL="postgresql://postgres.ihzciabopbttygxxgrkm:x@127.0.0.1:1/postgres" bash "$LDB" baseline "$tmp/never.sql" 2>&1); rc=$?
+t "AC3e production is refused even when asked" "$rc:$(echo "$out" | grep -c REFUSED)" "3:1"
+t "AC3 still nothing written" "$([ -e "$tmp/never.sql" ] && echo written || echo none)" "none"
 
 # ---- AC10: parallel slots. Two `up`s at the SAME moment, on their own ports, while the golden must be
 # (re)built (the schema changed): exactly one build, both runs come up, each on its own database.

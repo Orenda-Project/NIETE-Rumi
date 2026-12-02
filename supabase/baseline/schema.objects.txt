@@ -10,17 +10,34 @@ ab_assignment.id:uuid
 ab_assignment.test_id:text
 ab_assignment.unit_id:uuid
 ab_assignment.updated_at:timestamp with time zone
+ab_card_lock.arm_a:text
+ab_card_lock.arm_b:text
+ab_card_lock.call:text
+ab_card_lock.called_at:timestamp with time zone
 ab_card_lock.created_at:timestamp with time zone
+ab_card_lock.current_n:integer
+ab_card_lock.default_arm:text
+ab_card_lock.description:text
 ab_card_lock.ended_at:timestamp with time zone
+ab_card_lock.feature:text
 ab_card_lock.first_seen:timestamp with time zone
 ab_card_lock.id:uuid
-ab_card_lock.metric_ids:text[]
+ab_card_lock.launch_date:date
+ab_card_lock.metric_ids:ARRAY
+ab_card_lock.owner:text
+ab_card_lock.planned_n:integer
 ab_card_lock.read_on:date
 ab_card_lock.sha256:text
 ab_card_lock.start_on:date
+ab_card_lock.status:text
+ab_card_lock.switch_key:text
+ab_card_lock.switch_sql:text
+ab_card_lock.switch_state:text
+ab_card_lock.switched_at:timestamp with time zone
 ab_card_lock.test_id:text
 ab_card_lock.unit_kind:text
 ab_card_lock.updated_at:timestamp with time zone
+ab_card_lock.winner:text
 ab_refresh_log.created_at:timestamp with time zone
 ab_refresh_log.detail:jsonb
 ab_refresh_log.finished_at:timestamp with time zone
@@ -159,6 +176,7 @@ assessment_papers.input_tokens:integer
 assessment_papers.model:text
 assessment_papers.original_exam_json:jsonb
 assessment_papers.output_tokens:integer
+assessment_papers.paper_kind:text
 assessment_papers.question_count:integer
 assessment_papers.ready_at:timestamp with time zone
 assessment_papers.request_id:uuid
@@ -175,9 +193,10 @@ assessment_requests.has_answer_lines:boolean
 assessment_requests.id:uuid
 assessment_requests.notice_opened_at:timestamp with time zone
 assessment_requests.notice_seen_at:timestamp with time zone
-assessment_requests.notice_whatsapp_at:timestamp with time zone
+assessment_requests.origin:text
 assessment_requests.output_format:text
 assessment_requests.page_ranges:text
+assessment_requests.paper_kind:text
 assessment_requests.question_count:integer
 assessment_requests.question_types:jsonb
 assessment_requests.subject_code:text
@@ -185,6 +204,23 @@ assessment_requests.surface:text
 assessment_requests.textbook_id:uuid
 assessment_requests.updated_at:timestamp with time zone
 assessment_requests.user_id:uuid
+assessment_topics.chapter_number:integer
+assessment_topics.chapter_title:text
+assessment_topics.curriculum:text
+assessment_topics.days:ARRAY
+assessment_topics.grade:integer
+assessment_topics.heading:text
+assessment_topics.heading_order:integer
+assessment_topics.is_current:boolean
+assessment_topics.matrix_version:text
+assessment_topics.name:text
+assessment_topics.pages:ARRAY
+assessment_topics.slo_codes:ARRAY
+assessment_topics.slo_descriptions:ARRAY
+assessment_topics.sort_order:integer
+assessment_topics.subject:text
+assessment_topics.topic_id:text
+assessment_topics.updated_at:timestamp with time zone
 attendance_records.confidence:numeric
 attendance_records.created_at:timestamp with time zone
 attendance_records.detected_response:text
@@ -332,6 +368,123 @@ calls.transcript:jsonb
 calls.user_id:uuid
 calls.voice:text
 calls.wa_call_id:text
+challenge_draws.band:smallint
+challenge_draws.band_reason:text
+challenge_draws.canonical_id:uuid
+challenge_draws.draw_id:uuid
+challenge_draws.drawn_at:timestamp with time zone
+challenge_draws.eligible:jsonb
+challenge_draws.eligible_n:smallint
+challenge_draws.fixed_grade_band:text
+challenge_draws.lang:text
+challenge_draws.open_band:smallint
+challenge_draws.outcome:text
+challenge_draws.p:numeric
+challenge_draws.period_id:text
+challenge_draws.ref_eligible:boolean
+challenge_draws.run_id:uuid
+challenge_draws.seed:text
+challenge_draws.served_id:text
+challenge_draws.stop:text
+challenge_draws.weights_v:text
+challenge_items.anchor:boolean
+challenge_items.anchor_block:text
+challenge_items.anchor_pos:smallint
+challenge_items.band:smallint
+challenge_items.bank_version:text
+challenge_items.created_at:timestamp with time zone
+challenge_items.dif_lang:numeric
+challenge_items.difficulty:numeric
+challenge_items.form:text
+challenge_items.infit:numeric
+challenge_items.item_id:text
+challenge_items.n:integer
+challenge_items.n_right:integer
+challenge_items.n_wrong:integer
+challenge_items.outfit:numeric
+challenge_items.params:jsonb
+challenge_items.params_hash:text
+challenge_items.pool:text
+challenge_items.retire_reason:text
+challenge_items.retired_at:timestamp with time zone
+challenge_items.se:numeric
+challenge_items.signed_at:timestamp with time zone
+challenge_items.signed_by:text
+challenge_items.status:text
+challenge_items.task:text
+challenge_items.template_id:text
+challenge_items.updated_at:timestamp with time zone
+challenge_links.adjustment:numeric
+challenge_links.band:smallint
+challenge_links.comp_adjustment:numeric
+challenge_links.computed_at:timestamp with time zone
+challenge_links.design:text
+challenge_links.entry_vs_promoted_sd:numeric
+challenge_links.from_passage:text
+challenge_links.gap_sd:numeric
+challenge_links.id:uuid
+challenge_links.lang:text
+challenge_links.method:text
+challenge_links.n_from:integer
+challenge_links.n_to:integer
+challenge_links.proposed_by:text
+challenge_links.ref_eligible_only:boolean
+challenge_links.se:numeric
+challenge_links.signed_at:timestamp with time zone
+challenge_links.signed_by:text
+challenge_links.to_passage:text
+challenge_links.window_from:text
+challenge_links.window_to:text
+challenge_passages.adaptation_note:text
+challenge_passages.adapted:boolean
+challenge_passages.adjustment:numeric
+challenge_passages.attribution:text
+challenge_passages.band:smallint
+challenge_passages.bank_version:text
+challenge_passages.calib:jsonb
+challenge_passages.created_at:timestamp with time zone
+challenge_passages.is_reference:boolean
+challenge_passages.kind:text
+challenge_passages.lang:text
+challenge_passages.licence:text
+challenge_passages.max_word_len:smallint
+challenge_passages.mean_sent_len:numeric
+challenge_passages.method:text
+challenge_passages.n_first_exposures:integer
+challenge_passages.passage_id:text
+challenge_passages.pool:text
+challenge_passages.provenance:text
+challenge_passages.q_n:smallint
+challenge_passages.q_reach_1:smallint
+challenge_passages.q_reach_2:smallint
+challenge_passages.readability:numeric
+challenge_passages.readability_list:text
+challenge_passages.released_at:timestamp with time zone
+challenge_passages.review:jsonb
+challenge_passages.reviewed_at:timestamp with time zone
+challenge_passages.reviewer:text
+challenge_passages.se:numeric
+challenge_passages.sentences:smallint
+challenge_passages.signed_at:timestamp with time zone
+challenge_passages.signed_by:text
+challenge_passages.source_ref:text
+challenge_passages.status:text
+challenge_passages.text_hash:text
+challenge_passages.title_en:text
+challenge_passages.title_ur:text
+challenge_passages.tokens:smallint
+challenge_passages.twin_of:text
+challenge_passages.updated_at:timestamp with time zone
+challenge_passages.withdraw_reason:text
+challenge_passages.withdrawn_at:timestamp with time zone
+challenge_periods.anchor_block_version:text
+challenge_periods.bank_version:text
+challenge_periods.created_at:timestamp with time zone
+challenge_periods.created_by:text
+challenge_periods.ends_at:timestamp with time zone
+challenge_periods.period_id:text
+challenge_periods.starts_at:timestamp with time zone
+challenge_periods.weights_v:text
 chat_sessions.conversation_state:jsonb
 chat_sessions.created_at:timestamp without time zone
 chat_sessions.ended_at:timestamp without time zone
@@ -352,19 +505,65 @@ chat_starts.user_id:uuid
 chat_starts.utm_campaign:character varying
 chat_starts.utm_medium:character varying
 chat_starts.utm_source:character varying
+child_bind_codes.canonical_id:uuid
+child_bind_codes.code:text
+child_bind_codes.device_ref:text
+child_bind_codes.expires_at:timestamp with time zone
+child_bind_codes.minted_at:timestamp with time zone
+child_bind_codes.outcome:text
+child_bind_codes.used_at:timestamp with time zone
+child_identity.canonical_id:uuid
+child_identity.confirmed_at:timestamp with time zone
+child_identity.confirmed_by:text
+child_identity.fixed_at:timestamp with time zone
+child_identity.fixed_grade:smallint
+child_identity.grade_source:text
+child_identity.year_code:text
+child_language.canonical_id:uuid
+child_language.language:text
+child_language.set_at:timestamp with time zone
+child_language.source:text
+child_phone_bindings.bound_at:timestamp with time zone
+child_phone_bindings.canonical_id:uuid
+child_phone_bindings.code_id:text
+child_phone_bindings.confirmed_at:timestamp with time zone
+child_phone_bindings.device_hash:text
+child_phone_bindings.expires_at:timestamp with time zone
+child_phone_bindings.id:uuid
+child_phone_bindings.last_played_at:timestamp with time zone
+child_phone_bindings.phone_norm:text
+child_phone_bindings.phone_tomb:text
+child_phone_bindings.rebind_of:uuid
+child_phone_bindings.remember_shown_at:timestamp with time zone
+child_phone_bindings.revoked_at:timestamp with time zone
+child_phone_bindings.revoked_by:text
+child_phone_bindings.via:text
+child_rungs.canonical_id:uuid
+child_rungs.id:bigint
+child_rungs.ladder:text
+child_rungs.period_id:text
+child_rungs.row_id:uuid
+child_rungs.rule_v:text
+child_rungs.rung:smallint
+child_rungs.set_at:timestamp with time zone
+child_rungs.stop:text
 child_test_blocks.ai_marks:jsonb
 child_test_blocks.ai_model_versions:jsonb
 child_test_blocks.ai_reason:text
 child_test_blocks.ai_scored_at:timestamp with time zone
 child_test_blocks.ai_status:text
 child_test_blocks.audio_r2_key:text
+child_test_blocks.audio_r2_keys:jsonb
 child_test_blocks.block:text
 child_test_blocks.checked_at:timestamp with time zone
 child_test_blocks.coach_edits:jsonb
 child_test_blocks.coach_marks:jsonb
 child_test_blocks.created_at:timestamp with time zone
 child_test_blocks.id:uuid
+child_test_blocks.lang:text
 child_test_blocks.photo_r2_key:text
+child_test_blocks.response_mode:text
+child_test_blocks.responses:jsonb
 child_test_blocks.session_id:uuid
 child_test_blocks.transcript:jsonb
 child_test_blocks.updated_at:timestamp with time zone
@@ -394,10 +593,27 @@ child_test_draws.student_id:uuid
 child_test_draws.tested_at:timestamp with time zone
 child_test_draws.updated_at:timestamp with time zone
 child_test_draws.visit_key:text
+child_test_sa_item_reviews.agents:jsonb
+child_test_sa_item_reviews.agents_run_at:timestamp with time zone
+child_test_sa_item_reviews.created_at:timestamp with time zone
+child_test_sa_item_reviews.id:uuid
+child_test_sa_item_reviews.item_key:text
+child_test_sa_item_reviews.mark:text
+child_test_sa_item_reviews.note:text
+child_test_sa_item_reviews.reviewed_at:timestamp with time zone
+child_test_sa_item_reviews.reviewed_by:uuid
+child_test_sa_item_reviews.session_id:uuid
+child_test_sa_item_reviews.task_id:text
+child_test_sa_item_reviews.updated_at:timestamp with time zone
+child_test_sessions.admin_mode:text
 child_test_sessions.channel:text
 child_test_sessions.class_id:uuid
+child_test_sessions.client_finished_at:timestamp with time zone
+child_test_sessions.client_session_id:uuid
+child_test_sessions.client_started_at:timestamp with time zone
 child_test_sessions.coach_user_id:uuid
 child_test_sessions.created_at:timestamp with time zone
+child_test_sessions.device:jsonb
 child_test_sessions.draw_id:uuid
 child_test_sessions.finished_at:timestamp with time zone
 child_test_sessions.form:text
@@ -410,6 +626,7 @@ child_test_sessions.selection_method:text
 child_test_sessions.started_at:timestamp with time zone
 child_test_sessions.status:text
 child_test_sessions.student_id:uuid
+child_test_sessions.synced_at:timestamp with time zone
 child_test_sessions.timings:jsonb
 child_test_sessions.updated_at:timestamp with time zone
 child_test_sessions.visit_id:uuid
@@ -424,6 +641,71 @@ class_enrollments.outcome:text
 class_enrollments.roll_number:integer
 class_enrollments.student_id:uuid
 class_enrollments.updated_at:timestamp with time zone
+class_links.class_id:uuid
+class_links.code:text
+class_links.expires_at:timestamp with time zone
+class_links.minted_at:timestamp with time zone
+class_links.revoked_at:timestamp with time zone
+class_links.teacher_id:uuid
+class_links.term_code:text
+class_round_draws.N_h:integer
+class_round_draws.accepted_at:timestamp with time zone
+class_round_draws.children_played:integer
+class_round_draws.children_present:integer
+class_round_draws.class_id:uuid
+class_round_draws.counted_k:integer
+class_round_draws.declined_at:timestamp with time zone
+class_round_draws.drawn_at:timestamp with time zone
+class_round_draws.finished_at:timestamp with time zone
+class_round_draws.id:uuid
+class_round_draws.k_counted:integer
+class_round_draws.n_h:integer
+class_round_draws.order_arm:text
+class_round_draws.p_incl:numeric
+class_round_draws.plan_sha256:text
+class_round_draws.position_aggregates:jsonb
+class_round_draws.present_counted_k:integer
+class_round_draws.ran_at:timestamp with time zone
+class_round_draws.roster_k:integer
+class_round_draws.round:text
+class_round_draws.seed:bigint
+class_round_draws.started_at:timestamp with time zone
+class_round_draws.state:jsonb
+class_round_draws.stratum:text
+class_round_draws.term_code:text
+class_round_draws.week_end:timestamp with time zone
+class_round_draws.week_forwarded_at:timestamp with time zone
+class_round_draws.week_start:timestamp with time zone
+class_round_draws.weights_version:text
+class_round_draws.window_end:timestamp with time zone
+class_round_draws.window_start:timestamp with time zone
+class_round_lines_v.N_h:integer
+class_round_lines_v.absent_k:integer
+class_round_lines_v.band:text
+class_round_lines_v.class_id:uuid
+class_round_lines_v.closed:boolean
+class_round_lines_v.counted_k:integer
+class_round_lines_v.declined_k:integer
+class_round_lines_v.done_k:integer
+class_round_lines_v.n_h:integer
+class_round_lines_v.order_arm:text
+class_round_lines_v.p_incl:numeric
+class_round_lines_v.plan_sha256:text
+class_round_lines_v.position_aggregates:jsonb
+class_round_lines_v.present_counted_k:integer
+class_round_lines_v.present_k:integer
+class_round_lines_v.roster_k:integer
+class_round_lines_v.round:text
+class_round_lines_v.school_id:uuid
+class_round_lines_v.state:text
+class_round_lines_v.stratum:text
+class_round_lines_v.term_code:text
+class_round_lines_v.week_end:date
+class_round_lines_v.week_forwarded:boolean
+class_round_lines_v.week_start:date
+class_round_lines_v.weights_version:text
+class_round_lines_v.window_end:date
+class_round_lines_v.window_start:date
 class_teacher_subjects.class_id:uuid
 class_teacher_subjects.class_teacher_id:uuid
 class_teacher_subjects.created_at:timestamp with time zone
@@ -457,6 +739,19 @@ coach_directory.leader_user_id:uuid
 coach_directory.match_method:text
 coach_directory.updated_at:timestamp with time zone
 coach_directory.work_email:text
+coach_feedback.audio_key:text
+coach_feedback.audio_transcript:text
+coach_feedback.context:jsonb
+coach_feedback.created_at:timestamp with time zone
+coach_feedback.id:uuid
+coach_feedback.kind:text
+coach_feedback.message:text
+coach_feedback.notified_at:timestamp with time zone
+coach_feedback.page:text
+coach_feedback.photo_keys:ARRAY
+coach_feedback.status:text
+coach_feedback.updated_at:timestamp with time zone
+coach_feedback.user_id:uuid
 coach_visit_requests.ab_group:text
 coach_visit_requests.coach_plan:jsonb
 coach_visit_requests.coach_user_id:uuid
@@ -527,6 +822,9 @@ coaching_sessions.audio_url:character varying
 coaching_sessions.autofill_analysis_data:jsonb
 coaching_sessions.can_resume:boolean
 coaching_sessions.classroom_photos:jsonb
+coaching_sessions.coach_report_opened_at:timestamp with time zone
+coaching_sessions.coach_report_seen_at:timestamp with time zone
+coaching_sessions.coach_report_whatsapp_at:timestamp with time zone
 coaching_sessions.completed_at:timestamp with time zone
 coaching_sessions.confirmed_at:timestamp with time zone
 coaching_sessions.conversation_state:jsonb
@@ -579,6 +877,288 @@ coaching_sessions.user_id:uuid
 coaching_sessions.voice_debrief_duration_seconds:integer
 coaching_sessions.voice_debrief_language:character varying
 coaching_sessions.voice_debrief_url:character varying
+coachip_audit_log.action:USER-DEFINED
+coachip_audit_log.actor_user_id:uuid
+coachip_audit_log.created_at:timestamp with time zone
+coachip_audit_log.id:uuid
+coachip_audit_log.subject_id:uuid
+coachip_circle_items.basis:USER-DEFINED
+coachip_circle_items.coach_user_id:uuid
+coachip_circle_items.created_at:timestamp with time zone
+coachip_circle_items.id:uuid
+coachip_circle_items.job_run_id:uuid
+coachip_circle_items.moment_id:uuid
+coachip_circle_items.sector:text
+coachip_circle_items.updated_at:timestamp with time zone
+coachip_circle_items.week_start:date
+coachip_interventions.created_at:timestamp with time zone
+coachip_interventions.i_id:text
+coachip_interventions.id:uuid
+coachip_interventions.level:USER-DEFINED
+coachip_interventions.library_version:text
+coachip_interventions.rank_in_w:smallint
+coachip_interventions.updated_at:timestamp with time zone
+coachip_interventions.w_id:text
+coachip_job_runs.attempt:smallint
+coachip_job_runs.cost_usd:numeric
+coachip_job_runs.created_at:timestamp with time zone
+coachip_job_runs.env_ref:text
+coachip_job_runs.failure_class:USER-DEFINED
+coachip_job_runs.finished_at:timestamp with time zone
+coachip_job_runs.id:uuid
+coachip_job_runs.is_cap_hit:boolean
+coachip_job_runs.model_calls:integer
+coachip_job_runs.pipeline_version:text
+coachip_job_runs.run_date:date
+coachip_job_runs.sessions_failed:integer
+coachip_job_runs.sessions_ok:integer
+coachip_job_runs.sessions_seen:integer
+coachip_job_runs.stages_done:ARRAY
+coachip_job_runs.started_at:timestamp with time zone
+coachip_job_runs.status:USER-DEFINED
+coachip_job_runs.updated_at:timestamp with time zone
+coachip_model_runs.analysis:USER-DEFINED
+coachip_model_runs.cost_usd:numeric
+coachip_model_runs.created_at:timestamp with time zone
+coachip_model_runs.failure_class:USER-DEFINED
+coachip_model_runs.id:uuid
+coachip_model_runs.input_hash:text
+coachip_model_runs.job_run_id:uuid
+coachip_model_runs.model:text
+coachip_model_runs.output:jsonb
+coachip_model_runs.prompt_version:text
+coachip_model_runs.purpose:USER-DEFINED
+coachip_model_runs.session_id:uuid
+coachip_model_runs.status:USER-DEFINED
+coachip_model_runs.target:text
+coachip_model_runs.tokens_in:integer
+coachip_model_runs.tokens_out:integer
+coachip_model_runs.updated_at:timestamp with time zone
+coachip_moments.clip_r2_key:text
+coachip_moments.clip_status:USER-DEFINED
+coachip_moments.confidence:USER-DEFINED
+coachip_moments.created_at:timestamp with time zone
+coachip_moments.credit:numeric
+coachip_moments.fact_id:uuid
+coachip_moments.from_s:integer
+coachip_moments.gloss_en:text
+coachip_moments.gloss_model_run_id:uuid
+coachip_moments.gloss_status:USER-DEFINED
+coachip_moments.gloss_ur:text
+coachip_moments.id:uuid
+coachip_moments.kind:USER-DEFINED
+coachip_moments.moment_s:integer
+coachip_moments.move_id:text
+coachip_moments.phase:text
+coachip_moments.session_id:uuid
+coachip_moments.to_s:integer
+coachip_moments.updated_at:timestamp with time zone
+coachip_moments.w_id:text
+coachip_phonics_state.created_at:timestamp with time zone
+coachip_phonics_state.detector_model:text
+coachip_phonics_state.id:uuid
+coachip_phonics_state.is_kappa_passed:boolean
+coachip_phonics_state.kappa:numeric
+coachip_phonics_state.pause_reason:USER-DEFINED
+coachip_phonics_state.paused_at:timestamp with time zone
+coachip_phonics_state.paused_by:uuid
+coachip_phonics_state.prompt_version:text
+coachip_phonics_state.read_count:integer
+coachip_phonics_state.signed_off_at:timestamp with time zone
+coachip_phonics_state.signed_off_by:uuid
+coachip_phonics_state.state:USER-DEFINED
+coachip_phonics_state.updated_at:timestamp with time zone
+coachip_result_cells.computed_at:timestamp with time zone
+coachip_result_cells.created_at:timestamp with time zone
+coachip_result_cells.framework_version:text
+coachip_result_cells.grade:smallint
+coachip_result_cells.grader_model:text
+coachip_result_cells.id:uuid
+coachip_result_cells.job_run_id:uuid
+coachip_result_cells.language:USER-DEFINED
+coachip_result_cells.numerator:integer
+coachip_result_cells.pipeline_version:text
+coachip_result_cells.school_id:uuid
+coachip_result_cells.status:USER-DEFINED
+coachip_result_cells.term_start:date
+coachip_result_cells.tested:integer
+coachip_result_cells.updated_at:timestamp with time zone
+coachip_result_cells.w_id:text
+coachip_rm_note_schools.created_at:timestamp with time zone
+coachip_rm_note_schools.id:uuid
+coachip_rm_note_schools.position:smallint
+coachip_rm_note_schools.rm_note_id:uuid
+coachip_rm_note_schools.school_id:uuid
+coachip_rm_note_schools.updated_at:timestamp with time zone
+coachip_rm_notes.body_en:text
+coachip_rm_notes.body_ur:text
+coachip_rm_notes.coach_user_id:uuid
+coachip_rm_notes.created_at:timestamp with time zone
+coachip_rm_notes.due_on:date
+coachip_rm_notes.id:uuid
+coachip_rm_notes.rm_user_id:uuid
+coachip_rm_notes.sector:text
+coachip_rm_notes.status:USER-DEFINED
+coachip_rm_notes.template_id:text
+coachip_rm_notes.updated_at:timestamp with time zone
+coachip_rm_notes.w_id:text
+coachip_rollups.coach_count:integer
+coachip_rollups.coach_user_id:uuid
+coachip_rollups.coaches_with_5plus:integer
+coachip_rollups.computed_at:timestamp with time zone
+coachip_rollups.created_at:timestamp with time zone
+coachip_rollups.denominator:integer
+coachip_rollups.denominator_observed:integer
+coachip_rollups.excluded_duplicate:integer
+coachip_rollups.excluded_failed:integer
+coachip_rollups.excluded_mismatch:integer
+coachip_rollups.excluded_unusable:integer
+coachip_rollups.framework_version:text
+coachip_rollups.grader_model:text
+coachip_rollups.id:uuid
+coachip_rollups.is_hysteresis_applied:boolean
+coachip_rollups.job_run_id:uuid
+coachip_rollups.numerator:integer
+coachip_rollups.numerator_observed:integer
+coachip_rollups.pipeline_version:text
+coachip_rollups.product:numeric
+coachip_rollups.rank:smallint
+coachip_rollups.recordings:integer
+coachip_rollups.recordings_linked:integer
+coachip_rollups.school_id:uuid
+coachip_rollups.scope_id:text
+coachip_rollups.scope_kind:USER-DEFINED
+coachip_rollups.sector:text
+coachip_rollups.stat_base:integer
+coachip_rollups.stat_kind:USER-DEFINED
+coachip_rollups.stat_unit:USER-DEFINED
+coachip_rollups.stat_value:numeric
+coachip_rollups.status:USER-DEFINED
+coachip_rollups.teacher_count:integer
+coachip_rollups.updated_at:timestamp with time zone
+coachip_rollups.w_id:text
+coachip_rollups.window_end:date
+coachip_rollups.window_start:date
+coachip_rollups.window_weeks:smallint
+coachip_session_facts.audio_s:integer
+coachip_session_facts.computed_at:timestamp with time zone
+coachip_session_facts.created_at:timestamp with time zone
+coachip_session_facts.duplicate_of_session_id:uuid
+coachip_session_facts.ends_at_s:integer
+coachip_session_facts.failure_class:USER-DEFINED
+coachip_session_facts.framework_version:text
+coachip_session_facts.grade:smallint
+coachip_session_facts.grader_model:text
+coachip_session_facts.id:uuid
+coachip_session_facts.input_hash:text
+coachip_session_facts.is_duplicate:boolean
+coachip_session_facts.is_lp_linked:boolean
+coachip_session_facts.is_mismatch:boolean
+coachip_session_facts.is_observed:boolean
+coachip_session_facts.is_ran_out_of_time:boolean
+coachip_session_facts.is_sent_home:boolean
+coachip_session_facts.is_short_of_audio:boolean
+coachip_session_facts.is_stamped:boolean
+coachip_session_facts.is_time_remained:boolean
+coachip_session_facts.is_unusable:boolean
+coachip_session_facts.job_run_id:uuid
+coachip_session_facts.last_done_s:integer
+coachip_session_facts.last_stamp_s:integer
+coachip_session_facts.lesson_type:text
+coachip_session_facts.pipeline_version:text
+coachip_session_facts.recorded_at:timestamp with time zone
+coachip_session_facts.school_id:uuid
+coachip_session_facts.sector:text
+coachip_session_facts.session_id:uuid
+coachip_session_facts.status:USER-DEFINED
+coachip_session_facts.subject:text
+coachip_session_facts.teacher_key:text
+coachip_session_facts.updated_at:timestamp with time zone
+coachip_session_signals.created_at:timestamp with time zone
+coachip_session_signals.fact_id:uuid
+coachip_session_signals.id:uuid
+coachip_session_signals.is_hit:boolean
+coachip_session_signals.is_in_denominator:boolean
+coachip_session_signals.model_run_id:uuid
+coachip_session_signals.session_id:uuid
+coachip_session_signals.source:USER-DEFINED
+coachip_session_signals.stamp_s:integer
+coachip_session_signals.status:USER-DEFINED
+coachip_session_signals.updated_at:timestamp with time zone
+coachip_session_signals.value:smallint
+coachip_session_signals.w_id:text
+coachip_session_steps.created_at:timestamp with time zone
+coachip_session_steps.fact_id:uuid
+coachip_session_steps.from_s:integer
+coachip_session_steps.id:uuid
+coachip_session_steps.is_counted:boolean
+coachip_session_steps.move_id:text
+coachip_session_steps.ordinal:smallint
+coachip_session_steps.phase:text
+coachip_session_steps.to_s:integer
+coachip_session_steps.updated_at:timestamp with time zone
+coachip_session_steps.verdict:USER-DEFINED
+coachip_step_checks.created_at:timestamp with time zone
+coachip_step_checks.hit:USER-DEFINED
+coachip_step_checks.id:uuid
+coachip_step_checks.job_run_id:uuid
+coachip_step_checks.recorded_at:timestamp with time zone
+coachip_step_checks.seq:smallint
+coachip_step_checks.session_id:uuid
+coachip_step_checks.step_id:uuid
+coachip_step_checks.updated_at:timestamp with time zone
+coachip_steps.check_by:date
+coachip_steps.check_by_rule:text
+coachip_steps.checked_at:timestamp with time zone
+coachip_steps.coach_tick:USER-DEFINED
+coachip_steps.coach_user_id:uuid
+coachip_steps.code_id:uuid
+coachip_steps.created_at:timestamp with time zone
+coachip_steps.i_id:text
+coachip_steps.id:uuid
+coachip_steps.rm_note_id:uuid
+coachip_steps.school_id:uuid
+coachip_steps.scope:USER-DEFINED
+coachip_steps.sector:text
+coachip_steps.set_at:timestamp with time zone
+coachip_steps.source_moment_id:uuid
+coachip_steps.source_session_id:uuid
+coachip_steps.status:USER-DEFINED
+coachip_steps.updated_at:timestamp with time zone
+coachip_steps.visit_schedule_id:uuid
+coachip_steps.w_id:text
+coachip_teacher_codes.assigned_at:timestamp with time zone
+coachip_teacher_codes.coach_user_id:uuid
+coachip_teacher_codes.code:text
+coachip_teacher_codes.created_at:timestamp with time zone
+coachip_teacher_codes.id:uuid
+coachip_teacher_codes.ordinal:integer
+coachip_teacher_codes.teacher_key:text
+coachip_teacher_codes.updated_at:timestamp with time zone
+coachip_weakness_signals.created_at:timestamp with time zone
+coachip_weakness_signals.crosswalk_version:text
+coachip_weakness_signals.hit_rule:text
+coachip_weakness_signals.id:uuid
+coachip_weakness_signals.indicator_id:text
+coachip_weakness_signals.role:USER-DEFINED
+coachip_weakness_signals.scale_max:smallint
+coachip_weakness_signals.scale_min:smallint
+coachip_weakness_signals.source:USER-DEFINED
+coachip_weakness_signals.updated_at:timestamp with time zone
+coachip_weakness_signals.w_id:text
+coachip_weaknesses.created_at:timestamp with time zone
+coachip_weaknesses.id:uuid
+coachip_weaknesses.is_cause_line:boolean
+coachip_weaknesses.is_s1_eligible:boolean
+coachip_weaknesses.is_s7:boolean
+coachip_weaknesses.library_version:text
+coachip_weaknesses.parent_w_id:text
+coachip_weaknesses.pedagogical_weight:numeric
+coachip_weaknesses.primary_source:USER-DEFINED
+coachip_weaknesses.short_name_en:text
+coachip_weaknesses.short_name_ur:text
+coachip_weaknesses.updated_at:timestamp with time zone
+coachip_weaknesses.w_id:text
 conversations.content:text
 conversations.created_at:timestamp without time zone
 conversations.current_state:character varying
@@ -824,7 +1404,11 @@ feature_suggestions.trigger_type:text
 feature_suggestions.user_id:uuid
 feature_suggestions.was_clicked:boolean
 feature_suggestions.was_shown:boolean
-fn:_bd_a21ks_probe()
+fn:ab_ledger_advance()
+fn:ab_ledger_call(p_test_id text, p_call text, p_winner text)
+fn:ab_ledger_past_tests(p_feature text, p_metric text)
+fn:ab_ledger_switch()
+fn:ab_ledger_upsert(p_row jsonb)
 fn:ab_tracker_live_tests()
 fn:ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date)
 fn:ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb)
@@ -847,7 +1431,10 @@ fn:child_test_draws_name_visit()
 fn:child_test_sessions_name_visit()
 fn:claim_next_coaching_job(p_worker_id text, p_max_attempts integer)
 fn:cleanup_old_coaching_jobs(p_days_old integer)
+fn:coachip_audit_append_only()
+fn:coachip_codes_immutable()
 fn:complete_coaching_job(p_job_id uuid)
+fn:cpb_clear_device_on_revoke()
 fn:db_is_replica()
 fn:exec_sql(query text)
 fn:fail_coaching_job(p_job_id uuid, p_error_message text, p_error_stack text, p_retry_delay_seconds integer)
@@ -870,15 +1457,19 @@ fn:log_row_changes()
 fn:lp612_claim_waiters(p_render_id uuid)
 fn:lp612_join_waiters(p_render_id uuid, p_entry jsonb)
 fn:lp_latency_stats(p_source text, p_lookback_hours integer)
+fn:message_ledger_add(p_day date, p_trigger text, p_class_id uuid, p_initiated text, p_recipient text, p_n integer, p_usd_each numeric, p_minutes_each numeric)
 fn:observation_field_forms_keep_seal()
 fn:queue_coaching_job(p_session_id uuid, p_job_type text, p_payload jsonb)
+fn:quiz_key_answer_counts(p_min_answers integer, p_recent_days integer)
+fn:quiz_teacher_edit_apply(p_quiz_id uuid, p_teacher_id uuid, p_expect_v integer, p_changes jsonb, p_min integer, p_editor text)
+fn:quiz_teacher_edit_pdf(p_quiz_id uuid, p_edit_v integer, p_pdf_key text)
+fn:quiz_teacher_edit_words(x jsonb)
 fn:refresh_dashboard_views()
 fn:release_broadcast_lock(p_broadcast_id uuid)
 fn:roster_apply_edits(p_class_id uuid, p_run_id text, p_edited_by uuid, p_updates jsonb, p_moves jsonb, p_adds jsonb, p_removes jsonb)
 fn:roster_change_class_details(p_class_id uuid, p_school_id uuid, p_grade_code text, p_section text, p_shift_code text, p_actor uuid, p_merge boolean)
 fn:roster_class_timeline(p_class_id uuid)
 fn:roster_hand_over_class(p_class_id uuid, p_school_id uuid, p_teacher_user_id uuid, p_actor uuid)
-fn:roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb)
 fn:roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb, p_school_id uuid)
 fn:set_portal_user_context(p_portal_user_id uuid)
 fn:teacher_activity_batch(p_user_ids uuid[])
@@ -893,7 +1484,6 @@ fn:update_session_message_count()
 fn:update_student_count()
 fn:update_student_videos_search_vector()
 fn:update_updated_at_column()
-fn:web_quiz_merge_student(p_from uuid, p_to uuid, p_actor text)
 grade_audit_log.created_at:timestamp with time zone
 grade_audit_log.grade_id:uuid
 grade_audit_log.id:uuid
@@ -1101,9 +1691,41 @@ lp_feedback.used_in_class:text
 lp_feedback.useful:boolean
 lp_feedback.useful_component:text
 lp_feedback.user_id:uuid
+merge_log.candidate_id:uuid
+merge_log.decided_at:timestamp with time zone
+merge_log.decision:text
+merge_log.id:bigint
+merge_log.loose_id:uuid
+merge_log.source:text
+merge_log.teacher_id:uuid
+merge_log.tier:text
+message_ledger.capped:integer
+message_ledger.class_id:uuid
+message_ledger.count:integer
+message_ledger.day:date
+message_ledger.initiated:text
+message_ledger.minutes:numeric
+message_ledger.recipient:text
+message_ledger.trigger:text
+message_ledger.updated_at:timestamp with time zone
+message_ledger.usd:numeric
 migration_test.created_at:timestamp without time zone
 migration_test.id:integer
 migration_test.test_message:text
+niete_coaching_ab_assignment.ab_group:text
+niete_coaching_ab_assignment.block:text
+niete_coaching_ab_assignment.drawn_at:timestamp with time zone
+niete_coaching_ab_assignment.school_id:uuid
+niete_coaching_ab_assignment.seed:text
+niete_fln_events.clip:text
+niete_fln_events.created_at:timestamp with time zone
+niete_fln_events.id:bigint
+niete_fln_events.kind:text
+niete_fln_events.ms:integer
+niete_fln_events.plan_ref:text
+niete_fln_events.result:text
+niete_fln_events.ua_class:text
+niete_fln_events.user_key:text
 niete_gb_lp_renders.completed_at:timestamp with time zone
 niete_gb_lp_renders.correlation_id:text
 niete_gb_lp_renders.created_at:timestamp with time zone
@@ -1131,7 +1753,6 @@ niete_lp612_deliveries.id:uuid
 niete_lp612_deliveries.lang:text
 niete_lp612_deliveries.notice_opened_at:timestamp with time zone
 niete_lp612_deliveries.notice_seen_at:timestamp with time zone
-niete_lp612_deliveries.notice_whatsapp_at:timestamp with time zone
 niete_lp612_deliveries.render_id:uuid
 niete_lp612_deliveries.request_id:uuid
 niete_lp612_deliveries.segment_id:text
@@ -1150,9 +1771,19 @@ niete_lp612_own_plans.error_detail:text
 niete_lp612_own_plans.id:uuid
 niete_lp612_own_plans.lang:text
 niete_lp612_own_plans.lesson_id:text
+niete_lp612_own_plans.library_decided_at:timestamp with time zone
+niete_lp612_own_plans.library_decided_by:uuid
+niete_lp612_own_plans.library_decision:text
+niete_lp612_own_plans.library_eligible:boolean
+niete_lp612_own_plans.library_reject_reason:text
 niete_lp612_own_plans.model_used:text
 niete_lp612_own_plans.parent_own_id:uuid
 niete_lp612_own_plans.r2_key:text
+niete_lp612_own_plans.review_items:jsonb
+niete_lp612_own_plans.review_model:text
+niete_lp612_own_plans.review_pass:boolean
+niete_lp612_own_plans.review_score:numeric
+niete_lp612_own_plans.reviewed_at:timestamp with time zone
 niete_lp612_own_plans.segment_id:text
 niete_lp612_own_plans.started_at:timestamp with time zone
 niete_lp612_own_plans.status:text
@@ -1172,6 +1803,7 @@ niete_lp612_renders.id:uuid
 niete_lp612_renders.lang:text
 niete_lp612_renders.lint_clean:boolean
 niete_lp612_renders.lint_fails:jsonb
+niete_lp612_renders.lint_version:text
 niete_lp612_renders.model_used:text
 niete_lp612_renders.one_screen:text
 niete_lp612_renders.over_cap:boolean
@@ -1288,6 +1920,7 @@ niete_lp_fidelity_moves.version_stamp:text
 niete_lp_opens.created_at:timestamp with time zone
 niete_lp_opens.id:uuid
 niete_lp_opens.lang:text
+niete_lp_opens.lesson_key:text
 niete_lp_opens.opened_at:timestamp with time zone
 niete_lp_opens.plan_kind:text
 niete_lp_opens.plan_ref:text
@@ -1310,6 +1943,11 @@ niete_lp_own_units.status:text
 niete_lp_own_units.subject:text
 niete_lp_own_units.updated_at:timestamp with time zone
 niete_lp_own_units.user_id:uuid
+niete_topic_nudge_ab_assignment.ab_group:text
+niete_topic_nudge_ab_assignment.block:text
+niete_topic_nudge_ab_assignment.drawn_at:timestamp with time zone
+niete_topic_nudge_ab_assignment.school_id:uuid
+niete_topic_nudge_ab_assignment.seed:text
 nietemigrated_observation_answers.answer_text:text
 nietemigrated_observation_answers.created:timestamp with time zone
 nietemigrated_observation_answers.deleted_at:timestamp with time zone
@@ -1596,6 +2234,39 @@ quiz_answers.question_id:uuid
 quiz_answers.response_time_seconds:integer
 quiz_answers.selected_option:text
 quiz_answers.session_id:uuid
+quiz_attempts.answers:jsonb
+quiz_attempts.channel:text
+quiz_attempts.correct:integer
+quiz_attempts.created_at:timestamp with time zone
+quiz_attempts.id:uuid
+quiz_attempts.items_version:text
+quiz_attempts.key_version:text
+quiz_attempts.marker_commit:text
+quiz_attempts.quiz_id:uuid
+quiz_attempts.quiz_made_at:timestamp with time zone
+quiz_attempts.quiz_source:text
+quiz_attempts.session_id:uuid
+quiz_attempts.share_code_id:uuid
+quiz_attempts.status:text
+quiz_attempts.student_id:uuid
+quiz_attempts.total:integer
+quiz_attempts.updated_at:timestamp with time zone
+quiz_item_reviews.answers_n:integer
+quiz_item_reviews.created_at:timestamp with time zone
+quiz_item_reviews.first_flagged_on:date
+quiz_item_reviews.id:uuid
+quiz_item_reviews.key_at_flag:text
+quiz_item_reviews.last_seen_on:date
+quiz_item_reviews.question_id:uuid
+quiz_item_reviews.reason:text
+quiz_item_reviews.review_note:text
+quiz_item_reviews.reviewed_at:timestamp with time zone
+quiz_item_reviews.reviewed_by:uuid
+quiz_item_reviews.right_n:integer
+quiz_item_reviews.status:text
+quiz_item_reviews.top_wrong_n:integer
+quiz_item_reviews.top_wrong_option:text
+quiz_item_reviews.updated_at:timestamp with time zone
 quiz_questions.correct_option:text
 quiz_questions.created_at:timestamp with time zone
 quiz_questions.difficulty_level:integer
@@ -1620,6 +2291,7 @@ quiz_sessions.created_at:timestamp with time zone
 quiz_sessions.current_difficulty:integer
 quiz_sessions.device_ref:text
 quiz_sessions.expires_at:timestamp with time zone
+quiz_sessions.helped_by:text
 quiz_sessions.id:uuid
 quiz_sessions.idle_reminder_sent:boolean
 quiz_sessions.invited_by_student_id:uuid
@@ -1651,6 +2323,16 @@ quiz_share_codes.teacher_user_id:uuid
 quiz_share_codes.topic:text
 quiz_share_codes.uses_count:integer
 quiz_share_codes.video_id:uuid
+quiz_teacher_edits.after:jsonb
+quiz_teacher_edits.answered:boolean
+quiz_teacher_edits.before:jsonb
+quiz_teacher_edits.created_at:timestamp with time zone
+quiz_teacher_edits.edit_v:integer
+quiz_teacher_edits.edited_by:text
+quiz_teacher_edits.field:text
+quiz_teacher_edits.id:uuid
+quiz_teacher_edits.question_id:uuid
+quiz_teacher_edits.quiz_id:uuid
 quizzes.coaching_session_id:uuid
 quizzes.created_at:timestamp with time zone
 quizzes.grade:text
@@ -1795,6 +2477,16 @@ release_notes.is_highlighted:boolean
 release_notes.published_at:timestamp with time zone
 release_notes.title:character varying
 release_notes.version:character varying
+sample_ping_consents.binding_id:uuid
+sample_ping_consents.consent_v:smallint
+sample_ping_consents.consented_at:timestamp with time zone
+sample_pings.class_id:uuid
+sample_pings.created_at:timestamp with time zone
+sample_pings.id:uuid
+sample_pings.phone_tomb:text
+sample_pings.sent_at:timestamp with time zone
+sample_pings.state:text
+sample_pings.term_code:text
 schema_versions.applied_at:timestamp without time zone
 schema_versions.description:text
 schema_versions.version:character varying
@@ -1816,6 +2508,80 @@ sections.sort_order:smallint
 shifts.code:text
 shifts.is_active:boolean
 shifts.sort_order:smallint
+story_books.author:text
+story_books.cover_file:text
+story_books.cover_h:smallint
+story_books.cover_w:smallint
+story_books.created_at:timestamp with time zone
+story_books.featured_rank:smallint
+story_books.grade:smallint
+story_books.id:uuid
+story_books.illustrator:text
+story_books.lang:text
+story_books.minutes:numeric
+story_books.pages:smallint
+story_books.pdf_r2_key:text
+story_books.questions_sprite:jsonb
+story_books.slo:text
+story_books.slo_english:text
+story_books.slug:text
+story_books.source_id:text
+story_books.status:text
+story_books.title:text
+story_books.updated_at:timestamp with time zone
+story_events.at:timestamp with time zone
+story_events.book_id:uuid
+story_events.child_id:uuid
+story_events.data:jsonb
+story_events.event:text
+story_events.hub_token_hash:text
+story_events.id:bigint
+story_events.page_n:smallint
+story_page_voices.audio_key:text
+story_page_voices.cost_usd:numeric
+story_page_voices.created_at:timestamp with time zone
+story_page_voices.drift_ms_max:numeric
+story_page_voices.drift_ms_mean:numeric
+story_page_voices.id:uuid
+story_page_voices.is_current:boolean
+story_page_voices.lang:text
+story_page_voices.model:text
+story_page_voices.ms:integer
+story_page_voices.page_id:uuid
+story_page_voices.provider:text
+story_page_voices.quality:text
+story_page_voices.timing_key:text
+story_page_voices.timing_source:text
+story_page_voices.timings:jsonb
+story_page_voices.voice:text
+story_page_voices.wer:numeric
+story_page_voices.wpm:numeric
+story_pages.book_id:uuid
+story_pages.boxes_ok:boolean
+story_pages.confidence:numeric
+story_pages.id:uuid
+story_pages.image_file:text
+story_pages.image_h:smallint
+story_pages.image_w:smallint
+story_pages.is_picture:boolean
+story_pages.lines:jsonb
+story_pages.n:smallint
+story_pages.text:text
+story_pages.text_band:jsonb
+story_pages.text_source:text
+story_pages.watermark:boolean
+story_pages.words:jsonb
+story_questions.answer_i:smallint
+story_questions.audio:jsonb
+story_questions.book_id:uuid
+story_questions.id:uuid
+story_questions.kind:text
+story_questions.n:smallint
+story_questions.options:jsonb
+story_questions.page_ref:smallint
+story_questions.q:text
+story_questions.review_status:text
+story_questions.reviewer_note:text
 student_lists.academic_year:character varying
 student_lists.attendance_frequency:character varying
 student_lists.class_id:uuid
@@ -1844,11 +2610,13 @@ student_video_feedback.topic:character varying
 student_video_feedback.useful:boolean
 student_video_feedback.user_id:uuid
 student_video_feedback.video_id:uuid
+student_videos.chapter_ur:text
 student_videos.clean_chapter:text
 student_videos.clean_title:text
 student_videos.created_at:timestamp with time zone
 student_videos.grade:character varying
 student_videos.id:uuid
+student_videos.language:text
 student_videos.migration_status:text
 student_videos.notes:text
 student_videos.original_filename:text
@@ -1857,6 +2625,7 @@ student_videos.search_vector:tsvector
 student_videos.subject:character varying
 student_videos.subtopic:character varying
 student_videos.superseded_by:uuid
+student_videos.title_ur:text
 student_videos.topic:character varying
 student_videos.updated_at:timestamp with time zone
 student_videos.video_url:text
@@ -2095,6 +2864,22 @@ training_questions.question_urdu:text
 training_questions.rubric:jsonb
 training_questions.source_question_id:bigint
 training_questions.training_module_id:bigint
+training_sync_runs.created_at:timestamp with time zone
+training_sync_runs.entity:text
+training_sync_runs.finished_at:timestamp with time zone
+training_sync_runs.id:uuid
+training_sync_runs.notes:jsonb
+training_sync_runs.rows_skipped_duplicate:integer
+training_sync_runs.rows_unmatched_module:integer
+training_sync_runs.rows_unmatched_teacher:integer
+training_sync_runs.rows_written:integer
+training_sync_runs.source_rows_after_cutoff:integer
+training_sync_runs.source_rows_scanned:integer
+training_sync_runs.started_at:timestamp with time zone
+training_sync_runs.status:text
+training_sync_runs.teachers_touched:integer
+training_sync_runs.window_end:timestamp with time zone
+training_sync_runs.window_start:timestamp with time zone
 training_vendors.capstone_points_per_question:smallint
 training_vendors.cert_code_prefix:character varying
 training_vendors.cooldown_hours:integer
@@ -2135,7 +2920,6 @@ users.is_test_user:boolean
 users.language_locked:boolean
 users.language_nudge_sent:boolean
 users.last_message_at:timestamp with time zone
-users.merged_into:uuid
 users.name:character varying
 users.organization:character varying
 users.password_reset_code:character varying
@@ -2166,8 +2950,6 @@ users.subjects_taught:jsonb
 users.teacher_level:ARRAY
 users.teacher_level_updated_at:timestamp with time zone
 users.teacher_uuid:uuid
-users.training_bands:ARRAY
-users.training_bands_updated_at:timestamp with time zone
 users.updated_at:timestamp without time zone
 v_exam_bank_chapters.chapter_index:integer
 v_exam_bank_chapters.chapter_title:text
@@ -2204,6 +2986,71 @@ video_quiz_deliveries.subject:character varying
 video_quiz_deliveries.title:text
 video_quiz_deliveries.user_id:uuid
 video_quiz_deliveries.video_id:uuid
+video_reco_events.at_s:numeric
+video_reco_events.client_ts:timestamp with time zone
+video_reco_events.code:text
+video_reco_events.created_at:timestamp with time zone
+video_reco_events.device:text
+video_reco_events.event:text
+video_reco_events.id:uuid
+video_reco_events.recommendation_id:uuid
+video_reco_events.surface:text
+video_reco_events.ua_class:text
+video_recommendations.alias_kind:text
+video_recommendations.arm:text
+video_recommendations.attempts:smallint
+video_recommendations.candidates:jsonb
+video_recommendations.catalog_indicator:text
+video_recommendations.catalog_version:text
+video_recommendations.chapter_language:text
+video_recommendations.coaching_session_id:uuid
+video_recommendations.confidence:numeric
+video_recommendations.created_at:timestamp with time zone
+video_recommendations.differs_from_step:boolean
+video_recommendations.end_s:numeric
+video_recommendations.engine_ms:integer
+video_recommendations.experiment:text
+video_recommendations.first_none_reason:text
+video_recommendations.id:uuid
+video_recommendations.image_strip:boolean
+video_recommendations.indicator:text
+video_recommendations.indicator_scheme:text
+video_recommendations.ladder_completed:boolean
+video_recommendations.language:text
+video_recommendations.language_match:text
+video_recommendations.lesson_language:text
+video_recommendations.level_match:text
+video_recommendations.loop_angle:text
+video_recommendations.model:text
+video_recommendations.module_id:integer
+video_recommendations.moment_at:text
+video_recommendations.moment_quote:text
+video_recommendations.moment_source:text
+video_recommendations.none_reason:text
+video_recommendations.observation_type:text
+video_recommendations.prompt_version:text
+video_recommendations.reason_en:text
+video_recommendations.reason_ur:text
+video_recommendations.repeat_module:boolean
+video_recommendations.report_language_null:boolean
+video_recommendations.report_via:text
+video_recommendations.route:text
+video_recommendations.seg_id:text
+video_recommendations.sent_at:timestamp with time zone
+video_recommendations.sent_via:text
+video_recommendations.start_s:numeric
+video_recommendations.status:text
+video_recommendations.step_at_top:boolean
+video_recommendations.step_indicator:text
+video_recommendations.step_text_query:text
+video_recommendations.tag_mismatch:boolean
+video_recommendations.target_source:text
+video_recommendations.teacher_level:integer
+video_recommendations.teacher_level_source:text
+video_recommendations.usage:jsonb
+video_recommendations.user_id:uuid
+video_recommendations.v10_group:text
+video_recommendations.wamid:text
 video_requests.completed_at:timestamp without time zone
 video_requests.created_at:timestamp without time zone
 video_requests.current_step:integer
@@ -2250,17 +3097,84 @@ wcpm_percentiles.language:character varying
 wcpm_percentiles.percentile:integer
 wcpm_percentiles.season:character varying
 wcpm_percentiles.wcpm_threshold:integer
+web_quiz_challenge_runs.admin_mode:text
+web_quiz_challenge_runs.anchor_block:text
+web_quiz_challenge_runs.anchor_exposure_no:smallint
+web_quiz_challenge_runs.anchor_serves_any:smallint
+web_quiz_challenge_runs.audio_consent:text
+web_quiz_challenge_runs.audio_consent_at:timestamp with time zone
+web_quiz_challenge_runs.audio_consent_by:text
+web_quiz_challenge_runs.audio_keep_until:timestamp with time zone
+web_quiz_challenge_runs.band:smallint
+web_quiz_challenge_runs.bank_version:text
+web_quiz_challenge_runs.canonical_id:uuid
+web_quiz_challenge_runs.class_id:uuid
 web_quiz_challenge_runs.created_at:timestamp with time zone
+web_quiz_challenge_runs.draw_seed:text
 web_quiz_challenge_runs.exercise:text
+web_quiz_challenge_runs.exposure_no:smallint
+web_quiz_challenge_runs.form:text
 web_quiz_challenge_runs.grade:smallint
+web_quiz_challenge_runs.helped:text
+web_quiz_challenge_runs.homonym_in_list:boolean
 web_quiz_challenge_runs.id:uuid
+web_quiz_challenge_runs.id_confidence:text
+web_quiz_challenge_runs.id_src:text
+web_quiz_challenge_runs.item_set_id:text
 web_quiz_challenge_runs.lang:text
 web_quiz_challenge_runs.meta:jsonb
+web_quiz_challenge_runs.mode:text
+web_quiz_challenge_runs.passage_id:text
+web_quiz_challenge_runs.period_id:text
+web_quiz_challenge_runs.record:boolean
+web_quiz_challenge_runs.sample_arm:text
 web_quiz_challenge_runs.score:jsonb
 web_quiz_challenge_runs.scored_at:timestamp with time zone
+web_quiz_challenge_runs.scorer_v:jsonb
+web_quiz_challenge_runs.set:text
+web_quiz_challenge_runs.share_code_id:uuid
+web_quiz_challenge_runs.started_at:timestamp with time zone
 web_quiz_challenge_runs.status:text
 web_quiz_challenge_runs.student_id:uuid
+web_quiz_challenge_runs.via:text
 web_quiz_challenge_runs.wcpm:numeric
+web_quiz_live_read_keys.created_at:timestamp with time zone
+web_quiz_live_read_keys.id:uuid
+web_quiz_live_read_keys.lang:text
+web_quiz_live_read_keys.src:text
+web_quiz_live_read_keys.student_id:uuid
+web_quiz_push_subscriptions.chips_n:smallint
+web_quiz_push_subscriptions.class_id:uuid
+web_quiz_push_subscriptions.consented_at:timestamp with time zone
+web_quiz_push_subscriptions.created_at:timestamp with time zone
+web_quiz_push_subscriptions.device_ref:text
+web_quiz_push_subscriptions.endpoint_enc:text
+web_quiz_push_subscriptions.endpoint_hash:text
+web_quiz_push_subscriptions.expires_at:timestamp with time zone
+web_quiz_push_subscriptions.id:uuid
+web_quiz_push_subscriptions.keys_enc:text
+web_quiz_push_subscriptions.kind:text
+web_quiz_push_subscriptions.lang:text
+web_quiz_push_subscriptions.last_opened_at:timestamp with time zone
+web_quiz_push_subscriptions.last_sent_at:timestamp with time zone
+web_quiz_push_subscriptions.next_at:timestamp with time zone
+web_quiz_push_subscriptions.quiz_code:text
+web_quiz_push_subscriptions.rebind_of:uuid
+web_quiz_push_subscriptions.revoked_at:timestamp with time zone
+web_quiz_push_subscriptions.revoked_by:text
+web_quiz_push_subscriptions.sent_count:integer
+web_quiz_push_subscriptions.student_id:uuid
+web_quiz_push_subscriptions.ua_class:text
+web_quiz_push_subscriptions.unopened_count:integer
+web_quiz_push_subscriptions.updated_at:timestamp with time zone
+web_quiz_push_subscriptions.user_id:uuid
+web_quiz_push_subscriptions.via:text
+web_quiz_strip_weekly.cell:text
+web_quiz_strip_weekly.computed_at:timestamp with time zone
+web_quiz_strip_weekly.line:text
+web_quiz_strip_weekly.n:integer
+web_quiz_strip_weekly.value:numeric
+web_quiz_strip_weekly.week:text
 website_visits.created_at:timestamp without time zone
 website_visits.id:uuid
 website_visits.ip_hash:character varying
