@@ -1469,12 +1469,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WQI;
   // A part with no recorded clip: logged once (audio_missing), and on a phone with no voice for this
   // language (Android's in-app browser has none) the words are shown big instead of silence.
   var missing = {};
+  // The phone voice speaks the quiz's voice language (speakTts: VLANG), so that is the voice asked about, not the
+  // page's: an Urdu quiz on an English page, on a phone with only an English voice, gets the big words.
   function hasVoice() {
     try {
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
       var vs = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
       if (!vs || !vs.length) return true; // not loaded yet: try the phone voice
-      return vs.some(function (v) { return String(v.lang || '').toLowerCase().indexOf(LANG) === 0; });
+      return vs.some(function (v) { return String(v.lang || '').toLowerCase().indexOf(VLANG) === 0; });
     } catch (e) { return false; }
   }
   function noteMissing(meta, text) {

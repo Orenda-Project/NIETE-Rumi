@@ -196,6 +196,13 @@ Feature: Web child quiz page on the portal
     But when a line has no recorded clip, the page logs "audio_missing" with the question and the part
     And on a phone with no voice for the quiz language, the question's words are shown big
     And the not-yet line never ends with a doubled full stop
+
+  Scenario: The phone's voice is asked for in the quiz's language, not the page's
+    Given an Urdu quiz opened on the English page, on a phone with an English voice and no Urdu one
+    When a question's recorded clip fails or is missing
+    Then the question's words are shown big and the phone is never asked to read it in Urdu
+    And with the same quiz on a phone that has an Urdu voice, the phone reads the line in Urdu
+    And an English quiz on the Urdu page, on a phone with an English voice, is read by that English voice
   # Who is playing, by roll number (app_settings web_quiz_roster_id; off = the name chips above, unchanged)
   @WQ027
   Scenario: A teacher with a class list: the child gives a roll number, not a name from a list
