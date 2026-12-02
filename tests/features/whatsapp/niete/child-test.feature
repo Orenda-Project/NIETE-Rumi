@@ -1303,6 +1303,57 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And with sa_r28_story_minute off every story's marks are exactly as before and carry no minute stamp
 
 
+  @e2e @wip @draft @config-gated @P1 @CT317 @unit-only
+  # Unit only (no E2E lane can drive it): the battery is served to the coach app's assessment page, not WhatsApp.
+  # Asserted in dashboard/tests/sa-letter-lists.service.test.js (all 16 served batteries, with every other switch off
+  # and with the sandbox's usual switches on) and bot/tests/child-test/sa-letter-lists-score.test.js.
+  Scenario: With sa_letter_lists_v1 and sa_letters_plain_hamza off, every battery is served and scored exactly as today
+    Given sa_letter_lists_v1 and sa_letters_plain_hamza are off
+    When a coach opens the Learning assessment for a child, in Urdu or in English
+    Then every coach and game battery is served exactly as today, with today's five-letter letter-name task and its extra letters
+    And the Urdu Letters and Urdu letter-sounds activities still show waw-hamza (ؤ) and ye-hamza (ئ) where they do today
+    And a letter-name recording and a letter-sounds card are scored exactly as before
+
+  @e2e @wip @draft @config-gated @P1 @CT318 @unit-only
+  # Unit only (no E2E lane can drive it): the child's assessment page, not WhatsApp. Asserted in
+  # dashboard/tests/sa-letter-lists.service.test.js (the served battery, and the runner's passes and Back).
+  Scenario: With sa_letter_lists_v1 on, the letter names show every letter once, and start again only while the minute runs
+    Given sa_letter_lists_v1 is on
+    When a child takes the letter-name part in English or in Urdu
+    Then English shows the 26 letters A to Z once each, 13 capital and 13 small, in a mixed order, not alphabetical
+    And Urdu shows 38 letters once each in a mixed order: the 36 plain letters with noon ghunna (ں) and do-chashmi he (ھ), and no hamza or madda form
+    And the part keeps today's instruction, practice, title and minute, one card at a time
+    And a child who passes the last card with time left sees the first card again, and the list goes on until the minute ends
+    And a child who passes the last card after the minute is up, or whom the minute stops first, sees no repeat
+    And Back during a repeat undoes only that repeat's card, never a card of the first pass
+    And the part is a new task (en.letter_names26, ur.letter_names38) in the place the five-letter task had, in the auto and the coach-led lists
+
+  @e2e @wip @draft @config-gated @P1 @CT319 @unit-only
+  # Unit only (no E2E lane can drive it): the scoring sweep runs against a model. Asserted in
+  # bot/tests/child-test/sa-letter-lists-score.test.js (the real scoring path, the clip and the model stand-ins)
+  # and portal/src/portal/lib/assess/cohortStats.letterLists.test.ts (the leader dashboard).
+  Scenario: With sa_letter_lists_v1 on, each letter is scored once, at its first showing, and the new lists are reported on their own
+    Given sa_letter_lists_v1 is on
+    And a child named all 26 English letters correctly in 30 seconds, then 10 cards of the repeat before the minute ended
+    When the letter-names recording is scored
+    Then the child has 26 correct of 26 attempted, at 52 letters a minute, and no repeated card is marked
+    And the model hears the recording only up to the end of the first pass, plus half a second
+    And a child who does not finish the list in the minute is scored on the cards reached, over the whole minute, as any one-at-a-time list
+    And Results head the part "Letter names" / «حروف کے نام», and the leader dashboard shows each new list on its own row, never counted in the five-letter row
+    And a recording of today's five-letter task is scored exactly as before
+
+  @e2e @wip @draft @config-gated @P2 @CT320 @unit-only
+  # Unit only (no E2E lane can drive it): the child's assessment page and the scoring sweep. Asserted in
+  # dashboard/tests/sa-letter-lists.service.test.js and bot/tests/child-test/sa-letter-lists-score.test.js.
+  Scenario: With sa_letters_plain_hamza on, the other Urdu letter activities show plain waw and ye
+    Given sa_letters_plain_hamza is on
+    When a child takes the Urdu Letters part (hear a letter, tap it) or reads the Urdu letter-sounds card aloud
+    Then waw-hamza (ؤ) is shown as plain waw (و) and ye-hamza (ئ) as plain ye (ی), in the card grid, the options and the letter asked for
+    And Jugnu asks for the plain letter with that letter's own recording, and no item ends up with two identical options
+    And the letter-name part and every English part are unchanged
+    And the letter-sounds recording is marked against the plain letters the child was shown
+
+
   # ═══════════════ JUGNU, AND A SCHOOL WITH NOBODY ON ITS ROSTER ═══════════════
   # Jugnu is the main Rumi bot's name for the children's reading game; on NIETE the same game is the coach app's
   # Learning Assessment (/portal/leader/assess). A LEADER's "Jugnu" used to reach the chat, which wrote a lesson plan
