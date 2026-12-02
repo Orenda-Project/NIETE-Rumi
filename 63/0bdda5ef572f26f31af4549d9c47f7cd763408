@@ -36,3 +36,4 @@
 {"ts":"2026-12-01T04:35:37Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"portal-smoke=none-needed (630bdda5ef only regenerates CLAUDE.md/CLAUDE.index.md code maps and kg/manifest.json; no product or driver code)","sha":"630bdda5ef57","branch":"bd-q8wt5e.41.5-sbx","user":"Mah Noor"}
 {"ts":"2026-12-01T04:35:38Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"efeccaaf-eb60-49c6-aa20-91b1c93ca8bb","sha":"630bdda5ef57","branch":"bd-q8wt5e.41.5-sbx","user":"Mah Noor"}
 {"ts":"2026-12-01T04:45:59Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.1","sha":"630bdda5ef57","branch":"bd-q8wt5e.41.5-sbx","user":"Mah Noor"}
+{"ts":"2026-12-02T05:03:56Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.9.2","sha":"630bdda5ef57","branch":"bd-q8wt5e.41.5-sbx","user":"Mah Noor"}
