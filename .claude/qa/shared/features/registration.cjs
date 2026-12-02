@@ -296,6 +296,13 @@ async function runChromeLane({ api, rec, sleep, want }) {
 
 }
 
+/** The never-registered number the mock-lane walk (R01–R22) runs as (bd-kbo9h0.19.1). Its own prefix, 92398: the
+ *  "Is this you?" testers (registration-itu phonesFor) are 92397… and 92396…, so however many testers that file adds,
+ *  none of them is this number — tester 9 was, and R01 met "Update your details". Derived from the driver like theirs,
+ *  so two machines' slots never share it. Twelve digits, like the driver. */
+function walkPhone(driver) { return '92398' + String(driver).replace(/\D+/g, '').slice(-6) + '1'; }
+exports.walkPhone = walkPhone;
+
 exports.run = async ({ api, rec, sleep, want = () => true }) => {
   const itu = require('../registration-itu.cjs');
   const ituRun = async () => {
@@ -305,12 +312,11 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   if (api.caps && api.caps.method === 'mock') {
     // The shared driver is registered before this feature runs (the stack is shared and the bot caches it), so the
     // Flow walk runs as a NEW, never-registered number on the run's own database — the same move R24–R29 make
-    // (bd-kbo9h0.19). Tester 9: registration-itu's per-scenario numbers stay clear of it. "Is this you?" runs
+    // (bd-kbo9h0.19), walkPhone: a prefix registration-itu's per-scenario numbers never use. "Is this you?" runs
     // FIRST: the walk registers a teacher at the QA school and purges that school at its end, which leaves R24–R30
     // with the wrong school on the shared run database.
     await ituRun();
-    const fresh = itu.phonesFor(process.env.E2E_DRIVER || (api.tenant && api.tenant.driver) || '0', 9).me;
-    await runChromeLane({ api: api.as(fresh), rec, sleep, want });
+    await runChromeLane({ api: api.as(walkPhone(process.env.E2E_DRIVER || (api.tenant && api.tenant.driver) || '0')), rec, sleep, want });
   } else {
     await runChromeLane({ api, rec, sleep, want });
     await ituRun();
