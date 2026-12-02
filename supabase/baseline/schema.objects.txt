@@ -2,6 +2,76 @@
 _coltypes.column_name:name
 _coltypes.data_type:character varying
 _coltypes.udt_name:name
+ab_assignment.arm:text
+ab_assignment.assigned_at:timestamp with time zone
+ab_assignment.block:text
+ab_assignment.created_at:timestamp with time zone
+ab_assignment.id:uuid
+ab_assignment.test_id:text
+ab_assignment.unit_id:uuid
+ab_assignment.updated_at:timestamp with time zone
+ab_card_lock.arm_a:text
+ab_card_lock.arm_b:text
+ab_card_lock.call:text
+ab_card_lock.called_at:timestamp with time zone
+ab_card_lock.created_at:timestamp with time zone
+ab_card_lock.current_n:integer
+ab_card_lock.default_arm:text
+ab_card_lock.description:text
+ab_card_lock.ended_at:timestamp with time zone
+ab_card_lock.feature:text
+ab_card_lock.first_seen:timestamp with time zone
+ab_card_lock.id:uuid
+ab_card_lock.launch_date:date
+ab_card_lock.metric_ids:ARRAY
+ab_card_lock.owner:text
+ab_card_lock.planned_n:integer
+ab_card_lock.read_on:date
+ab_card_lock.sha256:text
+ab_card_lock.start_on:date
+ab_card_lock.status:text
+ab_card_lock.switch_key:text
+ab_card_lock.switch_sql:text
+ab_card_lock.switch_state:text
+ab_card_lock.switched_at:timestamp with time zone
+ab_card_lock.test_id:text
+ab_card_lock.unit_kind:text
+ab_card_lock.updated_at:timestamp with time zone
+ab_card_lock.winner:text
+ab_refresh_log.created_at:timestamp with time zone
+ab_refresh_log.detail:jsonb
+ab_refresh_log.finished_at:timestamp with time zone
+ab_refresh_log.id:uuid
+ab_refresh_log.started_at:timestamp with time zone
+ab_refresh_log.status:text
+ab_refresh_log.tests:integer
+ab_refresh_log.updated_at:timestamp with time zone
+ab_refresh_log.watermark:date
+ab_rollup_unit_period.arm:text
+ab_rollup_unit_period.block:text
+ab_rollup_unit_period.created_at:timestamp with time zone
+ab_rollup_unit_period.id:uuid
+ab_rollup_unit_period.metric_id:text
+ab_rollup_unit_period.n:bigint
+ab_rollup_unit_period.period:date
+ab_rollup_unit_period.period_kind:text
+ab_rollup_unit_period.pulled_at:timestamp with time zone
+ab_rollup_unit_period.refresh_id:uuid
+ab_rollup_unit_period.s:double precision
+ab_rollup_unit_period.ss:double precision
+ab_rollup_unit_period.test_id:text
+ab_rollup_unit_period.unit_id:uuid
+ab_rollup_unit_period.updated_at:timestamp with time zone
+ab_stop_state.as_of:timestamp with time zone
+ab_stop_state.created_at:timestamp with time zone
+ab_stop_state.id:uuid
+ab_stop_state.reviewed_by_role:text
+ab_stop_state.rule_id:text
+ab_stop_state.state:text
+ab_stop_state.test_id:text
+ab_stop_state.threshold:double precision
+ab_stop_state.updated_at:timestamp with time zone
+ab_stop_state.value:double precision
 ab_test_events.created_at:timestamp with time zone
 ab_test_events.event_data:jsonb
 ab_test_events.event_type:text
@@ -123,7 +193,6 @@ assessment_requests.has_answer_lines:boolean
 assessment_requests.id:uuid
 assessment_requests.notice_opened_at:timestamp with time zone
 assessment_requests.notice_seen_at:timestamp with time zone
-assessment_requests.notice_whatsapp_at:timestamp with time zone
 assessment_requests.origin:text
 assessment_requests.output_format:text
 assessment_requests.page_ranges:text
@@ -465,6 +534,7 @@ child_phone_bindings.last_played_at:timestamp with time zone
 child_phone_bindings.phone_norm:text
 child_phone_bindings.phone_tomb:text
 child_phone_bindings.rebind_of:uuid
+child_phone_bindings.remember_shown_at:timestamp with time zone
 child_phone_bindings.revoked_at:timestamp with time zone
 child_phone_bindings.revoked_by:text
 child_phone_bindings.via:text
@@ -1334,7 +1404,17 @@ feature_suggestions.trigger_type:text
 feature_suggestions.user_id:uuid
 feature_suggestions.was_clicked:boolean
 feature_suggestions.was_shown:boolean
-fn:_bd_a21ks_probe()
+fn:ab_ledger_advance()
+fn:ab_ledger_call(p_test_id text, p_call text, p_winner text)
+fn:ab_ledger_past_tests(p_feature text, p_metric text)
+fn:ab_ledger_switch()
+fn:ab_ledger_upsert(p_row jsonb)
+fn:ab_tracker_live_tests()
+fn:ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date)
+fn:ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb)
+fn:ab_tracker_refresh_open(p_tests integer, p_watermark date)
+fn:ab_tracker_unit_teachers(p_test_id text, p_kind text)
+fn:ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows jsonb)
 fn:acquire_assessment_lock(p_assessment_id uuid, p_expected_status character varying)
 fn:acquire_broadcast_lock(p_broadcast_id uuid)
 fn:add_soft_delete(p_table text)
@@ -1390,7 +1470,6 @@ fn:roster_apply_edits(p_class_id uuid, p_run_id text, p_edited_by uuid, p_update
 fn:roster_change_class_details(p_class_id uuid, p_school_id uuid, p_grade_code text, p_section text, p_shift_code text, p_actor uuid, p_merge boolean)
 fn:roster_class_timeline(p_class_id uuid)
 fn:roster_hand_over_class(p_class_id uuid, p_school_id uuid, p_teacher_user_id uuid, p_actor uuid)
-fn:roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb)
 fn:roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb, p_school_id uuid)
 fn:set_portal_user_context(p_portal_user_id uuid)
 fn:teacher_activity_batch(p_user_ids uuid[])
@@ -1405,7 +1484,6 @@ fn:update_session_message_count()
 fn:update_student_count()
 fn:update_student_videos_search_vector()
 fn:update_updated_at_column()
-fn:web_quiz_merge_student(p_from uuid, p_to uuid, p_actor text)
 grade_audit_log.created_at:timestamp with time zone
 grade_audit_log.grade_id:uuid
 grade_audit_log.id:uuid
@@ -1571,7 +1649,6 @@ lesson_plan_requests.retry_count:integer
 lesson_plan_requests.source:text
 lesson_plan_requests.status:character varying
 lesson_plan_requests.subject:text
-lesson_plan_requests.textbook_metadata:jsonb
 lesson_plan_requests.topic:character varying
 lesson_plan_requests.user_id:uuid
 lesson_plans.content:jsonb
@@ -1635,6 +1712,11 @@ message_ledger.usd:numeric
 migration_test.created_at:timestamp without time zone
 migration_test.id:integer
 migration_test.test_message:text
+niete_coaching_ab_assignment.ab_group:text
+niete_coaching_ab_assignment.block:text
+niete_coaching_ab_assignment.drawn_at:timestamp with time zone
+niete_coaching_ab_assignment.school_id:uuid
+niete_coaching_ab_assignment.seed:text
 niete_fln_events.clip:text
 niete_fln_events.created_at:timestamp with time zone
 niete_fln_events.id:bigint
@@ -1671,7 +1753,6 @@ niete_lp612_deliveries.id:uuid
 niete_lp612_deliveries.lang:text
 niete_lp612_deliveries.notice_opened_at:timestamp with time zone
 niete_lp612_deliveries.notice_seen_at:timestamp with time zone
-niete_lp612_deliveries.notice_whatsapp_at:timestamp with time zone
 niete_lp612_deliveries.render_id:uuid
 niete_lp612_deliveries.request_id:uuid
 niete_lp612_deliveries.segment_id:text
@@ -1722,6 +1803,7 @@ niete_lp612_renders.id:uuid
 niete_lp612_renders.lang:text
 niete_lp612_renders.lint_clean:boolean
 niete_lp612_renders.lint_fails:jsonb
+niete_lp612_renders.lint_version:text
 niete_lp612_renders.model_used:text
 niete_lp612_renders.one_screen:text
 niete_lp612_renders.over_cap:boolean
@@ -2209,6 +2291,7 @@ quiz_sessions.created_at:timestamp with time zone
 quiz_sessions.current_difficulty:integer
 quiz_sessions.device_ref:text
 quiz_sessions.expires_at:timestamp with time zone
+quiz_sessions.helped_by:text
 quiz_sessions.id:uuid
 quiz_sessions.idle_reminder_sent:boolean
 quiz_sessions.invited_by_student_id:uuid
@@ -2628,12 +2711,6 @@ teacher_progress.id:uuid
 teacher_progress.score:double precision
 teacher_progress.session_id:uuid
 teacher_progress.user_id:uuid
-teacher_reminder_optouts.created_at:timestamp with time zone
-teacher_reminder_optouts.id:uuid
-teacher_reminder_optouts.kind:text
-teacher_reminder_optouts.opted_out_at:timestamp with time zone
-teacher_reminder_optouts.source:text
-teacher_reminder_optouts.user_id:uuid
 teacher_training_assignments.assigned_at:timestamp with time zone
 teacher_training_assignments.assigned_by:character varying
 teacher_training_assignments.id:uuid
@@ -2787,6 +2864,22 @@ training_questions.question_urdu:text
 training_questions.rubric:jsonb
 training_questions.source_question_id:bigint
 training_questions.training_module_id:bigint
+training_sync_runs.created_at:timestamp with time zone
+training_sync_runs.entity:text
+training_sync_runs.finished_at:timestamp with time zone
+training_sync_runs.id:uuid
+training_sync_runs.notes:jsonb
+training_sync_runs.rows_skipped_duplicate:integer
+training_sync_runs.rows_unmatched_module:integer
+training_sync_runs.rows_unmatched_teacher:integer
+training_sync_runs.rows_written:integer
+training_sync_runs.source_rows_after_cutoff:integer
+training_sync_runs.source_rows_scanned:integer
+training_sync_runs.started_at:timestamp with time zone
+training_sync_runs.status:text
+training_sync_runs.teachers_touched:integer
+training_sync_runs.window_end:timestamp with time zone
+training_sync_runs.window_start:timestamp with time zone
 training_vendors.capstone_points_per_question:smallint
 training_vendors.cert_code_prefix:character varying
 training_vendors.cooldown_hours:integer
@@ -2827,7 +2920,6 @@ users.is_test_user:boolean
 users.language_locked:boolean
 users.language_nudge_sent:boolean
 users.last_message_at:timestamp with time zone
-users.merged_into:uuid
 users.name:character varying
 users.organization:character varying
 users.password_reset_code:character varying
@@ -3090,16 +3182,3 @@ website_visits.landing_page:text
 website_visits.referrer:text
 website_visits.session_id:character varying
 website_visits.user_agent:text
-whatsapp_feedback.audio_key:text
-whatsapp_feedback.command:text
-whatsapp_feedback.created_at:timestamp with time zone
-whatsapp_feedback.id:uuid
-whatsapp_feedback.language:text
-whatsapp_feedback.message:text
-whatsapp_feedback.ref:text
-whatsapp_feedback.role:text
-whatsapp_feedback.topic:text
-whatsapp_feedback.transcript:text
-whatsapp_feedback.updated_at:timestamp with time zone
-whatsapp_feedback.user_id:uuid
-whatsapp_feedback.wa_message_id:text

@@ -1,5 +1,5 @@
--- NIETE sandbox schema baseline (project olvritwoqujtjvwfulbh), schema only — no rows.
--- Regenerate: bash bot/scripts/e2e/local-db.sh baseline · dumped 2026-12-02T06:53Z
+-- NIETE staging schema baseline (project rpqkekcfvumypldbejhp), schema only — no rows.
+-- Regenerate: bash bot/scripts/e2e/local-db.sh baseline · dumped 2026-12-02T08:08Z
 --
 -- PostgreSQL database dump
 --
@@ -46,8 +46,7 @@ CREATE TYPE public.coachip_audit_action AS ENUM (
     'clip',
     'full_audio',
     'note_sent',
-    'circle_play',
-    'clip_purge'
+    'circle_play'
 );
 
 
@@ -352,19 +351,432 @@ CREATE TYPE public.training_attempt_status AS ENUM (
 
 
 --
--- Name: _bd_a21ks_probe(); Type: FUNCTION; Schema: public; Owner: -
+-- Name: ab_ledger_advance(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public._bd_a21ks_probe() RETURNS jsonb
-    LANGUAGE sql SECURITY DEFINER
-    SET search_path TO 'public'
+CREATE FUNCTION public.ab_ledger_advance() RETURNS jsonb
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
     AS $$
-  SELECT jsonb_build_object(
-    'headers', current_setting('request.headers', true),
-    'claims_role', (nullif(current_setting('request.jwt.claims', true),'')::jsonb) ->> 'role',
-    'claims_sub',  (nullif(current_setting('request.jwt.claims', true),'')::jsonb) ->> 'sub',
-    'app_actor', current_setting('app.actor', true),
-    'session_user', session_user::text, 'current_user', current_user::text)
+DECLARE
+  v_counted integer;
+  v_running integer;
+  v_concluded integer;
+BEGIN
+  UPDATE public.ab_card_lock AS c
+     SET current_n = n.units, updated_at = now()
+    FROM (SELECT l.test_id, (SELECT count(*) FROM public.ab_assignment a WHERE a.test_id = l.test_id)::integer AS units
+            FROM public.ab_card_lock l WHERE l.status <> 'concluded') n
+   WHERE c.test_id = n.test_id AND c.current_n IS DISTINCT FROM n.units;
+  GET DIAGNOSTICS v_counted = ROW_COUNT;
+
+  UPDATE public.ab_card_lock AS c
+     SET status = 'running', updated_at = now()
+   WHERE c.status = 'planned' AND c.current_n > 0;
+  GET DIAGNOSTICS v_running = ROW_COUNT;
+
+  UPDATE public.ab_card_lock AS c
+     SET status = 'concluded', updated_at = now()
+   WHERE c.status = 'running' AND c.call IS NOT NULL;
+  GET DIAGNOSTICS v_concluded = ROW_COUNT;
+
+  RETURN jsonb_build_object('counted', v_counted, 'running', v_running, 'concluded', v_concluded);
+END;
+$$;
+
+
+--
+-- Name: ab_ledger_call(text, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_ledger_call(p_test_id text, p_call text, p_winner text) RETURNS void
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
+    AS $$
+BEGIN
+  UPDATE public.ab_card_lock AS c
+     SET call = p_call, winner = coalesce(p_winner, c.default_arm), called_at = now(), updated_at = now()
+   WHERE c.test_id = p_test_id AND c.call IS NULL;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'ab_ledger_call: % is not in the ledger or already has a call', p_test_id;
+  END IF;
+END;
+$$;
+
+
+--
+-- Name: ab_ledger_past_tests(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_ledger_past_tests(p_feature text DEFAULT NULL::text, p_metric text DEFAULT NULL::text) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET statement_timeout TO '30s'
+    AS $$
+  SELECT coalesce(jsonb_agg(to_jsonb(r) ORDER BY r.launch_date DESC NULLS LAST, r.test_id), '[]'::jsonb)
+    FROM (SELECT c.test_id, c.description, c.status, c.feature, c.owner, c.arm_a, c.arm_b, c.default_arm, c.winner,
+                 c.call, c.called_at, c.launch_date, c.read_on, c.planned_n, c.current_n, c.metric_ids, c.switch_key
+            FROM public.ab_card_lock c
+           WHERE (p_feature IS NULL OR c.feature ILIKE '%' || p_feature || '%')
+             AND (p_metric IS NULL OR p_metric = ANY (c.metric_ids))
+           ORDER BY c.launch_date DESC NULLS LAST, c.test_id
+           LIMIT 50) r
+$$;
+
+
+--
+-- Name: ab_ledger_switch(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_ledger_switch() RETURNS jsonb
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
+    AS $$
+DECLARE
+  v_auto boolean;
+  v_value jsonb;
+  v_sql text;
+  v_flipped integer := 0;
+  v_pending integer := 0;
+  v_n integer;
+  r record;
+BEGIN
+  SELECT (s.value = 'true'::jsonb) INTO v_auto FROM public.app_settings s WHERE s.key = 'ab_switch_auto';
+  v_auto := coalesce(v_auto, false);
+
+  FOR r IN SELECT c.test_id, c.switch_key, c.winner
+             FROM public.ab_card_lock c
+            WHERE c.status = 'concluded' AND c.switch_key is not null AND c.winner is not null
+              AND c.switch_state is distinct from 'flipped'
+            ORDER BY c.test_id  -- no row lock: the cron has one caller per slot, and each UPDATE below locks its row
+  LOOP
+    v_value := jsonb_build_object('winner', r.winner, 'test_id', r.test_id);
+    v_sql := format('INSERT INTO public.app_settings (key, value, description) VALUES (%L, %L::jsonb, %L) '
+                    'ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();',
+                    r.switch_key, v_value::text, 'A/B switch: ' || r.test_id || ' concluded; its winner serves everyone.');
+    IF v_auto THEN
+      EXECUTE v_sql;
+      UPDATE public.ab_card_lock AS c
+         SET switch_state = 'flipped', switch_sql = v_sql, switched_at = now(), updated_at = now()
+       WHERE c.test_id = r.test_id;
+      v_flipped := v_flipped + 1;
+    ELSE
+      UPDATE public.ab_card_lock AS c
+         SET switch_state = 'pending', switch_sql = v_sql, updated_at = now()
+       WHERE c.test_id = r.test_id AND c.switch_state IS NULL;
+      GET DIAGNOSTICS v_n = ROW_COUNT;
+      v_pending := v_pending + v_n;
+    END IF;
+  END LOOP;
+
+  RETURN jsonb_build_object('flipped', v_flipped, 'pending', v_pending, 'auto', v_auto);
+END;
+$$;
+
+
+--
+-- Name: ab_ledger_upsert(jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_ledger_upsert(p_row jsonb) RETURNS text
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
+    AS $$
+DECLARE
+  v_status text;
+BEGIN
+  IF jsonb_typeof(p_row) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'ab_ledger_upsert: the row must be an object'; END IF;
+  INSERT INTO public.ab_card_lock AS c
+         (test_id, sha256, unit_kind, metric_ids, start_on, read_on, description, status, default_arm, switch_key,
+          owner, feature, arm_a, arm_b, launch_date, planned_n)
+  SELECT x.test_id, x.sha256, x.unit_kind, x.metric_ids, x.start_on, x.read_on, x.description, 'planned', x.default_arm,
+         x.switch_key, x.owner, x.feature, x.arm_a, x.arm_b, x.start_on, x.planned_n
+    FROM jsonb_to_record(p_row) AS x(test_id text, sha256 text, unit_kind text, metric_ids text[], start_on date,
+                                     read_on date, description text, default_arm text, switch_key text, owner text,
+                                     feature text, arm_a text, arm_b text, planned_n integer)
+  ON CONFLICT (test_id) DO UPDATE
+     SET sha256 = EXCLUDED.sha256, unit_kind = EXCLUDED.unit_kind, metric_ids = EXCLUDED.metric_ids,
+         start_on = EXCLUDED.start_on, read_on = EXCLUDED.read_on, description = EXCLUDED.description,
+         default_arm = EXCLUDED.default_arm, switch_key = EXCLUDED.switch_key, owner = EXCLUDED.owner,
+         feature = EXCLUDED.feature, arm_a = EXCLUDED.arm_a, arm_b = EXCLUDED.arm_b,
+         launch_date = EXCLUDED.launch_date, planned_n = EXCLUDED.planned_n, updated_at = now()
+   WHERE c.status = 'planned';
+  SELECT c.status INTO v_status FROM public.ab_card_lock c WHERE c.test_id = p_row ->> 'test_id';
+  RETURN v_status;
+END;
+$$;
+
+
+--
+-- Name: ab_tracker_live_tests(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_tracker_live_tests() RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET statement_timeout TO '30s'
+    AS $$
+  SELECT coalesce(jsonb_agg(jsonb_build_object(
+           'test_id', c.test_id, 'unit_kind', c.unit_kind, 'metric_ids', to_jsonb(c.metric_ids),
+           'start_on', c.start_on, 'read_on', c.read_on,
+           'units', (SELECT count(*) FROM public.ab_assignment a WHERE a.test_id = c.test_id)) ORDER BY c.test_id), '[]'::jsonb)
+    FROM public.ab_card_lock c
+   WHERE c.ended_at IS NULL
+     AND c.start_on <= (now() AT TIME ZONE 'Asia/Karachi')::date
+     AND c.read_on + 14 >= (now() AT TIME ZONE 'Asia/Karachi')::date
+$$;
+
+
+--
+-- Name: ab_tracker_metric_rows(text, text, date, date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date) RETURNS jsonb
+    LANGUAGE plpgsql STABLE
+    SET statement_timeout TO '30s'
+    AS $_$
+DECLARE
+  v_kind text;
+  v_from timestamptz := (p_from::timestamp AT TIME ZONE 'Asia/Karachi');
+  v_to   timestamptz := ((p_to + 1)::timestamp AT TIME ZONE 'Asia/Karachi');
+  v_out  jsonb;
+BEGIN
+  SELECT c.unit_kind INTO v_kind FROM public.ab_card_lock c WHERE c.test_id = p_test_id;
+  IF v_kind IS NULL THEN RAISE EXCEPTION 'ab_tracker_metric_rows: unknown test %', p_test_id; END IF;
+  IF p_to < p_from OR p_to - p_from > 62 THEN RAISE EXCEPTION 'ab_tracker_metric_rows: the window must be 1 to 63 days'; END IF;
+
+  IF p_metric_id = 'plan_fidelity' THEN
+    WITH t AS (SELECT * FROM public.ab_tracker_unit_teachers(p_test_id, v_kind)), x AS (
+      SELECT t.arm, t.unit_id, t.block, (c.created_at AT TIME ZONE 'Asia/Karachi')::date AS d,
+             (c.analysis_data #>> '{lp_fidelity,fidelity_pct}')::double precision AS v
+        FROM t JOIN public.coaching_sessions c ON c.user_id = t.teacher_id
+       WHERE c.created_at >= v_from AND c.created_at < v_to
+         AND (c.observation_type IS NULL OR c.observation_type = 'leader_observation')
+         AND c.analysis_data #>> '{lp_fidelity,status}' = 'ok'
+         AND jsonb_typeof(c.analysis_data #> '{lp_fidelity,fidelity_pct}') = 'number'
+    )
+    SELECT coalesce(jsonb_agg(r ORDER BY r.unit_id, r.period), '[]'::jsonb) INTO v_out FROM (
+      SELECT x.arm, x.unit_id, x.block, 'day' AS period_kind, x.d AS period, count(*) AS n, sum(x.v) AS s, sum(x.v * x.v) AS ss
+        FROM x GROUP BY x.arm, x.unit_id, x.block, x.d) r;
+
+  ELSIF p_metric_id = 'teachers_coming_back' THEN
+    WITH t AS (SELECT * FROM public.ab_tracker_unit_teachers(p_test_id, v_kind)), took AS (
+      SELECT d.user_id AS teacher_id, d.created_at AS at
+        FROM t JOIN public.niete_lp_downloads d ON d.user_id = t.teacher_id
+       WHERE d.status = 'sent' AND d.created_at >= v_from AND d.created_at < v_to
+      UNION ALL
+      SELECT o.user_id, o.opened_at
+        FROM t JOIN public.niete_lp_opens o ON o.user_id = t.teacher_id
+       WHERE o.plan_kind = 'k5' AND o.source IN ('viewer', 'external') AND o.opened_at >= v_from AND o.opened_at < v_to
+    ), wk AS (
+      SELECT DISTINCT took.teacher_id, date_trunc('week', took.at AT TIME ZONE 'Asia/Karachi')::date AS wk FROM took
+    ), hit AS (
+      SELECT t.unit_id, wk.wk, count(*) AS takers FROM wk JOIN t ON t.teacher_id = wk.teacher_id GROUP BY t.unit_id, wk.wk
+    ), roster AS (
+      SELECT t.arm, t.unit_id, t.block, count(*) AS teachers FROM t GROUP BY t.arm, t.unit_id, t.block
+    ), weeks AS (
+      SELECT g::date AS wk FROM generate_series(date_trunc('week', p_from::timestamp), p_to::timestamp, interval '1 week') g
+    )
+    SELECT coalesce(jsonb_agg(r ORDER BY r.unit_id, r.period), '[]'::jsonb) INTO v_out FROM (
+      SELECT ro.arm, ro.unit_id, ro.block, 'week' AS period_kind, weeks.wk AS period, ro.teachers AS n,
+             (100.0 * coalesce(h.takers, 0))::double precision AS s, (10000.0 * coalesce(h.takers, 0))::double precision AS ss
+        FROM roster ro CROSS JOIN weeks LEFT JOIN hit h ON h.unit_id = ro.unit_id AND h.wk = weeks.wk) r;
+
+  ELSIF p_metric_id = 'child_quiz_objectives_secured' AND v_kind = 'phone_group' THEN
+    -- A phone_group test has no teacher roster (ab_tracker_unit_teachers gives it nothing): its children are its
+    -- ledger rows (ab_assignment, unit_id = the child). Unit = the phone group, keyed as in child_came_back_7d.
+    -- Only sessions after the child's arm was set (the first quiz is played before it), on teachers' quizzes, never
+    -- a practice quiz (that is what arm B adds). Value in points: 100 = every objective secured that day.
+    WITH a AS (
+      SELECT x.arm, x.unit_id AS student_id, x.assigned_at, coalesce(x.block, 'st:' || x.unit_id::text) AS block,
+             CASE WHEN x.block ~ '^pg:[0-9a-f]{32}$' THEN substr(x.block, 4)::uuid
+                  WHEN x.block ~ '^st:[0-9a-f-]{36}$' THEN substr(x.block, 4)::uuid
+                  WHEN x.block IS NULL THEN x.unit_id
+                  ELSE md5(x.block)::uuid END AS group_id
+        FROM public.ab_assignment x
+       WHERE x.test_id = p_test_id AND x.assigned_at < v_to
+    ), s AS (
+      SELECT a.arm, a.group_id, a.block, qs.id AS session_id, a.student_id,
+             (qs.created_at AT TIME ZONE 'Asia/Karachi')::date AS d
+        FROM a JOIN public.quiz_sessions qs ON qs.student_id = a.student_id
+        JOIN public.quizzes q ON q.id = qs.quiz_id
+       WHERE qs.created_at >= v_from AND qs.created_at < v_to
+         AND qs.created_at > a.assigned_at
+         AND qs.invited_by_student_id IS NULL AND q.teacher_id IS NOT NULL
+         AND (qs.user_id IS NULL OR qs.user_id <> q.teacher_id)
+         AND coalesce(q.meta->>'kind', '') <> 'practice'
+    ), obj AS (
+      SELECT s.arm, s.group_id, s.block, s.d, s.student_id, split_part(qq.external_id, ':', 3) AS objective,
+             bool_and(coalesce(ans.is_correct, false)) AS secured
+        FROM s JOIN public.quiz_answers ans ON ans.session_id = s.session_id
+        JOIN public.quiz_questions qq ON qq.id = ans.question_id
+       WHERE qq.external_id LIKE 'tq:%'
+       GROUP BY s.arm, s.group_id, s.block, s.d, s.student_id, split_part(qq.external_id, ':', 3)
+    ), kid AS (
+      SELECT obj.arm, obj.group_id, obj.block, obj.d, obj.student_id,
+             (100.0 * avg(CASE WHEN obj.secured THEN 1.0 ELSE 0.0 END))::double precision AS v
+        FROM obj GROUP BY obj.arm, obj.group_id, obj.block, obj.d, obj.student_id
+    )
+    SELECT coalesce(jsonb_agg(r ORDER BY r.unit_id, r.period), '[]'::jsonb) INTO v_out FROM (
+      SELECT min(kid.arm) AS arm, kid.group_id AS unit_id, kid.block, 'day' AS period_kind, kid.d AS period, count(*) AS n,
+             sum(kid.v) AS s, sum(kid.v * kid.v) AS ss
+        FROM kid GROUP BY kid.group_id, kid.block, kid.d HAVING count(DISTINCT kid.arm) = 1) r;
+
+  ELSIF p_metric_id = 'child_quiz_objectives_secured' THEN
+    WITH t AS (SELECT * FROM public.ab_tracker_unit_teachers(p_test_id, v_kind)), s AS (
+      SELECT t.arm, t.unit_id, t.block, qs.id AS session_id, qs.student_id,
+             (qs.created_at AT TIME ZONE 'Asia/Karachi')::date AS d
+        FROM t JOIN public.quizzes q ON q.teacher_id = t.teacher_id
+        JOIN public.quiz_sessions qs ON qs.quiz_id = q.id
+       WHERE qs.created_at >= v_from AND qs.created_at < v_to
+         AND qs.invited_by_student_id IS NULL AND qs.student_id IS NOT NULL
+         AND (qs.user_id IS NULL OR qs.user_id <> q.teacher_id)
+    ), obj AS (
+      SELECT s.arm, s.unit_id, s.block, s.d, s.student_id, split_part(qq.external_id, ':', 3) AS objective,
+             bool_and(coalesce(a.is_correct, false)) AS secured
+        FROM s JOIN public.quiz_answers a ON a.session_id = s.session_id
+        JOIN public.quiz_questions qq ON qq.id = a.question_id
+       WHERE qq.external_id LIKE 'tq:%'
+       GROUP BY s.arm, s.unit_id, s.block, s.d, s.student_id, split_part(qq.external_id, ':', 3)
+    ), kid AS (
+      SELECT obj.arm, obj.unit_id, obj.block, obj.d, obj.student_id,
+             avg(CASE WHEN obj.secured THEN 1.0 ELSE 0.0 END)::double precision AS v
+        FROM obj GROUP BY obj.arm, obj.unit_id, obj.block, obj.d, obj.student_id
+    )
+    SELECT coalesce(jsonb_agg(r ORDER BY r.unit_id, r.period), '[]'::jsonb) INTO v_out FROM (
+      SELECT kid.arm, kid.unit_id, kid.block, 'day' AS period_kind, kid.d AS period, count(*) AS n,
+             sum(kid.v) AS s, sum(kid.v * kid.v) AS ss
+        FROM kid GROUP BY kid.arm, kid.unit_id, kid.block, kid.d) r;
+
+  ELSIF p_metric_id = 'send_failures' THEN
+    WITH t AS (SELECT * FROM public.ab_tracker_unit_teachers(p_test_id, v_kind)), x AS (
+      SELECT t.arm, t.unit_id, t.block, (d.created_at AT TIME ZONE 'Asia/Karachi')::date AS d,
+             CASE WHEN d.status = 'sent' THEN 0.0 ELSE 1.0 END::double precision AS v
+        FROM t JOIN public.niete_lp_downloads d ON d.user_id = t.teacher_id
+       WHERE d.created_at >= v_from AND d.created_at < v_to
+    )
+    SELECT coalesce(jsonb_agg(r ORDER BY r.unit_id, r.period), '[]'::jsonb) INTO v_out FROM (
+      SELECT x.arm, x.unit_id, x.block, 'day' AS period_kind, x.d AS period, count(*) AS n, sum(x.v) AS s, sum(x.v * x.v) AS ss
+        FROM x GROUP BY x.arm, x.unit_id, x.block, x.d) r;
+
+  ELSIF p_metric_id = 'child_came_back_7d' THEN
+    -- The ledger row (ab_assignment, unit_id = the child) is written at the end of the child's first finished quiz,
+    -- so d0, the Pakistan day of assigned_at, is the first-finish day. The card's unit is the phone group (block
+    -- 'pg:<32 hex>', or 'st:<child uuid>' when the child has no bound phone): that key is the row's unit_id.
+    WITH a AS (
+      SELECT x.arm, x.unit_id AS student_id, coalesce(x.block, 'st:' || x.unit_id::text) AS block,
+             CASE WHEN x.block ~ '^pg:[0-9a-f]{32}$' THEN substr(x.block, 4)::uuid
+                  WHEN x.block ~ '^st:[0-9a-f-]{36}$' THEN substr(x.block, 4)::uuid
+                  WHEN x.block IS NULL THEN x.unit_id
+                  ELSE md5(x.block)::uuid END AS group_id,
+             (x.assigned_at AT TIME ZONE 'Asia/Karachi')::date AS d0
+        FROM public.ab_assignment x
+       WHERE v_kind = 'phone_group' AND x.test_id = p_test_id
+         AND x.assigned_at >= v_from AND x.assigned_at < v_to
+         AND (x.assigned_at AT TIME ZONE 'Asia/Karachi')::date + 7 < (now() AT TIME ZONE 'Asia/Karachi')::date
+    ), back AS (
+      SELECT DISTINCT a.student_id
+        FROM a JOIN public.quiz_sessions qs ON qs.student_id = a.student_id
+        JOIN public.quizzes q ON q.id = qs.quiz_id
+       WHERE qs.status = 'completed'
+         AND qs.completed_at >= ((a.d0 + 1)::timestamp AT TIME ZONE 'Asia/Karachi')
+         AND qs.completed_at < ((a.d0 + 8)::timestamp AT TIME ZONE 'Asia/Karachi')
+         AND qs.invited_by_student_id IS NULL AND q.teacher_id IS NOT NULL
+         AND (qs.user_id IS NULL OR qs.user_id <> q.teacher_id)
+         AND coalesce(q.meta->>'kind', '') <> 'practice'
+    ), kid AS (
+      SELECT a.arm, a.group_id, a.block, a.d0, CASE WHEN b.student_id IS NULL THEN 0.0 ELSE 1.0 END::double precision AS v
+        FROM a LEFT JOIN back b ON b.student_id = a.student_id
+    )
+    SELECT coalesce(jsonb_agg(r ORDER BY r.unit_id, r.period), '[]'::jsonb) INTO v_out FROM (
+      SELECT min(kid.arm) AS arm, kid.group_id AS unit_id, kid.block, 'day' AS period_kind, kid.d0 AS period, count(*) AS n,
+             100.0 * sum(kid.v) AS s, 10000.0 * sum(kid.v) AS ss
+        FROM kid GROUP BY kid.group_id, kid.block, kid.d0 HAVING count(DISTINCT kid.arm) = 1) r;
+
+  ELSE
+    RAISE EXCEPTION 'ab_tracker_metric_rows: unknown metric %', p_metric_id;
+  END IF;
+  RETURN v_out;
+END;
+$_$;
+
+
+--
+-- Name: ab_tracker_refresh_close(uuid, text, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb) RETURNS void
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
+    AS $$
+BEGIN
+  UPDATE public.ab_refresh_log
+     SET status = p_status, detail = coalesce(p_detail, '{}'::jsonb), finished_at = now(), updated_at = now()
+   WHERE id = p_refresh_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'ab_tracker_refresh_close: no refresh %', p_refresh_id; END IF;
+END;
+$$;
+
+
+--
+-- Name: ab_tracker_refresh_open(integer, date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_tracker_refresh_open(p_tests integer, p_watermark date) RETURNS uuid
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
+    AS $$
+DECLARE
+  v_id uuid;
+BEGIN
+  INSERT INTO public.ab_refresh_log (status, tests, watermark)
+  VALUES ('running', greatest(coalesce(p_tests, 0), 0), p_watermark)
+  RETURNING id INTO v_id;
+  RETURN v_id;
+END;
+$$;
+
+
+--
+-- Name: ab_tracker_unit_teachers(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_tracker_unit_teachers(p_test_id text, p_kind text) RETURNS TABLE(teacher_id uuid, unit_id uuid, arm text, block text)
+    LANGUAGE sql STABLE
+    AS $$
+  SELECT u.id, a.unit_id, a.arm, a.block
+    FROM public.ab_assignment a JOIN public.users u ON u.school_id = a.unit_id
+   WHERE p_kind = 'school' AND a.test_id = p_test_id AND u.role = 'teacher' AND u.deleted_at IS NULL AND u.is_test_user IS NOT TRUE
+  UNION ALL
+  SELECT u.id, a.unit_id, a.arm, a.block
+    FROM public.ab_assignment a JOIN public.users u ON u.id = a.unit_id
+   WHERE p_kind = 'teacher' AND a.test_id = p_test_id AND u.role = 'teacher' AND u.deleted_at IS NULL AND u.is_test_user IS NOT TRUE
+$$;
+
+
+--
+-- Name: ab_tracker_upsert_rollup(uuid, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows jsonb) RETURNS integer
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
+    AS $$
+DECLARE
+  v_n integer;
+BEGIN
+  IF jsonb_typeof(p_rows) IS DISTINCT FROM 'array' OR jsonb_array_length(p_rows) > 2000 THEN
+    RAISE EXCEPTION 'ab_tracker_upsert_rollup: rows must be a list of at most 2000';
+  END IF;
+  INSERT INTO public.ab_rollup_unit_period AS r
+         (test_id, arm, unit_id, block, period_kind, period, metric_id, n, s, ss, refresh_id, pulled_at)
+  SELECT x.test_id, x.arm, x.unit_id, x.block, x.period_kind, x.period, x.metric_id, x.n, x.s, x.ss, p_refresh_id, now()
+    FROM jsonb_to_recordset(p_rows) AS x(test_id text, arm text, unit_id uuid, block text, period_kind text,
+                                         period date, metric_id text, n bigint, s double precision, ss double precision)
+  ON CONFLICT (test_id, unit_id, metric_id, period_kind, period) DO UPDATE
+     SET arm = EXCLUDED.arm, block = EXCLUDED.block, n = EXCLUDED.n, s = EXCLUDED.s, ss = EXCLUDED.ss,
+         refresh_id = EXCLUDED.refresh_id, pulled_at = EXCLUDED.pulled_at, updated_at = now();
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN v_n;
+END;
 $$;
 
 
@@ -2685,111 +3097,6 @@ $$;
 
 
 --
--- Name: roster_import_students(uuid, uuid, text, uuid, jsonb); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb) RETURNS jsonb
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $_$
-DECLARE
-  v_named int := 0;
-  v_added int := 0;
-BEGIN
-  IF p_class_id IS NULL OR p_run_id IS NULL OR p_enrolled_by IS NULL THEN
-    RAISE EXCEPTION 'roster_import_students: p_class_id, p_run_id and p_enrolled_by are required';
-  END IF;
-
-  -- Wait at most 5s for another save on this class. PostgREST's statement
-  -- timeout is ~8s, so we surface 55P03 (the caller maps it to an honest
-  -- "already being saved" screen) rather than being killed opaquely.
-  PERFORM set_config('lock_timeout', '5000', true);
-  PERFORM pg_advisory_xact_lock(hashtextextended('roster_import:' || p_class_id::text, 0));
-
-  -- The run key. The second press serialized behind the first on the lock
-  -- above; by the time it gets here, its own run is already applied.
-  IF EXISTS (SELECT 1 FROM students WHERE import_run_id = p_run_id) THEN
-    SELECT count(*) INTO v_named
-    FROM jsonb_array_elements(p_students) AS t(x)
-    WHERE btrim(coalesce(x->>'student_name', '')) <> '';
-    RETURN jsonb_build_object('added', 0, 'skipped', coalesce(v_named, 0), 'replay', true);
-  END IF;
-
-  WITH named AS (
-    SELECT
-      btrim(x->>'student_name') AS student_name,
-      nullif(btrim(coalesce(x->>'father_name', '')), '') AS father_name,
-      nullif(btrim(coalesce(x->>'parent_phone', '')), '') AS parent_phone,
-      CASE WHEN btrim(coalesce(x->>'roll_number', '')) ~ '^\d{1,3}$'
-           THEN btrim(x->>'roll_number')::int END AS roll,
-      ord
-    FROM jsonb_array_elements(p_students) WITH ORDINALITY AS t(x, ord)
-    WHERE btrim(coalesce(x->>'student_name', '')) <> ''
-  ),
-  first_occurrence AS (
-    SELECT n.*, row_number() OVER (
-      PARTITION BY CASE WHEN n.roll IS NOT NULL THEN 'r:' || n.roll::text
-                        ELSE 'n:' || lower(n.student_name) END
-      ORDER BY n.ord) AS rn
-    FROM named n
-  ),
-  existing AS (
-    SELECT ce.roll_number, lower(btrim(s.student_name)) AS name_key
-    FROM class_enrollments ce
-    JOIN students s ON s.id = ce.student_id
-    WHERE ce.class_id = p_class_id AND ce.is_active
-  ),
-  fresh AS (
-    SELECT f.student_name, f.father_name, f.parent_phone, f.roll
-    FROM first_occurrence f
-    WHERE f.rn = 1
-      AND NOT (f.roll IS NOT NULL AND EXISTS (
-        SELECT 1 FROM existing e WHERE e.roll_number = f.roll))
-      AND NOT (f.roll IS NULL AND EXISTS (
-        SELECT 1 FROM existing e WHERE e.name_key = lower(f.student_name)))
-  ),
-  ins_students AS (
-    INSERT INTO students
-      (student_name, father_name, parent_phone, roll_number,
-       list_id, enrolled_by_user_id, import_run_id, is_active)
-    SELECT student_name, father_name, parent_phone, roll,
-           p_list_id, p_enrolled_by, p_run_id, true
-    FROM fresh
-    RETURNING id, roll_number
-  ),
-  ins_enrollments AS (
-    -- The partial unique idx_class_enrollments_unique backs this: even if a
-    -- future edit breaks the dedupe above, the same child cannot be enrolled
-    -- in one class twice.
-    INSERT INTO class_enrollments (class_id, student_id, roll_number, enrolled_on, is_active)
-    SELECT p_class_id, id, roll_number, current_date, true
-    FROM ins_students
-    ON CONFLICT (class_id, student_id) WHERE is_active DO NOTHING
-    RETURNING id
-  )
-  SELECT (SELECT count(*) FROM named), (SELECT count(*) FROM ins_enrollments)
-  INTO v_named, v_added;
-
-  -- The legacy mirror count this write just changed. Set from truth, not by
-  -- increment — it was measured wrong on 39 of 60 lists precisely because
-  -- writers incremented instead of counting.
-  IF p_list_id IS NOT NULL THEN
-    UPDATE student_lists
-    SET student_count = (SELECT count(*) FROM students
-                         WHERE list_id = p_list_id AND is_active),
-        updated_at = now()
-    WHERE id = p_list_id;
-  END IF;
-
-  RETURN jsonb_build_object(
-    'added', coalesce(v_added, 0),
-    'skipped', coalesce(v_named, 0) - coalesce(v_added, 0),
-    'replay', false);
-END;
-$_$;
-
-
---
 -- Name: roster_import_students(uuid, uuid, text, uuid, jsonb, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -2978,7 +3285,7 @@ CREATE FUNCTION public.teacher_activity_batch(p_user_ids uuid[]) RETURNS TABLE(u
          jsonb_build_object(
            'plans_opened', jsonb_build_object('now', plans.now_n, 'prev', plans.prev_n),
            'taught', jsonb_build_object('now', taught.now_n, 'prev', taught.prev_n),
-           'coached', jsonb_build_object('now', coached.now_n, 'prev', coached.prev_n),
+           'coached', jsonb_build_object('now', listed.now_n, 'prev', listed.prev_n),
            'quizzes', jsonb_build_object('now', quizzes.now_n, 'prev', quizzes.prev_n),
            'exams', jsonb_build_object('now', exams.now_n, 'prev', exams.prev_n)),
          coalesce(steps.list, '[]'::jsonb),
@@ -3037,6 +3344,17 @@ CREATE FUNCTION public.teacher_activity_batch(p_user_ids uuid[]) RETURNS TABLE(u
         FROM coaching_sessions c
        WHERE c.user_id = t.uid AND c.status = 'completed' AND c.observation_type IS NULL AND c.completed_at >= w.prev_from
     ) coached ON true
+    -- the Coached tile counts what the list it opens shows ("All DC observations", teacher-coaching.service
+    -- HISTORY_SQL): every lesson she sent that was not stopped, by created_at (bd-96f69c.11). Steps above keep the
+    -- completed rule.
+    LEFT JOIN LATERAL (
+      SELECT count(*) FILTER (WHERE c.created_at >= w.now_from) AS now_n,
+             count(*) FILTER (WHERE c.created_at < w.now_from) AS prev_n
+        FROM coaching_sessions c
+       WHERE c.user_id = t.uid AND c.observation_type IS NULL AND c.created_at >= w.prev_from
+         AND (c.status NOT IN ('failed', 'cancelled', 'abandoned') OR (c.status = 'cancelled' AND c.failed_step = 'not_a_class_no_answer'))
+         AND c.status NOT IN ('initiated', 'pending')
+    ) listed ON true
     LEFT JOIN LATERAL (
       SELECT count(*) FILTER (WHERE q.created_at >= w.now_from) AS now_n,
              count(*) FILTER (WHERE q.created_at < w.now_from) AS prev_n,
@@ -3112,7 +3430,7 @@ CREATE FUNCTION public.teacher_activity_teachers() RETURNS jsonb
            'level', to_jsonb(u.teacher_level), 'grades', u.grades_taught) ORDER BY u.id), '[]'::jsonb)
     FROM users u
     LEFT JOIN schools s ON s.id = u.school_id
-   WHERE u.role = 'teacher' AND u.deleted_at IS NULL AND u.merged_into IS NULL
+   WHERE u.role = 'teacher' AND u.deleted_at IS NULL
      AND (u.last_message_at >= now() - interval '60 days'
        OR u.portal_last_login >= now() - interval '60 days'
        OR EXISTS (SELECT 1 FROM niete_lp_opens o WHERE o.user_id = u.id AND o.opened_at >= now() - interval '60 days'))
@@ -3307,102 +3625,6 @@ END;
 $$;
 
 
---
--- Name: web_quiz_merge_student(uuid, uuid, text); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.web_quiz_merge_student(p_from uuid, p_to uuid, p_actor text DEFAULT 'web_quiz'::text) RETURNS jsonb
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public', 'pg_temp'
-    AS $_$
-DECLARE
-  v_from students%ROWTYPE;
-  v_to   students%ROWTYPE;
-  v_fk   record;
-  v_ids  text[];
-  v_moved jsonb := '{}'::jsonb;
-  v_n    int;
-  -- Every FK column to students this function was reviewed for (live sandbox, 7 Oct 2026).
-  v_known text[] := ARRAY[
-    'attendance_records.student_id', 'class_enrollments.student_id', 'exam_submissions.student_id',
-    'quiz_sessions.student_id', 'quiz_sessions.invited_by_student_id', 'quiz_share_codes.invited_by_student_id',
-    'child_test_draws.student_id', 'child_test_sessions.student_id', 'web_quiz_challenge_runs.student_id',
-    'students.merged_into'
-  ];
-BEGIN
-  IF p_from IS NULL OR p_to IS NULL OR p_from = p_to THEN
-    RETURN jsonb_build_object('refused', 'same_or_null');
-  END IF;
-  SELECT * INTO v_from FROM students WHERE id = p_from FOR UPDATE;
-  SELECT * INTO v_to   FROM students WHERE id = p_to   FOR UPDATE;
-  IF v_from.id IS NULL OR v_to.id IS NULL THEN RETURN jsonb_build_object('refused', 'unknown'); END IF;
-  IF v_from.status = 'merged' OR v_to.status = 'merged' THEN RETURN jsonb_build_object('refused', 'already_merged'); END IF;
-  IF v_from.list_id IS NOT NULL THEN RETURN jsonb_build_object('refused', 'listed'); END IF;
-  IF EXISTS (SELECT 1 FROM class_enrollments WHERE student_id = p_from AND is_active) THEN
-    RETURN jsonb_build_object('refused', 'enrolled');
-  END IF;
-  IF EXISTS (SELECT 1 FROM quiz_sessions WHERE student_id = p_from AND status = 'in_progress' AND expires_at > now()) THEN
-    RETURN jsonb_build_object('refused', 'open_sitting');
-  END IF;
-  IF to_regclass('public.web_quiz_challenge_runs') IS NOT NULL AND EXISTS (
-       SELECT 1 FROM web_quiz_challenge_runs WHERE student_id = p_from AND status = 'scoring' AND created_at > now() - interval '1 hour') THEN
-    RETURN jsonb_build_object('refused', 'open_run');
-  END IF;
-
-  -- Fail closed on FK drift: a column this function was not reviewed for stops the merge.
-  FOR v_fk IN
-    SELECT c.conrelid::regclass::text AS tbl, a.attname AS col
-    FROM pg_constraint c
-    JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
-    WHERE c.contype = 'f' AND c.confrelid = 'public.students'::regclass
-  LOOP
-    IF NOT (regexp_replace(v_fk.tbl, '^public\.', '') || '.' || v_fk.col) = ANY (v_known) THEN
-      RAISE EXCEPTION 'web_quiz_merge_student: unreviewed FK %.% to students', v_fk.tbl, v_fk.col
-        USING ERRCODE = 'check_violation';
-    END IF;
-  END LOOP;
-
-  -- Move every live FK column, the tombstone's own merged_into excluded (set last, below).
-  FOR v_fk IN
-    SELECT regexp_replace(c.conrelid::regclass::text, '^public\.', '') AS tbl, a.attname AS col
-    FROM pg_constraint c
-    JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
-    WHERE c.contype = 'f' AND c.confrelid = 'public.students'::regclass
-    ORDER BY 1, 2
-  LOOP
-    EXECUTE format('SELECT array_agg(id::text) FROM %I WHERE %I = $1', v_fk.tbl, v_fk.col) INTO v_ids USING p_from;
-    IF v_ids IS NULL OR array_length(v_ids, 1) IS NULL THEN CONTINUE; END IF;
-    IF v_fk.tbl = 'students' AND v_fk.col = 'merged_into' THEN
-      -- children already merged INTO p_from now point at p_to
-      EXECUTE format('UPDATE %I SET %I = $1 WHERE %I = $2 AND id <> $2', v_fk.tbl, v_fk.col, v_fk.col) USING p_to, p_from;
-    ELSE
-      EXECUTE format('UPDATE %I SET %I = $1 WHERE %I = $2', v_fk.tbl, v_fk.col, v_fk.col) USING p_to, p_from;
-    END IF;
-    GET DIAGNOSTICS v_n = ROW_COUNT;
-    v_moved := v_moved || jsonb_build_object(v_fk.tbl || '.' || v_fk.col, to_jsonb(v_ids));
-    -- record_history allows the row ops only (INSERT/UPDATE/DELETE): the merge is an UPDATE of the
-    -- listed rows; `old_vals.merge = true` and the actor mark it as a merge move, undone by id.
-    INSERT INTO record_history (table_name, row_id, op, changed_cols, old_vals, new_vals, actor, actor_source, txid, changed_at)
-    VALUES (v_fk.tbl, p_from::text, 'UPDATE', ARRAY[v_fk.col],
-            jsonb_build_object(v_fk.col, p_from, 'ids', to_jsonb(v_ids), 'merge', true),
-            jsonb_build_object(v_fk.col, p_to, 'n', v_n),
-            coalesce(p_actor, 'web_quiz'), 'sql', txid_current(), now());
-  END LOOP;
-
-  -- A child who "invited" themself after the move is nobody's friend.
-  UPDATE quiz_sessions SET invited_by_student_id = NULL WHERE student_id = p_to AND invited_by_student_id = p_to;
-  UPDATE quiz_share_codes c SET invited_by_student_id = NULL
-    WHERE c.invited_by_student_id = p_to
-      AND EXISTS (SELECT 1 FROM quiz_sessions s WHERE s.share_code_id = c.id AND s.student_id = p_to AND s.invited_by_student_id IS NULL)
-      AND NOT EXISTS (SELECT 1 FROM quiz_sessions s WHERE s.share_code_id = c.id AND s.student_id <> p_to);
-
-  -- The tombstone, last (students has its own history trigger).
-  UPDATE students SET status = 'merged', merged_into = p_to, is_active = false, updated_at = now() WHERE id = p_from;
-  RETURN jsonb_build_object('from', p_from, 'to', p_to, 'moved', v_moved);
-END;
-$_$;
-
-
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -3415,6 +3637,142 @@ CREATE TABLE public._coltypes (
     column_name information_schema.sql_identifier,
     data_type information_schema.character_data,
     udt_name information_schema.sql_identifier
+);
+
+
+--
+-- Name: ab_assignment; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ab_assignment (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    test_id text NOT NULL,
+    unit_id uuid NOT NULL,
+    arm text NOT NULL,
+    block text,
+    assigned_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ab_assignment_arm_check CHECK ((arm ~ '^[a-z0-9_]{1,24}$'::text))
+);
+
+
+--
+-- Name: ab_card_lock; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ab_card_lock (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    test_id text NOT NULL,
+    sha256 text NOT NULL,
+    unit_kind text NOT NULL,
+    metric_ids text[] NOT NULL,
+    start_on date NOT NULL,
+    read_on date NOT NULL,
+    ended_at timestamp with time zone,
+    first_seen timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    description text,
+    status text DEFAULT 'planned'::text NOT NULL,
+    winner text,
+    default_arm text,
+    switch_key text,
+    owner text,
+    feature text,
+    arm_a text,
+    arm_b text,
+    launch_date date,
+    planned_n integer,
+    current_n integer DEFAULT 0 NOT NULL,
+    call text,
+    called_at timestamp with time zone,
+    switch_state text,
+    switch_sql text,
+    switched_at timestamp with time zone,
+    CONSTRAINT ab_card_lock_arm_a_check CHECK (((arm_a IS NULL) OR ((length(arm_a) >= 1) AND (length(arm_a) <= 200)))),
+    CONSTRAINT ab_card_lock_arm_b_check CHECK (((arm_b IS NULL) OR ((length(arm_b) >= 1) AND (length(arm_b) <= 200)))),
+    CONSTRAINT ab_card_lock_call_check CHECK (((call IS NULL) OR (call ~ '^[a-z_]{1,40}$'::text))),
+    CONSTRAINT ab_card_lock_check CHECK ((read_on >= start_on)),
+    CONSTRAINT ab_card_lock_current_n_check CHECK ((current_n >= 0)),
+    CONSTRAINT ab_card_lock_default_arm_check CHECK (((default_arm IS NULL) OR (default_arm ~ '^[a-z0-9_]{1,24}$'::text))),
+    CONSTRAINT ab_card_lock_description_check CHECK (((description IS NULL) OR ((length(description) >= 1) AND (length(description) <= 300)))),
+    CONSTRAINT ab_card_lock_feature_check CHECK (((feature IS NULL) OR ((length(feature) >= 1) AND (length(feature) <= 120)))),
+    CONSTRAINT ab_card_lock_metric_ids_check CHECK (((cardinality(metric_ids) >= 1) AND (cardinality(metric_ids) <= 12))),
+    CONSTRAINT ab_card_lock_owner_check CHECK (((owner IS NULL) OR ((length(owner) >= 1) AND (length(owner) <= 80)))),
+    CONSTRAINT ab_card_lock_planned_n_check CHECK (((planned_n IS NULL) OR (planned_n > 0))),
+    CONSTRAINT ab_card_lock_sha256_check CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text)),
+    CONSTRAINT ab_card_lock_status_check CHECK ((status = ANY (ARRAY['planned'::text, 'running'::text, 'concluded'::text]))),
+    CONSTRAINT ab_card_lock_switch_key_check CHECK (((switch_key IS NULL) OR (switch_key ~ '^ab_[a-z0-9_]{1,60}$'::text))),
+    CONSTRAINT ab_card_lock_switch_sql_check CHECK (((switch_sql IS NULL) OR ((length(switch_sql) >= 1) AND (length(switch_sql) <= 1000)))),
+    CONSTRAINT ab_card_lock_switch_state_check CHECK (((switch_state IS NULL) OR (switch_state = ANY (ARRAY['pending'::text, 'flipped'::text])))),
+    CONSTRAINT ab_card_lock_test_id_check CHECK ((test_id ~ '^[a-z0-9]+(-[a-z0-9]+)+$'::text)),
+    CONSTRAINT ab_card_lock_unit_kind_check CHECK ((unit_kind = ANY (ARRAY['school'::text, 'teacher'::text, 'phone_group'::text]))),
+    CONSTRAINT ab_card_lock_winner_check CHECK (((winner IS NULL) OR (winner ~ '^[a-z0-9_]{1,24}$'::text)))
+);
+
+
+--
+-- Name: ab_refresh_log; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ab_refresh_log (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    status text DEFAULT 'running'::text NOT NULL,
+    tests integer DEFAULT 0 NOT NULL,
+    watermark date,
+    detail jsonb DEFAULT '{}'::jsonb NOT NULL,
+    started_at timestamp with time zone DEFAULT now() NOT NULL,
+    finished_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ab_refresh_log_status_check CHECK ((status = ANY (ARRAY['running'::text, 'ran'::text, 'partial'::text, 'failed'::text]))),
+    CONSTRAINT ab_refresh_log_tests_check CHECK ((tests >= 0))
+);
+
+
+--
+-- Name: ab_rollup_unit_period; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ab_rollup_unit_period (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    test_id text NOT NULL,
+    arm text NOT NULL,
+    unit_id uuid NOT NULL,
+    block text,
+    period_kind text NOT NULL,
+    period date NOT NULL,
+    metric_id text NOT NULL,
+    n bigint NOT NULL,
+    s double precision NOT NULL,
+    ss double precision NOT NULL,
+    refresh_id uuid NOT NULL,
+    pulled_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ab_rollup_unit_period_n_check CHECK ((n >= 0)),
+    CONSTRAINT ab_rollup_unit_period_period_kind_check CHECK ((period_kind = ANY (ARRAY['day'::text, 'week'::text])))
+);
+
+
+--
+-- Name: ab_stop_state; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ab_stop_state (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    test_id text NOT NULL,
+    rule_id text NOT NULL,
+    state text NOT NULL,
+    value double precision,
+    threshold double precision,
+    reviewed_by_role text,
+    as_of timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ab_stop_state_reviewed_by_role_check CHECK (((reviewed_by_role IS NULL) OR (reviewed_by_role = ANY (ARRAY['owner'::text, 'second_reader'::text])))),
+    CONSTRAINT ab_stop_state_state_check CHECK ((state = ANY (ARRAY['tripped'::text, 'reviewed'::text, 'clear'::text])))
 );
 
 
@@ -3646,7 +4004,6 @@ CREATE TABLE public.assessment_requests (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     notice_seen_at timestamp with time zone,
     notice_opened_at timestamp with time zone,
-    notice_whatsapp_at timestamp with time zone,
     paper_kind text DEFAULT 'chapter'::text NOT NULL,
     origin text,
     CONSTRAINT assessment_requests_content_source_check CHECK ((content_source = ANY (ARRAY['seen'::text, 'unseen'::text, 'both'::text]))),
@@ -4246,6 +4603,7 @@ CREATE TABLE public.child_phone_bindings (
     revoked_by text,
     rebind_of uuid,
     code_id text,
+    remember_shown_at timestamp with time zone,
     device_hash text,
     CONSTRAINT child_phone_bindings_check CHECK (((phone_norm IS NULL) OR (revoked_at IS NULL))),
     CONSTRAINT child_phone_bindings_revoked_by_check CHECK ((revoked_by = ANY (ARRAY['page_undo'::text, 'stop'::text, 'expiry'::text, 'teacher'::text, 'teacher_claim'::text]))),
@@ -6141,7 +6499,6 @@ CREATE TABLE public.lesson_plan_requests (
     delivered_at timestamp with time zone,
     error_code text,
     correlation_id text,
-    textbook_metadata jsonb,
     CONSTRAINT lesson_plan_requests_channel_check CHECK (((channel IS NULL) OR (channel = ANY (ARRAY['whatsapp'::text, 'portal'::text])))),
     CONSTRAINT lesson_plan_requests_error_code_check CHECK (((error_code IS NULL) OR (error_code = ANY (ARRAY['GENERATION_FAILED'::text, 'RENDER_FAILED'::text, 'DELIVERY_FAILED'::text, 'QUEUE_FAILED'::text, 'NO_ASSET'::text, 'NOT_ELIGIBLE'::text])))),
     CONSTRAINT lesson_plan_requests_source_check CHECK (((source IS NULL) OR (source = ANY (ARRAY['gamma_standard'::text, 'gamma_enriched'::text, 'ug_lp'::text, 'ps_pregen'::text, 'v7_segment'::text, 'v7_chapter'::text, 'gamma_chapter'::text, 'pre_gen_chapter'::text, 'homework_bundle'::text, 'pic_to_lp_kieai'::text, 'kenya_browse'::text, 'multigrade_lp'::text, 'niete_grounded'::text, 'niete_v8_segment'::text, 'niete_lp612'::text, 'niete_oxbridge'::text, 'niete_portal_share'::text])))),
@@ -6268,7 +6625,7 @@ CREATE TABLE public.message_ledger (
     CONSTRAINT message_ledger_minutes_check CHECK ((minutes >= (0)::numeric)),
     CONSTRAINT message_ledger_no_bot_to_family CHECK ((NOT ((initiated = 'bot'::text) AND (recipient = 'family'::text)))),
     CONSTRAINT message_ledger_recipient_check CHECK ((recipient = ANY (ARRAY['family'::text, 'teacher'::text]))),
-    CONSTRAINT message_ledger_trigger_check CHECK ((trigger = ANY (ARRAY['home_reply'::text, 'bind_reply'::text, 'guest_reply'::text, 'class_link'::text, 'class_round'::text, 'teacher_queue'::text, 'teacher_refusal'::text, 'one_door_reply'::text, 'maker_reply'::text])))
+    CONSTRAINT message_ledger_trigger_check CHECK ((trigger = ANY (ARRAY['home_reply'::text, 'bind_reply'::text, 'guest_reply'::text, 'class_link'::text, 'class_round'::text, 'teacher_queue'::text, 'teacher_refusal'::text])))
 );
 
 
@@ -6435,12 +6792,9 @@ CREATE TABLE public.users (
     conversation_state_expires_at timestamp with time zone,
     teacher_level character varying(16)[],
     teacher_level_updated_at timestamp with time zone,
-    merged_into uuid,
     deleted_at timestamp with time zone,
     deleted_reason text,
-    deleted_by text,
-    CONSTRAINT users_merged_into_not_self CHECK (((merged_into IS NULL) OR (merged_into <> id))),
-    CONSTRAINT users_role_check CHECK (((role)::text = ANY ((ARRAY['teacher'::character varying, 'principal'::character varying, 'coach'::character varying, 'unregistered'::character varying])::text[])))
+    deleted_by text
 );
 
 
@@ -6742,6 +7096,20 @@ CREATE MATERIALIZED VIEW public.mv_retention_cohorts AS
 
 
 --
+-- Name: niete_coaching_ab_assignment; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.niete_coaching_ab_assignment (
+    school_id uuid NOT NULL,
+    ab_group text NOT NULL,
+    block text,
+    seed text NOT NULL,
+    drawn_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT niete_coaching_ab_assignment_ab_group_check CHECK ((ab_group = ANY (ARRAY['A'::text, 'B'::text, 'C'::text, 'D'::text])))
+);
+
+
+--
 -- Name: niete_fln_events; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6826,7 +7194,6 @@ CREATE TABLE public.niete_lp612_deliveries (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     notice_seen_at timestamp with time zone,
     notice_opened_at timestamp with time zone,
-    notice_whatsapp_at timestamp with time zone,
     request_id uuid,
     CONSTRAINT niete_lp612_deliveries_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
     CONSTRAINT niete_lp612_deliveries_surface_check CHECK ((surface = ANY (ARRAY['whatsapp'::text, 'portal'::text, 'backfill'::text])))
@@ -6914,12 +7281,13 @@ CREATE TABLE public.niete_lp612_renders (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     one_screen text,
+    overlay_dropped boolean DEFAULT false NOT NULL,
     picked_up_at timestamp with time zone,
     over_cap boolean DEFAULT false NOT NULL,
     over_time boolean DEFAULT false NOT NULL,
     checkpoint jsonb,
     render_degraded boolean DEFAULT false NOT NULL,
-    overlay_dropped boolean DEFAULT false NOT NULL,
+    lint_version text,
     CONSTRAINT niete_lp612_renders_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
     CONSTRAINT niete_lp612_renders_status_check CHECK ((status = ANY (ARRAY['authoring'::text, 'ready'::text, 'failed'::text])))
 );
@@ -7717,8 +8085,10 @@ CREATE TABLE public.quiz_sessions (
     source text DEFAULT 'roster'::text NOT NULL,
     invited_by_student_id uuid,
     device_ref text,
+    helped_by text,
     CONSTRAINT quiz_sessions_current_difficulty_check CHECK (((current_difficulty >= 1) AND (current_difficulty <= 5))),
     CONSTRAINT quiz_sessions_has_identity CHECK (((student_id IS NOT NULL) OR (user_id IS NOT NULL) OR (student_name IS NOT NULL))),
+    CONSTRAINT quiz_sessions_helped_by_chk CHECK ((helped_by = ANY (ARRAY['no_one'::text, 'classmate'::text, 'teacher'::text, 'family'::text]))),
     CONSTRAINT quiz_sessions_mastery_level_check CHECK ((mastery_level = ANY (ARRAY['mastered'::text, 'developing'::text, 'needs_practice'::text]))),
     CONSTRAINT quiz_sessions_source_check CHECK ((source = ANY (ARRAY['roster'::text, 'video_solo'::text, 'share_link'::text]))),
     CONSTRAINT quiz_sessions_status_check CHECK ((status = ANY (ARRAY['invited'::text, 'active'::text, 'in_progress'::text, 'completed'::text, 'incomplete'::text, 'expired'::text, 'cancelled'::text])))
@@ -8009,7 +8379,7 @@ CREATE TABLE public.story_events (
     page_n smallint,
     event text NOT NULL,
     data jsonb DEFAULT '{}'::jsonb NOT NULL,
-    CONSTRAINT story_events_event_check CHECK ((event = ANY (ARRAY['story_opened'::text, 'story_page_listened'::text, 'story_page_read'::text, 'story_questions_done'::text, 'story_done'::text, 'story_shared'::text, 'story_page_unvoiced'::text])))
+    CONSTRAINT story_events_event_check CHECK ((event = ANY (ARRAY['story_opened'::text, 'story_page_listened'::text, 'story_page_read'::text, 'story_questions_done'::text, 'story_done'::text, 'story_shared'::text])))
 );
 
 
@@ -8189,10 +8559,9 @@ CREATE TABLE public.student_videos (
     clean_chapter text,
     clean_title text,
     superseded_by uuid,
-    language text,
     title_ur text,
     chapter_ur text,
-    CONSTRAINT student_videos_language_chk CHECK ((language = ANY (ARRAY['en'::text, 'ur'::text]))),
+    language text,
     CONSTRAINT student_videos_superseded_by_not_self CHECK (((superseded_by IS NULL) OR (superseded_by <> id)))
 );
 
@@ -8216,13 +8585,13 @@ CREATE TABLE public.students (
     phone text,
     self_reported_class text,
     enrolled_by_user_id uuid,
+    import_run_id text,
     school_id uuid,
     admission_no text,
     date_of_birth date,
     status text DEFAULT 'active'::text NOT NULL,
     merged_into uuid,
     student_code text DEFAULT ('S-'::text || nextval('public.student_code_seq'::regclass)),
-    import_run_id text,
     CONSTRAINT students_merged_state_chk CHECK (((status = 'merged'::text) = (merged_into IS NOT NULL))),
     CONSTRAINT students_status_check CHECK ((status = ANY (ARRAY['active'::text, 'inactive'::text, 'merged'::text])))
 );
@@ -8332,7 +8701,7 @@ CREATE TABLE public.teacher_nudges (
     quiz_id uuid,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT teacher_nudges_kind_check CHECK ((kind = ANY (ARRAY['coaching_after_lp'::text, 'lp_quiz_offer'::text, 'weekly_usage_report'::text, 'topic_end_nudge'::text, 'coach_weekly_report'::text]))),
+    CONSTRAINT teacher_nudges_kind_check CHECK ((kind = ANY (ARRAY['coaching_after_lp'::text, 'lp_quiz_offer'::text, 'weekly_usage_report'::text, 'topic_end_nudge'::text, 'coach_weekly_report'::text, 'weak_skill_jugnu'::text]))),
     CONSTRAINT teacher_nudges_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'sending'::text, 'sent'::text, 'failed'::text, 'skipped'::text, 'expired'::text])))
 );
 
@@ -8349,22 +8718,6 @@ CREATE TABLE public.teacher_progress (
     evidence text,
     session_id uuid,
     created_at timestamp without time zone DEFAULT now()
-);
-
-
---
--- Name: teacher_reminder_optouts; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.teacher_reminder_optouts (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    user_id uuid NOT NULL,
-    kind text NOT NULL,
-    opted_out_at timestamp with time zone DEFAULT now() NOT NULL,
-    source text NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT teacher_reminder_optouts_kind_check CHECK ((kind = 'quiz_reminder_template'::text)),
-    CONSTRAINT teacher_reminder_optouts_source_check CHECK ((source = 'stop_reply'::text))
 );
 
 
@@ -8722,8 +9075,8 @@ CREATE TABLE public.training_questions (
     bloom_level character varying(32),
     order_index integer NOT NULL,
     is_active boolean DEFAULT true NOT NULL,
-    option_images jsonb,
     rubric jsonb,
+    option_images jsonb,
     CONSTRAINT training_questions_check CHECK (((grand_quiz_id IS NOT NULL) OR (training_module_id IS NOT NULL)))
 );
 
@@ -8748,6 +9101,32 @@ ALTER SEQUENCE public.training_questions_id_seq OWNED BY public.training_questio
 
 
 --
+-- Name: training_sync_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.training_sync_runs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    entity text NOT NULL,
+    started_at timestamp with time zone DEFAULT now() NOT NULL,
+    finished_at timestamp with time zone,
+    status text DEFAULT 'running'::text NOT NULL,
+    window_start timestamp with time zone,
+    window_end timestamp with time zone,
+    source_rows_after_cutoff integer DEFAULT 0 NOT NULL,
+    source_rows_scanned integer DEFAULT 0 NOT NULL,
+    rows_written integer DEFAULT 0 NOT NULL,
+    rows_skipped_duplicate integer DEFAULT 0 NOT NULL,
+    rows_unmatched_teacher integer DEFAULT 0 NOT NULL,
+    rows_unmatched_module integer DEFAULT 0 NOT NULL,
+    teachers_touched integer DEFAULT 0 NOT NULL,
+    notes jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT training_sync_runs_entity_check CHECK ((entity = ANY (ARRAY['progress'::text, 'attempts'::text, 'certificates'::text]))),
+    CONSTRAINT training_sync_runs_status_check CHECK ((status = ANY (ARRAY['running'::text, 'success'::text, 'failed'::text, 'dry_run'::text])))
+);
+
+
+--
 -- Name: training_vendors; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -8769,8 +9148,8 @@ CREATE TABLE public.training_vendors (
     shuffle_options boolean DEFAULT false NOT NULL,
     level_unlock_logic text DEFAULT 'chain'::text NOT NULL,
     module_unlock_logic text DEFAULT 'chain'::text NOT NULL,
-    capstone_points_per_question smallint,
     module_quiz_ungated boolean DEFAULT false NOT NULL,
+    capstone_points_per_question smallint,
     CONSTRAINT training_vendors_exam_question_cap_ck CHECK (((exam_question_cap IS NULL) OR (exam_question_cap > 0))),
     CONSTRAINT training_vendors_module_quiz_strategy_ck CHECK (((module_quiz_strategy)::text = ANY (ARRAY[('all'::character varying)::text, ('one_per_bloom'::character varying)::text])))
 );
@@ -9189,37 +9568,6 @@ CREATE TABLE public.website_visits (
 
 
 --
--- Name: whatsapp_feedback; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.whatsapp_feedback (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    ref text NOT NULL,
-    user_id uuid NOT NULL,
-    role text,
-    command text NOT NULL,
-    topic text NOT NULL,
-    message text,
-    audio_key text,
-    transcript text,
-    language text,
-    wa_message_id text,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT whatsapp_feedback_audio_key_check CHECK (((audio_key IS NULL) OR ((audio_key ~~ 'feedback_audio/%'::text) AND (char_length(audio_key) <= 300)))),
-    CONSTRAINT whatsapp_feedback_command_check CHECK ((command = ANY (ARRAY['feedback'::text, 'bug'::text]))),
-    CONSTRAINT whatsapp_feedback_language_check CHECK (((language IS NULL) OR (language ~ '^[a-z]{2,3}(-[A-Z]{2})?$'::text))),
-    CONSTRAINT whatsapp_feedback_message_check CHECK (((message IS NULL) OR ((char_length(btrim(message)) >= 1) AND (char_length(btrim(message)) <= 2000)))),
-    CONSTRAINT whatsapp_feedback_ref_check CHECK ((ref ~ '^NF-[A-HJKMNP-Z2-9]{5}$'::text)),
-    CONSTRAINT whatsapp_feedback_role_check CHECK (((role IS NULL) OR ((char_length(role) >= 1) AND (char_length(role) <= 40)))),
-    CONSTRAINT whatsapp_feedback_says_something CHECK (((message IS NOT NULL) OR (audio_key IS NOT NULL))),
-    CONSTRAINT whatsapp_feedback_topic_check CHECK ((topic = ANY (ARRAY['broken'::text, 'idea'::text, 'other'::text]))),
-    CONSTRAINT whatsapp_feedback_transcript_check CHECK (((transcript IS NULL) OR (char_length(transcript) <= 8000))),
-    CONSTRAINT whatsapp_feedback_wa_message_id_check CHECK (((wa_message_id IS NULL) OR ((char_length(wa_message_id) >= 1) AND (char_length(wa_message_id) <= 256))))
-);
-
-
---
 -- Name: call_trace id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -9380,6 +9728,78 @@ UNION ALL
     ( SELECT count(*) AS count
            FROM public.mv_dashboard_stats_by_country) AS row_count
   WITH NO DATA;
+
+
+--
+-- Name: ab_assignment ab_assignment_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_assignment
+    ADD CONSTRAINT ab_assignment_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ab_assignment ab_assignment_unit; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_assignment
+    ADD CONSTRAINT ab_assignment_unit UNIQUE (test_id, unit_id);
+
+
+--
+-- Name: ab_card_lock ab_card_lock_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_card_lock
+    ADD CONSTRAINT ab_card_lock_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ab_card_lock ab_card_lock_test_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_card_lock
+    ADD CONSTRAINT ab_card_lock_test_id_key UNIQUE (test_id);
+
+
+--
+-- Name: ab_refresh_log ab_refresh_log_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_refresh_log
+    ADD CONSTRAINT ab_refresh_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ab_rollup_unit_period ab_rollup_unit_period_grain; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_rollup_unit_period
+    ADD CONSTRAINT ab_rollup_unit_period_grain UNIQUE (test_id, unit_id, metric_id, period_kind, period);
+
+
+--
+-- Name: ab_rollup_unit_period ab_rollup_unit_period_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_rollup_unit_period
+    ADD CONSTRAINT ab_rollup_unit_period_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ab_stop_state ab_stop_state_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_stop_state
+    ADD CONSTRAINT ab_stop_state_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ab_stop_state ab_stop_state_rule; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_stop_state
+    ADD CONSTRAINT ab_stop_state_rule UNIQUE (test_id, rule_id);
 
 
 --
@@ -10615,6 +11035,14 @@ ALTER TABLE ONLY public.migration_test
 
 
 --
+-- Name: niete_coaching_ab_assignment niete_coaching_ab_assignment_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_coaching_ab_assignment
+    ADD CONSTRAINT niete_coaching_ab_assignment_pkey PRIMARY KEY (school_id);
+
+
+--
 -- Name: niete_fln_events niete_fln_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11055,6 +11483,14 @@ ALTER TABLE ONLY public.schema_versions
 
 
 --
+-- Name: schools schools_name_region_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.schools
+    ADD CONSTRAINT schools_name_region_key UNIQUE (name, region);
+
+
+--
 -- Name: schools schools_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11279,22 +11715,6 @@ ALTER TABLE ONLY public.teacher_progress
 
 
 --
--- Name: teacher_reminder_optouts teacher_reminder_optouts_one_per_kind; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.teacher_reminder_optouts
-    ADD CONSTRAINT teacher_reminder_optouts_one_per_kind UNIQUE (user_id, kind);
-
-
---
--- Name: teacher_reminder_optouts teacher_reminder_optouts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.teacher_reminder_optouts
-    ADD CONSTRAINT teacher_reminder_optouts_pkey PRIMARY KEY (id);
-
-
---
 -- Name: teacher_training_assignments teacher_training_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11492,6 +11912,14 @@ ALTER TABLE ONLY public.training_programs
 
 ALTER TABLE ONLY public.training_questions
     ADD CONSTRAINT training_questions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: training_sync_runs training_sync_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.training_sync_runs
+    ADD CONSTRAINT training_sync_runs_pkey PRIMARY KEY (id);
 
 
 --
@@ -11695,30 +12123,6 @@ ALTER TABLE ONLY public.website_visits
 
 
 --
--- Name: whatsapp_feedback whatsapp_feedback_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.whatsapp_feedback
-    ADD CONSTRAINT whatsapp_feedback_pkey PRIMARY KEY (id);
-
-
---
--- Name: whatsapp_feedback whatsapp_feedback_ref_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.whatsapp_feedback
-    ADD CONSTRAINT whatsapp_feedback_ref_key UNIQUE (ref);
-
-
---
--- Name: whatsapp_feedback whatsapp_feedback_wa_message_id_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.whatsapp_feedback
-    ADD CONSTRAINT whatsapp_feedback_wa_message_id_key UNIQUE (wa_message_id);
-
-
---
 -- Name: challenge_draws_cell_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -11880,6 +12284,20 @@ CREATE INDEX cpb_tomb ON public.child_phone_bindings USING btree (phone_tomb);
 
 
 --
+-- Name: idx_ab_card_lock_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_ab_card_lock_status ON public.ab_card_lock USING btree (status);
+
+
+--
+-- Name: idx_ab_rollup_test_metric_period; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_ab_rollup_test_metric_period ON public.ab_rollup_unit_period USING btree (test_id, metric_id, period);
+
+
+--
 -- Name: idx_ab_test_events_date; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -12024,13 +12442,6 @@ CREATE INDEX idx_assessment_papers_inflight ON public.assessment_papers USING bt
 --
 
 CREATE INDEX idx_assessment_papers_request ON public.assessment_papers USING btree (request_id, attempt DESC);
-
-
---
--- Name: idx_assessment_requests_notice_waiting; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_assessment_requests_notice_waiting ON public.assessment_requests USING btree (created_at) WHERE ((surface = 'portal'::text) AND (notice_seen_at IS NULL) AND (notice_opened_at IS NULL) AND (notice_whatsapp_at IS NULL));
 
 
 --
@@ -13196,13 +13607,6 @@ CREATE INDEX idx_lesson_plans_user_created ON public.lesson_plans USING btree (u
 
 
 --
--- Name: idx_lp612_deliveries_notice_waiting; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_lp612_deliveries_notice_waiting ON public.niete_lp612_deliveries USING btree (delivered_at) WHERE ((surface = 'portal'::text) AND (notice_seen_at IS NULL) AND (notice_opened_at IS NULL) AND (notice_whatsapp_at IS NULL));
-
-
---
 -- Name: idx_lp612_deliveries_user_recent; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -13714,13 +14118,6 @@ CREATE INDEX idx_quiz_questions_quiz_id ON public.quiz_questions USING btree (qu
 
 
 --
--- Name: idx_quiz_sessions_device_ref; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_quiz_sessions_device_ref ON public.quiz_sessions USING btree (device_ref) WHERE (device_ref IS NOT NULL);
-
-
---
 -- Name: idx_quiz_sessions_invited_by; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -13809,20 +14206,6 @@ CREATE INDEX idx_quizzes_teacher_id ON public.quizzes USING btree (teacher_id);
 --
 
 CREATE UNIQUE INDEX idx_quizzes_video_id ON public.quizzes USING btree (video_id) WHERE (video_id IS NOT NULL);
-
-
---
--- Name: idx_quizzes_web_audio_day; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_quizzes_web_audio_day ON public.quizzes USING btree ((((meta -> 'web'::text) ->> 'audio_day'::text))) WHERE (((meta -> 'web'::text) ->> 'audio_day'::text) IS NOT NULL);
-
-
---
--- Name: idx_quizzes_web_one_audio_day; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_quizzes_web_one_audio_day ON public.quizzes USING btree ((((meta -> 'web_one'::text) ->> 'audio_day'::text))) WHERE (((meta -> 'web_one'::text) ->> 'audio_day'::text) IS NOT NULL);
 
 
 --
@@ -13973,20 +14356,6 @@ CREATE INDEX idx_schools_emis ON public.schools USING btree (emis);
 
 
 --
--- Name: idx_schools_emis_unique; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX idx_schools_emis_unique ON public.schools USING btree (emis) WHERE (emis IS NOT NULL);
-
-
---
--- Name: idx_schools_name_canon_region; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX idx_schools_name_canon_region ON public.schools USING btree (upper(regexp_replace((name)::text, '[^a-zA-Z0-9]'::text, ''::text, 'g'::text)), COALESCE(region, ''::character varying)) WHERE (emis IS NULL);
-
-
---
 -- Name: idx_schools_principal; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -13998,13 +14367,6 @@ CREATE INDEX idx_schools_principal ON public.schools USING btree (principal_user
 --
 
 CREATE INDEX idx_schools_region ON public.schools USING btree (region);
-
-
---
--- Name: idx_schools_source; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_schools_source ON public.schools USING btree (source_system, source_school_id);
 
 
 --
@@ -14309,6 +14671,13 @@ CREATE INDEX idx_training_questions_rubric ON public.training_questions USING bt
 
 
 --
+-- Name: idx_training_sync_runs_entity_started; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_training_sync_runs_entity_started ON public.training_sync_runs USING btree (entity, started_at DESC);
+
+
+--
 -- Name: idx_user_feature_first_use_lookup; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -14362,13 +14731,6 @@ CREATE INDEX idx_users_language_locked ON public.users USING btree (language_loc
 --
 
 CREATE INDEX idx_users_language_nudge ON public.users USING btree (language_nudge_sent, updated_at);
-
-
---
--- Name: idx_users_merged_into; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_users_merged_into ON public.users USING btree (merged_into) WHERE (merged_into IS NOT NULL);
 
 
 --
@@ -15016,20 +15378,6 @@ CREATE INDEX web_quiz_live_read_keys_student_idx ON public.web_quiz_live_read_ke
 
 
 --
--- Name: whatsapp_feedback_created_at_idx; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX whatsapp_feedback_created_at_idx ON public.whatsapp_feedback USING btree (created_at DESC);
-
-
---
--- Name: whatsapp_feedback_user_id_idx; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX whatsapp_feedback_user_id_idx ON public.whatsapp_feedback USING btree (user_id);
-
-
---
 -- Name: wqps_device_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -15397,7 +15745,7 @@ CREATE TRIGGER student_lists_history_trigger AFTER INSERT OR DELETE OR UPDATE ON
 -- Name: students students_history_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER students_history_trigger AFTER INSERT OR DELETE OR UPDATE ON public.students FOR EACH ROW EXECUTE FUNCTION public.log_row_changes('id', 'student_name', 'father_name', 'roll_number', 'is_active', 'status', 'school_id', 'merged_into', 'admission_no', 'list_id');
+CREATE TRIGGER students_history_trigger AFTER INSERT OR DELETE OR UPDATE ON public.students FOR EACH ROW EXECUTE FUNCTION public.log_row_changes('id', 'student_name', 'father_name', 'roll_number', 'is_active', 'status', 'school_id', 'merged_into', 'admission_no');
 
 
 --
@@ -15576,17 +15924,42 @@ CREATE TRIGGER users_history_trigger AFTER INSERT OR DELETE OR UPDATE ON public.
 
 
 --
--- Name: whatsapp_feedback whatsapp_feedback_updated_at; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER whatsapp_feedback_updated_at BEFORE UPDATE ON public.whatsapp_feedback FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
-
-
---
 -- Name: web_quiz_push_subscriptions wqps_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER wqps_updated_at BEFORE UPDATE ON public.web_quiz_push_subscriptions FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: ab_assignment ab_assignment_test_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_assignment
+    ADD CONSTRAINT ab_assignment_test_id_fkey FOREIGN KEY (test_id) REFERENCES public.ab_card_lock(test_id) ON DELETE CASCADE;
+
+
+--
+-- Name: ab_rollup_unit_period ab_rollup_unit_period_refresh_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_rollup_unit_period
+    ADD CONSTRAINT ab_rollup_unit_period_refresh_id_fkey FOREIGN KEY (refresh_id) REFERENCES public.ab_refresh_log(id);
+
+
+--
+-- Name: ab_rollup_unit_period ab_rollup_unit_period_test_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_rollup_unit_period
+    ADD CONSTRAINT ab_rollup_unit_period_test_id_fkey FOREIGN KEY (test_id) REFERENCES public.ab_card_lock(test_id) ON DELETE CASCADE;
+
+
+--
+-- Name: ab_stop_state ab_stop_state_test_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_stop_state
+    ADD CONSTRAINT ab_stop_state_test_id_fkey FOREIGN KEY (test_id) REFERENCES public.ab_card_lock(test_id) ON DELETE CASCADE;
 
 
 --
@@ -16998,6 +17371,14 @@ ALTER TABLE ONLY public.lp_feedback
 
 
 --
+-- Name: niete_coaching_ab_assignment niete_coaching_ab_assignment_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_coaching_ab_assignment
+    ADD CONSTRAINT niete_coaching_ab_assignment_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
+
+
+--
 -- Name: niete_gb_lp_renders niete_gb_lp_renders_requested_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -17790,14 +18171,6 @@ ALTER TABLE ONLY public.teacher_progress
 
 
 --
--- Name: teacher_reminder_optouts teacher_reminder_optouts_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.teacher_reminder_optouts
-    ADD CONSTRAINT teacher_reminder_optouts_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
-
-
---
 -- Name: teacher_training_assignments teacher_training_assignments_program_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -18006,14 +18379,6 @@ ALTER TABLE ONLY public.user_feature_first_use
 
 
 --
--- Name: users users_merged_into_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.users
-    ADD CONSTRAINT users_merged_into_fkey FOREIGN KEY (merged_into) REFERENCES public.users(id);
-
-
---
 -- Name: users users_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -18134,12 +18499,34 @@ ALTER TABLE ONLY public.web_quiz_push_subscriptions
 
 
 --
--- Name: whatsapp_feedback whatsapp_feedback_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: ab_assignment; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.whatsapp_feedback
-    ADD CONSTRAINT whatsapp_feedback_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+ALTER TABLE public.ab_assignment ENABLE ROW LEVEL SECURITY;
 
+--
+-- Name: ab_card_lock; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.ab_card_lock ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: ab_refresh_log; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.ab_refresh_log ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: ab_rollup_unit_period; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.ab_rollup_unit_period ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: ab_stop_state; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.ab_stop_state ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: ab_test_events; Type: ROW SECURITY; Schema: public; Owner: -
@@ -19423,13 +19810,6 @@ CREATE POLICY service_role_website_visits ON public.website_visits USING ((auth.
 
 
 --
--- Name: whatsapp_feedback service_role_whatsapp_feedback; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY service_role_whatsapp_feedback ON public.whatsapp_feedback USING ((auth.role() = 'service_role'::text));
-
-
---
 -- Name: story_books; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -19539,12 +19919,6 @@ ALTER TABLE public.teacher_facts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.teacher_progress ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: teacher_reminder_optouts; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.teacher_reminder_optouts ENABLE ROW LEVEL SECURITY;
-
---
 -- Name: user_feature_first_use; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -19611,34 +19985,109 @@ ALTER TABLE public.web_quiz_strip_weekly ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.website_visits ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: whatsapp_feedback; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.whatsapp_feedback ENABLE ROW LEVEL SECURITY;
-
---
 -- Name: SCHEMA public; Type: ACL; Schema: -; Owner: -
 --
 
-REVOKE USAGE ON SCHEMA public FROM PUBLIC;
+GRANT ALL ON SCHEMA public TO postgres;
 GRANT USAGE ON SCHEMA public TO anon;
 GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT USAGE ON SCHEMA public TO service_role;
-GRANT ALL ON SCHEMA public TO app_owner;
-GRANT USAGE ON SCHEMA public TO app_rw;
 
 
 --
--- Name: FUNCTION _bd_a21ks_probe(); Type: ACL; Schema: public; Owner: -
+-- Name: FUNCTION ab_ledger_advance(); Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON FUNCTION public._bd_a21ks_probe() TO service_role;
+REVOKE ALL ON FUNCTION public.ab_ledger_advance() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_ledger_advance() TO service_role;
+
+
+--
+-- Name: FUNCTION ab_ledger_call(p_test_id text, p_call text, p_winner text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_ledger_call(p_test_id text, p_call text, p_winner text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_ledger_call(p_test_id text, p_call text, p_winner text) TO service_role;
+
+
+--
+-- Name: FUNCTION ab_ledger_past_tests(p_feature text, p_metric text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_ledger_past_tests(p_feature text, p_metric text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_ledger_past_tests(p_feature text, p_metric text) TO service_role;
+
+
+--
+-- Name: FUNCTION ab_ledger_switch(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_ledger_switch() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_ledger_switch() TO service_role;
+
+
+--
+-- Name: FUNCTION ab_ledger_upsert(p_row jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_ledger_upsert(p_row jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_ledger_upsert(p_row jsonb) TO service_role;
+
+
+--
+-- Name: FUNCTION ab_tracker_live_tests(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_tracker_live_tests() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_tracker_live_tests() TO service_role;
+
+
+--
+-- Name: FUNCTION ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date) TO service_role;
+
+
+--
+-- Name: FUNCTION ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb) TO service_role;
+
+
+--
+-- Name: FUNCTION ab_tracker_refresh_open(p_tests integer, p_watermark date); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_tracker_refresh_open(p_tests integer, p_watermark date) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_tracker_refresh_open(p_tests integer, p_watermark date) TO service_role;
+
+
+--
+-- Name: FUNCTION ab_tracker_unit_teachers(p_test_id text, p_kind text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_tracker_unit_teachers(p_test_id text, p_kind text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_tracker_unit_teachers(p_test_id text, p_kind text) TO service_role;
+
+
+--
+-- Name: FUNCTION ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows jsonb) TO service_role;
 
 
 --
 -- Name: FUNCTION acquire_assessment_lock(p_assessment_id uuid, p_expected_status character varying); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.acquire_assessment_lock(p_assessment_id uuid, p_expected_status character varying) TO anon;
+GRANT ALL ON FUNCTION public.acquire_assessment_lock(p_assessment_id uuid, p_expected_status character varying) TO authenticated;
 GRANT ALL ON FUNCTION public.acquire_assessment_lock(p_assessment_id uuid, p_expected_status character varying) TO service_role;
 
 
@@ -19646,13 +20095,26 @@ GRANT ALL ON FUNCTION public.acquire_assessment_lock(p_assessment_id uuid, p_exp
 -- Name: FUNCTION acquire_broadcast_lock(p_broadcast_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.acquire_broadcast_lock(p_broadcast_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.acquire_broadcast_lock(p_broadcast_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.acquire_broadcast_lock(p_broadcast_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION add_soft_delete(p_table text); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.add_soft_delete(p_table text) TO anon;
+GRANT ALL ON FUNCTION public.add_soft_delete(p_table text) TO authenticated;
+GRANT ALL ON FUNCTION public.add_soft_delete(p_table text) TO service_role;
 
 
 --
 -- Name: FUNCTION auto_title_conversation(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.auto_title_conversation() TO anon;
+GRANT ALL ON FUNCTION public.auto_title_conversation() TO authenticated;
 GRANT ALL ON FUNCTION public.auto_title_conversation() TO service_role;
 
 
@@ -19660,6 +20122,8 @@ GRANT ALL ON FUNCTION public.auto_title_conversation() TO service_role;
 -- Name: FUNCTION backfill_chat_sessions(p_session_timeout_minutes integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.backfill_chat_sessions(p_session_timeout_minutes integer) TO anon;
+GRANT ALL ON FUNCTION public.backfill_chat_sessions(p_session_timeout_minutes integer) TO authenticated;
 GRANT ALL ON FUNCTION public.backfill_chat_sessions(p_session_timeout_minutes integer) TO service_role;
 
 
@@ -19667,6 +20131,8 @@ GRANT ALL ON FUNCTION public.backfill_chat_sessions(p_session_timeout_minutes in
 -- Name: FUNCTION calculate_attendance_percentage(p_present_count integer, p_total_students integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.calculate_attendance_percentage(p_present_count integer, p_total_students integer) TO anon;
+GRANT ALL ON FUNCTION public.calculate_attendance_percentage(p_present_count integer, p_total_students integer) TO authenticated;
 GRANT ALL ON FUNCTION public.calculate_attendance_percentage(p_present_count integer, p_total_students integer) TO service_role;
 
 
@@ -19674,6 +20140,8 @@ GRANT ALL ON FUNCTION public.calculate_attendance_percentage(p_present_count int
 -- Name: FUNCTION calculate_retention(p_feature_type text, p_start_date date, p_end_date date); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.calculate_retention(p_feature_type text, p_start_date date, p_end_date date) TO anon;
+GRANT ALL ON FUNCTION public.calculate_retention(p_feature_type text, p_start_date date, p_end_date date) TO authenticated;
 GRANT ALL ON FUNCTION public.calculate_retention(p_feature_type text, p_start_date date, p_end_date date) TO service_role;
 
 
@@ -19681,6 +20149,8 @@ GRANT ALL ON FUNCTION public.calculate_retention(p_feature_type text, p_start_da
 -- Name: FUNCTION calculate_wcpm(p_words_correct integer, p_time_seconds double precision); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.calculate_wcpm(p_words_correct integer, p_time_seconds double precision) TO anon;
+GRANT ALL ON FUNCTION public.calculate_wcpm(p_words_correct integer, p_time_seconds double precision) TO authenticated;
 GRANT ALL ON FUNCTION public.calculate_wcpm(p_words_correct integer, p_time_seconds double precision) TO service_role;
 
 
@@ -19688,6 +20158,8 @@ GRANT ALL ON FUNCTION public.calculate_wcpm(p_words_correct integer, p_time_seco
 -- Name: FUNCTION check_benchmark_status(p_wcpm double precision, p_grade integer, p_language character varying, p_is_l2 boolean); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.check_benchmark_status(p_wcpm double precision, p_grade integer, p_language character varying, p_is_l2 boolean) TO anon;
+GRANT ALL ON FUNCTION public.check_benchmark_status(p_wcpm double precision, p_grade integer, p_language character varying, p_is_l2 boolean) TO authenticated;
 GRANT ALL ON FUNCTION public.check_benchmark_status(p_wcpm double precision, p_grade integer, p_language character varying, p_is_l2 boolean) TO service_role;
 
 
@@ -19695,13 +20167,53 @@ GRANT ALL ON FUNCTION public.check_benchmark_status(p_wcpm double precision, p_g
 -- Name: FUNCTION check_lcpm_benchmark_status(p_lcpm double precision, p_grade integer, p_language character varying); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.check_lcpm_benchmark_status(p_lcpm double precision, p_grade integer, p_language character varying) TO anon;
+GRANT ALL ON FUNCTION public.check_lcpm_benchmark_status(p_lcpm double precision, p_grade integer, p_language character varying) TO authenticated;
 GRANT ALL ON FUNCTION public.check_lcpm_benchmark_status(p_lcpm double precision, p_grade integer, p_language character varying) TO service_role;
+
+
+--
+-- Name: FUNCTION child_test_blocks_keep_marks(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.child_test_blocks_keep_marks() TO anon;
+GRANT ALL ON FUNCTION public.child_test_blocks_keep_marks() TO authenticated;
+GRANT ALL ON FUNCTION public.child_test_blocks_keep_marks() TO service_role;
+
+
+--
+-- Name: FUNCTION child_test_draws_keep_rank(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.child_test_draws_keep_rank() TO anon;
+GRANT ALL ON FUNCTION public.child_test_draws_keep_rank() TO authenticated;
+GRANT ALL ON FUNCTION public.child_test_draws_keep_rank() TO service_role;
+
+
+--
+-- Name: FUNCTION child_test_draws_name_visit(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.child_test_draws_name_visit() TO anon;
+GRANT ALL ON FUNCTION public.child_test_draws_name_visit() TO authenticated;
+GRANT ALL ON FUNCTION public.child_test_draws_name_visit() TO service_role;
+
+
+--
+-- Name: FUNCTION child_test_sessions_name_visit(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.child_test_sessions_name_visit() TO anon;
+GRANT ALL ON FUNCTION public.child_test_sessions_name_visit() TO authenticated;
+GRANT ALL ON FUNCTION public.child_test_sessions_name_visit() TO service_role;
 
 
 --
 -- Name: FUNCTION claim_next_coaching_job(p_worker_id text, p_max_attempts integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.claim_next_coaching_job(p_worker_id text, p_max_attempts integer) TO anon;
+GRANT ALL ON FUNCTION public.claim_next_coaching_job(p_worker_id text, p_max_attempts integer) TO authenticated;
 GRANT ALL ON FUNCTION public.claim_next_coaching_job(p_worker_id text, p_max_attempts integer) TO service_role;
 
 
@@ -19709,14 +20221,45 @@ GRANT ALL ON FUNCTION public.claim_next_coaching_job(p_worker_id text, p_max_att
 -- Name: FUNCTION cleanup_old_coaching_jobs(p_days_old integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.cleanup_old_coaching_jobs(p_days_old integer) TO anon;
+GRANT ALL ON FUNCTION public.cleanup_old_coaching_jobs(p_days_old integer) TO authenticated;
 GRANT ALL ON FUNCTION public.cleanup_old_coaching_jobs(p_days_old integer) TO service_role;
+
+
+--
+-- Name: FUNCTION coachip_audit_append_only(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.coachip_audit_append_only() TO anon;
+GRANT ALL ON FUNCTION public.coachip_audit_append_only() TO authenticated;
+GRANT ALL ON FUNCTION public.coachip_audit_append_only() TO service_role;
+
+
+--
+-- Name: FUNCTION coachip_codes_immutable(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.coachip_codes_immutable() TO anon;
+GRANT ALL ON FUNCTION public.coachip_codes_immutable() TO authenticated;
+GRANT ALL ON FUNCTION public.coachip_codes_immutable() TO service_role;
 
 
 --
 -- Name: FUNCTION complete_coaching_job(p_job_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.complete_coaching_job(p_job_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.complete_coaching_job(p_job_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.complete_coaching_job(p_job_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION cpb_clear_device_on_revoke(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.cpb_clear_device_on_revoke() TO anon;
+GRANT ALL ON FUNCTION public.cpb_clear_device_on_revoke() TO authenticated;
+GRANT ALL ON FUNCTION public.cpb_clear_device_on_revoke() TO service_role;
 
 
 --
@@ -19731,6 +20274,8 @@ GRANT ALL ON FUNCTION public.db_is_replica() TO service_role;
 -- Name: FUNCTION exec_sql(query text); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.exec_sql(query text) TO anon;
+GRANT ALL ON FUNCTION public.exec_sql(query text) TO authenticated;
 GRANT ALL ON FUNCTION public.exec_sql(query text) TO service_role;
 
 
@@ -19738,13 +20283,35 @@ GRANT ALL ON FUNCTION public.exec_sql(query text) TO service_role;
 -- Name: FUNCTION fail_coaching_job(p_job_id uuid, p_error_message text, p_error_stack text, p_retry_delay_seconds integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.fail_coaching_job(p_job_id uuid, p_error_message text, p_error_stack text, p_retry_delay_seconds integer) TO anon;
+GRANT ALL ON FUNCTION public.fail_coaching_job(p_job_id uuid, p_error_message text, p_error_stack text, p_retry_delay_seconds integer) TO authenticated;
 GRANT ALL ON FUNCTION public.fail_coaching_job(p_job_id uuid, p_error_message text, p_error_stack text, p_retry_delay_seconds integer) TO service_role;
+
+
+--
+-- Name: FUNCTION gb_lp_claim_waiters(p_render_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.gb_lp_claim_waiters(p_render_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.gb_lp_claim_waiters(p_render_id uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.gb_lp_claim_waiters(p_render_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION gb_lp_join_waiters(p_render_id uuid, p_entry jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.gb_lp_join_waiters(p_render_id uuid, p_entry jsonb) TO anon;
+GRANT ALL ON FUNCTION public.gb_lp_join_waiters(p_render_id uuid, p_entry jsonb) TO authenticated;
+GRANT ALL ON FUNCTION public.gb_lp_join_waiters(p_render_id uuid, p_entry jsonb) TO service_role;
 
 
 --
 -- Name: FUNCTION get_attendance_summary(p_list_id uuid, p_start_date date, p_end_date date); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.get_attendance_summary(p_list_id uuid, p_start_date date, p_end_date date) TO anon;
+GRANT ALL ON FUNCTION public.get_attendance_summary(p_list_id uuid, p_start_date date, p_end_date date) TO authenticated;
 GRANT ALL ON FUNCTION public.get_attendance_summary(p_list_id uuid, p_start_date date, p_end_date date) TO service_role;
 
 
@@ -19752,6 +20319,8 @@ GRANT ALL ON FUNCTION public.get_attendance_summary(p_list_id uuid, p_start_date
 -- Name: FUNCTION get_broadcast_counts(p_broadcast_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.get_broadcast_counts(p_broadcast_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.get_broadcast_counts(p_broadcast_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.get_broadcast_counts(p_broadcast_id uuid) TO service_role;
 
 
@@ -19759,6 +20328,8 @@ GRANT ALL ON FUNCTION public.get_broadcast_counts(p_broadcast_id uuid) TO servic
 -- Name: FUNCTION get_or_create_session(p_user_id uuid, p_session_timeout_minutes integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.get_or_create_session(p_user_id uuid, p_session_timeout_minutes integer) TO anon;
+GRANT ALL ON FUNCTION public.get_or_create_session(p_user_id uuid, p_session_timeout_minutes integer) TO authenticated;
 GRANT ALL ON FUNCTION public.get_or_create_session(p_user_id uuid, p_session_timeout_minutes integer) TO service_role;
 
 
@@ -19766,6 +20337,8 @@ GRANT ALL ON FUNCTION public.get_or_create_session(p_user_id uuid, p_session_tim
 -- Name: FUNCTION get_portal_users(p_portal_user_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.get_portal_users(p_portal_user_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.get_portal_users(p_portal_user_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.get_portal_users(p_portal_user_id uuid) TO service_role;
 
 
@@ -19773,6 +20346,8 @@ GRANT ALL ON FUNCTION public.get_portal_users(p_portal_user_id uuid) TO service_
 -- Name: FUNCTION get_users_with_last_activity(p_limit integer, p_offset integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.get_users_with_last_activity(p_limit integer, p_offset integer) TO anon;
+GRANT ALL ON FUNCTION public.get_users_with_last_activity(p_limit integer, p_offset integer) TO authenticated;
 GRANT ALL ON FUNCTION public.get_users_with_last_activity(p_limit integer, p_offset integer) TO service_role;
 
 
@@ -19780,6 +20355,8 @@ GRANT ALL ON FUNCTION public.get_users_with_last_activity(p_limit integer, p_off
 -- Name: FUNCTION increment_broadcast_count(p_broadcast_id uuid, p_column_name text); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.increment_broadcast_count(p_broadcast_id uuid, p_column_name text) TO anon;
+GRANT ALL ON FUNCTION public.increment_broadcast_count(p_broadcast_id uuid, p_column_name text) TO authenticated;
 GRANT ALL ON FUNCTION public.increment_broadcast_count(p_broadcast_id uuid, p_column_name text) TO service_role;
 
 
@@ -19787,6 +20364,8 @@ GRANT ALL ON FUNCTION public.increment_broadcast_count(p_broadcast_id uuid, p_co
 -- Name: FUNCTION increment_quiz_completions(quiz_id_param uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.increment_quiz_completions(quiz_id_param uuid) TO anon;
+GRANT ALL ON FUNCTION public.increment_quiz_completions(quiz_id_param uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.increment_quiz_completions(quiz_id_param uuid) TO service_role;
 
 
@@ -19794,13 +20373,26 @@ GRANT ALL ON FUNCTION public.increment_quiz_completions(quiz_id_param uuid) TO s
 -- Name: FUNCTION increment_replied_count(p_broadcast_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.increment_replied_count(p_broadcast_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.increment_replied_count(p_broadcast_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.increment_replied_count(p_broadcast_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION increment_share_code_uses(code_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.increment_share_code_uses(code_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.increment_share_code_uses(code_id uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.increment_share_code_uses(code_id uuid) TO service_role;
 
 
 --
 -- Name: FUNCTION increment_turn_count(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.increment_turn_count() TO anon;
+GRANT ALL ON FUNCTION public.increment_turn_count() TO authenticated;
 GRANT ALL ON FUNCTION public.increment_turn_count() TO service_role;
 
 
@@ -19808,6 +20400,8 @@ GRANT ALL ON FUNCTION public.increment_turn_count() TO service_role;
 -- Name: FUNCTION increment_variant_impressions(p_test_id uuid, p_variant_name text); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.increment_variant_impressions(p_test_id uuid, p_variant_name text) TO anon;
+GRANT ALL ON FUNCTION public.increment_variant_impressions(p_test_id uuid, p_variant_name text) TO authenticated;
 GRANT ALL ON FUNCTION public.increment_variant_impressions(p_test_id uuid, p_variant_name text) TO service_role;
 
 
@@ -19815,6 +20409,8 @@ GRANT ALL ON FUNCTION public.increment_variant_impressions(p_test_id uuid, p_var
 -- Name: FUNCTION is_invitation_valid(p_token character varying); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.is_invitation_valid(p_token character varying) TO anon;
+GRANT ALL ON FUNCTION public.is_invitation_valid(p_token character varying) TO authenticated;
 GRANT ALL ON FUNCTION public.is_invitation_valid(p_token character varying) TO service_role;
 
 
@@ -19822,13 +20418,44 @@ GRANT ALL ON FUNCTION public.is_invitation_valid(p_token character varying) TO s
 -- Name: FUNCTION log_broadcast_changes(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.log_broadcast_changes() TO anon;
+GRANT ALL ON FUNCTION public.log_broadcast_changes() TO authenticated;
 GRANT ALL ON FUNCTION public.log_broadcast_changes() TO service_role;
+
+
+--
+-- Name: FUNCTION log_row_changes(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.log_row_changes() TO anon;
+GRANT ALL ON FUNCTION public.log_row_changes() TO authenticated;
+GRANT ALL ON FUNCTION public.log_row_changes() TO service_role;
+
+
+--
+-- Name: FUNCTION lp612_claim_waiters(p_render_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.lp612_claim_waiters(p_render_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.lp612_claim_waiters(p_render_id uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.lp612_claim_waiters(p_render_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION lp612_join_waiters(p_render_id uuid, p_entry jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.lp612_join_waiters(p_render_id uuid, p_entry jsonb) TO anon;
+GRANT ALL ON FUNCTION public.lp612_join_waiters(p_render_id uuid, p_entry jsonb) TO authenticated;
+GRANT ALL ON FUNCTION public.lp612_join_waiters(p_render_id uuid, p_entry jsonb) TO service_role;
 
 
 --
 -- Name: FUNCTION lp_latency_stats(p_source text, p_lookback_hours integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.lp_latency_stats(p_source text, p_lookback_hours integer) TO anon;
+GRANT ALL ON FUNCTION public.lp_latency_stats(p_source text, p_lookback_hours integer) TO authenticated;
 GRANT ALL ON FUNCTION public.lp_latency_stats(p_source text, p_lookback_hours integer) TO service_role;
 
 
@@ -19841,9 +20468,20 @@ GRANT ALL ON FUNCTION public.message_ledger_add(p_day date, p_trigger text, p_cl
 
 
 --
+-- Name: FUNCTION observation_field_forms_keep_seal(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.observation_field_forms_keep_seal() TO anon;
+GRANT ALL ON FUNCTION public.observation_field_forms_keep_seal() TO authenticated;
+GRANT ALL ON FUNCTION public.observation_field_forms_keep_seal() TO service_role;
+
+
+--
 -- Name: FUNCTION queue_coaching_job(p_session_id uuid, p_job_type text, p_payload jsonb); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.queue_coaching_job(p_session_id uuid, p_job_type text, p_payload jsonb) TO anon;
+GRANT ALL ON FUNCTION public.queue_coaching_job(p_session_id uuid, p_job_type text, p_payload jsonb) TO authenticated;
 GRANT ALL ON FUNCTION public.queue_coaching_job(p_session_id uuid, p_job_type text, p_payload jsonb) TO service_role;
 
 
@@ -19883,6 +20521,8 @@ GRANT ALL ON FUNCTION public.quiz_teacher_edit_words(x jsonb) TO service_role;
 -- Name: FUNCTION refresh_dashboard_views(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.refresh_dashboard_views() TO anon;
+GRANT ALL ON FUNCTION public.refresh_dashboard_views() TO authenticated;
 GRANT ALL ON FUNCTION public.refresh_dashboard_views() TO service_role;
 
 
@@ -19890,6 +20530,8 @@ GRANT ALL ON FUNCTION public.refresh_dashboard_views() TO service_role;
 -- Name: FUNCTION release_broadcast_lock(p_broadcast_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.release_broadcast_lock(p_broadcast_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.release_broadcast_lock(p_broadcast_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.release_broadcast_lock(p_broadcast_id uuid) TO service_role;
 
 
@@ -19926,14 +20568,6 @@ GRANT ALL ON FUNCTION public.roster_hand_over_class(p_class_id uuid, p_school_id
 
 
 --
--- Name: FUNCTION roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb); Type: ACL; Schema: public; Owner: -
---
-
-REVOKE ALL ON FUNCTION public.roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb) TO service_role;
-
-
---
 -- Name: FUNCTION roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb, p_school_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -19945,6 +20579,8 @@ GRANT ALL ON FUNCTION public.roster_import_students(p_class_id uuid, p_list_id u
 -- Name: FUNCTION set_portal_user_context(p_portal_user_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.set_portal_user_context(p_portal_user_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.set_portal_user_context(p_portal_user_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.set_portal_user_context(p_portal_user_id uuid) TO service_role;
 
 
@@ -19968,6 +20604,8 @@ GRANT ALL ON FUNCTION public.teacher_activity_teachers() TO service_role;
 -- Name: FUNCTION update_access_scopes_updated_at(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_access_scopes_updated_at() TO anon;
+GRANT ALL ON FUNCTION public.update_access_scopes_updated_at() TO authenticated;
 GRANT ALL ON FUNCTION public.update_access_scopes_updated_at() TO service_role;
 
 
@@ -19975,6 +20613,8 @@ GRANT ALL ON FUNCTION public.update_access_scopes_updated_at() TO service_role;
 -- Name: FUNCTION update_assessment_status(p_assessment_id uuid, p_new_status character varying, p_error_message text); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_assessment_status(p_assessment_id uuid, p_new_status character varying, p_error_message text) TO anon;
+GRANT ALL ON FUNCTION public.update_assessment_status(p_assessment_id uuid, p_new_status character varying, p_error_message text) TO authenticated;
 GRANT ALL ON FUNCTION public.update_assessment_status(p_assessment_id uuid, p_new_status character varying, p_error_message text) TO service_role;
 
 
@@ -19982,6 +20622,8 @@ GRANT ALL ON FUNCTION public.update_assessment_status(p_assessment_id uuid, p_ne
 -- Name: FUNCTION update_byof_session_timestamp(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_byof_session_timestamp() TO anon;
+GRANT ALL ON FUNCTION public.update_byof_session_timestamp() TO authenticated;
 GRANT ALL ON FUNCTION public.update_byof_session_timestamp() TO service_role;
 
 
@@ -19989,6 +20631,8 @@ GRANT ALL ON FUNCTION public.update_byof_session_timestamp() TO service_role;
 -- Name: FUNCTION update_conversation_on_message(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_conversation_on_message() TO anon;
+GRANT ALL ON FUNCTION public.update_conversation_on_message() TO authenticated;
 GRANT ALL ON FUNCTION public.update_conversation_on_message() TO service_role;
 
 
@@ -19996,6 +20640,8 @@ GRANT ALL ON FUNCTION public.update_conversation_on_message() TO service_role;
 -- Name: FUNCTION update_exam_checker_updated_at(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_exam_checker_updated_at() TO anon;
+GRANT ALL ON FUNCTION public.update_exam_checker_updated_at() TO authenticated;
 GRANT ALL ON FUNCTION public.update_exam_checker_updated_at() TO service_role;
 
 
@@ -20003,6 +20649,8 @@ GRANT ALL ON FUNCTION public.update_exam_checker_updated_at() TO service_role;
 -- Name: FUNCTION update_qa_updated_at(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_qa_updated_at() TO anon;
+GRANT ALL ON FUNCTION public.update_qa_updated_at() TO authenticated;
 GRANT ALL ON FUNCTION public.update_qa_updated_at() TO service_role;
 
 
@@ -20010,6 +20658,8 @@ GRANT ALL ON FUNCTION public.update_qa_updated_at() TO service_role;
 -- Name: FUNCTION update_session_message_count(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_session_message_count() TO anon;
+GRANT ALL ON FUNCTION public.update_session_message_count() TO authenticated;
 GRANT ALL ON FUNCTION public.update_session_message_count() TO service_role;
 
 
@@ -20017,6 +20667,8 @@ GRANT ALL ON FUNCTION public.update_session_message_count() TO service_role;
 -- Name: FUNCTION update_student_count(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_student_count() TO anon;
+GRANT ALL ON FUNCTION public.update_student_count() TO authenticated;
 GRANT ALL ON FUNCTION public.update_student_count() TO service_role;
 
 
@@ -20024,6 +20676,8 @@ GRANT ALL ON FUNCTION public.update_student_count() TO service_role;
 -- Name: FUNCTION update_student_videos_search_vector(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_student_videos_search_vector() TO anon;
+GRANT ALL ON FUNCTION public.update_student_videos_search_vector() TO authenticated;
 GRANT ALL ON FUNCTION public.update_student_videos_search_vector() TO service_role;
 
 
@@ -20031,385 +20685,413 @@ GRANT ALL ON FUNCTION public.update_student_videos_search_vector() TO service_ro
 -- Name: FUNCTION update_updated_at_column(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_updated_at_column() TO anon;
+GRANT ALL ON FUNCTION public.update_updated_at_column() TO authenticated;
 GRANT ALL ON FUNCTION public.update_updated_at_column() TO service_role;
-
-
---
--- Name: FUNCTION web_quiz_merge_student(p_from uuid, p_to uuid, p_actor text); Type: ACL; Schema: public; Owner: -
---
-
-REVOKE ALL ON FUNCTION public.web_quiz_merge_student(p_from uuid, p_to uuid, p_actor text) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.web_quiz_merge_student(p_from uuid, p_to uuid, p_actor text) TO service_role;
 
 
 --
 -- Name: TABLE _coltypes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public._coltypes TO anon;
+GRANT ALL ON TABLE public._coltypes TO authenticated;
 GRANT ALL ON TABLE public._coltypes TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public._coltypes TO app_rw;
+
+
+--
+-- Name: TABLE ab_assignment; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.ab_assignment TO service_role;
+
+
+--
+-- Name: TABLE ab_card_lock; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.ab_card_lock TO service_role;
+
+
+--
+-- Name: TABLE ab_refresh_log; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.ab_refresh_log TO service_role;
+
+
+--
+-- Name: TABLE ab_rollup_unit_period; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.ab_rollup_unit_period TO service_role;
+
+
+--
+-- Name: TABLE ab_stop_state; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.ab_stop_state TO service_role;
 
 
 --
 -- Name: TABLE ab_test_events; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ab_test_events TO anon;
+GRANT ALL ON TABLE public.ab_test_events TO authenticated;
 GRANT ALL ON TABLE public.ab_test_events TO service_role;
-GRANT SELECT ON TABLE public.ab_test_events TO anon;
-GRANT SELECT ON TABLE public.ab_test_events TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.ab_test_events TO app_rw;
 
 
 --
 -- Name: TABLE ab_test_variants; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ab_test_variants TO anon;
+GRANT ALL ON TABLE public.ab_test_variants TO authenticated;
 GRANT ALL ON TABLE public.ab_test_variants TO service_role;
-GRANT SELECT ON TABLE public.ab_test_variants TO anon;
-GRANT SELECT ON TABLE public.ab_test_variants TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.ab_test_variants TO app_rw;
 
 
 --
 -- Name: TABLE ab_tests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ab_tests TO anon;
+GRANT ALL ON TABLE public.ab_tests TO authenticated;
 GRANT ALL ON TABLE public.ab_tests TO service_role;
-GRANT SELECT ON TABLE public.ab_tests TO anon;
-GRANT SELECT ON TABLE public.ab_tests TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.ab_tests TO app_rw;
 
 
 --
 -- Name: TABLE academic_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.academic_sessions TO anon;
+GRANT ALL ON TABLE public.academic_sessions TO authenticated;
 GRANT ALL ON TABLE public.academic_sessions TO service_role;
-GRANT SELECT ON TABLE public.academic_sessions TO anon;
-GRANT SELECT ON TABLE public.academic_sessions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.academic_sessions TO app_rw;
 
 
 --
 -- Name: TABLE access_scopes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.access_scopes TO anon;
+GRANT ALL ON TABLE public.access_scopes TO authenticated;
 GRANT ALL ON TABLE public.access_scopes TO service_role;
-GRANT SELECT ON TABLE public.access_scopes TO anon;
-GRANT SELECT ON TABLE public.access_scopes TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.access_scopes TO app_rw;
 
 
 --
 -- Name: TABLE ama_conversations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ama_conversations TO anon;
+GRANT ALL ON TABLE public.ama_conversations TO authenticated;
 GRANT ALL ON TABLE public.ama_conversations TO service_role;
-GRANT SELECT ON TABLE public.ama_conversations TO anon;
-GRANT SELECT ON TABLE public.ama_conversations TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.ama_conversations TO app_rw;
 
 
 --
 -- Name: TABLE ama_messages; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ama_messages TO anon;
+GRANT ALL ON TABLE public.ama_messages TO authenticated;
 GRANT ALL ON TABLE public.ama_messages TO service_role;
-GRANT SELECT ON TABLE public.ama_messages TO anon;
-GRANT SELECT ON TABLE public.ama_messages TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.ama_messages TO app_rw;
 
 
 --
 -- Name: TABLE ama_query_audit; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ama_query_audit TO anon;
+GRANT ALL ON TABLE public.ama_query_audit TO authenticated;
 GRANT ALL ON TABLE public.ama_query_audit TO service_role;
-GRANT SELECT ON TABLE public.ama_query_audit TO anon;
-GRANT SELECT ON TABLE public.ama_query_audit TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.ama_query_audit TO app_rw;
 
 
 --
 -- Name: TABLE api_usage_log; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.api_usage_log TO anon;
+GRANT ALL ON TABLE public.api_usage_log TO authenticated;
 GRANT ALL ON TABLE public.api_usage_log TO service_role;
-GRANT SELECT ON TABLE public.api_usage_log TO anon;
-GRANT SELECT ON TABLE public.api_usage_log TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.api_usage_log TO app_rw;
 
 
 --
 -- Name: TABLE app_settings; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.app_settings TO anon;
+GRANT ALL ON TABLE public.app_settings TO authenticated;
 GRANT ALL ON TABLE public.app_settings TO service_role;
-GRANT SELECT ON TABLE public.app_settings TO anon;
-GRANT SELECT ON TABLE public.app_settings TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.app_settings TO app_rw;
 
 
 --
 -- Name: TABLE assessment_papers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.assessment_papers TO anon;
+GRANT ALL ON TABLE public.assessment_papers TO authenticated;
 GRANT ALL ON TABLE public.assessment_papers TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.assessment_papers TO app_rw;
 
 
 --
 -- Name: TABLE assessment_requests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.assessment_requests TO anon;
+GRANT ALL ON TABLE public.assessment_requests TO authenticated;
 GRANT ALL ON TABLE public.assessment_requests TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.assessment_requests TO app_rw;
 
 
 --
 -- Name: TABLE assessment_topics; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.assessment_topics TO anon;
+GRANT ALL ON TABLE public.assessment_topics TO authenticated;
 GRANT ALL ON TABLE public.assessment_topics TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.assessment_topics TO app_rw;
 
 
 --
 -- Name: TABLE attendance_records; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.attendance_records TO anon;
+GRANT ALL ON TABLE public.attendance_records TO authenticated;
 GRANT ALL ON TABLE public.attendance_records TO service_role;
-GRANT SELECT ON TABLE public.attendance_records TO anon;
-GRANT SELECT ON TABLE public.attendance_records TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.attendance_records TO app_rw;
 
 
 --
 -- Name: TABLE attendance_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.attendance_sessions TO anon;
+GRANT ALL ON TABLE public.attendance_sessions TO authenticated;
 GRANT ALL ON TABLE public.attendance_sessions TO service_role;
-GRANT SELECT ON TABLE public.attendance_sessions TO anon;
-GRANT SELECT ON TABLE public.attendance_sessions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.attendance_sessions TO app_rw;
 
 
 --
 -- Name: TABLE audio_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.audio_sessions TO anon;
+GRANT ALL ON TABLE public.audio_sessions TO authenticated;
 GRANT ALL ON TABLE public.audio_sessions TO service_role;
-GRANT SELECT ON TABLE public.audio_sessions TO anon;
-GRANT SELECT ON TABLE public.audio_sessions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.audio_sessions TO app_rw;
 
 
 --
 -- Name: TABLE broadcast_logs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.broadcast_logs TO anon;
+GRANT ALL ON TABLE public.broadcast_logs TO authenticated;
 GRANT ALL ON TABLE public.broadcast_logs TO service_role;
-GRANT SELECT ON TABLE public.broadcast_logs TO anon;
-GRANT SELECT ON TABLE public.broadcast_logs TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.broadcast_logs TO app_rw;
 
 
 --
 -- Name: TABLE broadcast_messages; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.broadcast_messages TO anon;
+GRANT ALL ON TABLE public.broadcast_messages TO authenticated;
 GRANT ALL ON TABLE public.broadcast_messages TO service_role;
-GRANT SELECT ON TABLE public.broadcast_messages TO anon;
-GRANT SELECT ON TABLE public.broadcast_messages TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.broadcast_messages TO app_rw;
 
 
 --
 -- Name: TABLE byof_approval_log; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.byof_approval_log TO anon;
+GRANT ALL ON TABLE public.byof_approval_log TO authenticated;
 GRANT ALL ON TABLE public.byof_approval_log TO service_role;
-GRANT SELECT ON TABLE public.byof_approval_log TO anon;
-GRANT SELECT ON TABLE public.byof_approval_log TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.byof_approval_log TO app_rw;
 
 
 --
 -- Name: TABLE byof_messages; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.byof_messages TO anon;
+GRANT ALL ON TABLE public.byof_messages TO authenticated;
 GRANT ALL ON TABLE public.byof_messages TO service_role;
-GRANT SELECT ON TABLE public.byof_messages TO anon;
-GRANT SELECT ON TABLE public.byof_messages TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.byof_messages TO app_rw;
 
 
 --
 -- Name: TABLE byof_plans; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.byof_plans TO anon;
+GRANT ALL ON TABLE public.byof_plans TO authenticated;
 GRANT ALL ON TABLE public.byof_plans TO service_role;
-GRANT SELECT ON TABLE public.byof_plans TO anon;
-GRANT SELECT ON TABLE public.byof_plans TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.byof_plans TO app_rw;
 
 
 --
 -- Name: TABLE byof_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.byof_sessions TO anon;
+GRANT ALL ON TABLE public.byof_sessions TO authenticated;
 GRANT ALL ON TABLE public.byof_sessions TO service_role;
-GRANT SELECT ON TABLE public.byof_sessions TO anon;
-GRANT SELECT ON TABLE public.byof_sessions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.byof_sessions TO app_rw;
 
 
 --
 -- Name: TABLE call_memory; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.call_memory TO anon;
+GRANT ALL ON TABLE public.call_memory TO authenticated;
 GRANT ALL ON TABLE public.call_memory TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.call_memory TO app_rw;
 
 
 --
 -- Name: TABLE call_recall_docs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.call_recall_docs TO anon;
+GRANT ALL ON TABLE public.call_recall_docs TO authenticated;
 GRANT ALL ON TABLE public.call_recall_docs TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.call_recall_docs TO app_rw;
 
 
 --
 -- Name: TABLE call_trace; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.call_trace TO anon;
+GRANT ALL ON TABLE public.call_trace TO authenticated;
 GRANT ALL ON TABLE public.call_trace TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.call_trace TO app_rw;
 
 
 --
 -- Name: SEQUENCE call_trace_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.call_trace_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.call_trace_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.call_trace_id_seq TO service_role;
-GRANT ALL ON SEQUENCE public.call_trace_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE calls; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.calls TO anon;
+GRANT ALL ON TABLE public.calls TO authenticated;
 GRANT ALL ON TABLE public.calls TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.calls TO app_rw;
 
 
 --
 -- Name: TABLE challenge_draws; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.challenge_draws TO anon;
+GRANT ALL ON TABLE public.challenge_draws TO authenticated;
 GRANT ALL ON TABLE public.challenge_draws TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.challenge_draws TO app_rw;
 
 
 --
 -- Name: TABLE challenge_items; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.challenge_items TO anon;
+GRANT ALL ON TABLE public.challenge_items TO authenticated;
 GRANT ALL ON TABLE public.challenge_items TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.challenge_items TO app_rw;
 
 
 --
 -- Name: TABLE challenge_links; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.challenge_links TO anon;
+GRANT ALL ON TABLE public.challenge_links TO authenticated;
 GRANT ALL ON TABLE public.challenge_links TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.challenge_links TO app_rw;
 
 
 --
 -- Name: TABLE challenge_passages; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.challenge_passages TO anon;
+GRANT ALL ON TABLE public.challenge_passages TO authenticated;
 GRANT ALL ON TABLE public.challenge_passages TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.challenge_passages TO app_rw;
 
 
 --
 -- Name: TABLE challenge_periods; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.challenge_periods TO anon;
+GRANT ALL ON TABLE public.challenge_periods TO authenticated;
 GRANT ALL ON TABLE public.challenge_periods TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.challenge_periods TO app_rw;
 
 
 --
 -- Name: TABLE chat_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.chat_sessions TO anon;
+GRANT ALL ON TABLE public.chat_sessions TO authenticated;
 GRANT ALL ON TABLE public.chat_sessions TO service_role;
-GRANT SELECT ON TABLE public.chat_sessions TO anon;
-GRANT SELECT ON TABLE public.chat_sessions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.chat_sessions TO app_rw;
 
 
 --
 -- Name: TABLE chat_starts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.chat_starts TO anon;
+GRANT ALL ON TABLE public.chat_starts TO authenticated;
 GRANT ALL ON TABLE public.chat_starts TO service_role;
-GRANT SELECT ON TABLE public.chat_starts TO anon;
-GRANT SELECT ON TABLE public.chat_starts TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.chat_starts TO app_rw;
 
 
 --
 -- Name: TABLE child_bind_codes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.child_bind_codes TO anon;
+GRANT ALL ON TABLE public.child_bind_codes TO authenticated;
 GRANT ALL ON TABLE public.child_bind_codes TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_bind_codes TO app_rw;
 
 
 --
 -- Name: TABLE child_identity; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.child_identity TO anon;
+GRANT ALL ON TABLE public.child_identity TO authenticated;
 GRANT ALL ON TABLE public.child_identity TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_identity TO app_rw;
 
 
 --
 -- Name: TABLE child_language; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.child_language TO anon;
+GRANT ALL ON TABLE public.child_language TO authenticated;
 GRANT ALL ON TABLE public.child_language TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_language TO app_rw;
 
 
 --
 -- Name: TABLE child_phone_bindings; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.child_phone_bindings TO anon;
+GRANT ALL ON TABLE public.child_phone_bindings TO authenticated;
 GRANT ALL ON TABLE public.child_phone_bindings TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_phone_bindings TO app_rw;
 
 
 --
 -- Name: TABLE child_rungs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE public.child_rungs TO anon;
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE public.child_rungs TO authenticated;
 GRANT SELECT,INSERT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE public.child_rungs TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_rungs TO app_rw;
 
 
 --
 -- Name: SEQUENCE child_rungs_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.child_rungs_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.child_rungs_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.child_rungs_id_seq TO service_role;
-GRANT ALL ON SEQUENCE public.child_rungs_id_seq TO app_rw;
 
 
 --
@@ -20417,7 +21099,6 @@ GRANT ALL ON SEQUENCE public.child_rungs_id_seq TO app_rw;
 --
 
 GRANT ALL ON TABLE public.child_test_blocks TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_test_blocks TO app_rw;
 
 
 --
@@ -20425,15 +21106,15 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_test_blocks TO app_rw;
 --
 
 GRANT ALL ON TABLE public.child_test_draws TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_test_draws TO app_rw;
 
 
 --
 -- Name: TABLE child_test_sa_item_reviews; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.child_test_sa_item_reviews TO anon;
+GRANT ALL ON TABLE public.child_test_sa_item_reviews TO authenticated;
 GRANT ALL ON TABLE public.child_test_sa_item_reviews TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_test_sa_item_reviews TO app_rw;
 
 
 --
@@ -20441,781 +21122,762 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_test_sa_item_reviews TO 
 --
 
 GRANT ALL ON TABLE public.child_test_sessions TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.child_test_sessions TO app_rw;
 
 
 --
 -- Name: TABLE class_enrollments; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.class_enrollments TO anon;
+GRANT ALL ON TABLE public.class_enrollments TO authenticated;
 GRANT ALL ON TABLE public.class_enrollments TO service_role;
-GRANT SELECT ON TABLE public.class_enrollments TO anon;
-GRANT SELECT ON TABLE public.class_enrollments TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.class_enrollments TO app_rw;
 
 
 --
 -- Name: TABLE class_links; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.class_links TO anon;
+GRANT ALL ON TABLE public.class_links TO authenticated;
 GRANT ALL ON TABLE public.class_links TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.class_links TO app_rw;
 
 
 --
 -- Name: TABLE class_round_draws; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.class_round_draws TO anon;
+GRANT ALL ON TABLE public.class_round_draws TO authenticated;
 GRANT ALL ON TABLE public.class_round_draws TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.class_round_draws TO app_rw;
 
 
 --
 -- Name: TABLE classes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.classes TO anon;
+GRANT ALL ON TABLE public.classes TO authenticated;
 GRANT ALL ON TABLE public.classes TO service_role;
-GRANT SELECT ON TABLE public.classes TO anon;
-GRANT SELECT ON TABLE public.classes TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.classes TO app_rw;
 
 
 --
 -- Name: TABLE class_round_lines_v; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.class_round_lines_v TO anon;
+GRANT ALL ON TABLE public.class_round_lines_v TO authenticated;
 GRANT ALL ON TABLE public.class_round_lines_v TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.class_round_lines_v TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.class_round_lines_v TO app_rw;
 
 
 --
 -- Name: TABLE class_teacher_subjects; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.class_teacher_subjects TO anon;
+GRANT ALL ON TABLE public.class_teacher_subjects TO authenticated;
 GRANT ALL ON TABLE public.class_teacher_subjects TO service_role;
-GRANT SELECT ON TABLE public.class_teacher_subjects TO anon;
-GRANT SELECT ON TABLE public.class_teacher_subjects TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.class_teacher_subjects TO app_rw;
 
 
 --
 -- Name: TABLE class_teachers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.class_teachers TO anon;
+GRANT ALL ON TABLE public.class_teachers TO authenticated;
 GRANT ALL ON TABLE public.class_teachers TO service_role;
-GRANT SELECT ON TABLE public.class_teachers TO anon;
-GRANT SELECT ON TABLE public.class_teachers TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.class_teachers TO app_rw;
 
 
 --
 -- Name: TABLE coach_directory; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coach_directory TO anon;
+GRANT ALL ON TABLE public.coach_directory TO authenticated;
 GRANT ALL ON TABLE public.coach_directory TO service_role;
-GRANT SELECT ON TABLE public.coach_directory TO anon;
-GRANT SELECT ON TABLE public.coach_directory TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coach_directory TO app_rw;
 
 
 --
 -- Name: TABLE coach_feedback; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coach_feedback TO anon;
+GRANT ALL ON TABLE public.coach_feedback TO authenticated;
 GRANT ALL ON TABLE public.coach_feedback TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coach_feedback TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coach_feedback TO app_rw;
 
 
 --
 -- Name: TABLE coach_visit_requests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coach_visit_requests TO anon;
+GRANT ALL ON TABLE public.coach_visit_requests TO authenticated;
 GRANT ALL ON TABLE public.coach_visit_requests TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coach_visit_requests TO app_rw;
 
 
 --
 -- Name: TABLE coaching_jobs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coaching_jobs TO anon;
+GRANT ALL ON TABLE public.coaching_jobs TO authenticated;
 GRANT ALL ON TABLE public.coaching_jobs TO service_role;
-GRANT SELECT ON TABLE public.coaching_jobs TO anon;
-GRANT SELECT ON TABLE public.coaching_jobs TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coaching_jobs TO app_rw;
 
 
 --
 -- Name: TABLE coaching_processing_queue; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coaching_processing_queue TO anon;
+GRANT ALL ON TABLE public.coaching_processing_queue TO authenticated;
 GRANT ALL ON TABLE public.coaching_processing_queue TO service_role;
-GRANT SELECT ON TABLE public.coaching_processing_queue TO anon;
-GRANT SELECT ON TABLE public.coaching_processing_queue TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coaching_processing_queue TO app_rw;
 
 
 --
 -- Name: TABLE coaching_quality_metrics; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coaching_quality_metrics TO anon;
+GRANT ALL ON TABLE public.coaching_quality_metrics TO authenticated;
 GRANT ALL ON TABLE public.coaching_quality_metrics TO service_role;
-GRANT SELECT ON TABLE public.coaching_quality_metrics TO anon;
-GRANT SELECT ON TABLE public.coaching_quality_metrics TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coaching_quality_metrics TO app_rw;
 
 
 --
 -- Name: TABLE coaching_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coaching_sessions TO anon;
+GRANT ALL ON TABLE public.coaching_sessions TO authenticated;
 GRANT ALL ON TABLE public.coaching_sessions TO service_role;
-GRANT SELECT ON TABLE public.coaching_sessions TO anon;
-GRANT SELECT ON TABLE public.coaching_sessions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coaching_sessions TO app_rw;
 
 
 --
 -- Name: TABLE coachip_audit_log; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,MAINTAIN ON TABLE public.coachip_audit_log TO anon;
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,MAINTAIN ON TABLE public.coachip_audit_log TO authenticated;
 GRANT SELECT,INSERT,REFERENCES,TRIGGER,MAINTAIN ON TABLE public.coachip_audit_log TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_audit_log TO app_rw;
 
 
 --
 -- Name: TABLE coachip_circle_items; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_circle_items TO anon;
+GRANT ALL ON TABLE public.coachip_circle_items TO authenticated;
 GRANT ALL ON TABLE public.coachip_circle_items TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_circle_items TO app_rw;
 
 
 --
 -- Name: TABLE coachip_interventions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_interventions TO anon;
+GRANT ALL ON TABLE public.coachip_interventions TO authenticated;
 GRANT ALL ON TABLE public.coachip_interventions TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_interventions TO app_rw;
 
 
 --
 -- Name: TABLE coachip_job_runs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_job_runs TO anon;
+GRANT ALL ON TABLE public.coachip_job_runs TO authenticated;
 GRANT ALL ON TABLE public.coachip_job_runs TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_job_runs TO app_rw;
 
 
 --
 -- Name: TABLE coachip_model_runs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_model_runs TO anon;
+GRANT ALL ON TABLE public.coachip_model_runs TO authenticated;
 GRANT ALL ON TABLE public.coachip_model_runs TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_model_runs TO app_rw;
 
 
 --
 -- Name: TABLE coachip_moments; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_moments TO anon;
+GRANT ALL ON TABLE public.coachip_moments TO authenticated;
 GRANT ALL ON TABLE public.coachip_moments TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_moments TO app_rw;
 
 
 --
 -- Name: TABLE coachip_phonics_state; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_phonics_state TO anon;
+GRANT ALL ON TABLE public.coachip_phonics_state TO authenticated;
 GRANT ALL ON TABLE public.coachip_phonics_state TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_phonics_state TO app_rw;
 
 
 --
 -- Name: TABLE coachip_result_cells; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_result_cells TO anon;
+GRANT ALL ON TABLE public.coachip_result_cells TO authenticated;
 GRANT ALL ON TABLE public.coachip_result_cells TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_result_cells TO app_rw;
 
 
 --
 -- Name: TABLE coachip_rm_note_schools; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_rm_note_schools TO anon;
+GRANT ALL ON TABLE public.coachip_rm_note_schools TO authenticated;
 GRANT ALL ON TABLE public.coachip_rm_note_schools TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_rm_note_schools TO app_rw;
 
 
 --
 -- Name: TABLE coachip_rm_notes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_rm_notes TO anon;
+GRANT ALL ON TABLE public.coachip_rm_notes TO authenticated;
 GRANT ALL ON TABLE public.coachip_rm_notes TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_rm_notes TO app_rw;
 
 
 --
 -- Name: TABLE coachip_rollups; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_rollups TO anon;
+GRANT ALL ON TABLE public.coachip_rollups TO authenticated;
 GRANT ALL ON TABLE public.coachip_rollups TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_rollups TO app_rw;
 
 
 --
 -- Name: TABLE coachip_session_facts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_session_facts TO anon;
+GRANT ALL ON TABLE public.coachip_session_facts TO authenticated;
 GRANT ALL ON TABLE public.coachip_session_facts TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_session_facts TO app_rw;
 
 
 --
 -- Name: TABLE coachip_session_signals; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_session_signals TO anon;
+GRANT ALL ON TABLE public.coachip_session_signals TO authenticated;
 GRANT ALL ON TABLE public.coachip_session_signals TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_session_signals TO app_rw;
 
 
 --
 -- Name: TABLE coachip_session_steps; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_session_steps TO anon;
+GRANT ALL ON TABLE public.coachip_session_steps TO authenticated;
 GRANT ALL ON TABLE public.coachip_session_steps TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_session_steps TO app_rw;
 
 
 --
 -- Name: TABLE coachip_step_checks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_step_checks TO anon;
+GRANT ALL ON TABLE public.coachip_step_checks TO authenticated;
 GRANT ALL ON TABLE public.coachip_step_checks TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_step_checks TO app_rw;
 
 
 --
 -- Name: TABLE coachip_steps; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_steps TO anon;
+GRANT ALL ON TABLE public.coachip_steps TO authenticated;
 GRANT ALL ON TABLE public.coachip_steps TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_steps TO app_rw;
 
 
 --
 -- Name: TABLE coachip_teacher_codes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_teacher_codes TO anon;
+GRANT ALL ON TABLE public.coachip_teacher_codes TO authenticated;
 GRANT ALL ON TABLE public.coachip_teacher_codes TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_teacher_codes TO app_rw;
 
 
 --
 -- Name: TABLE coachip_weakness_signals; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_weakness_signals TO anon;
+GRANT ALL ON TABLE public.coachip_weakness_signals TO authenticated;
 GRANT ALL ON TABLE public.coachip_weakness_signals TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_weakness_signals TO app_rw;
 
 
 --
 -- Name: TABLE coachip_weaknesses; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coachip_weaknesses TO anon;
+GRANT ALL ON TABLE public.coachip_weaknesses TO authenticated;
 GRANT ALL ON TABLE public.coachip_weaknesses TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.coachip_weaknesses TO app_rw;
 
 
 --
 -- Name: TABLE conversations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.conversations TO anon;
+GRANT ALL ON TABLE public.conversations TO authenticated;
 GRANT ALL ON TABLE public.conversations TO service_role;
-GRANT SELECT ON TABLE public.conversations TO anon;
-GRANT SELECT ON TABLE public.conversations TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.conversations TO app_rw;
 
 
 --
 -- Name: TABLE cta_clicks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.cta_clicks TO anon;
+GRANT ALL ON TABLE public.cta_clicks TO authenticated;
 GRANT ALL ON TABLE public.cta_clicks TO service_role;
-GRANT SELECT ON TABLE public.cta_clicks TO anon;
-GRANT SELECT ON TABLE public.cta_clicks TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.cta_clicks TO app_rw;
 
 
 --
 -- Name: TABLE curriculum_lp_ast; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.curriculum_lp_ast TO anon;
+GRANT ALL ON TABLE public.curriculum_lp_ast TO authenticated;
 GRANT ALL ON TABLE public.curriculum_lp_ast TO service_role;
-GRANT SELECT ON TABLE public.curriculum_lp_ast TO anon;
-GRANT SELECT ON TABLE public.curriculum_lp_ast TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.curriculum_lp_ast TO app_rw;
 
 
 --
 -- Name: TABLE dashboard_audit_log; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.dashboard_audit_log TO anon;
+GRANT ALL ON TABLE public.dashboard_audit_log TO authenticated;
 GRANT ALL ON TABLE public.dashboard_audit_log TO service_role;
-GRANT SELECT ON TABLE public.dashboard_audit_log TO anon;
-GRANT SELECT ON TABLE public.dashboard_audit_log TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.dashboard_audit_log TO app_rw;
 
 
 --
 -- Name: TABLE dashboard_users; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.dashboard_users TO anon;
+GRANT ALL ON TABLE public.dashboard_users TO authenticated;
 GRANT ALL ON TABLE public.dashboard_users TO service_role;
-GRANT SELECT ON TABLE public.dashboard_users TO anon;
-GRANT SELECT ON TABLE public.dashboard_users TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.dashboard_users TO app_rw;
 
 
 --
 -- Name: TABLE evaluation_cycles; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.evaluation_cycles TO anon;
+GRANT ALL ON TABLE public.evaluation_cycles TO authenticated;
 GRANT ALL ON TABLE public.evaluation_cycles TO service_role;
-GRANT SELECT ON TABLE public.evaluation_cycles TO anon;
-GRANT SELECT ON TABLE public.evaluation_cycles TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.evaluation_cycles TO app_rw;
 
 
 --
 -- Name: TABLE exam_check_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_check_sessions TO anon;
+GRANT ALL ON TABLE public.exam_check_sessions TO authenticated;
 GRANT ALL ON TABLE public.exam_check_sessions TO service_role;
-GRANT SELECT ON TABLE public.exam_check_sessions TO anon;
-GRANT SELECT ON TABLE public.exam_check_sessions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.exam_check_sessions TO app_rw;
 
 
 --
 -- Name: TABLE exam_grades; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_grades TO anon;
+GRANT ALL ON TABLE public.exam_grades TO authenticated;
 GRANT ALL ON TABLE public.exam_grades TO service_role;
-GRANT SELECT ON TABLE public.exam_grades TO anon;
-GRANT SELECT ON TABLE public.exam_grades TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.exam_grades TO app_rw;
 
 
 --
 -- Name: TABLE exam_question_bank; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_question_bank TO anon;
+GRANT ALL ON TABLE public.exam_question_bank TO authenticated;
 GRANT ALL ON TABLE public.exam_question_bank TO service_role;
-GRANT SELECT ON TABLE public.exam_question_bank TO anon;
-GRANT SELECT ON TABLE public.exam_question_bank TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.exam_question_bank TO app_rw;
 
 
 --
 -- Name: TABLE exam_question_groups; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_question_groups TO anon;
+GRANT ALL ON TABLE public.exam_question_groups TO authenticated;
 GRANT ALL ON TABLE public.exam_question_groups TO service_role;
-GRANT SELECT ON TABLE public.exam_question_groups TO anon;
-GRANT SELECT ON TABLE public.exam_question_groups TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.exam_question_groups TO app_rw;
 
 
 --
 -- Name: TABLE exam_questions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_questions TO anon;
+GRANT ALL ON TABLE public.exam_questions TO authenticated;
 GRANT ALL ON TABLE public.exam_questions TO service_role;
-GRANT SELECT ON TABLE public.exam_questions TO anon;
-GRANT SELECT ON TABLE public.exam_questions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.exam_questions TO app_rw;
 
 
 --
 -- Name: TABLE exam_submissions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_submissions TO anon;
+GRANT ALL ON TABLE public.exam_submissions TO authenticated;
 GRANT ALL ON TABLE public.exam_submissions TO service_role;
-GRANT SELECT ON TABLE public.exam_submissions TO anon;
-GRANT SELECT ON TABLE public.exam_submissions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.exam_submissions TO app_rw;
 
 
 --
 -- Name: TABLE exam_templates; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_templates TO anon;
+GRANT ALL ON TABLE public.exam_templates TO authenticated;
 GRANT ALL ON TABLE public.exam_templates TO service_role;
-GRANT SELECT ON TABLE public.exam_templates TO anon;
-GRANT SELECT ON TABLE public.exam_templates TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.exam_templates TO app_rw;
 
 
 --
 -- Name: TABLE exams; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exams TO anon;
+GRANT ALL ON TABLE public.exams TO authenticated;
 GRANT ALL ON TABLE public.exams TO service_role;
-GRANT SELECT ON TABLE public.exams TO anon;
-GRANT SELECT ON TABLE public.exams TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.exams TO app_rw;
 
 
 --
 -- Name: TABLE failed_operations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.failed_operations TO anon;
+GRANT ALL ON TABLE public.failed_operations TO authenticated;
 GRANT ALL ON TABLE public.failed_operations TO service_role;
-GRANT SELECT ON TABLE public.failed_operations TO anon;
-GRANT SELECT ON TABLE public.failed_operations TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.failed_operations TO app_rw;
 
 
 --
 -- Name: TABLE feature_permissions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.feature_permissions TO anon;
+GRANT ALL ON TABLE public.feature_permissions TO authenticated;
 GRANT ALL ON TABLE public.feature_permissions TO service_role;
-GRANT SELECT ON TABLE public.feature_permissions TO anon;
-GRANT SELECT ON TABLE public.feature_permissions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.feature_permissions TO app_rw;
 
 
 --
 -- Name: TABLE feature_suggestions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.feature_suggestions TO anon;
+GRANT ALL ON TABLE public.feature_suggestions TO authenticated;
 GRANT ALL ON TABLE public.feature_suggestions TO service_role;
-GRANT SELECT ON TABLE public.feature_suggestions TO anon;
-GRANT SELECT ON TABLE public.feature_suggestions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.feature_suggestions TO app_rw;
 
 
 --
 -- Name: TABLE grade_audit_log; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.grade_audit_log TO anon;
+GRANT ALL ON TABLE public.grade_audit_log TO authenticated;
 GRANT ALL ON TABLE public.grade_audit_log TO service_role;
-GRANT SELECT ON TABLE public.grade_audit_log TO anon;
-GRANT SELECT ON TABLE public.grade_audit_log TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.grade_audit_log TO app_rw;
 
 
 --
 -- Name: TABLE grade_levels; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.grade_levels TO anon;
+GRANT ALL ON TABLE public.grade_levels TO authenticated;
 GRANT ALL ON TABLE public.grade_levels TO service_role;
-GRANT SELECT ON TABLE public.grade_levels TO anon;
-GRANT SELECT ON TABLE public.grade_levels TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.grade_levels TO app_rw;
 
 
 --
 -- Name: TABLE hcp_coaching_actions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.hcp_coaching_actions TO anon;
+GRANT ALL ON TABLE public.hcp_coaching_actions TO authenticated;
 GRANT ALL ON TABLE public.hcp_coaching_actions TO service_role;
-GRANT SELECT ON TABLE public.hcp_coaching_actions TO anon;
-GRANT SELECT ON TABLE public.hcp_coaching_actions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.hcp_coaching_actions TO app_rw;
 
 
 --
 -- Name: SEQUENCE hcp_coaching_actions_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.hcp_coaching_actions_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.hcp_coaching_actions_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.hcp_coaching_actions_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.hcp_coaching_actions_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.hcp_coaching_actions_id_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.hcp_coaching_actions_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE hcp_feedback_deliveries; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.hcp_feedback_deliveries TO anon;
+GRANT ALL ON TABLE public.hcp_feedback_deliveries TO authenticated;
 GRANT ALL ON TABLE public.hcp_feedback_deliveries TO service_role;
-GRANT SELECT ON TABLE public.hcp_feedback_deliveries TO anon;
-GRANT SELECT ON TABLE public.hcp_feedback_deliveries TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.hcp_feedback_deliveries TO app_rw;
 
 
 --
 -- Name: TABLE hcp_visit_schedules; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.hcp_visit_schedules TO anon;
+GRANT ALL ON TABLE public.hcp_visit_schedules TO authenticated;
 GRANT ALL ON TABLE public.hcp_visit_schedules TO service_role;
-GRANT SELECT ON TABLE public.hcp_visit_schedules TO anon;
-GRANT SELECT ON TABLE public.hcp_visit_schedules TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.hcp_visit_schedules TO app_rw;
 
 
 --
 -- Name: TABLE homework_chapters; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.homework_chapters TO anon;
+GRANT ALL ON TABLE public.homework_chapters TO authenticated;
 GRANT ALL ON TABLE public.homework_chapters TO service_role;
-GRANT SELECT ON TABLE public.homework_chapters TO anon;
-GRANT SELECT ON TABLE public.homework_chapters TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.homework_chapters TO app_rw;
 
 
 --
 -- Name: TABLE image_analysis_requests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.image_analysis_requests TO anon;
+GRANT ALL ON TABLE public.image_analysis_requests TO authenticated;
 GRANT ALL ON TABLE public.image_analysis_requests TO service_role;
-GRANT SELECT ON TABLE public.image_analysis_requests TO anon;
-GRANT SELECT ON TABLE public.image_analysis_requests TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.image_analysis_requests TO app_rw;
 
 
 --
 -- Name: TABLE invitations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.invitations TO anon;
+GRANT ALL ON TABLE public.invitations TO authenticated;
 GRANT ALL ON TABLE public.invitations TO service_role;
-GRANT SELECT ON TABLE public.invitations TO anon;
-GRANT SELECT ON TABLE public.invitations TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.invitations TO app_rw;
 
 
 --
 -- Name: SEQUENCE lcpm_benchmarks_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.lcpm_benchmarks_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.lcpm_benchmarks_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.lcpm_benchmarks_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.lcpm_benchmarks_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.lcpm_benchmarks_id_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.lcpm_benchmarks_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE lcpm_benchmarks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.lcpm_benchmarks TO anon;
+GRANT ALL ON TABLE public.lcpm_benchmarks TO authenticated;
 GRANT ALL ON TABLE public.lcpm_benchmarks TO service_role;
-GRANT SELECT ON TABLE public.lcpm_benchmarks TO anon;
-GRANT SELECT ON TABLE public.lcpm_benchmarks TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.lcpm_benchmarks TO app_rw;
 
 
 --
 -- Name: TABLE leader_roster_audit; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.leader_roster_audit TO anon;
+GRANT ALL ON TABLE public.leader_roster_audit TO authenticated;
 GRANT ALL ON TABLE public.leader_roster_audit TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.leader_roster_audit TO app_rw;
 
 
 --
 -- Name: TABLE leader_schools; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.leader_schools TO anon;
+GRANT ALL ON TABLE public.leader_schools TO authenticated;
 GRANT ALL ON TABLE public.leader_schools TO service_role;
-GRANT SELECT ON TABLE public.leader_schools TO anon;
-GRANT SELECT ON TABLE public.leader_schools TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.leader_schools TO app_rw;
 
 
 --
 -- Name: TABLE leader_teachers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.leader_teachers TO anon;
+GRANT ALL ON TABLE public.leader_teachers TO authenticated;
 GRANT ALL ON TABLE public.leader_teachers TO service_role;
-GRANT SELECT ON TABLE public.leader_teachers TO anon;
-GRANT SELECT ON TABLE public.leader_teachers TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.leader_teachers TO app_rw;
 
 
 --
 -- Name: TABLE lesson_plan_catalog; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.lesson_plan_catalog TO anon;
+GRANT ALL ON TABLE public.lesson_plan_catalog TO authenticated;
 GRANT ALL ON TABLE public.lesson_plan_catalog TO service_role;
-GRANT SELECT ON TABLE public.lesson_plan_catalog TO anon;
-GRANT SELECT ON TABLE public.lesson_plan_catalog TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.lesson_plan_catalog TO app_rw;
 
 
 --
 -- Name: SEQUENCE lesson_plan_catalog_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.lesson_plan_catalog_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.lesson_plan_catalog_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.lesson_plan_catalog_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.lesson_plan_catalog_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.lesson_plan_catalog_id_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.lesson_plan_catalog_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE lesson_plan_requests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.lesson_plan_requests TO anon;
+GRANT ALL ON TABLE public.lesson_plan_requests TO authenticated;
 GRANT ALL ON TABLE public.lesson_plan_requests TO service_role;
-GRANT SELECT ON TABLE public.lesson_plan_requests TO anon;
-GRANT SELECT ON TABLE public.lesson_plan_requests TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.lesson_plan_requests TO app_rw;
 
 
 --
 -- Name: TABLE lesson_plans; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.lesson_plans TO anon;
+GRANT ALL ON TABLE public.lesson_plans TO authenticated;
 GRANT ALL ON TABLE public.lesson_plans TO service_role;
-GRANT SELECT ON TABLE public.lesson_plans TO anon;
-GRANT SELECT ON TABLE public.lesson_plans TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.lesson_plans TO app_rw;
 
 
 --
 -- Name: TABLE lp_feedback; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.lp_feedback TO anon;
+GRANT ALL ON TABLE public.lp_feedback TO authenticated;
 GRANT ALL ON TABLE public.lp_feedback TO service_role;
-GRANT SELECT ON TABLE public.lp_feedback TO anon;
-GRANT SELECT ON TABLE public.lp_feedback TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.lp_feedback TO app_rw;
 
 
 --
 -- Name: TABLE merge_log; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.merge_log TO anon;
+GRANT ALL ON TABLE public.merge_log TO authenticated;
 GRANT ALL ON TABLE public.merge_log TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.merge_log TO app_rw;
 
 
 --
 -- Name: SEQUENCE merge_log_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.merge_log_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.merge_log_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.merge_log_id_seq TO service_role;
-GRANT ALL ON SEQUENCE public.merge_log_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE message_ledger; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.message_ledger TO anon;
+GRANT ALL ON TABLE public.message_ledger TO authenticated;
 GRANT ALL ON TABLE public.message_ledger TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.message_ledger TO app_rw;
 
 
 --
 -- Name: SEQUENCE migration_test_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.migration_test_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.migration_test_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.migration_test_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.migration_test_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.migration_test_id_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.migration_test_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE migration_test; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.migration_test TO anon;
+GRANT ALL ON TABLE public.migration_test TO authenticated;
 GRANT ALL ON TABLE public.migration_test TO service_role;
-GRANT SELECT ON TABLE public.migration_test TO anon;
-GRANT SELECT ON TABLE public.migration_test TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.migration_test TO app_rw;
 
 
 --
 -- Name: TABLE reading_assessments; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.reading_assessments TO anon;
+GRANT ALL ON TABLE public.reading_assessments TO authenticated;
 GRANT ALL ON TABLE public.reading_assessments TO service_role;
-GRANT SELECT ON TABLE public.reading_assessments TO anon;
-GRANT SELECT ON TABLE public.reading_assessments TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.reading_assessments TO app_rw;
 
 
 --
 -- Name: TABLE users; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.users TO anon;
+GRANT ALL ON TABLE public.users TO authenticated;
 GRANT ALL ON TABLE public.users TO service_role;
-GRANT SELECT ON TABLE public.users TO anon;
-GRANT SELECT ON TABLE public.users TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.users TO app_rw;
 
 
 --
 -- Name: TABLE video_requests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.video_requests TO anon;
+GRANT ALL ON TABLE public.video_requests TO authenticated;
 GRANT ALL ON TABLE public.video_requests TO service_role;
-GRANT SELECT ON TABLE public.video_requests TO anon;
-GRANT SELECT ON TABLE public.video_requests TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.video_requests TO app_rw;
 
 
 --
 -- Name: TABLE mv_dashboard_stats; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.mv_dashboard_stats TO anon;
+GRANT ALL ON TABLE public.mv_dashboard_stats TO authenticated;
 GRANT ALL ON TABLE public.mv_dashboard_stats TO service_role;
-GRANT SELECT ON TABLE public.mv_dashboard_stats TO anon;
-GRANT SELECT ON TABLE public.mv_dashboard_stats TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.mv_dashboard_stats TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.mv_dashboard_stats TO app_rw;
 
 
 --
 -- Name: TABLE mv_dashboard_stats_by_country; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.mv_dashboard_stats_by_country TO anon;
+GRANT ALL ON TABLE public.mv_dashboard_stats_by_country TO authenticated;
 GRANT ALL ON TABLE public.mv_dashboard_stats_by_country TO service_role;
-GRANT SELECT ON TABLE public.mv_dashboard_stats_by_country TO anon;
-GRANT SELECT ON TABLE public.mv_dashboard_stats_by_country TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.mv_dashboard_stats_by_country TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.mv_dashboard_stats_by_country TO app_rw;
 
 
 --
 -- Name: TABLE mv_retention_cohorts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.mv_retention_cohorts TO anon;
+GRANT ALL ON TABLE public.mv_retention_cohorts TO authenticated;
 GRANT ALL ON TABLE public.mv_retention_cohorts TO service_role;
-GRANT SELECT ON TABLE public.mv_retention_cohorts TO anon;
-GRANT SELECT ON TABLE public.mv_retention_cohorts TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.mv_retention_cohorts TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.mv_retention_cohorts TO app_rw;
+
+
+--
+-- Name: TABLE niete_coaching_ab_assignment; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.niete_coaching_ab_assignment TO anon;
+GRANT ALL ON TABLE public.niete_coaching_ab_assignment TO authenticated;
+GRANT ALL ON TABLE public.niete_coaching_ab_assignment TO service_role;
 
 
 --
 -- Name: TABLE niete_fln_events; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_fln_events TO anon;
+GRANT ALL ON TABLE public.niete_fln_events TO authenticated;
 GRANT ALL ON TABLE public.niete_fln_events TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_fln_events TO app_rw;
 
 
 --
 -- Name: SEQUENCE niete_fln_events_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.niete_fln_events_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.niete_fln_events_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.niete_fln_events_id_seq TO service_role;
-GRANT ALL ON SEQUENCE public.niete_fln_events_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE niete_gb_lp_renders; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_gb_lp_renders TO anon;
+GRANT ALL ON TABLE public.niete_gb_lp_renders TO authenticated;
 GRANT ALL ON TABLE public.niete_gb_lp_renders TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_gb_lp_renders TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_gb_lp_renders TO app_rw;
 
 
 --
@@ -21223,58 +21885,60 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_gb_lp_renders TO app_rw;
 --
 
 GRANT ALL ON TABLE public.niete_lp612_deliveries TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp612_deliveries TO app_rw;
 
 
 --
 -- Name: TABLE niete_lp612_own_plans; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp612_own_plans TO anon;
+GRANT ALL ON TABLE public.niete_lp612_own_plans TO authenticated;
 GRANT ALL ON TABLE public.niete_lp612_own_plans TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp612_own_plans TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp612_own_plans TO app_rw;
 
 
 --
 -- Name: TABLE niete_lp612_renders; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp612_renders TO anon;
+GRANT ALL ON TABLE public.niete_lp612_renders TO authenticated;
 GRANT ALL ON TABLE public.niete_lp612_renders TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp612_renders TO app_rw;
 
 
 --
 -- Name: TABLE niete_lp612_segments; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp612_segments TO anon;
+GRANT ALL ON TABLE public.niete_lp612_segments TO authenticated;
 GRANT ALL ON TABLE public.niete_lp612_segments TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp612_segments TO app_rw;
 
 
 --
 -- Name: TABLE niete_lp_ab_assignment; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_ab_assignment TO anon;
+GRANT ALL ON TABLE public.niete_lp_ab_assignment TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_ab_assignment TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp_ab_assignment TO app_rw;
 
 
 --
 -- Name: TABLE niete_lp_asset_sources; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_asset_sources TO anon;
+GRANT ALL ON TABLE public.niete_lp_asset_sources TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_asset_sources TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp_asset_sources TO app_rw;
 
 
 --
 -- Name: TABLE niete_lp_assets; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_assets TO anon;
+GRANT ALL ON TABLE public.niete_lp_assets TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_assets TO service_role;
-GRANT SELECT ON TABLE public.niete_lp_assets TO anon;
-GRANT SELECT ON TABLE public.niete_lp_assets TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp_assets TO app_rw;
 
 
 --
@@ -21282,289 +21946,267 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp_assets TO app_rw;
 --
 
 GRANT ALL ON TABLE public.niete_lp_downloads TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp_downloads TO app_rw;
 
 
 --
 -- Name: TABLE niete_lp_fidelity_moves; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_fidelity_moves TO anon;
+GRANT ALL ON TABLE public.niete_lp_fidelity_moves TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_fidelity_moves TO service_role;
-GRANT SELECT ON TABLE public.niete_lp_fidelity_moves TO anon;
-GRANT SELECT ON TABLE public.niete_lp_fidelity_moves TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp_fidelity_moves TO app_rw;
 
 
 --
 -- Name: TABLE niete_lp_opens; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_opens TO anon;
+GRANT ALL ON TABLE public.niete_lp_opens TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_opens TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp_opens TO app_rw;
 
 
 --
 -- Name: TABLE niete_lp_own_units; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_own_units TO anon;
+GRANT ALL ON TABLE public.niete_lp_own_units TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_own_units TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp_own_units TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_lp_own_units TO app_rw;
 
 
 --
 -- Name: TABLE niete_topic_nudge_ab_assignment; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_topic_nudge_ab_assignment TO anon;
+GRANT ALL ON TABLE public.niete_topic_nudge_ab_assignment TO authenticated;
 GRANT ALL ON TABLE public.niete_topic_nudge_ab_assignment TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_topic_nudge_ab_assignment TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.niete_topic_nudge_ab_assignment TO app_rw;
 
 
 --
 -- Name: TABLE nietemigrated_observation_answers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observation_answers TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observation_answers TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observation_answers TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observation_answers TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observation_answers TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nietemigrated_observation_answers TO app_rw;
 
 
 --
 -- Name: TABLE nietemigrated_observation_question_groups; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observation_question_groups TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observation_question_groups TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observation_question_groups TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observation_question_groups TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observation_question_groups TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nietemigrated_observation_question_groups TO app_rw;
 
 
 --
 -- Name: TABLE nietemigrated_observation_questions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observation_questions TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observation_questions TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observation_questions TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observation_questions TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observation_questions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nietemigrated_observation_questions TO app_rw;
 
 
 --
 -- Name: TABLE nietemigrated_observation_sections; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observation_sections TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observation_sections TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observation_sections TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observation_sections TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observation_sections TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nietemigrated_observation_sections TO app_rw;
 
 
 --
 -- Name: TABLE nietemigrated_observation_templates; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observation_templates TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observation_templates TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observation_templates TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observation_templates TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observation_templates TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nietemigrated_observation_templates TO app_rw;
 
 
 --
 -- Name: TABLE nietemigrated_observations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observations TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observations TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observations TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observations TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observations TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nietemigrated_observations TO app_rw;
 
 
 --
 -- Name: TABLE nietemigrated_question_options; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_question_options TO anon;
+GRANT ALL ON TABLE public.nietemigrated_question_options TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_question_options TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_question_options TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_question_options TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nietemigrated_question_options TO app_rw;
 
 
 --
 -- Name: TABLE nietemigrated_school_visits; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_school_visits TO anon;
+GRANT ALL ON TABLE public.nietemigrated_school_visits TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_school_visits TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_school_visits TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_school_visits TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nietemigrated_school_visits TO app_rw;
 
 
 --
 -- Name: TABLE nietemigrated_teacher_visits; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_teacher_visits TO anon;
+GRANT ALL ON TABLE public.nietemigrated_teacher_visits TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_teacher_visits TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_teacher_visits TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_teacher_visits TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nietemigrated_teacher_visits TO app_rw;
 
 
 --
 -- Name: TABLE nietemigrated_visit_plans; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_visit_plans TO anon;
+GRANT ALL ON TABLE public.nietemigrated_visit_plans TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_visit_plans TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_visit_plans TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_visit_plans TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nietemigrated_visit_plans TO app_rw;
 
 
 --
 -- Name: TABLE observation_field_forms; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.observation_field_forms TO anon;
+GRANT ALL ON TABLE public.observation_field_forms TO authenticated;
 GRANT ALL ON TABLE public.observation_field_forms TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.observation_field_forms TO app_rw;
 
 
 --
 -- Name: TABLE observation_schedules; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.observation_schedules TO anon;
+GRANT ALL ON TABLE public.observation_schedules TO authenticated;
 GRANT ALL ON TABLE public.observation_schedules TO service_role;
-GRANT SELECT ON TABLE public.observation_schedules TO anon;
-GRANT SELECT ON TABLE public.observation_schedules TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.observation_schedules TO app_rw;
 
 
 --
 -- Name: TABLE pic_lp_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.pic_lp_sessions TO anon;
+GRANT ALL ON TABLE public.pic_lp_sessions TO authenticated;
 GRANT ALL ON TABLE public.pic_lp_sessions TO service_role;
-GRANT SELECT ON TABLE public.pic_lp_sessions TO anon;
-GRANT SELECT ON TABLE public.pic_lp_sessions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.pic_lp_sessions TO app_rw;
 
 
 --
 -- Name: TABLE portal_organizations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.portal_organizations TO anon;
+GRANT ALL ON TABLE public.portal_organizations TO authenticated;
 GRANT ALL ON TABLE public.portal_organizations TO service_role;
-GRANT SELECT ON TABLE public.portal_organizations TO anon;
-GRANT SELECT ON TABLE public.portal_organizations TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.portal_organizations TO app_rw;
 
 
 --
 -- Name: TABLE pre_generated_lps; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.pre_generated_lps TO anon;
+GRANT ALL ON TABLE public.pre_generated_lps TO authenticated;
 GRANT ALL ON TABLE public.pre_generated_lps TO service_role;
-GRANT SELECT ON TABLE public.pre_generated_lps TO anon;
-GRANT SELECT ON TABLE public.pre_generated_lps TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.pre_generated_lps TO app_rw;
 
 
 --
 -- Name: TABLE qa_analyst_proposals; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.qa_analyst_proposals TO anon;
+GRANT ALL ON TABLE public.qa_analyst_proposals TO authenticated;
 GRANT ALL ON TABLE public.qa_analyst_proposals TO service_role;
-GRANT SELECT ON TABLE public.qa_analyst_proposals TO anon;
-GRANT SELECT ON TABLE public.qa_analyst_proposals TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.qa_analyst_proposals TO app_rw;
 
 
 --
 -- Name: TABLE qa_bug_patterns; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.qa_bug_patterns TO anon;
+GRANT ALL ON TABLE public.qa_bug_patterns TO authenticated;
 GRANT ALL ON TABLE public.qa_bug_patterns TO service_role;
-GRANT SELECT ON TABLE public.qa_bug_patterns TO anon;
-GRANT SELECT ON TABLE public.qa_bug_patterns TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.qa_bug_patterns TO app_rw;
 
 
 --
 -- Name: SEQUENCE qa_test_runs_run_number_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.qa_test_runs_run_number_seq TO anon;
+GRANT ALL ON SEQUENCE public.qa_test_runs_run_number_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.qa_test_runs_run_number_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.qa_test_runs_run_number_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.qa_test_runs_run_number_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.qa_test_runs_run_number_seq TO app_rw;
 
 
 --
 -- Name: TABLE qa_test_runs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.qa_test_runs TO anon;
+GRANT ALL ON TABLE public.qa_test_runs TO authenticated;
 GRANT ALL ON TABLE public.qa_test_runs TO service_role;
-GRANT SELECT ON TABLE public.qa_test_runs TO anon;
-GRANT SELECT ON TABLE public.qa_test_runs TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.qa_test_runs TO app_rw;
 
 
 --
 -- Name: TABLE quiz_answers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quiz_answers TO anon;
+GRANT ALL ON TABLE public.quiz_answers TO authenticated;
 GRANT ALL ON TABLE public.quiz_answers TO service_role;
-GRANT SELECT ON TABLE public.quiz_answers TO anon;
-GRANT SELECT ON TABLE public.quiz_answers TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_answers TO app_rw;
 
 
 --
 -- Name: TABLE quiz_attempts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quiz_attempts TO anon;
+GRANT ALL ON TABLE public.quiz_attempts TO authenticated;
 GRANT ALL ON TABLE public.quiz_attempts TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_attempts TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_attempts TO app_rw;
 
 
 --
 -- Name: TABLE quiz_item_reviews; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quiz_item_reviews TO anon;
+GRANT ALL ON TABLE public.quiz_item_reviews TO authenticated;
 GRANT ALL ON TABLE public.quiz_item_reviews TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_item_reviews TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_item_reviews TO app_rw;
 
 
 --
 -- Name: TABLE quiz_questions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quiz_questions TO anon;
+GRANT ALL ON TABLE public.quiz_questions TO authenticated;
 GRANT ALL ON TABLE public.quiz_questions TO service_role;
-GRANT SELECT ON TABLE public.quiz_questions TO anon;
-GRANT SELECT ON TABLE public.quiz_questions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_questions TO app_rw;
 
 
 --
 -- Name: TABLE quiz_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quiz_sessions TO anon;
+GRANT ALL ON TABLE public.quiz_sessions TO authenticated;
 GRANT ALL ON TABLE public.quiz_sessions TO service_role;
-GRANT SELECT ON TABLE public.quiz_sessions TO anon;
-GRANT SELECT ON TABLE public.quiz_sessions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_sessions TO app_rw;
 
 
 --
 -- Name: TABLE quiz_share_codes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quiz_share_codes TO anon;
+GRANT ALL ON TABLE public.quiz_share_codes TO authenticated;
 GRANT ALL ON TABLE public.quiz_share_codes TO service_role;
-GRANT SELECT ON TABLE public.quiz_share_codes TO anon;
-GRANT SELECT ON TABLE public.quiz_share_codes TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_share_codes TO app_rw;
 
 
 --
@@ -21572,729 +22214,705 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_share_codes TO app_rw;
 --
 
 GRANT ALL ON TABLE public.quiz_teacher_edits TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_teacher_edits TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quiz_teacher_edits TO app_rw;
 
 
 --
 -- Name: TABLE quizzes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quizzes TO anon;
+GRANT ALL ON TABLE public.quizzes TO authenticated;
 GRANT ALL ON TABLE public.quizzes TO service_role;
-GRANT SELECT ON TABLE public.quizzes TO anon;
-GRANT SELECT ON TABLE public.quizzes TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.quizzes TO app_rw;
 
 
 --
 -- Name: TABLE record_history; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.record_history TO anon;
+GRANT ALL ON TABLE public.record_history TO authenticated;
 GRANT ALL ON TABLE public.record_history TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.record_history TO app_rw;
 
 
 --
 -- Name: SEQUENCE record_history_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.record_history_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.record_history_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.record_history_id_seq TO service_role;
-GRANT ALL ON SEQUENCE public.record_history_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE region_features; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.region_features TO anon;
+GRANT ALL ON TABLE public.region_features TO authenticated;
 GRANT ALL ON TABLE public.region_features TO service_role;
-GRANT SELECT ON TABLE public.region_features TO anon;
-GRANT SELECT ON TABLE public.region_features TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.region_features TO app_rw;
 
 
 --
 -- Name: TABLE release_notes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.release_notes TO anon;
+GRANT ALL ON TABLE public.release_notes TO authenticated;
 GRANT ALL ON TABLE public.release_notes TO service_role;
-GRANT SELECT ON TABLE public.release_notes TO anon;
-GRANT SELECT ON TABLE public.release_notes TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.release_notes TO app_rw;
 
 
 --
 -- Name: TABLE sample_ping_consents; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.sample_ping_consents TO anon;
+GRANT ALL ON TABLE public.sample_ping_consents TO authenticated;
 GRANT ALL ON TABLE public.sample_ping_consents TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.sample_ping_consents TO app_rw;
 
 
 --
 -- Name: TABLE sample_pings; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.sample_pings TO anon;
+GRANT ALL ON TABLE public.sample_pings TO authenticated;
 GRANT ALL ON TABLE public.sample_pings TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.sample_pings TO app_rw;
 
 
 --
 -- Name: TABLE schema_versions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.schema_versions TO anon;
+GRANT ALL ON TABLE public.schema_versions TO authenticated;
 GRANT ALL ON TABLE public.schema_versions TO service_role;
-GRANT SELECT ON TABLE public.schema_versions TO anon;
-GRANT SELECT ON TABLE public.schema_versions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.schema_versions TO app_rw;
 
 
 --
 -- Name: TABLE schools; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.schools TO anon;
+GRANT ALL ON TABLE public.schools TO authenticated;
 GRANT ALL ON TABLE public.schools TO service_role;
-GRANT SELECT ON TABLE public.schools TO anon;
-GRANT SELECT ON TABLE public.schools TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.schools TO app_rw;
 
 
 --
 -- Name: TABLE sections; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.sections TO anon;
+GRANT ALL ON TABLE public.sections TO authenticated;
 GRANT ALL ON TABLE public.sections TO service_role;
-GRANT SELECT ON TABLE public.sections TO anon;
-GRANT SELECT ON TABLE public.sections TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.sections TO app_rw;
 
 
 --
 -- Name: TABLE shifts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.shifts TO anon;
+GRANT ALL ON TABLE public.shifts TO authenticated;
 GRANT ALL ON TABLE public.shifts TO service_role;
-GRANT SELECT ON TABLE public.shifts TO anon;
-GRANT SELECT ON TABLE public.shifts TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.shifts TO app_rw;
 
 
 --
 -- Name: TABLE story_books; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.story_books TO anon;
+GRANT ALL ON TABLE public.story_books TO authenticated;
 GRANT ALL ON TABLE public.story_books TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.story_books TO app_rw;
 
 
 --
 -- Name: TABLE story_events; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.story_events TO anon;
+GRANT ALL ON TABLE public.story_events TO authenticated;
 GRANT ALL ON TABLE public.story_events TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.story_events TO app_rw;
 
 
 --
 -- Name: SEQUENCE story_events_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.story_events_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.story_events_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.story_events_id_seq TO service_role;
-GRANT ALL ON SEQUENCE public.story_events_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE story_page_voices; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.story_page_voices TO anon;
+GRANT ALL ON TABLE public.story_page_voices TO authenticated;
 GRANT ALL ON TABLE public.story_page_voices TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.story_page_voices TO app_rw;
 
 
 --
 -- Name: TABLE story_pages; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.story_pages TO anon;
+GRANT ALL ON TABLE public.story_pages TO authenticated;
 GRANT ALL ON TABLE public.story_pages TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.story_pages TO app_rw;
 
 
 --
 -- Name: TABLE story_questions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.story_questions TO anon;
+GRANT ALL ON TABLE public.story_questions TO authenticated;
 GRANT ALL ON TABLE public.story_questions TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.story_questions TO app_rw;
 
 
 --
 -- Name: SEQUENCE student_code_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.student_code_seq TO anon;
+GRANT ALL ON SEQUENCE public.student_code_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.student_code_seq TO service_role;
-GRANT ALL ON SEQUENCE public.student_code_seq TO app_rw;
 
 
 --
 -- Name: TABLE student_lists; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.student_lists TO anon;
+GRANT ALL ON TABLE public.student_lists TO authenticated;
 GRANT ALL ON TABLE public.student_lists TO service_role;
-GRANT SELECT ON TABLE public.student_lists TO anon;
-GRANT SELECT ON TABLE public.student_lists TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.student_lists TO app_rw;
 
 
 --
 -- Name: TABLE student_video_feedback; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.student_video_feedback TO anon;
+GRANT ALL ON TABLE public.student_video_feedback TO authenticated;
 GRANT ALL ON TABLE public.student_video_feedback TO service_role;
-GRANT SELECT ON TABLE public.student_video_feedback TO anon;
-GRANT SELECT ON TABLE public.student_video_feedback TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.student_video_feedback TO app_rw;
 
 
 --
 -- Name: TABLE student_videos; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.student_videos TO anon;
+GRANT ALL ON TABLE public.student_videos TO authenticated;
 GRANT ALL ON TABLE public.student_videos TO service_role;
-GRANT SELECT ON TABLE public.student_videos TO anon;
-GRANT SELECT ON TABLE public.student_videos TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.student_videos TO app_rw;
 
 
 --
 -- Name: TABLE students; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.students TO anon;
+GRANT ALL ON TABLE public.students TO authenticated;
 GRANT ALL ON TABLE public.students TO service_role;
-GRANT SELECT ON TABLE public.students TO anon;
-GRANT SELECT ON TABLE public.students TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.students TO app_rw;
 
 
 --
 -- Name: TABLE subjects; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.subjects TO anon;
+GRANT ALL ON TABLE public.subjects TO authenticated;
 GRANT ALL ON TABLE public.subjects TO service_role;
-GRANT SELECT ON TABLE public.subjects TO anon;
-GRANT SELECT ON TABLE public.subjects TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.subjects TO app_rw;
 
 
 --
 -- Name: TABLE supervisor_remark_scores; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.supervisor_remark_scores TO anon;
+GRANT ALL ON TABLE public.supervisor_remark_scores TO authenticated;
 GRANT ALL ON TABLE public.supervisor_remark_scores TO service_role;
-GRANT SELECT ON TABLE public.supervisor_remark_scores TO anon;
-GRANT SELECT ON TABLE public.supervisor_remark_scores TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.supervisor_remark_scores TO app_rw;
 
 
 --
 -- Name: TABLE supervisor_remarks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.supervisor_remarks TO anon;
+GRANT ALL ON TABLE public.supervisor_remarks TO authenticated;
 GRANT ALL ON TABLE public.supervisor_remarks TO service_role;
-GRANT SELECT ON TABLE public.supervisor_remarks TO anon;
-GRANT SELECT ON TABLE public.supervisor_remarks TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.supervisor_remarks TO app_rw;
 
 
 --
 -- Name: TABLE teacher_attendance_records; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_attendance_records TO anon;
+GRANT ALL ON TABLE public.teacher_attendance_records TO authenticated;
 GRANT ALL ON TABLE public.teacher_attendance_records TO service_role;
-GRANT SELECT ON TABLE public.teacher_attendance_records TO anon;
-GRANT SELECT ON TABLE public.teacher_attendance_records TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.teacher_attendance_records TO app_rw;
 
 
 --
 -- Name: TABLE teacher_facts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_facts TO anon;
+GRANT ALL ON TABLE public.teacher_facts TO authenticated;
 GRANT ALL ON TABLE public.teacher_facts TO service_role;
-GRANT SELECT ON TABLE public.teacher_facts TO anon;
-GRANT SELECT ON TABLE public.teacher_facts TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.teacher_facts TO app_rw;
 
 
 --
 -- Name: TABLE teacher_nudges; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_nudges TO anon;
+GRANT ALL ON TABLE public.teacher_nudges TO authenticated;
 GRANT ALL ON TABLE public.teacher_nudges TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.teacher_nudges TO app_rw;
 
 
 --
 -- Name: TABLE teacher_progress; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_progress TO anon;
+GRANT ALL ON TABLE public.teacher_progress TO authenticated;
 GRANT ALL ON TABLE public.teacher_progress TO service_role;
-GRANT SELECT ON TABLE public.teacher_progress TO anon;
-GRANT SELECT ON TABLE public.teacher_progress TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.teacher_progress TO app_rw;
-
-
---
--- Name: TABLE teacher_reminder_optouts; Type: ACL; Schema: public; Owner: -
---
-
-GRANT ALL ON TABLE public.teacher_reminder_optouts TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.teacher_reminder_optouts TO app_rw;
 
 
 --
 -- Name: TABLE teacher_training_assignments; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_training_assignments TO anon;
+GRANT ALL ON TABLE public.teacher_training_assignments TO authenticated;
 GRANT ALL ON TABLE public.teacher_training_assignments TO service_role;
-GRANT SELECT ON TABLE public.teacher_training_assignments TO anon;
-GRANT SELECT ON TABLE public.teacher_training_assignments TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.teacher_training_assignments TO app_rw;
 
 
 --
 -- Name: TABLE teacher_training_progress; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_training_progress TO anon;
+GRANT ALL ON TABLE public.teacher_training_progress TO authenticated;
 GRANT ALL ON TABLE public.teacher_training_progress TO service_role;
-GRANT SELECT ON TABLE public.teacher_training_progress TO anon;
-GRANT SELECT ON TABLE public.teacher_training_progress TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.teacher_training_progress TO app_rw;
 
 
 --
 -- Name: TABLE textbook_pages; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.textbook_pages TO anon;
+GRANT ALL ON TABLE public.textbook_pages TO authenticated;
 GRANT ALL ON TABLE public.textbook_pages TO service_role;
-GRANT SELECT ON TABLE public.textbook_pages TO anon;
-GRANT SELECT ON TABLE public.textbook_pages TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.textbook_pages TO app_rw;
 
 
 --
 -- Name: TABLE textbook_toc; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.textbook_toc TO anon;
+GRANT ALL ON TABLE public.textbook_toc TO authenticated;
 GRANT ALL ON TABLE public.textbook_toc TO service_role;
-GRANT SELECT ON TABLE public.textbook_toc TO anon;
-GRANT SELECT ON TABLE public.textbook_toc TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.textbook_toc TO app_rw;
 
 
 --
 -- Name: TABLE textbooks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.textbooks TO anon;
+GRANT ALL ON TABLE public.textbooks TO authenticated;
 GRANT ALL ON TABLE public.textbooks TO service_role;
-GRANT SELECT ON TABLE public.textbooks TO anon;
-GRANT SELECT ON TABLE public.textbooks TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.textbooks TO app_rw;
 
 
 --
 -- Name: TABLE training_assessment_answers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_assessment_answers TO anon;
+GRANT ALL ON TABLE public.training_assessment_answers TO authenticated;
 GRANT ALL ON TABLE public.training_assessment_answers TO service_role;
-GRANT SELECT ON TABLE public.training_assessment_answers TO anon;
-GRANT SELECT ON TABLE public.training_assessment_answers TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_assessment_answers TO app_rw;
 
 
 --
 -- Name: TABLE training_assessment_attempts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_assessment_attempts TO anon;
+GRANT ALL ON TABLE public.training_assessment_attempts TO authenticated;
 GRANT ALL ON TABLE public.training_assessment_attempts TO service_role;
-GRANT SELECT ON TABLE public.training_assessment_attempts TO anon;
-GRANT SELECT ON TABLE public.training_assessment_attempts TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_assessment_attempts TO app_rw;
 
 
 --
 -- Name: TABLE training_certificates; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_certificates TO anon;
+GRANT ALL ON TABLE public.training_certificates TO authenticated;
 GRANT ALL ON TABLE public.training_certificates TO service_role;
-GRANT SELECT ON TABLE public.training_certificates TO anon;
-GRANT SELECT ON TABLE public.training_certificates TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_certificates TO app_rw;
 
 
 --
 -- Name: TABLE training_content_change_events; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_content_change_events TO anon;
+GRANT ALL ON TABLE public.training_content_change_events TO authenticated;
 GRANT ALL ON TABLE public.training_content_change_events TO service_role;
-GRANT SELECT ON TABLE public.training_content_change_events TO anon;
-GRANT SELECT ON TABLE public.training_content_change_events TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_content_change_events TO app_rw;
 
 
 --
 -- Name: TABLE training_courses; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_courses TO anon;
+GRANT ALL ON TABLE public.training_courses TO authenticated;
 GRANT ALL ON TABLE public.training_courses TO service_role;
-GRANT SELECT ON TABLE public.training_courses TO anon;
-GRANT SELECT ON TABLE public.training_courses TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_courses TO app_rw;
 
 
 --
 -- Name: SEQUENCE training_courses_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.training_courses_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.training_courses_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.training_courses_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.training_courses_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.training_courses_id_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.training_courses_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE training_grand_quizzes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_grand_quizzes TO anon;
+GRANT ALL ON TABLE public.training_grand_quizzes TO authenticated;
 GRANT ALL ON TABLE public.training_grand_quizzes TO service_role;
-GRANT SELECT ON TABLE public.training_grand_quizzes TO anon;
-GRANT SELECT ON TABLE public.training_grand_quizzes TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_grand_quizzes TO app_rw;
 
 
 --
 -- Name: SEQUENCE training_grand_quizzes_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.training_grand_quizzes_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.training_grand_quizzes_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.training_grand_quizzes_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.training_grand_quizzes_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.training_grand_quizzes_id_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.training_grand_quizzes_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE training_levels; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_levels TO anon;
+GRANT ALL ON TABLE public.training_levels TO authenticated;
 GRANT ALL ON TABLE public.training_levels TO service_role;
-GRANT SELECT ON TABLE public.training_levels TO anon;
-GRANT SELECT ON TABLE public.training_levels TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_levels TO app_rw;
 
 
 --
 -- Name: SEQUENCE training_levels_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.training_levels_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.training_levels_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.training_levels_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.training_levels_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.training_levels_id_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.training_levels_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE training_modules; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_modules TO anon;
+GRANT ALL ON TABLE public.training_modules TO authenticated;
 GRANT ALL ON TABLE public.training_modules TO service_role;
-GRANT SELECT ON TABLE public.training_modules TO anon;
-GRANT SELECT ON TABLE public.training_modules TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_modules TO app_rw;
 
 
 --
 -- Name: SEQUENCE training_modules_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.training_modules_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.training_modules_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.training_modules_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.training_modules_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.training_modules_id_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.training_modules_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE training_program_scopes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_program_scopes TO anon;
+GRANT ALL ON TABLE public.training_program_scopes TO authenticated;
 GRANT ALL ON TABLE public.training_program_scopes TO service_role;
-GRANT SELECT ON TABLE public.training_program_scopes TO anon;
-GRANT SELECT ON TABLE public.training_program_scopes TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_program_scopes TO app_rw;
 
 
 --
 -- Name: TABLE training_programs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_programs TO anon;
+GRANT ALL ON TABLE public.training_programs TO authenticated;
 GRANT ALL ON TABLE public.training_programs TO service_role;
-GRANT SELECT ON TABLE public.training_programs TO anon;
-GRANT SELECT ON TABLE public.training_programs TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_programs TO app_rw;
 
 
 --
 -- Name: TABLE training_questions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_questions TO anon;
+GRANT ALL ON TABLE public.training_questions TO authenticated;
 GRANT ALL ON TABLE public.training_questions TO service_role;
-GRANT SELECT ON TABLE public.training_questions TO anon;
-GRANT SELECT ON TABLE public.training_questions TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_questions TO app_rw;
 
 
 --
 -- Name: SEQUENCE training_questions_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.training_questions_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.training_questions_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.training_questions_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.training_questions_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.training_questions_id_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.training_questions_id_seq TO app_rw;
+
+
+--
+-- Name: TABLE training_sync_runs; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.training_sync_runs TO anon;
+GRANT ALL ON TABLE public.training_sync_runs TO authenticated;
+GRANT ALL ON TABLE public.training_sync_runs TO service_role;
 
 
 --
 -- Name: TABLE training_vendors; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_vendors TO anon;
+GRANT ALL ON TABLE public.training_vendors TO authenticated;
 GRANT ALL ON TABLE public.training_vendors TO service_role;
-GRANT SELECT ON TABLE public.training_vendors TO anon;
-GRANT SELECT ON TABLE public.training_vendors TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.training_vendors TO app_rw;
 
 
 --
 -- Name: TABLE user_feature_first_use; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.user_feature_first_use TO anon;
+GRANT ALL ON TABLE public.user_feature_first_use TO authenticated;
 GRANT ALL ON TABLE public.user_feature_first_use TO service_role;
-GRANT SELECT ON TABLE public.user_feature_first_use TO anon;
-GRANT SELECT ON TABLE public.user_feature_first_use TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.user_feature_first_use TO app_rw;
 
 
 --
 -- Name: TABLE v_exam_bank_chapters; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.v_exam_bank_chapters TO anon;
+GRANT ALL ON TABLE public.v_exam_bank_chapters TO authenticated;
 GRANT ALL ON TABLE public.v_exam_bank_chapters TO service_role;
-GRANT SELECT ON TABLE public.v_exam_bank_chapters TO anon;
-GRANT SELECT ON TABLE public.v_exam_bank_chapters TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.v_exam_bank_chapters TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.v_exam_bank_chapters TO app_rw;
 
 
 --
 -- Name: TABLE v_exam_bank_grades; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.v_exam_bank_grades TO anon;
+GRANT ALL ON TABLE public.v_exam_bank_grades TO authenticated;
 GRANT ALL ON TABLE public.v_exam_bank_grades TO service_role;
-GRANT SELECT ON TABLE public.v_exam_bank_grades TO anon;
-GRANT SELECT ON TABLE public.v_exam_bank_grades TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.v_exam_bank_grades TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.v_exam_bank_grades TO app_rw;
 
 
 --
 -- Name: TABLE v_exam_bank_subjects; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.v_exam_bank_subjects TO anon;
+GRANT ALL ON TABLE public.v_exam_bank_subjects TO authenticated;
 GRANT ALL ON TABLE public.v_exam_bank_subjects TO service_role;
-GRANT SELECT ON TABLE public.v_exam_bank_subjects TO anon;
-GRANT SELECT ON TABLE public.v_exam_bank_subjects TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.v_exam_bank_subjects TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.v_exam_bank_subjects TO app_rw;
 
 
 --
 -- Name: TABLE v_supervisor_remark_scores; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.v_supervisor_remark_scores TO anon;
+GRANT ALL ON TABLE public.v_supervisor_remark_scores TO authenticated;
 GRANT ALL ON TABLE public.v_supervisor_remark_scores TO service_role;
-GRANT SELECT ON TABLE public.v_supervisor_remark_scores TO anon;
-GRANT SELECT ON TABLE public.v_supervisor_remark_scores TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.v_supervisor_remark_scores TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.v_supervisor_remark_scores TO app_rw;
 
 
 --
 -- Name: TABLE video_quiz_deliveries; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.video_quiz_deliveries TO anon;
+GRANT ALL ON TABLE public.video_quiz_deliveries TO authenticated;
 GRANT ALL ON TABLE public.video_quiz_deliveries TO service_role;
-GRANT SELECT ON TABLE public.video_quiz_deliveries TO anon;
-GRANT SELECT ON TABLE public.video_quiz_deliveries TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.video_quiz_deliveries TO app_rw;
 
 
 --
 -- Name: TABLE video_reco_events; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.video_reco_events TO anon;
+GRANT ALL ON TABLE public.video_reco_events TO authenticated;
 GRANT ALL ON TABLE public.video_reco_events TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.video_reco_events TO app_rw;
 
 
 --
 -- Name: TABLE video_recommendations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.video_recommendations TO anon;
+GRANT ALL ON TABLE public.video_recommendations TO authenticated;
 GRANT ALL ON TABLE public.video_recommendations TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.video_recommendations TO app_rw;
 
 
 --
 -- Name: TABLE video_tasks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.video_tasks TO anon;
+GRANT ALL ON TABLE public.video_tasks TO authenticated;
 GRANT ALL ON TABLE public.video_tasks TO service_role;
-GRANT SELECT ON TABLE public.video_tasks TO anon;
-GRANT SELECT ON TABLE public.video_tasks TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.video_tasks TO app_rw;
 
 
 --
 -- Name: TABLE videos; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.videos TO anon;
+GRANT ALL ON TABLE public.videos TO authenticated;
 GRANT ALL ON TABLE public.videos TO service_role;
-GRANT SELECT ON TABLE public.videos TO anon;
-GRANT SELECT ON TABLE public.videos TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.videos TO app_rw;
 
 
 --
 -- Name: SEQUENCE wcpm_percentiles_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.wcpm_percentiles_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.wcpm_percentiles_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.wcpm_percentiles_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.wcpm_percentiles_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.wcpm_percentiles_id_seq TO authenticated;
-GRANT ALL ON SEQUENCE public.wcpm_percentiles_id_seq TO app_rw;
 
 
 --
 -- Name: TABLE wcpm_percentiles; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.wcpm_percentiles TO anon;
+GRANT ALL ON TABLE public.wcpm_percentiles TO authenticated;
 GRANT ALL ON TABLE public.wcpm_percentiles TO service_role;
-GRANT SELECT ON TABLE public.wcpm_percentiles TO anon;
-GRANT SELECT ON TABLE public.wcpm_percentiles TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.wcpm_percentiles TO app_rw;
 
 
 --
 -- Name: TABLE web_quiz_challenge_runs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.web_quiz_challenge_runs TO anon;
+GRANT ALL ON TABLE public.web_quiz_challenge_runs TO authenticated;
 GRANT ALL ON TABLE public.web_quiz_challenge_runs TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.web_quiz_challenge_runs TO app_rw;
 
 
 --
 -- Name: TABLE web_quiz_live_read_keys; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.web_quiz_live_read_keys TO anon;
+GRANT ALL ON TABLE public.web_quiz_live_read_keys TO authenticated;
 GRANT ALL ON TABLE public.web_quiz_live_read_keys TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.web_quiz_live_read_keys TO app_rw;
 
 
 --
 -- Name: TABLE web_quiz_push_subscriptions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.web_quiz_push_subscriptions TO anon;
+GRANT ALL ON TABLE public.web_quiz_push_subscriptions TO authenticated;
 GRANT ALL ON TABLE public.web_quiz_push_subscriptions TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.web_quiz_push_subscriptions TO app_rw;
 
 
 --
 -- Name: TABLE web_quiz_strip_weekly; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.web_quiz_strip_weekly TO anon;
+GRANT ALL ON TABLE public.web_quiz_strip_weekly TO authenticated;
 GRANT ALL ON TABLE public.web_quiz_strip_weekly TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.web_quiz_strip_weekly TO app_rw;
 
 
 --
 -- Name: TABLE website_visits; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.website_visits TO anon;
+GRANT ALL ON TABLE public.website_visits TO authenticated;
 GRANT ALL ON TABLE public.website_visits TO service_role;
-GRANT SELECT ON TABLE public.website_visits TO anon;
-GRANT SELECT ON TABLE public.website_visits TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.website_visits TO app_rw;
-
-
---
--- Name: TABLE whatsapp_feedback; Type: ACL; Schema: public; Owner: -
---
-
-GRANT ALL ON TABLE public.whatsapp_feedback TO service_role;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.whatsapp_feedback TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.whatsapp_feedback TO app_rw;
 
 
 --
 -- Name: TABLE mv_users_activity; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.mv_users_activity TO anon;
+GRANT ALL ON TABLE public.mv_users_activity TO authenticated;
 GRANT ALL ON TABLE public.mv_users_activity TO service_role;
-GRANT SELECT ON TABLE public.mv_users_activity TO anon;
-GRANT SELECT ON TABLE public.mv_users_activity TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.mv_users_activity TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.mv_users_activity TO app_rw;
 
 
 --
 -- Name: TABLE mv_view_refresh_status; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.mv_view_refresh_status TO anon;
+GRANT ALL ON TABLE public.mv_view_refresh_status TO authenticated;
 GRANT ALL ON TABLE public.mv_view_refresh_status TO service_role;
-GRANT SELECT ON TABLE public.mv_view_refresh_status TO anon;
-GRANT SELECT ON TABLE public.mv_view_refresh_status TO authenticated;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.mv_view_refresh_status TO app_owner;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.mv_view_refresh_status TO app_rw;
 
 
 --
 -- Name: DEFAULT PRIVILEGES FOR SEQUENCES; Type: DEFAULT ACL; Schema: public; Owner: -
 --
 
-ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
-ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA public GRANT ALL ON SEQUENCES TO app_rw;
-
-
---
--- Name: DEFAULT PRIVILEGES FOR SEQUENCES; Type: DEFAULT ACL; Schema: public; Owner: -
---
-
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO authenticated;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO app_owner;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO app_rw;
+
+
+--
+-- Name: DEFAULT PRIVILEGES FOR SEQUENCES; Type: DEFAULT ACL; Schema: public; Owner: -
+--
+
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON SEQUENCES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON SEQUENCES TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
+
+
+--
+-- Name: DEFAULT PRIVILEGES FOR FUNCTIONS; Type: DEFAULT ACL; Schema: public; Owner: -
+--
+
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON FUNCTIONS TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON FUNCTIONS TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON FUNCTIONS TO service_role;
+
+
+--
+-- Name: DEFAULT PRIVILEGES FOR FUNCTIONS; Type: DEFAULT ACL; Schema: public; Owner: -
+--
+
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON FUNCTIONS TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON FUNCTIONS TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON FUNCTIONS TO service_role;
 
 
 --
 -- Name: DEFAULT PRIVILEGES FOR TABLES; Type: DEFAULT ACL; Schema: public; Owner: -
 --
 
-ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA public GRANT ALL ON TABLES TO service_role;
-ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA public GRANT SELECT,INSERT,DELETE,UPDATE ON TABLES TO app_rw;
-
-
---
--- Name: DEFAULT PRIVILEGES FOR TABLES; Type: DEFAULT ACL; Schema: public; Owner: -
---
-
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON TABLES TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON TABLES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON TABLES TO service_role;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT,INSERT,DELETE,UPDATE ON TABLES TO app_owner;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT,INSERT,DELETE,UPDATE ON TABLES TO app_rw;
+
+
+--
+-- Name: DEFAULT PRIVILEGES FOR TABLES; Type: DEFAULT ACL; Schema: public; Owner: -
+--
+
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO service_role;
 
 
 --
