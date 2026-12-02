@@ -1,0 +1,2 @@
+{"ts":"2026-12-02T02:43:56Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,lesson-plan,coaching spec_sync=true","sha":"e848d081fd2c","branch":"bd-x0339t-lp-offer-builds-off","user":"Haroon Yasin"}
+{"ts":"2026-12-02T02:44:03Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training,lesson-plan,coaching spec_sync=true","sha":"e848d081fd2c","branch":"bd-x0339t-lp-offer-builds-off","user":"Haroon Yasin"}
