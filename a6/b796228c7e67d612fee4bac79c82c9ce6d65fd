@@ -1,1 +1,2 @@
 {"ts":"2026-12-01T06:59:43Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.0 in: impact.py spec_quality.py","sha":"a6b796228c7e","branch":"bd-gz8uro-urdu-neutral","user":""}
+{"ts":"2026-12-02T03:42:45Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.9.2","sha":"a6b796228c7e","branch":"bd-gz8uro-urdu-neutral","user":""}
