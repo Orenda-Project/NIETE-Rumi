@@ -1010,8 +1010,9 @@ Feature: NIETE (ICT) Teacher Training
     # forced live; the behaviour is proven in tests/quiz/transcript-quiz-adjacent-terms.test.js. Content-driven:
     # read every Urdu line of the quiz for two English words side by side that are two different things. @wip.
 
-  @e2e @quiz @wip @draft @P1 @T54
+  @e2e @quiz @P1 @T54
   Scenario: A grade 1-5 maths quiz draws what the lesson drew, on at least three questions
+    # Verified on mock (2026-12-02, run 20261202-054944-4ec45e8-mock, commit 4ec45e8) — promoted by promote-auto
     Given the NIETE bot chat is open and a class quiz was made from a grade 1-3 maths lesson plan that counted with counters
     When a child opens the quiz from its link and answers every question
     Then at least three of its questions arrive with a picture, and never more than half of them
