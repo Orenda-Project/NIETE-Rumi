@@ -32,6 +32,7 @@ const { logEvent } = require('../../utils/structured-logger');
 const { resolveUx } = require('../../config/ux-strings');
 const FeatureIntro = require('../feature-intro.service');
 const Digest = require('./transcript-quiz-digest.service');
+const BuildSwitch = require('../../config/quiz-build-switch');
 const Funnel = require('./quiz-funnel');
 const { quizLanguageFor, teacherLanguageFor, canonicalSubject, formatLessonDate, topicFor, lessonLabel,
   needsLanguageAsk, languageAskButtons, languageAskBody } = require('./transcript-quiz-language');
@@ -220,6 +221,14 @@ async function markSkipped(quizId, reason, extra = {}) {
     .eq('id', quizId);
 }
 
+/** Does this lesson have a recording quiz that is more than a held offer? A failed read is "no" (logged). */
+async function hasQuizOfItsOwn(coachingSessionId) {
+  const { data, error } = await supabase.from('quizzes').select('status, meta')
+    .eq('coaching_session_id', coachingSessionId).eq('quiz_source', 'transcript').maybeSingle();
+  if (error) logToFile('⚠️ transcript quiz: existing quiz unreadable while builds are off', { coachingSessionId, error: error.message });
+  return Boolean(data) && !(data.status === 'skipped' && (data.meta || {}).skip_reason === ClosedWindow.HELD_REASON);
+}
+
 async function processOffer(coachingSessionId, payload = {}) {
   if (!enabled()) return { skipped: 'disabled' };
 
@@ -271,6 +280,22 @@ async function processOffer(coachingSessionId, payload = {}) {
     return { skipped: 'window_closed', heldPath };
   }
 
+  // quiz_new_builds (config/quiz-build-switch): off, the model call below is not made. Not tapped, it stops before
+  // the claim, so the lesson can still get a quiz later. Tapped in WhatsApp, a quiz that already exists answers as
+  // before (below); with none, or only a held row, the teacher is told and nothing is written. Tapped on the
+  // report page, the stop is saved on the claimed row, which is what the page reads.
+  const buildsOff = await BuildSwitch.newBuildsOff();
+  if (buildsOff && !page && !(accepted && await hasQuizOfItsOwn(coachingSessionId))) {
+    BuildSwitch.logStopped('offer', 'transcript');
+    if (accepted) {
+      await WhatsAppService.sendMessage(payload.phone || user.phone_number, resolveUx(
+        failureCopyKey(BuildSwitch.BUILDS_OFF, 'transcript'),
+        { language: teacherLanguageFor({ preferredLanguage: user.preferred_language }) },
+      ));
+    }
+    return { skipped: BuildSwitch.BUILDS_OFF };
+  }
+
   // quiz_offer_auto (bd-8267ps): the window is open, so the quiz is written and handed off with its children's
   // link on the same yes path as the report tap, without the Yes / Not now ask. Off = the offer, as before.
   const auto = !accepted && await require('./transcript-quiz-auto').on();
@@ -305,6 +330,15 @@ async function processOffer(coachingSessionId, payload = {}) {
     await WhatsAppService.sendMessage(payload.phone || user.phone_number,
       resolveUx(failureCopyKey(reason, 'transcript'), { language: lang }));
   };
+
+  // Off, and the row was claimed or taken back: save the stop there and give the page's retry back. Tapped in
+  // WhatsApp, this is only reached when the quiz it had was removed between the two reads.
+  if (buildsOff) {
+    await markSkipped(quizId, BuildSwitch.BUILDS_OFF, BuildSwitch.giveBackTry(pageMark, { page }));
+    BuildSwitch.logStopped('offer', 'transcript');
+    await tellSkip(BuildSwitch.BUILDS_OFF);
+    return { skipped: BuildSwitch.BUILDS_OFF, quizId };
+  }
 
   let result;
   try {
