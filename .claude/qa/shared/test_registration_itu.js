@@ -121,6 +121,19 @@ async function t(name, fn) {
     assert.deepStrictEqual(M.dataKeysOf({ dataKeys: () => ({ ok: true, watch: { users: { owner: 'id' } } }) }), { ok: true, watch: { users: { owner: 'id' } } });
   });
 
+  await t('the walk\'s fresh number never collides with an Is-this-you tester (bd-kbo9h0.19.1)', () => {
+    // The walk (R01–R22) needs a number nobody registered; "Is this you?" runs first and registers testers 0–9.
+    // Tester 9 was the walk's number until registration-itu took 9 and 0 too, and R01 then met "Update your details".
+    const R = require('./features/registration.cjs');
+    for (const driver of ['923006477804', '923001996935', '923009747218']) {
+      const walk = R.walkPhone(driver);
+      const taken = [];
+      for (let k = 0; k <= 9; k++) { const p = M.phonesFor(driver, k); taken.push(p.me, p.other); }
+      if (taken.includes(walk)) throw new Error('walk number ' + walk + ' is an Is-this-you tester for ' + driver);
+      if (!/^\d{12}$/.test(walk)) throw new Error('walk number is not 12 digits: ' + walk);
+    }
+  });
+
   console.log(`${n} test(s), ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })();

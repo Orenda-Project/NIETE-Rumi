@@ -578,6 +578,23 @@ Feature: NIETE (ICT) Teacher Training
     # The Flow's LP_FLOW_FAILURE_RESULT.source_off = tqFlowResultsFailedLpStart (+ tqFlowResultsLater while off).
     # @config-gated: the switch has to be flipped on one service and not another. @wip.
 
+  @e2e @quiz @negative @config-gated @wip @draft @P2 @T1257
+  Scenario: With new quizzes switched off, mine is not started and I am told why; my earlier quiz still works, and I can make it once they are back on
+    Given the NIETE bot chat is open, I have a quiz that was already sent, and new quizzes are switched off
+    When I pick a recorded lesson without a quiz in /quiz
+    Then the bot says it could not start the quiz, that the problem was on its side and not my recording, and to try again from /quiz a little later
+    And no quiz is sent
+    But my earlier quiz is still listed, and Resend link still works for it
+    When new quizzes are switched back on and I pick the same lesson in /quiz
+    Then the bot says it is making the quiz now, and the quiz arrives
+    # app_settings quiz_new_builds = "off" (config/quiz-build-switch; no row, any other value or a failed read = on).
+    # Checked in the generate step (every source, before the daily cap, the cache and any model call), in the recording
+    # offer (its digest calls the model before any quiz job), in the retest sweep, and before the 15:00 lesson-plan offer
+    # is sent (skipped as builds_off, so no one is offered a quiz that cannot be made). Fails as builds_off: a recording
+    # says tqCouldNotStartLater, a lesson plan lpQuizCouldNotStartLater; evening rounds and untapped offers are silent.
+    # A build already past the check finishes. A stopped one gives back its /quiz remake, page retry or round try.
+    # tests/quiz/quiz-build-switch*.test.js. @config-gated: the setting has to be changed on a test environment. @wip.
+
   @e2e @quiz @copy @P2 @T74
   Scenario: The line after a quiz is sent says when the class report really comes
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
@@ -993,8 +1010,9 @@ Feature: NIETE (ICT) Teacher Training
     # forced live; the behaviour is proven in tests/quiz/transcript-quiz-adjacent-terms.test.js. Content-driven:
     # read every Urdu line of the quiz for two English words side by side that are two different things. @wip.
 
-  @e2e @quiz @wip @draft @P1 @T54
+  @e2e @quiz @P1 @T54
   Scenario: A grade 1-5 maths quiz draws what the lesson drew, on at least three questions
+    # Verified on mock (2026-12-02, run 20261202-054944-4ec45e8-mock, commit 4ec45e8) — promoted by promote-auto
     Given the NIETE bot chat is open and a class quiz was made from a grade 1-3 maths lesson plan that counted with counters
     When a child opens the quiz from its link and answers every question
     Then at least three of its questions arrive with a picture, and never more than half of them
@@ -3361,7 +3379,7 @@ Feature: NIETE (ICT) Teacher Training
   # it. Behind app_settings web_quiz_keep_attempts (only JSON true is on). Nothing a child or
   # teacher sees changes; proven in bot/tests/quiz/web-quiz/quiz-attempt-log-finish.test.js.
 
-  # ── practice for the child's test (A/B test ict-quiz-practice-door, arm B) ─────────────
+  # ── practice for the child's test (A/B test ict-quiz-practice-door-r2, arm B; restarted 1 Dec 2026) ─────────────
   # After a G1-5 English lesson-plan quiz from a teacher's link, arm B's finish screen offers
   # "Practise for your test": rounds of 5 fresh questions, missed skills first, then topics the
   # child picks, worked answers from the lesson plan only. Behind app_settings
@@ -3385,7 +3403,7 @@ Feature: NIETE (ICT) Teacher Training
   @quiz @config-gated @no-mock-driver @wip @draft @P2 @T951
   Scenario: With the switch on, a child in arm A sees no door
     Given app_settings "ab_quiz_practice_door" is true
-    And the child's phone group is drawn into arm A of "ict-quiz-practice-door"
+    And the child's phone group is drawn into arm A of "ict-quiz-practice-door-r2"
     When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
     Then the result screen is today's, with no "Practise for your test" door
     And a maths or science quiz, a grade 6 quiz or a friend's challenge never shows the door either
@@ -3408,13 +3426,18 @@ Feature: NIETE (ICT) Teacher Training
   # @T953 was @T1255 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
   @quiz @config-gated @no-mock-driver @data @wip @draft @P2 @T953
   Scenario: Two phones that share a child get the same practice arm
-    Given app_settings "ab_quiz_practice_door" is true and "ict-quiz-practice-door" is in the A/B registry
+    Given app_settings "ab_quiz_practice_door" is true and "ict-quiz-practice-door-r2" is in the A/B registry
     And a child plays on her mother's phone and on her father's phone, both bound to her
     When she finishes a lesson quiz on either phone
     Then both phones show the same arm, because the arm is drawn for the phone group, not the phone
     And the arm is recorded once for that phone group
+    And a child with no phone bound to her is grouped by the phone she plays the quiz on, so two siblings
+      sharing one unbound phone get the same arm and the second sibling is not drawn again
+    And a child who already has an arm keeps it
     But until the test is in the registry, only children named in force_b get arm B and nothing is recorded
     # ADDED 2026-11-27 (bd-ek4vxb.1): phone_group unit (bd-d68a8k); data — one ab_assignment row per group.
+    # UPDATED 2026-12-01 (bd-ek4vxb.4): none of the first 63 draws had a binding, so each child was drawn alone;
+    # the group key is now binding -> quiz_sessions.device_ref -> child id. Unit: bot/tests/quiz/test-practice/arm.test.js.
     # Unit: bot/tests/quiz/test-practice/arm.test.js, door-seam.test.js.
 
   # @T954 was @T1256 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
@@ -3426,3 +3449,14 @@ Feature: NIETE (ICT) Teacher Training
     And no day-3 follow-up quiz is made from a practice round
     # ADDED 2026-11-27 (bd-ek4vxb.1): practice rows carry status 'skipped', which every teacher view and the
     # retest sweep filter out. Unit: bot/tests/quiz/test-practice/pool-ledger.test.js.
+
+  @quiz @config-gated @no-mock-driver @data @wip @draft @P2 @T955
+  Scenario: After the restart, a child's arm from the first run is never reused
+    Given a child was drawn into arm B of "ict-quiz-practice-door" between 28 Nov and 1 Dec 2026
+    And app_settings "ab_quiz_practice_door" is true and only "ict-quiz-practice-door-r2" is in the A/B registry
+    When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
+    Then the child is drawn again under "ict-quiz-practice-door-r2" and sees the door only if that draw is B
+    And the first-run row stays in the ledger, untouched, and is never read
+    But while the registry still names only "ict-quiz-practice-door", no child sees the door and nothing is recorded
+    # ADDED 2026-12-01 (bd-ek4vxb.5.3): restart with a new test id and salt (ict-quiz-practice-door-r2:2026-12:v1)
+    # because the first run broke the frozen plan. Unit: bot/tests/quiz/test-practice/door-seam.test.js, arm.test.js.

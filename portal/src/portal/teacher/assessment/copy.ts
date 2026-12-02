@@ -351,6 +351,9 @@ export const ASSESSMENT_V2_COPY = {
     if (runs.length === 0) return '';
     return `${runs.length === 1 && !runs[0].includes('–') ? 'Unit' : 'Units'} ${runs.join(', ')}`;
   },
+  // AG row 32: the Syllabus row's action, so a teacher who has not finished the book sees the paper takes her chapters.
+  chooseChapters: 'Choose chapters',
+  untickHint: 'Untick chapters not taught yet · FDE sections and marks stay',
   fullRehearsal: 'For the full rehearsal, select the FDE syllabus',
   useFdeSyllabus: 'Use FDE syllabus',
   insideCustom: (scope: string) => `Covers ${scope}; every section set from these units`,
@@ -701,6 +704,9 @@ export const ASSESSMENT_V2_COPY_UR: Words<typeof ASSESSMENT_V2_COPY> = {
     const runs = unitRuns(units);
     return runs.length ? `یونٹ ${runs.join('، ')}` : '';
   },
+  // Needs fluent-Urdu review.
+  chooseChapters: 'ابواب چنیں',
+  untickHint: 'جو ابواب ابھی نہیں پڑھائے ان کا نشان ہٹائیں · حصے اور نمبر FDE والے رہیں گے',
   fullRehearsal: 'مکمل مشق کے لیے FDE نصاب چنیں',
   useFdeSyllabus: 'FDE نصاب چنیں',
   insideCustom: (scope: string) => `احاطہ: ${scope}؛ ہر حصہ انہی سے`,
@@ -773,5 +779,7 @@ export const COPY_ENTRY: CopyEntry = {
     // Topics: the question and the two choices' one-line explanations.
     'topicsAsk', 'wholeChapterSub', 'chooseTopicsSub',
     // The answer-key warning under the paper's actions: one sentence, not a label (bd-e5n2jf).
-    'checkAnswers'],
+    'checkAnswers',
+    // AG row 32: the line over the board paper's chapter list (untick what is not taught yet).
+    'untickHint'],
 };

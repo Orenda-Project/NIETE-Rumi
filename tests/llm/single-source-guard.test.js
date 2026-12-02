@@ -151,7 +151,7 @@ const TODAY = {
   // bd-gr4fy.15: split out of completeJson's one label; until then it ran exactly completeJson's model.
   'coaching.observeDebrief': () => 'gpt-6-luna',
   // bd-08qvls.1: split out of completeJson's one label; until then it ran exactly completeJson's model.
-  'observe2.moments': () => 'gpt-5-mini-2025-08-07',
+  'observe2.moments': () => 'gpt-6-luna', // bd-lk7e3f.31.9
   'coaching.fidelityFallback': () => 'gpt-4o-mini',
   'coaching.enhance': () => 'gpt-6-luna',
   'coaching.reflectiveQuestion': () => 'gpt-4o',
@@ -161,16 +161,17 @@ const TODAY = {
   'coaching.voiceDebrief': () => 'gpt-4o',
   'coaching.acknowledgement': () => 'gpt-6-luna',
   'coaching.narrative': () => 'gpt-6.1-terra',
-  'coaching.commitmentCard': () => 'gpt-5-mini-2025-08-07',
-  'coaching.cardLocalise': () => 'gpt-5-mini-2025-08-07',
+  // bd-lk7e3f.31.9: off gpt-5-mini before its 11 Dec 2026 shutdown (tests/llm/gpt5-mini-replacement.test.js).
+  'coaching.commitmentCard': () => 'gpt-6-luna',
+  'coaching.cardLocalise': () => 'gpt-6-luna',
   'coaching.questionRouter': () => 'deepseek/deepseek-v3.2',
   // bd-gr4fy.12: split out of the router's one label; until then it ran exactly the router's model.
   'coaching.reflectiveCorpus': () => 'deepseek/deepseek-v3.2',
   'lp.extractUpload': () => process.env.LP_FIDELITY_MODEL || 'openai/gpt-5.6-luna',
   'lp.fidelity': () => process.env.LP_FIDELITY_MODEL || 'openai/gpt-5.6-luna',
-  'lp.extractVision': () => process.env.LP_EXTRACTION_VISION_MODEL || 'google/gemini-2.5-flash',
+  'lp.extractVision': () => process.env.LP_EXTRACTION_VISION_MODEL || 'google/gemini-3.1-flash-lite',
   'roster.extract': () => process.env.ROSTER_VISION_MODEL || 'google/gemini-3.1-flash-lite-preview',
-  'quiz.transcript': () => (process.env.TRANSCRIPT_QUIZ_MODEL || '').trim() || 'google/gemini-2.5-flash',
+  'quiz.transcript': () => (process.env.TRANSCRIPT_QUIZ_MODEL || '').trim() || 'google/gemini-3.7-flash',
   'quiz.keyVerify': () => (process.env.TRANSCRIPT_QUIZ_VERIFY_MODEL || '').trim() || 'anthropic/claude-sonnet-5',
   'quiz.generate': () => 'gpt-4o',
   'quiz.insight': () => 'gpt-4o-mini',

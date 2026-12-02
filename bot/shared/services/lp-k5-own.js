@@ -54,7 +54,9 @@ const NO_BOARD = new RegExp([
   // bd-snkn32.77 — "no need for a board", a board-free step, and a sign board in the book's picture: not her board.
   `${UR_B}\\s*کی\\s*ضرورت\\s*نہیں`,
   `${EN_B}-free\\b`,
-  '\\b(?:sign|notice|score|chess|card|dart)[ -]?board\\b',
+  // bd-ehz254.26 — a price, menu, bill or name board in the book's picture (prod 1 Dec): a shop sign too.
+  '\\b(?:sign|notice|score|chess|card|dart|price|menu|bill|name)[ -]?board\\b',
+  `(?:قیمتوں|قیمت|ریٹ|نام)\\s*(?:کا|کے)?\\s*${UR_B}`,
   // bd-ehz254.22 — the same signs in Urdu: a road-signs lesson was refused 3 times on prod, 30 Nov.
   `(?:ہدایتی|انتباہی|معلوماتی|اشاراتی|سائن|نوٹس|ٹریفک)\\s*${UR_B}`,
   `(?:ہدایت|ہدایات)\\s*دینے\\s*والے\\s*${UR_B}`,

@@ -10,6 +10,7 @@
  * account" per scenario with her name at that school (a distinct name each, so no scenario sees two matches), and
  * the per-account switch registration_is_this_you_enabled = [her user ids] (api.setAppSetting, put back at the end);
  * R32 also sets registration_is_this_you_include_active = [her user ids] (bd-apnnh2.28.2), put back the same way.
+ * R33 asks about a silent account with that setting off, and checks the check wording (bd-apnnh2.28.4).
  *
  * WHICH FORM. The lane's stored REGISTRATION_FLOW_ID is v5.1, the form published on the id the lane uses. v6 (with
  * IS_THIS_YOU) is stored beside it as flow id `e2e-registration-v6` (fixtures/flows/manifest.json); R24–R28 open the
@@ -254,6 +255,7 @@ const NAMES = {
   R30: "Searching a school's EMIS code links the account to that school",
   R31: 'A search that matches nothing offers only "My school isn\'t here"',
   R32: 'With accounts in use included, an account used in the last 30 days is asked about, and a Yes asks for a check',
+  R33: 'An account used before and quiet for over 30 days is asked about with a request for a check, and a Yes goes to a person',
 };
 const CHROME_LANE_IDS = ['R01', 'R02', 'R03', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'R13',
   'R14', 'R15', 'R16', 'R17', 'R18', 'R19', 'R20', 'R21', 'R22'];
@@ -267,7 +269,7 @@ async function drive({ api, rec, sleep, want }) {
   const res = { R23: ['DEFERRED', { reason: 'not driven yet: needs a never-offered number and the lesson-plan catalogue turn; covered by tests/registration/front-door-invite.test.js' }, 0],
     R31: ['BLOCKED', { reason: '@wip: not promoted to the lane (promotion is the spec owner\'s call, bd-q8wt5e); the same empty search is what R13 drives on the chrome lane' }, 0] };
   const r = (id) => { if (res[id] && want(id)) rec(id, NAMES[id], ...res[id]); };
-  const ids = ['R24', 'R25', 'R26', 'R27', 'R28', 'R29', 'R30', 'R32'].filter((id) => want(id));
+  const ids = ['R24', 'R25', 'R26', 'R27', 'R28', 'R29', 'R30', 'R32', 'R33'].filter((id) => want(id));
   if (!ids.length) return r;
   const it = makeItu({ api, sleep });
   const why = it.blocked();
@@ -357,6 +359,21 @@ async function drive({ api, rec, sleep, want }) {
       const ok = checkWording && Boolean(f.me && f.me.registration_completed) && kept(f, t) && f.greeting.endsWith(CHECKED)
         && Boolean(esc && esc.reason === 'record_active');
       return V(ok, { checkWording, completed: f.me && f.me.registration_completed, numbersKept: kept(f, t),
+        escalation: esc && esc.reason, greetingEnd: f.greeting.slice(-120) });
+    });
+    // R33 (bd-apnnh2.28.4): a silent account (last message 45 days ago), the include-active setting off: asked about
+    // with the check wording, never the promise to link, and a Yes goes to a person (record_used). Teacher 0: 1-9 are taken.
+    await run('R33', async () => {
+      const t = await it.newTeacher(0, 'Mehwish Iqbal', { otherLastMessageDaysAgo: 45 });
+      const p = await it.toAfterSchool(t);
+      if (p.screen !== 'IS_THIS_YOU') { t.u.closeFlow(); return V(false, { asked: false, screen: p.screen, err: p.err }); }
+      const checkWording = (p.text || '').includes('ask for it to be linked to this number');
+      const linkPromise = (p.text || '').includes('I’ll link it') || (p.text || '').includes("I'll link it");
+      const f = await it.finish(t, 'yes');
+      const esc = escalated(f);
+      const ok = checkWording && !linkPromise && Boolean(f.me && f.me.registration_completed) && kept(f, t)
+        && f.greeting.endsWith(CHECKED) && Boolean(esc && esc.reason === 'record_used');
+      return V(ok, { checkWording, linkPromise, completed: f.me && f.me.registration_completed, numbersKept: kept(f, t),
         escalation: esc && esc.reason, greetingEnd: f.greeting.slice(-120) });
     });
   } finally {

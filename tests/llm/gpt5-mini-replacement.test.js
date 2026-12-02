@@ -12,10 +12,20 @@
  *   coaching.observeDebrief   gpt-6-luna      the coach's debrief guide, feedback card and lesson-plan checks
  *   coaching.acknowledgement  gpt-6-luna      NOT checked: no input could be shown to be production's request
  *
- * coaching.pedagogy (bd-lk7e3f.31.7, held for a product decision): gpt-5.4-mini at low reasoning effort, the nearest of
- * eight arms on lesson scoring. It still moves the scores teachers see (3.2 points lower on 12 lessons, 3 bands down),
- * so its scoring request asks for `reasoning: { effort: 'low' }` and the session's recorded cost becomes what
- * OpenRouter billed, not an estimate at gpt-5-mini's rates.
+ * bd-lk7e3f.31.9 moves the last four, all to gpt-6-luna, NOT checked on these NIETE jobs (each runs only on a hand-back,
+ * the kill switch or a removed row: 17 Nov-1 Dec the card ran 2,362 times on Claude Sonnet 5 with 1 hand-back, the
+ * localisation 545 with 1, and the /observe2 moments and the video pick not at all); gpt-6-luna delivered the main
+ * bot's commitment card 8/8 as a backup:
+ *
+ *   coaching.commitmentCard   gpt-6-luna      the teacher's commitment card
+ *   coaching.cardLocalise     gpt-6-luna      the card moved into her language
+ *   observe2.moments          gpt-6-luna      the /observe2 moments and their label check
+ *   coaching.videoReco        gpt-6-luna      the training-video pick, at its own low reasoning effort
+ *
+ * coaching.pedagogy (bd-lk7e3f.31.7, a product decision): gpt-5.4-mini at low reasoning effort, the nearest of every arm
+ * tried on lesson scoring (Claude included). It still moves the scores teachers see (about 2-3 points lower on 12
+ * lessons, 3 bands down), so its scoring request asks for `reasoning: { effort: 'low' }` and the session's recorded cost
+ * becomes what OpenRouter billed, not an estimate at gpt-5-mini's rates.
  *
  * Everything below the network is real: the call sites, the client and the switch. Only OpenRouter's SDK, the settings
  * table and (for the acknowledgement) the transport around the reflection are stubbed. Pinned: each job's request
@@ -35,6 +45,10 @@ const MOVED_JOBS = {
   'coaching.completeJson': LUNA,
   'coaching.observeDebrief': LUNA,
   'coaching.acknowledgement': LUNA,
+  'coaching.commitmentCard': LUNA,
+  'coaching.cardLocalise': LUNA,
+  'observe2.moments': LUNA,
+  'coaching.videoReco': LUNA,
 };
 const REGISTRY = '../../bot/shared/config/model-registry';
 const HAIKU = 'anthropic/claude-haiku-5.5';
@@ -55,10 +69,14 @@ jest.mock('openai', () => function OpenAI() {
         content = JSON.stringify({
           strength_name: 'Wait time', strength_note: 'You waited.', horizon_title: 'Name one moment',
           horizon_note: 'Quote it.', moments: [], domain_whys: { A: 'A line.' },
+          commitment: 'I will wait five seconds after each question.', action: 'Count to five before naming anyone.',
         });
       } else if (params.max_completion_tokens === 16000) {
         content = JSON.stringify({ executive_summary: 'ok', domains: {} }); // the lesson-scoring call
       }
+      // The commitment card comes back incomplete, so the card falls back to its rule-based English card, which
+      // localisePair (coaching.cardLocalise) moves into an Urdu teacher's language: both call sites are reached.
+      if (!claude && JSON.stringify(params.messages).includes('leave space for the children')) content = '{}';
       return {
         id: 'chatcmpl-test', object: 'chat.completion', created: 0, model: params.model,
         choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: claude ? 'length' : 'stop' }],
@@ -82,7 +100,7 @@ function supabaseDouble() {
 }
 
 const SCRUBBED = ['OPENROUTER_API_KEY', 'OPENROUTER_API_KEY_FALLBACK', 'OPENAI_API_KEY', 'OPENAI_BASE_URL',
-  'LLM_PROVIDER', 'LLM_MODEL', 'LLM_JOB_MODELS', 'LLM_FALLBACK_OFF', 'E2E_CASSETTE'];
+  'LLM_PROVIDER', 'LLM_MODEL', 'LLM_JOB_MODELS', 'LLM_FALLBACK_OFF', 'E2E_CASSETTE', 'VIDEO_RECO_MODEL', 'VIDEO_RECO_REASONING'];
 const OLD_ENV = { ...process.env };
 afterEach(() => { process.env = { ...OLD_ENV }; });
 
@@ -187,7 +205,43 @@ const SITES = {
       await Svc.handleReflectiveResponse('cs-1', null, 'I wanted her to finish her thought.', 'text', 'en', { silent: true });
     },
   },
+  // coaching-card/commitment-card.service.js generateCommitmentCard: the card, then (its words came back in English
+  // for an Urdu teacher) localisePair, which moves them into her language
+  card: {
+    job: 'coaching.commitmentCard', model: LUNA, mark: 'leave space for the children',
+    keys: ['messages', 'model', 'response_format'],
+    drive: () => driveCard(),
+  },
+  localise: {
+    job: 'coaching.cardLocalise', model: LUNA, mark: 'Translate the following two teacher-coaching messages',
+    keys: ['messages', 'model', 'response_format'],
+    drive: () => driveCard(),
+  },
+  // observe2/moments.js defaultLlm: completeJson under the moments' own job, at its 16,000 tokens
+  moments: {
+    job: 'observe2.moments', model: LUNA, mark: 'MOMENTS-PROMPT',
+    keys: ['max_completion_tokens', 'messages', 'model', 'response_format'],
+    drive: () => gpt5().completeJson('MOMENTS-PROMPT: list the moments as JSON.',
+      { maxTokens: 16000, label: 'observe2.moments', job: 'observe2.moments' }),
+  },
+  // video-reco/select.js pick: completeJson at 4,000 with the job's own low reasoning effort
+  videoReco: {
+    job: 'coaching.videoReco', model: LUNA, mark: 'VIDEO-RECO-PROMPT',
+    keys: ['max_completion_tokens', 'messages', 'model', 'reasoning', 'response_format'],
+    drive: () => require('../../bot/shared/services/coaching/video-reco/select') // eslint-disable-line global-require
+      .pick({ prompt: 'VIDEO-RECO-PROMPT: pick one clip as JSON.' }),
+  },
 };
+
+function driveCard() {
+  // eslint-disable-next-line global-require
+  return require('../../bot/shared/services/coaching/coaching-card/commitment-card.service').generateCommitmentCard(
+    { framework: 'oecd', strengths: [{ title: 'Warm tone' }],
+      growth_opportunities: [{ area: 'Wait time', observation: 'She rephrased before the children finished', strategies: ['Pause after a question'] }] },
+    { questions: [{ question_number: '3', question: 'What will you try?', answer: 'I want to leave space for the children to think first.' }] },
+    'ur', { teacherName: 'Asha' },
+  );
+}
 
 /** The requests one drive of a site sent to OpenRouter, in order. */
 async function sent(site, opts) {
@@ -199,6 +253,7 @@ async function sent(site, opts) {
 // ---------------------------------------------------------------------------------------------------------------------
 describe('the registry', () => {
   test.each(Object.entries(MOVED_JOBS))('%s defaults to %s, a model id a settings row can also name', (job, model) => {
+    delete process.env.VIDEO_RECO_MODEL; // coaching.videoReco's own variable still overrides its default
     jest.resetModules();
     jest.dontMock(REGISTRY);
     const { modelFor, JOBS, isModel } = require(REGISTRY); // eslint-disable-line global-require
@@ -213,7 +268,7 @@ describe('the registry', () => {
     const { fallbackForJob, JOBS } = require(REGISTRY); // eslint-disable-line global-require
     for (const job of Object.keys(MOVED_JOBS)) {
       expect(String(fallbackForJob(job))).not.toMatch(/gpt-5-mini/);
-      expect(JOBS[job].env).toBeNull();
+      expect(JOBS[job].default).not.toMatch(/gpt-5-mini/);
     }
   });
 
@@ -277,6 +332,7 @@ describe('the switch', () => {
   test.each([
     ['narrative', HAIKU], ['sectionLines', HAIKU], ['enhance', HAIKU],
     ['observeDebrief', SONNET], ['acknowledgement', SONNET], ['notes', SONNET],
+    ['card', SONNET], ['localise', SONNET],
   ])('%s moved to %s by a settings row: a cut-off answer is handed back to its new model, the request untouched', async (site, claude) => {
     const { job, model } = SITES[site];
     const unmoved = await sent(site);

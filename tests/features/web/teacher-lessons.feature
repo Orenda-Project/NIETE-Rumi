@@ -184,8 +184,9 @@ Feature: Teacher lesson plans
   # Plans pages a teacher uses. Written by hand like the FLN block above; the web driver has no code for them yet
   # (@draft). Re-running the generator rewrites this file — carry this block over when it does.
 
-  @LDR01 @draft
+  @LDR01
   Scenario: A coach on the coach app opens Lesson Plans from the menu and reads a grade 1–5 plan
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 is off and the coach app v2 is on
     And demo coach 03000000901 is signed in
     When they open /portal/coach/training
@@ -209,8 +210,9 @@ Feature: Teacher lesson plans
     When they open a grade 9 plan
     Then the plan opens in the viewer, with no Start DC observation and no Send on WhatsApp
 
-  @LDR03 @draft
+  @LDR03
   Scenario: A teacher's Lesson Plans, and a principal's on the teacher app, are unchanged
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 is on and the coach app v2 is off
     And demo teacher 03000000911 is signed in
     When they open /portal/teacher/lessons
@@ -345,8 +347,9 @@ Feature: Teacher lesson plans
   # own". Written by hand like the blocks above; the web driver has no code for it yet (@draft): the demo stack cannot
   # turn portal_lp_make_own on. Pinned by StartChoice.test.tsx (portal). Carry this block over on a regenerate.
 
-  @OWN02 @draft @config-gated
+  @OWN02 @config-gated
   Scenario: The Lesson Plans first screen offers ready-made plans and Make my own as two separate choices
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given portal_teacher_v2 and portal_lp_make_own are true
     And demo teacher 03000000911 is signed in
     When she opens /portal/teacher/lessons
@@ -386,8 +389,9 @@ Feature: Teacher lesson plans
 
   # bd-2zopnc — operator, 16 Nov: Make my own and the "Made by a teacher" shelf are not live for GB. Pinned by
   # tests/portal/lp612-own-route.test.js, lp612-shelf-route.test.js, lp612-own-shelf-config-flag.test.js.
-  @OWN03 @draft @config-gated @negative
+  @OWN03 @config-gated @negative
   Scenario: A GB teacher gets neither Make my own nor the shelf, even with both switches on for teachers
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given portal_teacher_v2 is on and portal_lp_make_own and portal_lp_own_shelf are "teachers"
     And a GB teacher is signed in
     When she opens /portal/teacher/lessons
@@ -532,8 +536,9 @@ Feature: Teacher lesson plans
     And the bot logs share_send.sent with an itemRef naming the GB segment
 
   # bd-ain69z (23 Nov) — Send on WhatsApp removed for ICT and GB; GB still showed a grey one.
-  @GBS04 @draft @negative
+  @GBS04 @negative
   Scenario: A GB or ICT teacher's plan screen has no Send on WhatsApp, grey or green
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 is on
     And a GB teacher is signed in
     When she opens a ready GB grade 1 Urdu plan from Lesson Plans
@@ -541,8 +546,9 @@ Feature: Teacher lesson plans
     And there is no "Send on WhatsApp" and no "Not available yet" anywhere on it
     And the same holds for an ICT teacher opening a grade 1-5 plan
 
-  @GBS02 @draft @negative
+  @GBS02 @negative
   Scenario: When the reader cannot show a plan, it says which step failed in the logs
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 is on
     And demo teacher 03000000911 is signed in
     And the plan's file request fails or the plan cannot be drawn on her phone
@@ -643,8 +649,9 @@ Feature: Teacher lesson plans
   # TeacherPage now opens every new page at its top. Unit: portal/src/portal/teacher/TeacherPage.scroll.test.tsx.
   # Hand-written (@draft): the web driver has no scroll step yet.
   # @TL04 was @OWNSCROLL01 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
-  @TL04 @draft
+  @TL04
   Scenario: Make my own: after scrolling down Grade and subject, the chapter list opens at chapter 1
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 is on and Make my own is on for demo teacher 03000000911
     And demo teacher 03000000911 is signed in on a 360 px phone
     When she opens /portal/teacher/lessons/new?pick=own
@@ -657,8 +664,9 @@ Feature: Teacher lesson plans
   # Behind the LIST-ONLY app_settings key `portal_lp_own_goal_start` (a list of user ids). Component proof:
   # OwnPage.goal.test.tsx, GoalStep.test.tsx, state.goal.test.ts; server: tests/lp612/own-goal*.test.js,
   # tests/portal/lp612-own-goal-route.test.js, tests/portal/lp612-own-goal-config-flag.test.js.
-  @GOAL01 @draft @config-gated
+  @GOAL01 @config-gated
   Scenario: A listed teacher starts a plan from a learning goal and it is made with no textbook
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she opens Make my own on a Grades 6–12 chapter
     Then step 1 offers "Start from a learning goal or topic"
@@ -667,15 +675,17 @@ Feature: Teacher lesson plans
     Then her answers carry her goal and the lesson under it, with no textbook and no book pages
     And the Preparing page opens on her plan's id
 
-  @GOAL02 @draft @config-gated
+  @GOAL02 @config-gated
   Scenario: A typed topic with no lesson behind it is said plainly
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she types a topic no lesson of her grade shares a word with and taps Find
     Then she sees "Not found in your grade’s lessons. Try other words, or select a learning goal."
     And OK stays disabled
 
-  @GOAL03 @draft @config-gated @negative
+  @GOAL03 @config-gated @negative
   Scenario: A teacher not on the list never sees the goal start
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 and "portal_lp_make_own" are on for her, but she is not on "portal_lp_own_goal_start"
     When she opens Make my own on a Grades 6–12 chapter
     Then step 1 has no "Start from a learning goal or topic"
@@ -694,8 +704,9 @@ Feature: Teacher lesson plans
 
   # bd-snkn32.58.1, queue #155 A (Amena 19 Nov: "wrong flow, From textbook chapter OR Start from a learning goal").
   # Same LIST-ONLY switch. Component proof: OwnTwoStarts.test.tsx, GoalStep.test.tsx; server: tests/lp612/own-goal-skills.test.js.
-  @GOAL05 @draft @config-gated
+  @GOAL05 @config-gated
   Scenario: Make my own opens on two equal starts, and the goal start needs no chapter
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she taps "Make my own" on the Lesson Plans main page
     Then she sees two equal cards "From a textbook chapter" and "From a learning goal", and no class picker yet
@@ -713,8 +724,9 @@ Feature: Teacher lesson plans
     When she types "multiply" in "Search goals"
     Then only goals with that word are listed
 
-  @GOAL07 @draft @config-gated @negative
+  @GOAL07 @config-gated @negative
   Scenario: With the goal switch off, Make my own's first screen is unchanged
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the teacher app v2 and "portal_lp_make_own" are on for her, but she is not on "portal_lp_own_goal_start"
     When she taps "Make my own" on the Lesson Plans main page
     Then she sees Grade and subject, as before, with no "From a learning goal" card
@@ -817,8 +829,9 @@ Feature: Teacher lesson plans
     And in Urdu it reads "ریاضی"
 
   # bd-m8zwt1.8 / bd-m8zwt1.9 (queue #164 testing), pinned by PreparingPage.retry.test.tsx and Check.test.tsx.
-  @GOAL15 @draft @config-gated
+  @GOAL15 @config-gated
   Scenario: Try again after her own plan failed takes her back to her own answers
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given the demo teacher's own plan failed while it was being made
     When she taps "Try again" on the Preparing page
     Then she is on "Your plan" with the answers she gave
@@ -891,8 +904,9 @@ Feature: Teacher lesson plans
   # portal_lp_own_unit. Written by hand like the blocks above (@draft): the demo stack cannot turn the switch on.
   # Pinned by own/Unit.test.tsx and own/unitEdit.test.ts (portal), tests/lp612/own-unit-*.test.js and
   # tests/portal/lp-own-unit-route.test.js.
-  @OWN07 @draft @config-gated
+  @OWN07 @config-gated
   Scenario: A whole unit: chapters, period and pace give a day-by-day outline she can change and save
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given portal_lp_make_own and portal_lp_own_unit are on for demo teacher 03000000911
     And she is signed in
     When she opens Make my own and taps "A whole unit", then picks Grade 3 Math
@@ -905,16 +919,18 @@ Feature: Teacher lesson plans
     When she taps "Save unit" and reopens the unit from "My units"
     Then the same 20 days show, and a new unit for Grade 3 Math starts with "35 min" chosen
 
-  @OWN08 @draft @config-gated
+  @OWN08 @config-gated
   Scenario: A unit day's plan is made only when she opens it; a review day opens the book's own day
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given demo teacher 03000000911 has a saved Grade 3 Math unit and has picked her class size and level
     When she taps "Open plan" on a lesson day
     Then exactly one plan is made for that day and Preparing opens
     When she taps "Open plan" on a review day
     Then the book's own review day opens and no plan is made
 
-  @OWN09 @draft @config-gated @negative
+  @OWN09 @config-gated @negative
   Scenario: With the unit switch off, Make my own is unchanged
+    # Verified on web (2026-12-01, run 20261201-114955-d36f292-mock-web, commit d36f292) — promoted by promote-auto
     Given portal_lp_own_unit does not name demo teacher 03000000911
     When she opens Make my own
     Then there is no "A whole unit" card
@@ -998,6 +1014,16 @@ Feature: Teacher lesson plans
     When she makes her own Urdu plan for a lesson about road signs and the plan names "ہدایتی بورڈ" from the book
     Then the plan is made and is not refused with OWN_NEEDS_BOARD
     And a plan that says "بورڈ پر لکھیں" is still refused
+
+  # bd-ehz254.26 (1 Dec) — prod refused an own plan on "looks at the price board picture" (p.107): a shop's price
+  # board in the book is not her board. Unit proof: tests/lp612/bd-ehz254-26-price-board.test.js.
+  # parked: same as OWN18 — the web lane has no driver for a model-written own plan; unit proof covers the gate.
+  @OWN19 @draft @config-gated
+  Scenario: A grades 1-5 own plan that reads a price board in the book picture is not refused as a board use
+    Given portal_lp_make_own is on and she did not tick Board in her answers
+    When she makes her own plan for a lesson whose book picture shows a shop's price board
+    Then the plan is made and is not refused with OWN_NEEDS_BOARD
+    And a plan that says "write the total on the board" is still refused
 
   # bd-zrdvmi.70 (25 Nov) — ICT feedback sheet rows 986 and 984: no copy of a plan to read without internet once
   # WhatsApp PDFs were switched off for ICT and GB (21 Nov). The plan screen's button saves the PDF on her phone.

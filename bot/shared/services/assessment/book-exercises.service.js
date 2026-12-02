@@ -78,6 +78,32 @@ function prompt(types) {
     + 'in book order. If the chapter has no exercise questions, reply {"exercises":[]}.';
 }
 
+/**
+ * bd-ehz254.24: a reply cut off inside the exercises array → {exercises: [every object that closed]}, or null.
+ * Walks the text tracking strings, so a brace or quote inside a question does not end it early.
+ */
+function salvageExercises(raw) {
+  const s = String(raw || '');
+  const m = /"exercises"\s*:\s*\[/.exec(s);
+  if (!m) return null;
+  const done = [];
+  let depth = 0; let inString = false; let escape = false; let start = -1;
+  for (let i = m.index + m[0].length; i < s.length; i += 1) {
+    const ch = s[i];
+    if (inString) {
+      if (escape) escape = false;
+      else if (ch === '\\') escape = true;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === '{') { if (depth === 0) start = i; depth += 1; }
+    else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) { try { done.push(JSON.parse(s.slice(start, i + 1))); } catch { /* skip a broken one */ } }
+    } else if (ch === ']' && depth === 0) break;
+  }
+  return done.length ? { exercises: done } : null;
+}
+
 async function readChapter({ grade, subject, chapterNumber, curriculum }) {
   const BookContent = require('./book-content.service');
   let source;
@@ -112,8 +138,15 @@ async function readChapter({ grade, subject, chapterNumber, curriculum }) {
   try {
     reply = extractJsonFromResponse(raw);
   } catch (err) {
-    err.chapterTitle = source.chapterTitle || null; // her list still names the chapter that failed
-    throw err;
+    // bd-ehz254.24: a runaway question cut off at the cap; the questions before it are whole.
+    reply = salvageExercises(raw);
+    if (!reply) {
+      err.chapterTitle = source.chapterTitle || null; // her list still names the chapter that failed
+      throw err;
+    }
+    const { logToFile } = require('../../utils/logger');
+    logToFile('[assessment] exercises read cut off — kept the finished questions',
+      { key: cacheKey({ grade, subject, chapterNumber, curriculum }), kept: reply.exercises.length, chars: raw.length }, 'warn');
   }
   return { chapterNumber, title: source.chapterTitle || null, exercises: parseExercises(reply, source.content, types) };
 }
@@ -168,4 +201,4 @@ async function listExercises({ grade, subject, chapterNumbers, curriculum = null
   return { chapters: out };
 }
 
-module.exports = { listExercises, parseExercises, MAX_CHAPTERS };
+module.exports = { listExercises, parseExercises, salvageExercises, MAX_CHAPTERS };

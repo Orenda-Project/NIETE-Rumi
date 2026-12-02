@@ -138,14 +138,16 @@ describe('process — happy path', () => {
   });
 
   test('the language SHE chose outranks the subject rule', async () => {
-    // An Urdu-subject lesson: the rule says 'ur'. She asked for English on the
-    // language ask, and that is what the row carries.
+    // A social-studies lesson: the rule says 'ur'. She asked for English on the
+    // language ask, and that is what the row carries. (Urdu and Islamiyat are
+    // never asked, so their row's language is only a door's default and the
+    // rule wins: transcript-quiz-home-urdu-language.test.js, bd-6sob7g.)
     const Digest = require('../../bot/shared/services/quiz/transcript-quiz-digest.service');
     Digest.run.mockResolvedValue({
-      digest: { ...DIGEST, subject: 'urdu' }, grade: '4', gradeSource: 'profile', lpHint: null, model: 'm', costUsd: 0.001,
+      digest: { ...DIGEST, subject: 'sst' }, grade: '4', gradeSource: 'profile', lpHint: null, model: 'm', costUsd: 0.001,
     });
     Author.author.mockResolvedValue({ questions: EIGHT, model: 'm', costUsd: 0.01, latencyMs: 100, lessonSummary: LESSON_SUMMARY });
-    wire({ quiz: { ...QUIZ, subject: 'urdu', language: 'en', meta: { grade: '4', step: 'digest' } } });
+    wire({ quiz: { ...QUIZ, subject: 'sst', language: 'en', meta: { grade: '4', step: 'digest' } } });
 
     await Gen.process(QID, {});
     expect(Author.author).toHaveBeenCalledWith(expect.objectContaining({ language: 'en' }));
