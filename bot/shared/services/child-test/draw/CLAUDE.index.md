@@ -18,7 +18,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `class-label.js` ← imported by `bot/shared/services/child-test/check-flow/check-store.js:20:a8c1bf9b` · `bot/shared/services/child-test/draw/index.js:44:4677f11c`
 - `cycle.js` ← imported by `bot/shared/services/sa-game/store-adapter.js:30:a6c5b7c9` · `scripts/child-test/seed-sandbox.js:152:9fd5cd5b` · `bot/shared/services/child-test/draw/index.js:41:7dc6d43d`
 - `index.js` ← imported by `bot/shared/services/child-test/app/app-api.service.js:166:7ce125b7` · `scripts/child-test/smoke-sandbox.js:28:ea229281`
-- `region.js` ← imported by `bot/shared/handlers/jugnu-command.js:89:89bb404d` · `bot/shared/services/child-test/app/sa-api.service.js:305:f34c87d1` · `bot/shared/services/sa-game/store-adapter.js:290:5d10ff50` · `bot/shared/services/child-test/draw/index.js:48:0e91139b`
+- `region.js` ← imported by `bot/shared/handlers/jugnu-command.js:89:89bb404d` · `bot/shared/services/child-test/app/sa-api.service.js:306:f34c87d1` · `bot/shared/services/sa-game/store-adapter.js:290:5d10ff50` · `bot/shared/services/child-test/draw/index.js:48:0e91139b`
 - `shuffle.js` ← imported by `bot/shared/services/child-test/draw/index.js:42:edd7d628`
 - `term-set.js` ← imported by `bot/shared/services/child-test/draw/index.js:45:dd1063fc`
 - `visit-key.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:53:02a8f71f` · `bot/shared/services/child-test/conversation/machine.js:51:4db8f781` · `bot/shared/services/child-test/store.js:20:6d6c2fb6` · `scripts/child-test/smoke-sandbox.js:30:164cfe0b` (+1: `python3 kg/kg.py who-reads visit-key.js`)

@@ -1304,7 +1304,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And with sa_r28_story_minute off every story's marks are exactly as before and carry no minute stamp
 
 
-  @e2e @wip @draft @config-gated @P1 @CT319 @unit-only
+  @e2e @wip @draft @no-mock-driver @config-gated @P1 @CT319 @unit-only
+  # parked: the marks come from the scoring sweep against a model on a child's recording, and child speech is never recorded into a cassette, so no E2E lane can drive it; unit-tested
   # Unit only (no E2E lane can drive it): the scoring sweep runs against a model. Asserted in
   # bot/tests/child-test/sa-letter-lists-score.test.js (the real scoring path, the clip and the model stand-ins)
   # and portal/src/portal/lib/assess/cohortStats.letterLists.test.ts (the leader dashboard).
@@ -1318,7 +1319,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And Results head the part "Letter names" / «حروف کے نام», and the leader dashboard shows each new list on its own row, never counted in the five-letter row
     And a recording of today's five-letter task is scored exactly as before
 
-  @e2e @wip @draft @config-gated @P2 @CT321 @unit-only
+  @e2e @wip @draft @no-mock-driver @config-gated @P2 @CT321 @unit-only
+  # parked: the marks come from the scoring sweep against a model on a child's recording, and child speech is never recorded into a cassette, so no E2E lane can drive it; unit-tested
   # Unit only (no E2E lane can drive it): the marks are the scoring sweep's, on a recording already uploaded. Asserted in
   # bot/tests/child-test/sa-letter-lists-score.test.js (the real scoring path, the clip and the model stand-ins).
   Scenario: With sa_letters_plain_hamza on, the Urdu letter-sounds card is marked against the plain waw and ye the child was shown
