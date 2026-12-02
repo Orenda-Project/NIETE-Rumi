@@ -474,8 +474,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     When the child writes an English question
     Then the reply is in English
 
-  @api @language @quiz @wip @draft @config-gated @P2
+  @api @language @quiz @config-gated @P2
   Scenario: The web quiz's forwarded message is in the quiz's language and says only the name is asked
+    # Verified on mock (2026-12-02, run 20261202-054944-4ec45e8-mock, commit 4ec45e8) — promoted by promote-auto
     Given the web quiz is on for a teacher, and the quiz is in Urdu or in English
     When the teacher gets the message to forward to the class
     Then it is wholly in the quiz's language and says the child will be asked their name first

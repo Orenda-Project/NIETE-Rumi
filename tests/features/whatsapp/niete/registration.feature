@@ -402,8 +402,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     When I pick that school and finish the Flow
     Then the next screen after the school is the classes screen, and registration completes as before
 
-  @e2e @wip @draft @flow @P2 @R32
+  @e2e @flow @P2 @R32
   Scenario: With accounts in use included, an account used in the last 30 days is asked about, and a Yes asks for a check
+    # Verified on mock (2026-12-02, run 20261202-054944-4ec45e8-mock, commit 4ec45e8) — promoted by promote-auto
     Given I am a fresh test teacher with the "Is this you?" switch and the include-active setting on for my account
     And my school has an account in my name that sent a message 3 days ago
     When I open the registration Flow, type my name and pick that school
@@ -412,8 +413,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     Then registration completes on my own account and both accounts keep their numbers
     And the welcome ends "I've asked for that account to be checked. If it's yours, it will be linked to this number."
 
-  @e2e @wip @draft @flow @P2 @R33
+  @e2e @flow @P2 @R33
   Scenario: An account used before and quiet for over 30 days is asked about with a request for a check, and a Yes goes to a person
+    # Verified on mock (2026-12-02, run 20261202-054944-4ec45e8-mock, commit 4ec45e8) — promoted by promote-auto
     Given I am a fresh test teacher with the "Is this you?" switch on for my account
     And my school has an account in my name that sent its last message 45 days ago
     When I open the registration Flow, type my name and pick that school
