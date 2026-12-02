@@ -838,8 +838,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When I submit the check
     Then the brief has a "Children's thinking:" block with what I saw, what the teacher did and what the children did
 
-  @e2e @flow @config-gated @wip @draft @P2 @OBS119
+  @e2e @flow @config-gated @wip @draft @P2 @OBS119 @obsolete
   Scenario: A form opened before the parts changed keeps its own Part 2
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I opened the live form before form version 5 was published, and saved Part 1
     When I fill Part 2's older questions and tap "Part 2 done"
     Then the part is saved and the lesson plan screen opens
@@ -867,8 +870,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # refused the string counts on 15 Oct. What sits inside an If ("While they worked, the teacher",
     # "When the work got hard", "How did the switch go?") is not pre-filled (it stays saved).
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS122
+  @e2e @flow @config-gated @wip @draft @P1 @OBS122 @obsolete
   Scenario: After Part 2 the coach picks the lesson plan from the teacher's own plans
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I saved Part 2 of the live form
     Then the form shows "The lesson plan" with "Was there a lesson plan?"
     When I choose "Followed a lesson plan"
@@ -882,8 +888,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # changed until then. observe2-form-endpoint.js LESSON_PLAN; recent-fidelity-lps.service.js; the row
     # names come from lp-selection-format.js, as in /observe's list.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS123
+  @e2e @flow @config-gated @wip @draft @P1 @OBS123 @obsolete
   Scenario: A plan the teacher read in the app yesterday is in "Which plan?"
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given the teacher I am observing opened a lesson plan in the teacher app yesterday, and was never sent it on WhatsApp
     And I saved Part 2 of the live form
     When I choose "Followed a lesson plan"
@@ -911,8 +920,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Asked by the operator on 2 Oct: the same ways in as /observe (photo, PDF or Word, typed). Photos and
     # files are stored after the reply; typed text under 40 characters is refused (the extractor's floor).
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS125
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS125 @obsolete
   Scenario: An added plan is read and its steps checked after the recording, as /observe does
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I added the lesson plan as photos before sealing, and sent the recording
     When the "Check the moments" form opens and I tap "Next" on the last moments screen
     Then the form shows "Did the lesson follow the plan?" with the steps read from the photos, each already rated
@@ -920,8 +932,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # vision read), applies the same "is this a lesson plan?" check, then the orchestrator's uploaded-plan
     # path grades it. The pages of several photos are read in order as one plan.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS126
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS126 @obsolete
   Scenario: A PDF of the teacher's own Rumi plan is graded from that plan's own steps
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given the teacher's Urdu lesson plan PDF from Rumi is on my phone
     And I added it with "Upload new" and "A PDF or Word file" before sealing, and sent the recording
     When the "Check the moments" form opens and I tap "Next" on the last moments screen
@@ -932,8 +947,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # (niete_lp_assets.content_hash), so it is linked and graded like a pick, never read
     # (observe2/added-plan.js matchRumiPlan; bd-eal7zn.2).
 
-  @e2e @flow @config-gated @wip @draft @P2 @OBS127
+  @e2e @flow @config-gated @wip @draft @P2 @OBS127 @obsolete
   Scenario Outline: An added plan that can't be read, or has no lesson steps, is named as such, with what to do next
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given <what happened>
     When I submit the check
     Then there is no "Did the lesson follow the plan?" screen
@@ -956,8 +974,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When I choose "No photos" and tap "Next"
     Then "Before you seal" says there was no lesson plan for this lesson, and no photos
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS129
+  @e2e @flow @config-gated @wip @draft @P1 @OBS129 @obsolete
   Scenario Outline: Classroom photos are taken now, or uploaded from the ones already on the phone
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I reached "How will you add photos?" in the live form
     Then the screen says the voice recorder app keeps recording when the camera opens, but a WhatsApp voice note pauses
     When I choose "<how>" and tap "Next"
@@ -976,8 +997,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
       | Take photos now     | Take the photos     |
       | Upload saved photos | Upload saved photos |
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS130
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS130 @obsolete
   Scenario: Sealing locks the record and the chat says what to do with the recording
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I filled Part 1 and Part 2 of the live form
     When I pick what to work on first, tick the seal box and tap "Seal and send"
     Then the form shows "Sealed at" and the time
@@ -991,8 +1015,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # change to what was sealed. The photos were added on the step before (2 Oct: up to ten, no cap of
     # three for coaches).
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS131
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS131 @obsolete
   Scenario: The coach picks one thing to work on first, up to two more, and can pick the plan's steps
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I filled Part 1 and Part 2 of the live form
     When I choose "Following the plan's steps" under "Work on first"
     And I choose "Real group work" under "Also work on" and leave "And also" as it is
@@ -1010,8 +1037,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the form stays on "Before you seal" with "That is already your first pick. Choose another, or "Nothing else"." at the bottom
     And nothing is sealed
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS133
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS133 @obsolete
   Scenario: The check keeps all three picks, and the brief and the report follow the first
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I sealed with "Following the plan's steps" first and "Real group work" under "Also work on"
     And the "Check the moments" form is open
     When I tap through to "Work on first"
@@ -1054,8 +1084,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # sit as isolates. The record's focus_area is {indicator: "manage", domain: "high_leverage_practices"},
     # and target-resolver.js resolves it to the pick, never to the weakest row.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P2 @OBS136
+  @e2e @flow @config-gated @destructive @wip @draft @P2 @OBS136 @obsolete
   Scenario: A check opened on the older Flow keeps a sealed coaching focus area it cannot show
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I sealed with "An engaging warm-up" first and "Classroom rules" under "Also work on"
     And the "Check the moments" message was sent before the check Flow was republished
     When I tap through to "Work on first"
@@ -1066,8 +1099,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe2-check-endpoint.js: each published check (no cv, cv 2, cv 3) is pre-filled only with what its
     # lists have; a sealed pick its lists could not show is kept, first, as "Also work on".
 
-  @e2e @audio @config-gated @destructive @wip @draft @P1 @OBS137
+  @e2e @audio @config-gated @destructive @wip @draft @P1 @OBS137 @obsolete
   Scenario: The recording joins the sealed record and its moments come back to check
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given my /observe2 record is sealed
     When I send a 30-minute lesson recording of about 30 MB from the recorder app as a Document
     Then the bot says "Recording received" and that the moments come here to check
@@ -1076,8 +1112,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # capture-link.js links the recording to the open form; moments.js reads the timed transcript
     # (one model call) and opens the check because the record is sealed.
 
-  @e2e @audio @config-gated @destructive @wip @draft @P1 @OBS138
+  @e2e @audio @config-gated @destructive @wip @draft @P1 @OBS138 @obsolete
   Scenario: Every moment's words are in the recording, at the minute they were said
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given my /observe2 record is sealed
     When I send the lesson recording and the moments come back to check
     Then each moment's words are found in the transcript, at the minute of the line they start in
@@ -1086,8 +1125,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pilot sheet R5 (14 Oct). quote-check.js (bd-eal7zn.3): what was dropped, repaired or re-timed
     # is stored in rumi_moments.verified and logged as "[observe2] moments checked against the transcript".
 
-  @e2e @audio @config-gated @destructive @wip @draft @P0 @OBS139
+  @e2e @audio @config-gated @destructive @wip @draft @P0 @OBS139 @obsolete
   Scenario: A recording sent while the form waits for it always reaches the form, never general chat
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given my /observe2 record is sealed and has no recording yet
     And the visit planner's Start was more than two hours ago
     When I send an 11-minute lesson recording from the recorder app as a file
@@ -1100,8 +1142,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # of 2 minutes or more (or one that looks like a classroom recording) is taken for it. A recording
     # started from /observe's own planner never joins an /observe2 form.
 
-  @e2e @audio @config-gated @destructive @wip @draft @P1 @OBS140
+  @e2e @audio @config-gated @destructive @wip @draft @P1 @OBS140 @obsolete
   Scenario: A recording that was already analysed is refused and the form keeps waiting
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given my /observe2 record is sealed and has no recording yet
     When I send the recording of an earlier lesson that was already analysed
     Then the bot says this classroom recording has already been analysed, and that the form for this visit is still waiting for its recording
@@ -1109,8 +1154,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the bot says "Recording received" and the moments come back to check
     # audio-hash-cache.refuseDuplicateObservation + capture-link.releaseRefusedRecording.
 
-  @e2e @audio @config-gated @destructive @wip @draft @P1 @OBS141
+  @e2e @audio @config-gated @destructive @wip @draft @P1 @OBS141 @obsolete
   Scenario: A recording sent before the seal waits for it, and the plan attached afterwards is checked
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I started an /observe2 visit and sent the recording before filling the form
     When I attach the lesson plan and seal the record
     Then the Sealed screen says the recording is already in, and does not ask me to send it
@@ -1118,8 +1166,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # moments.js: the plan is locked by the seal, so a recording that comes first leaves the grading to
     # onSealed (4 Oct: Riffat's PDF was attached after the recording and never checked).
 
-  @e2e @audio @config-gated @destructive @wip @draft @P0 @OBS142
+  @e2e @audio @config-gated @destructive @wip @draft @P0 @OBS142 @obsolete
   Scenario: Record first: a lesson recording sent with no form open is saved as its own visit
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given my latest observation was an /observe2 visit
     And no /observe2 form is waiting for a recording
     When I send a 34-minute lesson recording from the recorder app as a file
@@ -1133,8 +1184,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # at capture (visit_context.recorded_first, period from the recording's length) and the capture
     # links it; the who-answer names the teacher on the form and as the observation's owner.
 
-  @e2e @config-gated @destructive @wip @draft @P0 @OBS143
+  @e2e @config-gated @destructive @wip @draft @P0 @OBS143 @obsolete
   Scenario: The teacher is not on "Which teacher did you observe?": the coach types the name
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given a lesson recording of mine was saved and the bot asked "Which teacher did you observe?"
     And the teacher I observed is not among the teachers listed
     When I tap "Someone else"
@@ -1161,16 +1215,22 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the bot says I can type the name when I send the report
     And my next message is answered as usual chat
 
-  @e2e @config-gated @wip @draft @P1 @OBS145
+  @e2e @config-gated @wip @draft @P1 @OBS145 @obsolete
   Scenario: A command typed while the bot waits for a name is not taken as a name
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I tapped "Someone else" on "Which teacher did you observe?"
     When I send "/observe2"
     Then the visit planner opens, as for any "/observe2"
     # The same list is asked after a classic /observe capture with no teacher, so classic /observe gets
     # the typed name too; a recording with no /observe2 form only gets the schedule row, as a tap does.
 
-  @e2e @audio @config-gated @destructive @wip @draft @P0 @OBS146
+  @e2e @audio @config-gated @destructive @wip @draft @P0 @OBS146 @obsolete
   Scenario: Record first: two lessons back to back, each saved and named on its own
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given my latest observation was an /observe2 visit
     When I send the recording of my first lesson and then the recording of my second lesson
     Then each recording is saved as its own visit, each with its own "which teacher" list
@@ -1178,8 +1238,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then each visit is under its own teacher in "Complete the form"
     # The who-list rows carry the recording's own session id: an exact link, never "the oldest first".
 
-  @e2e @flow @config-gated @destructive @wip @draft @P0 @OBS147
+  @e2e @flow @config-gated @destructive @wip @draft @P0 @OBS147 @obsolete
   Scenario: Record first: the form is filled later, from the saved message or "Complete the form"
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given a lesson recording of mine is saved as a visit and its teacher is named
     When I send "/observe2" and open "Complete the form"
     Then the visit shows the teacher's name and "recorded lesson - fill the form"
@@ -1213,8 +1276,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # As /observe's Section B: the same move lists, grader and scorer (fidelity-orchestrator.js,
     # observe-draft.rescoreFidelityFromEdits). Without a graded plan, the levels come straight after the moments.
 
-  @e2e @flow @audio @config-gated @destructive @wip @draft @P1 @OBS150
+  @e2e @flow @audio @config-gated @destructive @wip @draft @P1 @OBS150 @obsolete
   Scenario: Each moment is evidence about the teaching, and says why it was picked
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given the "Check the moments" form is open for a lesson I recorded
     When I read the moments on each screen
     Then each one shows its minute, what it is, the words said and, under them, one sentence in my language on why Rumi picked it
@@ -1227,8 +1293,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pilot sheet R5, R15 (14 Oct). moments.js prompt observe2-moments-v2 (bd-eal7zn.3); the
     # why is in each slot's description (observe2-check-endpoint.js describe), within 300 code points.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS151
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS151 @obsolete
   Scenario: A part of the lesson with no moment says so, never a blank question
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given the "Check the moments" form is open and Rumi found no moment for "When children work, what do they do?"
     When I reach that screen
     Then it says no clear moment for this question was found, that there is nothing to check here and that my own answers still count
@@ -1238,8 +1307,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # hidden when a part has no moment. observe2-check-endpoint.js HEARD_INTRO, bound to
     # ${data.<screen>_intro} in evidence-check.flow.js (live once the check Flow is republished).
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS152
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS152 @obsolete
   Scenario: The check pre-fills every level and Submit asks about the debrief, as /observe does
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given the "Check the moments" form is open
     When I answer each moment "Yes, this happened" or "No, or not like this" and tap through
     Then every level is pre-filled with what my sealed answers and the confirmed moments add up to, with the reason
@@ -1250,8 +1322,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe2-check-endpoint.js handOver: the session is saved as a submitted /observe form
     # (observer_review_complete, the FICO analysis from the 17 levels and the plan: observe2/analysis.js).
 
-  @e2e @flow @audio @config-gated @destructive @wip @draft @P0 @OBS153
+  @e2e @flow @audio @config-gated @destructive @wip @draft @P0 @OBS153 @obsolete
   Scenario: The visit ends as /observe's does: the debrief recording, the coach card, the teacher's report
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I submitted the check of my /observe2 visit
     When I tap "Debrief now"
     Then the bot sends the brief naming the teacher, questions to open with, what went well, how much of the lesson plan was done, the thing to work on first and one moment to bring up
@@ -1265,8 +1340,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # here". From the check on, /observe's own code runs (observe-debrief, observe-send, observe-completion).
     # "Later" keeps the visit in /observe's list of debriefs to do.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS154
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS154 @obsolete
   Scenario: The brief carries every note I typed, by part
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I typed notes in Part 1, Part 2 and "Not in the recording", and "Why you changed" at the check
     When I tap "Debrief now"
     Then the brief ends with "Your notes, as you wrote them:" and each note, word for word, under its part
@@ -1276,8 +1354,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # WhatsApp message. Notes stay out of the teacher's report: they are the coach's working notes and
     # can name a child or record an incident.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS155
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS155 @obsolete
   Scenario: My notes come with the "Record sealed" message, before I talk with the teacher
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I typed notes in Part 1, Part 2 and "Not in the recording"
     When I tick the seal box and tap "Seal and send"
     Then the bot's "Record sealed" message ends with "Your notes, as you wrote them:" and each note, word for word, under its part
@@ -1294,8 +1375,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When I tick the seal box and tap "Seal and send"
     Then the bot's "Record sealed" message has the recording steps and no notes section
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS157
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS157 @obsolete
   Scenario: The check's "Work on first" screen shows my notes, read-only, above the picks
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I typed notes in Part 1 and Part 2 of the live form and sealed the record
     And the "Check the moments" form is open
     When I tap through to "Work on first"
@@ -1306,8 +1390,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # evidence-check.flow.js PRIORITY declares notes_v and notes_body. A check opened on the Flow published
     # before this ignores the two keys and keeps its own screen.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS158
+  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS158 @obsolete
   Scenario: The teacher's report names the thing I picked to work on first
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given I picked "Real group work" to work on first and kept it at the check
     And my debrief brief said "Work on first: Real group work"
     When I send the report
