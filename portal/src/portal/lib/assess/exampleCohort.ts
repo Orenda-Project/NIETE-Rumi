@@ -40,6 +40,8 @@ export type TaskSpec = {
 /** The Wave 3 RDF form, as sandbox sessions record it (task ids from child_test_blocks.block). No blending task. */
 export const TASKS: TaskSpec[] = [
   { taskId: 'ur.letter_names5', domain: 'ur', kind: 'items', max: 5, mode: 'record', difficulty: -1.2 },
+  // the version-1 letter-name list (sa_letter_lists_v1): the 38 letters once each, a new id, its own row, never merged
+  { taskId: 'ur.letter_names38', domain: 'ur', kind: 'items', max: 38, mode: 'record', difficulty: -1.2, example: false },
   { taskId: 'ur.letter_sounds5', domain: 'ur', kind: 'items', max: 5, mode: 'record', difficulty: -0.4 },
   // round 28 (sa_r28_letter_pick): letter sounds, listen and tap one of five; a new id, its own row, never merged
   { taskId: 'ur.letter_pick10', domain: 'ur', kind: 'items', max: 10, mode: 'tap', difficulty: -0.4, example: false },
@@ -49,6 +51,7 @@ export const TASKS: TaskSpec[] = [
   // round 28 (sa_r28_mcq): the story's questions, listen and tap one of four; a new id, its own row, never merged
   { taskId: 'ur.story_mcq_w3', domain: 'ur', kind: 'comprehension', max: 6, mode: 'tap', difficulty: 0.6, example: false },
   { taskId: 'en.letter_names5', domain: 'en', kind: 'items', max: 5, mode: 'record', difficulty: -0.6 },
+  { taskId: 'en.letter_names26', domain: 'en', kind: 'items', max: 26, mode: 'record', difficulty: -0.6, example: false },
   { taskId: 'en.letter_sounds5', domain: 'en', kind: 'items', max: 5, mode: 'record', difficulty: 0.4 },
   { taskId: 'en.letter_pick10', domain: 'en', kind: 'items', max: 10, mode: 'tap', difficulty: 0.4, example: false },
   { taskId: 'en.words4', domain: 'en', kind: 'items', max: 4, mode: 'record', difficulty: 0.8 },
