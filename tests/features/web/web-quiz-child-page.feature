@@ -2282,6 +2282,18 @@ Feature: Web child quiz page on the portal
     Then a short message says there are no rounds left today and the card stays
     And the last round's result does not offer "Practise again"
 
+  # bd-ek4vxb.5.2: one reviewed video after a round, for the topic missed most. Videos come only from the reviewed
+  # match table (bot/shared/services/quiz/test-practice/video-match.json); no match, no button. Held by
+  # bot/tests/quiz/test-practice/videos.test.js, service-seam.test.js and
+  # dashboard/tests/web-quiz-practice-door-video.service.test.js.
+  @WQ293
+  Scenario: After a practice round in arm B, a child who missed a topic with a reviewed video gets one "Watch a short video"
+    Given a grade 3 child in arm B finished a practice round and missed "Adjectives"
+    Then the round's result shows "Watch a short video" with the title "Words That Describe Nouns" before "Practise again"
+    And tapping it opens that lesson
+    But a round whose missed topic has no reviewed video shows no video button
+    And in Urdu the button reads «ایک چھوٹی ویڈیو دیکھیں»
+
   # bd-j1pje0 (queue #417): a FINISHED quiz reopened after its 7-day session pass ran out keeps its result card;
   # "more videos" must still start a lesson (21-28 Nov on NIETE main every tap said "oops": more_start_401).
   @WQ291

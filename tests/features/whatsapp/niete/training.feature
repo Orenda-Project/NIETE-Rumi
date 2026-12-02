@@ -3206,7 +3206,7 @@ Feature: NIETE (ICT) Teacher Training
     # message's language").
 
 
-  # ── practice for the child's test (A/B test ict-quiz-practice-door, arm B) ─────────────
+  # ── practice for the child's test (A/B test ict-quiz-practice-door-r2, arm B; restarted 1 Dec 2026) ─────────────
   # After a G1-5 English lesson-plan quiz from a teacher's link, arm B's finish screen offers
   # "Practise for your test": rounds of 5 fresh questions, missed skills first, then topics the
   # child picks, worked answers from the lesson plan only. Behind app_settings
@@ -3226,7 +3226,7 @@ Feature: NIETE (ICT) Teacher Training
   @quiz @config-gated @no-mock-driver @wip @draft @P2 @T1253
   Scenario: With the switch on, a child in arm A sees no door
     Given app_settings "ab_quiz_practice_door" is true
-    And the child's phone group is drawn into arm A of "ict-quiz-practice-door"
+    And the child's phone group is drawn into arm A of "ict-quiz-practice-door-r2"
     When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
     Then the result screen is today's, with no "Practise for your test" door
     And a maths or science quiz, a grade 6 quiz or a friend's challenge never shows the door either
@@ -3247,14 +3247,19 @@ Feature: NIETE (ICT) Teacher Training
 
   @quiz @config-gated @no-mock-driver @data @wip @draft @P2 @T1255
   Scenario: Two phones that share a child get the same practice arm
-    Given app_settings "ab_quiz_practice_door" is true and "ict-quiz-practice-door" is in the A/B registry
+    Given app_settings "ab_quiz_practice_door" is true and "ict-quiz-practice-door-r2" is in the A/B registry
     And a child plays on her mother's phone and on her father's phone, both bound to her
     When she finishes a lesson quiz on either phone
     Then both phones show the same arm, because the arm is drawn for the phone group, not the phone
     And the arm is recorded once for that phone group
+    And a child with no phone bound to her is grouped by the phone she plays the quiz on, so two siblings
+      sharing one unbound phone get the same arm and the second sibling is not drawn again
+    And a child who already has an arm keeps it
     But until the test is in the registry, only children named in force_b get arm B and nothing is recorded
     # ADDED 2026-11-27 (bd-ek4vxb.1): phone_group unit (bd-d68a8k); data — one ab_assignment row per group.
-    # Unit: bot/tests/quiz/test-practice/arm.test.js, door.test.js.
+    # UPDATED 2026-12-01 (bd-ek4vxb.4): none of the first 63 draws had a binding, so each child was drawn alone;
+    # the group key is now binding -> quiz_sessions.device_ref -> child id. Unit: bot/tests/quiz/test-practice/arm.test.js.
+    # Unit: bot/tests/quiz/test-practice/arm.test.js, door-seam.test.js.
 
   @quiz @config-gated @no-mock-driver @wip @draft @P2 @T1256
   Scenario: A child's practice round never counts as a quiz the teacher gave
@@ -3264,3 +3269,14 @@ Feature: NIETE (ICT) Teacher Training
     And no day-3 follow-up quiz is made from a practice round
     # ADDED 2026-11-27 (bd-ek4vxb.1): practice rows carry status 'skipped', which every teacher view and the
     # retest sweep filter out. Unit: bot/tests/quiz/test-practice/pool-ledger.test.js.
+
+  @quiz @config-gated @no-mock-driver @data @wip @draft @P2 @T955
+  Scenario: After the restart, a child's arm from the first run is never reused
+    Given a child was drawn into arm B of "ict-quiz-practice-door" between 28 Nov and 1 Dec 2026
+    And app_settings "ab_quiz_practice_door" is true and only "ict-quiz-practice-door-r2" is in the A/B registry
+    When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
+    Then the child is drawn again under "ict-quiz-practice-door-r2" and sees the door only if that draw is B
+    And the first-run row stays in the ledger, untouched, and is never read
+    But while the registry still names only "ict-quiz-practice-door", no child sees the door and nothing is recorded
+    # ADDED 2026-12-01 (bd-ek4vxb.5.3): restart with a new test id and salt (ict-quiz-practice-door-r2:2026-12:v1)
+    # because the first run broke the frozen plan. Unit: bot/tests/quiz/test-practice/door-seam.test.js, arm.test.js.

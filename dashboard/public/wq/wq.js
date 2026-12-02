@@ -3412,9 +3412,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WQI;
     } catch (e) {}
     return '';
   }
+  // A practice round's video opens the way the more-videos list does (pickVideo): its lesson code, then the page.
+  function openLesson(vid) {
+    var tapAt = Date.now();
+    api('POST', 'videos/start', { code: CODE, st: S.st, vid: vid }).then(function (r) {
+      if (!r.ok || !r.body || !r.body.code) throw new Error('pd_video_' + r.status);
+      sset('wq_from', { code: r.body.code, st: S.st, at: Date.now(), t: tapAt });
+      flushEv(true);
+      location.assign('/q/' + encodeURIComponent(r.body.code));
+    }).catch(function () { toast(T.oops); });
+  }
   function pdCtx() {
     return { res: S.result || {}, lang: LANG, T: { oops: T.oops, offline: T.offline }, esc: esc, num: scoreN,
-      render: render, on: on, api: api, toast: toast, st: S.st, back: card };
+      render: render, on: on, api: api, toast: toast, st: S.st, back: card, video: openLesson };
   }
   function jcCtx() {
     return { res: S.result || {}, lang: LANG, mascot: MASC, first: S.child && S.child.first, T: { play: T.play, oops: T.oops, offline: T.offline },

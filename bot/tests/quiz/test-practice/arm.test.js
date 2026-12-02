@@ -83,6 +83,40 @@ describe('groupKeyOf', () => {
   });
 });
 
+describe('groupKeyOf: the phone the child plays on (bd-ek4vxb.4)', () => {
+  test('no binding but a device: a hashed dv: key, never the raw device ref, not a fallback', () => {
+    const g = Arm.groupKeyOf([], KID, ['dev-raw-1']);
+    expect(g).toEqual({ key: expect.stringMatching(/^dv:[0-9a-f]{32}$/), fallback: false });
+    expect(g.key).not.toContain('dev-raw-1');
+  });
+  test('two children on one device share the key; device order does not matter', () => {
+    expect(Arm.groupKeyOf([], KID, ['d1']).key).toBe(Arm.groupKeyOf([], KID2, ['d1']).key);
+    expect(Arm.groupKeyOf([], KID, ['d2', 'd1']).key).toBe(Arm.groupKeyOf([], KID, ['d1', 'd2']).key);
+  });
+  test('a binding still wins over a device', () => {
+    expect(Arm.groupKeyOf([{ phone_tomb: 'abc123' }], KID, ['d1']).key).toMatch(/^pg:/);
+  });
+  test('empty or junk device refs fall back to the child', () => {
+    expect(Arm.groupKeyOf([], KID, [null, '', undefined])).toEqual({ key: `st:${KID}`, fallback: true });
+  });
+});
+
+describe('inherit: a child joins the group already drawn on their phone (bd-ek4vxb.4)', () => {
+  test('nobody drawn on the phone yet → null', () => {
+    expect(Arm.inherit([])).toBeNull();
+    expect(Arm.inherit(null)).toBeNull();
+    expect(Arm.inherit([{ arm: 'x', block: 'dv:1' }])).toBeNull();
+  });
+  test('one drawn sibling → their arm and block', () => {
+    expect(Arm.inherit([{ arm: 'b', block: 'st:k1' }])).toEqual({ arm: 'b', block: 'st:k1', meet: false });
+  });
+  test('several drawn siblings → the smallest block, deterministic; differing arms are flagged as a meet', () => {
+    const h = [{ arm: 'a', block: 'st:z' }, { arm: 'b', block: 'st:a' }];
+    expect(Arm.inherit(h)).toEqual({ arm: 'b', block: 'st:a', meet: true });
+    expect(Arm.inherit([...h].reverse())).toEqual({ arm: 'b', block: 'st:a', meet: true });
+  });
+});
+
 describe('drawArm', () => {
   const assign = jest.fn(() => 'a');
   beforeEach(() => assign.mockClear());
@@ -94,17 +128,18 @@ describe('drawArm', () => {
     const flag = Arm.parseFlag(true);
     expect(Arm.drawArm({ flag, studentId: KID, groupKey: 'pg:x', assign })).toBe('a');
     expect(assign).toHaveBeenCalledWith({
-      flagKey: 'ab_quiz_practice_door', unitId: 'pg:x', salt: 'ict-quiz-practice-door:2026-11:v1',
+      flagKey: 'ab_quiz_practice_door', unitId: 'pg:x', salt: 'ict-quiz-practice-door-r2:2026-12:v1',
       sharesBp: { a: 5000, b: 5000 }, controlArm: 'a', switch: true,
     });
   });
   test('an arm outside a/b reads as control', () => {
     expect(Arm.drawArm({ flag: Arm.parseFlag(true), studentId: KID, groupKey: 'pg:x', assign: () => 'zz' })).toBe('a');
   });
-  test('with the real assignArm and no registry entry, everyone gets control (G1)', () => {
+  test('with the real assignArm and no registry, everyone gets control (G1)', () => {
     const AB = require('../../../shared/services/ab-assign.service');
+    const empty = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'no-registry-'));
     const out = Arm.drawArm({ flag: Arm.parseFlag(true), studentId: KID, groupKey: 'pg:x',
-      assign: (t) => AB.assignArm(t, { log: () => {} }) });
+      assign: (t) => AB.assignArm(t, { log: () => {}, repoRoot: empty }) });
     expect(out).toBe('a');
   });
 });

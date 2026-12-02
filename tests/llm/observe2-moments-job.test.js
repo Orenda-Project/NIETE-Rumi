@@ -31,7 +31,9 @@ jest.mock('../../bot/shared/services/whatsapp.service', () => ({
   sendFlow: jest.fn(() => Promise.resolve(false)),
 }));
 
-const TODAY = 'openai/gpt-5-mini-2025-08-07';
+// Both jobs' registry model: coaching.completeJson since bd-lk7e3f.31.5, observe2.moments since bd-lk7e3f.31.9
+// (gpt-5-mini shuts down on 11 Dec 2026).
+const TODAY = 'openai/gpt-6-luna';
 const MOVED = 'openai/gpt-4o';
 
 const TRANSCRIPT = [
@@ -157,7 +159,7 @@ describe('the /observe2 moments are their own job, observe2.moments (bd-08qvls.1
     expect(JOBS['observe2.moments']).toEqual(expect.objectContaining({
       env: null, default: JOBS['coaching.completeJson'].default, site: 'shared/services/observe/observe2/moments.js',
     }));
-    expect(modelFor('observe2.moments')).toBe('gpt-5-mini-2025-08-07');
+    expect(modelFor('observe2.moments')).toBe('gpt-6-luna');
     expect(JSON_REPAIRED_BY_CALLER['observe2.moments']).toBe(JSON_REPAIRED_BY_CALLER['coaching.completeJson']);
   });
 });
