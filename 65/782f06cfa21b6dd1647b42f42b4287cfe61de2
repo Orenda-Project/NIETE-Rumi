@@ -2,3 +2,4 @@
 {"ts":"2026-11-26T16:14:31Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.4.0 in: spec_sync.py stale_text.py data_writes.py check-scenario-coverage.py","sha":"65782f06cfa2","branch":"bd-5b3u70.14-09137","user":"Mah Noor"}
 {"ts":"2026-11-30T05:18:57Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"65782f06cfa2","branch":"bd-5b3u70.14-09137","user":"Mah Noor"}
 {"ts":"2026-12-01T04:44:26Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.1","sha":"65782f06cfa2","branch":"bd-5b3u70.14-09137","user":"Mah Noor"}
+{"ts":"2026-12-02T05:03:26Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.9.2","sha":"65782f06cfa2","branch":"bd-5b3u70.14-09137","user":"Mah Noor"}
