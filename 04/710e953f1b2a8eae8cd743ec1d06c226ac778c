@@ -1,3 +1,4 @@
 {"ts":"2026-12-02T09:04:26Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test,portal-smoke spec_sync=true","sha":"04710e953f1b","branch":"bd-1ev06b-88599","user":"Haroon Yasin"}
 {"ts":"2026-12-02T09:04:30Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: portal-smoke owe their Gherkin","sha":"04710e953f1b","branch":"bd-1ev06b-88599","user":"Haroon Yasin"}
 {"ts":"2026-12-02T09:04:31Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=child-test,portal-smoke spec_sync=true","sha":"04710e953f1b","branch":"bd-1ev06b-88599","user":"Haroon Yasin"}
+{"ts":"2026-12-02T09:08:06Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.9.1, newer than this machine's engine 2.7.0","sha":"04710e953f1b","branch":"bd-1ev06b-88599","user":"Haroon Yasin"}
