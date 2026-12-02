@@ -3137,8 +3137,9 @@ Feature: NIETE (ICT) Teacher Training
     And a place erased more than thirteen months ago is deleted for good
     And a stop finished as that child on that phone keeps the place until the next 31 March
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T758
+  @e2e @quiz @config-gated @P2 @T758
   Scenario: With web_quiz_guest_home on, /quiz from a phone the bot does not know gets one guest reply
+    # Verified on mock (2026-12-02, run 20261202-100844-a42734c-mock, commit a42734c) — promoted by promote-auto
     Given web_quiz_hub, web_quiz_identity_canon, web_quiz_phone_bind and web_quiz_guest_home are on
     And a phone that is not a teacher's has no child on it
     When the phone sends /quiz
