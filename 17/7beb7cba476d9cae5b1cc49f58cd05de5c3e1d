@@ -5,3 +5,4 @@
 {"ts":"2026-12-01T05:00:28Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"portal-smoke=none-needed (merge of origin/sandbox into bd-q8wt5e.42-web; tree identical to the branch's validated rebase, specs synced and web lane 11/11 PASS in bd-q8wt5e.42)","sha":"177beb7cba47","branch":"HEAD","user":"Mah Noor"}
 {"ts":"2026-12-01T05:00:30Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"efeccaaf-eb60-49c6-aa20-91b1c93ca8bb","sha":"177beb7cba47","branch":"HEAD","user":"Mah Noor"}
 {"ts":"2026-12-01T07:43:06Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=ci-copy engine=2.9.1","sha":"177beb7cba47","branch":"HEAD","user":"Mah Noor"}
+{"ts":"2026-12-02T05:04:04Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.9.2","sha":"177beb7cba47","branch":"HEAD","user":"Mah Noor"}
