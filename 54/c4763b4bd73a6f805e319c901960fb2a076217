@@ -1,2 +1,4 @@
 {"ts":"2026-12-01T06:14:10Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"54c4763b4bd7","branch":"bd-ilfwxy.3-04753","user":""}
 {"ts":"2026-12-01T06:14:21Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training owe their Gherkin","sha":"54c4763b4bd7","branch":"bd-ilfwxy.3-04753","user":""}
+{"ts":"2026-12-01T06:14:22Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"54c4763b4bd7","branch":"bd-ilfwxy.3-04753","user":""}
+{"ts":"2026-12-02T03:42:46Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.9.2","sha":"54c4763b4bd7","branch":"bd-ilfwxy.3-04753","user":""}
