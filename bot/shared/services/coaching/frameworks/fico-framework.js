@@ -491,7 +491,7 @@ function languageName(code) {
 
 function focusAreaLangDirective(language) {
   if (language === 'ur') {
-    return `FOCUS-AREA LANGUAGE — write the four focus_area strings (title, rationale, try_this_tomorrow, lever_question) in URDU (Nastaliq), warm and natural. Text is right-to-left. Use gender-neutral phrasing (verbal nouns / impersonal constructions), never gendered second-person verb forms. Keep pedagogical/technical terms in ENGLISH (Latin letters) inline (e.g. open-ended questions, scaffolding, phonics, Bloom's). Keep "domain" and "indicator" as the EXACT English keys/ids listed above — do NOT translate them.`;
+    return `FOCUS-AREA LANGUAGE — write the four focus_area strings (title, rationale, try_this_tomorrow, lever_question) in URDU (Nastaliq), warm and natural. Text is right-to-left. Use gender-neutral phrasing (verbal nouns / impersonal constructions), never gendered second-person verb forms. Keep pedagogical/technical terms in ENGLISH (Latin letters) inline (e.g. open-ended questions, scaffolding, phonics, Bloom's). In these four strings, spell those English terms in Urdu letters instead (e.g. اوپن اینڈڈ سوالات، سکیفولڈنگ، فونکس، بلوم) and write every other word in Urdu script too, so that the four strings contain no Latin (English-alphabet) letters at all. Keep "domain" and "indicator" as the EXACT English keys/ids listed above — do NOT translate them.`;
   }
   const name = languageName(language);
   return `FOCUS-AREA LANGUAGE — write the four focus_area strings (title, rationale, try_this_tomorrow, lever_question) in ${name}. Keep "domain" and "indicator" as the EXACT English keys/ids listed above — do NOT translate them.`;
