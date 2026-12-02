@@ -3150,14 +3150,15 @@ const UX_STRINGS = {
   // The same failure on the /quiz Flow lesson screen when it was the MODEL's
   // (tqCouldNotMakeModel, without the chat's "send /quiz" — the teacher is in
   // /quiz, and the Make choices sit right under this line).
-  // The same state on the /quiz lesson screen (builds_off, a recording's quiz).
-  tqFlowResultsFailedStart: {
-    en: 'This quiz could not be started on my side. The problem was not your recording. You can try again a little later.',
-    ur: 'یہ quiz میری طرف سے شروع نہیں ہو سکا۔ مسئلہ آپ کی ریکارڈنگ میں نہیں تھا۔ کچھ دیر بعد دوبارہ کوشش کی جا سکتی ہے۔',
-  },
   tqFlowResultsFailedModel: {
     en: 'Something went wrong on my side while writing this quiz, so it could not be finished. The problem was not your recording. You can try again.',
     ur: '‏quiz لکھتے ہوئے میری طرف سے خرابی ہو گئی، اس لیے یہ مکمل نہیں ہو سکا۔ مسئلہ آپ کی ریکارڈنگ میں نہیں تھا۔ دوبارہ کوشش کی جا سکتی ہے۔',
+  },
+  // builds_off on a recording's quiz, on the /quiz lesson screen (config/quiz-build-switch): never
+  // started, so nothing about writing it.
+  tqFlowResultsFailedStart: {
+    en: 'This quiz could not be started on my side. The problem was not your recording. You can try again a little later.',
+    ur: 'یہ quiz میری طرف سے شروع نہیں ہو سکا۔ مسئلہ آپ کی ریکارڈنگ میں نہیں تھا۔ کچھ دیر بعد دوبارہ کوشش کی جا سکتی ہے۔',
   },
   // The chat's tqCouldNotMakeAuthor on the lesson screen: the questions never
   // passed our checks (validator_failed, and every row written before reasons
