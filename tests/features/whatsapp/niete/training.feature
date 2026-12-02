@@ -550,6 +550,23 @@ Feature: NIETE (ICT) Teacher Training
     # The Flow's LP_FLOW_FAILURE_RESULT.source_off = tqFlowResultsFailedLpStart (+ tqFlowResultsLater while off).
     # @config-gated: the switch has to be flipped on one service and not another. @wip.
 
+  @e2e @quiz @negative @config-gated @wip @draft @P2 @T1257
+  Scenario: With new quizzes switched off, mine is not started and I am told why; my earlier quiz still works, and I can make it once they are back on
+    Given the NIETE bot chat is open, I have a quiz that was already sent, and new quizzes are switched off
+    When I pick a recorded lesson without a quiz in /quiz
+    Then the bot says it could not start the quiz, that the problem was on its side and not my recording, and to try again from /quiz a little later
+    And no quiz is sent
+    But my earlier quiz is still listed, and Resend link still works for it
+    When new quizzes are switched back on and I pick the same lesson in /quiz
+    Then the bot says it is making the quiz now, and the quiz arrives
+    # app_settings quiz_new_builds = "off" (config/quiz-build-switch; no row, any other value or a failed read = on).
+    # Checked in the generate step (every source, before the daily cap, the cache and any model call), in the recording
+    # offer (its digest calls the model before any quiz job), in the retest sweep, and before the 15:00 lesson-plan offer
+    # is sent (skipped as builds_off, so no one is offered a quiz that cannot be made). Fails as builds_off: a recording
+    # says tqCouldNotStartLater, a lesson plan lpQuizCouldNotStartLater; evening rounds and untapped offers are silent.
+    # A build already past the check finishes. A stopped one gives back its /quiz remake, page retry or round try.
+    # tests/quiz/quiz-build-switch*.test.js. @config-gated: the setting has to be changed on a test environment. @wip.
+
   @e2e @quiz @copy @wip @draft @P2 @T74
   Scenario: The line after a quiz is sent says when the class report really comes
     Given the NIETE bot chat is open and I made a quiz for one of my lessons from /quiz

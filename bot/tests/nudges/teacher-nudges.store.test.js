@@ -155,6 +155,7 @@ describe('SKIP_REASONS — the closed vocabulary of "we deliberately did not ask
       'not_school_day', 'in_progress_coaching', 'template_not_approved',
       'already_nudged_topic', 'not_on_app', 'card_used', 'made_paper',
       'no_class_list', 'no_weak_skill', // bd-ptl6x9.7, the weak-skill Jugnu nudge
+      'builds_off', // bd-x0339t, new quiz builds switched off
     ]);
     expect(Object.isFrozen(store.SKIP_REASONS)).toBe(true);
   });
