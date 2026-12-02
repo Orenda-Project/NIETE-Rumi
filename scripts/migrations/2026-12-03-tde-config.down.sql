@@ -1,5 +1,7 @@
 -- 2026-12-03-tde-config.down.sql  Rollback: drops ONLY the tde_ tables this migration created (no live table is touched). Generated.
 BEGIN;
+SET LOCAL lock_timeout = '3s';
+SET LOCAL statement_timeout = '60s';
 DROP TABLE IF EXISTS tde_engine_events CASCADE;
 DROP TABLE IF EXISTS tde_focus CASCADE;
 DROP TABLE IF EXISTS tde_skill_standing CASCADE;
