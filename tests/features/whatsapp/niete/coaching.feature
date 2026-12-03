@@ -537,8 +537,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # on 2026-10-08, 152/164 Urdu questions on Sonnet 5 and 166/230 on DeepSeek put her in a gendered verb, and
     # 44/166 cards on Sonnet. We do not store a teacher's gender, so neither form may be assumed.
 
-  @e2e @wip @draft @negative @P2 @COA27
+  @e2e @negative @P2 @COA27
   Scenario: The report-preparation greeting never calls a teacher "null"
+    # Verified on mock (2026-12-03, run 20261203-081432-a2adf0e-mock, commit a2adf0e) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my account has no saved name
     When my coaching report starts being prepared from my recording
@@ -792,8 +793,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # extraction job as an upload, so isLikelyLessonPlan decides, and the
     # not-a-lesson-plan reply now names the paste route among the retry options.
 
-  @e2e @wip @draft @P1 @COA36
+  @e2e @P1 @COA36
   Scenario: A brief typed lesson plan counts — length is not the test
+    # Verified on mock (2026-12-03, run 20261203-081432-a2adf0e-mock, commit a2adf0e) — promoted by promote-auto
     Given the NIETE bot chat is open
     And the coaching flow has asked me for a lesson plan
     When I type a three-line plan naming the topic, an activity and how I will check learning
@@ -1116,8 +1118,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # Not drivable live: a model cannot be made to drop a section on demand.
     # Unit: tests/coaching/incomplete-fico-analysis.test.js.
 
-  @e2e @wip @draft @P1 @COA59
+  @e2e @P1 @COA59
   Scenario: Picking my lesson plan from the list asks me to confirm before it is used
+    # Verified on mock (2026-12-03, run 20261203-081432-a2adf0e-mock, commit a2adf0e) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my Classroom Coaching session is waiting at the lesson-plan step with my recent lesson plans listed
     When I tap one of my recent lesson plans in the list
