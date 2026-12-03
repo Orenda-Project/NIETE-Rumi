@@ -78,6 +78,32 @@ function prompt(types) {
     + 'in book order. If the chapter has no exercise questions, reply {"exercises":[]}.';
 }
 
+/**
+ * bd-ehz254.24: a reply cut off inside the exercises array → {exercises: [every object that closed]}, or null.
+ * Walks the text tracking strings, so a brace or quote inside a question does not end it early.
+ */
+function salvageExercises(raw) {
+  const s = String(raw || '');
+  const m = /"exercises"\s*:\s*\[/.exec(s);
+  if (!m) return null;
+  const done = [];
+  let depth = 0; let inString = false; let escape = false; let start = -1;
+  for (let i = m.index + m[0].length; i < s.length; i += 1) {
+    const ch = s[i];
+    if (inString) {
+      if (escape) escape = false;
+      else if (ch === '\\') escape = true;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === '{') { if (depth === 0) start = i; depth += 1; }
+    else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) { try { done.push(JSON.parse(s.slice(start, i + 1))); } catch { /* skip a broken one */ } }
+    } else if (ch === ']' && depth === 0) break;
+  }
+  return done.length ? { exercises: done } : null;
+}
+
 async function readChapter({ grade, subject, chapterNumber, curriculum }) {
   const BookContent = require('./book-content.service');
   let source;
@@ -94,28 +120,44 @@ async function readChapter({ grade, subject, chapterNumber, curriculum }) {
   const { resolveModelForJob } = require('../../config/model-registry');
   const family = URDU_MEDIUM.has(String(subject).toLowerCase()) ? 'urdu' : 'eng';
   const model = resolveModelForJob('assessment.generate', { family }).model;
-  const response = await getClient().chat.completions.create({
-    model,
-    job: 'assessment.generate',
-    messages: [
-      { role: 'system', content: prompt(types) },
-      { role: 'user', content: `Grade ${grade} ${subject}, chapter ${chapterNumber}: ${source.chapterTitle || ''}\n\n${source.content}` },
-    ],
-    temperature: 0,
-    response_format: { type: 'json_object' },
-    max_tokens: MAX_OUTPUT_TOKENS,
-    reasoning: REASONING,
-  });
-  const raw = response?.choices?.[0]?.message?.content || '';
   const { extractJsonFromResponse } = require('./assessment-json.util');
-  let reply;
-  try {
-    reply = extractJsonFromResponse(raw);
-  } catch (err) {
-    err.chapterTitle = source.chapterTitle || null; // her list still names the chapter that failed
-    throw err;
+  const { logToFile } = require('../../utils/logger');
+  const key = cacheKey({ grade, subject, chapterNumber, curriculum });
+  // bd-ft93ll: an unusable reply (empty, or cut before any question closed) is asked once more: prod
+  // 2 Dec, two of three such chapters read fine on the very next ask while her list showed them empty.
+  for (let attempt = 1; ; attempt += 1) {
+    const response = await getClient().chat.completions.create({
+      model,
+      job: 'assessment.generate',
+      messages: [
+        { role: 'system', content: prompt(types) },
+        { role: 'user', content: `Grade ${grade} ${subject}, chapter ${chapterNumber}: ${source.chapterTitle || ''}\n\n${source.content}` },
+      ],
+      temperature: 0,
+      response_format: { type: 'json_object' },
+      max_tokens: MAX_OUTPUT_TOKENS,
+      reasoning: REASONING,
+    });
+    const raw = response?.choices?.[0]?.message?.content || '';
+    let reply;
+    try {
+      reply = extractJsonFromResponse(raw);
+    } catch (err) {
+      // bd-ehz254.24: a runaway question cut off at the cap; the questions before it are whole.
+      reply = salvageExercises(raw);
+      if (!reply) {
+        if (attempt < 2) {
+          logToFile('[assessment] exercises read retried', { key, error: err.message, chars: raw.length }, 'warn');
+          continue;
+        }
+        err.chapterTitle = source.chapterTitle || null; // her list still names the chapter that failed
+        throw err;
+      }
+      logToFile('[assessment] exercises read cut off — kept the finished questions',
+        { key, kept: reply.exercises.length, chars: raw.length }, 'warn');
+    }
+    return { chapterNumber, title: source.chapterTitle || null, exercises: parseExercises(reply, source.content, types) };
   }
-  return { chapterNumber, title: source.chapterTitle || null, exercises: parseExercises(reply, source.content, types) };
 }
 
 const cacheKey = ({ grade, subject, chapterNumber, curriculum }) =>
@@ -168,4 +210,4 @@ async function listExercises({ grade, subject, chapterNumbers, curriculum = null
   return { chapters: out };
 }
 
-module.exports = { listExercises, parseExercises, MAX_CHAPTERS };
+module.exports = { listExercises, parseExercises, salvageExercises, MAX_CHAPTERS };
