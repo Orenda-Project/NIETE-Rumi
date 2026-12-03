@@ -1,0 +1,2 @@
+{"ts":"2026-12-03T08:31:02Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=observe spec_sync=true","sha":"edce8fbf972f","branch":"bd-k8nwp5-79238","user":"Fatima"}
+{"ts":"2026-12-03T08:32:24Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"observe=none-needed (edce8fb only swaps the raw user id for the keyed tk() reference on two failure log lines; nothing a teacher or coach sees changes; OBS163 already covers the fix)","sha":"edce8fbf972f","branch":"bd-k8nwp5-79238","user":"Fatima"}
