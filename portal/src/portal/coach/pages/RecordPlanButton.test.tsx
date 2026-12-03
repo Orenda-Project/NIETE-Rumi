@@ -94,3 +94,45 @@ describe("RecordPlanButton", () => {
     await act(async () => { await i18n.changeLanguage("en"); });
   });
 });
+
+/**
+ * bd-5ctcm4 (queue #375; the operator 3 Dec: "The 'Lesson Plan' button should be under the Recording button, and should be
+ * bigger. A small card showing the lesson plan's heading and when you click it, it opens the full lesson plan ... inside the
+ * observation/coaching flow") — with portal_observe_lp_first on, a chosen plan is a bigger CARD (its heading, 'Tap to read')
+ * that opens the same sheet over the live recording.
+ */
+describe("RecordPlanButton as the LP-first card", () => {
+  it("a chosen plan: a card with the plan's heading, bigger than the button; tapping it opens the plan over the recording", () => {
+    setHeldPlan("v1", { kind: "library", pick: { assetId: "a1" }, title: "Plants and their parts", sub: "x", lessonId: "g4_sci_ch2_seg1" });
+    render(<RecordPlanButton visit={VISIT} recording card />);
+    const card = screen.getByTestId("lesson-plan-card");
+    expect(card).toHaveTextContent("Plants and their parts");
+    expect(card).toHaveTextContent("Tap to read");
+    expect(card.className).toContain("min-h-[96px]");
+    expect(screen.queryByTestId("lesson-plan-open")).toBeNull();
+    fireEvent.click(card);
+    expect(screen.getByTestId("lesson-plan-sheet").textContent).toBe("k5:g4_sci_ch2_seg1:recording");
+  });
+
+  it("no plan was chosen: the Attach lesson plan button stays (a plan can still be added mid-recording)", () => {
+    render(<RecordPlanButton visit={VISIT} recording card />);
+    expect(screen.getByTestId("lesson-plan-attach")).toBeInTheDocument();
+    expect(screen.queryByTestId("lesson-plan-card")).toBeNull();
+  });
+
+  it("a written 6-12 lesson that cannot open over the page says so, and stays on the recording", () => {
+    setHeldPlan("v1", { kind: "library", pick: { segmentId: "seg", lang: "en" }, title: "Algebra", sub: "x" });
+    render(<RecordPlanButton visit={VISIT} recording card />);
+    fireEvent.click(screen.getByTestId("lesson-plan-card"));
+    expect(screen.queryByTestId("lesson-plan-sheet")).toBeNull();
+    expect(screen.getByText(/after you stop recording/)).toBeInTheDocument();
+  });
+
+  it("in Urdu: 'Tap to read' is the Urdu word", async () => {
+    await act(async () => { await i18n.changeLanguage("ur"); });
+    setHeldPlan("v1", { kind: "library", pick: { assetId: "a1" }, title: "Plants", sub: "x", lessonId: "g4_sci_ch2_seg1" });
+    render(<RecordPlanButton visit={VISIT} recording card />);
+    expect(screen.getByTestId("lesson-plan-card")).toHaveTextContent("پڑھنے کے لیے دبائیں");
+    await act(async () => { await i18n.changeLanguage("en"); });
+  });
+});

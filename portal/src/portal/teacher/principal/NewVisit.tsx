@@ -82,7 +82,8 @@ export function PrincipalNewVisit() {
         )}
         {data && !done && teacher && !later && (
           <WhenStep teacher={teacher} schoolName={schoolName} changeTo={PRINCIPAL_PICK} laterTo={`${whenPath}&when=later`}
-            onNow={async (kind) => (kind === "record" ? PRINCIPAL_OBSERVE_ROUTES.record(ext) : PRINCIPAL_OBSERVE_ROUTES.attach(ext))} />
+            onNow={async (kind) => (kind === "visit" ? PRINCIPAL_OBSERVE_ROUTES.visit(ext) // bd-5ctcm4 (queue #375): LP-first, her teacher's page first
+              : kind === "record" ? PRINCIPAL_OBSERVE_ROUTES.record(ext) : PRINCIPAL_OBSERVE_ROUTES.attach(ext))} />
         )}
         {data && !done && later && (
           <TimeStep teacher={teacher} schoolName={schoolName} visitId={null} initialSlot={initialSlot} links={LINKS}
