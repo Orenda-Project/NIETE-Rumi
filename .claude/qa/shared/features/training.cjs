@@ -2560,4 +2560,10 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     b6('T945', 'The quiz message I send again from my quiz home is in one language, the quiz\'s', 'the resend is from the portal quiz home or the one-tap link route (teacher-home.send.js); ' + PORTAL);
   }
 
+
+  // bd-e1qvrf: the saved grade is observable as meta.grade_source = 'profile' on the quiz row.
+  rec('T1184', 'A class quiz is pitched at the grade the teacher saved on their profile', 'BLOCKED',
+      { reason: 'needs a recorded lesson transcript and its digest LLM call, which the mock cassettes do not hold; '
+          + 'unit-tested in bot/tests/quiz/transcript-quiz-digest-grade.test.js (bd-e1qvrf)' }, 0);
+
 };
