@@ -10544,7 +10544,8 @@ CREATE TABLE IF NOT EXISTS report_disputes (
   voice_note_key       TEXT,
   language             TEXT CHECK (language IN ('en', 'ur')),
   created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  deleted_at           TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS report_disputes_created_idx ON report_disputes (created_at);
 CREATE INDEX IF NOT EXISTS report_disputes_teacher_idx ON report_disputes (teacher_user_id);

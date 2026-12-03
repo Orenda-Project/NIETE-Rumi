@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS report_disputes (
   voice_note_key       TEXT,
   language             TEXT CHECK (language IN ('en', 'ur')),
   created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  deleted_at           TIMESTAMPTZ
 );
 
 CREATE INDEX IF NOT EXISTS report_disputes_created_idx ON report_disputes (created_at);
@@ -43,5 +44,8 @@ COMMENT ON TABLE report_disputes IS
   'q377: a teacher''s detailed dispute of her coaching report, one row per report. items = per indicator {code, name, given, thinks, reason, note, at}. Internal. Read by the internal dashboard; no coach routing; writes no score.';
 COMMENT ON COLUMN report_disputes.items IS
   'q377: [{code, name, given, thinks, reason, note, at}]: DC level given, level she thinks right (1-4, or higher/lower on a V3 section), reason code, her words, lesson second. Internal; free text.';
+
+COMMENT ON COLUMN report_disputes.deleted_at IS
+  'Soft delete (D9): set when a dispute is withdrawn or removed for a reason; every read ignores a row with this set. Nothing sets it yet.';
 
 NOTIFY pgrst, 'reload schema';
