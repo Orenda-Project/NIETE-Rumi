@@ -16,9 +16,7 @@
  * WHAT IT EMITS. `lesson_plan.health.checked` (Axiom), every tick: { windowStart, windowEnd, windowMin,
  * verdict, reasons, stuck, rowsRead, truncated, sources: [{ source, channel, asks, delivered, inFlight,
  * failed, systemFailures, systemFailureRate, codes, p50DeliverSec, p90DeliverSec }], down: [{ source,
- * channel, attempts, teachers, latestId, latestAt, code }], writeFailures: { count, codes } | null, tracks: [the
- * same summary per free-form track key — coalesce(textbook_metadata->>'fflp_track', source) — with `track` for
- * `source` and a status failing | insufficient | healthy], trackShapeDisagreement: { count } | null }.
+ * channel, attempts, teachers, latestId, latestAt, code }], writeFailures: { count, codes } | null }.
  * Not healthy, it is also said at error level and sent to Slack (THE ALERT, below).
  *
  *   degraded — a request crossed STUCK_HOURS still pending/processing during the window (reason 'stuck';
@@ -37,13 +35,6 @@
  *              every one of its own attempts: failures cluster on a few phones (in production, September
  *              2026, 771 failed menu sends came from 51 teachers), and one teacher tapping a send that keeps
  *              failing is her problem, not the path's. A path the window flags keeps that one reason.
- *            — a free-form TRACK failing by the same rules (reason 'failure_rate:track:<track>/<channel>'),
- *              unless its source summary already says the same: a free-form request is a gamma_standard
- *              row, so by source alone a free-form outage reads as Gamma's, and a Gamma regression can hide
- *              inside free-form volume.
- *            — any «Free-form payload track ignored» line from the worker in the window (reason
- *              'track_shape_disagreement'): a job said free-form and its row carried no track. Counted in the
- *              same Axiom read as the write failures below; no token, or a failed count, leaves it null.
  *            — >= WRITE_FAILED_MIN lifecycle writes failed in the window (reason 'write_failed'), counted
  *              from the `lesson_plan.lifecycle.write_failed` events in Axiom, in this deployment's dataset
  *              and env: the writers run in the web service and in the workers, so no one process sees
@@ -98,13 +89,6 @@ const STUCK_HOURS = 6;
 // PostgREST answers at most db-max-rows (1,000 on NIETE) whatever .limit() asks for: a full page is a
 // truncated read, never a complete one.
 const MAX_ROWS = 1000;
-// The window read pages past db-max-rows so a busy hour is read whole (not a false "check incomplete");
-// only a genuine flood past this ceiling is reported as truncated.
-const MAX_WINDOW_ROWS = 50 * 1000;
-// Plan→request link health (LP_HEALTH_LINK_CHECK, default off until the write side bd-psl4kb.2.32 is fixed):
-// a reason when fewer than LINK_FLOOR of an hour's plans name the ask that made them, over >= MIN_LINK_VOLUME plans.
-const LINK_FLOOR = 0.8;
-const MIN_LINK_VOLUME = 20;
 /** The grounded queue's attempts (the worker's limit): fewer = a retry follows. */
 const { MAX_ATTEMPTS: GROUNDED_MAX_RETRIES } = require('../../config/lesson-plan-generation');
 const FAIL_RATE = 0.2;
@@ -129,9 +113,6 @@ const SYSTEM_FAILURES = new Set(['GENERATION_FAILED', 'RENDER_FAILED', 'DELIVERY
 const IN_FLIGHT = new Set(['pending', 'processing']);
 
 let skipsInARow = 0;
-// The worker's line when a payload says free-form and the row carries no fflp_track (a writer and the reader
-// disagree about the row shape; bot/workers/lesson-plan-generation.worker.js). Any line in a window is a reason.
-const TRACK_IGNORED_MSG = 'Free-form payload track ignored';
 let unwiredSaid = false;
 let noAxiomSaid = false;
 
@@ -199,29 +180,14 @@ function standing(r) {
   return { neverQueued, retrying, inFlight: (IN_FLIGHT.has(r.status) && !neverQueued) || retrying };
 }
 
-/**
- * A row's free-form track key: coalesce(textbook_metadata->>'fflp_track', source). The window read selects the
- * JSON path under its alias `fflp_track`; a caller holding whole rows passes `textbook_metadata`. Never derived from
- * `source` alone: a free-form request is a `gamma_standard` row whose track is in textbook_metadata.
- */
-function trackKeyOf(r) {
-  const t = r.fflp_track || (r.textbook_metadata && r.textbook_metadata.fflp_track);
-  return t || r.source;
-}
-
-/**
- * Per path and channel, from the window's rows. Pure. Failures count only on finished asks. `keyOf` picks the
- * path (the source by default; trackKeyOf for the per-track summary, whose entries carry `track`, not `source`).
- */
-function summarize(rows, keyOf = null) {
+/** Per path and channel, from the window's rows. Pure. Failures count only on finished asks. */
+function summarize(rows) {
   const by = new Map();
-  const field = keyOf ? 'track' : 'source';
   for (const r of rows) {
-    const path = keyOf ? keyOf(r) : r.source;
-    const key = `${path}/${r.channel || 'whatsapp'}`;
+    const key = `${r.source}/${r.channel || 'whatsapp'}`;
     if (!by.has(key)) {
       by.set(key, {
-        [field]: path, channel: r.channel || 'whatsapp', asks: 0, delivered: 0, inFlight: 0, failed: 0,
+        source: r.source, channel: r.channel || 'whatsapp', asks: 0, delivered: 0, inFlight: 0, failed: 0,
         systemFailures: 0, codes: {}, deliverSec: [],
       });
     }
@@ -286,87 +252,22 @@ function downPaths(rows) {
     .map(({ over, longest, teachers, ...r }) => ({ ...r, teachers: teachers.size }));
 }
 
-/** The window rules, for one source or track summary. Pure. */
-function failing(s) {
-  const finished = s.asks - s.inFlight;
-  return (finished >= MIN_FINISHED && s.systemFailureRate >= FAIL_RATE) || s.systemFailures >= ABS_FAILURES;
-}
-
-/**
- * Each track summary's own status: failing (the window rules), insufficient (too few finished asks and too few
- * failures to judge — never "healthy" on no evidence), or healthy. Pure; returns new objects.
- */
-function withTrackStatus(tracks) {
-  return tracks.map((t) => {
-    const finished = t.asks - t.inFlight;
-    const status = failing(t) ? 'failing' : finished < MIN_FINISHED ? 'insufficient' : 'healthy';
-    return { ...t, status };
-  });
-}
-
-function verdictFor(sources, stuck, truncated = false, down = [], tracks = [], linkMissing = null) {
+function verdictFor(sources, stuck, truncated = false, down = []) {
   const reasons = [];
-  // A read past MAX_WINDOW_ROWS has not seen the whole window — a genuine flood, whatever it left unread could be failing.
+  // A read that hit MAX_ROWS has not seen the whole window: whatever it did not read could be failing.
   if (truncated) reasons.push('truncated');
   if (stuck > 0) reasons.push('stuck');
   const flagged = new Set();
   for (const s of sources) {
-    if (failing(s)) {
+    const finished = s.asks - s.inFlight;
+    const byRate = finished >= MIN_FINISHED && s.systemFailureRate >= FAIL_RATE;
+    if (byRate || s.systemFailures >= ABS_FAILURES) {
       reasons.push(`failure_rate:${s.source}/${s.channel}`);
       flagged.add(`${s.source}/${s.channel}`);
     }
   }
-  // Per track: a failing track is a reason of its own unless a source summary already says exactly the same thing
-  // (a path with no free-form rows has a track summary identical to its source summary).
-  for (const t of tracks) {
-    if (!failing(t)) continue;
-    const same = sources.find((s) => s.source === t.track && s.channel === t.channel && s.asks === t.asks);
-    if (same && flagged.has(`${same.source}/${same.channel}`)) continue;
-    reasons.push(`failure_rate:track:${t.track}/${t.channel}`);
-  }
   for (const d of down) if (!flagged.has(`${d.source}/${d.channel}`)) reasons.push(`down:${d.source}/${d.channel}`);
-  if (linkMissing) reasons.push(linkMissing);
   return { verdict: reasons.length ? 'degraded' : 'healthy', reasons };
-}
-
-/**
- * The window read, paged past PostgREST's db-max-rows cap so [start, end) is read in full — a busy hour is no
- * longer mistaken for a failure-hiding flood. `truncated` only when a genuine flood passes MAX_WINDOW_ROWS.
- * Resolves { rows, truncated } or { error }.
- */
-async function pagedWindow(db, start, end) {
-  const rows = [];
-  for (let from = 0; ; from += MAX_ROWS) {
-    const { data, error } = await db.from('lesson_plan_requests')
-      .select('source, channel, status, error_code, retry_count, created_at, delivered_at, fflp_track:textbook_metadata->>fflp_track')
-      .not('source', 'is', null)
-      .gte('created_at', start.toISOString())
-      .lt('created_at', end.toISOString())
-      .order('created_at', { ascending: false })
-      .range(from, from + MAX_ROWS - 1);
-    if (error) return { error };
-    const page = data || [];
-    rows.push(...page);
-    if (page.length < MAX_ROWS) return { rows, truncated: false };
-    if (rows.length >= MAX_WINDOW_ROWS) return { rows, truncated: true };
-  }
-}
-
-/**
- * The share of this window's lesson_plans that name the ask that made them (lesson_plans.request_id). A drop is
- * the one signal the request-delivery reads cannot see: the plan→request backlink regressing (bd-psl4kb.2.32).
- * Best-effort — a read failure resolves to null and never fails the tick. Two head counts, no rows read.
- */
-async function linkRate(db, start, end) {
-  const inWindow = () => db.from('lesson_plans')
-    .select('id', { count: 'exact', head: true })
-    .gte('created_at', start.toISOString())
-    .lt('created_at', end.toISOString());
-  const [tot, lin] = await Promise.all([inWindow(), inWindow().not('request_id', 'is', null)]);
-  if ((tot && tot.error) || (lin && lin.error)) return null;
-  const total = Number((tot && tot.count) || 0);
-  const linked = Number((lin && lin.count) || 0);
-  return { total, linked, rate: total ? linked / total : 1 };
 }
 
 /**
@@ -379,8 +280,14 @@ async function snapshot({ start, end, db = supabase }) {
   const stuckFrom = new Date(start.getTime() - STUCK_HOURS * 60 * 60 * 1000).toISOString();
   const stuckTo = new Date(end.getTime() - STUCK_HOURS * 60 * 60 * 1000).toISOString();
   const dayFrom = new Date(end.getTime() - DOWN_LOOKBACK_H * 60 * 60 * 1000).toISOString();
-  const [winRes, stuckRead, day] = await Promise.all([
-    pagedWindow(db, start, end),
+  const [win, stuckRead, day] = await Promise.all([
+    db.from('lesson_plan_requests')
+      .select('source, channel, status, error_code, retry_count, created_at, delivered_at')
+      .not('source', 'is', null)
+      .gte('created_at', start.toISOString())
+      .lt('created_at', end.toISOString())
+      .order('created_at', { ascending: false })
+      .limit(MAX_ROWS),
     db.from('lesson_plan_requests')
       .select('id', { count: 'exact', head: true })
       .in('status', [...IN_FLIGHT])
@@ -395,28 +302,16 @@ async function snapshot({ start, end, db = supabase }) {
       .order('created_at', { ascending: false })
       .limit(MAX_ROWS),
   ]);
-  const failedRead = (winRes && winRes.error) || (stuckRead && stuckRead.error) || (day && day.error);
+  const failedRead = (win && win.error) || (stuckRead && stuckRead.error) || (day && day.error);
   if (failedRead) return { ok: false, error: failedRead.message, code: failedRead.code };
 
-  const rows = winRes.rows || [];
+  const rows = (win && win.data) || [];
   const stuck = Number((stuckRead && stuckRead.count) || 0);
   const sources = summarize(rows);
-  const tracks = withTrackStatus(summarize(rows, trackKeyOf));
   const down = downPaths((day && day.data) || []);
-  const truncated = winRes.truncated;
-
-  // Plan→request link health (off until bd-psl4kb.2.32 lands, so prod never alerts on the known-open regression).
-  let link = null;
-  let linkMissing = null;
-  if (/^(1|on|true|yes)$/i.test(process.env.LP_HEALTH_LINK_CHECK || '')) {
-    link = await linkRate(db, start, end);
-    if (link && link.total >= MIN_LINK_VOLUME && link.rate < LINK_FLOOR) {
-      linkMissing = `link_missing:${Math.round(link.rate * 100)}%`;
-    }
-  }
-
-  const { verdict, reasons } = verdictFor(sources, stuck, truncated, down, tracks, linkMissing);
-  return { ok: true, verdict, reasons, stuck, rowsRead: rows.length, truncated, sources, down, tracks, ...(link ? { link } : {}) };
+  const truncated = rows.length >= MAX_ROWS;
+  const { verdict, reasons } = verdictFor(sources, stuck, truncated, down);
+  return { ok: true, verdict, reasons, stuck, rowsRead: rows.length, truncated, sources, down };
 }
 
 /** `promise`, or a rejection after `ms`: a call that hangs must not hold the tick. */
@@ -442,25 +337,20 @@ async function countWriteFailures({ start, end, env = process.env }) {
     }
     return null;
   }
-  // The same read also counts the worker's TRACK_IGNORED_MSG lines (kind 'track_ignored'): one Axiom call a tick.
   const apl = `['${env.AXIOM_DATASET || 'niete-logs'}'] | where env == '${env.NODE_ENV || 'production'}' `
-    + `| where msg == 'lesson_plan.lifecycle.write_failed' or msg contains '${TRACK_IGNORED_MSG}' | extend d = parse_json(data_json) `
-    + "| summarize n = count() by kind = iff(msg == 'lesson_plan.lifecycle.write_failed', 'write_failed', 'track_ignored'), "
-    + 'code = tostring(d.code), source = tostring(d.source)';
+    + "| where msg == 'lesson_plan.lifecycle.write_failed' | extend d = parse_json(data_json) "
+    + '| summarize n = count() by code = tostring(d.code), source = tostring(d.source)';
   try {
     const rows = await within(AXIOM_TIMEOUT_MS, watch().axiomQuery('lp_write_failed', apl, start.toISOString(), end.toISOString(), env));
     const codes = {};
     let count = 0;
-    let trackIgnored = 0;
     for (const r of rows || []) {
       const n = Number(r.n) || 0;
-      if (r.kind === 'track_ignored') { trackIgnored += n; continue; }
       const code = r.code || 'UNKNOWN';
       count += n;
       codes[code] = (codes[code] || 0) + n;
     }
-    // Not enumerable: writeFailures keeps its own shape in the event; run() reads the count from here.
-    return Object.defineProperty({ count, codes }, 'trackIgnored', { value: trackIgnored, enumerable: false });
+    return { count, codes };
   } catch (error) {
     logToFile('⚠️ Lesson-plan health: could not count lifecycle write failures — the check goes on without them',
       { error: error && error.message }, 'warn');
@@ -497,7 +387,7 @@ function codesLine(codes, only = null) {
  * What each reason says to a person, and the keys it is de-duplicated under: `key` for two hours, a
  * down path's newest failure (`seenKey`) for the lookback. Pure. Names no teacher, ask or request.
  */
-function incidentsFor({ reasons, sources, down, stuck, writeFailures, tracks = [], trackShapeDisagreement = null, start, end }) {
+function incidentsFor({ reasons, sources, down, stuck, writeFailures, start, end }) {
   const { hhmm } = watch();
   const between = `between ${hhmm(start)} and ${hhmm(end)} PKT`;
   const out = [];
@@ -505,15 +395,7 @@ function incidentsFor({ reasons, sources, down, stuck, writeFailures, tracks = [
     const colon = reason.indexOf(':');
     const kind = colon < 0 ? reason : reason.slice(0, colon);
     const path = colon < 0 ? null : reason.slice(colon + 1);
-    if (kind === 'failure_rate' && path.startsWith('track:')) {
-      const t = (tracks || []).find((x) => `track:${x.track}/${x.channel}` === path);
-      if (!t) continue;
-      out.push({
-        reason, key: `path:${path}`,
-        text: `*${t.track} track* · ${channelName(t.channel)} — ${t.systemFailures} of ${t.asks - t.inFlight} finished asks `
-          + `failed (${Math.round(t.systemFailureRate * 100)}%) ${between} · ${codesLine(t.codes, SYSTEM_FAILURES)}`,
-      });
-    } else if (kind === 'failure_rate') {
+    if (kind === 'failure_rate') {
       const s = sources.find((x) => `${x.source}/${x.channel}` === path);
       if (!s) continue;
       out.push({
@@ -533,19 +415,7 @@ function incidentsFor({ reasons, sources, down, stuck, writeFailures, tracks = [
       out.push({ reason, key: 'stuck', text: `*Stuck* — ${countOf(stuck, 'ask', 'asks')} still waiting after ${STUCK_HOURS} hours` });
     } else if (kind === 'truncated') {
       const cap = MAX_ROWS.toLocaleString('en-US');
-      out.push({ reason, key: 'truncated', text: `*Check incomplete* — over ${MAX_WINDOW_ROWS.toLocaleString('en-US')} asks ${between}; read in pages of ${cap}` });
-    } else if (kind === 'link_missing') {
-      out.push({
-        reason, key: 'link_missing',
-        text: `*Plans not linked to their ask* — only ${path} of this hour's plans named the request that made them `
-          + `(expected ~100%); the lesson_plans→request backlink has regressed`,
-      });
-    } else if (kind === 'track_shape_disagreement' && trackShapeDisagreement) {
-      out.push({
-        reason, key: 'track_shape_disagreement',
-        text: `*Free-form track mismatch* — ${countOf(trackShapeDisagreement.count, 'job', 'jobs')} said free-form but the request row `
-          + `had no track, and ran the old path ${between}`,
-      });
+      out.push({ reason, key: 'truncated', text: `*Check incomplete* — over ${cap} asks ${between}; only the newest ${cap} were read` });
     } else if (kind === 'write_failed' && writeFailures) {
       out.push({
         reason, key: 'write_failed',
@@ -599,7 +469,7 @@ async function markSent(incidents, cache, env) {
  * Tell a person: ONE Slack message naming every reason not already sent. Resolves { outcome: 'off' |
  * 'unwired' | 'deduped' | 'sent' | 'failed', reasons?, alreadyReported? }. Never throws.
  */
-async function alert({ now, snap, reasons, writeFailures, trackShapeDisagreement = null, start, end, cache, env = process.env }) {
+async function alert({ now, snap, reasons, writeFailures, start, end, cache, env = process.env }) {
   try {
     if (healthAlertOff(env)) return { outcome: 'off' };
     const W = watch();
@@ -612,7 +482,7 @@ async function alert({ now, snap, reasons, writeFailures, trackShapeDisagreement
       }
       return { outcome: 'unwired' };
     }
-    const incidents = incidentsFor({ reasons, sources: snap.sources, down: snap.down, stuck: snap.stuck, writeFailures, tracks: snap.tracks, trackShapeDisagreement, start, end });
+    const incidents = incidentsFor({ reasons, sources: snap.sources, down: snap.down, stuck: snap.stuck, writeFailures, start, end });
     const { fresh, already } = await partition(incidents, cache);
     const alreadyReported = already.map((i) => i.reason);
     if (!fresh.length) return { outcome: 'deduped', alreadyReported };
@@ -670,22 +540,18 @@ async function run({ now = new Date(), redis, db = supabase } = {}) {
     }
     const { stuck, sources, down } = snap;
     const writeFailures = await countWriteFailures({ start, end });
-    // The worker's «payload track ignored» lines, from the same Axiom read: null (unknown) when that read did not answer.
-    const trackShapeDisagreement = writeFailures ? { count: writeFailures.trackIgnored || 0 } : null;
     const reasons = [...snap.reasons];
     if (writeFailures && writeFailures.count >= WRITE_FAILED_MIN) reasons.push('write_failed');
-    if (trackShapeDisagreement && trackShapeDisagreement.count > 0) reasons.push('track_shape_disagreement');
     const verdict = reasons.length ? 'degraded' : 'healthy';
     const windowMin = Math.round((end.getTime() - start.getTime()) / 60000);
     logEvent('lesson_plan.health.checked', {
       windowStart: start.toISOString(), windowEnd: end.toISOString(), windowMin, verdict, reasons, stuck,
-      rowsRead: snap.rowsRead, truncated: snap.truncated, link: snap.link || null, sources, down, writeFailures,
-      tracks: snap.tracks, trackShapeDisagreement,
+      rowsRead: snap.rowsRead, truncated: snap.truncated, sources, down, writeFailures,
     });
     let told = null;
     if (verdict !== 'healthy') {
       logToFile(`⚠️ Lesson-plan health: ${reasons.join(', ')}`, { verdict, reasons, stuck, sources, down, writeFailures }, 'error');
-      told = await alert({ now, snap, reasons, writeFailures, trackShapeDisagreement, start, end, cache });
+      told = await alert({ now, snap, reasons, writeFailures, start, end, cache });
       logEvent('lesson_plan.health.alert', { verdict, ...told });
     }
     try {
@@ -696,7 +562,7 @@ async function run({ now = new Date(), redis, db = supabase } = {}) {
     } catch (error) {
       logToFile('⚠️ Lesson-plan health: could not move the watermark — the next tick re-reads this window', { error: error && error.message }, 'warn');
     }
-    return { outcome: 'checked', verdict, reasons, stuck, sources, down, ...(snap.link ? { link: snap.link } : {}), ...(told ? { alert: told.outcome } : {}) };
+    return { outcome: 'checked', verdict, reasons, stuck, sources, down, ...(told ? { alert: told.outcome } : {}) };
   } catch (error) {
     logToFile('❌ Lesson-plan health: tick failed', { error: error && error.message, stack: error && error.stack }, 'error');
     return { outcome: 'error', error: error && error.message };

@@ -71,7 +71,7 @@ const errorLogs = () => mockLog.mock.calls.filter((c) => c[2] === 'error');
 
 // The alert's Slack target and the write-failure count's Axiom token: unset here, so this suite never
 // reaches the network (the alert itself is pinned in health-alert.test.js).
-const ENV_KEYS = ['LP_LIFECYCLE_PATHS', 'REGION', 'LP_HEALTH_ALERT', 'LP_HEALTH_LINK_CHECK', 'AXIOM_TOKEN', 'AXIOM_API_TOKEN',
+const ENV_KEYS = ['LP_LIFECYCLE_PATHS', 'REGION', 'LP_HEALTH_ALERT', 'AXIOM_TOKEN', 'AXIOM_API_TOKEN',
   'QUIZ_FUNNEL_WATCH_SLACK_TOKEN', 'QUIZ_FUNNEL_WATCH_SLACK_CHANNEL', 'PROD_DIGEST_SLACK_TOKEN', 'PROD_DIGEST_SLACK_CHANNEL'];
 let savedEnv;
 beforeEach(() => {
@@ -216,56 +216,13 @@ describe('switched on', () => {
     expect(mockCalls).toBe(0);
   });
 
-  test('a busy hour over the page size is read in full — no "check incomplete" alert on volume alone', async () => {
-    // PostgREST answers at most 1,000 rows a page; the check pages through so a busy morning is read whole,
-    // not mistaken for a failure-hiding flood (bd-psl4kb.2.31 — 6 of 7 prod alerts in Nov were this false alarm).
-    mockDb.tables.lesson_plan_requests = Array.from({ length: 1100 }, () => ask());
+  test('a read that hit the row cap is DEGRADED (truncated) — a flood can never hide failures behind "healthy"', async () => {
+    // PostgREST answers at most 1,000 rows (db-max-rows): a full page means the read did not see everything.
+    mockDb.tables.lesson_plan_requests = Array.from({ length: 1000 }, () => ask());
     const out = await Health.run({ now: NOW, redis: fakeRedis() });
-    expect(out).toEqual(expect.objectContaining({ outcome: 'checked', verdict: 'healthy', reasons: [] }));
-    expect(checked()[0]).toEqual(expect.objectContaining({ truncated: false, rowsRead: 1100 }));
-    expect(errorLogs()).toHaveLength(0);
-  });
-
-  test('a flood cannot hide a failing path: failures older than one page are still caught', async () => {
-    // 1,000 healthy asks NEWER than a dozen failing 6-12 asks: a single newest-first page would miss the failures.
-    const healthy = Array.from({ length: 1000 }, () => ask({ created_at: ago(20), delivered_at: ago(19) }));
-    const failing = Array.from({ length: 12 }, () => ask({
-      source: 'niete_lp612', channel: 'portal', status: 'failed', error_code: 'GENERATION_FAILED',
-      delivered_at: null, created_at: ago(55),
-    }));
-    mockDb.tables.lesson_plan_requests = [...healthy, ...failing];
-    const out = await Health.run({ now: NOW, redis: fakeRedis() });
-    expect(out.verdict).toBe('degraded');
-    expect(out.reasons).toEqual(expect.arrayContaining(['failure_rate:niete_lp612/portal']));
-    expect(out.reasons).not.toContain('truncated');
-  });
-
-  test('the link check, on, flags a drop in plans naming their ask', async () => {
-    process.env.LP_HEALTH_LINK_CHECK = 'on';
-    mockDb.tables.lesson_plan_requests = [ask()];
-    mockDb.tables.lesson_plans = [
-      ...Array.from({ length: 48 }, (_, i) => ({ id: `p-${i}`, created_at: ago(30), request_id: null })),
-      ...Array.from({ length: 2 }, (_, i) => ({ id: `pl-${i}`, created_at: ago(30), request_id: 'r-1' })),
-    ];
-    const out = await Health.run({ now: NOW, redis: fakeRedis() });
-    expect(out.verdict).toBe('degraded');
-    expect(out.reasons.some((r) => r.startsWith('link_missing'))).toBe(true);
-    expect(out.link).toEqual(expect.objectContaining({ total: 50, linked: 2 }));
-  });
-
-  test('the link check, off by default, does not flag the same drop', async () => {
-    mockDb.tables.lesson_plan_requests = [ask()];
-    mockDb.tables.lesson_plans = Array.from({ length: 50 }, (_, i) => ({ id: `p-${i}`, created_at: ago(30), request_id: null }));
-    const out = await Health.run({ now: NOW, redis: fakeRedis() });
-    expect(out).toEqual(expect.objectContaining({ verdict: 'healthy', reasons: [] }));
-  });
-
-  test('the link check does not judge an hour below the volume floor', async () => {
-    process.env.LP_HEALTH_LINK_CHECK = 'on';
-    mockDb.tables.lesson_plan_requests = [ask()];
-    mockDb.tables.lesson_plans = Array.from({ length: 5 }, (_, i) => ({ id: `p-${i}`, created_at: ago(30), request_id: null }));
-    const out = await Health.run({ now: NOW, redis: fakeRedis() });
-    expect(out.verdict).toBe('healthy');
+    expect(out).toEqual(expect.objectContaining({ outcome: 'checked', verdict: 'degraded', reasons: expect.arrayContaining(['truncated']) }));
+    expect(checked()[0]).toEqual(expect.objectContaining({ truncated: true, verdict: 'degraded' }));
+    expect(errorLogs()).toHaveLength(1);
   });
 
   test('a read that fails is said at error level and resolves — it never reaches the worker', async () => {
