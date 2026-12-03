@@ -130,4 +130,4 @@ function renderCoachCard(card, action) {
   return shell(l, c.cardTitle, parts.join('\n'));
 }
 
-module.exports = { renderReasonsPage, renderCoachCard, PING, MAX_SECONDS };
+module.exports = { renderReasonsPage, renderCoachCard, PING, MAX_SECONDS, voiceBlock, VOICE_JS };
