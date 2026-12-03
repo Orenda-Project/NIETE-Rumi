@@ -536,6 +536,14 @@ def cmd_seed_class_quiz(creds, a):
             "topic": topic, "grade": "3", "subject": "maths", "language": lang, "status": "sent",
             "total_students_sent": 0, "total_students_completed": 0,
             "meta": {"step": "done", "source": "lp_offer", "lesson_date": datetime.date.today().isoformat(), "qa_seed": "class"}}
+    # --video-quiz: a quiz that BELONGS to a library video (quiz_source 'video', video_id) — what
+    # video-quiz.service quizForVideo finds when a child picks that video from the library (training T96).
+    vq_video = None
+    if getattr(a, "video_quiz", False):
+        v = _get(creds, "student_videos", "migration_status=eq.done&r2_url=not.is.null&select=id,grade,subject,clean_title&order=id&limit=1") or []
+        if not v: sys.exit("--video-quiz: no migrated student_videos row on this database")
+        vq_video = v[0]
+        body["quiz_source"] = "video"; body["video_id"] = vq_video["id"]
     if not a.yes_write:
         print(json.dumps({"dry_run": True, "would_insert": body}, ensure_ascii=False)); return
     created, _ = _req("POST", "/rest/v1/quizzes", creds, body=[body], prefer="return=representation")
@@ -550,22 +558,23 @@ def cmd_seed_class_quiz(creds, a):
               ("\u06a9\u0633 \u0646\u0645\u0628\u0631 \u0645\u06cc\u06ba \u062f\u06c1\u0627\u0626\u06cc \u06a9\u06cc \u062c\u06af\u06c1 \u067e\u0631 5 \u06c1\u06d2\u061f", "15", "51", "5", "105", "B"),
               ("42 \u0645\u06cc\u06ba \u06a9\u062a\u0646\u06cc \u0627\u06a9\u0627\u0626\u06cc\u0627\u06ba \u06c1\u06cc\u06ba\u061f", "4", "42", "2", "24", "C"),
               ("\u0633\u0628 \u0633\u06d2 \u0628\u0691\u0627 \u0646\u0645\u0628\u0631 \u06a9\u0648\u0646 \u0633\u0627 \u06c1\u06d2\u061f", "29", "92", "19", "91", "B")]
-    rows = []
-    for i, (q, oa, ob, oc, od, corr) in enumerate(qs, 1):
-        r = {"quiz_id": qid, "sort_order": i, "external_id": "tq:%s:S1:%d" % (qid, i), "question_text": q,
-             "option_a": oa, "option_b": ob, "option_c": oc, "option_d": od, "correct_option": corr,
-             "explanation": "QA seed", "difficulty_level": 1, "media": None}   # integer column (run 1458: 22P02 on "easy")
-        if a.broken_q and i == 3:
-            r["media"] = {"question_card": "https://example.invalid/qa-missing-card.png"}
-        rows.append(r)
+    rows = _class_quiz_rows(qid, qs, broken_q=a.broken_q, card_qs=_card_qs(a), card_url=getattr(a, "card_url", None) or QA_CARD_URL)
     _req("POST", "/rest/v1/quiz_questions", creds, body=rows, prefer="return=minimal")
     import random, string
     code = "".join(random.choice(string.ascii_uppercase + string.digits) for _ in range(6))
+    # --with-video: the lesson goes first (video-quiz-share sendLessonFirst) — any migrated student video will do
+    video_id = None
+    if getattr(a, "with_video", False):
+        v = _get(creds, "student_videos", "migration_status=eq.done&r2_url=not.is.null&select=id&order=id&limit=1") or []
+        if not v: sys.exit("--with-video: no migrated student_videos row on this database")
+        video_id = v[0]["id"]
     tn = _get(creds, "users", "id=eq.%s&select=name" % uid)   # NIETE users carry `name`
     teacher_name = (tn and tn[0].get("name")) or "Teacher"
     sc, _ = _req("POST", "/rest/v1/quiz_share_codes", creds, body=[{
-        "code": code, "quiz_id": qid, "teacher_user_id": uid, "video_id": None, "teacher_name": teacher_name,
+        "code": code, "quiz_id": qid, "teacher_user_id": uid, "video_id": video_id, "teacher_name": teacher_name,
         "topic": topic, "language": lang, "active": True,
+        # --report-sent: the teacher's class report is already out, so a child finishing now is a late finisher
+        "report_sent_at": (datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z") if getattr(a, "report_sent", False) else None,
         "expires_at": (datetime.datetime.utcnow() + datetime.timedelta(days=30)).replace(microsecond=0).isoformat() + "Z"}],
         prefer="return=representation")
     scid = sc[0]["id"]
@@ -574,7 +583,35 @@ def cmd_seed_class_quiz(creds, a):
     body["meta"]["student_message"] = "%s has sent you a quiz on %s. Send QUIZ-%s to start." % (teacher_name, topic, code)
     _req("PATCH", "/rest/v1/quizzes?id=eq.%s" % qid, creds, body={"meta": body["meta"]}, prefer="return=minimal")
     print(json.dumps({"quizId": qid, "code": code, "shareCodeId": scid, "topic": topic, "language": lang,
-                      "questions": len(rows), "key": [r["correct_option"] for r in rows]}, ensure_ascii=False))
+                      "questions": len(rows), "key": [r["correct_option"] for r in rows],
+                      "cards": [r["sort_order"] for r in rows if (r.get("media") or {}).get("question_card")],
+                      "videoId": video_id, "reportSent": bool(getattr(a, "report_sent", False)), "libraryVideo": vq_video}, ensure_ascii=False))
+
+
+# The default card link. The bot DOWNLOADS a card before it sends it (r2.downloadMedia: from our bucket when the
+# link is a bucket URL, else from the public web), so a driver that needs the card to arrive passes --card-url with
+# a bucket URL of a file it put in the run's own file store (training-fewer-bubbles.cjs). A question with a card
+# opens with a PICTURE: the training T94/T96 variants where the verdict / greeting may not ride on it (bd-kbo9h0.31.5).
+QA_CARD_URL = "https://example.com/qa-seed-question-card.png"
+
+def _card_qs(a):
+    """--card-q 1,3 → {1, 3}: the 1-based questions that carry a picture card."""
+    raw = getattr(a, "card_q", None) or ""
+    return {int(x) for x in str(raw).split(",") if x.strip().isdigit()}
+
+def _class_quiz_rows(qid, qs, broken_q=False, card_qs=(), card_url=None):
+    """The quiz_questions rows of a seeded class quiz. Pure (no I/O) so a guard test can read them."""
+    rows = []
+    for i, (q, oa, ob, oc, od, corr) in enumerate(qs, 1):
+        r = {"quiz_id": qid, "sort_order": i, "external_id": "tq:%s:S1:%d" % (qid, i), "question_text": q,
+             "option_a": oa, "option_b": ob, "option_c": oc, "option_d": od, "correct_option": corr,
+             "explanation": "QA seed", "difficulty_level": 1, "media": None}   # integer column (run 1458: 22P02 on "easy")
+        if broken_q and i == 3:
+            r["media"] = {"question_card": "https://example.invalid/qa-missing-card.png"}
+        elif i in set(card_qs or ()):
+            r["media"] = {"question_card": card_url or QA_CARD_URL}
+        rows.append(r)
+    return rows
 
 
 QA_LP_DOWNLOAD_CID = "qa-seed-lp-download"          # niete_lp_downloads.correlation_id — the restore key
@@ -939,6 +976,11 @@ def main():
     scq = sub.add_parser("seed-class-quiz", parents=[common]); scq.add_argument("--phone", required=True); scq.add_argument("--language", choices=["en","ur"])
     scq.add_argument("--broken-q", action="store_true", dest="broken_q"); scq.add_argument("--restore", action="store_true"); scq.add_argument("--child-prefix", dest="child_prefix"); scq.add_argument("--yes-write", action="store_true")
     scq.add_argument("--topic", help="the quiz title verbatim (T61 seeds Urdu-only titles)")
+    scq.add_argument("--card-q", dest="card_q", help="1-based questions (comma list) that open with a picture card (T94/T96)")
+    scq.add_argument("--card-url", dest="card_url", help="the card link for --card-q (default: QA_CARD_URL)")
+    scq.add_argument("--with-video", action="store_true", dest="with_video", help="the share code carries a lesson video that goes first (T96)")
+    scq.add_argument("--report-sent", action="store_true", dest="report_sent", help="the class report is already out (T97's late finisher)")
+    scq.add_argument("--video-quiz", action="store_true", dest="video_quiz", help="the quiz belongs to a library video (quiz_source video) — T96's library clause")
     # seed-lp-download: a lesson plan the driver "took today" (niete_lp_downloads status sent, the exact served
     # version that has a slide script) so /quiz lists it "From lesson plan" with no quiz yet (T64/T65/T67).
     sld = sub.add_parser("seed-lp-download", parents=[common]); sld.add_argument("--phone", required=True); sld.add_argument("--lesson-id", dest="lesson_id")
