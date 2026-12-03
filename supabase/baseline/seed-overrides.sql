@@ -7,3 +7,16 @@
 -- app_redirect_*: on on the sandbox since 2026-10-01 18:22 PKT, which sends every /lesson-plan to a
 -- Play Store card (lesson-plan L01–L10 and language LANG16 cannot reach the WhatsApp flow).
 update public.app_settings set value = to_jsonb(false), updated_at = now() where key like 'app_redirect\_%';
+
+-- The quiz switches are the 8 Oct seed's (bd-kbo9h0.29). The 2 Dec seed carries 197 quiz_*, web_quiz_* and
+-- teacher_report* rows from the sandbox, where the 8 Oct one held 18; the training scenarios are written against
+-- those 18. The other 179 reshape the teacher's /quiz home and the quiz offer (quiz_teacher_home, quiz_one_door, ...),
+-- so on 3 Dec the scenarios found no "make a fresh quiz" button. A scenario that tests a newer switch turns it on
+-- for its own run; deleting the row lets the code default (off) decide everything else.
+-- web_quiz_teachers: "all" in the 2 Dec seed, a list of seven teachers in the 8 Oct one. With "all" the driver's own
+-- teacher gets the web quiz, so a child's QUIZ-<code> text is answered with a "Start quiz" link button only a
+-- browser can open. tests/setup/mock-lane-web-quiz-teachers.test.js keeps both.
+delete from public.app_settings
+ where (key like 'quiz\_%' or key like 'web\_quiz\_%' or key like 'teacher\_report%')
+   and key not in ('quiz_author_gates_v2', 'teacher_report_teachers', 'teacher_report_template', 'web_quiz_challenge', 'web_quiz_challenge_listen', 'web_quiz_challenge_questions', 'web_quiz_challenge_realtime', 'web_quiz_enabled', 'web_quiz_handset_link', 'web_quiz_handset_merge', 'web_quiz_hub', 'web_quiz_hub_door', 'web_quiz_identity', 'web_quiz_items_v2', 'web_quiz_library', 'web_quiz_old_link_redirect', 'web_quiz_roster_id', 'web_quiz_teachers');
+update public.app_settings set value = '["ed213762-a989-4507-a938-6321e3a7645e", "2aef02a3-08ee-4d81-a79f-be499dc0c4c8", "eef30381-7a42-4f28-a1e3-0f29c0aef4cb", "cd0ea217-7a87-4c38-993c-c9c18102b5b1", "906b0199-7686-4551-bb59-8e4d98e3cf67", "66e6e730-d989-4ed7-8186-572040bc207d", "d70ca2cc-8e0d-42c0-80b7-081b64b92f99"]'::jsonb, updated_at = now() where key = 'web_quiz_teachers';
