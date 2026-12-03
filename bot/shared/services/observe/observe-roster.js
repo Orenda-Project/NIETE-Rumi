@@ -23,6 +23,7 @@
 const supabase = require('../../config/supabase');
 const { logToFile } = require('../../utils/logger');
 const { readPreferences, mergePreferences } = require('../user-preferences');
+const { tkOf } = require('./coach-observe-continue');
 
 const ROSTER_CAP = 25;
 
@@ -39,7 +40,7 @@ async function _save(user, roster) {
   } catch (error) {
     // Non-fatal by design: the roster is a convenience layer — a failed save
     // must never block a send. The next successful write self-heals.
-    logToFile('⚠️ observe roster save failed', { userId: user.id, error: error && error.message });
+    logToFile('⚠️ observe roster save failed', { tk: tkOf(user.id), error: error && error.message });
   }
   return roster;
 }
@@ -78,7 +79,7 @@ async function getRoster(user) {
     prefs = await readPreferences(user.id);
   } catch (error) {
     // Cannot see what is stored: answer from the in-hand copy and write nothing.
-    logToFile('⚠️ observe roster read failed', { userId: user.id, error: error && error.message });
+    logToFile('⚠️ observe roster read failed', { tk: tkOf(user.id), error: error && error.message });
     return _clean(user && user.preferences && user.preferences.observe_teachers);
   }
   const existing = prefs.observe_teachers;
