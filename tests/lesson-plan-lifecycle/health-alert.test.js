@@ -128,7 +128,7 @@ const ENV = {
   QUIZ_FUNNEL_WATCH_SLACK_TOKEN: 'xoxb-test', QUIZ_FUNNEL_WATCH_SLACK_CHANNEL: 'D0TEST',
   AXIOM_TOKEN: 'axiom-test', AXIOM_DATASET: 'test-logs',
 };
-const KEYS = [...Object.keys(ENV), 'LP_HEALTH_ALERT', 'LP_HEALTH_CHECK', 'AXIOM_API_TOKEN', 'AXIOM_ORG_ID',
+const KEYS = [...Object.keys(ENV), 'LP_HEALTH_ALERT', 'LP_HEALTH_CHECK', 'LP_HEALTH_LINK_CHECK', 'AXIOM_API_TOKEN', 'AXIOM_ORG_ID',
   'PROD_DIGEST_SLACK_TOKEN', 'PROD_DIGEST_SLACK_CHANNEL', 'QUIZ_FUNNEL_WATCH_THRESHOLDS'];
 let savedEnv;
 let redis;
@@ -182,6 +182,22 @@ describe('a tick that is not healthy reaches a person', () => {
     expect(Array.from(ours)[0]).not.toBe(Array.from(quiz)[0]);
     expect(ours).not.toContain('needs a look');
     expect(ours).not.toContain('Lesson plans —');
+  });
+
+  test('a link-rate drop is one Slack line a person can act on (link check on)', async () => {
+    process.env.LP_HEALTH_LINK_CHECK = 'on';
+    mockDb.tables.lesson_plan_requests = [delivered(at(T0, -30))];
+    mockDb.tables.lesson_plans = [
+      ...Array.from({ length: 48 }, (_, i) => ({ id: `p-${i}`, created_at: at(T0, -30), request_id: null })),
+      ...Array.from({ length: 2 }, (_, i) => ({ id: `pl-${i}`, created_at: at(T0, -30), request_id: 'r-1' })),
+    ];
+    const out = await tick(T0, redis);
+    expect(out).toEqual(expect.objectContaining({ verdict: 'degraded', alert: 'sent' }));
+    expect(out.reasons).toContain('link_missing:4%');
+    expect(net.slack).toHaveLength(1);
+    expect(net.slack[0].body.text).toContain(
+      "• *Plans not linked to their ask* — only 4% of this hour's plans named the request that made them",
+    );
   });
 
   test('production\'s configuration: the old digest\'s Slack settings are used when the watcher has none of its own', async () => {
