@@ -33,6 +33,13 @@ jest.mock('../../shared/utils/html-to-pdf', () => ({ htmlToPdf: jest.fn().mockRe
 jest.mock('../../shared/storage/r2', () => ({ uploadBuffer: jest.fn().mockResolvedValue('https://r2/x'), downloadFromR2: jest.fn() }));
 jest.mock('../../shared/utils/logger', () => ({ logToFile: jest.fn(), logError: jest.fn(), logWarn: jest.fn(), logInfo: jest.fn() }));
 jest.mock('../../shared/utils/structured-logger', () => ({ logEvent: jest.fn(), getCurrentCorrelationId: () => null }));
+// The teacher's 24-hour window is open, so the ordinary quiz's hand-off sends and the round's silence is its own
+// (the window guard has its own suite).
+jest.mock('../../shared/services/quiz/quiz-delivery.service', () => {
+  const Actual = jest.requireActual('../../shared/services/quiz/quiz-delivery.service');
+  Actual._hasOpenMessageWindow = async () => true;
+  return Actual;
+});
 jest.mock('../../shared/services/cache/railway-redis.service', () => {
   const store = new Map();
   return {
