@@ -146,6 +146,8 @@ function fieldsFor(question, { type = '', labels = {} } = {}) {
     lines_default: _storedLines(q) === null ? effective : null,
     lines_options: _linesOptions(),
     show_lines: shape === 'standard' && !NO_LINES.has(typeKey),
+    // bd-ylyr8f: her own picture's key, '' when the question has none.
+    picture: q.picture && typeof q.picture.key === 'string' ? q.picture.key : '',
   };
 
   if (shape === 'options') {
@@ -376,6 +378,9 @@ function _applyEdit(question, edit) {
 
   if (e.answer !== undefined) _setAnswer(q, e.answer);
 
+  // bd-ylyr8f: her own picture (a key from savePicture), or '' to take it away.
+  if (e.picture !== undefined) require('./question-picture').applyTo(q, e.picture);
+
   // The correct option, for a single-choice question. Stored as the option's
   // TEXT, the way the generator stores it, and read from the RAW slot she
   // marked (before blanks are closed up), so the index means what she saw.
@@ -470,6 +475,7 @@ function newQuestion(kind, edit) {
   out.lines = lines;
   out.source = 'teacher';
   if (e.main_question) out.main_question = String(e.main_question);
+  if (e.picture) require('./question-picture').applyTo(out, e.picture);
   return out;
 }
 

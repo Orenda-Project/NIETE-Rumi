@@ -19,6 +19,7 @@ const { isRtl } = require('./assessment-paper.renderer');
 const FdeRenderer = require('./assessment-paper-fde.renderer');
 const { isAssessmentEditingEnabled } = require('../../config/feature-flags');
 const supabase = require('../../config/supabase');
+const Pictures = require('./teacher-picture.service');
 
 const PORTAL_EDITING_KEY = 'portal_assessment_editing_enabled';
 const PATTERN_NO_ADD = 'PATTERN_NO_ADD';
@@ -132,14 +133,17 @@ async function questions({ userId, paperId }) {
   if (!out.paper) return { code: out.code };
   const req = out.paper.assessment_requests || {};
   const active = out.items.filter((q) => !q.removed);
+  const pattern = Revision.isPatternPaper(out.paper);
   return {
     paper: {
       paperId, version: out.version, grade: _gradeOf(req), subject: req.subject_code,
       chapterNumber: req.chapter_number ?? null, rtl: isRtl(req.subject_code),
       questionCount: active.length, marks: active.reduce((s, q) => s + q.marks, 0),
-      ...(Revision.isPatternPaper(out.paper) ? _patternFields(out.paper.exam_json, out.items) : {}),
+      // bd-ylyr8f: whether she may add her own pictures (never on a board pattern, which has its own).
+      pictures: !pattern && await Pictures.isEnabled(),
+      ...(pattern ? _patternFields(out.paper.exam_json, out.items) : {}),
     },
-    items: out.items.map(_item),
+    items: await Pictures.withLinks(out.items.map(_item)),
   };
 }
 
@@ -152,8 +156,10 @@ async function addKinds({ userId, paperId }) {
   const req = loaded.paper.assessment_requests || {};
   const subject = req.subject_code;
   const grade = _gradeOf(req);
+  // bd-ylyr8f: with pictures on, the drawing types come back, each needing her picture.
+  const pictures = await Pictures.isEnabled();
   const kinds = QuestionTypes.forSubject(subject, grade)
-    .filter((t) => !PICTURE_TYPES.has(t.id))
+    .filter((t) => pictures || !PICTURE_TYPES.has(t.id))
     .map((t) => {
       const layout = layoutOf(t.id);
       const d = defaultsFor(t.id, subject, grade);
@@ -164,9 +170,10 @@ async function addKinds({ userId, paperId }) {
       if (t.id === 'MSQs') kind.msq = true;
       if (t.id === 'Word Meanings') kind.meanings = true;
       if (t.id === 'True/False') kind.presetOptions = ['True', 'False'];
+      if (PICTURE_TYPES.has(t.id)) kind.needsPicture = true;
       return kind;
     });
-  return { kinds, slotCap: Edit.SLOT_CAP };
+  return { kinds, slotCap: Edit.SLOT_CAP, pictures };
 }
 
 async function validateEdit({ userId, paperId, id, kind, edit }) {
@@ -174,13 +181,16 @@ async function validateEdit({ userId, paperId, id, kind, edit }) {
   const loaded = await Revision.loadVersion({ paperId, userId });
   if (!loaded.paper) return { code: loaded.code };
   if (kind && Revision.isPatternPaper(loaded.paper)) return { code: PATTERN_NO_ADD };
+  const pictures = await Pictures.isEnabled();
+  const refused = Pictures.refusal(edit, userId, pictures);
+  if (refused) return { ok: false, message: refused };
   try {
     let question;
     if (kind) {
       const req = loaded.paper.assessment_requests || {};
       question = isLegacyKind(kind)
         ? Edit.newQuestion(kind, edit)
-        : buildAdded(kind, edit, { subject: req.subject_code, grade: _gradeOf(req) });
+        : buildAdded(kind, edit, { subject: req.subject_code, grade: _gradeOf(req), pictures });
     } else {
       const hit = Selection.indexQuestions(loaded.paper.exam_json).find((q) => q.id === id);
       if (!hit) return { ok: false, message: 'That question is no longer on this paper.' };
@@ -236,12 +246,26 @@ async function saveVersion({ userId, parentId, changes }) {
     const { code, errors } = _patternErrors(loaded.paper.exam_json, changes.edits);
     if (code) return { status: 'failed', code, errors };
   }
+  const pictures = await Pictures.isEnabled();
+  const pictureErrors = Pictures.changeErrors(changes, userId, pictures);
+  if (pictureErrors.length) return { status: 'failed', code: 'INVALID_CHANGES', errors: pictureErrors };
   const req = loaded.paper.assessment_requests || {};
-  const applied = applyChanges(loaded.paper.exam_json, changes, { subject: req.subject_code, grade: _gradeOf(req) });
+  const applied = applyChanges(loaded.paper.exam_json, changes, { subject: req.subject_code, grade: _gradeOf(req), pictures });
   if (!applied.ok) return { status: 'failed', code: applied.code, errors: applied.errors };
   const built = await Revision.buildVersion({ parentId, userId, tree: applied.tree });
   if (built.status !== 'ready') return { status: 'failed', code: built.code, ...(built.slot ? { slot: built.slot } : {}) };
   return { status: 'ready', paperId: built.paperId, version: built.version, questionCount: built.questionCount, marks: built.marks };
 }
 
-module.exports = { versions, questions, addKinds, validateEdit, saveVersion };
+/** bd-ylyr8f: store a picture she took or chose, for a question on a paper of hers. */
+async function savePicture({ userId, paperId, buffer }) {
+  const gate = await _gate(); if (gate) return gate;
+  return Pictures.save({
+    userId, paperId, buffer, loadVersion: Revision.loadVersion, isPattern: Revision.isPatternPaper,
+  });
+}
+
+module.exports = {
+  versions, questions, addKinds, validateEdit, saveVersion, savePicture,
+  PICTURE_MAX_BYTES: Pictures.PICTURE_MAX_BYTES,
+};

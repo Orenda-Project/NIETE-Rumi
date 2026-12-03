@@ -13,6 +13,7 @@
 const Edit = require('./assessment-edit');
 const Selection = require('./assessment-selection');
 const QuestionTypes = require('./question-types');
+const Picture = require('./question-picture');
 
 const GONE = 'That question is no longer on this paper.';
 
@@ -36,6 +37,8 @@ const LONG_TYPES = new Set([
   'Application Writing', 'Story Writing', 'Paragraph Writing',
 ]);
 const REFUSED_KIND = "That kind of question can't be added to this paper.";
+// bd-ylyr8f: with teacher pictures on, a drawing type is added with HER picture, never without one.
+const NEEDS_PICTURE = 'Add the picture for this question.';
 
 const _fail = (message) => { throw Object.assign(new Error(message), { code: 'EDIT_REJECTED' }); };
 const _cp = (s) => [...String(s ?? '')].length;
@@ -193,11 +196,12 @@ function _buildComprehension(e) {
 }
 
 /** A question of any catalogue type, built from what the portal sent. */
-function buildAdded(kind, edit, { subject, grade } = {}) {
+function buildAdded(kind, edit, { subject, grade, pictures = false } = {}) {
   if (isLegacyKind(kind)) return Edit.newQuestion(kind, edit);
   const offered = QuestionTypes.forSubject(subject, grade).some((t) => t.id === kind);
-  if (!kind || !offered || PICTURE_TYPES.has(kind)) _fail(REFUSED_KIND);
+  if (!kind || !offered || (PICTURE_TYPES.has(kind) && !pictures)) _fail(REFUSED_KIND);
   const e = edit || {};
+  if (PICTURE_TYPES.has(kind) && !e.picture) _fail(NEEDS_PICTURE);
   const d = defaultsFor(kind, subject, grade);
   const layout = layoutOf(kind);
   let built;
@@ -211,7 +215,9 @@ function buildAdded(kind, edit, { subject, grade } = {}) {
       marks: _marks(e.marks, d.marks), lines: _lines(e.lines, d.lines),
     };
   }
-  return { ...built, source: 'teacher' };
+  const out = { ...built, source: 'teacher' };
+  if (e.picture) Picture.applyTo(out, e.picture);
+  return out;
 }
 
 const _ALIAS_GROUPS = [
@@ -287,7 +293,7 @@ function placeTyped(tree, { type: wanted, subject, grade } = {}, question) {
   return { tree: next, id: Selection.questionId(path, list.length - 1) };
 }
 
-function applyChanges(tree, changes = {}, { subject, grade } = {}) {
+function applyChanges(tree, changes = {}, { subject, grade, pictures = false } = {}) {
   const edits = changes.edits || [];
   const removed = changes.removed || [];
   const restored = changes.restored || [];
@@ -328,7 +334,7 @@ function applyChanges(tree, changes = {}, { subject, grade } = {}) {
         const question = Edit.newQuestion(kind, a.edit);
         next = Selection.appendQuestion(next, { kind, subject, grade }, question).tree;
       } else {
-        const question = buildAdded(kind, a && a.edit, { subject, grade });
+        const question = buildAdded(kind, a && a.edit, { subject, grade, pictures });
         next = placeTyped(next, { type: kind, subject, grade }, question).tree;
       }
     } catch (err) {
@@ -345,5 +351,5 @@ function applyChanges(tree, changes = {}, { subject, grade } = {}) {
 }
 
 module.exports = {
-  applyChanges, GONE, buildAdded, placeTyped, layoutOf, defaultsFor, isLegacyKind, PICTURE_TYPES,
+  applyChanges, GONE, buildAdded, placeTyped, layoutOf, defaultsFor, isLegacyKind, PICTURE_TYPES, NEEDS_PICTURE,
 };

@@ -3822,6 +3822,20 @@ router.post('/assessment/edit/:paper_id/save', requirePortalAuth, async (req, re
   } catch (error) { return editFailure(res, error); }
 });
 
+// bd-ylyr8f: a picture she took or chose for a question. The app shrinks it first; the bytes come as
+// image/*, so the JSON parser leaves them alone and express.raw reads them here.
+router.post('/assessment/edit/:paper_id/picture', requirePortalAuth, express.raw({ type: 'image/*', limit: '2mb' }), async (req, res) => {
+  if (!Buffer.isBuffer(req.body) || !req.body.length) {
+    return res.status(400).json({ success: false, code: 'NOT_A_PICTURE', error: 'That file is not a picture. Please choose a photo.' });
+  }
+  try {
+    return res.json(await Assessment.editPicture({
+      paperId: String(req.params.paper_id), userId: req.session.portalUserId,
+      buffer: req.body, contentType: req.get('content-type'),
+    }));
+  } catch (error) { return editFailure(res, error); }
+});
+
 // ═══════════════════════════════════════════════════════════════════════════
 // TEACHER TRAINING BROWSER — 3-step cascading picker: Level → Course → Module
 // ───────────────────────────────────────────────────────────────────────────

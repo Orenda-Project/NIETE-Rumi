@@ -23,6 +23,7 @@ const Selection = require('./assessment-selection');
 const Edit = require('./assessment-edit');
 const { rendererFor } = require('./assessment-format');
 const r2 = require('../../storage/r2');
+const Picture = require('./question-picture');
 const WhatsAppService = require('../whatsapp.service');
 const Delivery = require('./assessment-delivery');
 const { resolveUx } = require('../../config/ux-strings');
@@ -283,7 +284,8 @@ async function rerender({ paperId, userId, selectedIds, phone: knownPhone, budge
     const renderer = rendererFor(pattern ? 'pdf' : format);
     const name = fileName({ grade, subject, format: renderer.ext, suffix: pattern ? '_FDE_Edited' : '_Edited' });
     const html = pattern ? null : Renderer.renderPaper({
-      examJson,
+      // bd-ylyr8f: a picture she added in the app prints here too; the stored tree keeps its key only.
+      examJson: await Picture.embed(examJson),
       grade,
       subject,
       schoolName,
@@ -625,7 +627,8 @@ async function buildVersion({ parentId, userId, tree, schoolName: knownSchool })
     const renderer = rendererFor(pattern ? 'pdf' : format);
     const schoolName = knownSchool !== undefined ? knownSchool : (await _teacher(userId, null)).schoolName;
     const common = {
-      examJson: active, grade, subject, schoolName, pageReference: pageRanges, chapterTitle,
+      // bd-ylyr8f: the printer gets a copy with her pictures laid in; `tree` (stored) keeps their keys.
+      examJson: pattern ? active : await Picture.embed(active), grade, subject, schoolName, pageReference: pageRanges, chapterTitle,
       ...(pattern ? {} : _topicRender(req, tree)),
     };
 
@@ -778,7 +781,7 @@ async function resendVersion({ paperId, userId, phone: knownPhone, user = null, 
       const pattern = isPatternPaper(p);
       const renderer = rendererFor(pattern ? 'pdf' : format);
       const keyHtml = Renderer.renderAnswerKey({
-        examJson: pattern ? p.exam_json : Selection.activeTree(p.exam_json),
+        examJson: pattern ? p.exam_json : await Picture.embed(Selection.activeTree(p.exam_json)),
         grade, subject, schoolName, pageReference: pageRanges, chapterTitle,
         ...(pattern ? { paperFileName: name } : _topicRender(req, p.exam_json)),
       });
