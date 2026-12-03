@@ -154,6 +154,17 @@ const UX_STRINGS = {
     ur: 'مدد درکار',
   },
 
+  // q377: "Not accurate" behind app_settings.report_dispute: instead of the one-line question, one link button to the
+  // dispute page. The button title is capped at 20 CODE POINTS. Urdu is a draft until a native check.
+  coachingDisputeAsk: {
+    en: 'Thanks for telling us. Show us exactly what is not right in your report. It takes a minute.',
+    ur: 'بتانے کا شکریہ۔ ہمیں بتائیں کہ آپ کی رپورٹ میں ٹھیک کیا نہیں ہے۔ اس میں ایک منٹ لگتا ہے۔',
+  },
+  coachingDisputeButton: {
+    en: 'Tell us what’s wrong',
+    ur: 'ہمیں بتائیں',
+  },
+
   // ─── bd-gzfdu9 (VIDREC): the recommended training clip ───────────────────
   // One WhatsApp message after the report (video-reco/send.js), a card on /cr and the /v player.
   // {n} is whole minutes, passed in Urdu-Indic digits for ur (video-reco/copy.js). Buttons ≤ 20 CODE POINTS.
