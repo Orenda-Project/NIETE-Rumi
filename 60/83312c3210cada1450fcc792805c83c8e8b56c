@@ -1,1 +1,2 @@
 {"ts":"2026-12-03T13:44:13Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.9.1, newer than this machine's engine 2.7.0","sha":"6083312c3210","branch":"bd-pdwwk4.6-05083","user":"Haroon Yasin"}
+{"ts":"2026-12-03T14:30:46Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"6083312c3210","branch":"bd-pdwwk4.6-05083","user":"Haroon Yasin"}
