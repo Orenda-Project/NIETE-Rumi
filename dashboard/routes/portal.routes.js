@@ -9733,6 +9733,7 @@ router.get('/config', async (req, res) => {
       observeUploadOnly,
       recordingResumeRaw,
       lessonPlanOpen,
+      observeLpFirstRaw,
       recordingRepairRaw,
       assessmentPageFit,
     ] = await Promise.all([
@@ -9805,6 +9806,8 @@ router.get('/config', async (req, res) => {
       isFlagEnabledForUser(supabase, PORTAL_RECORDING_RESUME_KEY, userId),
       // bd-kijmb8 (queue #318) — the Lesson plan button on recordings and observations; per user, fail-closed.
       isFlagEnabledForUser(supabase, 'portal_lesson_plan_open', userId),
+      // bd-5ctcm4 (queue #375) — Observe asks the class and lesson plan first; per user, fail-closed. Rides with the plan viewer (below).
+      isFlagEnabledForUser(supabase, 'portal_observe_lp_first', userId),
       // bd-8sr958 (queue #320) — damaged-recording check at the pick and "Recovering" on the lesson page; fail-closed.
       isFlagEnabled(supabase, RECORDING_REPAIR_KEY),
       // bd-nr8mrm.4 — the Pages box on a new paper; the same app-wide switch the bot's build reads.
@@ -9876,6 +9879,8 @@ router.get('/config', async (req, res) => {
         assessmentPageFit,
         // bd-kijmb8 — Lesson plan button (portal_lesson_plan_open, fail-closed; a real true only).
         lessonPlanOpen: lessonPlanOpen === true,
+        // bd-5ctcm4 — LP-first Observe (portal_observe_lp_first AND portal_lesson_plan_open: the card opens the #318 viewer).
+        observeLpFirst: observeLpFirstRaw === true && lessonPlanOpen === true,
         // bd-q261rec (queue #261) — the recording is sent in pieces that resume after a drop (portal_upload_pieces).
         uploadPieces,
       },
@@ -9923,6 +9928,7 @@ router.get('/config', async (req, res) => {
         observeUploadOnly: false,
         recordingResume: false,
         recordingRepair: false,
+        observeLpFirst: false,
         uploadPieces: false,
         assessmentPageFit: false,
       },

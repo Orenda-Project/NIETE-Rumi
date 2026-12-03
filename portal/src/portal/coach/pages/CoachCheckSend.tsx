@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { AlertTriangle, BookOpen, Camera, ChevronRight, Clock, FolderOpen, Image as ImageIcon, Library, Paperclip, RotateCcw, Send } from "lucide-react";
 import { useCopy } from "../../teacher/i18n";
 import { PhotoGrid, SectionHeading } from "../../teacher/coaching/parts";
-import { AudioCard, ChoicePair, ChosenSoFar, ClassPicker, ListRow, SelectField, type GradeSubjectPair, type SubjectsByGrade } from "../../teacher/ui";
+import { AudioCard, ChoicePair, ChosenSoFar, ListRow } from "../../teacher/ui";
 import { lessonPlans } from "../../newui/lessons/lessonPlansApi";
 import { LESSONS } from "../../teacher/lessons/copy";
 import { LIST_CARD } from "../../teacher/ui/styles";
@@ -26,7 +26,9 @@ import { sameObservation } from "../../lib/recordingLink";
 import { extOf, recordingFilename } from "../../lib/saveRecording";
 import { withDuration } from "../../lib/webmDuration";
 import { holdFile, isFileRefused, tellUnreadablePick } from "../../lib/pickedRead";
-import { clearHeldPlan, getHeldPlan, setHeldPlan, type HeldPlan } from "../observePlan";
+import { clearHeldClass, clearHeldPlan, getHeldClass, getHeldPlan, setHeldPlan, type HeldClass, type HeldPlan } from "../observePlan";
+import { useObserveLpFirst, observeLpFirstOn } from "../observe/lpFirst";
+import { isPrimaryGrade, LessonClassFields, useLessonClass } from "../observe/lessonClass";
 import { lessonPlanOpenOn } from "../../lib/lessonPlanSwitch";
 import { peekConfig } from "../../lib/useNewUi";
 import { OBSERVE, type ObserveCopy } from "../observe/copy";
@@ -85,37 +87,6 @@ type Plan = HeldPlan;
 type PlanSource = "camera" | "gallery" | "files";
 
 type Stage = "check" | "library";
-
-/** bd-o15qnr.40.3 — the grades 1-5 (FICO17 v6's), each named on its own with the switch on. */
-const PRIMARY_GRADES = [1, 2, 3, 4, 5];
-const isPrimaryGrade = (g: string | null) => !!g && PRIMARY_GRADES.includes(Number(g));
-
-/**
- * bd-o15qnr.40.3 (queue #229, the operator 23 Nov ~15:20) — the Class list. Switch on: every grade its own row, Grade 1 …
- * Grade 5 then the grades the bot offers (6-12), in order; the rubric is picked from the grade behind the scenes (lessonOf).
- * Switch off: "Grade 1-5" as one row, as on production.
- */
-function classOptions(v7: boolean, offered: number[] | undefined, C: Pick<ObserveCopy, "gradePrimary" | "grade">) {
-  const rest = (offered || []).filter((g) => !PRIMARY_GRADES.includes(g));
-  if (!v7) return [{ value: "primary", label: C.gradePrimary }, ...rest.map((g) => ({ value: String(g), label: C.grade(g) }))];
-  return [...PRIMARY_GRADES, ...rest].sort((a, b) => a - b).map((g) => ({ value: String(g), label: C.grade(g) }));
-}
-
-/** bd-0kkp3i — the subject keys offered for a grade: those for every grade, then the grade's own (before "other"). */
-function subjectKeysFor(question: { subjects?: string[]; extraSubjects?: Record<string, string[]> }, grade: string | null): string[] {
-  const all = question.subjects || [];
-  const extra = (grade && question.extraSubjects?.[grade]) || [];
-  if (!extra.length) return all;
-  const at = all.indexOf("other");
-  return at < 0 ? [...all, ...extra] : [...all.slice(0, at), ...extra, ...all.slice(at)];
-}
-
-/** bd-o15qnr.40.7 — the picker's grades: 1-5, then the grades the bot offers, each only where the catalogue has subjects. */
-const NO_COMBOS: never[] = [];
-function pickerGrades(offered: number[] | undefined, byGrade: SubjectsByGrade): number[] {
-  const all = [...PRIMARY_GRADES, ...(offered || []).filter((g) => !PRIMARY_GRADES.includes(g))].sort((a, b) => a - b);
-  return all.filter((g) => (byGrade[g] || []).length > 0);
-}
 
 function Tile({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
   return (
@@ -180,64 +151,13 @@ function CheckSend({ visit, audio }: { visit: CoachVisit; audio: DraftAudio }) {
   const planFileInput = useRef<HTMLInputElement>(null);
   const teacherName = visit.teacherName || C.dash;
   const isShort = audio.durationMs != null && audio.durationMs < SHORT_RECORDING_SECONDS * 1000;
-  // bd-ra8xu.40 — the class taught (and, for grades 6-12, its subject), asked only while FDE's tools are on for her, as
-  // WhatsApp's visit planner asks after Start: it chooses the form the observation is stamped with. A question that
-  // cannot be read asks nothing (today's path).
-  const [question, setQuestion] = useState<ObserveLessonQuestion>({ ask: false });
-  const [grade, setGrade] = useState<string | null>(null);
-  const [subject, setSubject] = useState<string | null>(null);
-  const [lessonProblem, setLessonProblem] = useState<"class" | "subject" | null>(null);
-  // bd-o15qnr.40.7 (queue #229, the operator 23 Nov ~19:22: "WE ALREADY HAVE A PICKER FOR GRADE SUBJECT ON THE LESSON
-  // PLAN JUST USE THAT") — with the switch on, the class step is the Lesson Plan screen's own picker (the kit's
-  // ClassPicker on the same live catalogue, lessonPlans.catalogue): the grade, then its subject. `pair` is what it shows;
-  // the pick fills `grade` (and `subject`, as the question's key, where the bot asks it) as the dropdowns did, and
-  // `planSubject` narrows the plans by the subject too. The catalogue unread or failed: the dropdowns, as before.
-  const [pair, setPair] = useState<GradeSubjectPair | null>(null);
-  const [planSubject, setPlanSubject] = useState<string | null>(null);
-  const [catalogue, setCatalogue] = useState<SubjectsByGrade | null>(null);
-  const LP = useCopy(LESSONS);
-  // A grade the bot offers that the lesson-plan catalogue has no subjects for (no plans yet) is still pickable, with the
-  // bot's own subjects in the screen's words, so every observed lesson can be named.
-  const pickerSubjects = useMemo<SubjectsByGrade | null>(() => {
-    if (!catalogue) return null;
-    const out: Record<number, readonly string[]> = { ...catalogue };
-    const own = (question.subjects || []).map((k) => (C.subjects as Record<string, string>)[k] || k);
-    for (const g of question.grades || []) if (!(out[g] || []).length && own.length) out[g] = own;
-    // bd-0kkp3i (queue #338): the subjects the bot names for ONE grade (Education, Tarjuma-tul-Quran: 11-12) have no book,
-    // so the catalogue never lists them; they are added after the books, in the screen's words. An older bot sends none.
-    for (const [g, keys] of Object.entries(question.extraSubjects || {})) {
-      const have = out[Number(g)] || [];
-      const add = keys.map((k) => (C.subjects as Record<string, string>)[k] || k).filter((n) => !have.some((h) => subjectKeyOf(h) === subjectKeyOf(n)));
-      if (add.length) out[Number(g)] = [...have, ...add];
-    }
-    return out;
-  }, [catalogue, question.grades, question.subjects, question.extraSubjects, C.subjects]);
-  useEffect(() => {
-    let live = true;
-    Promise.resolve()
-      .then(() => leader.getObserveLessonQuestion())
-      .then((q) => { if (live && q && q.ask) setQuestion(q); })
-      .catch(() => { /* not asked */ });
-    return () => { live = false; };
-  }, []);
-  useEffect(() => {
-    if (!v7 || !question.ask) return undefined;
-    let live = true;
-    Promise.resolve()
-      .then(() => lessonPlans.catalogue())
-      .then((c) => {
-        if (!live) return;
-        const byGrade: Record<number, readonly string[]> = {};
-        for (const [g, list] of Object.entries(c.byGrade)) byGrade[Number(g)] = list.map((x) => x.name);
-        // nothing to pick from (an empty catalogue): the dropdowns stay
-        if (Object.values(byGrade).some((l) => l.length > 0)) setCatalogue(byGrade);
-      })
-      .catch(() => { /* the dropdowns stay */ });
-    return () => { live = false; };
-  }, [v7, question.ask]);
-  // bd-ra8xu.40 (operator, 12 Nov): only FDE's grades (6-8) ask the subject; grades 9-12 are FICO lessons, the class alone.
-  // An older bot that does not say which grades: every grade 6-12 asks it, as before.
-  const needsSubject = (g: string | null) => !!g && g !== "primary" && !isPrimaryGrade(g) && (question.subjectGrades ? question.subjectGrades.includes(Number(g)) : true);
+  // bd-ra8xu.40 — the class taught (and, for grades 6-12, its subject), asked only while FDE's tools are on for her; the state
+  // and the picker moved to observe/lessonClass (bd-5ctcm4, queue #375), so the visit page asks it too, before the recording.
+  const lpFirst = useObserveLpFirst();
+  const [heldAtStart] = useState<HeldClass | null>(() => (observeLpFirstOn(peekConfig()) ? getHeldClass(visit.id) : null));
+  const [editingClass, setEditingClass] = useState(false);
+  const lc = useLessonClass(v7, heldAtStart);
+  const { question, grade, subject, pair, planSubject, setLessonProblem, lessonProblem, pickerSubjects, needsSubject } = lc;
   // bd-o15qnr.33 — the class answered above, as the filter for her plans and the library (null: nothing answered).
   const planClass = v7 && question.ask ? planClassOf(grade, pair ? planSubject : needsSubject(grade) ? subject : null) : null;
   const classLabel = planClass
@@ -345,6 +265,7 @@ function CheckSend({ visit, audio }: { visit: CoachVisit; audio: DraftAudio }) {
       observationHref: (obsId) => routes.observation(obsId),
     });
     clearHeldPlan(visit.id); // sent: the visit's held plan goes with it (bd-kijmb8)
+    clearHeldClass(visit.id); // and its class (bd-5ctcm4)
     navigate(routes.sending(visit.id), { replace: true }); // Check and send is done: Back from Sending is never this page (it would bounce straight on)
   };
 
@@ -395,32 +316,13 @@ function CheckSend({ visit, audio }: { visit: CoachVisit; audio: DraftAudio }) {
       {question.ask && (
         <>
           <SectionHeading>{C.classAndSubject}</SectionHeading>
-          {v7 && pickerSubjects ? (
-            <div className="flex flex-col gap-2.5" data-testid="lesson-class">
-              <ClassPicker label={LP.selectGradeSubject} feature="lessons" combos={NO_COMBOS} allowOther subjectsByGrade={pickerSubjects}
-                grades={pickerGrades(question.grades, pickerSubjects)} value={pair}
-                onChange={(v) => {
-                  const g = String(v.grade);
-                  const key = subjectKeyOf(v.subject) ?? "other";
-                  setPair(v);
-                  setGrade(g);
-                  setPlanSubject(key);
-                  setSubject(needsSubject(g) ? key : null);
-                  setLessonProblem(null);
-                }} />
+          {/* bd-5ctcm4 (queue #375, portal_observe_lp_first): chosen on the visit page before the recording, so here it is one
+              summary row; Change brings the pickers back. */}
+          {lpFirst && heldAtStart && !editingClass && classLabel ? (
+            <div className={`${LIST_CARD} flex flex-col px-3 py-1`} data-testid="chosen-class">
+              <ChosenSoFar heading={C.classAndSubject} items={[{ label: C.classAndSubject, value: classLabel, onChange: () => setEditingClass(true) }]} />
             </div>
-          ) : (
-          <div className="flex flex-col gap-2.5" data-testid="lesson-class">
-            <SelectField label={C.classField} title={C.classField} value={grade}
-              options={classOptions(v7, question.grades, C)}
-              onChange={(v) => { setGrade(v); if (!needsSubject(v)) setSubject(null); setLessonProblem(null); }} />
-            {needsSubject(grade) && (
-              <SelectField label={C.subjectField} title={C.subjectField} value={subject}
-                options={subjectKeysFor(question, grade).map((k) => ({ value: k, label: (C.subjects as Record<string, string>)[k] || k }))}
-                onChange={(v) => { setSubject(v); setLessonProblem(null); }} />
-            )}
-          </div>
-          )}
+          ) : <LessonClassFields v7={v7} lc={lc} />}
           {lessonProblem === "class" && <Alert>{C.chooseClassFirst}</Alert>}
           {lessonProblem === "subject" && <Alert>{C.chooseSubjectFirst}</Alert>}
         </>

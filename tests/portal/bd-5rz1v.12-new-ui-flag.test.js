@@ -191,6 +191,8 @@ describe('GET /config — features.newUi', () => {
       // Send on WhatsApp on the plan screen: false only when her programme is on lp_whatsapp_pdf_off.
       'lpWhatsappSend',
       'newUi',
+      // bd-5ctcm4 (queue #375) — LP-first Observe: a real false unless portal_observe_lp_first and portal_lesson_plan_open name her.
+      'observeLpFirst',
       // bd-w0zbbe — the observe page is hers: the observe API gate's answer (a principal only on the principal app).
       'observeOnPortal',
       // bd-oe6r47 (queue #278) — upload-only recording on the observe and debrief steps: DEFAULT ON (true with no row).
