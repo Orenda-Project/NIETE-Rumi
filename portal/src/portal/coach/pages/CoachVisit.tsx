@@ -14,6 +14,8 @@ import { CancelVisitTray } from "../schedule/CancelVisitTray";
 import { FROM_OBSERVE } from "../../teacher/menu";
 import { dayMonth, dayShort, daysShort, pct } from "../observe/format";
 import ObservePage from "../observe/ObservePage";
+import ObservePrepare from "../observe/ObservePrepare";
+import { useObserveLpFirst } from "../observe/lpFirst";
 import { retrySend, useSendJob } from "../observe/sender";
 import { unreadablePart } from "../observe/format";
 import { useFlowV6 } from "../flow/useCoachFlowV2";
@@ -92,6 +94,7 @@ const CoachVisit = () => {
   const K = useKitCopy();
   // bd-o15qnr.28 (v7, board m9-errors card 1): an observation that did not reach the server says so here, with the fix.
   const v7 = useFlowV6() === true;
+  const lpFirst = useObserveLpFirst();
   const E = useCopy(FLOW_V7_ERRORS);
   const notSent = v7 && job?.state === "failed";
   const sendAgain = () => {
@@ -185,6 +188,8 @@ const CoachVisit = () => {
                   </>
                 )}
                 {uploadOnly !== null && !keptPaused && <p data-testid="record-tip" className="m-0 text-[15px] leading-snug text-[#4b5563]">{uploadOnly ? C.uploadOnlyLine : C.weakInternet}</p>}
+                {/* bd-5ctcm4 (queue #375, portal_observe_lp_first): the class, subject and lesson plan come first, then Record / Upload. */}
+                {lpFirst && !keptPaused && !kept && <ObservePrepare visit={visit} />}
                 <RecordUploadPair
                   paused={keptPaused ? { to: routes.record(id) } : undefined}
                   recordTo={routes.record(id)} uploadTo={routes.attach(id)}

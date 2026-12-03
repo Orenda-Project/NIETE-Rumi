@@ -1,4 +1,5 @@
 import type { LibraryPick } from "../lib/coachingSend";
+import type { GradeSubjectPair } from "../teacher/ui";
 import { planFileKindOf, type LessonPlanSource } from "../lib/lessonPlanOpen";
 
 /**
@@ -24,3 +25,16 @@ export function viewSourceOf(plan: HeldPlan): LessonPlanSource | null {
   const id = "lessonId" in plan.pick ? plan.pick.lessonId : plan.lessonId;
   return id ? { lane: "k5", lessonId: id, assetKind: "lesson" } : null;
 }
+
+/**
+ * bd-5ctcm4 (queue #375, portal_observe_lp_first) — the class and subject chosen on the visit page BEFORE the recording, per
+ * visit, in memory (as the plan above): Check and send starts from it and shows it as one row. The four fields are what
+ * Check and send's own picker always held (`grade`, `subject`, `planSubject`, and `pair` for the Lesson Plan picker).
+ */
+export type HeldClass = { grade: string | null; subject: string | null; planSubject: string | null; pair: GradeSubjectPair | null };
+const heldClass = new Map<string, HeldClass>();
+export const getHeldClass = (visitId: string): HeldClass | null => heldClass.get(visitId) || null;
+export function setHeldClass(visitId: string, c: HeldClass | null): void {
+  if (c && c.grade) heldClass.set(visitId, c); else heldClass.delete(visitId);
+}
+export const clearHeldClass = (visitId: string): void => { heldClass.delete(visitId); };
