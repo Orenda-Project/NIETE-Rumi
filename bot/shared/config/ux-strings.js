@@ -163,6 +163,17 @@ const UX_STRINGS = {
     ur: 'سمجھ گئی، شکریہ — اس سے اگلی رپورٹ بہتر ہوگی۔',
   },
 
+  // q377: "Not accurate" behind app_settings.report_dispute: instead of the one-line question, one link button to the
+  // dispute page. The button title is capped at 20 CODE POINTS. Urdu is a draft until a native check.
+  coachingDisputeAsk: {
+    en: 'Thanks for telling us. Show us exactly what is not right in your report. It takes a minute.',
+    ur: 'بتانے کا شکریہ۔ ہمیں بتائیں کہ آپ کی رپورٹ میں ٹھیک کیا نہیں ہے۔ اس میں ایک منٹ لگتا ہے۔',
+  },
+  coachingDisputeButton: {
+    en: 'Tell us what’s wrong',
+    ur: 'ہمیں بتائیں',
+  },
+
   // ─── v10 test: link to the report page (groups C and D, bd-v0toag.19) ─────
   // Sent right after the report image. The button title is capped at 20 CODE POINTS.
   coachingReportLinkBody: {

@@ -16,6 +16,12 @@
  *                    voice note, her coach when the school has more than one; Send pings the coach
  *                    (dashboard/services/coach-visit-request.js) and she goes back to the card (303, ?coach=).
  *
+ *   GET|POST /cr/:token/dispute  q377 / bd-vsel51: "Tell us what is not right": per indicator the DC's level, the level she
+ *                    thinks is right, a reason, her words, the moment; or the whole report; one voice note. Behind
+ *                    app_settings.report_dispute (off → 404, and the card carries no link: today's bytes). Stores one
+ *                    report_disputes row (dashboard/services/report-dispute.js), read by the internal dashboard; no coach is
+ *                    told, no score changes. Invalid → the page again with the error and her words; saved → 303 ?sent=1.
+ *
  *   POST /cr/:token/time   bd-chz35n.25: the seconds the page was in view (report-page-time.js), only while
  *                    report_delivery_fixes.time_on_page is on; off → 404, and the pages carry no script (today's bytes).
  *
@@ -32,6 +38,10 @@ const { buildReportView } = require('../services/coaching-report-view');
 const { firstNameOf } = require('../../bot/shared/utils/person-name');
 const useful = require('../services/coaching-useful');
 const coachVisit = require('../services/coach-visit-request');
+const disputeSvc = require('../services/report-dispute');
+const { renderDisputePage, renderDisputeDone } = require('../services/report-dispute-page');
+const { indicatorsFor } = require('../services/report-dispute-indicators');
+const disputeSwitch = require('../../bot/shared/services/coaching/report-dispute-switch');
 const videoReco = require('../services/video-reco-events');
 const pageTime = require('../services/report-page-time');
 const deliveryFixes = require('../../bot/shared/services/coaching/report-delivery-switch');
@@ -155,6 +165,11 @@ function createCoachingReportRouter(opts = {}) {
   // qfix offers: quiz_offer_closed_window.report_page, the "Make a quiz" block for an offer held for a closed window.
   const quizSwitchCache = cachedSwitch({ ttlMs: 30 * 1000, off: false, read: () => pageQuizSwitch(db()) });
   const quizPageOn = async () => { try { return (await quizSwitchCache.get()) === true; } catch (_) { return false; } };
+  // q377: report_dispute, read through the portal's own client; any failure is off (the page 404s, the card has no link).
+  const disputeCache = cachedSwitch({ ttlMs: disputeSwitch.TTL_MS, off: () => ({ ...disputeSwitch.OFF }), read: () => disputeSwitch.fetchFrom(db()) });
+  const disputeOn = opts.disputeOn || (async (userId) => { try { return disputeSwitch.covers(await disputeCache.get(), userId); } catch (_) { return false; } });
+  const disputeExists = opts.disputeExists || ((sessionId) => disputeSvc.existing(db(), sessionId));
+  const submitDispute = opts.submitDispute || ((args) => disputeSvc.submit(db(), args));
   const botNumber = () => String(process.env.WHATSAPP_BOT_NUMBER || process.env.REFERRAL_BOT_NUMBER || '').replace(/\D/g, '');
   const reportQuiz = opts.reportQuiz || createReportQuizClient();
   // The bot's quiz edit routes (/api/internal/wqedit, quiz-teacher-edit.routes.js; switch web_quiz_teacher_edit,
@@ -225,6 +240,7 @@ function createCoachingReportRouter(opts = {}) {
     const state = USEFUL_STATES.has(req.query.useful) ? req.query.useful : undefined;
     const group = await groupOf(userId);
     if (COACH_GROUPS.has(group)) links.coach = `${REPORT_PATH}/${token}/coach`;
+    if (await disputeOn(userId)) links.dispute = `${REPORT_PATH}/${token}/dispute`;
     const quiz = await quizModel(sessionId, userId);
     if (crShowsBlock(quiz)) {
       const edit = await editView(quiz, userId);
@@ -263,6 +279,8 @@ function createCoachingReportRouter(opts = {}) {
     log({ coachingSessionId: sessionId, userId, useful: thumb, group, channel: 'page' }, 'coaching.useful.answered');
     // C and D: "No, I don't agree" goes straight to telling her coach.
     if (!thumb && COACH_GROUPS.has(group)) return res.redirect(303, `${card}/coach`);
+    // q377: with report_dispute on, "Not accurate" opens the detailed dispute (C and D keep their coach ping, above).
+    if (!thumb && await disputeOn(userId)) return res.redirect(303, `${card}/dispute`);
     return res.redirect(303, `${card}?useful=${thumb ? 'yes' : 'no'}`);
   };
 
@@ -316,6 +334,60 @@ function createCoachingReportRouter(opts = {}) {
     return res.redirect(303, `${REPORT_PATH}/${token}?coach=${status}`);
   };
 
+  /** The link's session and teacher when report_dispute covers her, or null once the 404 has been sent. */
+  const disputeGate = async (req, res) => {
+    const v = verified(String(req.params.token || ''), res);
+    if (!v) return null;
+    if (!(await disputeOn(v.userId))) {
+      res.status(404).type('html').send(renderMessagePage('not_found'));
+      return null;
+    }
+    return v;
+  };
+
+  const disputePage = async (req, res) => {
+    const v = await disputeGate(req, res);
+    if (!v) return undefined;
+    let data;
+    try {
+      data = await load(v.sessionId, v.userId);
+    } catch (_) {
+      return res.status(503).type('html').send(renderMessagePage('error'));
+    }
+    if (!data) return res.status(404).type('html').send(renderMessagePage('not_found'));
+    const token = String(req.params.token);
+    const card = `${REPORT_PATH}/${token}`;
+    const view = buildReportView(data);
+    if (req.query.sent === '1') return res.status(200).type('html').send(renderDisputeDone(view, { back: card }));
+    if (await disputeExists(v.sessionId)) return res.status(200).type('html').send(renderDisputeDone(view, { back: card, already: true }));
+    const offered = indicatorsFor(data.session && data.session.analysis_data, view.language).items;
+    log({ coachingSessionId: v.sessionId, userId: v.userId, indicators: offered.length }, 'report_dispute.opened');
+    return res.status(200).type('html').send(renderDisputePage(view, offered, { action: `${card}/dispute`, back: card }));
+  };
+
+  const disputeAnswer = async (req, res) => {
+    const v = await disputeGate(req, res);
+    if (!v) return undefined;
+    const token = String(req.params.token);
+    const card = `${REPORT_PATH}/${token}`;
+    const body = req.body || {};
+    const note = noteFrom(body.note);
+    const out = await submitDispute({ sessionId: v.sessionId, userId: v.userId, body, note }).catch(() => null);
+    const status = out && out.status ? out.status : 'failed';
+    // Counts and the outcome only: her words are never logged.
+    log({ coachingSessionId: v.sessionId, userId: v.userId, status, note: !!note }, 'report_dispute.sent');
+    if (status === 'saved' || status === 'already') return res.redirect(303, `${card}/dispute?sent=1`);
+    let data = null;
+    try { data = await load(v.sessionId, v.userId); } catch (_) { data = null; }
+    if (!data) return res.status(503).type('html').send(renderMessagePage('error'));
+    const view = buildReportView(data);
+    const offered = indicatorsFor(data.session && data.session.analysis_data, view.language).items;
+    const empty = !body.pick && !body.whole;
+    const error = status === 'invalid' ? (empty ? 'empty' : 'detail') : 'failed';
+    const { note: _dropped, ...draft } = body; // the recording itself is not sent back
+    return res.status(200).type('html').send(renderDisputePage(view, offered, { action: `${card}/dispute`, back: card, error, draft }));
+  };
+
   router.get(`${REPORT_PATH}/:token`, privateHeaders, limiter, serve('card'));
   router.get(`${REPORT_PATH}/:token/detail`, privateHeaders, limiter, serve('detail'));
   router.post(`${REPORT_PATH}/:token/useful`, privateHeaders, limiter, express.urlencoded({ extended: false, limit: '8kb' }), answer);
@@ -323,6 +395,10 @@ function createCoachingReportRouter(opts = {}) {
   router.get(`${REPORT_PATH}/:token/coach`, privateHeaders, limiter, coachPage);
   // 2 MB: a 20-second voice note arrives as base64 in the form.
   router.post(`${REPORT_PATH}/:token/coach`, privateHeaders, limiter, express.urlencoded({ extended: false, limit: '2mb' }), coachAnswer);
+
+  router.get(`${REPORT_PATH}/:token/dispute`, privateHeaders, limiter, disputePage);
+  // 2 MB: a 20-second voice note arrives as base64 in the form.
+  router.post(`${REPORT_PATH}/:token/dispute`, privateHeaders, limiter, express.urlencoded({ extended: false, limit: '2mb' }), disputeAnswer);
 
   // qfix offers: /cq/:token, the quiz-only page the closed-window report's button opens for a teacher who does not get
   // the new report, and the actions of the quiz block on it and on /cr (dashboard/services/report-quiz-page.js; bot
