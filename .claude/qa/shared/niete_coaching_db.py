@@ -283,6 +283,18 @@ def cmd_video_reco_rows(creds, uid, a):
     if a.session_id and a.session_id != "latest": q = "coaching_session_id=eq.%s&select=*" % a.session_id
     print(_json.dumps(_get(creds, "video_recommendations", q) or [], ensure_ascii=False, default=str))
 
+def cmd_isolate_history(creds, uid, a):
+    """Give the clip block a driver with no coaching history, whatever ran before it in this run: every own session of
+    hers is archived (out of the prior-sessions prompt block), loses its audio_hash (so the block's own recording is
+    analysed afresh rather than answered as "heard before") and its prioritized_action (the card prompt's and the uptake
+    loop's prior action). The run's private local DB only (api.db refuses any other target); leader observations untouched."""
+    rows = _get(creds, "coaching_sessions", "user_id=eq.%s&observation_type=is.null&select=id,status" % uid) or []
+    if not a.yes_write: print(_json.dumps({"dry_run": True, "sessions": len(rows)})); return
+    if rows:
+        _req("PATCH", "/rest/v1/coaching_sessions?user_id=eq.%s&observation_type=is.null&status=eq.completed" % uid, creds, body={"status": "archived"}, prefer="return=minimal")
+        _req("PATCH", "/rest/v1/coaching_sessions?user_id=eq.%s&observation_type=is.null" % uid, creds, body={"audio_hash": None, "prioritized_action": None}, prefer="return=minimal")
+    print(_json.dumps({"isolated": len(rows)}))
+
 def cmd_session_card(creds, uid, a):
     """The commitment card the report wrote on a session (coaching_sessions.prioritized_action): what the teacher was asked."""
     rows = _get(creds, "coaching_sessions", "id=eq.%s&user_id=eq.%s&select=id,prioritized_action" % (a.session_id, uid)) or []
@@ -304,8 +316,8 @@ def cmd_purge_video_reco(creds, uid, a):
     print(_json.dumps({"deleted": len(rows), "archived_copies": len(seeded)}))
 
 EXT_CMDS.update({"donor-get": cmd_donor_get, "seed-report-session": cmd_seed_report_session, "seed-video-shown": cmd_seed_video_shown,
-                 "video-reco-rows": cmd_video_reco_rows, "purge-video-reco": cmd_purge_video_reco, "session-card": cmd_session_card})
-EXT_WRITES.update({"seed-report-session", "seed-video-shown", "purge-video-reco"})
+                 "video-reco-rows": cmd_video_reco_rows, "purge-video-reco": cmd_purge_video_reco, "session-card": cmd_session_card, "isolate-history": cmd_isolate_history})
+EXT_WRITES.update({"seed-report-session", "seed-video-shown", "purge-video-reco", "isolate-history"})
 
 
 def main():

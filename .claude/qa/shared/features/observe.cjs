@@ -659,7 +659,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
                   && !/poor|failed|bad teacher|useless/i.test(teacherText),
                 { teacherText: teacherText.slice(0, 600) });
               // ── OBS72 + OBS71 (bd-kbo9h0.31.1) · the recommended clip on the coach-observation path (observe-send hook B2) ──
-              if (want('OBS71', 'OBS72')) await clipAfterObserveSend({ api, tB, preview, previewBatch, outcome, delivered, vrWorker, SC: SC65, rr, rb, brief });
+              if (want('OBS71', 'OBS72')) await clipAfterObserveSend({ api, tB, teacherPhone: T2.phone, preview, previewBatch, outcome, delivered, vrWorker, SC: SC65, rr, rb, brief });
               const previewText = ((preview && preview.txt) || '') + ' ' + JSON.stringify((sent && sent.outcome) || '');
               const max = (previewText.match(/\/\s*(148|104)\b/) || [])[1];
               if (max) rr('OBS31', max === '148', { found: '/' + max, preview: previewText.slice(0, 400) });
@@ -1415,7 +1415,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
  *  OBS71: she taps the invite (its quick-reply payload observe_report_<session>), the report is delivered to her, and one
  *  "watch this" message must follow the report image; the coach's preview never carries one. The review-number branch of
  *  OBS72 (OBSERVE review mode) is not driven here: the invite branch is. The worker is put back without the switch. */
-async function clipAfterObserveSend({ api, tB, preview, previewBatch, outcome, delivered, vrWorker, SC, rr, rb, brief }) {
+async function clipAfterObserveSend({ api, tB, teacherPhone, preview, previewBatch, outcome, delivered, vrWorker, SC, rr, rb, brief }) {
   const V_LINK = /\/v\/[A-Za-z0-9_\-.]+/;
   const hasClip = (m) => !!m && (V_LINK.test(m.txt || '') || !!(m.cta && V_LINK.test(String(m.cta.url || ''))));
   try {
@@ -1437,7 +1437,18 @@ async function clipAfterObserveSend({ api, tB, preview, previewBatch, outcome, d
     // OBS71 — she taps the invite; her report comes; one "watch this" message must follow the image
     if (!payload) { rb('OBS71', 'the invite template carried no observe_report_<session> quick-reply payload to tap', { template: tmpl && tmpl.template }); return; }
     await tB.fresh();
-    await tB.tapId('button', payload, 'View report');
+    // A template's quick reply reaches the webhook as a type "button" message ({ button: { payload, text } }), not as the
+    // interactive button_reply the mock's tap forges (that one is "Unknown button ID"). The mock forges every inbound the
+    // same way — an unsigned POST to the bot's /webhook — so this posts the quick-reply shape there, from her number.
+    const tapped = await (async () => {
+      const ports = SC && SC.ports && SC.ports();
+      if (!ports || !ports.bot) return { ok: false, err: 'no bot port' };
+      const sim = require(require('path').join(__dirname, '..', '..', '..', '..', 'bot', 'scripts', 'simulate.js'));
+      const body = sim.wrapInWebhook({ type: 'button', button: { payload, text: 'View report' } }, { from: String(tB.driver || teacherPhone) });
+      try { const r = await fetch(`http://127.0.0.1:${ports.bot}/webhook`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { ok: r.ok, status: r.status }; }
+      catch (e) { return { ok: false, err: String(e.message).slice(0, 120) }; }
+    })();
+    if (!tapped.ok) { rb('OBS71', 'the invite\'s quick-reply tap could not be posted to the bot: ' + JSON.stringify(tapped)); return; }
     const got = []; const t0 = Date.now(); let imgAt = 0;
     while (Date.now() - t0 < 150000 && (!imgAt || Date.now() - imgAt < 20000)) {
       const batch = await tB.fresh();

@@ -139,7 +139,7 @@ module.exports.run = async function runVideoReco(ctx) {
     return { job: job || { ok: false, err: r.err || 'no reportJob line', tail: short(plainOut.slice(-400), 400) }, rows, reco, sess, hints, ms: Date.now() - t0 };
   }
   const seedCopy = async (opts = {}) => {
-    const extra = [];
+    const extra = ['--donor', (await ensureDonor()).id];
     if (opts.q3) extra.push('--q3', opts.q3, '--q3-language', opts.q3Language || 'en');
     if (opts.framework) extra.push('--framework', opts.framework);
     const r = await db('seed-report-session', extra, true);
@@ -202,10 +202,14 @@ module.exports.run = async function runVideoReco(ctx) {
   let donor = null;
   async function ensureDonor() {
     if (donor) return donor;
-    let d = await db('donor-get');
-    if (!(d && d.found)) {
-      // nothing analysed yet on this run: one recording through the pipeline (photo No, plan No, the reflection answered)
+    // ALWAYS this block's own recording, on a driver with no coaching history (isolate-history): the copies' picks and
+    // cards then depend on nothing that ran before the block, so a run of this block alone and the whole feature give
+    // the same donor (and replay the same recorded answers). Photo No, plan No, the reflection answered.
+    {
       await api.resetFlow(); await db('cancel-stuck', [], true);
+      const iso = await db('isolate-history', [], true);
+      if (!iso || iso.isolated === undefined) throw new Error('could not isolate the driver\'s coaching history: ' + JSON.stringify(iso).slice(0, 200));
+      try { api.resetConversation(); } catch (_) {}
       await api.fresh();
       const up = await api.upload(path.join(MEDIA, 'hameeda_16min.m4a'), 'Document', 180000);
       let card = up; const t0 = Date.now();
@@ -221,11 +225,11 @@ module.exports.run = async function runVideoReco(ctx) {
           if (/add up to \d+ photos|تصاویر بھی شامل/i.test(x) && (r.btns || []).length) { const no = r.btns.find((b) => /^(No|نہیں)$/i.test(b)); if (no) await api.tapAndWait(no, 60000); continue; }
           if (/link a recent lesson plan|lesson plan for this class|سبق کا منصوبہ/i.test(x)) {
             const opener = (r.btns || []).find((b) => /Select|منتخب/i.test(b));
-            if (opener) { await api.openList(opener); await api.pickRowAndWait(/[؀-ۿ]/.test(x) ? 'نہیں' : 'No lesson plan', 90000); }
+            if (opener) { await api.openList(opener); await api.pickRowAndWait(/[\u0600-\u06FF]/.test(x) ? 'نہیں' : 'No lesson plan', 90000); }
             else { const no = (r.btns || []).find((b) => /^(No|نہیں)$/i.test(b)); if (no) await api.tapAndWait(no, 90000); }
             continue;
           }
-          if (!answered && (r.audio || /\?/.test(x)) && /Step 3\/5|reflect|سوچ/i.test(x + (r.audio ? ' reflect' : ''))) {
+          if (!answered && r.audio && !reportSeen) {
             answered = true; await api.sendWait('I think the pacing worked well, and next time I would give the quieter students more time to answer.', 120000); continue;
           }
           if (r.img || r.doc) reportSeen = true;
@@ -233,11 +237,12 @@ module.exports.run = async function runVideoReco(ctx) {
         if (!reportSeen) await sleep(2000);
       }
       await sleep(8000); await api.fresh();   // the report's follow-ups (voice note, survey, commit card) land, then are drained
-      d = await db('donor-get');
-      if (!(d && d.found)) throw new Error('no donor: the pipeline walked by this driver left no FICO-analysed session');
+      const sess = await db('session-get');
+      const d = sess && sess.found && sess.analysis && sess.analysis.framework === 'fico' ? { found: true, id: sess.id } : null;
+      if (!d) throw new Error('no donor: the block\'s own recording was not analysed on FICO (status ' + (sess && sess.status) + ', report seen ' + reportSeen + ')');
+      donor = d;
     }
-    donor = d;
-    return d;
+    return donor;
   }
 
   // ════ COA90 · COA91 · COA92 — the clip on, a report, its surfaces ═══════════════════════════════════════════════
