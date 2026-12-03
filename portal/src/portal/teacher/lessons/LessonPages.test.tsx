@@ -64,10 +64,10 @@ beforeEach(() => {
     ] }),
     "/lp612/chapters": () => ({ chapters: [{ chapter_key: "c02", chapter_number: 2, chapter_title: "Motion", lesson_count: 3 }] }),
     "/curriculum/lps": () => ({ lessons: [
-      { lesson_id: "g4m1", lp_type: "content", day_label: "Day 1", topic: "Counting to 100", pages_label: "p.2", downloaded: true },
-      { lesson_id: "g4m2", lp_type: "content", day_label: "Day 2", topic: "Place value", pages_label: "p.4", downloaded: false },
-      { lesson_id: "g4mw", lp_type: "assessment", day_label: null, topic: "Worksheet", pages_label: null, downloaded: false },
-      { lesson_id: "g4mr", lp_type: "revision", day_label: null, topic: "Revision", pages_label: null, downloaded: false },
+      { lesson_id: "g4m1", lp_type: "content", day_label: "Day 1", topic: "Counting to 100", pages_label: "p.2", downloaded: true, answer_key: true },
+      { lesson_id: "g4m2", lp_type: "content", day_label: "Day 2", topic: "Place value", pages_label: "p.4", downloaded: false, answer_key: true },
+      { lesson_id: "g4mw", lp_type: "assessment", day_label: null, topic: "Worksheet", pages_label: null, downloaded: false, answer_key: true },
+      { lesson_id: "g4mr", lp_type: "revision", day_label: null, topic: "Revision", pages_label: null, downloaded: false, answer_key: true },
     ] }),
     "/lp612/lessons": () => ({ lessons: [{ segment_id: "phy9.c02.p010", title: "Speed", pages_label: "p.10", sent: false }] }),
   };
@@ -147,7 +147,7 @@ describe("lessons", () => {
     await waitFor(() => expect(where().dataset.path).toBe(LESSONS_VIEWER));
     const state = JSON.parse(where().dataset.state as string);
     expect(state.lessonPlan).toEqual(expect.objectContaining({
-      source: { lane: "k5", lessonId: "g4m2", assetKind: "lesson" }, title: "Place value",
+      source: { lane: "k5", lessonId: "g4m2", assetKind: "lesson", answerKey: true }, title: "Place value",
     }));
     // bd-fgj73x.10: and the catalogue subject, so DC picks the class even when it is not hers
     expect(state.dc).toEqual({ grade: 4, subjectKey: "maths", plan: "k5:g4m2", lang: null, lpSubject: "math" });
@@ -196,7 +196,7 @@ describe("preparing", () => {
 });
 
 describe("viewer", () => {
-  const VIEW = { source: { lane: "k5", lessonId: "g4m2", assetKind: "lesson" }, title: "Place value", crumb: "Math · Chap 1" };
+  const VIEW = { source: { lane: "k5", lessonId: "g4m2", assetKind: "lesson", answerKey: true }, title: "Place value", crumb: "Math · Chap 1" };
   const DC = { grade: 4, subjectKey: "maths", plan: "k5:g4m2", lang: null };
 
   it("the plan, under its title; Start DC observation → Digital Coaching with grade, subject and this plan", () => {

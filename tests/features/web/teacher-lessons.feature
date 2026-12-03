@@ -194,7 +194,7 @@ Feature: Teacher lesson plans
     Then /portal/teacher/lessons opens with New lesson plan and no Recent Lesson Plans, and it has no Back
     When they tap New lesson plan and pick Grade 4, a subject, a chapter and a lesson
     Then the plan opens in the viewer at /portal/teacher/lessons/plan, not on the Training Library
-    And the viewer has the answer key and Download PDF
+    And the viewer has Download PDF, and the answer key only when that lesson has one (bd-83qvad.1)
     And the viewer has no Start DC observation, no Thing to try and no Send on WhatsApp
     And Lesson Plans is the current menu item on each of these pages
 
@@ -668,6 +668,20 @@ Feature: Teacher lesson plans
     Then the plan is still made and a message says her note was not used
     # bd-cyadk0: #5129's note drop ran on every own plan; the blocked list holds ordinary lesson words
     # ("naked", "alcohol", "kill"). Unit: tests/lp612/own-goal-note-guard.test.js.
+
+  # bd-83qvad.1 (queue #504) — Answer key was offered on every grades 1-5 plan, but only some have one (prod 4 Dec: 233 of
+  # 3,289); 66 of 69 'not found' plan-file answers in 48h were taps on a key that did not exist. The lesson list now
+  # says which plans have a key. Pinned by teacher/lessons/ViewerPage.answerKey.test.tsx (portal) and
+  # tests/lp-v8/bd-83qvad.1-answer-key-listed.test.js. @draft: the demo corpus has no answer key assets yet.
+  @TL11 @draft @negative
+  Scenario: Teacher app v2: a grades 1-5 plan with no answer key shows no Answer key button
+    Given the teacher app v2 is on
+    And demo teacher 03000000911 is signed in
+    When she opens a grade 1-5 lesson that has no answer key from New lesson plan
+    Then the plan screen has no Answer key button, in either layout
+    And Thing to try still shows when she has one
+    When she opens a grade 1-5 lesson that has an answer key
+    Then Answer key is on the plan screen and opens the key in the same viewer
 
   # bd-snkn32.59.1 (queue #165) — Make my own → A whole unit (grades 1–5, from her book's chapters), behind the list-only
   # portal_lp_own_unit. Written by hand like the blocks above (@draft): the demo stack cannot turn the switch on.

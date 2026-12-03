@@ -100,11 +100,11 @@ beforeEach(() => {
       { chapter_number: 2, chapter_title: "Plants", pages_label: "p.14-27", lesson_count: 9 },
     ] }),
     "/curriculum/lps": () => ({ lessons: [
-      { lesson_id: "g4s_d1", segment_index: 1, lp_type: "content", day_label: "Day 1", topic: "Parts of a plant", pages_label: "p.14-15", downloaded: true },
-      { lesson_id: "g4s_d3", segment_index: 3, lp_type: "content", day_label: "Day 3", topic: "Leaves make food", pages_label: "p.18-20", downloaded: false },
-      { lesson_id: "g4s_d4a", segment_index: 4, part: 1, lp_type: "content", day_label: "Day 4 · part 1", topic: "Flowers and seeds", pages_label: "p.21", downloaded: false },
-      { lesson_id: "g4s_ws", segment_index: 995, lp_type: "assessment", day_label: "Worksheet", topic: "Chapter 2 Assessment Worksheet", pages_label: "p.26", downloaded: false },
-      { lesson_id: "g4s_rv", segment_index: 990, lp_type: "revision", day_label: "Revision", topic: "Plants review", pages_label: "p.26-27", downloaded: false },
+      { lesson_id: "g4s_d1", segment_index: 1, lp_type: "content", day_label: "Day 1", topic: "Parts of a plant", pages_label: "p.14-15", downloaded: true, answer_key: true },
+      { lesson_id: "g4s_d3", segment_index: 3, lp_type: "content", day_label: "Day 3", topic: "Leaves make food", pages_label: "p.18-20", downloaded: false, answer_key: true },
+      { lesson_id: "g4s_d4a", segment_index: 4, part: 1, lp_type: "content", day_label: "Day 4 · part 1", topic: "Flowers and seeds", pages_label: "p.21", downloaded: false, answer_key: true },
+      { lesson_id: "g4s_ws", segment_index: 995, lp_type: "assessment", day_label: "Worksheet", topic: "Chapter 2 Assessment Worksheet", pages_label: "p.26", downloaded: false, answer_key: true },
+      { lesson_id: "g4s_rv", segment_index: 990, lp_type: "revision", day_label: "Revision", topic: "Plants review", pages_label: "p.26-27", downloaded: false, answer_key: true },
     ] }),
     "/lp612/subjects": () => ({ subjects: [{ subject: "Physics", lesson_count: 40 }] }),
     "/lp612/chapters": () => ({ chapters: [{ chapter_key: "c02", chapter_number: 2, chapter_title: "Motion", book_stem: "p9", lesson_count: 2 }] }),
@@ -466,7 +466,7 @@ describe("open — a plan that exists opens in the portal's own viewer", () => {
   });
 
   it("'open in another app' is a small action on the bar, through today's link route", async () => {
-    renderAt({ pathname: "/portal/curriculum", state: { lessonPlan: { source: { lane: "k5", lessonId: "g4s_d1", assetKind: "lesson" }, title: "Parts of a plant" } } });
+    renderAt({ pathname: "/portal/curriculum", state: { lessonPlan: { source: { lane: "k5", lessonId: "g4s_d1", assetKind: "lesson", answerKey: true }, title: "Parts of a plant" } } });
     await screen.findByTestId("lesson-plan-viewer");
     expect(crumb()).toBe("Lesson Plans");
     const outside = within(screen.getByTestId("newui-inner-bar")).getByRole("button", { name: "Open in another app" });
@@ -500,7 +500,7 @@ describe("open — a plan that exists opens in the portal's own viewer", () => {
   });
 
   it("while a lesson records: 'Recording continues', and nothing hands the plan to another app", async () => {
-    renderAt({ pathname: "/portal/curriculum", state: { lessonPlan: { source: { lane: "k5", lessonId: "g4s_d1", assetKind: "lesson" }, title: "Parts of a plant" } } });
+    renderAt({ pathname: "/portal/curriculum", state: { lessonPlan: { source: { lane: "k5", lessonId: "g4s_d1", assetKind: "lesson", answerKey: true }, title: "Parts of a plant" } } });
     fireEvent.click(screen.getByRole("button", { name: /test: start recording/ }));
     await screen.findByRole("button", { name: "test: start recording (on)" });
     await screen.findByTestId("lesson-plan-viewer");
