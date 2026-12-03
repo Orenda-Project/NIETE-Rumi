@@ -30,7 +30,9 @@
  * The debrief recordings are SYNTHETIC (fixtures/…/media/debrief, text-to-speech of a written script,
  * make-debrief-fixtures.cjs); the bot transcribes and judges them like any recording.
  *
- * BLOCKED, each with its evidence in the row: OBS13 (no refresh_on_back in the FICO Flow), OBS16, OBS17,
+ * LANE DATA (bd-kbo9h0.31.7, ../niete_observe_lane.cjs): OBS16 empty roster · OBS17 a 20-teacher school · OBS76 a merged
+ *   twin · OBS95/OBS103/OBS104 Bilal's plans on the lesson-plan list — seeded on the run's own database, taken back after.
+ * BLOCKED, each with its evidence in the row: OBS13 (no refresh_on_back in the FICO Flow),
  * OBS22 (an unknown number gets an account before the gate), OBS24, OBS26/28 (no DB or Graph API fault lever), OBS30,
  * OBS64's second half.
  *
@@ -201,6 +203,10 @@ exports.run = async ({ api, rec, want = () => true }) => {
     OBS84: 'A WhatsApp /observe observation is unchanged',
     OBS97: "/observe's Start asks for the recording and says a recorder-app file goes as a Document",
     OBS99: 'The send confirm names the teacher the report is going to',
+    OBS76: 'A teacher whose old account was merged appears once in my teacher list',
+    OBS95: 'A coach on WhatsApp picks the plan the teacher made with Make my own',
+    OBS103: "Picking the teacher's lesson plan from the list asks me to confirm before it is used",
+    OBS104: 'Changing the lesson plan links nothing and returns to the lesson-plan list',
   };
   const rr = (id, cond, ev, ms = 0) => R(id, NAMES[id], V(cond, ev), ms);
   const rb = (id, reason, ev) => R(id, NAMES[id], ['BLOCKED', { reason, ...(ev || {}) }], 0);
@@ -786,10 +792,14 @@ exports.run = async ({ api, rec, want = () => true }) => {
 
   // ── not drivable here, each with the evidence that says why ──
   rb('OBS13', 'the published FICO Flow sets no refresh_on_back on any screen (fixtures/flows/OBSERVE_MEWAKA_FLOW_ID.json: DOMAIN_B/C/D/F), so WhatsApp handles BACK on the phone and never calls the endpoint; the endpoint re-serve from the Redis edit buffer this scenario describes cannot be triggered by any client');
-  rb('OBS16', "needs a send with an EMPTY roster: the report send asks for the teacher only when the observation is unbound and the coach's legacy users.preferences.observe_teachers is empty; this driver's coach has a fixture roster, and an unbound observation would have to be carried through form + debrief first");
-  rb('OBS17', 'needs a school with more than 18 teachers; the fixture roster seeds two, and seeding 19+ persistent teacher users per driver into the shared sandbox users table was judged not worth the pollution');
   rb('OBS24', "needs a FICO form token naming ANOTHER leader's session; the emulator only opens the token the bot sent this driver, and minting one for another coach's observation would mean fabricating a session for a second leader");
   notReached([...SCHED, ...CHAIN, ...CANCEL, 'OBS97'], 'not selected or an earlier step stopped');
+
+  // ── bd-kbo9h0.31.7: the lane data OBS16 / OBS17 / OBS76 / OBS95 / OBS103 / OBS104 need, seeded on the run's own database ──
+  // the ids are literal first arguments here so check-scenario-coverage.py binds them to this driver
+  const laneId = (id) => id;
+  await require('../niete_observe_lane.cjs')({ api, want, rr, rb, visitMenu, toBrief, uploadAll, collect, isGate, isForm, brief, stackEnv,
+    ids: [laneId('OBS16'), laneId('OBS17'), laneId('OBS76'), laneId('OBS95'), laneId('OBS103'), laneId('OBS104')] });
 
   // ── unbound captures: each starts from a clean slate (resetObserve), so the duplicate guard never
   //    mistakes one scenario's fixture upload for another's ──
@@ -1333,12 +1343,9 @@ exports.run = async ({ api, rec, want = () => true }) => {
   nb('OBS92', "A file that is not a lesson plan, or cannot be read, shows Couldn't read and messages no one", PORTAL);
   nb('OBS93', 'The plan picker refuses what the reader cannot open', PORTAL + ' The refusal is the coach app\'s file picker.');
   nb('OBS94', 'A coach sends the observation with a plan the teacher made herself', PORTAL);
-  nb('OBS95', 'A coach on WhatsApp picks the plan the teacher made with Make my own', LP_LIST);
   nb('OBS96', 'A plan that finishes being read while the analysis runs still scores the lesson-plan part', PORTAL + ' It also needs the plan reader and the analysis to finish in a set order, which the lane cannot hold.');
   nb('OBS98', 'Every Section B move on the form says why the grader rated it that way', 'Section B\'s per-move lines exist only when a lesson plan was graded (observe-draft.service composeEditableFidelity returns null without lesson_plan status ok), and the chain answers the lesson-plan gate "No": ' + LP_LIST);
   nb('OBS102', "In Urdu, the observe messages never guess the coach's or the teacher's gender", 'needs the whole chain with the COACH in Urdu (register, start, debrief, send). The analysis, debrief-guide and coach-feedback prompts carry the coach\'s language, and the lane has cassettes only for the English coach\'s calls; an Urdu run would miss them and the lane makes no live paid calls. The Urdu strings are unit-pinned (tests/language/urdu-gender-neutral-copy.test.js).');
-  nb('OBS103', "Picking the teacher's lesson plan from the list asks me to confirm before it is used", LP_LIST);
-  nb('OBS104', 'Changing the lesson plan links nothing and returns to the lesson-plan list', LP_LIST);
   nb('OBS111', 'Part 1 refuses a number that cannot be right', OBSERVE2_FLOW);
   nb('OBS112', 'A form reopened after Part 1 continues with Part 2', OBSERVE2_FLOW);
   nb('OBS113', 'Part 1 is up to and including guided practice, and Part 2 is independent practice and the wrap-up', OBSERVE2_FLOW);
@@ -1401,6 +1408,4 @@ exports.run = async ({ api, rec, want = () => true }) => {
   rec('OBS71', 'The observed teacher gets the clip after the report the coach sent', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
   rec('OBS72', 'No clip when the report went only as an invite or to the review number', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
 
-  // bd-apnnh2.11: placeholder so the coverage gate sees the merged-account scenario. It is not coverage.
-  rec('OBS76', 'A teacher whose old account was merged appears once in my teacher list', 'BLOCKED', { reason: 'no driver yet: needs a merged-account fixture in the mock seed (two users rows for one teacher at a coach\'s school, one retired by a fold: deleted_at set, phone merged:<id>). The mock lane could not run on the machine that wrote this, so an implementation could not be verified. Unit-pinned by tests/observe/bd-apnnh2.11-patch-skips-retired.test.js' }, 0);
 };

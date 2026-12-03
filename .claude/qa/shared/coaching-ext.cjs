@@ -31,6 +31,12 @@ const FX = {
   board     : MEDIA + '/board_fractions.png',            // a board that matches the fractions plan (COA20 needs a photo-credited move)
   notAPlan  : MEDIA + '/staff_meeting_notes.txt',
 };
+// bd-kbo9h0.31.7/.31.9: the lane data COA49/COA66/COA67 need (a lesson plan, a prior commitment, stale sessions)
+const Seed = require(path.join(__dirname, 'niete_lane_seed.cjs'));
+// A reaction is a signal, not an outbox message: the mock logs one line per reaction ("signal reaction → <to>").
+const runLog = (f) => { try { return fs.readFileSync(path.join(SC.runDir(), f), 'utf8'); } catch (_) { return ''; } };
+const reactionsTo = (to) => (runLog('mock.log').match(new RegExp('signal reaction → ' + String(to || 'none'), 'g')) || []).length;
+const surveyReactionAcks = () => (runLog('bot.log').match(/ack sent as a reaction[\s\S]{0,200}?lp_feedback_(yes|repeat_yes|answered)/g) || []).length;
 const UR = /[\u0600-\u06FF]/;
 const RX = {
   detected     : /I detected a (\d+)-minute audio recording|آڈیو ریکارڈنگ ملی/i,
@@ -144,6 +150,7 @@ module.exports.run = async function runExt(ctx) {
   };
   const env = process.env.E2E_ENV || 'sandbox';
   const driver = process.env.E2E_DRIVER || '';
+  const LS = Seed.laneClient();   // the run's own local database only; { refused } anywhere else
   const t = () => Date.now();
   const stateOf = (u) => JSON.stringify((u && u.conversation_state) || null);
 
@@ -741,21 +748,41 @@ module.exports.run = async function runExt(ctx) {
   });
   await guard('COA49', async () => {
     if (!askReady) throw new Error('ask block not ready');
-    const lps = dbJson(api, 'lesson-plans'); const lp = Array.isArray(lps) && lps[0];
-    if (!lp) throw new Error('the driver has no lesson_plans row to answer a survey on');
-    api.db('purge-nudges'); await fresh();
-    const seed = seedAsk(); const sw = await sweepAsk();
-    const c = await collect((r) => RX.lpAsk.test(r.txt || ''), 25000);
-    if (!c.hit) throw new Error('no ask on screen: ' + short(JSON.stringify(sw), 160));
-    const row = (nudgeRows('coaching_after_lp') || [])[0];
-    await fresh();
-    await api.tapId('button', 'lpask_yes_' + row.id, 'Record my lesson');
-    const a1 = await collect((r) => RX.menuAsks.test(r.txt || ''), 20000);
-    await api.tapId('button', 'lp_feedback_yes_' + lp.id, '👍 Yes, useful');
-    const a2 = await collect((r) => /glad it helped|Thanks for the feedback|thank|شکریہ|Did you get to use it|use it in class|استعمال/i.test(r.txt || ''), 30000);
-    const rowAfter = (nudgeRows('coaching_after_lp') || [])[0] || {};
-    set('COA49', ...V(!!a1.hit && !!a2.hit && rowAfter.choice === 'yes', { askReply: short(a1.hit && a1.hit.txt, 120), surveyReply: short(a2.hit && a2.hit.txt, 120), surveyBtns: a2.hit && a2.hit.btns, askChoice: rowAfter.choice, lessonPlanId: lp.id, seed, note: 'a positive survey tap is answered with the usage prompt ("Did you get to use it in class?"), which is the acknowledgement on this build' }));
-    const u = dbJson(api, 'user-get'); if (u.conversation_state) await api.setUser({ conversation_state: null, conversation_state_expires_at: null });
+    const lps = dbJson(api, 'lesson-plans'); let lp = Array.isArray(lps) && lps[0];
+    // bd-kbo9h0.31.7: the lane's driver has made no lesson plan, so the survey had nothing to be about. Seed the one
+    // lesson plan the Given needs (no voice note: a 👍 is then thanked with a 🙏 reaction) and take it back after.
+    let seededLp = null;
+    if (!lp) {
+      if (LS.refused) throw new Error('the driver has no lesson_plans row to answer a survey on, and ' + LS.refused);
+      seededLp = (await LS.insert('lesson_plans', [Seed.lessonPlanRow({ userId: uid })]))[0]; lp = seededLp;
+    }
+    try {
+      api.db('purge-nudges'); await fresh();
+      const seed = seedAsk(); const sw = await sweepAsk();
+      const c = await collect((r) => RX.lpAsk.test(r.txt || ''), 25000);
+      if (!c.hit) throw new Error('no ask on screen: ' + short(JSON.stringify(sw), 160));
+      const row = (nudgeRows('coaching_after_lp') || [])[0];
+      await fresh();
+      await api.tapId('button', 'lpask_yes_' + row.id, 'Record my lesson');
+      const a1 = await collect((r) => RX.menuAsks.test(r.txt || ''), 20000);
+      const reactsBefore = reactionsTo(driver); const acksBefore = surveyReactionAcks();
+      await api.tapId('button', 'lp_feedback_yes_' + lp.id, '👍 Yes, useful');
+      // The thanks is a 🙏 reaction on the tap (lp-feedback _thank → reactOrSay; a text only when the reaction cannot go).
+      // The mock records a reaction as a signal, not an outbox message, so it is read from the run's own logs.
+      const a2 = await collect((r) => /glad it helped|Thanks for the feedback|thank|شکریہ|Did you get to use it|use it in class|استعمال/i.test(r.txt || ''), 10000);
+      const reacted = reactionsTo(driver) > reactsBefore;
+      const ackLogged = surveyReactionAcks() > acksBefore;
+      const rowAfter = (nudgeRows('coaching_after_lp') || [])[0] || {};
+      const fb = await api.rows('lp_feedback', { lesson_plan_id: lp.id });
+      const fbRow = fb && fb.ok && fb.rows ? fb.rows[0] : null;
+      set('COA49', ...V(!!a1.hit && (!!a2.hit || reacted) && rowAfter.choice === 'yes' && !!fbRow && fbRow.useful === true,
+        { askReply: short(a1.hit && a1.hit.txt, 120), surveyThanks: a2.hit ? { text: short(a2.hit.txt, 120), btns: a2.hit.btns } : (reacted ? { reaction: 'sent to the driver after the tap (mock.log signal)', botLoggedSurveyReactionAck: ackLogged } : null),
+          askChoice: rowAfter.choice, lpFeedback: fbRow ? { useful: fbRow.useful, trigger_mode: fbRow.trigger_mode } : (fb && (fb.notChecked || fb.error)) || null,
+          lessonPlanId: lp.id, lessonPlanSeeded: !!seededLp, seed }));
+      const u = dbJson(api, 'user-get'); if (u.conversation_state) await api.setUser({ conversation_state: null, conversation_state_expires_at: null });
+    } finally {
+      if (seededLp) { await LS.del(`lp_feedback?lesson_plan_id=eq.${seededLp.id}`).catch(() => {}); await LS.del(`lesson_plans?id=eq.${seededLp.id}`).catch(() => {}); }
+    }
   });
   await guard('COA47', async () => {
     if (!askReady) throw new Error('ask block not ready');
@@ -865,6 +892,71 @@ module.exports.run = async function runExt(ctx) {
     try { api.db('seed-class-quiz', ['--restore', '--child-prefix', CHILD_PREFIX]); } catch (_) {}
   });
 
+  // ══════════════════════════════════════════════════════════════════════════════════════════════
+  // J — Meta bill cut NC4/NC5 (bd-kbo9h0.31.9): a seeded prior commitment opens the photo question (COA66);
+  //     three seeded stale sessions and two stale sweeps bring one reminder (COA67)
+  // ══════════════════════════════════════════════════════════════════════════════════════════════
+  await guard('COA66', async () => {
+    if (LS.refused) { set('COA66', ...B(LS.refused)); return; }
+    await cleanSlate();
+    const action = 'Ask two children to explain how they got their answer';
+    // her previous session, finished, "Yes, I'll try!" said — the newest session with a prioritized_action
+    const [prior] = await LS.insert('coaching_sessions', [Seed.priorCommitmentRow({ userId: uid, action, createdAt: Date.now() - 2 * 60000 })]);
+    try {
+      await fresh();
+      const up = await api.upload(FX.classroom, 'Document', 180000);
+      let card = up; const t0 = t();
+      while (!btnOf(card, RX.yesAnalyze) && t() - t0 < 30000) { const b = (await fresh()).find((r) => btnOf(r, RX.yesAnalyze)); if (b) { card = b; break; } await sleep(1000); }
+      if (!btnOf(card, RX.yesAnalyze)) { set('COA66', ...B('no Yes/Analyze card after the upload', { reply: short(up.txt, 160) })); return; }
+      await fresh();
+      await tapRow(card, RX.yesAnalyze, 120000);
+      const c = await collect((r) => RX.photoPrompt.test(r.txt || '') && (r.btns || []).length > 0, 240000);
+      const tail = await collect(() => false, 6000);
+      const all = [...c.seen, ...tail.seen];
+      const plain = (s) => String(s || '').replace(/[*_]/g, '');
+      const withReminder = all.filter((r) => /Quick reminder: Last time, you committed to/.test(plain(r.txt)));
+      const photo = c.hit;
+      set('COA66', ...(photo
+        ? V(withReminder.length === 1 && withReminder[0] === photo && plain(photo.txt).startsWith('💡 Quick reminder: Last time, you committed to:') && plain(photo.txt).includes(action),
+            { photoQuestion: { txt: short(photo.txt, 400), btns: photo.btns }, messagesWithTheReminder: withReminder.length,
+              messagesUntilThePhotoQuestion: all.slice(0, all.indexOf(photo) + 1).map((r) => short(r.txt, 80)), seededPriorSession: prior.id })
+        : B('no photo question arrived within 4 min of "Yes, Analyze"', { seen: all.map((r) => short(r.txt, 80)) })));
+    } finally {
+      try { api.db('cancel-stuck'); } catch (_) {}
+      await LS.del(`coaching_sessions?id=eq.${prior.id}`).catch(() => {});
+      await fresh();
+    }
+  });
+  await guard('COA67', async () => {
+    if (LS.refused) { set('COA67', ...B(LS.refused)); return; }
+    await cleanSlate();
+    // the sweep skips a teacher it sees as busy: a conversation turn in the last few minutes (checkUserActivity)
+    try { api.resetConversation(); } catch (_) {}
+    const mine = `coaching_sessions?lesson_plan_excerpt=eq.${Seed.MARK}&user_id=eq.${uid}`;
+    const seeded = await LS.insert('coaching_sessions', Seed.staleSessionRows({ userId: uid, hoursAgo: [5, 4, 3] }));
+    const newest = seeded.reduce((a, b) => (Date.parse(b.created_at) > Date.parse(a.created_at) ? b : a));
+    try {
+      await fresh();
+      const reminderOf = (r) => { const bs = (((r.raw || {}).interactive || {}).action || {}).buttons || []; const b = bs.find((x) => /^coaching_continue_/.test((x.reply || {}).id || '')); return b ? b.reply.id.slice('coaching_continue_'.length) : null; };
+      const sw1 = await SC.sweep('stale');
+      const c1 = await collect(() => false, 15000);
+      // "15 minutes later": every clock the sweep reads moves back 15 minutes, then it runs again
+      for (const r of await LS.get(`${mine}&select=id,created_at,reminder_sent_at,conversation_state`)) await LS.patch(`coaching_sessions?id=eq.${r.id}`, Seed.agedBy(r, 15 * 60000));
+      const sw2 = await SC.sweep('stale');
+      const c2 = await collect(() => false, 15000);
+      const reminders = [...c1.seen, ...c2.seen].filter((r) => reminderOf(r));
+      const after = await LS.get(`${mine}&select=id,created_at,reminder_sent_at`);
+      const reminded = after.filter((r) => r.reminder_sent_at).map((r) => r.id);
+      set('COA67', ...V(reminders.length === 1 && reminderOf(reminders[0]) === newest.id && reminded.length === 1 && reminded[0] === newest.id,
+        { reminders: reminders.map((r) => ({ txt: short(r.txt, 200), btns: r.btns, session: reminderOf(r) })), newestSession: newest.id,
+          seeded: seeded.map((r) => ({ id: r.id, created_at: r.created_at })), remindedInDb: reminded,
+          firstSweep: (sw1.result && sw1.result.coaching) || sw1, secondSweep: (sw2.result && sw2.result.coaching) || sw2,
+          note: 'the reminder is the "Continue Now / Get Report Now" message (stale-session.worker sendSessionReminder); its wording is in the evidence' }));
+    } finally {
+      await LS.del(mine).catch(() => {});
+    }
+  });
+
   // final hygiene: nothing in flight, defaults restored
   try { api.db('cancel-stuck'); api.db('purge-nudges'); SC.clearFaults(); await api.setUser({ preferred_language: 'en', name: 'E2E Driver', conversation_state: null, conversation_state_expires_at: null }); } catch (_) {}
   return out;
@@ -874,5 +966,5 @@ module.exports.photoOfferNeutral = photoOfferNeutral;
 module.exports.lpMovesMissing = lpMovesMissing;
 module.exports.ALL_IDS = ['COA58', 'COA60', 'COA19', 'COA20', 'COA21', 'COA23', 'COA24', 'COA16', 'COA25', 'COA26', 'COA27', 'COA28', 'COA29', 'COA30', 'COA31',
   'COA32', 'COA33', 'COA35', 'COA36', 'COA39', 'COA40', 'COA41', 'COA42', 'COA43', 'COA44', 'COA45', 'COA46', 'COA47', 'COA48', 'COA49',
-  'COA50', 'COA51', 'COA52', 'COA53', 'COA54', 'COA55', 'COA56'];
+  'COA50', 'COA51', 'COA52', 'COA53', 'COA54', 'COA55', 'COA56', 'COA66', 'COA67'];
 module.exports.IDS = [...new Set((require('fs').readFileSync(__filename, 'utf8').match(/set\('COA\d+'/g) || []).map((x) => x.slice(5, -1)))];

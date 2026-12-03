@@ -724,13 +724,11 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   rec('COA65', '"Add another" and a photo sent during the analysis are acknowledged with a 📸 reaction', 'BLOCKED',
       { reason: 'the mock lane does not observe reactions (feature-runner filters them out) — verify on the sandbox handset; unit: tests/coaching/meta-bill-nc4-photo-step.test.js + meta-bill-wamid-wiring.test.js' }, 0);
 
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA66', 'Last time\'s commitment opens the photo question', 'BLOCKED',
-      { reason: 'not yet driven on the mock lane — needs a seeded prior session with prioritized_action.teacher_response=yes; unit: tests/coaching/meta-bill-nc4-prior-reminder-wiring.test.js' }, 0);
+  // Meta bill cut (2026-10-01) — driven in coaching-ext (bd-kbo9h0.31.9): a seeded prior commitment, then a recording.
+  E('COA66', 'Last time\'s commitment opens the photo question');
 
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA67', 'Several stale sessions bring ONE reminder, about the newest', 'BLOCKED',
-      { reason: "not yet driven on the mock lane — needs three seeded stale sessions + SC.sweep('stale'); unit: tests/coaching/meta-bill-nc5-sweeper-repeats.test.js" }, 0);
+  // Meta bill cut (2026-10-01) — driven in coaching-ext (bd-kbo9h0.31.9): three seeded stale sessions, the stale sweep twice.
+  E('COA67', 'Several stale sessions bring ONE reminder, about the newest');
 
   // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
   rec('COA68', 'An unconfirmed recording that the bot goes ahead with sends ONE notice, in my language', 'BLOCKED',
