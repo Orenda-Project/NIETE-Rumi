@@ -287,6 +287,57 @@ Feature: Teacher assessment
     Then Questions shows no "Select from the book" and the seen card is today's
     And a paper by pages, or a board-pattern paper, never shows "Select from the book"
 
+  @TA30 @sandbox
+  # bd-nr8mrm.8 — FEAT-209: before the paper is made, Check and make says when her questions need more pages than she
+  # set. A warning only: Make still sends her page count. Behind app_settings assessment_page_fit.
+  Scenario: Check and make says when her questions need more pages than she set, and Make still sends
+    Given the page-fit setting is on
+    And a teacher on Check and make for a Grade 4 Science paper of 10 long questions
+    When the Pages box is empty, or she sets 4 pages
+    Then Check shows no page warning
+    When she sets 2 pages
+    Then Check says "These questions need about 4 pages. Make it 4, or remove some questions."
+    And Make still sends the paper with her 2 pages
+    And in Urdu the same warning reads with the number 4
+    When the page-fit setting is switched off
+    Then Check shows no Pages box and no warning
+
+  # bd-nr8mrm.4 — Notion FEAT-209 "EG page-count option" (Ramisha Riaz): the teacher says how many pages the paper may
+  # take. Behind app_settings assessment_page_fit (off = no box, papers print as before).
+  Scenario: Teacher sets a page limit and the paper is tightened to fit it, never cutting a question
+    Given the page-fit setting is on
+    And a teacher on Check and make for a Grade 4 Science paper of 15 MCQs and 5 Short Questions
+    Then Check shows a "Pages" box that is empty, reading "Empty = no limit"
+    When she types 7 in Pages
+    Then it reads "1 to 5 pages" and Make paper does not send
+    When she types 1 in Pages and makes the paper
+    Then the paper prints on 1 page if Save paper, two columns for choices and one line fewer on short answers can fit it
+    And every question she asked for is on the paper
+    When the page-fit setting is switched off
+    Then Check shows no "Pages" box and the paper prints as before
+
+  @TA31
+  # bd-nr8mrm.10 — FEAT-209 follow-up: when the question writer is busy (MODEL_UNAVAILABLE) the same choices will work in
+  # a minute, so the not-made page says so and does not send her back to change them. Other reasons keep Change choices.
+  Scenario: A paper not made because the question writer is busy says try again in a minute, with no Change choices
+    Given a teacher makes a Grade 4 Science paper from Check and make
+    When the paper comes back not made because the question writer is busy
+    Then the page shows "Busy now" and "Try again in a minute"
+    And it offers Try again and Dismiss, and no Change choices
+    When a paper comes back not made because the chapter has no text
+    Then the page shows "No chapter text" with Change choices, and no "Try again in a minute"
+
+  # bd-nr8mrm.11 — a tab left open across a deploy ran the old app: a 40-question 1-page paper got no "needs N
+  # pages" heads-up a day after it shipped. @unit-only: it needs a deploy between opening the tab and reaching New
+  # paper, which no local lane can stage. Unit: portal/src/lib/staleBuild.test.ts
+  @unit-only
+  Scenario: A tab open across a deploy starts and makes her paper on the new app
+    Given a teacher's tab has been open since before the last portal deploy
+    When she opens the Class step, or Check, of a new paper
+    Then the page reloads once onto the new app
+    And her picks so far are still there
+    And a tab already on the new app, or offline, does not reload
+
   @sandbox @real-paper
   # bd-ylyr8f (queue #473) — ICT Feedback sheet, Assessment Generator rows 19 (Javeria Nayyab: a picture-description
   # question printed with no picture) and 27 (Rabia Javed, point 1: pictures and diagrams to label). Amena 1 Dec: "a

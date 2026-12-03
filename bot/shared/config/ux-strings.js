@@ -1132,6 +1132,16 @@ const UX_STRINGS = {
     en: 'There’s already an account for {name} at {school}. Is it yours? If it is, I’ll link it to this number.',
     ur: '⁨{school}⁩ میں ⁨{name}⁩ کے نام سے ایک اکاؤنٹ پہلے سے موجود ہے۔ کیا یہ آپ کا ہے؟ اگر ہاں، تو میں اسے اس نمبر سے جوڑ دوں گی۔',
   },
+  // bd-apnnh2.28.2: "Is this you?" about an account in use: a Yes goes to a person, so the closing sentence asks
+  // for a check instead of promising a link. Same words, isolates and punctuation as regFormItuBody / NoDigits.
+  regFormItuBodyCheck: {
+    en: 'There’s already an account for {name} at {school}, made with a number ending in {last2}. Is it yours? If it is, I’ll ask for it to be linked to this number.',
+    ur: '⁨{school}⁩ میں ⁨{name}⁩ کے نام سے ایک اکاؤنٹ پہلے سے موجود ہے، جو ⁦{last2}⁩ پر ختم ہونے والے نمبر سے بنا تھا۔ کیا یہ آپ کا ہے؟ اگر ہاں، تو میں اسے اس نمبر سے جوڑنے کی درخواست کروں گی۔',
+  },
+  regFormItuBodyCheckNoDigits: {
+    en: 'There’s already an account for {name} at {school}. Is it yours? If it is, I’ll ask for it to be linked to this number.',
+    ur: '⁨{school}⁩ میں ⁨{name}⁩ کے نام سے ایک اکاؤنٹ پہلے سے موجود ہے۔ کیا یہ آپ کا ہے؟ اگر ہاں، تو میں اسے اس نمبر سے جوڑنے کی درخواست کروں گی۔',
+  },
   regFormItuLabel: { en: 'Your answer', ur: 'آپ کا جواب' },
   regFormItuYes: { en: 'Yes, it’s mine', ur: 'جی ہاں، یہ میرا ہے' },
   regFormItuNo: { en: 'No, it’s someone else’s', ur: 'نہیں، یہ کسی اور کا ہے' },
@@ -4534,6 +4544,16 @@ const UX_STRINGS = {
   inboundMediaTooBig: {
     en: 'Your file did not reach us: it is bigger than WhatsApp allows (100 MB). Please send a shorter or smaller file.',
     ur: 'آپ کی فائل ہم تک نہیں پہنچی، یہ واٹس ایپ کی حد سے بڑی ہے۔ براہ کرم چھوٹی فائل بھیجیں۔',
+  },
+
+  // ── her own grades 1-5 plan: the children-visible line (bd-snkn32.53) ────────
+  // services/lp-k5-own-children.js — printed at the top of the Opening, in the BOOK's language (classroom content,
+  // frozen with the plan), never the teacher's UI language. Not a WhatsApp string.
+  lpOwnChildrenLine: {
+    en: 'Make it theirs: use a girl\'s and a boy\'s name from your class in the examples (for example Ayesha and Bilal), '
+      + 'a place the children know (home, the bazaar, the school), and ask one child for their own example.',
+    ur: 'سبق کو بچوں کا بنائیں: مثالوں میں اپنی جماعت کی ایک لڑکی اور ایک لڑکے کا نام لیں (جیسے عائشہ اور بلال)، '
+      + 'کوئی جانی پہچانی جگہ لیں (گھر، بازار، اسکول)، اور ایک بچے سے اس کی اپنی مثال پوچھیں۔',
   },
   // bd-f3b562 (queue #233) — the same refusal while her observation waits on THAT recording: said every time (2-min
   // burst guard), naming the step, so a refused debrief never looks like a stuck one. The visit is safe; the way through

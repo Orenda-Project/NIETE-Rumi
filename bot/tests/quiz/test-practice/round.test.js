@@ -1,7 +1,8 @@
 'use strict';
 /**
- * Practice door round builder: 5 fresh questions, first on the skills the child got wrong, then on topics the child
- * picked; worked answers from the lesson plan's digest only; grading on the server. Pure. Invented content only.
+ * Practice door round builder: 5 fresh questions, first on the skills the child got wrong, then on the picked topic,
+ * widening to another topic only to fill the round; each item carries its own worked answer and teaches one word once;
+ * grading on the server. Pure. Invented content only (bd-ek4vxb.5.1).
  */
 const R = require('../../../shared/services/quiz/test-practice/round');
 const F = require('../../../shared/services/quiz/test-practice/freshness');
@@ -9,9 +10,10 @@ const F = require('../../../shared/services/quiz/test-practice/freshness');
 const quiz = (id, topic, code, slos) => ({
   id, topic, meta: { slo_codes: code ? { S1: code, S2: code } : {}, digest: { slos: slos || [{ id: 'S1', evidence_quote: `Say: ${topic} quote.` }] } },
 });
-const q = (quizId, n, text, slo = 'S1') => ({
-  id: `${quizId}-q${n}`, quiz_id: quizId, question_text: text, option_a: 'x', option_b: 'y', option_c: 'z',
-  correct_option: 'B', explanation: 'model-written, never shown', external_id: `tq:${quizId}:${slo}:${n}`,
+const q = (quizId, n, text, slo = 'S1', o = {}) => ({
+  id: `${quizId}-q${n}`, quiz_id: quizId, question_text: text, option_a: 'x', option_b: `ans ${quizId} ${n}`, option_c: 'z',
+  correct_option: 'B', explanation: `Explained ${quizId} ${n}.`, option_feedback: { correct: `Correct! Worked ${quizId} ${n}.` },
+  external_id: `tq:${quizId}:${slo}:${n}`, ...o,
 });
 
 describe('keyOf / wrongKeys', () => {
@@ -36,7 +38,7 @@ describe('pool / topicsOf', () => {
   test('items carry the skill, topic and answer; a question with no known quiz is dropped', () => {
     const pool = R.poolOf(quizzes, questions);
     expect(pool.map((i) => i.qid)).toEqual(['q1-q1', 'q2-q1', 'q3-q1']);
-    expect(pool[0]).toMatchObject({ key: 'code:C1', topic: 'Nouns', correct: 'B', quizId: 'q1', sloId: 'S1' });
+    expect(pool[0]).toMatchObject({ key: 'code:C1', topic: 'Nouns', correct: 'B', quizId: 'q1', sloId: 'S1', worked: 'Worked q1 1.' });
   });
   test('topics are distinct, in pool order, capped', () => {
     expect(R.topicsOf(R.poolOf(quizzes, questions))).toEqual(['Nouns', 'Verbs']);
@@ -74,6 +76,45 @@ describe('buildRound', () => {
     const dup = R.poolOf([quiz('a', 'T', 'C'), quiz('b', 'T', 'C')], [q('a', 1, 'Same words?'), q('b', 1, 'same words')]);
     expect(R.buildRound({ pool: dup, wrong: ['code:C'], picked: [], isFresh: fresh, seen: new Set(), seed: 'k' })).toHaveLength(1);
   });
+  test('the picked topic first; another topic only to fill five, one topic at a time', () => {
+    const r = R.buildRound({ pool, wrong: [], picked: ['Nouns'], widen: ['Nouns', 'Verbs', 'Adjectives'], isFresh: fresh, seen: new Set(), seed: 'k' });
+    expect(r.map((i) => i.topic)).toEqual(['Nouns', 'Nouns', 'Nouns', 'Verbs', 'Verbs']);
+  });
+  test('no widening when the picked topic fills the round', () => {
+    const big = R.poolOf([quiz('n', 'Nouns', 'C1'), quiz('v', 'Verbs', 'C2')],
+      [...[1, 2, 3, 4, 5, 6].map((n) => q('n', n, `Name ${n}?`)), q('v', 1, 'Act?')]);
+    const r = R.buildRound({ pool: big, wrong: [], picked: ['Nouns'], widen: ['Verbs'], isFresh: fresh, seen: new Set(), seed: 'k' });
+    expect(r.every((i) => i.topic === 'Nouns')).toBe(true);
+    expect(r).toHaveLength(5);
+  });
+  test('one word is taught once: same right answer, or a used answer in the question, is left out', () => {
+    const gen = R.poolOf([quiz('g', 'Words', 'C')], [
+      q('g', 1, 'What does the word mean: people born around the same time?', 'S1', { option_b: 'Generations' }),
+      q('g', 2, "Which word means people of one age group?", 'S1', { option_b: "'generations'" }),
+      q('g', 3, 'What does generations refer to?', 'S1', { option_b: 'People of one age' }),
+      q('g', 4, 'Which word means thankful?', 'S1', { option_b: 'Grateful' }),
+    ]);
+    const r = R.buildRound({ pool: gen, wrong: ['code:C'], picked: [], isFresh: fresh, seen: new Set(), seed: 'k' });
+    const answers = r.map((i) => i.options[i.correct].toLowerCase());
+    expect(r.filter((i) => /generations/i.test(i.text) || /generations/i.test(i.options[i.correct]))).toHaveLength(1);
+    expect(answers).toContain('grateful');
+  });
+  test('a short answer word (under 3 letters) does not block other questions', () => {
+    const sh = R.poolOf([quiz('s', 'W', 'C')], [q('s', 1, 'Pick one?', 'S1', { option_b: 'is' }), q('s', 2, 'Which is right?', 'S1', { option_b: 'Yes it' })]);
+    expect(R.buildRound({ pool: sh, wrong: ['code:C'], picked: [], isFresh: fresh, seen: new Set(), seed: 'k' })).toHaveLength(2);
+  });
+  test('no worked answer, a lesson-bound question or a garbled G1 item is left out', () => {
+    const bad = R.poolOf([quiz('b', 'T', 'C')], [
+      q('b', 1, 'Fine question?', 'S1', { option_feedback: null, explanation: null }),
+      q('b', 2, 'The teacher said what?'),
+      q('b', 3, 'کیا do you like?'),
+      q('b', 4, 'A good one?'),
+    ]);
+    const r = R.buildRound({ pool: bad, wrong: ['code:C'], picked: [], isFresh: fresh, seen: new Set(), seed: 'k', grade: '1' });
+    expect(r.map((i) => i.qid)).toEqual(['b-q4']);
+    const g3 = R.buildRound({ pool: bad, wrong: ['code:C'], picked: [], isFresh: fresh, seen: new Set(), seed: 'k', grade: '3' });
+    expect(g3.map((i) => i.qid).sort()).toEqual(['b-q3', 'b-q4']);
+  });
   test('the order is stable for one seed and differs across seeds', () => {
     const a = R.buildRound({ pool, wrong: [], picked: ['Nouns', 'Verbs', 'Adjectives'], isFresh: fresh, seen: new Set(), seed: 's1' });
     const b = R.buildRound({ pool, wrong: [], picked: ['Nouns', 'Verbs', 'Adjectives'], isFresh: fresh, seen: new Set(), seed: 's1' });
@@ -82,20 +123,16 @@ describe('buildRound', () => {
   test('ROUND_SIZE is 5', () => { expect(R.ROUND_SIZE).toBe(5); });
 });
 
-describe('publicOf / workedOf / grade', () => {
-  const src = quiz('q1', 'Nouns', 'C1', [{ id: 'S1', evidence_quote: 'A noun names a person, place or thing.' }]);
-  const item = R.poolOf([src], [q('q1', 1, 'Which is a noun?')])[0];
+describe('publicOf / worked / grade', () => {
+  const src = quiz('q1', 'Nouns', 'C1');
+  const item = R.poolOf([src], [q('q1', 1, 'Which is a noun?', 'S1', { option_b: 'y' })])[0];
   test('a served question carries no answer and no explanation', () => {
     const p = R.publicOf(item);
     expect(p).toEqual({ qid: 'q1-q1', text: 'Which is a noun?', options: { A: 'x', B: 'y', C: 'z' } });
   });
-  test('the worked answer is the lesson plan quote for that SLO', () => {
-    expect(R.workedOf(src.meta, 'S1')).toBe('A noun names a person, place or thing.');
-  });
-  test('no quote → no worked answer (never the model explanation)', () => {
-    expect(R.workedOf(src.meta, 'S9')).toBeNull();
-    expect(R.workedOf({}, 'S1')).toBeNull();
-    expect(R.workedOf({ digest: { slos: [{ id: 'S1', evidence_quote: '  ' }] } }, 'S1')).toBeNull();
+  test('the worked answer is the question\'s own, never the lesson plan digest quote', () => {
+    expect(item.worked).toBe('Worked q1 1.');
+    expect(R.workedOf).toBeUndefined();
   });
   test('grading scores the stored items against the answers sent', () => {
     const items = [{ qid: 'a', correct: 'B', worked: 'w1' }, { qid: 'b', correct: 'A', worked: null }];

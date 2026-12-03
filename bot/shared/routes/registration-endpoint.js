@@ -674,7 +674,7 @@ function schoolOption(s) {
  * The words a v5 screen shows, in her language. Exported so the caps test can measure every string
  * the endpoint can serve, in both languages, without standing up a Flow.
  */
-function screenCopy(screen, language, { query = '', name = '', count = 0, school = '', last2 = null } = {}) {
+function screenCopy(screen, language, { query = '', name = '', count = 0, school = '', last2 = null, check = false } = {}) {
   const lang = clampLanguage(language);
   if (screen === 'ROLE_SCHOOL') {
     return {
@@ -712,7 +712,10 @@ function screenCopy(screen, language, { query = '', name = '', count = 0, school
     const digits = /^\d{2}$/.test(String(last2 || ''));
     return {
       t_heading: ux('regFormItuHeading', lang),
-      t_body: digits ? ux('regFormItuBody', lang, { ...params, last2 }) : ux('regFormItuBodyNoDigits', lang, params),
+      // check (bd-apnnh2.28.2): the same words, ending in a request for a check instead of a promise to link.
+      t_body: check === true
+        ? (digits ? ux('regFormItuBodyCheck', lang, { ...params, last2 }) : ux('regFormItuBodyCheckNoDigits', lang, params))
+        : (digits ? ux('regFormItuBody', lang, { ...params, last2 }) : ux('regFormItuBodyNoDigits', lang, params)),
       t_answer_label: ux('regFormItuLabel', lang),
       answers: [
         { id: 'yes', title: ux('regFormItuYes', lang) },
@@ -882,7 +885,12 @@ async function handleSchoolPickSubmit(userId, screenData, flowToken) {
       await storeRegData(flowToken, { ...nextState, itu: { candidateId: offer.candidate.id, schoolId: school.id, state: offer.state, answer: null } });
       return {
         screen: 'IS_THIS_YOU',
-        data: screenCopy('IS_THIS_YOU', language, { name: firstName(fullName), school: schoolOption(school).title, last2: offer.candidate.last2 }),
+        // bd-apnnh2.28.4: a Yes links only an unused account; one in use, or used and gone quiet (silent), goes to a
+        // person at Finish (decide: record_active, record_used), so its question asks for a check. A state this code
+        // does not know never promises a link either.
+        data: screenCopy('IS_THIS_YOU', language, {
+          name: firstName(fullName), school: schoolOption(school).title, last2: offer.candidate.last2, check: offer.state !== 'unused',
+        }),
       };
     }
   }
