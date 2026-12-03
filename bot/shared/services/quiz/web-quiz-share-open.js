@@ -113,6 +113,18 @@ async function withOpen(phone, url, opts = null) {
   return h ? url + h : url;
 }
 
+/** The sharer's group in the practice-door test as a label ({test, arm: 'a'|'b'}), {} outside it or on a failed read. */
+async function groupOf(studentId) {
+  try {
+    const { readArm } = require('./test-practice/ledger');
+    const arm = await readArm(studentId);
+    if (arm !== 'a' && arm !== 'b') return {};
+    return { test: require('./test-practice/arm').TEST_ID, arm };
+  } catch (_) {
+    return {};
+  }
+}
+
 /**
  * A new child joined on the phone a card's words came from (web_quiz_share_joined): the card's sharer gains one friend
  * — never when the sharer is already on that phone (a sibling is not a new friend), and once per card per phone.
@@ -128,8 +140,8 @@ async function credit(c, phone, fresh) {
     const k = friendsKey(s);
     const count = Number(await redis().incr(k)) || 0;
     await redis().expire(k, DAY_KEEP_S);
-    // the count and nothing else: no friend, no sharer, no phone
-    logEvent('share_joined', { count });
+    // the count and the sharer's group in the quiz practice-door test, nothing else: no friend, no sharer, no phone
+    logEvent('share_joined', { count, ...(await groupOf(s)) });
     return true;
   } catch (err) {
     logToFile('⚠️ share open: a friend\'s join was not counted', { error: err.message });
