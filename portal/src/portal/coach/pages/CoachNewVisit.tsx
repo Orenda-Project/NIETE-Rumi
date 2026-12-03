@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BellOff, CalendarDays, Check, MessageCircle, Plus, Upload, User } from "lucide-react";
+import { AlertTriangle, BellOff, CalendarDays, Check, MessageCircle, Plus, Upload, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { coach, leader } from "../../services/api";
 import {
@@ -14,6 +14,7 @@ import { useCopy } from "../../teacher/i18n";
 import { FOCUS, LIST_CARD } from "../../teacher/ui/styles";
 import { OBSERVE } from "../observe/copy";
 import { FLOW_V6 } from "../flow/copy";
+import { useObserveLpFirst } from "../observe/lpFirst";
 import ObservePage from "../observe/ObservePage";
 import { recordPath } from "../schedule/VisitCard";
 import { SCHEDULE } from "../schedule/copy";
@@ -275,19 +276,21 @@ export function WhenStep({ teacher, schoolName, changeTo, laterTo, onNow }: {
    * Where Now goes (the principal app: that teacher's record or upload screen; it books nothing, as the principal app
    * never has). Absent: the coach's quiet booking for now, then that visit's record or upload step.
    */
-  onNow?: (kind: "record" | "upload") => Promise<string>;
+  onNow?: (kind: "record" | "upload" | "visit") => Promise<string>;
 }) {
   const c = useCopy(SCHEDULE);
   const O = useCopy(OBSERVE);
   const F = useCopy(FLOW_V6);
   const levelNames = useLevelNames();
   const navigate = useNavigate();
-  const [busy, setBusy] = useState<"record" | "upload" | null>(null);
-  const [error, setError] = useState<{ kind: "record" | "upload"; text: string } | null>(null);
+  // bd-5ctcm4 (queue #375, V2b): with the switch on, Now opens the visit's page (class, subject, lesson plan first), not the mic.
+  const lpFirst = useObserveLpFirst();
+  const [busy, setBusy] = useState<"record" | "upload" | "visit" | null>(null);
+  const [error, setError] = useState<{ kind: "record" | "upload" | "visit"; text: string } | null>(null);
 
-  const go = async (kind: "record" | "upload") => {
+  const go = async (kind: "record" | "upload" | "visit") => {
     if (!teacher.teacherExtId || busy) return;
-    trackFlow(kind === "record" ? "schedule.now_record" : "schedule.now_upload");
+    trackFlow(kind === "visit" ? "schedule.now_visit" : kind === "record" ? "schedule.now_record" : "schedule.now_upload");
     setBusy(kind);
     setError(null);
     const today = karachiDay();
@@ -297,7 +300,7 @@ export function WhenStep({ teacher, schoolName, changeTo, laterTo, onNow }: {
       const mine = (booked?.visits || []).find((v) => v.teacherExtId === teacher.teacherExtId && v.scheduledFor === today && v.status === "upcoming");
       const id = mine?.id || (await leader.createSchedule({ teacherExtId: teacher.teacherExtId, date: today, slot: karachiSlotNow(), now: true })).id;
       if (!id) throw new Error(c.loadFailed);
-      navigate(kind === "record" ? recordPath(id) : `/portal/coach/visit/${id}/attach`, { replace: true });
+      navigate(kind === "visit" ? `/portal/coach/visit/${id}` : kind === "record" ? recordPath(id) : `/portal/coach/visit/${id}/attach`, { replace: true });
     } catch (err: unknown) {
       setError({ kind, text: (err as { response?: { data?: { error?: string } } })?.response?.data?.error || c.loadFailed });
       setBusy(null);
@@ -307,6 +310,45 @@ export function WhenStep({ teacher, schoolName, changeTo, laterTo, onNow }: {
   const name = teacher.name;
   const sub = [schoolName, levelNames(teacher.levels)].filter(Boolean).join(" · ");
   const BIG = "flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl px-4 text-[16px] font-semibold leading-tight rtl:leading-[1.8] disabled:opacity-60";
+  if (lpFirst) {
+    // bd-5ctcm4 (queue #375, the operator 3 Dec: "V2B. We want the coaches to schedule."; "make the not informed a yellow
+    // text, so it looks more like a warning"): Schedule is the main (dark) button, Start Observing Now the outlined one, one
+    // small centred caption under each; no sentences. #b45309 is the app's amber text (4.5:1 and up on white and on the page).
+    return (
+      <>
+        {!onNow && <StepBar total={3} current={3} label={c.stepOfN(3, 3)} />}
+        <ChosenSoFar heading={c.chosenSoFar} copy={{ change: c.change, chosenSoFar: c.chosenSoFar }}
+          items={[{ label: c.teacher, value: name || c.dash, sub: sub || undefined, to: changeTo }]} />
+        <SectionLabel>{F.when}</SectionLabel>
+        <div data-testid="when-v2b" className="flex flex-col gap-5 pt-1">
+          <div className="flex flex-col items-center gap-1.5">
+            <Link to={laterTo} onClick={() => { trackFlow("schedule.later"); }}
+              className={cn(BIG, "w-full bg-[#33374a] text-white", FOCUS)}>
+              <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />{c.schedule}
+            </Link>
+            <p data-testid="when-later-caption" className="m-0 text-center text-[14px] text-[#4b5563]">{F.informsTeacher}</p>
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <button type="button" onClick={() => { void go("visit"); }} disabled={!!busy}
+              className={cn(BIG, "w-full border-[1.5px] border-[#c7cad6] bg-white text-[#33374a]", FOCUS)}>
+              <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-full bg-[#ff4d3d] shadow-[0_0_0_3px_rgba(255,77,61,0.25)]" />
+              {busy === "visit" ? c.saving : F.startObservingNow}
+            </button>
+            <p data-testid="when-now-caption" className="m-0 flex items-center justify-center gap-1.5 text-center text-[14px] font-semibold text-[#b45309]">
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{F.teacherNotInformed}</span>
+            </p>
+          </div>
+          {error && (
+            <div className="flex items-center gap-3 rounded-xl border border-[#fde68a] bg-[#fffbeb] p-3" role="alert">
+              <span className="flex-1 text-[15px] font-semibold text-[#b45309]">{error.text}</span>
+              <button type="button" onClick={() => { void go("visit"); }}
+                className="min-h-[48px] rounded-xl bg-white px-4 text-sm font-semibold text-[#33374a]">{c.retry}</button>
+            </div>
+          )}
+        </div>
+      </>
+    );
+  }
   return (
     <>
       {/* bd-o15qnr.48 (#244): Now comes from the principal app (onNow): she never saw steps 1 and 2, so no "Step 3 of 3" */}

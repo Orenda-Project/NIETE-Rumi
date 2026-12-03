@@ -18,6 +18,7 @@ import { useFlowV6 } from "../flow/useCoachFlowV2";
 import { FLOW_V6 } from "../flow/copy";
 import { useRecordingBackGuard } from "../../lib/useRecordingBackGuard";
 import { RecordPlanButton } from "./RecordPlanButton";
+import { useObserveLpFirst } from "../observe/lpFirst";
 import { rememberRecording } from "../../lib/coachObserve";
 import { SHORT_RECORDING_SECONDS } from "../../lib/coachingUpload";
 import { clockText } from "../../components/coaching/coach/CoachRecorder";
@@ -73,6 +74,7 @@ function LevelMeter({ level, live }: { level: number | null; live: boolean }) {
 function Recorder({ visit, onBlocked, kept = null }: { visit: CoachVisit; onBlocked: () => void; kept?: KeptRecording | null }) {
   const routes = useObserveRoutes();
   const C = useCopy(OBSERVE);
+  const lpFirst = useObserveLpFirst();
   const navigate = useNavigate();
   const [asking, setAsking] = useState(false);
   const { recording, paused, elapsed, level, screenWentOff, micBlocked, togglePause, finish, elapsedNow } = useCoachRecording({
@@ -118,7 +120,7 @@ function Recorder({ visit, onBlocked, kept = null }: { visit: CoachVisit; onBloc
       )}>
       <div className="flex flex-col items-center gap-6 pt-3">
         {/* bd-kijmb8 — the plan attached (opens over this recording), or Attach lesson plan; portal_lesson_plan_open. Up here: the dock covers the bottom. */}
-        <RecordPlanButton visit={visit} recording />
+        {!lpFirst && <RecordPlanButton visit={visit} recording />}
         <div role="timer" aria-label={C.recordingTime}
           className="flex h-60 w-60 flex-col items-center justify-center gap-2.5 rounded-full border-[12px] border-[#fee4e2] bg-white shadow-[0_1px_3px_rgba(16,24,40,0.08)]">
           {paused
@@ -127,6 +129,8 @@ function Recorder({ visit, onBlocked, kept = null }: { visit: CoachVisit; onBloc
           <span className="text-[54px] font-light leading-none tracking-[-0.02em] tabular-nums">{clockText(elapsed)}</span>
         </div>
         <LevelMeter level={level} live={recording && !paused} />
+        {/* bd-5ctcm4 (queue #375, portal_observe_lp_first): the plan chosen before recording is a card UNDER the recorder; tap opens it over the recording. */}
+        {lpFirst && <RecordPlanButton visit={visit} recording card />}
         {screenWentOff && (
           <div className="flex w-full gap-2.5 rounded-2xl bg-[#fef3c7] px-3.5 py-3 text-[15px] text-[#b45309]">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" /><span>{C.screenOff}</span>
@@ -176,6 +180,7 @@ function SessionRecorder({ visit, session, onBlocked, kept = null }: {
 }) {
   const routes = useObserveRoutes();
   const C = useCopy(OBSERVE);
+  const lpFirst = useObserveLpFirst();
   const F = useCopy(FLOW_V6);
   const navigate = useNavigate();
   const here = routes.record(visit.id);
@@ -258,13 +263,15 @@ function SessionRecorder({ visit, session, onBlocked, kept = null }: {
       )}>
       <div className="flex flex-col items-center gap-6 pt-3">
         {/* bd-kijmb8 — the plan attached (opens over this recording), or Attach lesson plan; portal_lesson_plan_open. Up here: the dock covers the bottom. */}
-        <RecordPlanButton visit={visit} recording />
+        {!lpFirst && <RecordPlanButton visit={visit} recording />}
         <div role="timer" aria-label={C.recordingTime}
           className="flex h-60 w-60 flex-col items-center justify-center gap-2.5 rounded-full border-[12px] border-[#fee4e2] bg-white shadow-[0_1px_3px_rgba(16,24,40,0.08)]">
           {session.paused ? <StatusChip text={C.paused} tone="info" /> : <StatusChip text={C.recording} tone="error" />}
           <span className="text-[54px] font-light leading-none tracking-[-0.02em] tabular-nums">{clockText(ms)}</span>
         </div>
         <LevelMeter level={level} live={live} />
+        {/* bd-5ctcm4 (queue #375, portal_observe_lp_first): the plan chosen before recording is a card UNDER the recorder; tap opens it over the recording. */}
+        {lpFirst && <RecordPlanButton visit={visit} recording card />}
         <p className="m-0 text-center text-[15px] text-[#4b5563]" data-testid="keeps-recording">{F.keepsRecording}</p>
         {session.screenWentOff && (
           <div className="flex w-full gap-2.5 rounded-2xl bg-[#fef3c7] px-3.5 py-3 text-[15px] text-[#b45309]">
