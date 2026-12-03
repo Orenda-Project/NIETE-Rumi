@@ -53,8 +53,11 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   # ═══════════════════════════ POSITIVE (happy path) ═══════════════════════════
 
-  @e2e @wip @draft @flow @destructive @config-gated @P1 @CT01
+  @e2e @wip @draft @flow @destructive @config-gated @P1 @CT01 @obsolete
   Scenario: A coach tests five children after an observation, end to end, with timings recorded
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given the NIETE bot chat is open on a COACH account in an ICT region, with the child test enabled
     And the coach has just finished an observe2 visit at the SIM school whose observed teacher has a Grade 3 class
     When I tap "Yes, test now" on the child-test offer
@@ -371,8 +374,11 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   # ---- the five-minute protocol (bd-s1oo0.12, lane L11) ----
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT33
+  @e2e @wip @draft @destructive @config-gated @P1 @CT33 @obsolete
   Scenario: The list tells the coach which children to ask the class teacher for, by name in order, and "Send to teacher" sends them
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given today's list is open after an observe2 visit of the class teacher of the drawn class
     Then the list body says "Ask the class teacher for these children, one at a time, in this order: <name>, …"
     And one message with a "Send to teacher" button follows, once per visit
@@ -461,8 +467,11 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And one line on each screen lists the marks Rumi is unsure of, for me to look at
     And a field Rumi did not mark arrives empty
 
-  @e2e @wip @draft @config-gated @P1 @CT44
+  @e2e @wip @draft @config-gated @P1 @CT44 @obsolete
   Scenario: Kept separate from the observation by default: no offer after observe2, and /egra stands alone
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given a COACH account in an ICT region at the SIM school, with the child test enabled and CHILD_TEST_OBSERVE_LINK unset
     When I submit the observe2 "What Rumi heard" check and the brief arrives
     Then no child-test offer follows the brief
