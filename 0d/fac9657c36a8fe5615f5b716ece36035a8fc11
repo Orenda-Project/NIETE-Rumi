@@ -1,0 +1,2 @@
+{"ts":"2026-12-03T22:07:50Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"0dfac9657c36","branch":"bd-83qvad.1-34580","user":""}
+{"ts":"2026-12-03T22:07:56Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"0dfac9657c36","branch":"bd-83qvad.1-34580","user":""}
