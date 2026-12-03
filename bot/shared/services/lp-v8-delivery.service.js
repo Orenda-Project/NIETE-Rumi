@@ -112,14 +112,18 @@ async function pagedIdSet(label, buildQuery, column = 'lesson_id') {
   return new Set(rows.map((r) => r[column]));
 }
 
-/** Every lesson_id with a current asset — this is what "servable" means. */
-async function availableLessonIds(catalogVersion = 'v8') {
+/**
+ * Every lesson_id with a current asset — this is what "servable" means.
+ * bd-83qvad.1 — `assetKind` 'answer_key': the lessons that have a current answer key (only some do), so the app
+ * offers Answer key only where tapping it opens something.
+ */
+async function availableLessonIds(catalogVersion = 'v8', assetKind = 'lesson') {
   try {
     return await pagedIdSet('availableLessonIds', () => supabase
       .from('niete_lp_assets')
       .select('lesson_id')
       .eq('catalog_version', catalogVersion)
-      .eq('asset_kind', 'lesson')
+      .eq('asset_kind', assetKind)
       .eq('is_current', true)
       // Windows of an unordered read can overlap and skip rows: sandbox 5-6 Nov served 3,770 of 4,655
       // lessons and hid the rest from the menus (bd-97daxo.18). A fixed order makes the pages disjoint.

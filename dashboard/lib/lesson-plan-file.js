@@ -35,6 +35,21 @@
  */
 
 const { Readable } = require('stream');
+const telemetry = require('../services/telemetry.service');
+
+/**
+ * bd-83qvad.2 — every failed relay also goes to Axiom as `lp.file.relay_failed`: the portal ships only telemetry events,
+ * so the console lines below never left the box (2 Dec: 15 plan opens answered 502 and nothing said why). The signed
+ * link is a credential: only its host and object key (no query) are logged. Logging never breaks the answer.
+ */
+function relayFailed(url, data) {
+  try {
+    let host = null;
+    let key = null;
+    try { const u = new URL(url); host = u.hostname; key = decodeURIComponent(u.pathname).replace(/^\/+/, ''); } catch { /* no URL */ }
+    telemetry.logEvent('lp.file.relay_failed', { host, key, ...data });
+  } catch { /* telemetry never breaks a response */ }
+}
 
 /** Lesson plans are 0.2-2 MB (measured: a grade 4 plan 1.9 MB, a grade 6 plan 0.2 MB). */
 const MAX_LESSON_PLAN_BYTES = 60 * 1024 * 1024;
@@ -91,6 +106,7 @@ const SERVED_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'app
 async function relayLessonPlanPdf(url, res, { fetchImpl = globalThis.fetch, contentType = 'application/pdf' } = {}) {
   if (!isLessonPlanStorageUrl(url)) {
     console.error('❌ Lesson plan relay refused a non-storage URL', { host: (() => { try { return new URL(url).hostname; } catch { return null; } })() });
+    relayFailed(url, { reason: 'refused_host', answered: 502 });
     return refuse(res, 502, 'Lesson plan storage refused');
   }
 
@@ -103,12 +119,14 @@ async function relayLessonPlanPdf(url, res, { fetchImpl = globalThis.fetch, cont
   } catch (error) {
     const timedOut = error && (error.name === 'TimeoutError' || error.name === 'AbortError');
     console.error('❌ Lesson plan relay could not reach storage', { error: error?.message });
+    relayFailed(url, { reason: timedOut ? 'timeout' : 'unreachable', error: error?.message || null, answered: timedOut ? 504 : 502 });
     return refuse(res, timedOut ? 504 : 502, 'Could not load this lesson plan');
   }
 
   if (upstream.status !== 200 || !upstream.body) {
     try { await upstream.body?.cancel(); } catch { /* nothing to drain */ }
     console.error('❌ Lesson plan relay: storage answered', { status: upstream.status });
+    relayFailed(url, { reason: 'storage_status', storageStatus: upstream.status, answered: 502 });
     return refuse(res, 502, 'Could not load this lesson plan');
   }
 
@@ -135,6 +153,7 @@ async function relayLessonPlanPdf(url, res, { fetchImpl = globalThis.fetch, cont
     });
     body.on('error', (error) => {
       console.error('❌ Lesson plan relay stream failed', { error: error?.message });
+      relayFailed(url, { reason: 'stream', error: error?.message || null, sentBytes: sent });
       res.destroy(error);
       resolve();
     });
