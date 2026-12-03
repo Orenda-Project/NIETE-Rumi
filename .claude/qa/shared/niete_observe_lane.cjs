@@ -229,6 +229,8 @@ module.exports = async function laneSeeded(ctx) {
       const tapBtn = async (msg, re, until, ms = 90000) => { const id = btnId(msg, re); if (!id) return { hit: null, seen: [], err: 'no button ' + re }; await api.freshReset(); await api.tapId('button', id, (msg.btns || []).find((b) => re.test(b))); return collect(ms, until); };
       const isConfirm = (m) => (m.btns || []).includes('Change lesson plan');
       const LINKED = /Lesson plan linked/i;
+      // The form can land in the same poll as "linked" (2 s apart on the lane): look there before waiting for it.
+      const formAfter = async (y) => (y.seen || []).find(isForm) || (await collect(600000, isForm)).hit;
       const session = async (sid) => (await LS.get(`coaching_sessions?id=eq.${sid}&select=status,has_lesson_plan,lesson_plan_link_method,lesson_plan_r2_key,lesson_plan_extraction_status,lesson_plan_extraction_error,analysis_data->_fidelity_ref`))[0] || {};
 
       // ── OBS95 · her own plans on the list ──
@@ -250,7 +252,7 @@ module.exports = async function laneSeeded(ctx) {
             const c = await tap(rT, isConfirm); confirm = c.hit;
             if (confirm) {
               const y = await tapBtn(confirm, /^Yes$/, (m) => LINKED.test(m.txt || '')); after = y.hit;
-              const f = await collect(600000, isForm); form = f.hit;
+              form = await formAfter(y);
             }
             sess = await session(sid);
           }
@@ -291,7 +293,7 @@ module.exports = async function laneSeeded(ctx) {
             const t2 = Date.now();
             const noLinkYet = !cB.seen.some((m) => LINKED.test(m.txt || ''));
             const y = cB.hit ? await tapBtn(cB.hit, /^Yes$/, (m) => LINKED.test(m.txt || '')) : { hit: null };
-            const f = y.hit ? await collect(600000, isForm) : { hit: null };
+            const f = { hit: y.hit ? await formAfter(y) : null };
             const s2 = await session(sid);
             rr('OBS103', confirmShape(cB.hit, rB) && noLinkYet && !linkedEarly && !!y.hit && s2.has_lesson_plan === true && s2.lesson_plan_link_method === 'selected_recent' && !!f.hit,
               { confirm: cB.hit && { txt: short(plain(cB.hit.txt), 240), btns: cB.hit.btns }, linkedBeforeYes: !noLinkYet || linkedEarly, afterYes: y.hit && short(y.hit.txt, 160),
