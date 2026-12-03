@@ -1,0 +1,3 @@
+{"ts":"2026-12-03T05:19:16Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,portal-login,teacher-assessment,fde-board-pattern,portal-smoke spec_sync=true","sha":"fe7a3f37f0cf","branch":"bd-ylyr8f-main2","user":""}
+{"ts":"2026-12-03T05:19:21Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,portal-login,teacher-assessment,fde-board-pattern,portal-smoke spec_sync=true","sha":"fe7a3f37f0cf","branch":"bd-ylyr8f-main2","user":""}
+{"ts":"2026-12-03T05:19:21Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: attendance owe their Gherkin","sha":"fe7a3f37f0cf","branch":"bd-ylyr8f-main2","user":""}
