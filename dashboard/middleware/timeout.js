@@ -37,6 +37,17 @@ const GPT_HEAVY_PATTERNS = [
   /^\/api\/portal\/training\/level\/\d+\/capstone\/attempts\/?$/
 ];
 
+/**
+ * bd-ehz254.25 — joining a recording sent in pieces: the bot reads every piece back and writes the whole file, and the
+ * portal waits up to PIECES_JOIN_TIMEOUT_MS (120 s, services/portal-coaching.client.js) for it. On the 30 s default the
+ * teacher got an error while the join went on and landed (production 30 Nov: three failed asks at 30 s, joined at 239 s).
+ * Longer than the relay's wait, so the bot's answer (or the relay's own 502) is what the phone gets. Teacher and leader.
+ */
+const PIECES_JOIN_TIMEOUT = 135000;
+const PIECES_JOIN_PATTERNS = [
+  /^\/api\/portal\/(coaching-upload|leader\/observe-upload)\/pieces\/join\/?$/
+];
+
 /** The capstone submit's total marking time; must stay well inside GPT_TIMEOUT. */
 const CAPSTONE_MARKING_DEADLINE_MS = 90000;
 
@@ -63,6 +74,10 @@ function getTimeoutForRoute(path) {
   // Check if it's a static file
   if (STATIC_PATTERNS.some(pattern => path.includes(pattern))) {
     return STATIC_TIMEOUT;
+  }
+
+  if (PIECES_JOIN_PATTERNS.some(pattern => pattern.test(path))) {
+    return PIECES_JOIN_TIMEOUT;
   }
 
   // Check if it's a GPT-heavy route

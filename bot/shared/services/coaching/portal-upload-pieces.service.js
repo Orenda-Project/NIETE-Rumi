@@ -42,6 +42,11 @@ const MAX_PIECES = 2000;
 const MAX_SIGN = 50;
 /** A piece link lives an hour: on a slow line the last of a batch may be sent long after it was signed. */
 const PIECE_TTL_SECONDS = 60 * 60;
+/**
+ * bd-ehz254.25 — pieces a join reads back at once. One at a time, a 75-piece 34 MB recording took 239 s in production
+ * (30 Nov), far past the portal's wait; several at a time cuts it several-fold without holding many sockets.
+ */
+const JOIN_READS_AT_ONCE = 8;
 
 const ID_RX = /\/portal_([A-Za-z0-9-]+)\.[a-z0-9]+$/;
 
@@ -222,17 +227,25 @@ async function runJoin({ userId, key, sizeBytes, pieceBytes, digests }, deps) {
 
   try {
     const want = Array.isArray(digests) && digests.length === s.pieces ? digests : null;
-    const parts = [];
+    const parts = new Array(s.pieces);
     const bad = [];
-    for (let n = 0; n < s.pieces; n += 1) {
-      // eslint-disable-next-line no-await-in-loop
-      const buf = await d.r2.downloadFromR2(pieceKey(userId, id, n));
-      if (want && /^[0-9a-f]{64}$/i.test(String(want[n] || ''))
-        && crypto.createHash('sha256').update(buf).digest('hex') !== String(want[n]).toLowerCase()) {
-        bad.push(n);
+    // bd-ehz254.25 — JOIN_READS_AT_ONCE readers share the pieces; each lands in its own slot, so the file stays in order.
+    let next = 0;
+    const reader = async () => {
+      while (next < s.pieces) {
+        const n = next;
+        next += 1;
+        // eslint-disable-next-line no-await-in-loop
+        const buf = await d.r2.downloadFromR2(pieceKey(userId, id, n));
+        if (want && /^[0-9a-f]{64}$/i.test(String(want[n] || ''))
+          && crypto.createHash('sha256').update(buf).digest('hex') !== String(want[n]).toLowerCase()) {
+          bad.push(n);
+        }
+        parts[n] = buf;
       }
-      parts.push(buf);
-    }
+    };
+    await Promise.all(Array.from({ length: Math.min(JOIN_READS_AT_ONCE, s.pieces) }, reader));
+    bad.sort((a, b) => a - b);
     if (bad.length) {
       await Promise.all(bad.map((n) => d.r2.deleteKey(pieceKey(userId, id, n))));
       say(d, '🧩 pieces.join mismatch', { userId, key, pieces: s.pieces, bad: bad.length, first: bad[0] });
@@ -284,6 +297,7 @@ module.exports = {
   MAX_PIECE_BYTES,
   MAX_PIECES,
   MAX_SIGN,
+  JOIN_READS_AT_ONCE,
   uploadIdOf,
   pieceKey,
   beginPieces,
