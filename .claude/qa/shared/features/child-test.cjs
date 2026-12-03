@@ -20,6 +20,10 @@
  *  · Jugnu (bd-q8wt5e.41.6, local database only: portal_child_test_sa is a global switch): CT304 the button and its
  *                  landing · CT307 every word · CT314 a waiting quiz/video keeps it · CT316 ICT leader off · CT308 teacher
  *                  · CT309 GB leader off · CT310 no link (PORTAL_URL empty) · CT312 no account, child handset, parent
+ *  · own schools (../child-test-more.cjs, local database only: a small school + a synthetic coach each): the L25 list
+ *                  by room, class teachers, labels, namesakes, shift and term set CT70–CT76 · roll-less and same-name
+ *                  rows CT45 CT46 · v1 notes CT35–CT38 · numbered strips CT34 CT47–CT49 (printed-strip fixtures,
+ *                  make-strip-fixtures.js; the child-number read is a recorded answer)
  *  · marks + check Flow (emulated; needs recorded cassettes for Soniox/OpenRouter and the stored
  *    CHILD_TEST_CHECK_FLOW_ID fixture): CT07 CT08 CT17 CT18 CT27 CT01
  *
@@ -103,7 +107,7 @@ const SCENARIOS = [
   ['CT43', 'In assist mode every mark Rumi made arrives filled, and the unsure ones are named', 'L6'],
   ['CT44', 'Kept separate from the observation by default: no offer after observe2, and /egra stands alone', 'L4'],
   ['CT45', 'A drawn child with no roll number is named on the list and through the test, and nothing breaks', 'L4'],
-  ['CT46', "Two children with the same name are told apart by the roll, or by the father's name when neither has a roll", 'L4'],
+  ['CT46', "Two children with the same name are told apart by the father's name, never by a roll", 'L4'],
   ['CT47', 'Strip photos sent out of order land on the children whose numbers they carry', 'L4'],
   ['CT48', 'A strip whose number cannot be read goes to the next child in order, and the reply says so', 'L4'],
   ['CT49', 'A number for a child whose strip is already in is not overwritten', 'L4'],
@@ -319,7 +323,9 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
   // E2E_CASSETTE_MISS. The scenarios that need real marks stay BLOCKED by name (MARKS below).
   const STAND_IN_FAULTS = [
     { kind: 'asr', match: '/./', times: 999, throw: 'e2e mock lane: child-test stand-in audio, scoring vendor answer is scripted to fail (child speech is never recorded)' },
-    { kind: 'llm', match: '/child|strip|Child no|maths/i', times: 999, throw: 'e2e mock lane: child-test stand-in, scoring vendor answer is scripted to fail' },
+    // The child-number read at a strip's receipt (scoring/child-no.js, the prompt naming the box's "two empty boxes")
+    // is NOT scoring: it reads the number a coach wrote, from the printed strip fixtures, and replays a recorded answer.
+    { kind: 'llm', match: '/^(?![\\s\\S]*two empty boxes)[\\s\\S]*(?:child|strip|Child no|maths)/i', times: 999, throw: 'e2e mock lane: child-test stand-in, scoring vendor answer is scripted to fail' },
   ];
   const MARKS = 'needs real marks: child speech is never recorded into a cassette, so on this lane every scoring call for the stand-in note is a scripted vendor failure — drive on sandbox with sim-stack.sh (E2E_CASSETTE=off, real models); jest-proven';
 
@@ -781,7 +787,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
         s = t();
         await tapChild(c2); await turn(() => api.tapAndWait('Present'));
         const u2 = await turn(() => api.upload(v.urdu, 'Audio'));
-        const ph = await turn(() => api.upload(pic, 'Photos & videos'));
+        // child 1's strip with "1" written in its Child no. box (make-strip-fixtures.js), when the fixture is there
+        const ph = await turn(() => api.upload((usingStandIn && standIn('strip-no-1.jpg')) || pic, 'Photos & videos'));
         await new Promise((r) => setTimeout(r, 1500));
         const [sess2] = await get(`child_test_sessions?select=id&draw_id=eq.${drawIds[1]}`);
         const [mb] = sess1 ? await get(`child_test_blocks?select=photo_r2_key,ai_status&session_id=eq.${sess1.id}&block=eq.maths`) : [];
@@ -1143,21 +1150,44 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
       }
     }
 
+    // ── own-school scenarios (bd-kbo9h0.31.2/.3/.10): rosters the SIM school does not have, and the v1 notes and strips
+    // that need a fresh visit — each on a small school and a synthetic coach of its own, local database only.
+    const MORE = ['CT34', 'CT35', 'CT36', 'CT37', 'CT38', 'CT45', 'CT46', 'CT47', 'CT48', 'CT49', 'CT70', 'CT71', 'CT72', 'CT73', 'CT74', 'CT75', 'CT76'];
+    if (want(MORE)) {
+      if (!isLocal) for (const id of MORE) record(id, ...B('builds its own school and coach (rosters the SIM school does not have); created only on the run\'s own local database, never on the shared sandbox'));
+      else {
+        await require(path.join(__dirname, '..', 'child-test-more.cjs')).drive({ api, record, want, done, env, stack, sbUrl, H, me, turn, rowsOf, B, V, get,
+          STAND_IN, MARKS, faults: usingStandIn ? STAND_IN_FAULTS : null, secret: env.CHILD_TEST_DRAW_SECRET || 'e2e-mock-lane-only' });
+      }
+    }
+
+    // Whatever the own-school drive did not record (not selected, or it stopped early) is BLOCKED by name here.
+    const NOT_REACHED = 'driven on its own school by child-test-more.cjs; not reached on this run (not selected, or an earlier own-school step stopped)';
+    record('CT34', ...B(NOT_REACHED));
+    record('CT35', ...B(NOT_REACHED));
+    record('CT36', ...B(NOT_REACHED));
+    record('CT37', ...B(NOT_REACHED));
+    record('CT38', ...B(NOT_REACHED));
+    record('CT45', ...B(NOT_REACHED));
+    record('CT46', ...B(NOT_REACHED));
+    record('CT47', ...B(NOT_REACHED));
+    record('CT48', ...B(NOT_REACHED));
+    record('CT49', ...B(NOT_REACHED));
+    record('CT70', ...B(NOT_REACHED));
+    record('CT71', ...B(NOT_REACHED));
+    record('CT72', ...B(NOT_REACHED));
+    record('CT73', ...B(NOT_REACHED));
+    record('CT74', ...B(NOT_REACHED));
+    record('CT75', ...B(NOT_REACHED));
+    record('CT76', ...B(NOT_REACHED));
+
     record('CT02', ...B('needs the observe2 field-form + check Flows walked to the brief; their fixtures are not stored for the emulator'));
     record('CT13', ...B('needs a child_test_sessions row ≥ 42 days old for the SIM school (no seed helper yet)'));
     record('CT24', ...B('needs a forged WhatsApp timestamp earlier than the English prompt; the mock stamps inbound messages now'));
     record('CT25', ...B('needs a failing media send; the mock has no fault injection on POST /media'));
     record('CT26', ...B('needs a failing Supabase write; the harness has no DB fault injection'));
     record('CT31', ...B(env.CT_DEEP === '1' ? 'CT_DEEP drive not written yet' : 'consumes 3 extra SIM children per run; set CT_DEEP=1'));
-    // Five-minute protocol scenarios (L11): spec'd, drive not written yet — recorded honestly as BLOCKED.
     record('CT33', ...B('needs an observe2 visit of the drawn class\'s teacher with CHILD_TEST_OBSERVE_LINK=true; the observe2 field-form and check Flows are not stored for the emulator (as CT02). The no-observation send is CT62'));
-    record('CT34', ...B('drive not written yet: needs strip photos sent out of order across two children'));
-    record('CT35', ...B('drive not written yet: a 4-minute fixture note per block (the guard is a unit test in tests/child-test/L11)'));
-    record('CT36', ...B('drive not written yet: needs CHILD_TEST_QUICK_SUMS_SECONDS set on the local stack'));
-    // Claim-before-store and printed-card scenarios (L13): proven on the L13 mock-lane runs and unit tests
-    // (tests/child-test/L13); this driver does not send bursts yet — recorded honestly as BLOCKED.
-    record('CT37', ...B('drive not written yet: needs three notes sent inside one store window (L13 sim-burst-mode.patch does it outside this driver)'));
-    record('CT38', ...B('drive not written yet: needs a fourth note after all three blocks are claimed'));
     record('CT39', ...B('needs a failing R2 upload; the harness has no fault injection on the media store'));
     // Restart recovery and pre-fill modes (L17, L16): proven by tests/child-test/L17 + L16 and the L17 kill/restart mock run.
     record('CT41', ...B('needs the bot killed between audio_saved and scoring; done outside this driver by lanes/L17/killproof.sh'));
@@ -1165,15 +1195,6 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     record('CT43', ...B('needs the local stack restarted with CHILD_TEST_PREFILL_MODE=assist'));
     // Separation (bd-s1oo0.25): proven by tests/child-test/L3b/machine-visit-key + L4 offer suites.
     record('CT44', ...B('needs the observe2 Flows stored for the emulator (as CT02) to drive the brief end'));
-    // Names first (L19, CONTRACT §18): proven by tests/child-test/L19 on L3's real draw with roll-less rows.
-    record('CT45', ...B('needs a SIM class seeded with roll-less register lines (seed-sandbox.js gives every child a roll)'));
-    record('CT46', ...B('needs two SIM children with one name; the seeded placeholder names are unique'));
-    // Child number on the strip (L20, bd-s1oo0.38): proven by tests/child-test/L20 (out-of-order batch, fallback,
-    // no overwrite, stable numbers). The mock lane needs child-numbered strip fixtures (golive/fixtures/strips-childno)
-    // mapped to the run's drawn children and a recorded OpenRouter cassette for the quick read.
-    record('CT47', ...B('drive not written yet: needs strips-childno fixtures matched to the drawn children and an OpenRouter cassette for the child-number read'));
-    record('CT48', ...B('drive not written yet: needs an empty-box strip fixture and an OpenRouter cassette'));
-    record('CT49', ...B('drive not written yet: needs a second photo of a saved strip and an OpenRouter cassette'));
     record('CT50', ...B(env.CT_DEEP === '1' ? 'CT_DEEP drive not written yet' : 'consumes an alternate per run; set CT_DEEP=1'));
     // L21 (bd-s1oo0.27/.28): proven by tests/child-test/L21 (check-message, teacher-offer).
     record('CT61', ...B('needs recorded vendor answers and the stored check Flow fixture, as CT07'));
@@ -1194,15 +1215,6 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     // L36/L39 (bd-s1oo0.50.2, .50.5): the v3 visit is driven above (CT51–CT56); the results and the review need marks.
     record('CT57', ...B('needs real marks for every task (rates, ≈ provisional, answers asked); on this lane the stand-in\'s scoring is a scripted failure; the v3 visit itself is driven in CT51–CT56; jest-proven in tests/child-test/L39 + tests/e2e-mock/child-test-v3-visit'));
     record('CT58', ...B('needs real marks (the unsettled items come from the scorer) and the review Flow stored for the emulator (no fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json); jest-proven in tests/child-test/L39 + tests/e2e-mock/child-test-v3-visit'));
-// L25 (bd-s1oo0.46.1): proven by tests/child-test/L25 (draw-v2, list-identity, no-roll). The drive needs a SIM
-    // roster with two sections, two class teachers, an evening class and a namesake pair.
-    record('CT70', ...B('drive not written yet: needs a two-room SIM roster with class teachers, an evening class and a namesake pair; jest-proven in tests/child-test/L25'));
-    record('CT71', ...B('drive not written yet: needs a two-room SIM roster with class teachers, an evening class and a namesake pair; jest-proven in tests/child-test/L25'));
-    record('CT72', ...B('drive not written yet: needs a two-room SIM roster with class teachers, an evening class and a namesake pair; jest-proven in tests/child-test/L25'));
-    record('CT73', ...B('drive not written yet: needs a two-room SIM roster with class teachers, an evening class and a namesake pair; jest-proven in tests/child-test/L25'));
-    record('CT74', ...B('drive not written yet: needs a two-room SIM roster with class teachers, an evening class and a namesake pair; jest-proven in tests/child-test/L25'));
-    record('CT75', ...B('drive not written yet: needs a two-room SIM roster with class teachers, an evening class and a namesake pair; jest-proven in tests/child-test/L25'));
-    record('CT76', ...B('drive not written yet: needs a two-room SIM roster with class teachers, an evening class and a namesake pair; jest-proven in tests/child-test/L25'));
 } finally {
     await unassignSim();
     for (const c of clones) await write('DELETE', `leader_schools?school_ext_id=eq.${c.ext}`);
