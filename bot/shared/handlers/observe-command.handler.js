@@ -204,7 +204,7 @@ async function markOnboarded(user) {
   } catch (error) {
     // Non-fatal: they'd see onboarding again next time. Log and continue.
     logToFile('⚠️ observe: failed to persist observe_onboarded flag', {
-      userId: user.id, error: error && error.message,
+      tk: require('../services/observe/coach-observe-continue').tkOf(user.id), error: error && error.message,
     });
   }
 }
