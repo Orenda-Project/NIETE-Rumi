@@ -260,7 +260,8 @@ describe('GET /analytics/training-levels — the answer', () => {
       ['Skilled Practitioner', 1, 0, 0, 1],
       ['Teacher Leader', 1, 0, 0, 1],
     ]);
-    expect(payload.overview.partners.isaps).toMatchObject({ teachers: 2 });
+    // bd-l7425a: m1 is Middle-only with earned I-SAPS work: not in the population; m2 (HIGH) is
+    expect(payload.overview.partners.isaps).toMatchObject({ teachers: 1 });
   });
 
   it('Mid/High carries her partner panels: Oxbridge (sessions) and Beaconhouse (levels), and passed all = all four', async () => {
