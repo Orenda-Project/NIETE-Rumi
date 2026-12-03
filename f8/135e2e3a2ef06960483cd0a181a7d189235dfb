@@ -1,3 +1,6 @@
 {"ts":"2026-12-03T16:28:45Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=- engine=2.9.5","sha":"f8135e2e3a2e","branch":"bd-ehz254.29-15045","user":""}
 {"ts":"2026-12-03T16:28:53Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"f8135e2e3a2e","branch":"bd-ehz254.29-15045","user":""}
 {"ts":"2026-12-03T16:29:10Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: lesson-plan owe their Gherkin","sha":"f8135e2e3a2e","branch":"bd-ehz254.29-15045","user":""}
+{"ts":"2026-12-03T16:29:11Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"f8135e2e3a2e","branch":"bd-ehz254.29-15045","user":""}
+{"ts":"2026-12-03T16:29:24Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan spec_sync=true","sha":"f8135e2e3a2e","branch":"bd-ehz254.29-15045","user":""}
+{"ts":"2026-12-03T16:34:19Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"lesson-plan=none-needed (only the model instruction text for grade 6-12 own plans changed; no chat step, button or message a teacher sees moved)","sha":"f8135e2e3a2e","branch":"bd-ehz254.29-15045","user":""}
