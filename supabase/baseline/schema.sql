@@ -1,5 +1,5 @@
--- NIETE sandbox schema baseline (project olvritwoqujtjvwfulbh), schema only — no rows.
--- Regenerate: bash bot/scripts/e2e/local-db.sh baseline · dumped 2026-10-07T06:20Z
+-- NIETE staging schema baseline (project rpqkekcfvumypldbejhp), schema only — no rows.
+-- Regenerate: bash bot/scripts/e2e/local-db.sh baseline · dumped 2026-12-02T08:08Z
 --
 -- PostgreSQL database dump
 --
@@ -27,6 +27,317 @@ SET row_security = off;
 
 
 --
+-- Name: coachip_analysis; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_analysis AS ENUM (
+    'gloss',
+    'phonics',
+    'homework'
+);
+
+
+--
+-- Name: coachip_audit_action; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_audit_action AS ENUM (
+    'decode',
+    'clip',
+    'full_audio',
+    'note_sent',
+    'circle_play'
+);
+
+
+--
+-- Name: coachip_cell_status; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_cell_status AS ENUM (
+    'ok',
+    'insufficient',
+    'not_measured',
+    'not_graded'
+);
+
+
+--
+-- Name: coachip_check_hit; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_check_hit AS ENUM (
+    'hit',
+    'partial',
+    'miss'
+);
+
+
+--
+-- Name: coachip_circle_basis; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_circle_basis AS ENUM (
+    'sector',
+    'coach'
+);
+
+
+--
+-- Name: coachip_clip_status; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_clip_status AS ENUM (
+    'ready',
+    'pending',
+    'failed',
+    'expired'
+);
+
+
+--
+-- Name: coachip_confidence; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_confidence AS ENUM (
+    'high',
+    'medium',
+    'none'
+);
+
+
+--
+-- Name: coachip_failure_class; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_failure_class AS ENUM (
+    'http',
+    'timeout',
+    'empty',
+    'unparseable',
+    'truncated',
+    'gate',
+    'input_missing',
+    'cap_reached',
+    'env_mismatch',
+    'upstream'
+);
+
+
+--
+-- Name: coachip_gloss_status; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_gloss_status AS ENUM (
+    'ok',
+    'blocked',
+    'failed',
+    'not_applicable',
+    'pending',
+    'not_evaluated',
+    'paused'
+);
+
+
+--
+-- Name: coachip_intervention_level; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_intervention_level AS ENUM (
+    'teacher',
+    'school',
+    'sector'
+);
+
+
+--
+-- Name: coachip_job_status; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_job_status AS ENUM (
+    'running',
+    'ok',
+    'partial',
+    'failed'
+);
+
+
+--
+-- Name: coachip_language; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_language AS ENUM (
+    'ur',
+    'en'
+);
+
+
+--
+-- Name: coachip_moment_kind; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_moment_kind AS ENUM (
+    'missing',
+    'good',
+    'phonics'
+);
+
+
+--
+-- Name: coachip_note_status; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_note_status AS ENUM (
+    'sent',
+    'seen',
+    'set',
+    'dismissed'
+);
+
+
+--
+-- Name: coachip_phonics_gate; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_phonics_gate AS ENUM (
+    'testing',
+    'ok',
+    'paused'
+);
+
+
+--
+-- Name: coachip_run_purpose; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_run_purpose AS ENUM (
+    'primary',
+    'fallback',
+    'recheck',
+    'drift_audit'
+);
+
+
+--
+-- Name: coachip_run_status; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_run_status AS ENUM (
+    'ok',
+    'blocked',
+    'failed',
+    'not_applicable',
+    'pending'
+);
+
+
+--
+-- Name: coachip_scope_kind; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_scope_kind AS ENUM (
+    'coach',
+    'school',
+    'sector'
+);
+
+
+--
+-- Name: coachip_signal_role; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_signal_role AS ENUM (
+    'primary',
+    'supporting',
+    'never'
+);
+
+
+--
+-- Name: coachip_signal_source; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_signal_source AS ENUM (
+    'lp_fidelity',
+    'fico_v3',
+    'fico_v4',
+    'fico17',
+    'coachip_detector',
+    'egra',
+    'code'
+);
+
+
+--
+-- Name: coachip_stat_kind; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_stat_kind AS ENUM (
+    'median',
+    'mean'
+);
+
+
+--
+-- Name: coachip_stat_unit; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_stat_unit AS ENUM (
+    'min',
+    's'
+);
+
+
+--
+-- Name: coachip_status; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_status AS ENUM (
+    'ok',
+    'insufficient',
+    'failed',
+    'mismatch'
+);
+
+
+--
+-- Name: coachip_step_status; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_step_status AS ENUM (
+    'open',
+    'completed',
+    'deferred',
+    'cancelled'
+);
+
+
+--
+-- Name: coachip_step_verdict; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_step_verdict AS ENUM (
+    'executed',
+    'partial',
+    'not_done',
+    'not_adjudicable',
+    'substituted',
+    'not_reached'
+);
+
+
+--
+-- Name: coachip_tick; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.coachip_tick AS ENUM (
+    'pending',
+    'yes',
+    'no'
+);
+
+
+--
 -- Name: training_attempt_status; Type: TYPE; Schema: public; Owner: -
 --
 
@@ -40,24 +351,163 @@ CREATE TYPE public.training_attempt_status AS ENUM (
 
 
 --
--- Name: _bd_a21ks_probe(); Type: FUNCTION; Schema: public; Owner: -
+-- Name: ab_ledger_advance(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public._bd_a21ks_probe() RETURNS jsonb
-    LANGUAGE sql SECURITY DEFINER
-    SET search_path TO 'public'
+CREATE FUNCTION public.ab_ledger_advance() RETURNS jsonb
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
     AS $$
-  SELECT jsonb_build_object(
-    'headers', current_setting('request.headers', true),
-    'claims_role', (nullif(current_setting('request.jwt.claims', true),'')::jsonb) ->> 'role',
-    'claims_sub',  (nullif(current_setting('request.jwt.claims', true),'')::jsonb) ->> 'sub',
-    'app_actor', current_setting('app.actor', true),
-    'session_user', session_user::text, 'current_user', current_user::text)
+DECLARE
+  v_counted integer;
+  v_running integer;
+  v_concluded integer;
+BEGIN
+  UPDATE public.ab_card_lock AS c
+     SET current_n = n.units, updated_at = now()
+    FROM (SELECT l.test_id, (SELECT count(*) FROM public.ab_assignment a WHERE a.test_id = l.test_id)::integer AS units
+            FROM public.ab_card_lock l WHERE l.status <> 'concluded') n
+   WHERE c.test_id = n.test_id AND c.current_n IS DISTINCT FROM n.units;
+  GET DIAGNOSTICS v_counted = ROW_COUNT;
+
+  UPDATE public.ab_card_lock AS c
+     SET status = 'running', updated_at = now()
+   WHERE c.status = 'planned' AND c.current_n > 0;
+  GET DIAGNOSTICS v_running = ROW_COUNT;
+
+  UPDATE public.ab_card_lock AS c
+     SET status = 'concluded', updated_at = now()
+   WHERE c.status = 'running' AND c.call IS NOT NULL;
+  GET DIAGNOSTICS v_concluded = ROW_COUNT;
+
+  RETURN jsonb_build_object('counted', v_counted, 'running', v_running, 'concluded', v_concluded);
+END;
 $$;
 
 
 --
--- Name: ab_tracker_live_tests(); Type: FUNCTION; Schema: public; Owner: postgres
+-- Name: ab_ledger_call(text, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_ledger_call(p_test_id text, p_call text, p_winner text) RETURNS void
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
+    AS $$
+BEGIN
+  UPDATE public.ab_card_lock AS c
+     SET call = p_call, winner = coalesce(p_winner, c.default_arm), called_at = now(), updated_at = now()
+   WHERE c.test_id = p_test_id AND c.call IS NULL;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'ab_ledger_call: % is not in the ledger or already has a call', p_test_id;
+  END IF;
+END;
+$$;
+
+
+--
+-- Name: ab_ledger_past_tests(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_ledger_past_tests(p_feature text DEFAULT NULL::text, p_metric text DEFAULT NULL::text) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET statement_timeout TO '30s'
+    AS $$
+  SELECT coalesce(jsonb_agg(to_jsonb(r) ORDER BY r.launch_date DESC NULLS LAST, r.test_id), '[]'::jsonb)
+    FROM (SELECT c.test_id, c.description, c.status, c.feature, c.owner, c.arm_a, c.arm_b, c.default_arm, c.winner,
+                 c.call, c.called_at, c.launch_date, c.read_on, c.planned_n, c.current_n, c.metric_ids, c.switch_key
+            FROM public.ab_card_lock c
+           WHERE (p_feature IS NULL OR c.feature ILIKE '%' || p_feature || '%')
+             AND (p_metric IS NULL OR p_metric = ANY (c.metric_ids))
+           ORDER BY c.launch_date DESC NULLS LAST, c.test_id
+           LIMIT 50) r
+$$;
+
+
+--
+-- Name: ab_ledger_switch(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_ledger_switch() RETURNS jsonb
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
+    AS $$
+DECLARE
+  v_auto boolean;
+  v_value jsonb;
+  v_sql text;
+  v_flipped integer := 0;
+  v_pending integer := 0;
+  v_n integer;
+  r record;
+BEGIN
+  SELECT (s.value = 'true'::jsonb) INTO v_auto FROM public.app_settings s WHERE s.key = 'ab_switch_auto';
+  v_auto := coalesce(v_auto, false);
+
+  FOR r IN SELECT c.test_id, c.switch_key, c.winner
+             FROM public.ab_card_lock c
+            WHERE c.status = 'concluded' AND c.switch_key is not null AND c.winner is not null
+              AND c.switch_state is distinct from 'flipped'
+            ORDER BY c.test_id  -- no row lock: the cron has one caller per slot, and each UPDATE below locks its row
+  LOOP
+    v_value := jsonb_build_object('winner', r.winner, 'test_id', r.test_id);
+    v_sql := format('INSERT INTO public.app_settings (key, value, description) VALUES (%L, %L::jsonb, %L) '
+                    'ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();',
+                    r.switch_key, v_value::text, 'A/B switch: ' || r.test_id || ' concluded; its winner serves everyone.');
+    IF v_auto THEN
+      EXECUTE v_sql;
+      UPDATE public.ab_card_lock AS c
+         SET switch_state = 'flipped', switch_sql = v_sql, switched_at = now(), updated_at = now()
+       WHERE c.test_id = r.test_id;
+      v_flipped := v_flipped + 1;
+    ELSE
+      UPDATE public.ab_card_lock AS c
+         SET switch_state = 'pending', switch_sql = v_sql, updated_at = now()
+       WHERE c.test_id = r.test_id AND c.switch_state IS NULL;
+      GET DIAGNOSTICS v_n = ROW_COUNT;
+      v_pending := v_pending + v_n;
+    END IF;
+  END LOOP;
+
+  RETURN jsonb_build_object('flipped', v_flipped, 'pending', v_pending, 'auto', v_auto);
+END;
+$$;
+
+
+--
+-- Name: ab_ledger_upsert(jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ab_ledger_upsert(p_row jsonb) RETURNS text
+    LANGUAGE plpgsql
+    SET statement_timeout TO '15s'
+    AS $$
+DECLARE
+  v_status text;
+BEGIN
+  IF jsonb_typeof(p_row) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'ab_ledger_upsert: the row must be an object'; END IF;
+  INSERT INTO public.ab_card_lock AS c
+         (test_id, sha256, unit_kind, metric_ids, start_on, read_on, description, status, default_arm, switch_key,
+          owner, feature, arm_a, arm_b, launch_date, planned_n)
+  SELECT x.test_id, x.sha256, x.unit_kind, x.metric_ids, x.start_on, x.read_on, x.description, 'planned', x.default_arm,
+         x.switch_key, x.owner, x.feature, x.arm_a, x.arm_b, x.start_on, x.planned_n
+    FROM jsonb_to_record(p_row) AS x(test_id text, sha256 text, unit_kind text, metric_ids text[], start_on date,
+                                     read_on date, description text, default_arm text, switch_key text, owner text,
+                                     feature text, arm_a text, arm_b text, planned_n integer)
+  ON CONFLICT (test_id) DO UPDATE
+     SET sha256 = EXCLUDED.sha256, unit_kind = EXCLUDED.unit_kind, metric_ids = EXCLUDED.metric_ids,
+         start_on = EXCLUDED.start_on, read_on = EXCLUDED.read_on, description = EXCLUDED.description,
+         default_arm = EXCLUDED.default_arm, switch_key = EXCLUDED.switch_key, owner = EXCLUDED.owner,
+         feature = EXCLUDED.feature, arm_a = EXCLUDED.arm_a, arm_b = EXCLUDED.arm_b,
+         launch_date = EXCLUDED.launch_date, planned_n = EXCLUDED.planned_n, updated_at = now()
+   WHERE c.status = 'planned';
+  SELECT c.status INTO v_status FROM public.ab_card_lock c WHERE c.test_id = p_row ->> 'test_id';
+  RETURN v_status;
+END;
+$$;
+
+
+--
+-- Name: ab_tracker_live_tests(); Type: FUNCTION; Schema: public; Owner: -
 --
 
 CREATE FUNCTION public.ab_tracker_live_tests() RETURNS jsonb
@@ -75,16 +525,14 @@ CREATE FUNCTION public.ab_tracker_live_tests() RETURNS jsonb
 $$;
 
 
-ALTER FUNCTION public.ab_tracker_live_tests() OWNER TO postgres;
-
 --
--- Name: ab_tracker_metric_rows(text, text, date, date); Type: FUNCTION; Schema: public; Owner: postgres
+-- Name: ab_tracker_metric_rows(text, text, date, date); Type: FUNCTION; Schema: public; Owner: -
 --
 
 CREATE FUNCTION public.ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date) RETURNS jsonb
     LANGUAGE plpgsql STABLE
     SET statement_timeout TO '30s'
-    AS $$
+    AS $_$
 DECLARE
   v_kind text;
   v_from timestamptz := (p_from::timestamp AT TIME ZONE 'Asia/Karachi');
@@ -248,13 +696,11 @@ BEGIN
   END IF;
   RETURN v_out;
 END;
-$$;
+$_$;
 
-
-ALTER FUNCTION public.ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date) OWNER TO postgres;
 
 --
--- Name: ab_tracker_refresh_close(uuid, text, jsonb); Type: FUNCTION; Schema: public; Owner: postgres
+-- Name: ab_tracker_refresh_close(uuid, text, jsonb); Type: FUNCTION; Schema: public; Owner: -
 --
 
 CREATE FUNCTION public.ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb) RETURNS void
@@ -270,10 +716,8 @@ END;
 $$;
 
 
-ALTER FUNCTION public.ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb) OWNER TO postgres;
-
 --
--- Name: ab_tracker_refresh_open(integer, date); Type: FUNCTION; Schema: public; Owner: postgres
+-- Name: ab_tracker_refresh_open(integer, date); Type: FUNCTION; Schema: public; Owner: -
 --
 
 CREATE FUNCTION public.ab_tracker_refresh_open(p_tests integer, p_watermark date) RETURNS uuid
@@ -291,10 +735,8 @@ END;
 $$;
 
 
-ALTER FUNCTION public.ab_tracker_refresh_open(p_tests integer, p_watermark date) OWNER TO postgres;
-
 --
--- Name: ab_tracker_unit_teachers(text, text); Type: FUNCTION; Schema: public; Owner: postgres
+-- Name: ab_tracker_unit_teachers(text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
 CREATE FUNCTION public.ab_tracker_unit_teachers(p_test_id text, p_kind text) RETURNS TABLE(teacher_id uuid, unit_id uuid, arm text, block text)
@@ -310,10 +752,8 @@ CREATE FUNCTION public.ab_tracker_unit_teachers(p_test_id text, p_kind text) RET
 $$;
 
 
-ALTER FUNCTION public.ab_tracker_unit_teachers(p_test_id text, p_kind text) OWNER TO postgres;
-
 --
--- Name: ab_tracker_upsert_rollup(uuid, jsonb); Type: FUNCTION; Schema: public; Owner: postgres
+-- Name: ab_tracker_upsert_rollup(uuid, jsonb); Type: FUNCTION; Schema: public; Owner: -
 --
 
 CREATE FUNCTION public.ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows jsonb) RETURNS integer
@@ -339,8 +779,6 @@ BEGIN
 END;
 $$;
 
-
-ALTER FUNCTION public.ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows jsonb) OWNER TO postgres;
 
 --
 -- Name: acquire_assessment_lock(uuid, character varying); Type: FUNCTION; Schema: public; Owner: -
@@ -969,17 +1407,17 @@ BEGIN
     OR NEW.transcript IS DISTINCT FROM OLD.transcript
     OR NEW.audio_r2_key IS DISTINCT FROM OLD.audio_r2_key
     OR NEW.photo_r2_key IS DISTINCT FROM OLD.photo_r2_key
+    OR NEW.responses IS DISTINCT FROM OLD.responses
+    OR NEW.audio_r2_keys IS DISTINCT FROM OLD.audio_r2_keys
   ) THEN
-    RAISE EXCEPTION 'child_test_blocks %: the AI marks are written once', OLD.id
-      USING ERRCODE = 'check_violation';
+    RAISE EXCEPTION 'child_test_blocks %: the AI marks are written once', OLD.id USING ERRCODE = 'check_violation';
   END IF;
   IF OLD.checked_at IS NOT NULL AND (
        NEW.checked_at IS DISTINCT FROM OLD.checked_at
     OR NEW.coach_marks IS DISTINCT FROM OLD.coach_marks
     OR NEW.coach_edits IS DISTINCT FROM OLD.coach_edits
   ) THEN
-    RAISE EXCEPTION 'child_test_blocks %: the coach check is submitted once', OLD.id
-      USING ERRCODE = 'check_violation';
+    RAISE EXCEPTION 'child_test_blocks %: the coach check is submitted once', OLD.id USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
 END $$;
@@ -1116,6 +1554,33 @@ $$;
 
 
 --
+-- Name: coachip_audit_append_only(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.coachip_audit_append_only() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  RAISE EXCEPTION 'coachip_audit_log is append-only';
+END $$;
+
+
+--
+-- Name: coachip_codes_immutable(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.coachip_codes_immutable() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF TG_OP = 'DELETE' OR NEW.coach_user_id <> OLD.coach_user_id OR NEW.teacher_key <> OLD.teacher_key OR NEW.ordinal <> OLD.ordinal THEN
+    RAISE EXCEPTION 'coachip_teacher_codes: a code is never reassigned or removed';
+  END IF;
+  RETURN NEW;
+END $$;
+
+
+--
 -- Name: complete_coaching_job(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1128,6 +1593,22 @@ BEGIN
     status = 'completed',
     completed_at = now()
   WHERE id = p_job_id;
+END;
+$$;
+
+
+--
+-- Name: cpb_clear_device_on_revoke(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cpb_clear_device_on_revoke() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF NEW.revoked_at IS NOT NULL THEN
+    NEW.device_hash := NULL;
+  END IF;
+  RETURN NEW;
 END;
 $$;
 
@@ -1187,6 +1668,54 @@ BEGIN
       error_stack = p_error_stack
     WHERE id = p_job_id;
   END IF;
+END;
+$$;
+
+
+--
+-- Name: gb_lp_claim_waiters(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.gb_lp_claim_waiters(p_render_id uuid) RETURNS jsonb
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+  v_waiters JSONB;
+BEGIN
+  SELECT waiters INTO v_waiters FROM niete_gb_lp_renders WHERE id = p_render_id FOR UPDATE;
+  IF NOT FOUND THEN RETURN '[]'::jsonb; END IF;
+  UPDATE niete_gb_lp_renders SET waiters = '[]'::jsonb, updated_at = NOW() WHERE id = p_render_id;
+  RETURN COALESCE(v_waiters, '[]'::jsonb);
+END;
+$$;
+
+
+--
+-- Name: gb_lp_join_waiters(uuid, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.gb_lp_join_waiters(p_render_id uuid, p_entry jsonb) RETURNS text
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+  v_updated INTEGER;
+  v_status  TEXT;
+BEGIN
+  UPDATE niete_gb_lp_renders
+     SET waiters    = waiters || jsonb_build_array(p_entry),
+         updated_at = NOW()
+   WHERE id = p_render_id
+     AND status = 'authoring'
+     AND NOT EXISTS (
+       SELECT 1 FROM jsonb_array_elements(waiters) AS w
+        WHERE w->>'phone' IS NOT DISTINCT FROM p_entry->>'phone'
+     );
+  GET DIAGNOSTICS v_updated = ROW_COUNT;
+  IF v_updated = 1 THEN RETURN 'joined'; END IF;
+  SELECT status INTO v_status FROM niete_gb_lp_renders WHERE id = p_render_id;
+  IF v_status IS NULL        THEN RETURN 'missing';       END IF;
+  IF v_status <> 'authoring' THEN RETURN 'not_authoring'; END IF;
+  RETURN 'duplicate';
 END;
 $$;
 
@@ -1679,6 +2208,25 @@ $$;
 
 
 --
+-- Name: message_ledger_add(date, text, uuid, text, text, integer, numeric, numeric); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.message_ledger_add(p_day date, p_trigger text, p_class_id uuid, p_initiated text, p_recipient text, p_n integer, p_usd_each numeric DEFAULT 0.015, p_minutes_each numeric DEFAULT 0) RETURNS integer
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  insert into public.message_ledger (day, trigger, class_id, initiated, recipient, count, usd, minutes)
+  values (p_day, p_trigger, p_class_id, p_initiated, p_recipient, p_n, round(p_usd_each * p_n, 4), round(p_minutes_each * p_n, 2))
+  on conflict (day, trigger, coalesce(class_id, '00000000-0000-0000-0000-000000000000'::uuid), initiated, recipient)
+  do update set count = message_ledger.count + excluded.count,
+                usd = message_ledger.usd + excluded.usd,
+                minutes = message_ledger.minutes + excluded.minutes,
+                updated_at = now()
+  returning count
+$$;
+
+
+--
 -- Name: observation_field_forms_keep_seal(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1731,6 +2279,206 @@ BEGIN
 
   RETURN v_job_id;
 END;
+$$;
+
+
+--
+-- Name: quiz_key_answer_counts(integer, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.quiz_key_answer_counts(p_min_answers integer DEFAULT 20, p_recent_days integer DEFAULT 3) RETURNS TABLE(question_id uuid, correct_option text, option_a text, option_b text, option_c text, option_d text, media jsonb, counts jsonb, answers_n integer)
+    LANGUAGE sql STABLE
+    SET search_path TO 'public'
+    AS $_$
+  WITH recent AS (
+    SELECT DISTINCT a.question_id FROM public.quiz_answers a
+    WHERE COALESCE(a.answered_at, a.created_at) >= now() - make_interval(days => p_recent_days)
+  ), dist AS (
+    SELECT a.question_id, upper(a.selected_option) AS opt, count(*)::integer AS n
+    FROM public.quiz_answers a JOIN recent r ON r.question_id = a.question_id
+    WHERE a.selected_option ~* '^[A-D]$'
+    GROUP BY 1, 2
+  ), agg AS (
+    SELECT d.question_id, jsonb_object_agg(d.opt, d.n) AS counts, sum(d.n)::integer AS answers_n FROM dist d GROUP BY 1
+  )
+  SELECT q.id, q.correct_option, q.option_a, q.option_b, q.option_c, q.option_d, q.media, agg.counts, agg.answers_n
+  FROM agg JOIN public.quiz_questions q ON q.id = agg.question_id
+  WHERE agg.answers_n >= p_min_answers;
+$_$;
+
+
+--
+-- Name: quiz_teacher_edit_apply(uuid, uuid, integer, jsonb, integer, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.quiz_teacher_edit_apply(p_quiz_id uuid, p_teacher_id uuid, p_expect_v integer, p_changes jsonb, p_min integer, p_editor text DEFAULT 'teacher'::text) RETURNS jsonb
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $_$
+DECLARE
+  q          record;
+  c          jsonb;
+  f          jsonb;
+  r          public.quiz_questions;
+  v_now      integer;
+  v_next     integer;
+  n_now      integer;
+  n_removed  integer := 0;
+  answered   boolean;
+  cur        jsonb;
+  reviews    integer := 0;
+  old_key    text;
+  new_key    text;
+  cnt        record;
+  top_wrong  integer;
+  meta_next  jsonb;
+BEGIN
+  IF p_editor NOT IN ('teacher','revert') THEN RAISE EXCEPTION 'bad editor %', p_editor; END IF;
+  IF jsonb_typeof(p_changes) <> 'array' OR jsonb_array_length(p_changes) = 0 THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'empty');
+  END IF;
+  SELECT id, teacher_id, meta INTO q FROM public.quizzes WHERE id = p_quiz_id FOR UPDATE;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_found'); END IF;
+  IF p_editor = 'teacher' AND q.teacher_id IS DISTINCT FROM p_teacher_id THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'not_owner');
+  END IF;
+  v_now := COALESCE((q.meta->>'edit_v')::integer, 0);
+  IF p_expect_v IS NOT NULL AND p_expect_v <> v_now THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'stale', 'edit_v', v_now);
+  END IF;
+  -- Lock every question row: a child's answer insert needs FOR KEY SHARE on its row, so from here on none can land.
+  PERFORM 1 FROM public.quiz_questions WHERE quiz_id = p_quiz_id ORDER BY id FOR UPDATE;
+  SELECT count(*) INTO n_now FROM public.quiz_questions WHERE quiz_id = p_quiz_id;
+  -- A child's answer: any sitting but the quiz's own teacher's preview (which carries their users.id) locks the quiz.
+  SELECT EXISTS (
+    SELECT 1 FROM public.quiz_answers a
+    JOIN public.quiz_sessions s ON s.id = a.session_id
+    JOIN public.quiz_questions qq ON qq.id = a.question_id
+    WHERE qq.quiz_id = p_quiz_id AND s.user_id IS DISTINCT FROM q.teacher_id
+  ) INTO answered;
+
+  -- Check everything before writing anything.
+  FOR c IN SELECT * FROM jsonb_array_elements(p_changes) LOOP
+    IF COALESCE((c->>'remove')::boolean, false) THEN
+      IF p_editor = 'teacher' AND answered THEN RETURN jsonb_build_object('ok', false, 'reason', 'locked', 'qid', c->>'id'); END IF;
+      n_removed := n_removed + 1;
+    END IF;
+    SELECT * INTO r FROM public.quiz_questions WHERE id = (c->>'id')::uuid AND quiz_id = p_quiz_id;
+    IF NOT FOUND THEN
+      -- a revert puts a removed row back
+      IF p_editor = 'revert' AND c ? 'insert' THEN CONTINUE; END IF;
+      RETURN jsonb_build_object('ok', false, 'reason', 'stale', 'qid', c->>'id', 'edit_v', v_now);
+    END IF;
+    cur := jsonb_build_object(
+      'question_text', r.question_text, 'option_a', r.option_a, 'option_b', r.option_b, 'option_c', r.option_c,
+      'option_d', r.option_d, 'correct_option', r.correct_option, 'explanation', r.explanation,
+      'misconception_feedback', r.misconception_feedback, 'distractor_misconceptions', r.distractor_misconceptions,
+      'option_feedback', r.option_feedback, 'media', r.media);
+    IF cur IS DISTINCT FROM (c->'before') THEN
+      RETURN jsonb_build_object('ok', false, 'reason', 'stale', 'qid', c->>'id', 'edit_v', v_now);
+    END IF;
+    -- After a child answered: the words stay as the children read them. Only the key (and the feedback that named the
+    -- old key, cleared with it) may change.
+    IF p_editor = 'teacher' AND answered
+       AND public.quiz_teacher_edit_words(c->'after') IS DISTINCT FROM public.quiz_teacher_edit_words(cur) THEN
+      RETURN jsonb_build_object('ok', false, 'reason', 'locked', 'qid', c->>'id');
+    END IF;
+  END LOOP;
+  IF n_removed > 0 AND n_now - n_removed < p_min THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'floor', 'n', n_now, 'min', p_min);
+  END IF;
+
+  v_next := v_now + 1;
+  FOR c IN SELECT * FROM jsonb_array_elements(p_changes) LOOP
+    IF COALESCE((c->>'remove')::boolean, false) THEN
+      DELETE FROM public.quiz_questions WHERE id = (c->>'id')::uuid AND quiz_id = p_quiz_id;
+    ELSIF p_editor = 'revert' AND c ? 'insert' THEN
+      INSERT INTO public.quiz_questions SELECT * FROM jsonb_populate_record(NULL::public.quiz_questions, c->'insert')
+        ON CONFLICT (id) DO NOTHING;
+    ELSE
+      r := jsonb_populate_record(NULL::public.quiz_questions, c->'after');
+      UPDATE public.quiz_questions SET
+        question_text = r.question_text, option_a = r.option_a, option_b = r.option_b, option_c = r.option_c,
+        option_d = r.option_d, correct_option = r.correct_option, explanation = r.explanation,
+        misconception_feedback = r.misconception_feedback, distractor_misconceptions = r.distractor_misconceptions,
+        option_feedback = r.option_feedback, media = r.media
+      WHERE id = (c->>'id')::uuid AND quiz_id = p_quiz_id;
+      -- A key fix on an item children already answered goes on the review queue as fixed (counts as of now).
+      IF p_editor = 'teacher' AND answered
+         AND EXISTS (SELECT 1 FROM jsonb_array_elements(c->'fields') x WHERE x->>'field' = 'key') THEN
+        old_key := upper(COALESCE(c->'before'->'media'->'web'->>'key', c->'before'->>'correct_option'));
+        new_key := upper(COALESCE(c->'after'->'media'->'web'->>'key', c->'after'->>'correct_option'));
+        IF old_key ~ '^[A-D]$' THEN
+          SELECT count(*)::integer AS n, count(*) FILTER (WHERE upper(a.selected_option) = new_key)::integer AS right_n
+            INTO cnt
+            FROM public.quiz_answers a JOIN public.quiz_sessions s ON s.id = a.session_id
+            WHERE a.question_id = (c->>'id')::uuid AND s.user_id IS DISTINCT FROM q.teacher_id;
+          SELECT COALESCE(max(z.k), 0)::integer INTO top_wrong FROM (
+            SELECT count(*) AS k FROM public.quiz_answers a JOIN public.quiz_sessions s ON s.id = a.session_id
+            WHERE a.question_id = (c->>'id')::uuid AND s.user_id IS DISTINCT FROM q.teacher_id AND upper(a.selected_option) <> new_key
+            GROUP BY upper(a.selected_option)) z;
+          INSERT INTO public.quiz_item_reviews (question_id, reason, status, key_at_flag, answers_n, top_wrong_n, right_n,
+                                                first_flagged_on, last_seen_on, reviewed_at, reviewed_by, review_note)
+          VALUES ((c->>'id')::uuid, 'teacher_edit', 'fixed', old_key, cnt.n, top_wrong, cnt.right_n,
+                  (now() AT TIME ZONE 'Asia/Karachi')::date, (now() AT TIME ZONE 'Asia/Karachi')::date, now(), p_teacher_id,
+                  left(format('teacher key fix %s -> %s (edit %s)', old_key, new_key, v_next), 500))
+          ON CONFLICT (question_id, reason) DO UPDATE SET
+            status = 'fixed', answers_n = EXCLUDED.answers_n, top_wrong_n = EXCLUDED.top_wrong_n, right_n = EXCLUDED.right_n,
+            last_seen_on = EXCLUDED.last_seen_on, reviewed_at = EXCLUDED.reviewed_at, reviewed_by = EXCLUDED.reviewed_by,
+            review_note = EXCLUDED.review_note;
+          reviews := reviews + 1;
+        END IF;
+      END IF;
+    END IF;
+    FOR f IN SELECT * FROM jsonb_array_elements(COALESCE(c->'fields', '[]'::jsonb)) LOOP
+      INSERT INTO public.quiz_teacher_edits (quiz_id, question_id, field, before, after, edited_by, edit_v, answered)
+      VALUES (p_quiz_id, (c->>'id')::uuid, f->>'field', f->'before', f->'after', p_editor, v_next, answered);
+    END LOOP;
+  END LOOP;
+
+  SELECT count(*) INTO n_now FROM public.quiz_questions WHERE quiz_id = p_quiz_id;
+  meta_next := ((COALESCE(q.meta, '{}'::jsonb) - 'pdf_key') #- '{web,audio_v}' #- '{web_one,audio_v}')
+    || jsonb_build_object('edit_v', v_next, 'question_count', n_now,
+                          'teacher_edited', jsonb_build_object('at', now(), 'v', v_next, 'by', p_editor));
+  UPDATE public.quizzes SET meta = meta_next WHERE id = p_quiz_id;
+  RETURN jsonb_build_object('ok', true, 'edit_v', v_next, 'n', n_now, 'answered', answered, 'reviews', reviews);
+END;
+$_$;
+
+
+--
+-- Name: quiz_teacher_edit_pdf(uuid, integer, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.quiz_teacher_edit_pdf(p_quiz_id uuid, p_edit_v integer, p_pdf_key text) RETURNS boolean
+    LANGUAGE sql
+    SET search_path TO 'public'
+    AS $$
+  WITH u AS (
+    UPDATE public.quizzes SET meta = jsonb_set(COALESCE(meta, '{}'::jsonb), '{pdf_key}', to_jsonb(p_pdf_key))
+    WHERE id = p_quiz_id AND COALESCE((meta->>'edit_v')::integer, 0) = p_edit_v
+    RETURNING 1
+  ) SELECT EXISTS (SELECT 1 FROM u);
+$$;
+
+
+--
+-- Name: quiz_teacher_edit_words(jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.quiz_teacher_edit_words(x jsonb) RETURNS jsonb
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO 'public'
+    AS $$
+  SELECT (x - 'correct_option' - 'explanation' - 'misconception_feedback' - 'distractor_misconceptions' - 'option_feedback')
+    || jsonb_build_object('media', CASE
+         WHEN jsonb_typeof(x->'media'->'web') <> 'object' THEN x->'media'
+         ELSE jsonb_set((x->'media') #- '{web,key}' #- '{web,why}' #- '{web,fb_right}', '{web,options}',
+           CASE WHEN jsonb_typeof(x->'media'->'web'->'options') = 'array'
+             THEN COALESCE((SELECT jsonb_agg(CASE WHEN jsonb_typeof(o) = 'object' THEN o - 'fb' ELSE o END ORDER BY i)
+                            FROM jsonb_array_elements(x->'media'->'web'->'options') WITH ORDINALITY AS t(o, i)), '[]'::jsonb)
+             ELSE COALESCE(x->'media'->'web'->'options', 'null'::jsonb) END)
+       END);
 $$;
 
 
@@ -2349,111 +3097,6 @@ $$;
 
 
 --
--- Name: roster_import_students(uuid, uuid, text, uuid, jsonb); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb) RETURNS jsonb
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $_$
-DECLARE
-  v_named int := 0;
-  v_added int := 0;
-BEGIN
-  IF p_class_id IS NULL OR p_run_id IS NULL OR p_enrolled_by IS NULL THEN
-    RAISE EXCEPTION 'roster_import_students: p_class_id, p_run_id and p_enrolled_by are required';
-  END IF;
-
-  -- Wait at most 5s for another save on this class. PostgREST's statement
-  -- timeout is ~8s, so we surface 55P03 (the caller maps it to an honest
-  -- "already being saved" screen) rather than being killed opaquely.
-  PERFORM set_config('lock_timeout', '5000', true);
-  PERFORM pg_advisory_xact_lock(hashtextextended('roster_import:' || p_class_id::text, 0));
-
-  -- The run key. The second press serialized behind the first on the lock
-  -- above; by the time it gets here, its own run is already applied.
-  IF EXISTS (SELECT 1 FROM students WHERE import_run_id = p_run_id) THEN
-    SELECT count(*) INTO v_named
-    FROM jsonb_array_elements(p_students) AS t(x)
-    WHERE btrim(coalesce(x->>'student_name', '')) <> '';
-    RETURN jsonb_build_object('added', 0, 'skipped', coalesce(v_named, 0), 'replay', true);
-  END IF;
-
-  WITH named AS (
-    SELECT
-      btrim(x->>'student_name') AS student_name,
-      nullif(btrim(coalesce(x->>'father_name', '')), '') AS father_name,
-      nullif(btrim(coalesce(x->>'parent_phone', '')), '') AS parent_phone,
-      CASE WHEN btrim(coalesce(x->>'roll_number', '')) ~ '^\d{1,3}$'
-           THEN btrim(x->>'roll_number')::int END AS roll,
-      ord
-    FROM jsonb_array_elements(p_students) WITH ORDINALITY AS t(x, ord)
-    WHERE btrim(coalesce(x->>'student_name', '')) <> ''
-  ),
-  first_occurrence AS (
-    SELECT n.*, row_number() OVER (
-      PARTITION BY CASE WHEN n.roll IS NOT NULL THEN 'r:' || n.roll::text
-                        ELSE 'n:' || lower(n.student_name) END
-      ORDER BY n.ord) AS rn
-    FROM named n
-  ),
-  existing AS (
-    SELECT ce.roll_number, lower(btrim(s.student_name)) AS name_key
-    FROM class_enrollments ce
-    JOIN students s ON s.id = ce.student_id
-    WHERE ce.class_id = p_class_id AND ce.is_active
-  ),
-  fresh AS (
-    SELECT f.student_name, f.father_name, f.parent_phone, f.roll
-    FROM first_occurrence f
-    WHERE f.rn = 1
-      AND NOT (f.roll IS NOT NULL AND EXISTS (
-        SELECT 1 FROM existing e WHERE e.roll_number = f.roll))
-      AND NOT (f.roll IS NULL AND EXISTS (
-        SELECT 1 FROM existing e WHERE e.name_key = lower(f.student_name)))
-  ),
-  ins_students AS (
-    INSERT INTO students
-      (student_name, father_name, parent_phone, roll_number,
-       list_id, enrolled_by_user_id, import_run_id, is_active)
-    SELECT student_name, father_name, parent_phone, roll,
-           p_list_id, p_enrolled_by, p_run_id, true
-    FROM fresh
-    RETURNING id, roll_number
-  ),
-  ins_enrollments AS (
-    -- The partial unique idx_class_enrollments_unique backs this: even if a
-    -- future edit breaks the dedupe above, the same child cannot be enrolled
-    -- in one class twice.
-    INSERT INTO class_enrollments (class_id, student_id, roll_number, enrolled_on, is_active)
-    SELECT p_class_id, id, roll_number, current_date, true
-    FROM ins_students
-    ON CONFLICT (class_id, student_id) WHERE is_active DO NOTHING
-    RETURNING id
-  )
-  SELECT (SELECT count(*) FROM named), (SELECT count(*) FROM ins_enrollments)
-  INTO v_named, v_added;
-
-  -- The legacy mirror count this write just changed. Set from truth, not by
-  -- increment — it was measured wrong on 39 of 60 lists precisely because
-  -- writers incremented instead of counting.
-  IF p_list_id IS NOT NULL THEN
-    UPDATE student_lists
-    SET student_count = (SELECT count(*) FROM students
-                         WHERE list_id = p_list_id AND is_active),
-        updated_at = now()
-    WHERE id = p_list_id;
-  END IF;
-
-  RETURN jsonb_build_object(
-    'added', coalesce(v_added, 0),
-    'skipped', coalesce(v_named, 0) - coalesce(v_added, 0),
-    'replay', false);
-END;
-$_$;
-
-
---
 -- Name: roster_import_students(uuid, uuid, text, uuid, jsonb, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -2998,7 +3641,7 @@ CREATE TABLE public._coltypes (
 
 
 --
--- Name: ab_assignment; Type: TABLE; Schema: public; Owner: postgres
+-- Name: ab_assignment; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.ab_assignment (
@@ -3014,10 +3657,8 @@ CREATE TABLE public.ab_assignment (
 );
 
 
-ALTER TABLE public.ab_assignment OWNER TO postgres;
-
 --
--- Name: ab_card_lock; Type: TABLE; Schema: public; Owner: postgres
+-- Name: ab_card_lock; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.ab_card_lock (
@@ -3032,18 +3673,47 @@ CREATE TABLE public.ab_card_lock (
     first_seen timestamp with time zone DEFAULT now() NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    description text,
+    status text DEFAULT 'planned'::text NOT NULL,
+    winner text,
+    default_arm text,
+    switch_key text,
+    owner text,
+    feature text,
+    arm_a text,
+    arm_b text,
+    launch_date date,
+    planned_n integer,
+    current_n integer DEFAULT 0 NOT NULL,
+    call text,
+    called_at timestamp with time zone,
+    switch_state text,
+    switch_sql text,
+    switched_at timestamp with time zone,
+    CONSTRAINT ab_card_lock_arm_a_check CHECK (((arm_a IS NULL) OR ((length(arm_a) >= 1) AND (length(arm_a) <= 200)))),
+    CONSTRAINT ab_card_lock_arm_b_check CHECK (((arm_b IS NULL) OR ((length(arm_b) >= 1) AND (length(arm_b) <= 200)))),
+    CONSTRAINT ab_card_lock_call_check CHECK (((call IS NULL) OR (call ~ '^[a-z_]{1,40}$'::text))),
     CONSTRAINT ab_card_lock_check CHECK ((read_on >= start_on)),
+    CONSTRAINT ab_card_lock_current_n_check CHECK ((current_n >= 0)),
+    CONSTRAINT ab_card_lock_default_arm_check CHECK (((default_arm IS NULL) OR (default_arm ~ '^[a-z0-9_]{1,24}$'::text))),
+    CONSTRAINT ab_card_lock_description_check CHECK (((description IS NULL) OR ((length(description) >= 1) AND (length(description) <= 300)))),
+    CONSTRAINT ab_card_lock_feature_check CHECK (((feature IS NULL) OR ((length(feature) >= 1) AND (length(feature) <= 120)))),
     CONSTRAINT ab_card_lock_metric_ids_check CHECK (((cardinality(metric_ids) >= 1) AND (cardinality(metric_ids) <= 12))),
+    CONSTRAINT ab_card_lock_owner_check CHECK (((owner IS NULL) OR ((length(owner) >= 1) AND (length(owner) <= 80)))),
+    CONSTRAINT ab_card_lock_planned_n_check CHECK (((planned_n IS NULL) OR (planned_n > 0))),
     CONSTRAINT ab_card_lock_sha256_check CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text)),
+    CONSTRAINT ab_card_lock_status_check CHECK ((status = ANY (ARRAY['planned'::text, 'running'::text, 'concluded'::text]))),
+    CONSTRAINT ab_card_lock_switch_key_check CHECK (((switch_key IS NULL) OR (switch_key ~ '^ab_[a-z0-9_]{1,60}$'::text))),
+    CONSTRAINT ab_card_lock_switch_sql_check CHECK (((switch_sql IS NULL) OR ((length(switch_sql) >= 1) AND (length(switch_sql) <= 1000)))),
+    CONSTRAINT ab_card_lock_switch_state_check CHECK (((switch_state IS NULL) OR (switch_state = ANY (ARRAY['pending'::text, 'flipped'::text])))),
     CONSTRAINT ab_card_lock_test_id_check CHECK ((test_id ~ '^[a-z0-9]+(-[a-z0-9]+)+$'::text)),
-    CONSTRAINT ab_card_lock_unit_kind_check CHECK ((unit_kind = ANY (ARRAY['school'::text, 'teacher'::text])))
+    CONSTRAINT ab_card_lock_unit_kind_check CHECK ((unit_kind = ANY (ARRAY['school'::text, 'teacher'::text, 'phone_group'::text]))),
+    CONSTRAINT ab_card_lock_winner_check CHECK (((winner IS NULL) OR (winner ~ '^[a-z0-9_]{1,24}$'::text)))
 );
 
 
-ALTER TABLE public.ab_card_lock OWNER TO postgres;
-
 --
--- Name: ab_refresh_log; Type: TABLE; Schema: public; Owner: postgres
+-- Name: ab_refresh_log; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.ab_refresh_log (
@@ -3061,10 +3731,8 @@ CREATE TABLE public.ab_refresh_log (
 );
 
 
-ALTER TABLE public.ab_refresh_log OWNER TO postgres;
-
 --
--- Name: ab_rollup_unit_period; Type: TABLE; Schema: public; Owner: postgres
+-- Name: ab_rollup_unit_period; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.ab_rollup_unit_period (
@@ -3088,10 +3756,8 @@ CREATE TABLE public.ab_rollup_unit_period (
 );
 
 
-ALTER TABLE public.ab_rollup_unit_period OWNER TO postgres;
-
 --
--- Name: ab_stop_state; Type: TABLE; Schema: public; Owner: postgres
+-- Name: ab_stop_state; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.ab_stop_state (
@@ -3109,8 +3775,6 @@ CREATE TABLE public.ab_stop_state (
     CONSTRAINT ab_stop_state_state_check CHECK ((state = ANY (ARRAY['tripped'::text, 'reviewed'::text, 'clear'::text])))
 );
 
-
-ALTER TABLE public.ab_stop_state OWNER TO postgres;
 
 --
 -- Name: ab_test_events; Type: TABLE; Schema: public; Owner: -
@@ -3310,7 +3974,9 @@ CREATE TABLE public.assessment_papers (
     edited_at timestamp with time zone,
     answer_key_r2_key text,
     edited_from uuid,
+    paper_kind text DEFAULT 'chapter'::text NOT NULL,
     CONSTRAINT assessment_papers_edited_from_not_self CHECK (((edited_from IS NULL) OR (edited_from <> id))),
+    CONSTRAINT assessment_papers_paper_kind_check CHECK ((paper_kind = ANY (ARRAY['chapter'::text, 'topic'::text, 'pattern'::text]))),
     CONSTRAINT assessment_papers_status_check CHECK ((status = ANY (ARRAY['queued'::text, 'generating'::text, 'ready'::text, 'failed'::text])))
 );
 
@@ -3336,11 +4002,42 @@ CREATE TABLE public.assessment_requests (
     output_format text DEFAULT 'pdf'::text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    notice_seen_at timestamp with time zone,
+    notice_opened_at timestamp with time zone,
+    paper_kind text DEFAULT 'chapter'::text NOT NULL,
+    origin text,
     CONSTRAINT assessment_requests_content_source_check CHECK ((content_source = ANY (ARRAY['seen'::text, 'unseen'::text, 'both'::text]))),
     CONSTRAINT assessment_requests_has_coverage CHECK (((chapter_number IS NOT NULL) OR (page_ranges IS NOT NULL))),
+    CONSTRAINT assessment_requests_origin_check CHECK ((origin = 'report'::text)),
     CONSTRAINT assessment_requests_output_format_check CHECK ((output_format = ANY (ARRAY['pdf'::text, 'docx'::text]))),
+    CONSTRAINT assessment_requests_paper_kind_check CHECK ((paper_kind = ANY (ARRAY['chapter'::text, 'topic'::text, 'pattern'::text]))),
     CONSTRAINT assessment_requests_question_count_check CHECK (((question_count >= 1) AND (question_count <= 100))),
     CONSTRAINT assessment_requests_surface_check CHECK ((surface = ANY (ARRAY['whatsapp'::text, 'portal'::text, 'api'::text])))
+);
+
+
+--
+-- Name: assessment_topics; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.assessment_topics (
+    topic_id text NOT NULL,
+    grade integer,
+    subject text,
+    chapter_number integer,
+    chapter_title text,
+    name text,
+    heading text,
+    heading_order integer,
+    sort_order integer,
+    pages integer[],
+    slo_codes text[],
+    slo_descriptions text[],
+    days integer[],
+    is_current boolean DEFAULT true NOT NULL,
+    matrix_version text,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    curriculum text DEFAULT 'ict'::text NOT NULL
 );
 
 
@@ -3615,6 +4312,195 @@ CREATE TABLE public.calls (
 
 
 --
+-- Name: challenge_draws; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.challenge_draws (
+    draw_id uuid NOT NULL,
+    run_id uuid,
+    canonical_id uuid NOT NULL,
+    period_id text NOT NULL,
+    stop text NOT NULL,
+    lang text NOT NULL,
+    fixed_grade_band text NOT NULL,
+    open_band smallint,
+    band smallint,
+    band_reason text NOT NULL,
+    eligible jsonb DEFAULT '[]'::jsonb NOT NULL,
+    eligible_n smallint DEFAULT 0 NOT NULL,
+    ref_eligible boolean DEFAULT false NOT NULL,
+    p numeric,
+    weights_v text NOT NULL,
+    served_id text,
+    outcome text NOT NULL,
+    seed text,
+    drawn_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT challenge_draws_band_check CHECK (((band >= 1) AND (band <= 3))),
+    CONSTRAINT challenge_draws_band_reason_check CHECK ((band_reason = ANY (ARRAY['entry_grade'::text, 'promoted'::text, 'line1_drop'::text, 'fallback_exhausted'::text, 'floor'::text, 'anchor'::text, 'set'::text]))),
+    CONSTRAINT challenge_draws_fixed_grade_band_check CHECK ((fixed_grade_band = ANY (ARRAY['G1'::text, 'G23'::text, 'G45'::text]))),
+    CONSTRAINT challenge_draws_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
+    CONSTRAINT challenge_draws_open_band_check CHECK (((open_band >= 1) AND (open_band <= 3))),
+    CONSTRAINT challenge_draws_outcome_check CHECK ((outcome = ANY (ARRAY['served'::text, 'lower_band'::text, 'on_its_way'::text]))),
+    CONSTRAINT challenge_draws_stop_check CHECK ((stop = ANY (ARRAY['read'::text, 'listen'::text, 'bigger'::text, 'missing'::text, 'numbers'::text])))
+);
+
+
+--
+-- Name: challenge_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.challenge_items (
+    item_id text NOT NULL,
+    task text NOT NULL,
+    form text NOT NULL,
+    band smallint,
+    pool text NOT NULL,
+    template_id text,
+    params jsonb DEFAULT '{}'::jsonb NOT NULL,
+    params_hash text NOT NULL,
+    anchor boolean DEFAULT false NOT NULL,
+    anchor_block text,
+    anchor_pos smallint,
+    status text DEFAULT 'draft'::text NOT NULL,
+    difficulty numeric,
+    se numeric,
+    n integer DEFAULT 0 NOT NULL,
+    n_right integer DEFAULT 0 NOT NULL,
+    n_wrong integer DEFAULT 0 NOT NULL,
+    infit numeric,
+    outfit numeric,
+    dif_lang numeric,
+    signed_by text,
+    signed_at timestamp with time zone,
+    retired_at timestamp with time zone,
+    retire_reason text,
+    bank_version text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT challenge_items_anchor_block_check CHECK ((anchor_block = ANY (ARRAY['A1'::text, 'A2'::text, 'G1A'::text]))),
+    CONSTRAINT challenge_items_anchor_shape CHECK (((NOT anchor) OR ((anchor_block IS NOT NULL) AND (anchor_pos IS NOT NULL) AND (status = 'operational'::text) AND (pool = 'check'::text)))),
+    CONSTRAINT challenge_items_band_check CHECK (((band >= 1) AND (band <= 3))),
+    CONSTRAINT challenge_items_form_check CHECK ((form = ANY (ARRAY['G3'::text, 'G5'::text, 'G1'::text, 'shared'::text]))),
+    CONSTRAINT challenge_items_pool_check CHECK ((pool = ANY (ARRAY['check'::text, 'practice'::text]))),
+    CONSTRAINT challenge_items_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'reviewed'::text, 'provisional'::text, 'operational'::text, 'retired'::text]))),
+    CONSTRAINT challenge_items_task_check CHECK ((task = ANY (ARRAY['bigger'::text, 'missing'::text, 'number_id'::text])))
+);
+
+
+--
+-- Name: challenge_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.challenge_links (
+    id uuid NOT NULL,
+    from_passage text NOT NULL,
+    to_passage text NOT NULL,
+    lang text NOT NULL,
+    band smallint NOT NULL,
+    design text NOT NULL,
+    window_from text NOT NULL,
+    window_to text NOT NULL,
+    n_from integer NOT NULL,
+    n_to integer NOT NULL,
+    ref_eligible_only boolean DEFAULT true NOT NULL,
+    method text NOT NULL,
+    gap_sd numeric,
+    adjustment numeric,
+    se numeric,
+    comp_adjustment numeric,
+    entry_vs_promoted_sd numeric,
+    computed_at timestamp with time zone DEFAULT now() NOT NULL,
+    proposed_by text NOT NULL,
+    signed_by text,
+    signed_at timestamp with time zone,
+    CONSTRAINT challenge_links_band_check CHECK (((band >= 1) AND (band <= 3))),
+    CONSTRAINT challenge_links_design_check CHECK ((design = ANY (ARRAY['random_groups'::text, 'common_child'::text]))),
+    CONSTRAINT challenge_links_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
+    CONSTRAINT challenge_links_method_check CHECK ((method = ANY (ARRAY['none'::text, 'mean'::text, 'ratio'::text, 'linear'::text]))),
+    CONSTRAINT challenge_links_signed_is_ref_eligible CHECK (((signed_at IS NULL) OR ref_eligible_only))
+);
+
+
+--
+-- Name: challenge_passages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.challenge_passages (
+    passage_id text NOT NULL,
+    lang text NOT NULL,
+    kind text NOT NULL,
+    pool text NOT NULL,
+    band smallint NOT NULL,
+    status text DEFAULT 'draft'::text NOT NULL,
+    is_reference boolean DEFAULT false NOT NULL,
+    released_at timestamp with time zone,
+    withdrawn_at timestamp with time zone,
+    withdraw_reason text,
+    tokens smallint,
+    sentences smallint,
+    mean_sent_len numeric(4,1),
+    max_word_len smallint,
+    readability numeric(4,3),
+    readability_list text,
+    q_reach_1 smallint DEFAULT 0 NOT NULL,
+    q_reach_2 smallint DEFAULT 0 NOT NULL,
+    q_n smallint DEFAULT 0 NOT NULL,
+    title_en text,
+    title_ur text,
+    source_ref text,
+    licence text,
+    reviewer text,
+    reviewed_at timestamp with time zone,
+    n_first_exposures integer DEFAULT 0 NOT NULL,
+    adjustment numeric,
+    se numeric,
+    method text,
+    signed_by text,
+    signed_at timestamp with time zone,
+    twin_of text,
+    text_hash text,
+    bank_version text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    provenance text DEFAULT 'generated'::text NOT NULL,
+    attribution text,
+    adapted boolean DEFAULT false NOT NULL,
+    adaptation_note text,
+    calib jsonb,
+    review jsonb,
+    CONSTRAINT challenge_passages_band_check CHECK (((band >= 1) AND (band <= 3))),
+    CONSTRAINT challenge_passages_kind_check CHECK ((kind = ANY (ARRAY['read'::text, 'listen'::text]))),
+    CONSTRAINT challenge_passages_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
+    CONSTRAINT challenge_passages_licence_check CHECK ((licence = ANY (ARRAY['textbook'::text, 'cc_by'::text, 'cc_by_sa'::text, 'generated'::text, 'published_instrument'::text, 'partner_instrument'::text, 'public_domain'::text]))),
+    CONSTRAINT challenge_passages_method_check CHECK ((method = ANY (ARRAY['none'::text, 'mean'::text, 'ratio'::text, 'linear'::text]))),
+    CONSTRAINT challenge_passages_pool_check CHECK ((pool = ANY (ARRAY['check'::text, 'practice'::text]))),
+    CONSTRAINT challenge_passages_practice_status CHECK (((pool = 'check'::text) OR (status = ANY (ARRAY['draft'::text, 'reviewed'::text, 'retired'::text])))),
+    CONSTRAINT challenge_passages_provenance_check CHECK ((provenance = ANY (ARRAY['published_calibrated'::text, 'reviewer_levelled'::text, 'generated'::text]))),
+    CONSTRAINT challenge_passages_readability_check CHECK (((readability >= (0)::numeric) AND (readability <= (1)::numeric))),
+    CONSTRAINT challenge_passages_reviewed_has_reviewer CHECK (((status = 'draft'::text) OR ((reviewer IS NOT NULL) AND (reviewed_at IS NOT NULL)))),
+    CONSTRAINT challenge_passages_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'reviewed'::text, 'provisional'::text, 'calibrated'::text, 'retired'::text])))
+);
+
+
+--
+-- Name: challenge_periods; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.challenge_periods (
+    period_id text NOT NULL,
+    starts_at timestamp with time zone NOT NULL,
+    ends_at timestamp with time zone NOT NULL,
+    anchor_block_version text NOT NULL,
+    weights_v text NOT NULL,
+    bank_version text NOT NULL,
+    created_by text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT challenge_periods_anchor_block_version_check CHECK ((anchor_block_version = ANY (ARRAY['A1'::text, 'A1+A2'::text]))),
+    CONSTRAINT challenge_periods_order CHECK ((ends_at > starts_at))
+);
+
+
+--
 -- Name: chat_sessions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3651,6 +4537,121 @@ CREATE TABLE public.chat_starts (
 
 
 --
+-- Name: child_bind_codes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.child_bind_codes (
+    code text NOT NULL,
+    canonical_id uuid NOT NULL,
+    device_ref text,
+    minted_at timestamp with time zone DEFAULT now() NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    used_at timestamp with time zone,
+    outcome text,
+    CONSTRAINT child_bind_codes_check CHECK ((expires_at <= (minted_at + '01:00:00'::interval))),
+    CONSTRAINT child_bind_codes_outcome_check CHECK ((outcome = ANY (ARRAY['bound'::text, 'max_kids'::text, 'max_phones'::text, 'teacher_phone'::text, 'code_expired'::text, 'code_used'::text, 'child_unknown'::text])))
+);
+
+
+--
+-- Name: child_identity; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.child_identity (
+    canonical_id uuid NOT NULL,
+    year_code text NOT NULL,
+    fixed_grade smallint NOT NULL,
+    grade_source text NOT NULL,
+    fixed_at timestamp with time zone DEFAULT now() NOT NULL,
+    confirmed_at timestamp with time zone,
+    confirmed_by text,
+    CONSTRAINT child_identity_confirmed_by_check CHECK ((confirmed_by = ANY (ARRAY['teacher'::text, 'device_twice'::text, 'class_round'::text]))),
+    CONSTRAINT child_identity_fixed_grade_check CHECK (((fixed_grade >= 1) AND (fixed_grade <= 5))),
+    CONSTRAINT child_identity_grade_source_check CHECK ((grade_source = ANY (ARRAY['roster_class'::text, 'share_code_class'::text, 'tapped'::text, 'teacher'::text])))
+);
+
+
+--
+-- Name: child_language; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.child_language (
+    canonical_id uuid NOT NULL,
+    language text NOT NULL,
+    source text NOT NULL,
+    set_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT child_language_language_check CHECK ((language = ANY (ARRAY['en'::text, 'ur'::text]))),
+    CONSTRAINT child_language_source_check CHECK ((source = ANY (ARRAY['join'::text, 'chosen'::text])))
+);
+
+
+--
+-- Name: child_phone_bindings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.child_phone_bindings (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    canonical_id uuid NOT NULL,
+    phone_norm text,
+    phone_tomb text NOT NULL,
+    via text NOT NULL,
+    confirmed_at timestamp with time zone NOT NULL,
+    bound_at timestamp with time zone DEFAULT now() NOT NULL,
+    last_played_at timestamp with time zone,
+    expires_at timestamp with time zone NOT NULL,
+    revoked_at timestamp with time zone,
+    revoked_by text,
+    rebind_of uuid,
+    code_id text,
+    remember_shown_at timestamp with time zone,
+    device_hash text,
+    CONSTRAINT child_phone_bindings_check CHECK (((phone_norm IS NULL) OR (revoked_at IS NULL))),
+    CONSTRAINT child_phone_bindings_revoked_by_check CHECK ((revoked_by = ANY (ARRAY['page_undo'::text, 'stop'::text, 'expiry'::text, 'teacher'::text, 'teacher_claim'::text]))),
+    CONSTRAINT child_phone_bindings_via_check CHECK ((via = ANY (ARRAY['save'::text, 'learned'::text, 'guest'::text, 'teacher'::text])))
+);
+
+
+--
+-- Name: child_rungs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.child_rungs (
+    id bigint NOT NULL,
+    canonical_id uuid NOT NULL,
+    ladder text NOT NULL,
+    rung smallint NOT NULL,
+    rule_v text NOT NULL,
+    period_id text NOT NULL,
+    row_id uuid,
+    set_at timestamp with time zone DEFAULT now() NOT NULL,
+    stop text,
+    CONSTRAINT child_rungs_ladder_check CHECK ((ladder = ANY (ARRAY['reading'::text, 'numbers'::text]))),
+    CONSTRAINT child_rungs_period_id_check CHECK ((period_id ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text)),
+    CONSTRAINT child_rungs_rung_check CHECK (((rung >= 1) AND (rung <= 5))),
+    CONSTRAINT child_rungs_stop_chk CHECK ((stop = ANY (ARRAY['read'::text, 'listen'::text, 'missing'::text, 'bigger'::text])))
+);
+
+
+--
+-- Name: child_rungs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.child_rungs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: child_rungs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.child_rungs_id_seq OWNED BY public.child_rungs.id;
+
+
+--
 -- Name: child_test_blocks; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3671,9 +4672,17 @@ CREATE TABLE public.child_test_blocks (
     checked_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    responses jsonb,
+    audio_r2_keys jsonb,
+    lang text,
+    response_mode text,
     CONSTRAINT child_test_blocks_ai_status_check CHECK ((ai_status = ANY (ARRAY['pending'::text, 'scoring'::text, 'scored'::text, 'partial'::text, 'failed'::text]))),
-    CONSTRAINT child_test_blocks_block_check CHECK ((block = ANY (ARRAY['urdu'::text, 'english'::text, 'maths'::text, 'ur.listening'::text, 'ur.letters'::text, 'ur.nonwords'::text, 'ur.words'::text, 'ur.story'::text, 'en.listening'::text, 'en.letters'::text, 'en.nonwords'::text, 'en.words'::text, 'en.story'::text, 'ma.number_id'::text, 'ma.discrimination'::text, 'ma.missing'::text, 'ma.add1'::text, 'ma.sub1'::text, 'ma.add2'::text, 'ma.sub2'::text, 'ma.word_problems'::text]))),
-    CONSTRAINT child_test_blocks_check CHECK (((ai_marks IS NULL) OR (ai_status = ANY (ARRAY['scored'::text, 'partial'::text]))))
+    CONSTRAINT child_test_blocks_audio_keys_shape CHECK (((audio_r2_keys IS NULL) OR (jsonb_typeof(audio_r2_keys) = 'array'::text))),
+    CONSTRAINT child_test_blocks_block_check CHECK (((block = ANY (ARRAY['urdu'::text, 'english'::text, 'maths'::text])) OR (block ~ '^[a-z]{2}\.[a-z0-9_]{1,40}$'::text))),
+    CONSTRAINT child_test_blocks_check CHECK (((ai_marks IS NULL) OR (ai_status = ANY (ARRAY['scored'::text, 'partial'::text])))),
+    CONSTRAINT child_test_blocks_lang_check CHECK (((lang IS NULL) OR (lang = ANY (ARRAY['ur'::text, 'en'::text])))),
+    CONSTRAINT child_test_blocks_response_mode_check CHECK (((response_mode IS NULL) OR (response_mode = ANY (ARRAY['tap'::text, 'keypad'::text, 'keyboard'::text, 'record'::text, 'oral'::text])))),
+    CONSTRAINT child_test_blocks_responses_shape CHECK (((responses IS NULL) OR (jsonb_typeof(responses) = 'array'::text)))
 );
 
 
@@ -3715,12 +4724,37 @@ CREATE TABLE public.child_test_draws (
     CONSTRAINT child_test_draws_draw_rank_check CHECK ((draw_rank > 0)),
     CONSTRAINT child_test_draws_form_check CHECK ((form = ANY (ARRAY['A'::text, 'B'::text]))),
     CONSTRAINT child_test_draws_frame_size_check CHECK ((frame_size > 0)),
-    CONSTRAINT child_test_draws_grade_check CHECK ((grade = ANY (ARRAY[3, 5]))),
+    CONSTRAINT child_test_draws_grade_check CHECK (((grade >= 1) AND (grade <= 5))),
     CONSTRAINT child_test_draws_list_slot_check CHECK ((list_slot = ANY (ARRAY['main'::text, 'alternate'::text]))),
     CONSTRAINT child_test_draws_one_visit CHECK ((num_nonnulls(last_listed_visit_id, visit_key) <= 1)),
     CONSTRAINT child_test_draws_sample_role_check CHECK ((sample_role = ANY (ARRAY['new'::text, 'returning'::text]))),
     CONSTRAINT child_test_draws_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'listed'::text, 'tested'::text, 'absent'::text, 'refused'::text, 'absent_final'::text]))),
-    CONSTRAINT child_test_draws_visit_key_format CHECK (((visit_key IS NULL) OR (visit_key ~ '^(cs:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|day:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9]{4}-[0-9]{2}-[0-9]{2})$'::text)))
+    CONSTRAINT child_test_draws_visit_key_format CHECK (((visit_key IS NULL) OR (visit_key ~ '^(cs:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|day:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9]{4}-[0-9]{2}-[0-9]{2}(:g[1-5])?|sa:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9]{4}-[0-9]{2}-[0-9]{2})$'::text)))
+);
+
+
+--
+-- Name: child_test_sa_item_reviews; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.child_test_sa_item_reviews (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    session_id uuid NOT NULL,
+    task_id text NOT NULL,
+    item_key text NOT NULL,
+    agents jsonb,
+    agents_run_at timestamp with time zone,
+    mark text,
+    note text,
+    reviewed_by uuid,
+    reviewed_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT child_test_sa_item_reviews_item_check CHECK ((item_key ~ '^[0-9]{1,3}$'::text)),
+    CONSTRAINT child_test_sa_item_reviews_mark_check CHECK (((mark IS NULL) OR (mark = ANY (ARRAY['correct'::text, 'wrong'::text, 'unclear'::text])))),
+    CONSTRAINT child_test_sa_item_reviews_note_check CHECK (((note IS NULL) OR (char_length(note) <= 500))),
+    CONSTRAINT child_test_sa_item_reviews_reviewed_check CHECK ((((mark IS NULL) AND (note IS NULL)) OR ((reviewed_by IS NOT NULL) AND (reviewed_at IS NOT NULL)))),
+    CONSTRAINT child_test_sa_item_reviews_task_check CHECK ((task_id ~ '^[a-z]{2}\.[a-z0-9_]{1,40}$'::text))
 );
 
 
@@ -3749,14 +4783,21 @@ CREATE TABLE public.child_test_sessions (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     visit_key text,
-    CONSTRAINT child_test_sessions_channel_check CHECK ((channel = ANY (ARRAY['whatsapp'::text, 'app'::text]))),
+    admin_mode text,
+    client_session_id uuid,
+    client_started_at timestamp with time zone,
+    client_finished_at timestamp with time zone,
+    synced_at timestamp with time zone,
+    device jsonb,
+    CONSTRAINT child_test_sessions_admin_mode_check CHECK (((admin_mode IS NULL) OR (admin_mode = ANY (ARRAY['self_run'::text, 'teacher_present'::text, 'coach_present'::text])))),
+    CONSTRAINT child_test_sessions_channel_check CHECK ((channel = ANY (ARRAY['whatsapp'::text, 'app'::text, 'web'::text]))),
     CONSTRAINT child_test_sessions_form_check CHECK ((form = ANY (ARRAY['A'::text, 'B'::text]))),
     CONSTRAINT child_test_sessions_frame_size_check CHECK ((frame_size > 0)),
-    CONSTRAINT child_test_sessions_grade_check CHECK ((grade = ANY (ARRAY[3, 5]))),
+    CONSTRAINT child_test_sessions_grade_check CHECK (((grade >= 1) AND (grade <= 5))),
     CONSTRAINT child_test_sessions_one_visit CHECK ((num_nonnulls(visit_id, visit_key) <= 1)),
-    CONSTRAINT child_test_sessions_selection_method_check CHECK ((selection_method = ANY (ARRAY['random_draw'::text, 'manual'::text]))),
+    CONSTRAINT child_test_sessions_selection_method_check CHECK ((selection_method = ANY (ARRAY['random_draw'::text, 'manual'::text, 'self'::text]))),
     CONSTRAINT child_test_sessions_status_check CHECK ((status = ANY (ARRAY['in_progress'::text, 'completed'::text, 'abandoned'::text]))),
-    CONSTRAINT child_test_sessions_visit_key_format CHECK (((visit_key IS NULL) OR (visit_key ~ '^(cs:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|day:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9]{4}-[0-9]{2}-[0-9]{2})$'::text)))
+    CONSTRAINT child_test_sessions_visit_key_format CHECK (((visit_key IS NULL) OR (visit_key ~ '^(cs:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|day:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9]{4}-[0-9]{2}-[0-9]{2}(:g[1-5])?|sa:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9]{4}-[0-9]{2}-[0-9]{2})$'::text)))
 );
 
 
@@ -3778,6 +4819,156 @@ CREATE TABLE public.class_enrollments (
     CONSTRAINT class_enrollments_outcome_check CHECK ((outcome = ANY (ARRAY['promoted'::text, 'retained'::text, 'transferred'::text, 'left'::text, 'completed'::text, 'roster_correction'::text]))),
     CONSTRAINT class_enrollments_span CHECK (((left_on IS NULL) OR (enrolled_on IS NULL) OR (left_on >= enrolled_on)))
 );
+
+
+--
+-- Name: class_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.class_links (
+    code text NOT NULL,
+    class_id uuid NOT NULL,
+    teacher_id uuid NOT NULL,
+    term_code text NOT NULL,
+    minted_at timestamp with time zone DEFAULT now() NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    revoked_at timestamp with time zone,
+    CONSTRAINT class_links_code_check CHECK ((code ~ '^[A-HJ-NP-Z2-9]{8,16}$'::text)),
+    CONSTRAINT class_links_term_code_check CHECK ((term_code ~ '^[0-9]{4}-[0-9]{2}[ab]$'::text))
+);
+
+
+--
+-- Name: class_round_draws; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.class_round_draws (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    round text NOT NULL,
+    term_code text NOT NULL,
+    class_id uuid NOT NULL,
+    stratum text NOT NULL,
+    "N_h" integer NOT NULL,
+    n_h integer NOT NULL,
+    p_incl numeric NOT NULL,
+    seed bigint NOT NULL,
+    weights_version text NOT NULL,
+    plan_sha256 text NOT NULL,
+    window_start timestamp with time zone NOT NULL,
+    window_end timestamp with time zone NOT NULL,
+    k_counted integer DEFAULT 10 NOT NULL,
+    order_arm text NOT NULL,
+    week_start timestamp with time zone,
+    week_end timestamp with time zone,
+    week_forwarded_at timestamp with time zone,
+    roster_k integer NOT NULL,
+    drawn_at timestamp with time zone DEFAULT now() NOT NULL,
+    accepted_at timestamp with time zone,
+    declined_at timestamp with time zone,
+    started_at timestamp with time zone,
+    ran_at timestamp with time zone,
+    finished_at timestamp with time zone,
+    children_present integer,
+    children_played integer,
+    counted_k integer,
+    present_counted_k integer,
+    position_aggregates jsonb,
+    state jsonb,
+    CONSTRAINT "class_round_draws_N_h_check" CHECK (("N_h" > 0)),
+    CONSTRAINT class_round_draws_check CHECK (((n_h > 0) AND (n_h <= "N_h"))),
+    CONSTRAINT class_round_draws_children_played_check CHECK ((children_played >= 0)),
+    CONSTRAINT class_round_draws_children_present_check CHECK ((children_present >= 0)),
+    CONSTRAINT class_round_draws_counted_k_check CHECK ((counted_k >= 0)),
+    CONSTRAINT class_round_draws_k_counted_check CHECK ((k_counted > 0)),
+    CONSTRAINT class_round_draws_order_arm_check CHECK ((order_arm = ANY (ARRAY['round_first'::text, 'week_first'::text]))),
+    CONSTRAINT class_round_draws_p_incl_check CHECK (((p_incl > (0)::numeric) AND (p_incl <= (1)::numeric))),
+    CONSTRAINT class_round_draws_plan_sha256_check CHECK ((plan_sha256 ~ '^[0-9a-f]{64}$'::text)),
+    CONSTRAINT class_round_draws_present_counted_k_check CHECK ((present_counted_k >= 0)),
+    CONSTRAINT class_round_draws_roster_k_check CHECK ((roster_k >= 0)),
+    CONSTRAINT class_round_draws_round_check CHECK ((round ~ '^[0-9a-f]{16}$'::text)),
+    CONSTRAINT class_round_draws_term_code_check CHECK ((term_code ~ '^\d{4}-\d{2}[ab]$'::text)),
+    CONSTRAINT class_round_draws_week CHECK ((((week_start IS NULL) = (week_end IS NULL)) AND ((week_start IS NULL) OR (week_start < week_end)))),
+    CONSTRAINT class_round_draws_window CHECK ((window_start < window_end))
+);
+
+
+--
+-- Name: classes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.classes (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    school_id uuid NOT NULL,
+    grade_code text NOT NULL,
+    section text,
+    session_code text NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    created_by_user_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    shift_code text DEFAULT 'morning'::text NOT NULL,
+    merged_into_class_id uuid
+);
+
+
+--
+-- Name: class_round_lines_v; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.class_round_lines_v WITH (security_invoker='true') AS
+ SELECT d.round,
+    d.term_code,
+    d.class_id,
+    c.school_id,
+    "substring"(d.stratum, '(G23|G45)$'::text) AS band,
+    d.stratum,
+    d.p_incl,
+    d."N_h",
+    d.n_h,
+    d.weights_version,
+    d.plan_sha256,
+    d.order_arm,
+    ((d.window_start AT TIME ZONE 'Asia/Karachi'::text))::date AS window_start,
+    (((d.window_end AT TIME ZONE 'Asia/Karachi'::text) - '00:00:00.000001'::interval))::date AS window_end,
+    ((d.week_start AT TIME ZONE 'Asia/Karachi'::text))::date AS week_start,
+    (((d.week_end AT TIME ZONE 'Asia/Karachi'::text) - '00:00:00.000001'::interval))::date AS week_end,
+        CASE
+            WHEN (d.declined_at IS NOT NULL) THEN 'declined'::text
+            WHEN (d.accepted_at IS NOT NULL) THEN 'accepted'::text
+            ELSE 'not_yet'::text
+        END AS state,
+    (d.finished_at IS NOT NULL) AS closed,
+        CASE
+            WHEN (d.state IS NULL) THEN NULL::integer
+            ELSE (COALESCE((d.children_present)::bigint, ( SELECT count(*) AS count
+               FROM jsonb_array_elements((d.state -> 'order'::text)) e(value)
+              WHERE ((e.value ->> 's'::text) <> 'absent'::text))))::integer
+        END AS present_k,
+        CASE
+            WHEN (d.state IS NULL) THEN NULL::integer
+            ELSE (COALESCE(((((d.state -> 'k'::text) ->> 'absent'::text))::integer)::bigint, ( SELECT count(*) AS count
+               FROM jsonb_array_elements((d.state -> 'order'::text)) e(value)
+              WHERE ((e.value ->> 's'::text) = 'absent'::text))))::integer
+        END AS absent_k,
+        CASE
+            WHEN (d.state IS NULL) THEN NULL::integer
+            ELSE (COALESCE(((((d.state -> 'k'::text) ->> 'declined'::text))::integer)::bigint, ( SELECT count(*) AS count
+               FROM jsonb_array_elements((d.state -> 'order'::text)) e(value)
+              WHERE ((e.value ->> 's'::text) = 'declined'::text))))::integer
+        END AS declined_k,
+        CASE
+            WHEN (d.state IS NULL) THEN NULL::integer
+            ELSE (COALESCE((d.children_played)::bigint, ( SELECT count(*) AS count
+               FROM jsonb_array_elements((d.state -> 'order'::text)) e(value)
+              WHERE ((e.value ->> 's'::text) = 'done'::text))))::integer
+        END AS done_k,
+    d.counted_k,
+    d.present_counted_k,
+    d.position_aggregates,
+    (d.week_forwarded_at IS NOT NULL) AS week_forwarded,
+    d.roster_k
+   FROM (public.class_round_draws d
+     LEFT JOIN public.classes c ON ((c.id = d.class_id)));
 
 
 --
@@ -3810,25 +5001,6 @@ CREATE TABLE public.class_teachers (
 
 
 --
--- Name: classes; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.classes (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    school_id uuid NOT NULL,
-    grade_code text NOT NULL,
-    section text,
-    session_code text NOT NULL,
-    is_active boolean DEFAULT true NOT NULL,
-    created_by_user_id uuid,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    shift_code text DEFAULT 'morning'::text NOT NULL,
-    merged_into_class_id uuid
-);
-
-
---
 -- Name: coach_directory; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3844,6 +5016,57 @@ CREATE TABLE public.coach_directory (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT coach_directory_confirmed_requires_timestamp CHECK (((match_method <> 'confirmed'::text) OR (confirmed_at IS NOT NULL))),
     CONSTRAINT coach_directory_match_method_check CHECK ((match_method = ANY (ARRAY['exact'::text, 'confirmed'::text, 'manual'::text])))
+);
+
+
+--
+-- Name: coach_feedback; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coach_feedback (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    kind text NOT NULL,
+    message text,
+    page text,
+    status text DEFAULT 'new'::text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    audio_key text,
+    audio_transcript text,
+    photo_keys text[] DEFAULT '{}'::text[] NOT NULL,
+    context jsonb DEFAULT '{}'::jsonb NOT NULL,
+    notified_at timestamp with time zone,
+    CONSTRAINT coach_feedback_kind_check CHECK ((kind = ANY (ARRAY['broken'::text, 'numbers'::text, 'idea'::text, 'other'::text]))),
+    CONSTRAINT coach_feedback_message_check CHECK (((char_length(btrim(message)) >= 1) AND (char_length(btrim(message)) <= 2000))),
+    CONSTRAINT coach_feedback_page_check CHECK (((page IS NULL) OR ((page ~~ '/portal/%'::text) AND (char_length(page) <= 200)))),
+    CONSTRAINT coach_feedback_photo_keys_max CHECK ((cardinality(photo_keys) <= 3)),
+    CONSTRAINT coach_feedback_says_something CHECK (((message IS NOT NULL) OR (audio_key IS NOT NULL))),
+    CONSTRAINT coach_feedback_status_check CHECK ((status = ANY (ARRAY['new'::text, 'seen'::text, 'done'::text])))
+);
+
+
+--
+-- Name: coach_visit_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coach_visit_requests (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    coaching_session_id uuid NOT NULL,
+    teacher_user_id uuid NOT NULL,
+    coach_user_id uuid,
+    school_id uuid,
+    ab_group text NOT NULL,
+    status text NOT NULL,
+    wa_message_id text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    reasons text[],
+    voice_note_key text,
+    opened_at timestamp with time zone,
+    coach_plan jsonb,
+    CONSTRAINT coach_visit_requests_ab_group_check CHECK ((ab_group = ANY (ARRAY['C'::text, 'D'::text]))),
+    CONSTRAINT coach_visit_requests_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'sent'::text, 'failed'::text, 'no_coach'::text, 'visited'::text])))
 );
 
 
@@ -3983,7 +5206,577 @@ CREATE TABLE public.coaching_sessions (
     autofill_analysis_data jsonb,
     debrief_status character varying(20),
     audio_hash character(64),
-    duplicate_of_session_id uuid
+    duplicate_of_session_id uuid,
+    coach_report_opened_at timestamp with time zone,
+    coach_report_seen_at timestamp with time zone,
+    coach_report_whatsapp_at timestamp with time zone
+);
+
+
+--
+-- Name: coachip_audit_log; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_audit_log (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    actor_user_id uuid NOT NULL,
+    action public.coachip_audit_action NOT NULL,
+    subject_id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: coachip_circle_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_circle_items (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    sector text NOT NULL,
+    week_start date NOT NULL,
+    coach_user_id uuid NOT NULL,
+    moment_id uuid NOT NULL,
+    job_run_id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    basis public.coachip_circle_basis DEFAULT 'sector'::public.coachip_circle_basis NOT NULL,
+    CONSTRAINT coachip_circle_items_sector_check CHECK ((sector = ANY (ARRAY['B.K'::text, 'Sihala'::text, 'Urban-I'::text, 'Nilore'::text, 'Urban-II'::text, 'Tarnol'::text]))),
+    CONSTRAINT coachip_circle_items_week_start_check CHECK ((EXTRACT(isodow FROM week_start) = (1)::numeric))
+);
+
+
+--
+-- Name: coachip_interventions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_interventions (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    i_id text NOT NULL,
+    w_id text NOT NULL,
+    level public.coachip_intervention_level NOT NULL,
+    rank_in_w smallint NOT NULL,
+    library_version text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_interventions_i_id_check CHECK ((i_id ~ '^I-[A-Z0-9-]+$'::text)),
+    CONSTRAINT coachip_interventions_rank_in_w_check CHECK ((rank_in_w >= 1))
+);
+
+
+--
+-- Name: coachip_job_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_job_runs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    run_date date NOT NULL,
+    pipeline_version text NOT NULL,
+    env_ref text NOT NULL,
+    started_at timestamp with time zone NOT NULL,
+    finished_at timestamp with time zone,
+    attempt smallint DEFAULT 1 NOT NULL,
+    sessions_seen integer DEFAULT 0 NOT NULL,
+    sessions_ok integer DEFAULT 0 NOT NULL,
+    sessions_failed integer DEFAULT 0 NOT NULL,
+    model_calls integer DEFAULT 0 NOT NULL,
+    cost_usd numeric(8,4) DEFAULT 0 NOT NULL,
+    is_cap_hit boolean DEFAULT false NOT NULL,
+    stages_done text[] DEFAULT '{}'::text[] NOT NULL,
+    status public.coachip_job_status DEFAULT 'running'::public.coachip_job_status NOT NULL,
+    failure_class public.coachip_failure_class,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_job_runs_attempt_check CHECK ((attempt >= 1)),
+    CONSTRAINT coachip_job_runs_check CHECK (((finished_at IS NULL) OR (finished_at >= started_at))),
+    CONSTRAINT coachip_job_runs_check1 CHECK (((status = 'failed'::public.coachip_job_status) = (failure_class IS NOT NULL))),
+    CONSTRAINT coachip_job_runs_cost_usd_check CHECK ((cost_usd >= (0)::numeric)),
+    CONSTRAINT coachip_job_runs_env_ref_check CHECK ((env_ref = ANY (ARRAY['olvritwoqujtjvwfulbh'::text, 'rpqkekcfvumypldbejhp'::text, 'ihzciabopbttygxxgrkm'::text]))),
+    CONSTRAINT coachip_job_runs_model_calls_check CHECK ((model_calls >= 0)),
+    CONSTRAINT coachip_job_runs_pipeline_version_check CHECK ((pipeline_version ~ '^coachip-[0-9]+\.[0-9]+\.[0-9]+$'::text)),
+    CONSTRAINT coachip_job_runs_sessions_failed_check CHECK ((sessions_failed >= 0)),
+    CONSTRAINT coachip_job_runs_sessions_ok_check CHECK ((sessions_ok >= 0)),
+    CONSTRAINT coachip_job_runs_sessions_seen_check CHECK ((sessions_seen >= 0))
+);
+
+
+--
+-- Name: coachip_model_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_model_runs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    session_id uuid NOT NULL,
+    job_run_id uuid NOT NULL,
+    analysis public.coachip_analysis NOT NULL,
+    target text DEFAULT '-'::text NOT NULL,
+    purpose public.coachip_run_purpose DEFAULT 'primary'::public.coachip_run_purpose NOT NULL,
+    model text NOT NULL,
+    prompt_version text NOT NULL,
+    input_hash text NOT NULL,
+    status public.coachip_run_status NOT NULL,
+    failure_class public.coachip_failure_class,
+    output jsonb,
+    tokens_in integer DEFAULT 0 NOT NULL,
+    tokens_out integer DEFAULT 0 NOT NULL,
+    cost_usd numeric(8,5) DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_model_runs_check CHECK (((status <> ALL (ARRAY['blocked'::public.coachip_run_status, 'failed'::public.coachip_run_status])) OR (failure_class IS NOT NULL))),
+    CONSTRAINT coachip_model_runs_cost_usd_check CHECK ((cost_usd >= (0)::numeric)),
+    CONSTRAINT coachip_model_runs_input_hash_check CHECK ((input_hash ~ '^[0-9a-f]{64}$'::text)),
+    CONSTRAINT coachip_model_runs_model_check CHECK ((model ~ '^[a-z0-9-]+/[a-z0-9.:-]+$'::text)),
+    CONSTRAINT coachip_model_runs_output_check CHECK (((output IS NULL) OR (NOT jsonb_path_exists(output, '$.**."quote"'::jsonpath)))),
+    CONSTRAINT coachip_model_runs_prompt_version_check CHECK ((prompt_version ~ '^(gloss|phonics|homework)_v[0-9]+$'::text)),
+    CONSTRAINT coachip_model_runs_target_check CHECK ((target ~ '^(-|m[0-9]{1,2}|[A-F][0-9]{1,2})$'::text)),
+    CONSTRAINT coachip_model_runs_tokens_in_check CHECK ((tokens_in >= 0)),
+    CONSTRAINT coachip_model_runs_tokens_out_check CHECK ((tokens_out >= 0))
+);
+
+
+--
+-- Name: coachip_moments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_moments (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    fact_id uuid NOT NULL,
+    session_id uuid NOT NULL,
+    w_id text NOT NULL,
+    kind public.coachip_moment_kind NOT NULL,
+    move_id text,
+    phase text,
+    from_s integer NOT NULL,
+    to_s integer NOT NULL,
+    moment_s integer,
+    confidence public.coachip_confidence NOT NULL,
+    credit numeric(3,2),
+    gloss_en text,
+    gloss_ur text,
+    gloss_status public.coachip_gloss_status DEFAULT 'pending'::public.coachip_gloss_status NOT NULL,
+    gloss_model_run_id uuid,
+    clip_r2_key text,
+    clip_status public.coachip_clip_status DEFAULT 'pending'::public.coachip_clip_status NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_moments_check CHECK (((to_s > from_s) AND ((to_s - from_s) <= 90))),
+    CONSTRAINT coachip_moments_check1 CHECK (((gloss_status = 'ok'::public.coachip_gloss_status) = ((gloss_en IS NOT NULL) AND (gloss_ur IS NOT NULL)))),
+    CONSTRAINT coachip_moments_check2 CHECK (((gloss_status <> 'ok'::public.coachip_gloss_status) OR (gloss_model_run_id IS NOT NULL))),
+    CONSTRAINT coachip_moments_check3 CHECK (((clip_status <> 'ready'::public.coachip_clip_status) OR (clip_r2_key IS NOT NULL))),
+    CONSTRAINT coachip_moments_check4 CHECK (((confidence <> 'none'::public.coachip_confidence) OR (gloss_status = ANY (ARRAY['not_applicable'::public.coachip_gloss_status, 'not_evaluated'::public.coachip_gloss_status])))),
+    CONSTRAINT coachip_moments_clip_r2_key_check CHECK (((clip_r2_key IS NULL) OR (clip_r2_key ~ '^coachip/clips/(sandbox|staging|production)/[0-9a-f-]{36}/[0-9]+-[0-9]+\.mp3$'::text))),
+    CONSTRAINT coachip_moments_credit_check CHECK (((credit IS NULL) OR ((credit >= (0)::numeric) AND (credit <= (1)::numeric)))),
+    CONSTRAINT coachip_moments_from_s_check CHECK ((from_s >= 0)),
+    CONSTRAINT coachip_moments_gloss_en_check CHECK (((gloss_en IS NULL) OR (length(gloss_en) <= 90))),
+    CONSTRAINT coachip_moments_gloss_ur_check CHECK (((gloss_ur IS NULL) OR (length(gloss_ur) <= 70))),
+    CONSTRAINT coachip_moments_moment_s_check CHECK (((moment_s IS NULL) OR (moment_s >= 0))),
+    CONSTRAINT coachip_moments_move_id_check CHECK (((move_id IS NULL) OR (move_id ~ '^m[0-9]{1,2}$'::text))),
+    CONSTRAINT coachip_moments_phase_check CHECK (((phase IS NULL) OR (phase ~ '^[a-z_]+$'::text)))
+);
+
+
+--
+-- Name: coachip_phonics_state; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_phonics_state (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    detector_model text NOT NULL,
+    prompt_version text NOT NULL,
+    state public.coachip_phonics_gate DEFAULT 'testing'::public.coachip_phonics_gate NOT NULL,
+    read_count integer DEFAULT 0 NOT NULL,
+    kappa numeric(3,2),
+    is_kappa_passed boolean DEFAULT false NOT NULL,
+    signed_off_by uuid,
+    signed_off_at timestamp with time zone,
+    paused_by uuid,
+    paused_at timestamp with time zone,
+    pause_reason public.coachip_failure_class,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_phonics_state_check CHECK ((is_kappa_passed = ((kappa IS NOT NULL) AND (kappa >= 0.80) AND (read_count = 30)))),
+    CONSTRAINT coachip_phonics_state_check1 CHECK (((state <> 'ok'::public.coachip_phonics_gate) OR (is_kappa_passed AND (signed_off_by IS NOT NULL)))),
+    CONSTRAINT coachip_phonics_state_check2 CHECK (((state = 'paused'::public.coachip_phonics_gate) = (paused_at IS NOT NULL))),
+    CONSTRAINT coachip_phonics_state_detector_model_check CHECK ((detector_model ~ '^[a-z0-9-]+/[a-z0-9.:-]+$'::text)),
+    CONSTRAINT coachip_phonics_state_kappa_check CHECK (((kappa IS NULL) OR ((kappa >= ('-1'::integer)::numeric) AND (kappa <= (1)::numeric)))),
+    CONSTRAINT coachip_phonics_state_prompt_version_check CHECK ((prompt_version ~ '^phonics_v[0-9]+$'::text)),
+    CONSTRAINT coachip_phonics_state_read_count_check CHECK (((read_count >= 0) AND (read_count <= 30)))
+);
+
+
+--
+-- Name: coachip_result_cells; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_result_cells (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    school_id uuid NOT NULL,
+    grade smallint NOT NULL,
+    language public.coachip_language NOT NULL,
+    w_id text NOT NULL,
+    term_start date NOT NULL,
+    tested integer NOT NULL,
+    numerator integer,
+    status public.coachip_cell_status NOT NULL,
+    grader_model text NOT NULL,
+    framework_version text NOT NULL,
+    pipeline_version text NOT NULL,
+    job_run_id uuid NOT NULL,
+    computed_at timestamp with time zone NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_result_cells_check CHECK (((status = 'ok'::public.coachip_cell_status) = (numerator IS NOT NULL))),
+    CONSTRAINT coachip_result_cells_check1 CHECK (((status <> 'ok'::public.coachip_cell_status) OR (tested >= 5))),
+    CONSTRAINT coachip_result_cells_check2 CHECK (((numerator IS NULL) OR (numerator <= tested))),
+    CONSTRAINT coachip_result_cells_framework_version_check CHECK ((framework_version ~ '^(lp_fidelity|fico_v3|fico_v4|fico17|coachip_detector|egra|code)(:[A-Za-z0-9._-]+)?$'::text)),
+    CONSTRAINT coachip_result_cells_grade_check CHECK (((grade >= 1) AND (grade <= 5))),
+    CONSTRAINT coachip_result_cells_grader_model_check CHECK (((length(grader_model) >= 1) AND (length(grader_model) <= 120))),
+    CONSTRAINT coachip_result_cells_numerator_check CHECK (((numerator IS NULL) OR (numerator >= 0))),
+    CONSTRAINT coachip_result_cells_pipeline_version_check CHECK ((pipeline_version ~ '^coachip-[0-9]+\.[0-9]+\.[0-9]+$'::text)),
+    CONSTRAINT coachip_result_cells_tested_check CHECK ((tested >= 0))
+);
+
+
+--
+-- Name: coachip_rm_note_schools; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_rm_note_schools (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    rm_note_id uuid NOT NULL,
+    school_id uuid NOT NULL,
+    "position" smallint NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_rm_note_schools_position_check CHECK ((("position" >= 1) AND ("position" <= 3)))
+);
+
+
+--
+-- Name: coachip_rm_notes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_rm_notes (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    rm_user_id uuid NOT NULL,
+    coach_user_id uuid NOT NULL,
+    sector text NOT NULL,
+    w_id text NOT NULL,
+    template_id text NOT NULL,
+    body_en text NOT NULL,
+    body_ur text NOT NULL,
+    due_on date NOT NULL,
+    status public.coachip_note_status DEFAULT 'sent'::public.coachip_note_status NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_rm_notes_body_en_check CHECK ((length(body_en) <= 600)),
+    CONSTRAINT coachip_rm_notes_body_ur_check CHECK ((length(body_ur) <= 600)),
+    CONSTRAINT coachip_rm_notes_check CHECK ((rm_user_id <> coach_user_id)),
+    CONSTRAINT coachip_rm_notes_sector_check CHECK ((sector = ANY (ARRAY['B.K'::text, 'Sihala'::text, 'Urban-I'::text, 'Nilore'::text, 'Urban-II'::text, 'Tarnol'::text]))),
+    CONSTRAINT coachip_rm_notes_template_id_check CHECK ((template_id ~ '^RM-T[0-9]+$'::text))
+);
+
+
+--
+-- Name: coachip_rollups; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_rollups (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    scope_kind public.coachip_scope_kind NOT NULL,
+    coach_user_id uuid,
+    school_id uuid,
+    sector text,
+    scope_id text GENERATED ALWAYS AS (COALESCE((coach_user_id)::text, (school_id)::text, sector)) STORED,
+    w_id text NOT NULL,
+    window_start date NOT NULL,
+    window_end date NOT NULL,
+    window_weeks smallint NOT NULL,
+    numerator integer NOT NULL,
+    denominator integer NOT NULL,
+    numerator_observed integer DEFAULT 0 NOT NULL,
+    denominator_observed integer DEFAULT 0 NOT NULL,
+    teacher_count integer NOT NULL,
+    coach_count integer DEFAULT 1 NOT NULL,
+    coaches_with_5plus integer DEFAULT 1 NOT NULL,
+    excluded_mismatch integer DEFAULT 0 NOT NULL,
+    excluded_unusable integer DEFAULT 0 NOT NULL,
+    excluded_duplicate integer DEFAULT 0 NOT NULL,
+    excluded_failed integer DEFAULT 0 NOT NULL,
+    recordings integer DEFAULT 0 NOT NULL,
+    recordings_linked integer DEFAULT 0 NOT NULL,
+    stat_kind public.coachip_stat_kind,
+    stat_unit public.coachip_stat_unit,
+    stat_value numeric(6,1),
+    stat_base integer,
+    rank smallint,
+    product numeric(6,4),
+    is_hysteresis_applied boolean DEFAULT false NOT NULL,
+    grader_model text NOT NULL,
+    framework_version text NOT NULL,
+    pipeline_version text NOT NULL,
+    status public.coachip_status NOT NULL,
+    job_run_id uuid NOT NULL,
+    computed_at timestamp with time zone NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_rollups_check CHECK ((((scope_kind = 'coach'::public.coachip_scope_kind) AND (coach_user_id IS NOT NULL) AND (school_id IS NULL) AND (sector IS NULL)) OR ((scope_kind = 'school'::public.coachip_scope_kind) AND (school_id IS NOT NULL) AND (coach_user_id IS NULL) AND (sector IS NULL)) OR ((scope_kind = 'sector'::public.coachip_scope_kind) AND (sector IS NOT NULL) AND (coach_user_id IS NULL) AND (school_id IS NULL)))),
+    CONSTRAINT coachip_rollups_check1 CHECK (((numerator <= denominator) AND (numerator_observed <= numerator) AND (denominator_observed <= denominator))),
+    CONSTRAINT coachip_rollups_check2 CHECK ((recordings_linked <= recordings)),
+    CONSTRAINT coachip_rollups_check3 CHECK ((window_end = (window_start + ((7 * window_weeks) - 1)))),
+    CONSTRAINT coachip_rollups_check4 CHECK ((((stat_kind IS NULL) = (stat_value IS NULL)) AND ((stat_kind IS NULL) = (stat_base IS NULL)) AND ((stat_kind IS NULL) = (stat_unit IS NULL)))),
+    CONSTRAINT coachip_rollups_check5 CHECK (((status <> 'ok'::public.coachip_status) OR (scope_kind <> 'sector'::public.coachip_scope_kind) OR ((denominator >= 40) AND (coaches_with_5plus >= 3)))),
+    CONSTRAINT coachip_rollups_check6 CHECK (((status <> 'ok'::public.coachip_status) OR (scope_kind <> 'coach'::public.coachip_scope_kind) OR (denominator >= 20))),
+    CONSTRAINT coachip_rollups_check7 CHECK (((rank IS NULL) OR (status = 'ok'::public.coachip_status))),
+    CONSTRAINT coachip_rollups_coach_count_check CHECK ((coach_count >= 0)),
+    CONSTRAINT coachip_rollups_coaches_with_5plus_check CHECK ((coaches_with_5plus >= 0)),
+    CONSTRAINT coachip_rollups_denominator_check CHECK ((denominator >= 0)),
+    CONSTRAINT coachip_rollups_denominator_observed_check CHECK ((denominator_observed >= 0)),
+    CONSTRAINT coachip_rollups_excluded_duplicate_check CHECK ((excluded_duplicate >= 0)),
+    CONSTRAINT coachip_rollups_excluded_failed_check CHECK ((excluded_failed >= 0)),
+    CONSTRAINT coachip_rollups_excluded_mismatch_check CHECK ((excluded_mismatch >= 0)),
+    CONSTRAINT coachip_rollups_excluded_unusable_check CHECK ((excluded_unusable >= 0)),
+    CONSTRAINT coachip_rollups_framework_version_check CHECK ((framework_version ~ '^(lp_fidelity|fico_v3|fico_v4|fico17|coachip_detector|egra|code)(:[A-Za-z0-9._-]+)?$'::text)),
+    CONSTRAINT coachip_rollups_grader_model_check CHECK (((length(grader_model) >= 1) AND (length(grader_model) <= 120))),
+    CONSTRAINT coachip_rollups_numerator_check CHECK ((numerator >= 0)),
+    CONSTRAINT coachip_rollups_numerator_observed_check CHECK ((numerator_observed >= 0)),
+    CONSTRAINT coachip_rollups_pipeline_version_check CHECK ((pipeline_version ~ '^coachip-[0-9]+\.[0-9]+\.[0-9]+$'::text)),
+    CONSTRAINT coachip_rollups_product_check CHECK (((product IS NULL) OR (product >= (0)::numeric))),
+    CONSTRAINT coachip_rollups_rank_check CHECK (((rank IS NULL) OR (rank = ANY (ARRAY[1, 2])))),
+    CONSTRAINT coachip_rollups_recordings_check CHECK ((recordings >= 0)),
+    CONSTRAINT coachip_rollups_recordings_linked_check CHECK ((recordings_linked >= 0)),
+    CONSTRAINT coachip_rollups_sector_check CHECK (((sector IS NULL) OR (sector = ANY (ARRAY['B.K'::text, 'Sihala'::text, 'Urban-I'::text, 'Nilore'::text, 'Urban-II'::text, 'Tarnol'::text])))),
+    CONSTRAINT coachip_rollups_stat_base_check CHECK (((stat_base IS NULL) OR (stat_base >= 0))),
+    CONSTRAINT coachip_rollups_teacher_count_check CHECK ((teacher_count >= 0)),
+    CONSTRAINT coachip_rollups_window_start_check CHECK ((EXTRACT(isodow FROM window_start) = (1)::numeric)),
+    CONSTRAINT coachip_rollups_window_weeks_check CHECK ((window_weeks = ANY (ARRAY[4, 8])))
+);
+
+
+--
+-- Name: coachip_session_facts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_session_facts (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    session_id uuid NOT NULL,
+    teacher_key text NOT NULL,
+    school_id uuid NOT NULL,
+    sector text NOT NULL,
+    recorded_at timestamp with time zone NOT NULL,
+    is_observed boolean NOT NULL,
+    job_run_id uuid NOT NULL,
+    grader_model text NOT NULL,
+    framework_version text NOT NULL,
+    pipeline_version text NOT NULL,
+    input_hash text NOT NULL,
+    status public.coachip_status NOT NULL,
+    failure_class public.coachip_failure_class,
+    is_mismatch boolean NOT NULL,
+    is_unusable boolean NOT NULL,
+    is_duplicate boolean NOT NULL,
+    duplicate_of_session_id uuid,
+    is_lp_linked boolean NOT NULL,
+    subject text,
+    grade smallint,
+    lesson_type text,
+    audio_s integer,
+    ends_at_s integer,
+    last_stamp_s integer,
+    last_done_s integer,
+    is_short_of_audio boolean,
+    is_ran_out_of_time boolean,
+    is_time_remained boolean,
+    is_sent_home boolean,
+    is_stamped boolean DEFAULT true NOT NULL,
+    computed_at timestamp with time zone NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_session_facts_audio_s_check CHECK (((audio_s IS NULL) OR (audio_s >= 0))),
+    CONSTRAINT coachip_session_facts_check CHECK ((is_duplicate = (duplicate_of_session_id IS NOT NULL))),
+    CONSTRAINT coachip_session_facts_check1 CHECK ((duplicate_of_session_id IS DISTINCT FROM session_id)),
+    CONSTRAINT coachip_session_facts_check2 CHECK (((status = 'failed'::public.coachip_status) = (failure_class IS NOT NULL))),
+    CONSTRAINT coachip_session_facts_check3 CHECK (((status <> 'mismatch'::public.coachip_status) OR is_mismatch)),
+    CONSTRAINT coachip_session_facts_check4 CHECK (((is_ran_out_of_time IS NULL) OR ((is_time_remained IS NOT NULL) AND (is_ran_out_of_time <> is_time_remained)))),
+    CONSTRAINT coachip_session_facts_ends_at_s_check CHECK (((ends_at_s IS NULL) OR (ends_at_s >= 0))),
+    CONSTRAINT coachip_session_facts_framework_version_check CHECK ((framework_version ~ '^(lp_fidelity|fico_v3|fico_v4|fico17|coachip_detector|egra|code)(:[A-Za-z0-9._-]+)?$'::text)),
+    CONSTRAINT coachip_session_facts_grade_check CHECK (((grade IS NULL) OR ((grade >= 1) AND (grade <= 12)))),
+    CONSTRAINT coachip_session_facts_grader_model_check CHECK (((length(grader_model) >= 1) AND (length(grader_model) <= 120))),
+    CONSTRAINT coachip_session_facts_input_hash_check CHECK ((input_hash ~ '^[0-9a-f]{64}$'::text)),
+    CONSTRAINT coachip_session_facts_last_done_s_check CHECK (((last_done_s IS NULL) OR (last_done_s >= 0))),
+    CONSTRAINT coachip_session_facts_last_stamp_s_check CHECK (((last_stamp_s IS NULL) OR (last_stamp_s >= 0))),
+    CONSTRAINT coachip_session_facts_lesson_type_check CHECK (((lesson_type IS NULL) OR (lesson_type = ANY (ARRAY['literacy_phonics'::text, 'literacy_text'::text, 'maths'::text, 'other'::text])))),
+    CONSTRAINT coachip_session_facts_pipeline_version_check CHECK ((pipeline_version ~ '^coachip-[0-9]+\.[0-9]+\.[0-9]+$'::text)),
+    CONSTRAINT coachip_session_facts_sector_check CHECK ((sector = ANY (ARRAY['B.K'::text, 'Sihala'::text, 'Urban-I'::text, 'Nilore'::text, 'Urban-II'::text, 'Tarnol'::text]))),
+    CONSTRAINT coachip_session_facts_subject_check CHECK (((subject IS NULL) OR (length(subject) <= 40))),
+    CONSTRAINT coachip_session_facts_teacher_key_check CHECK ((teacher_key ~ '^[0-9a-f]{16}$'::text))
+);
+
+
+--
+-- Name: coachip_session_signals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_session_signals (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    fact_id uuid NOT NULL,
+    session_id uuid NOT NULL,
+    w_id text NOT NULL,
+    source public.coachip_signal_source NOT NULL,
+    is_in_denominator boolean NOT NULL,
+    is_hit boolean NOT NULL,
+    value smallint,
+    stamp_s integer,
+    model_run_id uuid,
+    status public.coachip_status NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_session_signals_check CHECK ((is_in_denominator OR (NOT is_hit))),
+    CONSTRAINT coachip_session_signals_check1 CHECK (((source <> 'coachip_detector'::public.coachip_signal_source) OR (model_run_id IS NOT NULL))),
+    CONSTRAINT coachip_session_signals_stamp_s_check CHECK (((stamp_s IS NULL) OR (stamp_s >= 0)))
+);
+
+
+--
+-- Name: coachip_session_steps; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_session_steps (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    fact_id uuid NOT NULL,
+    ordinal smallint NOT NULL,
+    move_id text NOT NULL,
+    phase text NOT NULL,
+    verdict public.coachip_step_verdict NOT NULL,
+    is_counted boolean NOT NULL,
+    from_s integer,
+    to_s integer,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_session_steps_check CHECK (((from_s IS NULL) = (to_s IS NULL))),
+    CONSTRAINT coachip_session_steps_check1 CHECK (((to_s IS NULL) OR (to_s > from_s))),
+    CONSTRAINT coachip_session_steps_from_s_check CHECK (((from_s IS NULL) OR (from_s >= 0))),
+    CONSTRAINT coachip_session_steps_move_id_check CHECK ((move_id ~ '^m[0-9]{1,2}$'::text)),
+    CONSTRAINT coachip_session_steps_ordinal_check CHECK ((ordinal >= 1)),
+    CONSTRAINT coachip_session_steps_phase_check CHECK ((phase ~ '^[a-z_]+$'::text))
+);
+
+
+--
+-- Name: coachip_step_checks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_step_checks (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    step_id uuid NOT NULL,
+    session_id uuid NOT NULL,
+    seq smallint NOT NULL,
+    hit public.coachip_check_hit NOT NULL,
+    recorded_at timestamp with time zone NOT NULL,
+    job_run_id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_step_checks_seq_check CHECK (((seq >= 1) AND (seq <= 3)))
+);
+
+
+--
+-- Name: coachip_steps; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_steps (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    coach_user_id uuid NOT NULL,
+    scope public.coachip_scope_kind NOT NULL,
+    code_id uuid,
+    school_id uuid,
+    sector text,
+    w_id text NOT NULL,
+    i_id text NOT NULL,
+    source_session_id uuid,
+    source_moment_id uuid,
+    rm_note_id uuid,
+    set_at timestamp with time zone DEFAULT now() NOT NULL,
+    check_by date NOT NULL,
+    check_by_rule text NOT NULL,
+    visit_schedule_id uuid,
+    status public.coachip_step_status DEFAULT 'open'::public.coachip_step_status NOT NULL,
+    coach_tick public.coachip_tick DEFAULT 'pending'::public.coachip_tick NOT NULL,
+    checked_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_steps_check CHECK ((check_by >= (((set_at AT TIME ZONE 'Asia/Karachi'::text))::date + 7))),
+    CONSTRAINT coachip_steps_check1 CHECK (((check_by_rule <> '14_days'::text) OR (check_by = (((set_at AT TIME ZONE 'Asia/Karachi'::text))::date + 14)))),
+    CONSTRAINT coachip_steps_check2 CHECK (((check_by_rule = 'visit'::text) = (visit_schedule_id IS NOT NULL))),
+    CONSTRAINT coachip_steps_check3 CHECK ((((scope = 'coach'::public.coachip_scope_kind) AND (code_id IS NOT NULL) AND (school_id IS NOT NULL)) OR ((scope = 'school'::public.coachip_scope_kind) AND (code_id IS NULL) AND (school_id IS NOT NULL)) OR ((scope = 'sector'::public.coachip_scope_kind) AND (code_id IS NULL) AND (sector IS NOT NULL)))),
+    CONSTRAINT coachip_steps_check4 CHECK (((coach_tick = 'pending'::public.coachip_tick) = (checked_at IS NULL))),
+    CONSTRAINT coachip_steps_check_by_rule_check CHECK ((check_by_rule = ANY (ARRAY['visit'::text, '14_days'::text]))),
+    CONSTRAINT coachip_steps_sector_check CHECK (((sector IS NULL) OR (sector = ANY (ARRAY['B.K'::text, 'Sihala'::text, 'Urban-I'::text, 'Nilore'::text, 'Urban-II'::text, 'Tarnol'::text]))))
+);
+
+
+--
+-- Name: coachip_teacher_codes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_teacher_codes (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    coach_user_id uuid NOT NULL,
+    teacher_key text NOT NULL,
+    ordinal integer NOT NULL,
+    code text GENERATED ALWAYS AS (('T-'::text || lpad((ordinal)::text, 2, '0'::text))) STORED,
+    assigned_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_teacher_codes_ordinal_check CHECK ((ordinal > 0)),
+    CONSTRAINT coachip_teacher_codes_teacher_key_check CHECK ((teacher_key ~ '^[0-9a-f]{16}$'::text))
+);
+
+
+--
+-- Name: coachip_weakness_signals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_weakness_signals (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    w_id text NOT NULL,
+    source public.coachip_signal_source NOT NULL,
+    indicator_id text NOT NULL,
+    scale_min smallint,
+    scale_max smallint,
+    hit_rule text NOT NULL,
+    role public.coachip_signal_role NOT NULL,
+    crosswalk_version text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_weakness_signals_check CHECK (((scale_min IS NULL) OR (scale_max > scale_min))),
+    CONSTRAINT coachip_weakness_signals_hit_rule_check CHECK (((length(hit_rule) >= 1) AND (length(hit_rule) <= 200))),
+    CONSTRAINT coachip_weakness_signals_indicator_id_check CHECK ((indicator_id ~ '^([A-F][0-9]{1,2}|phase:[a-z_|]+|(code|flag):[a-z_]+|E[0-9]{1,2}|M[0-9]|-)$'::text))
+);
+
+
+--
+-- Name: coachip_weaknesses; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.coachip_weaknesses (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    w_id text NOT NULL,
+    parent_w_id text,
+    primary_source public.coachip_signal_source NOT NULL,
+    pedagogical_weight numeric(3,2) NOT NULL,
+    is_s1_eligible boolean NOT NULL,
+    is_s7 boolean NOT NULL,
+    is_cause_line boolean DEFAULT false NOT NULL,
+    short_name_en text NOT NULL,
+    short_name_ur text NOT NULL,
+    library_version text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT coachip_weaknesses_check CHECK ((parent_w_id IS DISTINCT FROM w_id)),
+    CONSTRAINT coachip_weaknesses_pedagogical_weight_check CHECK (((pedagogical_weight >= (0)::numeric) AND (pedagogical_weight <= (1)::numeric))),
+    CONSTRAINT coachip_weaknesses_short_name_en_check CHECK (((length(short_name_en) >= 1) AND (length(short_name_en) <= 60))),
+    CONSTRAINT coachip_weaknesses_short_name_ur_check CHECK (((length(short_name_ur) >= 1) AND (length(short_name_ur) <= 60))),
+    CONSTRAINT coachip_weaknesses_w_id_check CHECK ((w_id ~ '^W-[A-Z0-9-]+$'::text))
 );
 
 
@@ -4765,10 +6558,74 @@ CREATE TABLE public.lp_feedback (
     useful_component text,
     used_in_class text,
     lp612_segment_id text,
+    assessment_paper_id uuid,
     CONSTRAINT lp_feedback_reason_polarity_check CHECK ((reason_polarity = ANY (ARRAY['liked'::text, 'disliked'::text, 'unknown'::text]))),
     CONSTRAINT lp_feedback_trigger_mode_check CHECK ((trigger_mode = ANY (ARRAY['after_voice_note'::text, 'after_pdf_only'::text, 'in_app'::text]))),
     CONSTRAINT lp_feedback_used_in_class_chk CHECK (((used_in_class IS NULL) OR (used_in_class = ANY (ARRAY['taught'::text, 'planned'::text, 'not_yet'::text])))),
     CONSTRAINT lp_feedback_useful_component_check CHECK ((useful_component = ANY (ARRAY['lp_only'::text, 'voicenote_only'::text, 'both'::text])))
+);
+
+
+--
+-- Name: merge_log; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.merge_log (
+    id bigint NOT NULL,
+    loose_id uuid NOT NULL,
+    candidate_id uuid NOT NULL,
+    teacher_id uuid NOT NULL,
+    decided_at timestamp with time zone DEFAULT now() NOT NULL,
+    decision text NOT NULL,
+    source text NOT NULL,
+    tier text,
+    CONSTRAINT merge_log_decision_check CHECK ((decision = ANY (ARRAY['same'::text, 'no'::text, 'undo'::text]))),
+    CONSTRAINT merge_log_source_check CHECK ((source = ANY (ARRAY['queue'::text, 'class_tab'::text, 'job'::text]))),
+    CONSTRAINT merge_log_tier_check CHECK ((tier = ANY (ARRAY['roster_unique_with_loose'::text, 'probable'::text])))
+);
+
+
+--
+-- Name: merge_log_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.merge_log_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: merge_log_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.merge_log_id_seq OWNED BY public.merge_log.id;
+
+
+--
+-- Name: message_ledger; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.message_ledger (
+    day date NOT NULL,
+    trigger text NOT NULL,
+    class_id uuid,
+    initiated text NOT NULL,
+    recipient text NOT NULL,
+    count integer DEFAULT 0 NOT NULL,
+    usd numeric(10,4) DEFAULT 0 NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    minutes numeric(10,2) DEFAULT 0 NOT NULL,
+    capped integer DEFAULT 0 NOT NULL,
+    CONSTRAINT message_ledger_capped_check CHECK ((capped >= 0)),
+    CONSTRAINT message_ledger_count_check CHECK ((count >= 0)),
+    CONSTRAINT message_ledger_initiated_check CHECK ((initiated = ANY (ARRAY['user'::text, 'bot'::text]))),
+    CONSTRAINT message_ledger_minutes_check CHECK ((minutes >= (0)::numeric)),
+    CONSTRAINT message_ledger_no_bot_to_family CHECK ((NOT ((initiated = 'bot'::text) AND (recipient = 'family'::text)))),
+    CONSTRAINT message_ledger_recipient_check CHECK ((recipient = ANY (ARRAY['family'::text, 'teacher'::text]))),
+    CONSTRAINT message_ledger_trigger_check CHECK ((trigger = ANY (ARRAY['home_reply'::text, 'bind_reply'::text, 'guest_reply'::text, 'class_link'::text, 'class_round'::text, 'teacher_queue'::text, 'teacher_refusal'::text])))
 );
 
 
@@ -4896,7 +6753,7 @@ CREATE TABLE public.users (
     id uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     phone_number character varying(64) NOT NULL,
     name character varying(100),
-    grades_taught character varying(100),
+    grades_taught character varying(255),
     registration_completed boolean DEFAULT false,
     registration_started_at timestamp without time zone,
     registration_completed_at timestamp without time zone,
@@ -4935,14 +6792,9 @@ CREATE TABLE public.users (
     conversation_state_expires_at timestamp with time zone,
     teacher_level character varying(16)[],
     teacher_level_updated_at timestamp with time zone,
-    merged_into uuid,
     deleted_at timestamp with time zone,
     deleted_reason text,
-    deleted_by text,
-    training_bands character varying(16)[],
-    training_bands_updated_at timestamp with time zone,
-    CONSTRAINT users_merged_into_not_self CHECK (((merged_into IS NULL) OR (merged_into <> id))),
-    CONSTRAINT users_role_check CHECK (((role)::text = ANY ((ARRAY['teacher'::character varying, 'principal'::character varying, 'coach'::character varying, 'unregistered'::character varying])::text[])))
+    deleted_by text
 );
 
 
@@ -5150,13 +7002,6 @@ CREATE MATERIALIZED VIEW public.mv_dashboard_stats_by_country AS
 
 
 --
--- Name: MATERIALIZED VIEW mv_dashboard_stats_by_country; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON MATERIALIZED VIEW public.mv_dashboard_stats_by_country IS 'Country stats for the NIETE portal, refreshed concurrently every 5 minutes. total_lesson_plans = lesson_plan_requests rows asked before the lifecycle (source IS NULL) + lifecycle asks delivered (delivered_at IS NOT NULL). Activity tables are counted per user before the join (V1.6.11).';
-
-
---
 -- Name: mv_retention_cohorts; Type: MATERIALIZED VIEW; Schema: public; Owner: -
 --
 
@@ -5251,6 +7096,89 @@ CREATE MATERIALIZED VIEW public.mv_retention_cohorts AS
 
 
 --
+-- Name: niete_coaching_ab_assignment; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.niete_coaching_ab_assignment (
+    school_id uuid NOT NULL,
+    ab_group text NOT NULL,
+    block text,
+    seed text NOT NULL,
+    drawn_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT niete_coaching_ab_assignment_ab_group_check CHECK ((ab_group = ANY (ARRAY['A'::text, 'B'::text, 'C'::text, 'D'::text])))
+);
+
+
+--
+-- Name: niete_fln_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.niete_fln_events (
+    id bigint NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    user_key text NOT NULL,
+    kind text NOT NULL,
+    plan_ref text,
+    clip text,
+    ms integer,
+    result text,
+    ua_class text,
+    CONSTRAINT niete_fln_events_kind_check CHECK ((kind = ANY (ARRAY['share'::text, 'link_copy'::text, 'open_link'::text, 'send'::text])))
+);
+
+
+--
+-- Name: niete_fln_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.niete_fln_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: niete_fln_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.niete_fln_events_id_seq OWNED BY public.niete_fln_events.id;
+
+
+--
+-- Name: niete_gb_lp_renders; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.niete_gb_lp_renders (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    segment_id text NOT NULL,
+    lang text NOT NULL,
+    template_version text NOT NULL,
+    status text DEFAULT 'authoring'::text NOT NULL,
+    r2_key text,
+    page_count integer,
+    model_used text,
+    lint_clean boolean,
+    lint_fails jsonb,
+    timings jsonb,
+    error_code text,
+    error_detail text,
+    waiters jsonb DEFAULT '[]'::jsonb NOT NULL,
+    requested_by uuid,
+    correlation_id text,
+    started_at timestamp with time zone DEFAULT now() NOT NULL,
+    picked_up_at timestamp with time zone,
+    completed_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT niete_gb_lp_renders_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
+    CONSTRAINT niete_gb_lp_renders_r2_key_check CHECK (((r2_key IS NULL) OR (r2_key ~~ 'gb-lp/%'::text))),
+    CONSTRAINT niete_gb_lp_renders_status_check CHECK ((status = ANY (ARRAY['authoring'::text, 'ready'::text, 'failed'::text])))
+);
+
+
+--
 -- Name: niete_lp612_deliveries; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -5264,42 +7192,11 @@ CREATE TABLE public.niete_lp612_deliveries (
     surface text DEFAULT 'whatsapp'::text NOT NULL,
     delivered_at timestamp with time zone DEFAULT now() NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    notice_seen_at timestamp with time zone,
+    notice_opened_at timestamp with time zone,
     request_id uuid,
     CONSTRAINT niete_lp612_deliveries_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
     CONSTRAINT niete_lp612_deliveries_surface_check CHECK ((surface = ANY (ARRAY['whatsapp'::text, 'portal'::text, 'backfill'::text])))
-);
-
-
---
--- Name: niete_lp_own_units; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.niete_lp_own_units (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    user_id uuid NOT NULL,
-    class_id uuid,
-    book_stem text,
-    grade smallint NOT NULL,
-    subject text NOT NULL,
-    start_kind text NOT NULL,
-    chapter_from smallint,
-    chapter_to smallint,
-    goals text[],
-    period_minutes smallint NOT NULL,
-    pace text NOT NULL,
-    outline jsonb NOT NULL,
-    status text DEFAULT 'active'::text NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    deleted_at timestamp with time zone,
-    CONSTRAINT niete_lp_own_units_book_range CHECK (((start_kind <> 'book'::text) OR ((chapter_from IS NOT NULL) AND (chapter_to >= chapter_from)))),
-    CONSTRAINT niete_lp_own_units_book CHECK (((start_kind <> 'book'::text) OR (book_stem IS NOT NULL))),
-    CONSTRAINT niete_lp_own_units_goals CHECK (((start_kind <> 'goals'::text) OR ((cardinality(goals) >= 2) AND (cardinality(goals) <= 8) AND (book_stem IS NULL) AND (chapter_from IS NULL)))),
-    CONSTRAINT niete_lp_own_units_grade_check CHECK (((grade >= 1) AND (grade <= 12))),
-    CONSTRAINT niete_lp_own_units_pace_check CHECK ((pace = ANY (ARRAY['recommended'::text, 'slower'::text, 'faster'::text]))),
-    CONSTRAINT niete_lp_own_units_period_minutes_check CHECK (((period_minutes >= 20) AND (period_minutes <= 90))),
-    CONSTRAINT niete_lp_own_units_start_kind_check CHECK ((start_kind = ANY (ARRAY['book'::text, 'goals'::text]))),
-    CONSTRAINT niete_lp_own_units_status_check CHECK ((status = ANY (ARRAY['active'::text, 'done'::text, 'archived'::text])))
 );
 
 
@@ -5329,11 +7226,32 @@ CREATE TABLE public.niete_lp612_own_plans (
     parent_own_id uuid,
     edit_round smallint,
     edit_request jsonb,
+    review_score numeric(4,1),
+    review_pass boolean,
+    review_items jsonb,
+    review_model text,
+    reviewed_at timestamp with time zone,
+    library_eligible boolean DEFAULT false NOT NULL,
+    library_decision text,
+    library_decided_by uuid,
+    library_decided_at timestamp with time zone,
+    library_reject_reason text,
+    teacher_rating smallint,
+    teacher_confusing text,
+    teacher_rated_at timestamp with time zone,
     CONSTRAINT niete_lp612_own_plans_edit_round CHECK ((((parent_own_id IS NULL) AND (edit_round IS NULL) AND (edit_request IS NULL)) OR ((parent_own_id IS NOT NULL) AND (edit_round = ANY (ARRAY[1, 2])) AND (edit_request IS NOT NULL)))),
     CONSTRAINT niete_lp612_own_plans_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
+    CONSTRAINT niete_lp612_own_plans_library_decision_values CHECK (((library_decision IS NULL) OR (library_decision = ANY (ARRAY['approved'::text, 'rejected'::text])))),
+    CONSTRAINT niete_lp612_own_plans_library_decision_who CHECK ((((library_decision IS NULL) = (library_decided_at IS NULL)) AND ((library_decision IS NULL) = (library_decided_by IS NULL)))),
+    CONSTRAINT niete_lp612_own_plans_library_needs_pass CHECK (((NOT library_eligible) OR (review_pass IS TRUE))),
+    CONSTRAINT niete_lp612_own_plans_library_reason CHECK (((library_reject_reason IS NULL) OR (library_decision = 'rejected'::text))),
     CONSTRAINT niete_lp612_own_plans_one_parent CHECK (((num_nonnulls(segment_id, lesson_id) = 1) OR ((segment_id IS NULL) AND (lesson_id IS NULL) AND (((answers -> 'unit'::text) ->> 'start'::text) = 'goals'::text)))),
     CONSTRAINT niete_lp612_own_plans_r2_key_check CHECK (((r2_key IS NULL) OR (r2_key ~~ 'lp612/%'::text))),
-    CONSTRAINT niete_lp612_own_plans_status_check CHECK ((status = ANY (ARRAY['authoring'::text, 'ready'::text, 'failed'::text])))
+    CONSTRAINT niete_lp612_own_plans_review_score_range CHECK (((review_score IS NULL) OR ((review_score >= (0)::numeric) AND (review_score <= (100)::numeric)))),
+    CONSTRAINT niete_lp612_own_plans_status_check CHECK ((status = ANY (ARRAY['authoring'::text, 'ready'::text, 'failed'::text]))),
+    CONSTRAINT niete_lp612_own_plans_teacher_confusing CHECK (((teacher_confusing IS NULL) OR ((teacher_rating IS NOT NULL) AND (char_length(teacher_confusing) <= 300)))),
+    CONSTRAINT niete_lp612_own_plans_teacher_rated_when CHECK (((teacher_rating IS NULL) = (teacher_rated_at IS NULL))),
+    CONSTRAINT niete_lp612_own_plans_teacher_rating_range CHECK (((teacher_rating IS NULL) OR ((teacher_rating >= 1) AND (teacher_rating <= 5))))
 );
 
 
@@ -5363,12 +7281,13 @@ CREATE TABLE public.niete_lp612_renders (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     one_screen text,
+    overlay_dropped boolean DEFAULT false NOT NULL,
     picked_up_at timestamp with time zone,
     over_cap boolean DEFAULT false NOT NULL,
     over_time boolean DEFAULT false NOT NULL,
     checkpoint jsonb,
     render_degraded boolean DEFAULT false NOT NULL,
-    overlay_dropped boolean DEFAULT false NOT NULL,
+    lint_version text,
     CONSTRAINT niete_lp612_renders_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
     CONSTRAINT niete_lp612_renders_status_check CHECK ((status = ANY (ARRAY['authoring'::text, 'ready'::text, 'failed'::text])))
 );
@@ -5417,7 +7336,8 @@ CREATE TABLE public.niete_lp612_segments (
     slo_source text,
     section text,
     also_grades integer[] DEFAULT '{}'::integer[] NOT NULL,
-    CONSTRAINT niete_lp612_segments_grade_check CHECK (((grade >= 6) AND (grade <= 12))),
+    curriculum text DEFAULT 'ict'::text NOT NULL,
+    CONSTRAINT niete_lp612_segments_grade_check CHECK (((grade >= 1) AND (grade <= 12))),
     CONSTRAINT niete_lp612_segments_language_check CHECK ((language = ANY (ARRAY['en'::text, 'ur'::text]))),
     CONSTRAINT niete_lp612_segments_lp_type_check CHECK ((lp_type = ANY (ARRAY['content'::text, 'exercise_review'::text, 'assessment'::text, 'practical'::text, 'revision'::text])))
 );
@@ -5473,7 +7393,7 @@ CREATE TABLE public.niete_lp_assets (
     is_current boolean DEFAULT true NOT NULL,
     superseded_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT niete_lp_assets_asset_kind_check CHECK ((asset_kind = ANY (ARRAY['lesson'::text, 'answer_key'::text])))
+    CONSTRAINT niete_lp_assets_asset_kind_check CHECK ((asset_kind = ANY (ARRAY['lesson'::text, 'answer_key'::text, 'card'::text])))
 );
 
 
@@ -5536,10 +7456,58 @@ CREATE TABLE public.niete_lp_opens (
     source text NOT NULL,
     opened_at timestamp with time zone DEFAULT now() NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    lesson_key text,
     CONSTRAINT niete_lp_opens_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
-    CONSTRAINT niete_lp_opens_plan_kind_check CHECK ((plan_kind = ANY (ARRAY['k5'::text, 'g612'::text]))),
+    CONSTRAINT niete_lp_opens_plan_kind_check CHECK ((plan_kind = ANY (ARRAY['k5'::text, 'g612'::text, 'fln'::text]))),
     CONSTRAINT niete_lp_opens_plan_ref_check CHECK (((length(plan_ref) >= 1) AND (length(plan_ref) <= 200))),
     CONSTRAINT niete_lp_opens_source_check CHECK ((source = ANY (ARRAY['viewer'::text, 'external'::text])))
+);
+
+
+--
+-- Name: niete_lp_own_units; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.niete_lp_own_units (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    class_id uuid,
+    book_stem text,
+    grade smallint NOT NULL,
+    subject text NOT NULL,
+    start_kind text NOT NULL,
+    chapter_from smallint,
+    chapter_to smallint,
+    goals text[],
+    period_minutes smallint NOT NULL,
+    pace text NOT NULL,
+    outline jsonb NOT NULL,
+    status text DEFAULT 'active'::text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp with time zone,
+    CONSTRAINT niete_lp_own_units_book CHECK (((start_kind <> 'book'::text) OR (book_stem IS NOT NULL))),
+    CONSTRAINT niete_lp_own_units_book_range CHECK (((start_kind <> 'book'::text) OR ((chapter_from IS NOT NULL) AND (chapter_to >= chapter_from)))),
+    CONSTRAINT niete_lp_own_units_goals CHECK (((start_kind <> 'goals'::text) OR (((cardinality(goals) >= 2) AND (cardinality(goals) <= 8)) AND (book_stem IS NULL) AND (chapter_from IS NULL)))),
+    CONSTRAINT niete_lp_own_units_grade_check CHECK (((grade >= 1) AND (grade <= 12))),
+    CONSTRAINT niete_lp_own_units_pace_check CHECK ((pace = ANY (ARRAY['recommended'::text, 'slower'::text, 'faster'::text]))),
+    CONSTRAINT niete_lp_own_units_period_minutes_check CHECK (((period_minutes >= 20) AND (period_minutes <= 90))),
+    CONSTRAINT niete_lp_own_units_start_kind_check CHECK ((start_kind = ANY (ARRAY['book'::text, 'goals'::text]))),
+    CONSTRAINT niete_lp_own_units_status_check CHECK ((status = ANY (ARRAY['active'::text, 'done'::text, 'archived'::text])))
+);
+
+
+--
+-- Name: niete_topic_nudge_ab_assignment; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.niete_topic_nudge_ab_assignment (
+    school_id uuid NOT NULL,
+    ab_group text NOT NULL,
+    block text,
+    seed text,
+    drawn_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT niete_topic_nudge_ab_assignment_ab_group_check CHECK ((ab_group = ANY (ARRAY['A'::text, 'B'::text])))
 );
 
 
@@ -5999,6 +7967,70 @@ CREATE TABLE public.quiz_answers (
 
 
 --
+-- Name: quiz_attempts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.quiz_attempts (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    session_id uuid,
+    quiz_id uuid,
+    student_id uuid,
+    share_code_id uuid,
+    channel text NOT NULL,
+    status text NOT NULL,
+    correct integer NOT NULL,
+    total integer NOT NULL,
+    answers jsonb NOT NULL,
+    key_version text NOT NULL,
+    items_version text NOT NULL,
+    quiz_source text,
+    quiz_made_at timestamp with time zone,
+    marker_commit text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT quiz_attempts_answers_check CHECK ((jsonb_typeof(answers) = 'array'::text)),
+    CONSTRAINT quiz_attempts_channel_check CHECK ((channel = ANY (ARRAY['web'::text, 'whatsapp'::text, 'video'::text]))),
+    CONSTRAINT quiz_attempts_check CHECK ((total >= correct)),
+    CONSTRAINT quiz_attempts_correct_check CHECK ((correct >= 0)),
+    CONSTRAINT quiz_attempts_status_check CHECK ((status = ANY (ARRAY['completed'::text, 'incomplete'::text])))
+);
+
+
+--
+-- Name: quiz_item_reviews; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.quiz_item_reviews (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    question_id uuid NOT NULL,
+    reason text DEFAULT 'dominant_wrong_option'::text NOT NULL,
+    status text DEFAULT 'open'::text NOT NULL,
+    key_at_flag text NOT NULL,
+    top_wrong_option text,
+    answers_n integer NOT NULL,
+    top_wrong_n integer NOT NULL,
+    right_n integer NOT NULL,
+    first_flagged_on date NOT NULL,
+    last_seen_on date NOT NULL,
+    reviewed_at timestamp with time zone,
+    reviewed_by uuid,
+    review_note text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT qir_nightly_has_wrong CHECK (((reason <> 'dominant_wrong_option'::text) OR (top_wrong_option IS NOT NULL))),
+    CONSTRAINT qir_reviewed_has_when CHECK (((status = 'open'::text) OR (reviewed_at IS NOT NULL))),
+    CONSTRAINT quiz_item_reviews_answers_n_check CHECK ((answers_n >= 0)),
+    CONSTRAINT quiz_item_reviews_key_at_flag_check CHECK ((key_at_flag ~ '^[A-D]$'::text)),
+    CONSTRAINT quiz_item_reviews_reason_check CHECK ((reason = ANY (ARRAY['dominant_wrong_option'::text, 'blind_solve'::text, 'teacher_edit'::text]))),
+    CONSTRAINT quiz_item_reviews_review_note_check CHECK (((review_note IS NULL) OR (char_length(review_note) <= 500))),
+    CONSTRAINT quiz_item_reviews_right_n_check CHECK ((right_n >= 0)),
+    CONSTRAINT quiz_item_reviews_status_check CHECK ((status = ANY (ARRAY['open'::text, 'key_wrong'::text, 'ambiguous'::text, 'key_ok'::text, 'fixed'::text]))),
+    CONSTRAINT quiz_item_reviews_top_wrong_n_check CHECK ((top_wrong_n >= 0)),
+    CONSTRAINT quiz_item_reviews_top_wrong_option_check CHECK ((top_wrong_option ~ '^[A-D]$'::text))
+);
+
+
+--
 -- Name: quiz_questions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6053,8 +8085,10 @@ CREATE TABLE public.quiz_sessions (
     source text DEFAULT 'roster'::text NOT NULL,
     invited_by_student_id uuid,
     device_ref text,
+    helped_by text,
     CONSTRAINT quiz_sessions_current_difficulty_check CHECK (((current_difficulty >= 1) AND (current_difficulty <= 5))),
     CONSTRAINT quiz_sessions_has_identity CHECK (((student_id IS NOT NULL) OR (user_id IS NOT NULL) OR (student_name IS NOT NULL))),
+    CONSTRAINT quiz_sessions_helped_by_chk CHECK ((helped_by = ANY (ARRAY['no_one'::text, 'classmate'::text, 'teacher'::text, 'family'::text]))),
     CONSTRAINT quiz_sessions_mastery_level_check CHECK ((mastery_level = ANY (ARRAY['mastered'::text, 'developing'::text, 'needs_practice'::text]))),
     CONSTRAINT quiz_sessions_source_check CHECK ((source = ANY (ARRAY['roster'::text, 'video_solo'::text, 'share_link'::text]))),
     CONSTRAINT quiz_sessions_status_check CHECK ((status = ANY (ARRAY['invited'::text, 'active'::text, 'in_progress'::text, 'completed'::text, 'incomplete'::text, 'expired'::text, 'cancelled'::text])))
@@ -6082,6 +8116,27 @@ CREATE TABLE public.quiz_share_codes (
     invited_by_student_id uuid,
     parent_share_code_id uuid,
     class_id uuid
+);
+
+
+--
+-- Name: quiz_teacher_edits; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.quiz_teacher_edits (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    quiz_id uuid NOT NULL,
+    question_id uuid NOT NULL,
+    field text NOT NULL,
+    before jsonb,
+    after jsonb,
+    edited_by text DEFAULT 'teacher'::text NOT NULL,
+    edit_v integer NOT NULL,
+    answered boolean DEFAULT false NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT quiz_teacher_edits_edit_v_check CHECK ((edit_v >= 1)),
+    CONSTRAINT quiz_teacher_edits_edited_by_check CHECK ((edited_by = ANY (ARRAY['teacher'::text, 'revert'::text]))),
+    CONSTRAINT quiz_teacher_edits_field_check CHECK ((field = ANY (ARRAY['text'::text, 'option_a'::text, 'option_b'::text, 'option_c'::text, 'option_d'::text, 'key'::text, 'remove'::text])))
 );
 
 
@@ -6169,7 +8224,12 @@ CREATE TABLE public.region_features (
     default_framework text DEFAULT 'oecd'::text,
     supported_languages jsonb DEFAULT '["en"]'::jsonb,
     created_at timestamp with time zone DEFAULT now(),
-    updated_at timestamp with time zone DEFAULT now()
+    updated_at timestamp with time zone DEFAULT now(),
+    organization text,
+    display_name text,
+    sort_order integer,
+    is_active boolean DEFAULT true NOT NULL,
+    book_keys text[]
 );
 
 
@@ -6190,6 +8250,34 @@ CREATE TABLE public.release_notes (
     created_at timestamp with time zone DEFAULT now(),
     published_at timestamp with time zone,
     created_by character varying(100) DEFAULT 'release-notes-agent'::character varying
+);
+
+
+--
+-- Name: sample_ping_consents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sample_ping_consents (
+    binding_id uuid NOT NULL,
+    consent_v smallint NOT NULL,
+    consented_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT sample_ping_consents_consent_v_check CHECK ((consent_v >= 1))
+);
+
+
+--
+-- Name: sample_pings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sample_pings (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    term_code text NOT NULL,
+    phone_tomb text NOT NULL,
+    class_id uuid,
+    state text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    sent_at timestamp with time zone,
+    CONSTRAINT sample_pings_state_check CHECK ((state = ANY (ARRAY['reserved'::text, 'sent'::text, 'failed'::text])))
 );
 
 
@@ -6219,7 +8307,8 @@ CREATE TABLE public.schools (
     source_school_id bigint,
     source_system text,
     is_active boolean DEFAULT true NOT NULL,
-    is_probable_test boolean DEFAULT false NOT NULL
+    is_probable_test boolean DEFAULT false NOT NULL,
+    district text
 );
 
 
@@ -6242,6 +8331,151 @@ CREATE TABLE public.shifts (
     code text NOT NULL,
     sort_order smallint DEFAULT 0 NOT NULL,
     is_active boolean DEFAULT true NOT NULL
+);
+
+
+--
+-- Name: story_books; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.story_books (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    source_id text,
+    slug text NOT NULL,
+    title text NOT NULL,
+    grade smallint NOT NULL,
+    lang text NOT NULL,
+    slo text,
+    slo_english text,
+    author text,
+    illustrator text,
+    pages smallint DEFAULT 0 NOT NULL,
+    cover_file text,
+    cover_w smallint,
+    cover_h smallint,
+    pdf_r2_key text,
+    minutes numeric(4,1),
+    status text DEFAULT 'draft'::text NOT NULL,
+    featured_rank smallint,
+    questions_sprite jsonb,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now(),
+    CONSTRAINT story_books_grade_check CHECK (((grade >= 1) AND (grade <= 5))),
+    CONSTRAINT story_books_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
+    CONSTRAINT story_books_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'ready'::text, 'off'::text])))
+);
+
+
+--
+-- Name: story_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.story_events (
+    id bigint NOT NULL,
+    at timestamp with time zone DEFAULT now() NOT NULL,
+    child_id uuid,
+    hub_token_hash text,
+    book_id uuid NOT NULL,
+    page_n smallint,
+    event text NOT NULL,
+    data jsonb DEFAULT '{}'::jsonb NOT NULL,
+    CONSTRAINT story_events_event_check CHECK ((event = ANY (ARRAY['story_opened'::text, 'story_page_listened'::text, 'story_page_read'::text, 'story_questions_done'::text, 'story_done'::text, 'story_shared'::text])))
+);
+
+
+--
+-- Name: story_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.story_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: story_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.story_events_id_seq OWNED BY public.story_events.id;
+
+
+--
+-- Name: story_page_voices; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.story_page_voices (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    page_id uuid NOT NULL,
+    lang text NOT NULL,
+    provider text NOT NULL,
+    voice text NOT NULL,
+    model text,
+    audio_key text NOT NULL,
+    timing_key text,
+    ms integer NOT NULL,
+    timings jsonb NOT NULL,
+    timing_source text NOT NULL,
+    wpm numeric(5,1),
+    drift_ms_mean numeric(6,1),
+    drift_ms_max numeric(6,1),
+    wer numeric(4,3),
+    cost_usd numeric(8,5),
+    is_current boolean DEFAULT true NOT NULL,
+    created_at timestamp with time zone DEFAULT now(),
+    quality text,
+    CONSTRAINT story_page_voices_quality_check CHECK ((quality = 'low'::text)),
+    CONSTRAINT story_page_voices_timing_source_check CHECK ((timing_source = ANY (ARRAY['provider'::text, 'stt_align'::text, 'provider+stt'::text, 'forced_align'::text])))
+);
+
+
+--
+-- Name: story_pages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.story_pages (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    book_id uuid NOT NULL,
+    n smallint NOT NULL,
+    image_file text NOT NULL,
+    image_w smallint NOT NULL,
+    image_h smallint NOT NULL,
+    text text DEFAULT ''::text NOT NULL,
+    words jsonb DEFAULT '[]'::jsonb NOT NULL,
+    text_band jsonb,
+    lines jsonb,
+    boxes_ok boolean DEFAULT false NOT NULL,
+    text_source text,
+    confidence numeric(3,2),
+    is_picture boolean DEFAULT false NOT NULL,
+    watermark boolean DEFAULT false NOT NULL,
+    CONSTRAINT story_pages_n_check CHECK ((n >= 1)),
+    CONSTRAINT story_pages_text_source_check CHECK ((text_source = ANY (ARRAY['pdf'::text, 'read+boxes'::text, 'read'::text])))
+);
+
+
+--
+-- Name: story_questions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.story_questions (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    book_id uuid NOT NULL,
+    n smallint NOT NULL,
+    kind text NOT NULL,
+    q text NOT NULL,
+    options jsonb NOT NULL,
+    answer_i smallint NOT NULL,
+    page_ref smallint,
+    review_status text DEFAULT 'draft'::text NOT NULL,
+    reviewer_note text,
+    audio jsonb,
+    CONSTRAINT story_questions_answer_i_check CHECK ((answer_i >= 0)),
+    CONSTRAINT story_questions_kind_check CHECK ((kind = ANY (ARRAY['literal'::text, 'inference'::text, 'vocab'::text]))),
+    CONSTRAINT story_questions_n_check CHECK (((n >= 1) AND (n <= 5))),
+    CONSTRAINT story_questions_review_status_check CHECK ((review_status = ANY (ARRAY['draft'::text, 'reviewed'::text, 'rejected'::text])))
 );
 
 
@@ -6325,6 +8559,9 @@ CREATE TABLE public.student_videos (
     clean_chapter text,
     clean_title text,
     superseded_by uuid,
+    title_ur text,
+    chapter_ur text,
+    language text,
     CONSTRAINT student_videos_superseded_by_not_self CHECK (((superseded_by IS NULL) OR (superseded_by <> id)))
 );
 
@@ -6348,13 +8585,14 @@ CREATE TABLE public.students (
     phone text,
     self_reported_class text,
     enrolled_by_user_id uuid,
+    import_run_id text,
     school_id uuid,
     admission_no text,
     date_of_birth date,
     status text DEFAULT 'active'::text NOT NULL,
     merged_into uuid,
     student_code text DEFAULT ('S-'::text || nextval('public.student_code_seq'::regclass)),
-    import_run_id text,
+    CONSTRAINT students_merged_state_chk CHECK (((status = 'merged'::text) = (merged_into IS NOT NULL))),
     CONSTRAINT students_status_check CHECK ((status = ANY (ARRAY['active'::text, 'inactive'::text, 'merged'::text])))
 );
 
@@ -6463,7 +8701,7 @@ CREATE TABLE public.teacher_nudges (
     quiz_id uuid,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT teacher_nudges_kind_check CHECK ((kind = ANY (ARRAY['coaching_after_lp'::text, 'lp_quiz_offer'::text]))),
+    CONSTRAINT teacher_nudges_kind_check CHECK ((kind = ANY (ARRAY['coaching_after_lp'::text, 'lp_quiz_offer'::text, 'weekly_usage_report'::text, 'topic_end_nudge'::text, 'coach_weekly_report'::text, 'weak_skill_jugnu'::text]))),
     CONSTRAINT teacher_nudges_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'sending'::text, 'sent'::text, 'failed'::text, 'skipped'::text, 'expired'::text])))
 );
 
@@ -6572,6 +8810,7 @@ CREATE TABLE public.textbooks (
     ocr_completed_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now(),
     updated_at timestamp with time zone DEFAULT now(),
+    meta jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT textbooks_grade_check CHECK (((grade >= 1) AND (grade <= 12)))
 );
 
@@ -6836,8 +9075,8 @@ CREATE TABLE public.training_questions (
     bloom_level character varying(32),
     order_index integer NOT NULL,
     is_active boolean DEFAULT true NOT NULL,
-    option_images jsonb,
     rubric jsonb,
+    option_images jsonb,
     CONSTRAINT training_questions_check CHECK (((grand_quiz_id IS NOT NULL) OR (training_module_id IS NOT NULL)))
 );
 
@@ -6862,6 +9101,32 @@ ALTER SEQUENCE public.training_questions_id_seq OWNED BY public.training_questio
 
 
 --
+-- Name: training_sync_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.training_sync_runs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    entity text NOT NULL,
+    started_at timestamp with time zone DEFAULT now() NOT NULL,
+    finished_at timestamp with time zone,
+    status text DEFAULT 'running'::text NOT NULL,
+    window_start timestamp with time zone,
+    window_end timestamp with time zone,
+    source_rows_after_cutoff integer DEFAULT 0 NOT NULL,
+    source_rows_scanned integer DEFAULT 0 NOT NULL,
+    rows_written integer DEFAULT 0 NOT NULL,
+    rows_skipped_duplicate integer DEFAULT 0 NOT NULL,
+    rows_unmatched_teacher integer DEFAULT 0 NOT NULL,
+    rows_unmatched_module integer DEFAULT 0 NOT NULL,
+    teachers_touched integer DEFAULT 0 NOT NULL,
+    notes jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT training_sync_runs_entity_check CHECK ((entity = ANY (ARRAY['progress'::text, 'attempts'::text, 'certificates'::text]))),
+    CONSTRAINT training_sync_runs_status_check CHECK ((status = ANY (ARRAY['running'::text, 'success'::text, 'failed'::text, 'dry_run'::text])))
+);
+
+
+--
 -- Name: training_vendors; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6883,8 +9148,8 @@ CREATE TABLE public.training_vendors (
     shuffle_options boolean DEFAULT false NOT NULL,
     level_unlock_logic text DEFAULT 'chain'::text NOT NULL,
     module_unlock_logic text DEFAULT 'chain'::text NOT NULL,
-    capstone_points_per_question smallint,
     module_quiz_ungated boolean DEFAULT false NOT NULL,
+    capstone_points_per_question smallint,
     CONSTRAINT training_vendors_exam_question_cap_ck CHECK (((exam_question_cap IS NULL) OR (exam_question_cap > 0))),
     CONSTRAINT training_vendors_module_quiz_strategy_ck CHECK (((module_quiz_strategy)::text = ANY (ARRAY[('all'::character varying)::text, ('one_per_bloom'::character varying)::text])))
 );
@@ -6990,6 +9255,96 @@ CREATE TABLE public.video_quiz_deliveries (
 
 
 --
+-- Name: video_reco_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.video_reco_events (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    recommendation_id uuid NOT NULL,
+    event text NOT NULL,
+    at_s numeric,
+    ua_class text,
+    surface text,
+    code text,
+    device text,
+    client_ts timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT video_reco_events_event_check CHECK ((event = ANY (ARRAY['delivered'::text, 'read'::text, 'send_failed'::text, 'click'::text, 'open'::text, 'play'::text, 't30'::text, 'segment_start'::text, 'p50'::text, 'p90'::text, 'segment_end'::text, 'ended'::text, 'error'::text]))),
+    CONSTRAINT video_reco_events_surface_check CHECK ((surface = ANY (ARRAY['wa'::text, 'cr'::text, 'portal'::text])))
+);
+
+
+--
+-- Name: video_recommendations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.video_recommendations (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    coaching_session_id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    status text NOT NULL,
+    arm text NOT NULL,
+    module_id integer,
+    seg_id text,
+    start_s numeric,
+    end_s numeric,
+    indicator text,
+    catalog_indicator text,
+    indicator_scheme text,
+    step_indicator text,
+    differs_from_step boolean DEFAULT false NOT NULL,
+    repeat_module boolean DEFAULT false NOT NULL,
+    step_at_top boolean DEFAULT false NOT NULL,
+    target_source text,
+    alias_kind text,
+    loop_angle text,
+    observation_type text,
+    language text,
+    language_match text,
+    teacher_level integer,
+    teacher_level_source text,
+    level_match text,
+    ladder_completed boolean,
+    reason_en text,
+    reason_ur text,
+    moment_at text,
+    moment_quote text,
+    moment_source text,
+    confidence numeric,
+    none_reason text,
+    candidates jsonb,
+    model text,
+    catalog_version text,
+    prompt_version text,
+    usage jsonb,
+    experiment text,
+    v10_group text,
+    engine_ms integer,
+    sent_via text,
+    wamid text,
+    sent_at timestamp with time zone,
+    image_strip boolean DEFAULT false NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    route text,
+    tag_mismatch boolean,
+    step_text_query text,
+    attempts smallint,
+    first_none_reason text,
+    report_language_null boolean,
+    lesson_language text,
+    chapter_language text,
+    report_via text,
+    CONSTRAINT video_recommendations_arm_check CHECK ((arm = ANY (ARRAY['video'::text, 'control'::text]))),
+    CONSTRAINT video_recommendations_attempts_check CHECK (((attempts IS NULL) OR (attempts = ANY (ARRAY[1, 2])))),
+    CONSTRAINT video_recommendations_chapter_language_check CHECK (((chapter_language IS NULL) OR (chapter_language = ANY (ARRAY['en'::text, 'ur'::text, 'mixed'::text])))),
+    CONSTRAINT video_recommendations_lesson_language_check CHECK (((lesson_language IS NULL) OR (lesson_language = ANY (ARRAY['en'::text, 'ur'::text])))),
+    CONSTRAINT video_recommendations_report_via_check CHECK (((report_via IS NULL) OR (report_via = ANY (ARRAY['image'::text, 'slim'::text, 'template'::text, 'pdf'::text])))),
+    CONSTRAINT video_recommendations_route_check CHECK ((route = ANY (ARRAY['tag'::text, 'step_text'::text, 'card_text'::text]))),
+    CONSTRAINT video_recommendations_status_check CHECK ((status = ANY (ARRAY['shown'::text, 'shadow'::text, 'none'::text, 'error'::text])))
+);
+
+
+--
 -- Name: video_tasks; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -7066,10 +9421,134 @@ CREATE TABLE public.web_quiz_challenge_runs (
     meta jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     scored_at timestamp with time zone,
-    CONSTRAINT web_quiz_challenge_runs_exercise_check CHECK ((exercise = ANY (ARRAY['listen'::text, 'sounds'::text, 'read'::text, 'numbers'::text, 'bigger'::text, 'missing'::text, 'sums'::text]))),
+    bank_version text,
+    set text,
+    form text,
+    passage_id text,
+    item_set_id text,
+    mode text,
+    period_id text,
+    exposure_no smallint,
+    band smallint,
+    anchor_exposure_no smallint,
+    anchor_block text,
+    homonym_in_list boolean,
+    draw_seed text,
+    canonical_id uuid,
+    id_src text,
+    id_confidence text,
+    via text,
+    share_code_id uuid,
+    class_id uuid,
+    helped text,
+    record boolean,
+    scorer_v jsonb,
+    started_at timestamp with time zone,
+    audio_consent text,
+    audio_consent_at timestamp with time zone,
+    audio_consent_by text,
+    audio_keep_until timestamp with time zone,
+    sample_arm text,
+    admin_mode text,
+    anchor_serves_any smallint,
+    CONSTRAINT web_quiz_challenge_runs_exercise_check CHECK ((exercise = ANY (ARRAY['listen'::text, 'sounds'::text, 'read'::text, 'numbers'::text, 'bigger'::text, 'missing'::text, 'sums'::text, 'battery'::text]))),
     CONSTRAINT web_quiz_challenge_runs_grade_check CHECK (((grade >= 1) AND (grade <= 12))),
     CONSTRAINT web_quiz_challenge_runs_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
-    CONSTRAINT web_quiz_challenge_runs_status_check CHECK ((status = ANY (ARRAY['scoring'::text, 'scored'::text, 'failed'::text])))
+    CONSTRAINT wqcr_admin_mode_chk CHECK ((admin_mode = ANY (ARRAY['self_run'::text, 'teacher_present'::text, 'coach_present'::text]))),
+    CONSTRAINT wqcr_anchor_block_chk CHECK ((anchor_block = ANY (ARRAY['A1'::text, 'A2'::text, 'G1A'::text]))),
+    CONSTRAINT wqcr_anchor_block_stop_chk CHECK (((anchor_block IS NULL) OR (exercise = ANY (ARRAY['missing'::text, 'numbers'::text])))),
+    CONSTRAINT wqcr_anchor_exp_chk CHECK ((anchor_exposure_no >= 1)),
+    CONSTRAINT wqcr_arm_needs_admin_chk CHECK (((sample_arm IS NULL) OR (admin_mode IS NOT NULL))),
+    CONSTRAINT wqcr_audio_by_chk CHECK ((audio_consent_by = ANY (ARRAY['grownup_tap'::text, 'notice_tap'::text]))),
+    CONSTRAINT wqcr_audio_consent_chk CHECK ((audio_consent = ANY (ARRAY['kept_ok'::text, 'kept_no'::text, 'not_asked'::text, 'notice_shown'::text]))),
+    CONSTRAINT wqcr_band_chk CHECK (((band >= 1) AND (band <= 3))),
+    CONSTRAINT wqcr_class_round_admin_chk CHECK (((sample_arm IS DISTINCT FROM 'class_round'::text) OR (NOT (admin_mode IS DISTINCT FROM 'teacher_present'::text)))),
+    CONSTRAINT wqcr_class_round_arm_chk CHECK (((mode IS DISTINCT FROM 'class_round'::text) OR (NOT (sample_arm IS DISTINCT FROM 'class_round'::text)))),
+    CONSTRAINT wqcr_exposure_chk CHECK ((exposure_no >= 1)),
+    CONSTRAINT wqcr_form_chk CHECK ((form = ANY (ARRAY['G1'::text, 'G3'::text, 'G5'::text]))),
+    CONSTRAINT wqcr_helped_chk CHECK ((helped = ANY (ARRAY['self'::text, 'helped'::text, 'not_asked'::text]))),
+    CONSTRAINT wqcr_id_conf_chk CHECK ((id_confidence = ANY (ARRAY['high'::text, 'low'::text]))),
+    CONSTRAINT wqcr_keep_needs_ok_chk CHECK (((audio_keep_until IS NULL) OR (audio_consent = 'kept_ok'::text))),
+    CONSTRAINT wqcr_mode_chk CHECK ((mode = ANY (ARRAY['check'::text, 'practice'::text, 'class_round'::text]))),
+    CONSTRAINT wqcr_period_chk CHECK ((period_id ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text)),
+    CONSTRAINT wqcr_record_first_exposure_chk CHECK (((record IS NOT TRUE) OR (anchor_block IS NOT NULL) OR (NOT (exposure_no IS DISTINCT FROM 1)))),
+    CONSTRAINT wqcr_record_is_check_chk CHECK (((record IS NOT TRUE) OR (NOT (mode IS DISTINCT FROM 'check'::text)))),
+    CONSTRAINT wqcr_record_key_not_null_chk CHECK (((record IS NOT TRUE) OR ((period_id IS NOT NULL) AND (COALESCE(canonical_id, student_id) IS NOT NULL) AND ((exercise <> ALL (ARRAY['read'::text, 'listen'::text])) OR (lang IS NOT NULL))))),
+    CONSTRAINT wqcr_record_provenance_chk CHECK (((record IS NOT TRUE) OR ((form IS NOT NULL) AND (bank_version IS NOT NULL)))),
+    CONSTRAINT wqcr_sample_arm_chk CHECK ((sample_arm = ANY (ARRAY['class_round'::text, 'class_week'::text, 'coach'::text, 'ping'::text]))),
+    CONSTRAINT wqcr_serves_any_chk CHECK ((anchor_serves_any >= 1)),
+    CONSTRAINT wqcr_serves_any_needs_block_chk CHECK (((anchor_serves_any IS NULL) OR (anchor_block IS NOT NULL))),
+    CONSTRAINT wqcr_status_v2_chk CHECK ((status = ANY (ARRAY['served'::text, 'scoring'::text, 'scored'::text, 'failed'::text, 'abandoned'::text])))
+);
+
+
+--
+-- Name: web_quiz_live_read_keys; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.web_quiz_live_read_keys (
+    id uuid NOT NULL,
+    student_id uuid NOT NULL,
+    src text DEFAULT 'story_page'::text NOT NULL,
+    lang text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT web_quiz_live_read_keys_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
+    CONSTRAINT web_quiz_live_read_keys_src_check CHECK ((src = 'story_page'::text))
+);
+
+
+--
+-- Name: web_quiz_push_subscriptions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.web_quiz_push_subscriptions (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    kind text NOT NULL,
+    via text NOT NULL,
+    device_ref text,
+    user_id uuid,
+    student_id uuid,
+    class_id uuid,
+    quiz_code text,
+    lang text DEFAULT 'ur'::text NOT NULL,
+    ua_class text NOT NULL,
+    endpoint_hash text NOT NULL,
+    endpoint_enc text,
+    keys_enc text,
+    consented_at timestamp with time zone NOT NULL,
+    chips_n smallint DEFAULT 0 NOT NULL,
+    next_at timestamp with time zone,
+    last_sent_at timestamp with time zone,
+    last_opened_at timestamp with time zone,
+    sent_count integer DEFAULT 0 NOT NULL,
+    unopened_count integer DEFAULT 0 NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    revoked_at timestamp with time zone,
+    revoked_by text,
+    rebind_of uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT web_quiz_push_subscriptions_kind_check CHECK ((kind = ANY (ARRAY['quiz_reminder'::text, 'evening_plan'::text]))),
+    CONSTRAINT web_quiz_push_subscriptions_lang_check CHECK ((lang = ANY (ARRAY['en'::text, 'ur'::text]))),
+    CONSTRAINT web_quiz_push_subscriptions_revoked_by_check CHECK ((revoked_by = ANY (ARRAY['page'::text, 'notification'::text, 'browser'::text, 'stop'::text, 'rotated'::text, 'gone'::text, 'unopened'::text, 'class_phone'::text, 'teacher'::text, 'expiry'::text]))),
+    CONSTRAINT web_quiz_push_subscriptions_ua_class_check CHECK ((ua_class = ANY (ARRAY['chrome_android'::text, 'samsung'::text, 'chrome_desktop'::text, 'other'::text]))),
+    CONSTRAINT web_quiz_push_subscriptions_via_check CHECK ((via = ANY (ARRAY['family_phone'::text, 'teacher_portal'::text]))),
+    CONSTRAINT wqps_one_owner CHECK ((((via = 'family_phone'::text) AND (user_id IS NULL) AND (device_ref IS NOT NULL)) OR ((via = 'teacher_portal'::text) AND (user_id IS NOT NULL)))),
+    CONSTRAINT wqps_revoked_keeps_no_secret CHECK ((((endpoint_enc IS NULL) AND (keys_enc IS NULL)) OR (revoked_at IS NULL)))
+);
+
+
+--
+-- Name: web_quiz_strip_weekly; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.web_quiz_strip_weekly (
+    week text NOT NULL,
+    line text NOT NULL,
+    cell text DEFAULT ''::text NOT NULL,
+    value numeric,
+    n integer,
+    computed_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -7096,6 +9575,13 @@ ALTER TABLE ONLY public.call_trace ALTER COLUMN id SET DEFAULT nextval('public.c
 
 
 --
+-- Name: child_rungs id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_rungs ALTER COLUMN id SET DEFAULT nextval('public.child_rungs_id_seq'::regclass);
+
+
+--
 -- Name: hcp_coaching_actions id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -7110,10 +9596,31 @@ ALTER TABLE ONLY public.lesson_plan_catalog ALTER COLUMN id SET DEFAULT nextval(
 
 
 --
+-- Name: merge_log id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.merge_log ALTER COLUMN id SET DEFAULT nextval('public.merge_log_id_seq'::regclass);
+
+
+--
+-- Name: niete_fln_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_fln_events ALTER COLUMN id SET DEFAULT nextval('public.niete_fln_events_id_seq'::regclass);
+
+
+--
 -- Name: record_history id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.record_history ALTER COLUMN id SET DEFAULT nextval('public.record_history_id_seq'::regclass);
+
+
+--
+-- Name: story_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_events ALTER COLUMN id SET DEFAULT nextval('public.story_events_id_seq'::regclass);
 
 
 --
@@ -7149,78 +9656,6 @@ ALTER TABLE ONLY public.training_modules ALTER COLUMN id SET DEFAULT nextval('pu
 --
 
 ALTER TABLE ONLY public.training_questions ALTER COLUMN id SET DEFAULT nextval('public.training_questions_id_seq'::regclass);
-
-
---
--- Name: ab_assignment ab_assignment_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.ab_assignment
-    ADD CONSTRAINT ab_assignment_pkey PRIMARY KEY (id);
-
-
---
--- Name: ab_assignment ab_assignment_unit; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.ab_assignment
-    ADD CONSTRAINT ab_assignment_unit UNIQUE (test_id, unit_id);
-
-
---
--- Name: ab_card_lock ab_card_lock_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.ab_card_lock
-    ADD CONSTRAINT ab_card_lock_pkey PRIMARY KEY (id);
-
-
---
--- Name: ab_card_lock ab_card_lock_test_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.ab_card_lock
-    ADD CONSTRAINT ab_card_lock_test_id_key UNIQUE (test_id);
-
-
---
--- Name: ab_refresh_log ab_refresh_log_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.ab_refresh_log
-    ADD CONSTRAINT ab_refresh_log_pkey PRIMARY KEY (id);
-
-
---
--- Name: ab_rollup_unit_period ab_rollup_unit_period_grain; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.ab_rollup_unit_period
-    ADD CONSTRAINT ab_rollup_unit_period_grain UNIQUE (test_id, unit_id, metric_id, period_kind, period);
-
-
---
--- Name: ab_rollup_unit_period ab_rollup_unit_period_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.ab_rollup_unit_period
-    ADD CONSTRAINT ab_rollup_unit_period_pkey PRIMARY KEY (id);
-
-
---
--- Name: ab_stop_state ab_stop_state_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.ab_stop_state
-    ADD CONSTRAINT ab_stop_state_pkey PRIMARY KEY (id);
-
-
---
--- Name: ab_stop_state ab_stop_state_rule; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.ab_stop_state
-    ADD CONSTRAINT ab_stop_state_rule UNIQUE (test_id, rule_id);
 
 
 --
@@ -7293,6 +9728,78 @@ UNION ALL
     ( SELECT count(*) AS count
            FROM public.mv_dashboard_stats_by_country) AS row_count
   WITH NO DATA;
+
+
+--
+-- Name: ab_assignment ab_assignment_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_assignment
+    ADD CONSTRAINT ab_assignment_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ab_assignment ab_assignment_unit; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_assignment
+    ADD CONSTRAINT ab_assignment_unit UNIQUE (test_id, unit_id);
+
+
+--
+-- Name: ab_card_lock ab_card_lock_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_card_lock
+    ADD CONSTRAINT ab_card_lock_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ab_card_lock ab_card_lock_test_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_card_lock
+    ADD CONSTRAINT ab_card_lock_test_id_key UNIQUE (test_id);
+
+
+--
+-- Name: ab_refresh_log ab_refresh_log_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_refresh_log
+    ADD CONSTRAINT ab_refresh_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ab_rollup_unit_period ab_rollup_unit_period_grain; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_rollup_unit_period
+    ADD CONSTRAINT ab_rollup_unit_period_grain UNIQUE (test_id, unit_id, metric_id, period_kind, period);
+
+
+--
+-- Name: ab_rollup_unit_period ab_rollup_unit_period_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_rollup_unit_period
+    ADD CONSTRAINT ab_rollup_unit_period_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ab_stop_state ab_stop_state_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_stop_state
+    ADD CONSTRAINT ab_stop_state_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ab_stop_state ab_stop_state_rule; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ab_stop_state
+    ADD CONSTRAINT ab_stop_state_rule UNIQUE (test_id, rule_id);
 
 
 --
@@ -7408,6 +9915,14 @@ ALTER TABLE ONLY public.assessment_requests
 
 
 --
+-- Name: assessment_topics assessment_topics_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assessment_topics
+    ADD CONSTRAINT assessment_topics_pkey PRIMARY KEY (topic_id);
+
+
+--
 -- Name: attendance_records attendance_records_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7520,6 +10035,46 @@ ALTER TABLE ONLY public.calls
 
 
 --
+-- Name: challenge_draws challenge_draws_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_draws
+    ADD CONSTRAINT challenge_draws_pkey PRIMARY KEY (draw_id);
+
+
+--
+-- Name: challenge_items challenge_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_items
+    ADD CONSTRAINT challenge_items_pkey PRIMARY KEY (item_id);
+
+
+--
+-- Name: challenge_links challenge_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_links
+    ADD CONSTRAINT challenge_links_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: challenge_passages challenge_passages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_passages
+    ADD CONSTRAINT challenge_passages_pkey PRIMARY KEY (passage_id);
+
+
+--
+-- Name: challenge_periods challenge_periods_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_periods
+    ADD CONSTRAINT challenge_periods_pkey PRIMARY KEY (period_id);
+
+
+--
 -- Name: chat_sessions chat_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7533,6 +10088,46 @@ ALTER TABLE ONLY public.chat_sessions
 
 ALTER TABLE ONLY public.chat_starts
     ADD CONSTRAINT chat_starts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: child_bind_codes child_bind_codes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_bind_codes
+    ADD CONSTRAINT child_bind_codes_pkey PRIMARY KEY (code);
+
+
+--
+-- Name: child_identity child_identity_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_identity
+    ADD CONSTRAINT child_identity_pkey PRIMARY KEY (canonical_id, year_code);
+
+
+--
+-- Name: child_language child_language_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_language
+    ADD CONSTRAINT child_language_pkey PRIMARY KEY (canonical_id);
+
+
+--
+-- Name: child_phone_bindings child_phone_bindings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_phone_bindings
+    ADD CONSTRAINT child_phone_bindings_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: child_rungs child_rungs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_rungs
+    ADD CONSTRAINT child_rungs_pkey PRIMARY KEY (id);
 
 
 --
@@ -7552,6 +10147,14 @@ ALTER TABLE ONLY public.child_test_draws
 
 
 --
+-- Name: child_test_sa_item_reviews child_test_sa_item_reviews_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_test_sa_item_reviews
+    ADD CONSTRAINT child_test_sa_item_reviews_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: child_test_sessions child_test_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7565,6 +10168,46 @@ ALTER TABLE ONLY public.child_test_sessions
 
 ALTER TABLE ONLY public.class_enrollments
     ADD CONSTRAINT class_enrollments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: class_links class_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.class_links
+    ADD CONSTRAINT class_links_pkey PRIMARY KEY (code);
+
+
+--
+-- Name: class_round_draws class_round_draws_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.class_round_draws
+    ADD CONSTRAINT class_round_draws_key UNIQUE (term_code, round, class_id);
+
+
+--
+-- Name: class_round_draws class_round_draws_once_a_term; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.class_round_draws
+    ADD CONSTRAINT class_round_draws_once_a_term UNIQUE (term_code, class_id);
+
+
+--
+-- Name: class_round_draws class_round_draws_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.class_round_draws
+    ADD CONSTRAINT class_round_draws_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: class_round_draws class_round_draws_round_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.class_round_draws
+    ADD CONSTRAINT class_round_draws_round_key UNIQUE (round);
 
 
 --
@@ -7608,6 +10251,30 @@ ALTER TABLE ONLY public.coach_directory
 
 
 --
+-- Name: coach_feedback coach_feedback_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coach_feedback
+    ADD CONSTRAINT coach_feedback_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coach_visit_requests coach_visit_requests_coaching_session_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coach_visit_requests
+    ADD CONSTRAINT coach_visit_requests_coaching_session_id_key UNIQUE (coaching_session_id);
+
+
+--
+-- Name: coach_visit_requests coach_visit_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coach_visit_requests
+    ADD CONSTRAINT coach_visit_requests_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: coaching_jobs coaching_jobs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7637,6 +10304,326 @@ ALTER TABLE ONLY public.coaching_quality_metrics
 
 ALTER TABLE ONLY public.coaching_sessions
     ADD CONSTRAINT coaching_sessions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_audit_log coachip_audit_log_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_audit_log
+    ADD CONSTRAINT coachip_audit_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_circle_items coachip_circle_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_circle_items
+    ADD CONSTRAINT coachip_circle_items_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_circle_items coachip_circle_items_sector_week_start_coach_user_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_circle_items
+    ADD CONSTRAINT coachip_circle_items_sector_week_start_coach_user_id_key UNIQUE (sector, week_start, coach_user_id);
+
+
+--
+-- Name: coachip_interventions coachip_interventions_i_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_interventions
+    ADD CONSTRAINT coachip_interventions_i_id_key UNIQUE (i_id);
+
+
+--
+-- Name: coachip_interventions coachip_interventions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_interventions
+    ADD CONSTRAINT coachip_interventions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_interventions coachip_interventions_w_id_level_rank_in_w_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_interventions
+    ADD CONSTRAINT coachip_interventions_w_id_level_rank_in_w_key UNIQUE (w_id, level, rank_in_w);
+
+
+--
+-- Name: coachip_job_runs coachip_job_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_job_runs
+    ADD CONSTRAINT coachip_job_runs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_job_runs coachip_job_runs_run_date_pipeline_version_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_job_runs
+    ADD CONSTRAINT coachip_job_runs_run_date_pipeline_version_key UNIQUE (run_date, pipeline_version);
+
+
+--
+-- Name: coachip_model_runs coachip_model_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_model_runs
+    ADD CONSTRAINT coachip_model_runs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_model_runs coachip_model_runs_session_id_analysis_target_model_prompt__key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_model_runs
+    ADD CONSTRAINT coachip_model_runs_session_id_analysis_target_model_prompt__key UNIQUE (session_id, analysis, target, model, prompt_version, input_hash, purpose);
+
+
+--
+-- Name: coachip_moments coachip_moments_fact_id_w_id_kind_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_moments
+    ADD CONSTRAINT coachip_moments_fact_id_w_id_kind_key UNIQUE (fact_id, w_id, kind);
+
+
+--
+-- Name: coachip_moments coachip_moments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_moments
+    ADD CONSTRAINT coachip_moments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_phonics_state coachip_phonics_state_detector_model_prompt_version_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_phonics_state
+    ADD CONSTRAINT coachip_phonics_state_detector_model_prompt_version_key UNIQUE (detector_model, prompt_version);
+
+
+--
+-- Name: coachip_phonics_state coachip_phonics_state_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_phonics_state
+    ADD CONSTRAINT coachip_phonics_state_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_result_cells coachip_result_cells_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_result_cells
+    ADD CONSTRAINT coachip_result_cells_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_result_cells coachip_result_cells_school_id_grade_language_w_id_term_sta_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_result_cells
+    ADD CONSTRAINT coachip_result_cells_school_id_grade_language_w_id_term_sta_key UNIQUE (school_id, grade, language, w_id, term_start, pipeline_version);
+
+
+--
+-- Name: coachip_rm_note_schools coachip_rm_note_schools_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rm_note_schools
+    ADD CONSTRAINT coachip_rm_note_schools_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_rm_note_schools coachip_rm_note_schools_rm_note_id_position_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rm_note_schools
+    ADD CONSTRAINT coachip_rm_note_schools_rm_note_id_position_key UNIQUE (rm_note_id, "position");
+
+
+--
+-- Name: coachip_rm_note_schools coachip_rm_note_schools_rm_note_id_school_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rm_note_schools
+    ADD CONSTRAINT coachip_rm_note_schools_rm_note_id_school_id_key UNIQUE (rm_note_id, school_id);
+
+
+--
+-- Name: coachip_rm_notes coachip_rm_notes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rm_notes
+    ADD CONSTRAINT coachip_rm_notes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_rollups coachip_rollups_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rollups
+    ADD CONSTRAINT coachip_rollups_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_rollups coachip_rollups_scope_kind_scope_id_w_id_window_start_windo_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rollups
+    ADD CONSTRAINT coachip_rollups_scope_kind_scope_id_w_id_window_start_windo_key UNIQUE (scope_kind, scope_id, w_id, window_start, window_end, grader_model, framework_version, pipeline_version);
+
+
+--
+-- Name: coachip_session_facts coachip_session_facts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_facts
+    ADD CONSTRAINT coachip_session_facts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_session_facts coachip_session_facts_session_id_grader_model_framework_ver_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_facts
+    ADD CONSTRAINT coachip_session_facts_session_id_grader_model_framework_ver_key UNIQUE (session_id, grader_model, framework_version, pipeline_version);
+
+
+--
+-- Name: coachip_session_signals coachip_session_signals_fact_id_w_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_signals
+    ADD CONSTRAINT coachip_session_signals_fact_id_w_id_key UNIQUE (fact_id, w_id);
+
+
+--
+-- Name: coachip_session_signals coachip_session_signals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_signals
+    ADD CONSTRAINT coachip_session_signals_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_session_steps coachip_session_steps_fact_id_move_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_steps
+    ADD CONSTRAINT coachip_session_steps_fact_id_move_id_key UNIQUE (fact_id, move_id);
+
+
+--
+-- Name: coachip_session_steps coachip_session_steps_fact_id_ordinal_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_steps
+    ADD CONSTRAINT coachip_session_steps_fact_id_ordinal_key UNIQUE (fact_id, ordinal);
+
+
+--
+-- Name: coachip_session_steps coachip_session_steps_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_steps
+    ADD CONSTRAINT coachip_session_steps_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_step_checks coachip_step_checks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_step_checks
+    ADD CONSTRAINT coachip_step_checks_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_step_checks coachip_step_checks_step_id_seq_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_step_checks
+    ADD CONSTRAINT coachip_step_checks_step_id_seq_key UNIQUE (step_id, seq);
+
+
+--
+-- Name: coachip_step_checks coachip_step_checks_step_id_session_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_step_checks
+    ADD CONSTRAINT coachip_step_checks_step_id_session_id_key UNIQUE (step_id, session_id);
+
+
+--
+-- Name: coachip_steps coachip_steps_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_steps
+    ADD CONSTRAINT coachip_steps_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_teacher_codes coachip_teacher_codes_coach_user_id_ordinal_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_teacher_codes
+    ADD CONSTRAINT coachip_teacher_codes_coach_user_id_ordinal_key UNIQUE (coach_user_id, ordinal);
+
+
+--
+-- Name: coachip_teacher_codes coachip_teacher_codes_coach_user_id_teacher_key_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_teacher_codes
+    ADD CONSTRAINT coachip_teacher_codes_coach_user_id_teacher_key_key UNIQUE (coach_user_id, teacher_key);
+
+
+--
+-- Name: coachip_teacher_codes coachip_teacher_codes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_teacher_codes
+    ADD CONSTRAINT coachip_teacher_codes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_weakness_signals coachip_weakness_signals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_weakness_signals
+    ADD CONSTRAINT coachip_weakness_signals_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_weakness_signals coachip_weakness_signals_w_id_source_indicator_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_weakness_signals
+    ADD CONSTRAINT coachip_weakness_signals_w_id_source_indicator_id_key UNIQUE (w_id, source, indicator_id);
+
+
+--
+-- Name: coachip_weaknesses coachip_weaknesses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_weaknesses
+    ADD CONSTRAINT coachip_weaknesses_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: coachip_weaknesses coachip_weaknesses_w_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_weaknesses
+    ADD CONSTRAINT coachip_weaknesses_w_id_key UNIQUE (w_id);
 
 
 --
@@ -8032,6 +11019,14 @@ ALTER TABLE ONLY public.lp_feedback
 
 
 --
+-- Name: merge_log merge_log_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.merge_log
+    ADD CONSTRAINT merge_log_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: migration_test migration_test_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8040,19 +11035,43 @@ ALTER TABLE ONLY public.migration_test
 
 
 --
+-- Name: niete_coaching_ab_assignment niete_coaching_ab_assignment_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_coaching_ab_assignment
+    ADD CONSTRAINT niete_coaching_ab_assignment_pkey PRIMARY KEY (school_id);
+
+
+--
+-- Name: niete_fln_events niete_fln_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_fln_events
+    ADD CONSTRAINT niete_fln_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: niete_gb_lp_renders niete_gb_lp_renders_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_gb_lp_renders
+    ADD CONSTRAINT niete_gb_lp_renders_key UNIQUE (segment_id, lang, template_version);
+
+
+--
+-- Name: niete_gb_lp_renders niete_gb_lp_renders_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_gb_lp_renders
+    ADD CONSTRAINT niete_gb_lp_renders_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: niete_lp612_deliveries niete_lp612_deliveries_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.niete_lp612_deliveries
     ADD CONSTRAINT niete_lp612_deliveries_pkey PRIMARY KEY (id);
-
-
---
--- Name: niete_lp_own_units niete_lp_own_units_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.niete_lp_own_units
-    ADD CONSTRAINT niete_lp_own_units_pkey PRIMARY KEY (id);
 
 
 --
@@ -8141,6 +11160,22 @@ ALTER TABLE ONLY public.niete_lp_fidelity_moves
 
 ALTER TABLE ONLY public.niete_lp_opens
     ADD CONSTRAINT niete_lp_opens_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: niete_lp_own_units niete_lp_own_units_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_lp_own_units
+    ADD CONSTRAINT niete_lp_own_units_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: niete_topic_nudge_ab_assignment niete_topic_nudge_ab_assignment_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_topic_nudge_ab_assignment
+    ADD CONSTRAINT niete_topic_nudge_ab_assignment_pkey PRIMARY KEY (school_id);
 
 
 --
@@ -8296,6 +11331,14 @@ ALTER TABLE ONLY public.qa_test_runs
 
 
 --
+-- Name: quiz_item_reviews qir_one_per_reason; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_item_reviews
+    ADD CONSTRAINT qir_one_per_reason UNIQUE (question_id, reason);
+
+
+--
 -- Name: quiz_answers quiz_answers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8309,6 +11352,22 @@ ALTER TABLE ONLY public.quiz_answers
 
 ALTER TABLE ONLY public.quiz_answers
     ADD CONSTRAINT quiz_answers_session_id_question_id_key UNIQUE (session_id, question_id);
+
+
+--
+-- Name: quiz_attempts quiz_attempts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_attempts
+    ADD CONSTRAINT quiz_attempts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: quiz_item_reviews quiz_item_reviews_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_item_reviews
+    ADD CONSTRAINT quiz_item_reviews_pkey PRIMARY KEY (id);
 
 
 --
@@ -8341,6 +11400,14 @@ ALTER TABLE ONLY public.quiz_share_codes
 
 ALTER TABLE ONLY public.quiz_share_codes
     ADD CONSTRAINT quiz_share_codes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: quiz_teacher_edits quiz_teacher_edits_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_teacher_edits
+    ADD CONSTRAINT quiz_teacher_edits_pkey PRIMARY KEY (id);
 
 
 --
@@ -8384,11 +11451,43 @@ ALTER TABLE ONLY public.release_notes
 
 
 --
+-- Name: sample_ping_consents sample_ping_consents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_ping_consents
+    ADD CONSTRAINT sample_ping_consents_pkey PRIMARY KEY (binding_id);
+
+
+--
+-- Name: sample_pings sample_pings_once_a_term; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_pings
+    ADD CONSTRAINT sample_pings_once_a_term UNIQUE (term_code, phone_tomb);
+
+
+--
+-- Name: sample_pings sample_pings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_pings
+    ADD CONSTRAINT sample_pings_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: schema_versions schema_versions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.schema_versions
     ADD CONSTRAINT schema_versions_pkey PRIMARY KEY (version);
+
+
+--
+-- Name: schools schools_name_region_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.schools
+    ADD CONSTRAINT schools_name_region_key UNIQUE (name, region);
 
 
 --
@@ -8413,6 +11512,78 @@ ALTER TABLE ONLY public.sections
 
 ALTER TABLE ONLY public.shifts
     ADD CONSTRAINT shifts_pkey PRIMARY KEY (code);
+
+
+--
+-- Name: story_books story_books_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_books
+    ADD CONSTRAINT story_books_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: story_books story_books_slug_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_books
+    ADD CONSTRAINT story_books_slug_key UNIQUE (slug);
+
+
+--
+-- Name: story_books story_books_source_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_books
+    ADD CONSTRAINT story_books_source_id_key UNIQUE (source_id);
+
+
+--
+-- Name: story_events story_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_events
+    ADD CONSTRAINT story_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: story_page_voices story_page_voices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_page_voices
+    ADD CONSTRAINT story_page_voices_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: story_pages story_pages_book_id_n_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_pages
+    ADD CONSTRAINT story_pages_book_id_n_key UNIQUE (book_id, n);
+
+
+--
+-- Name: story_pages story_pages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_pages
+    ADD CONSTRAINT story_pages_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: story_questions story_questions_book_id_n_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_questions
+    ADD CONSTRAINT story_questions_book_id_n_key UNIQUE (book_id, n);
+
+
+--
+-- Name: story_questions story_questions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_questions
+    ADD CONSTRAINT story_questions_pkey PRIMARY KEY (id);
 
 
 --
@@ -8744,6 +11915,14 @@ ALTER TABLE ONLY public.training_questions
 
 
 --
+-- Name: training_sync_runs training_sync_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.training_sync_runs
+    ADD CONSTRAINT training_sync_runs_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: training_vendors training_vendors_key_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8816,6 +11995,30 @@ ALTER TABLE ONLY public.video_quiz_deliveries
 
 
 --
+-- Name: video_reco_events video_reco_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.video_reco_events
+    ADD CONSTRAINT video_reco_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: video_recommendations video_recommendations_coaching_session_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.video_recommendations
+    ADD CONSTRAINT video_recommendations_coaching_session_id_key UNIQUE (coaching_session_id);
+
+
+--
+-- Name: video_recommendations video_recommendations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.video_recommendations
+    ADD CONSTRAINT video_recommendations_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: video_requests video_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8872,6 +12075,38 @@ ALTER TABLE ONLY public.web_quiz_challenge_runs
 
 
 --
+-- Name: web_quiz_live_read_keys web_quiz_live_read_keys_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_quiz_live_read_keys
+    ADD CONSTRAINT web_quiz_live_read_keys_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: web_quiz_push_subscriptions web_quiz_push_subscriptions_endpoint_hash_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_quiz_push_subscriptions
+    ADD CONSTRAINT web_quiz_push_subscriptions_endpoint_hash_key UNIQUE (endpoint_hash);
+
+
+--
+-- Name: web_quiz_push_subscriptions web_quiz_push_subscriptions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_quiz_push_subscriptions
+    ADD CONSTRAINT web_quiz_push_subscriptions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: web_quiz_strip_weekly web_quiz_strip_weekly_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_quiz_strip_weekly
+    ADD CONSTRAINT web_quiz_strip_weekly_pkey PRIMARY KEY (week, line, cell);
+
+
+--
 -- Name: website_visits website_visits_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8885,6 +12120,181 @@ ALTER TABLE ONLY public.website_visits
 
 ALTER TABLE ONLY public.website_visits
     ADD CONSTRAINT website_visits_session_id_key UNIQUE (session_id);
+
+
+--
+-- Name: challenge_draws_cell_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX challenge_draws_cell_idx ON public.challenge_draws USING btree (lang, band, stop, period_id, drawn_at DESC);
+
+
+--
+-- Name: challenge_draws_child_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX challenge_draws_child_idx ON public.challenge_draws USING btree (canonical_id, period_id, stop);
+
+
+--
+-- Name: challenge_draws_on_its_way_hour_uidx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX challenge_draws_on_its_way_hour_uidx ON public.challenge_draws USING btree (canonical_id, stop, period_id, date_trunc('hour'::text, (drawn_at AT TIME ZONE 'UTC'::text))) WHERE (outcome = 'on_its_way'::text);
+
+
+--
+-- Name: challenge_items_anchor_pos_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX challenge_items_anchor_pos_idx ON public.challenge_items USING btree (anchor_block, anchor_pos) WHERE anchor;
+
+
+--
+-- Name: challenge_items_params_hash_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX challenge_items_params_hash_idx ON public.challenge_items USING btree (params_hash, form);
+
+
+--
+-- Name: challenge_links_from_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX challenge_links_from_idx ON public.challenge_links USING btree (from_passage, signed_at DESC);
+
+
+--
+-- Name: challenge_passages_cell_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX challenge_passages_cell_idx ON public.challenge_passages USING btree (lang, band, kind, pool, status, released_at);
+
+
+--
+-- Name: challenge_passages_reference_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX challenge_passages_reference_idx ON public.challenge_passages USING btree (lang, band, kind) WHERE (is_reference AND (pool = 'check'::text) AND (status <> 'retired'::text));
+
+
+--
+-- Name: challenge_passages_text_hash_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX challenge_passages_text_hash_idx ON public.challenge_passages USING btree (text_hash) WHERE (text_hash IS NOT NULL);
+
+
+--
+-- Name: child_rungs_child_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX child_rungs_child_idx ON public.child_rungs USING btree (canonical_id, ladder, set_at DESC);
+
+
+--
+-- Name: child_rungs_once_per_stop_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX child_rungs_once_per_stop_idx ON public.child_rungs USING btree (canonical_id, ladder, stop, period_id);
+
+
+--
+-- Name: class_links_one_active; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX class_links_one_active ON public.class_links USING btree (class_id, term_code) WHERE (revoked_at IS NULL);
+
+
+--
+-- Name: class_links_teacher; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX class_links_teacher ON public.class_links USING btree (teacher_id);
+
+
+--
+-- Name: class_round_draws_once_a_year; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX class_round_draws_once_a_year ON public.class_round_draws USING btree (class_id, "left"(term_code, 7));
+
+
+--
+-- Name: class_round_draws_open_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX class_round_draws_open_idx ON public.class_round_draws USING btree (class_id, term_code) WHERE ((finished_at IS NULL) AND (declined_at IS NULL));
+
+
+--
+-- Name: coach_feedback_created_at_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX coach_feedback_created_at_idx ON public.coach_feedback USING btree (created_at DESC);
+
+
+--
+-- Name: coach_feedback_user_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX coach_feedback_user_id_idx ON public.coach_feedback USING btree (user_id);
+
+
+--
+-- Name: cpb_active_pair; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX cpb_active_pair ON public.child_phone_bindings USING btree (phone_norm, canonical_id) WHERE (phone_norm IS NOT NULL);
+
+
+--
+-- Name: cpb_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cpb_code ON public.child_phone_bindings USING btree (code_id) WHERE (code_id IS NOT NULL);
+
+
+--
+-- Name: cpb_device; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cpb_device ON public.child_phone_bindings USING btree (device_hash) WHERE (device_hash IS NOT NULL);
+
+
+--
+-- Name: cpb_expiry; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cpb_expiry ON public.child_phone_bindings USING btree (expires_at) WHERE (phone_norm IS NOT NULL);
+
+
+--
+-- Name: cpb_phone_active; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cpb_phone_active ON public.child_phone_bindings USING btree (phone_norm) WHERE (phone_norm IS NOT NULL);
+
+
+--
+-- Name: cpb_tomb; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cpb_tomb ON public.child_phone_bindings USING btree (phone_tomb);
+
+
+--
+-- Name: idx_ab_card_lock_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_ab_card_lock_status ON public.ab_card_lock USING btree (status);
+
+
+--
+-- Name: idx_ab_rollup_test_metric_period; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_ab_rollup_test_metric_period ON public.ab_rollup_unit_period USING btree (test_id, metric_id, period);
 
 
 --
@@ -9039,6 +12449,13 @@ CREATE INDEX idx_assessment_papers_request ON public.assessment_papers USING btr
 --
 
 CREATE INDEX idx_assessment_requests_user_time ON public.assessment_requests USING btree (user_id, created_at DESC);
+
+
+--
+-- Name: idx_assessment_topics_current; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_assessment_topics_current ON public.assessment_topics USING btree (grade, subject, chapter_number) WHERE is_current;
 
 
 --
@@ -9483,6 +12900,13 @@ CREATE INDEX idx_coaching_sessions_audio_id ON public.coaching_sessions USING bt
 
 
 --
+-- Name: idx_coaching_sessions_coach_report_waiting; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coaching_sessions_coach_report_waiting ON public.coaching_sessions USING btree (created_at) WHERE (((observation_type)::text = 'leader_observation'::text) AND ((debrief_status)::text = 'done'::text) AND (coach_report_opened_at IS NULL) AND (coach_report_seen_at IS NULL) AND (coach_report_whatsapp_at IS NULL));
+
+
+--
 -- Name: idx_coaching_sessions_created_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -9508,6 +12932,20 @@ CREATE INDEX idx_coaching_sessions_framework_selection_reason ON public.coaching
 --
 
 CREATE INDEX idx_coaching_sessions_gamma_url ON public.coaching_sessions USING btree (report_gamma_url) WHERE (report_gamma_url IS NOT NULL);
+
+
+--
+-- Name: idx_coaching_sessions_leader_delivery_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coaching_sessions_leader_delivery_status ON public.coaching_sessions USING btree ((((analysis_data -> 'teacher_delivery'::text) ->> 'status'::text)), updated_at, id) WHERE (((observation_type)::text = 'leader_observation'::text) AND (((analysis_data -> 'teacher_delivery'::text) ->> 'status'::text) IS NOT NULL));
+
+
+--
+-- Name: idx_coaching_sessions_leader_no_delivery; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coaching_sessions_leader_no_delivery ON public.coaching_sessions USING btree (updated_at, id) WHERE (((observation_type)::text = 'leader_observation'::text) AND ((analysis_data -> 'teacher_delivery'::text) IS NULL));
 
 
 --
@@ -9564,6 +13002,97 @@ CREATE INDEX idx_coaching_sessions_user_status ON public.coaching_sessions USING
 --
 
 CREATE INDEX idx_coaching_user_created ON public.coaching_sessions USING btree (user_id, created_at, status);
+
+
+--
+-- Name: idx_coachip_audit_actor; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_audit_actor ON public.coachip_audit_log USING btree (actor_user_id, created_at DESC);
+
+
+--
+-- Name: idx_coachip_cells_school; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_cells_school ON public.coachip_result_cells USING btree (school_id, term_start DESC);
+
+
+--
+-- Name: idx_coachip_circle_moment; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_circle_moment ON public.coachip_circle_items USING btree (moment_id, sector, week_start);
+
+
+--
+-- Name: idx_coachip_facts_school_recorded; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_facts_school_recorded ON public.coachip_session_facts USING btree (school_id, recorded_at);
+
+
+--
+-- Name: idx_coachip_facts_sector_recorded; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_facts_sector_recorded ON public.coachip_session_facts USING btree (sector, recorded_at);
+
+
+--
+-- Name: idx_coachip_facts_teacher_recorded; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_facts_teacher_recorded ON public.coachip_session_facts USING btree (teacher_key, recorded_at);
+
+
+--
+-- Name: idx_coachip_model_runs_job; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_model_runs_job ON public.coachip_model_runs USING btree (job_run_id);
+
+
+--
+-- Name: idx_coachip_moments_session; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_moments_session ON public.coachip_moments USING btree (session_id);
+
+
+--
+-- Name: idx_coachip_moments_w_kind; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_moments_w_kind ON public.coachip_moments USING btree (w_id, kind);
+
+
+--
+-- Name: idx_coachip_rm_notes_coach; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_rm_notes_coach ON public.coachip_rm_notes USING btree (coach_user_id, created_at DESC);
+
+
+--
+-- Name: idx_coachip_rollups_read; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_rollups_read ON public.coachip_rollups USING btree (scope_kind, scope_id, window_end DESC);
+
+
+--
+-- Name: idx_coachip_signals_w_session; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_signals_w_session ON public.coachip_session_signals USING btree (w_id, session_id);
+
+
+--
+-- Name: idx_coachip_steps_coach_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_coachip_steps_coach_status ON public.coachip_steps USING btree (coach_user_id, status, check_by);
 
 
 --
@@ -9854,6 +13383,13 @@ CREATE INDEX idx_feature_suggestions_user ON public.feature_suggestions USING bt
 
 
 --
+-- Name: idx_gb_lp_renders_inflight; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_gb_lp_renders_inflight ON public.niete_gb_lp_renders USING btree (status, started_at) WHERE (status = 'authoring'::text);
+
+
+--
 -- Name: idx_grade_audit_grade; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10078,13 +13614,6 @@ CREATE INDEX idx_lp612_deliveries_user_recent ON public.niete_lp612_deliveries U
 
 
 --
--- Name: idx_lp_own_units_user; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_lp_own_units_user ON public.niete_lp_own_units USING btree (user_id, updated_at DESC);
-
-
---
 -- Name: idx_lp612_own_plans_inflight; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10092,17 +13621,31 @@ CREATE INDEX idx_lp612_own_plans_inflight ON public.niete_lp612_own_plans USING 
 
 
 --
+-- Name: idx_lp612_own_plans_library; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lp612_own_plans_library ON public.niete_lp612_own_plans USING btree (reviewed_at DESC) WHERE library_eligible;
+
+
+--
+-- Name: idx_lp612_own_plans_review_queue; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lp612_own_plans_review_queue ON public.niete_lp612_own_plans USING btree (reviewed_at) WHERE (library_eligible AND (library_decision IS NULL));
+
+
+--
+-- Name: idx_lp612_own_plans_shelf; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lp612_own_plans_shelf ON public.niete_lp612_own_plans USING btree (segment_id, lesson_id) WHERE (library_decision = 'approved'::text);
+
+
+--
 -- Name: idx_lp612_own_plans_user; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_lp612_own_plans_user ON public.niete_lp612_own_plans USING btree (user_id, created_at DESC);
-
-
---
--- Name: uq_lp612_own_plans_round; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_lp612_own_plans_round ON public.niete_lp612_own_plans USING btree (parent_own_id, edit_round) WHERE (status <> 'failed'::text);
 
 
 --
@@ -10183,6 +13726,13 @@ CREATE INDEX idx_lp_downloads_user_time ON public.niete_lp_downloads USING btree
 
 
 --
+-- Name: idx_lp_feedback_assessment_paper; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lp_feedback_assessment_paper ON public.lp_feedback USING btree (assessment_paper_id, created_at DESC) WHERE (assessment_paper_id IS NOT NULL);
+
+
+--
 -- Name: idx_lp_feedback_has_reason; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10225,10 +13775,18 @@ CREATE INDEX idx_lp_opens_user_recent ON public.niete_lp_opens USING btree (user
 
 
 --
+-- Name: idx_lp_own_units_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lp_own_units_user ON public.niete_lp_own_units USING btree (user_id, updated_at DESC);
+
+
+--
 -- Name: idx_lp_requests_created; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_lp_requests_created ON public.lesson_plan_requests USING btree (created_at DESC) WHERE (source IS NOT NULL);
+
 
 --
 -- Name: idx_lp_requests_source_created; Type: INDEX; Schema: public; Owner: -
@@ -10334,6 +13892,7 @@ CREATE UNIQUE INDEX idx_mv_view_refresh_status_pk ON public.mv_view_refresh_stat
 
 CREATE INDEX idx_niete_lp612_deliveries_request_id ON public.niete_lp612_deliveries USING btree (request_id) WHERE (request_id IS NOT NULL);
 
+
 --
 -- Name: idx_niete_lp_asset_sources_lesson; Type: INDEX; Schema: public; Owner: -
 --
@@ -10346,6 +13905,7 @@ CREATE INDEX idx_niete_lp_asset_sources_lesson ON public.niete_lp_asset_sources 
 --
 
 CREATE INDEX idx_niete_lp_downloads_request_id ON public.niete_lp_downloads USING btree (request_id) WHERE (request_id IS NOT NULL);
+
 
 --
 -- Name: idx_niete_lp_fidelity_moves_lesson; Type: INDEX; Schema: public; Owner: -
@@ -10796,20 +14356,6 @@ CREATE INDEX idx_schools_emis ON public.schools USING btree (emis);
 
 
 --
--- Name: idx_schools_emis_unique; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX idx_schools_emis_unique ON public.schools USING btree (emis) WHERE (emis IS NOT NULL);
-
-
---
--- Name: idx_schools_name_canon_region; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX idx_schools_name_canon_region ON public.schools USING btree (upper(regexp_replace((name)::text, '[^a-zA-Z0-9]'::text, ''::text, 'g'::text)), COALESCE(region, ''::character varying)) WHERE (emis IS NULL);
-
-
---
 -- Name: idx_schools_principal; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10821,13 +14367,6 @@ CREATE INDEX idx_schools_principal ON public.schools USING btree (principal_user
 --
 
 CREATE INDEX idx_schools_region ON public.schools USING btree (region);
-
-
---
--- Name: idx_schools_source; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_schools_source ON public.schools USING btree (source_system, source_school_id);
 
 
 --
@@ -11132,6 +14671,13 @@ CREATE INDEX idx_training_questions_rubric ON public.training_questions USING bt
 
 
 --
+-- Name: idx_training_sync_runs_entity_started; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_training_sync_runs_entity_started ON public.training_sync_runs USING btree (entity, started_at DESC);
+
+
+--
 -- Name: idx_user_feature_first_use_lookup; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -11185,13 +14731,6 @@ CREATE INDEX idx_users_language_locked ON public.users USING btree (language_loc
 --
 
 CREATE INDEX idx_users_language_nudge ON public.users USING btree (language_nudge_sent, updated_at);
-
-
---
--- Name: idx_users_merged_into; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_users_merged_into ON public.users USING btree (merged_into) WHERE (merged_into IS NOT NULL);
 
 
 --
@@ -11283,6 +14822,34 @@ CREATE INDEX idx_users_session_id ON public.users USING btree (session_id);
 --
 
 CREATE INDEX idx_users_source ON public.users USING btree (source);
+
+
+--
+-- Name: idx_video_reco_events_rec; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_video_reco_events_rec ON public.video_reco_events USING btree (recommendation_id, created_at);
+
+
+--
+-- Name: idx_video_reco_experiment; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_video_reco_experiment ON public.video_recommendations USING btree (experiment, created_at) WHERE (experiment IS NOT NULL);
+
+
+--
+-- Name: idx_video_reco_user_created; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_video_reco_user_created ON public.video_recommendations USING btree (user_id, created_at DESC);
+
+
+--
+-- Name: idx_video_reco_wamid; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_video_reco_wamid ON public.video_recommendations USING btree (wamid) WHERE (wamid IS NOT NULL);
 
 
 --
@@ -11503,10 +15070,73 @@ CREATE UNIQUE INDEX leader_teachers_live_assignment_key ON public.leader_teacher
 
 
 --
+-- Name: message_ledger_key; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX message_ledger_key ON public.message_ledger USING btree (day, trigger, COALESCE(class_id, '00000000-0000-0000-0000-000000000000'::uuid), initiated, recipient);
+
+
+--
+-- Name: niete_fln_events_created_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX niete_fln_events_created_idx ON public.niete_fln_events USING btree (created_at);
+
+
+--
 -- Name: niete_lp_fidelity_moves_version_uniq; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE UNIQUE INDEX niete_lp_fidelity_moves_version_uniq ON public.niete_lp_fidelity_moves USING btree (lesson_id, version_stamp, content_hash);
+
+
+--
+-- Name: qir_open_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX qir_open_idx ON public.quiz_item_reviews USING btree (first_flagged_on) WHERE (status = 'open'::text);
+
+
+--
+-- Name: qte_quiz_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX qte_quiz_idx ON public.quiz_teacher_edits USING btree (quiz_id, edit_v);
+
+
+--
+-- Name: quiz_attempts_quiz_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX quiz_attempts_quiz_idx ON public.quiz_attempts USING btree (quiz_id, created_at);
+
+
+--
+-- Name: quiz_attempts_session_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX quiz_attempts_session_uq ON public.quiz_attempts USING btree (session_id) WHERE (status = 'completed'::text);
+
+
+--
+-- Name: quiz_attempts_student_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX quiz_attempts_student_idx ON public.quiz_attempts USING btree (student_id, created_at);
+
+
+--
+-- Name: quiz_sessions_student_done; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX quiz_sessions_student_done ON public.quiz_sessions USING btree (student_id, completed_at) WHERE (completed_at IS NOT NULL);
+
+
+--
+-- Name: quizzes_evening_round_one; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX quizzes_evening_round_one ON public.quizzes USING btree (((meta ->> 'round_day'::text)), ((meta ->> 'class_id'::text))) WHERE ((meta ->> 'source'::text) = 'evening_round'::text);
 
 
 --
@@ -11521,6 +15151,34 @@ CREATE UNIQUE INDEX quizzes_one_transcript_quiz_per_session ON public.quizzes US
 --
 
 CREATE INDEX quizzes_teacher_recent ON public.quizzes USING btree (teacher_id, created_at DESC);
+
+
+--
+-- Name: story_books_shelf; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX story_books_shelf ON public.story_books USING btree (grade, lang) WHERE (status = 'ready'::text);
+
+
+--
+-- Name: story_events_book_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX story_events_book_at ON public.story_events USING btree (book_id, at DESC);
+
+
+--
+-- Name: story_events_child_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX story_events_child_at ON public.story_events USING btree (child_id, at DESC);
+
+
+--
+-- Name: story_page_voices_current; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX story_page_voices_current ON public.story_page_voices USING btree (page_id, lang) WHERE is_current;
 
 
 --
@@ -11566,10 +15224,45 @@ CREATE UNIQUE INDEX uq_child_test_draws_student ON public.child_test_draws USING
 
 
 --
+-- Name: uq_child_test_sa_item_reviews_item; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_child_test_sa_item_reviews_item ON public.child_test_sa_item_reviews USING btree (session_id, task_id, item_key);
+
+
+--
+-- Name: uq_child_test_sessions_client; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_child_test_sessions_client ON public.child_test_sessions USING btree (client_session_id) WHERE (client_session_id IS NOT NULL);
+
+
+--
 -- Name: uq_child_test_sessions_draw; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE UNIQUE INDEX uq_child_test_sessions_draw ON public.child_test_sessions USING btree (draw_id);
+
+
+--
+-- Name: uq_coachip_steps_open; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_coachip_steps_open ON public.coachip_steps USING btree (coach_user_id, code_id, w_id) WHERE ((status = 'open'::public.coachip_step_status) AND (code_id IS NOT NULL));
+
+
+--
+-- Name: uq_coachip_w_one_primary; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_coachip_w_one_primary ON public.coachip_weakness_signals USING btree (w_id, source) WHERE (role = 'primary'::public.coachip_signal_role);
+
+
+--
+-- Name: uq_lp612_own_plans_round; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_lp612_own_plans_round ON public.niete_lp612_own_plans USING btree (parent_own_id, edit_round) WHERE (status <> 'failed'::text);
 
 
 --
@@ -11584,6 +15277,20 @@ CREATE UNIQUE INDEX uq_obs_sched_active ON public.observation_schedules USING bt
 --
 
 CREATE UNIQUE INDEX uq_observation_field_forms_session ON public.observation_field_forms USING btree (coaching_session_id) WHERE (coaching_session_id IS NOT NULL);
+
+
+--
+-- Name: uq_video_reco_events_click_device; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_video_reco_events_click_device ON public.video_reco_events USING btree (recommendation_id, COALESCE(surface, 'wa'::text), COALESCE(ua_class, '-'::text), COALESCE(device, '-'::text)) WHERE (event = 'click'::text);
+
+
+--
+-- Name: uq_video_reco_events_first; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_video_reco_events_first ON public.video_reco_events USING btree (recommendation_id, event, COALESCE(surface, 'wa'::text), COALESCE(ua_class, '-'::text)) WHERE (event <> ALL (ARRAY['error'::text, 'click'::text]));
 
 
 --
@@ -11622,10 +15329,73 @@ CREATE UNIQUE INDEX ux_users_teacher_uuid ON public.users USING btree (teacher_u
 
 
 --
+-- Name: web_quiz_challenge_runs_one_record_lang_uidx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX web_quiz_challenge_runs_one_record_lang_uidx ON public.web_quiz_challenge_runs USING btree (COALESCE(canonical_id, student_id), exercise, lang, period_id) WHERE ((record IS TRUE) AND (exercise = ANY (ARRAY['read'::text, 'listen'::text])));
+
+
+--
+-- Name: web_quiz_challenge_runs_one_record_stop_uidx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX web_quiz_challenge_runs_one_record_stop_uidx ON public.web_quiz_challenge_runs USING btree (COALESCE(canonical_id, student_id), exercise, period_id) WHERE ((record IS TRUE) AND (exercise <> ALL (ARRAY['read'::text, 'listen'::text])));
+
+
+--
+-- Name: web_quiz_challenge_runs_record_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX web_quiz_challenge_runs_record_idx ON public.web_quiz_challenge_runs USING btree (canonical_id, exercise, period_id) WHERE (mode = 'check'::text);
+
+
+--
 -- Name: web_quiz_challenge_runs_student_idx; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX web_quiz_challenge_runs_student_idx ON public.web_quiz_challenge_runs USING btree (student_id, exercise, created_at DESC);
+
+
+--
+-- Name: web_quiz_challenge_runs_sweep_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX web_quiz_challenge_runs_sweep_idx ON public.web_quiz_challenge_runs USING btree (status, created_at) WHERE (status = ANY (ARRAY['served'::text, 'scoring'::text]));
+
+
+--
+-- Name: web_quiz_live_read_keys_created_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX web_quiz_live_read_keys_created_idx ON public.web_quiz_live_read_keys USING btree (created_at);
+
+
+--
+-- Name: web_quiz_live_read_keys_student_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX web_quiz_live_read_keys_student_idx ON public.web_quiz_live_read_keys USING btree (student_id, created_at DESC);
+
+
+--
+-- Name: wqps_device_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX wqps_device_idx ON public.web_quiz_push_subscriptions USING btree (device_ref) WHERE (revoked_at IS NULL);
+
+
+--
+-- Name: wqps_due_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX wqps_due_idx ON public.web_quiz_push_subscriptions USING btree (next_at) WHERE (revoked_at IS NULL);
+
+
+--
+-- Name: wqps_revoked_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX wqps_revoked_idx ON public.web_quiz_push_subscriptions USING btree (revoked_at) WHERE (revoked_at IS NOT NULL);
 
 
 --
@@ -11706,10 +15476,171 @@ CREATE TRIGGER classes_history_trigger AFTER INSERT OR DELETE OR UPDATE ON publi
 
 
 --
+-- Name: coach_feedback coach_feedback_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coach_feedback_updated_at BEFORE UPDATE ON public.coach_feedback FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
 -- Name: coaching_sessions coaching_sessions_history_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER coaching_sessions_history_trigger AFTER INSERT OR DELETE OR UPDATE ON public.coaching_sessions FOR EACH ROW EXECUTE FUNCTION public.log_row_changes('id', 'status', 'conversation_state', 'lesson_plan_extraction_status', 'debrief_status');
+
+
+--
+-- Name: coachip_audit_log coachip_audit_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_audit_append_only BEFORE DELETE OR UPDATE ON public.coachip_audit_log FOR EACH ROW EXECUTE FUNCTION public.coachip_audit_append_only();
+
+
+--
+-- Name: coachip_audit_log coachip_audit_no_wipe; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_audit_no_wipe BEFORE TRUNCATE ON public.coachip_audit_log FOR EACH STATEMENT EXECUTE FUNCTION public.coachip_audit_append_only();
+
+
+--
+-- Name: coachip_circle_items coachip_circle_items_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_circle_items_updated_at BEFORE UPDATE ON public.coachip_circle_items FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_teacher_codes coachip_codes_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_codes_immutable BEFORE DELETE OR UPDATE ON public.coachip_teacher_codes FOR EACH ROW EXECUTE FUNCTION public.coachip_codes_immutable();
+
+
+--
+-- Name: coachip_interventions coachip_interventions_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_interventions_updated_at BEFORE UPDATE ON public.coachip_interventions FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_job_runs coachip_job_runs_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_job_runs_updated_at BEFORE UPDATE ON public.coachip_job_runs FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_model_runs coachip_model_runs_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_model_runs_updated_at BEFORE UPDATE ON public.coachip_model_runs FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_moments coachip_moments_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_moments_updated_at BEFORE UPDATE ON public.coachip_moments FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_phonics_state coachip_phonics_state_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_phonics_state_updated_at BEFORE UPDATE ON public.coachip_phonics_state FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_result_cells coachip_result_cells_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_result_cells_updated_at BEFORE UPDATE ON public.coachip_result_cells FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_rm_note_schools coachip_rm_note_schools_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_rm_note_schools_updated_at BEFORE UPDATE ON public.coachip_rm_note_schools FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_rm_notes coachip_rm_notes_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_rm_notes_updated_at BEFORE UPDATE ON public.coachip_rm_notes FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_rollups coachip_rollups_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_rollups_updated_at BEFORE UPDATE ON public.coachip_rollups FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_session_facts coachip_session_facts_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_session_facts_updated_at BEFORE UPDATE ON public.coachip_session_facts FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_session_signals coachip_session_signals_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_session_signals_updated_at BEFORE UPDATE ON public.coachip_session_signals FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_session_steps coachip_session_steps_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_session_steps_updated_at BEFORE UPDATE ON public.coachip_session_steps FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_step_checks coachip_step_checks_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_step_checks_updated_at BEFORE UPDATE ON public.coachip_step_checks FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_steps coachip_steps_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_steps_updated_at BEFORE UPDATE ON public.coachip_steps FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_teacher_codes coachip_teacher_codes_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_teacher_codes_updated_at BEFORE UPDATE ON public.coachip_teacher_codes FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_weakness_signals coachip_weakness_signals_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_weakness_signals_updated_at BEFORE UPDATE ON public.coachip_weakness_signals FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: coachip_weaknesses coachip_weaknesses_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER coachip_weaknesses_updated_at BEFORE UPDATE ON public.coachip_weaknesses FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: child_phone_bindings cpb_clear_device; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER cpb_clear_device BEFORE INSERT OR UPDATE ON public.child_phone_bindings FOR EACH ROW EXECUTE FUNCTION public.cpb_clear_device_on_revoke();
 
 
 --
@@ -11790,6 +15721,13 @@ CREATE TRIGGER qa_test_runs_updated_at BEFORE UPDATE ON public.qa_test_runs FOR 
 
 
 --
+-- Name: quiz_item_reviews qir_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER qir_updated_at BEFORE UPDATE ON public.quiz_item_reviews FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
 -- Name: schools schools_history_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -11807,7 +15745,7 @@ CREATE TRIGGER student_lists_history_trigger AFTER INSERT OR DELETE OR UPDATE ON
 -- Name: students students_history_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER students_history_trigger AFTER INSERT OR DELETE OR UPDATE ON public.students FOR EACH ROW EXECUTE FUNCTION public.log_row_changes('id', 'student_name', 'father_name', 'roll_number', 'is_active', 'status', 'school_id', 'merged_into', 'admission_no', 'list_id');
+CREATE TRIGGER students_history_trigger AFTER INSERT OR DELETE OR UPDATE ON public.students FOR EACH ROW EXECUTE FUNCTION public.log_row_changes('id', 'student_name', 'father_name', 'roll_number', 'is_active', 'status', 'school_id', 'merged_into', 'admission_no');
 
 
 --
@@ -11986,7 +15924,14 @@ CREATE TRIGGER users_history_trigger AFTER INSERT OR DELETE OR UPDATE ON public.
 
 
 --
--- Name: ab_assignment ab_assignment_test_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: web_quiz_push_subscriptions wqps_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER wqps_updated_at BEFORE UPDATE ON public.web_quiz_push_subscriptions FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: ab_assignment ab_assignment_test_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.ab_assignment
@@ -11994,7 +15939,7 @@ ALTER TABLE ONLY public.ab_assignment
 
 
 --
--- Name: ab_rollup_unit_period ab_rollup_unit_period_refresh_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: ab_rollup_unit_period ab_rollup_unit_period_refresh_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.ab_rollup_unit_period
@@ -12002,7 +15947,7 @@ ALTER TABLE ONLY public.ab_rollup_unit_period
 
 
 --
--- Name: ab_rollup_unit_period ab_rollup_unit_period_test_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: ab_rollup_unit_period ab_rollup_unit_period_test_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.ab_rollup_unit_period
@@ -12010,7 +15955,7 @@ ALTER TABLE ONLY public.ab_rollup_unit_period
 
 
 --
--- Name: ab_stop_state ab_stop_state_test_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: ab_stop_state ab_stop_state_test_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.ab_stop_state
@@ -12266,6 +16211,62 @@ ALTER TABLE ONLY public.calls
 
 
 --
+-- Name: challenge_draws challenge_draws_period_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_draws
+    ADD CONSTRAINT challenge_draws_period_id_fkey FOREIGN KEY (period_id) REFERENCES public.challenge_periods(period_id);
+
+
+--
+-- Name: challenge_draws challenge_draws_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_draws
+    ADD CONSTRAINT challenge_draws_run_id_fkey FOREIGN KEY (run_id) REFERENCES public.web_quiz_challenge_runs(id) ON DELETE SET NULL;
+
+
+--
+-- Name: challenge_links challenge_links_from_passage_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_links
+    ADD CONSTRAINT challenge_links_from_passage_fkey FOREIGN KEY (from_passage) REFERENCES public.challenge_passages(passage_id);
+
+
+--
+-- Name: challenge_links challenge_links_to_passage_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_links
+    ADD CONSTRAINT challenge_links_to_passage_fkey FOREIGN KEY (to_passage) REFERENCES public.challenge_passages(passage_id);
+
+
+--
+-- Name: challenge_links challenge_links_window_from_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_links
+    ADD CONSTRAINT challenge_links_window_from_fkey FOREIGN KEY (window_from) REFERENCES public.challenge_periods(period_id);
+
+
+--
+-- Name: challenge_links challenge_links_window_to_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_links
+    ADD CONSTRAINT challenge_links_window_to_fkey FOREIGN KEY (window_to) REFERENCES public.challenge_periods(period_id);
+
+
+--
+-- Name: challenge_passages challenge_passages_twin_of_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.challenge_passages
+    ADD CONSTRAINT challenge_passages_twin_of_fkey FOREIGN KEY (twin_of) REFERENCES public.challenge_passages(passage_id);
+
+
+--
 -- Name: chat_sessions chat_sessions_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12279,6 +16280,22 @@ ALTER TABLE ONLY public.chat_sessions
 
 ALTER TABLE ONLY public.chat_starts
     ADD CONSTRAINT chat_starts_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: child_phone_bindings child_phone_bindings_code_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_phone_bindings
+    ADD CONSTRAINT child_phone_bindings_code_id_fkey FOREIGN KEY (code_id) REFERENCES public.child_bind_codes(code);
+
+
+--
+-- Name: child_phone_bindings child_phone_bindings_rebind_of_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_phone_bindings
+    ADD CONSTRAINT child_phone_bindings_rebind_of_fkey FOREIGN KEY (rebind_of) REFERENCES public.child_phone_bindings(id);
 
 
 --
@@ -12327,6 +16344,22 @@ ALTER TABLE ONLY public.child_test_draws
 
 ALTER TABLE ONLY public.child_test_draws
     ADD CONSTRAINT child_test_draws_student_id_fkey FOREIGN KEY (student_id) REFERENCES public.students(id);
+
+
+--
+-- Name: child_test_sa_item_reviews child_test_sa_item_reviews_reviewed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_test_sa_item_reviews
+    ADD CONSTRAINT child_test_sa_item_reviews_reviewed_by_fkey FOREIGN KEY (reviewed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: child_test_sa_item_reviews child_test_sa_item_reviews_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.child_test_sa_item_reviews
+    ADD CONSTRAINT child_test_sa_item_reviews_session_id_fkey FOREIGN KEY (session_id) REFERENCES public.child_test_sessions(id) ON DELETE CASCADE;
 
 
 --
@@ -12391,6 +16424,30 @@ ALTER TABLE ONLY public.class_enrollments
 
 ALTER TABLE ONLY public.class_enrollments
     ADD CONSTRAINT class_enrollments_student_id_fkey FOREIGN KEY (student_id) REFERENCES public.students(id) ON DELETE CASCADE;
+
+
+--
+-- Name: class_links class_links_class_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.class_links
+    ADD CONSTRAINT class_links_class_id_fkey FOREIGN KEY (class_id) REFERENCES public.classes(id);
+
+
+--
+-- Name: class_links class_links_teacher_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.class_links
+    ADD CONSTRAINT class_links_teacher_id_fkey FOREIGN KEY (teacher_id) REFERENCES public.users(id);
+
+
+--
+-- Name: class_round_draws class_round_draws_class_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.class_round_draws
+    ADD CONSTRAINT class_round_draws_class_id_fkey FOREIGN KEY (class_id) REFERENCES public.classes(id) ON DELETE CASCADE;
 
 
 --
@@ -12498,6 +16555,46 @@ ALTER TABLE ONLY public.coach_directory
 
 
 --
+-- Name: coach_feedback coach_feedback_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coach_feedback
+    ADD CONSTRAINT coach_feedback_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: coach_visit_requests coach_visit_requests_coach_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coach_visit_requests
+    ADD CONSTRAINT coach_visit_requests_coach_user_id_fkey FOREIGN KEY (coach_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: coach_visit_requests coach_visit_requests_coaching_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coach_visit_requests
+    ADD CONSTRAINT coach_visit_requests_coaching_session_id_fkey FOREIGN KEY (coaching_session_id) REFERENCES public.coaching_sessions(id);
+
+
+--
+-- Name: coach_visit_requests coach_visit_requests_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coach_visit_requests
+    ADD CONSTRAINT coach_visit_requests_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
+
+
+--
+-- Name: coach_visit_requests coach_visit_requests_teacher_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coach_visit_requests
+    ADD CONSTRAINT coach_visit_requests_teacher_user_id_fkey FOREIGN KEY (teacher_user_id) REFERENCES public.users(id);
+
+
+--
 -- Name: coaching_jobs coaching_jobs_coaching_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12543,6 +16640,398 @@ ALTER TABLE ONLY public.coaching_sessions
 
 ALTER TABLE ONLY public.coaching_sessions
     ADD CONSTRAINT coaching_sessions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: coachip_audit_log coachip_audit_log_actor_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_audit_log
+    ADD CONSTRAINT coachip_audit_log_actor_user_id_fkey FOREIGN KEY (actor_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: coachip_circle_items coachip_circle_items_coach_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_circle_items
+    ADD CONSTRAINT coachip_circle_items_coach_user_id_fkey FOREIGN KEY (coach_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: coachip_circle_items coachip_circle_items_job_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_circle_items
+    ADD CONSTRAINT coachip_circle_items_job_run_id_fkey FOREIGN KEY (job_run_id) REFERENCES public.coachip_job_runs(id);
+
+
+--
+-- Name: coachip_circle_items coachip_circle_items_moment_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_circle_items
+    ADD CONSTRAINT coachip_circle_items_moment_id_fkey FOREIGN KEY (moment_id) REFERENCES public.coachip_moments(id);
+
+
+--
+-- Name: coachip_interventions coachip_interventions_w_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_interventions
+    ADD CONSTRAINT coachip_interventions_w_id_fkey FOREIGN KEY (w_id) REFERENCES public.coachip_weaknesses(w_id);
+
+
+--
+-- Name: coachip_model_runs coachip_model_runs_job_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_model_runs
+    ADD CONSTRAINT coachip_model_runs_job_run_id_fkey FOREIGN KEY (job_run_id) REFERENCES public.coachip_job_runs(id);
+
+
+--
+-- Name: coachip_model_runs coachip_model_runs_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_model_runs
+    ADD CONSTRAINT coachip_model_runs_session_id_fkey FOREIGN KEY (session_id) REFERENCES public.coaching_sessions(id);
+
+
+--
+-- Name: coachip_moments coachip_moments_fact_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_moments
+    ADD CONSTRAINT coachip_moments_fact_id_fkey FOREIGN KEY (fact_id) REFERENCES public.coachip_session_facts(id) ON DELETE CASCADE;
+
+
+--
+-- Name: coachip_moments coachip_moments_gloss_model_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_moments
+    ADD CONSTRAINT coachip_moments_gloss_model_run_id_fkey FOREIGN KEY (gloss_model_run_id) REFERENCES public.coachip_model_runs(id);
+
+
+--
+-- Name: coachip_moments coachip_moments_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_moments
+    ADD CONSTRAINT coachip_moments_session_id_fkey FOREIGN KEY (session_id) REFERENCES public.coaching_sessions(id);
+
+
+--
+-- Name: coachip_moments coachip_moments_w_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_moments
+    ADD CONSTRAINT coachip_moments_w_id_fkey FOREIGN KEY (w_id) REFERENCES public.coachip_weaknesses(w_id);
+
+
+--
+-- Name: coachip_phonics_state coachip_phonics_state_paused_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_phonics_state
+    ADD CONSTRAINT coachip_phonics_state_paused_by_fkey FOREIGN KEY (paused_by) REFERENCES public.users(id);
+
+
+--
+-- Name: coachip_phonics_state coachip_phonics_state_signed_off_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_phonics_state
+    ADD CONSTRAINT coachip_phonics_state_signed_off_by_fkey FOREIGN KEY (signed_off_by) REFERENCES public.users(id);
+
+
+--
+-- Name: coachip_result_cells coachip_result_cells_job_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_result_cells
+    ADD CONSTRAINT coachip_result_cells_job_run_id_fkey FOREIGN KEY (job_run_id) REFERENCES public.coachip_job_runs(id);
+
+
+--
+-- Name: coachip_result_cells coachip_result_cells_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_result_cells
+    ADD CONSTRAINT coachip_result_cells_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
+
+
+--
+-- Name: coachip_result_cells coachip_result_cells_w_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_result_cells
+    ADD CONSTRAINT coachip_result_cells_w_id_fkey FOREIGN KEY (w_id) REFERENCES public.coachip_weaknesses(w_id);
+
+
+--
+-- Name: coachip_rm_note_schools coachip_rm_note_schools_rm_note_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rm_note_schools
+    ADD CONSTRAINT coachip_rm_note_schools_rm_note_id_fkey FOREIGN KEY (rm_note_id) REFERENCES public.coachip_rm_notes(id) ON DELETE CASCADE;
+
+
+--
+-- Name: coachip_rm_note_schools coachip_rm_note_schools_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rm_note_schools
+    ADD CONSTRAINT coachip_rm_note_schools_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
+
+
+--
+-- Name: coachip_rm_notes coachip_rm_notes_coach_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rm_notes
+    ADD CONSTRAINT coachip_rm_notes_coach_user_id_fkey FOREIGN KEY (coach_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: coachip_rm_notes coachip_rm_notes_rm_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rm_notes
+    ADD CONSTRAINT coachip_rm_notes_rm_user_id_fkey FOREIGN KEY (rm_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: coachip_rm_notes coachip_rm_notes_w_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rm_notes
+    ADD CONSTRAINT coachip_rm_notes_w_id_fkey FOREIGN KEY (w_id) REFERENCES public.coachip_weaknesses(w_id);
+
+
+--
+-- Name: coachip_rollups coachip_rollups_coach_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rollups
+    ADD CONSTRAINT coachip_rollups_coach_user_id_fkey FOREIGN KEY (coach_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: coachip_rollups coachip_rollups_job_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rollups
+    ADD CONSTRAINT coachip_rollups_job_run_id_fkey FOREIGN KEY (job_run_id) REFERENCES public.coachip_job_runs(id);
+
+
+--
+-- Name: coachip_rollups coachip_rollups_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rollups
+    ADD CONSTRAINT coachip_rollups_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
+
+
+--
+-- Name: coachip_rollups coachip_rollups_w_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_rollups
+    ADD CONSTRAINT coachip_rollups_w_id_fkey FOREIGN KEY (w_id) REFERENCES public.coachip_weaknesses(w_id);
+
+
+--
+-- Name: coachip_session_facts coachip_session_facts_duplicate_of_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_facts
+    ADD CONSTRAINT coachip_session_facts_duplicate_of_session_id_fkey FOREIGN KEY (duplicate_of_session_id) REFERENCES public.coaching_sessions(id);
+
+
+--
+-- Name: coachip_session_facts coachip_session_facts_job_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_facts
+    ADD CONSTRAINT coachip_session_facts_job_run_id_fkey FOREIGN KEY (job_run_id) REFERENCES public.coachip_job_runs(id);
+
+
+--
+-- Name: coachip_session_facts coachip_session_facts_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_facts
+    ADD CONSTRAINT coachip_session_facts_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
+
+
+--
+-- Name: coachip_session_facts coachip_session_facts_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_facts
+    ADD CONSTRAINT coachip_session_facts_session_id_fkey FOREIGN KEY (session_id) REFERENCES public.coaching_sessions(id);
+
+
+--
+-- Name: coachip_session_signals coachip_session_signals_fact_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_signals
+    ADD CONSTRAINT coachip_session_signals_fact_id_fkey FOREIGN KEY (fact_id) REFERENCES public.coachip_session_facts(id) ON DELETE CASCADE;
+
+
+--
+-- Name: coachip_session_signals coachip_session_signals_model_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_signals
+    ADD CONSTRAINT coachip_session_signals_model_run_id_fkey FOREIGN KEY (model_run_id) REFERENCES public.coachip_model_runs(id);
+
+
+--
+-- Name: coachip_session_signals coachip_session_signals_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_signals
+    ADD CONSTRAINT coachip_session_signals_session_id_fkey FOREIGN KEY (session_id) REFERENCES public.coaching_sessions(id);
+
+
+--
+-- Name: coachip_session_signals coachip_session_signals_w_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_signals
+    ADD CONSTRAINT coachip_session_signals_w_id_fkey FOREIGN KEY (w_id) REFERENCES public.coachip_weaknesses(w_id);
+
+
+--
+-- Name: coachip_session_steps coachip_session_steps_fact_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_session_steps
+    ADD CONSTRAINT coachip_session_steps_fact_id_fkey FOREIGN KEY (fact_id) REFERENCES public.coachip_session_facts(id) ON DELETE CASCADE;
+
+
+--
+-- Name: coachip_step_checks coachip_step_checks_job_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_step_checks
+    ADD CONSTRAINT coachip_step_checks_job_run_id_fkey FOREIGN KEY (job_run_id) REFERENCES public.coachip_job_runs(id);
+
+
+--
+-- Name: coachip_step_checks coachip_step_checks_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_step_checks
+    ADD CONSTRAINT coachip_step_checks_session_id_fkey FOREIGN KEY (session_id) REFERENCES public.coaching_sessions(id);
+
+
+--
+-- Name: coachip_step_checks coachip_step_checks_step_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_step_checks
+    ADD CONSTRAINT coachip_step_checks_step_id_fkey FOREIGN KEY (step_id) REFERENCES public.coachip_steps(id) ON DELETE CASCADE;
+
+
+--
+-- Name: coachip_steps coachip_steps_coach_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_steps
+    ADD CONSTRAINT coachip_steps_coach_user_id_fkey FOREIGN KEY (coach_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: coachip_steps coachip_steps_code_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_steps
+    ADD CONSTRAINT coachip_steps_code_id_fkey FOREIGN KEY (code_id) REFERENCES public.coachip_teacher_codes(id);
+
+
+--
+-- Name: coachip_steps coachip_steps_i_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_steps
+    ADD CONSTRAINT coachip_steps_i_id_fkey FOREIGN KEY (i_id) REFERENCES public.coachip_interventions(i_id);
+
+
+--
+-- Name: coachip_steps coachip_steps_rm_note_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_steps
+    ADD CONSTRAINT coachip_steps_rm_note_id_fkey FOREIGN KEY (rm_note_id) REFERENCES public.coachip_rm_notes(id);
+
+
+--
+-- Name: coachip_steps coachip_steps_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_steps
+    ADD CONSTRAINT coachip_steps_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
+
+
+--
+-- Name: coachip_steps coachip_steps_source_moment_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_steps
+    ADD CONSTRAINT coachip_steps_source_moment_id_fkey FOREIGN KEY (source_moment_id) REFERENCES public.coachip_moments(id);
+
+
+--
+-- Name: coachip_steps coachip_steps_source_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_steps
+    ADD CONSTRAINT coachip_steps_source_session_id_fkey FOREIGN KEY (source_session_id) REFERENCES public.coaching_sessions(id);
+
+
+--
+-- Name: coachip_steps coachip_steps_visit_schedule_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_steps
+    ADD CONSTRAINT coachip_steps_visit_schedule_id_fkey FOREIGN KEY (visit_schedule_id) REFERENCES public.observation_schedules(id);
+
+
+--
+-- Name: coachip_steps coachip_steps_w_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_steps
+    ADD CONSTRAINT coachip_steps_w_id_fkey FOREIGN KEY (w_id) REFERENCES public.coachip_weaknesses(w_id);
+
+
+--
+-- Name: coachip_teacher_codes coachip_teacher_codes_coach_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_teacher_codes
+    ADD CONSTRAINT coachip_teacher_codes_coach_user_id_fkey FOREIGN KEY (coach_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: coachip_weakness_signals coachip_weakness_signals_w_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_weakness_signals
+    ADD CONSTRAINT coachip_weakness_signals_w_id_fkey FOREIGN KEY (w_id) REFERENCES public.coachip_weaknesses(w_id);
+
+
+--
+-- Name: coachip_weaknesses coachip_weaknesses_parent_w_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.coachip_weaknesses
+    ADD CONSTRAINT coachip_weaknesses_parent_w_id_fkey FOREIGN KEY (parent_w_id) REFERENCES public.coachip_weaknesses(w_id);
 
 
 --
@@ -12850,6 +17339,14 @@ ALTER TABLE ONLY public.lesson_plans
 
 
 --
+-- Name: lp_feedback lp_feedback_assessment_paper_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lp_feedback
+    ADD CONSTRAINT lp_feedback_assessment_paper_id_fkey FOREIGN KEY (assessment_paper_id) REFERENCES public.assessment_papers(id) ON DELETE SET NULL;
+
+
+--
 -- Name: lp_feedback lp_feedback_lesson_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12871,6 +17368,30 @@ ALTER TABLE ONLY public.lp_feedback
 
 ALTER TABLE ONLY public.lp_feedback
     ADD CONSTRAINT lp_feedback_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: niete_coaching_ab_assignment niete_coaching_ab_assignment_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_coaching_ab_assignment
+    ADD CONSTRAINT niete_coaching_ab_assignment_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
+
+
+--
+-- Name: niete_gb_lp_renders niete_gb_lp_renders_requested_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_gb_lp_renders
+    ADD CONSTRAINT niete_gb_lp_renders_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES public.users(id);
+
+
+--
+-- Name: niete_gb_lp_renders niete_gb_lp_renders_segment_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_gb_lp_renders
+    ADD CONSTRAINT niete_gb_lp_renders_segment_id_fkey FOREIGN KEY (segment_id) REFERENCES public.niete_lp612_segments(segment_id);
 
 
 --
@@ -12903,6 +17424,14 @@ ALTER TABLE ONLY public.niete_lp612_deliveries
 
 ALTER TABLE ONLY public.niete_lp612_deliveries
     ADD CONSTRAINT niete_lp612_deliveries_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: niete_lp612_own_plans niete_lp612_own_plans_library_decided_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_lp612_own_plans
+    ADD CONSTRAINT niete_lp612_own_plans_library_decided_by_fkey FOREIGN KEY (library_decided_by) REFERENCES public.users(id);
 
 
 --
@@ -12991,6 +17520,30 @@ ALTER TABLE ONLY public.niete_lp_downloads
 
 ALTER TABLE ONLY public.niete_lp_opens
     ADD CONSTRAINT niete_lp_opens_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: niete_lp_own_units niete_lp_own_units_class_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_lp_own_units
+    ADD CONSTRAINT niete_lp_own_units_class_id_fkey FOREIGN KEY (class_id) REFERENCES public.classes(id);
+
+
+--
+-- Name: niete_lp_own_units niete_lp_own_units_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_lp_own_units
+    ADD CONSTRAINT niete_lp_own_units_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: niete_topic_nudge_ab_assignment niete_topic_nudge_ab_assignment_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.niete_topic_nudge_ab_assignment
+    ADD CONSTRAINT niete_topic_nudge_ab_assignment_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
 
 
 --
@@ -13170,6 +17723,54 @@ ALTER TABLE ONLY public.quiz_answers
 
 
 --
+-- Name: quiz_attempts quiz_attempts_quiz_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_attempts
+    ADD CONSTRAINT quiz_attempts_quiz_id_fkey FOREIGN KEY (quiz_id) REFERENCES public.quizzes(id) ON DELETE SET NULL;
+
+
+--
+-- Name: quiz_attempts quiz_attempts_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_attempts
+    ADD CONSTRAINT quiz_attempts_session_id_fkey FOREIGN KEY (session_id) REFERENCES public.quiz_sessions(id) ON DELETE SET NULL;
+
+
+--
+-- Name: quiz_attempts quiz_attempts_share_code_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_attempts
+    ADD CONSTRAINT quiz_attempts_share_code_id_fkey FOREIGN KEY (share_code_id) REFERENCES public.quiz_share_codes(id) ON DELETE SET NULL;
+
+
+--
+-- Name: quiz_attempts quiz_attempts_student_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_attempts
+    ADD CONSTRAINT quiz_attempts_student_id_fkey FOREIGN KEY (student_id) REFERENCES public.students(id) ON DELETE SET NULL;
+
+
+--
+-- Name: quiz_item_reviews quiz_item_reviews_question_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_item_reviews
+    ADD CONSTRAINT quiz_item_reviews_question_id_fkey FOREIGN KEY (question_id) REFERENCES public.quiz_questions(id) ON DELETE CASCADE;
+
+
+--
+-- Name: quiz_item_reviews quiz_item_reviews_reviewed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_item_reviews
+    ADD CONSTRAINT quiz_item_reviews_reviewed_by_fkey FOREIGN KEY (reviewed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: quiz_questions quiz_questions_quiz_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -13266,6 +17867,14 @@ ALTER TABLE ONLY public.quiz_share_codes
 
 
 --
+-- Name: quiz_teacher_edits quiz_teacher_edits_quiz_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quiz_teacher_edits
+    ADD CONSTRAINT quiz_teacher_edits_quiz_id_fkey FOREIGN KEY (quiz_id) REFERENCES public.quizzes(id) ON DELETE CASCADE;
+
+
+--
 -- Name: quizzes quizzes_coaching_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -13322,11 +17931,43 @@ ALTER TABLE ONLY public.reading_assessments
 
 
 --
+-- Name: sample_ping_consents sample_ping_consents_binding_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_ping_consents
+    ADD CONSTRAINT sample_ping_consents_binding_id_fkey FOREIGN KEY (binding_id) REFERENCES public.child_phone_bindings(id) ON DELETE CASCADE;
+
+
+--
 -- Name: schools schools_principal_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.schools
     ADD CONSTRAINT schools_principal_user_id_fkey FOREIGN KEY (principal_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: story_page_voices story_page_voices_page_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_page_voices
+    ADD CONSTRAINT story_page_voices_page_id_fkey FOREIGN KEY (page_id) REFERENCES public.story_pages(id) ON DELETE CASCADE;
+
+
+--
+-- Name: story_pages story_pages_book_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_pages
+    ADD CONSTRAINT story_pages_book_id_fkey FOREIGN KEY (book_id) REFERENCES public.story_books(id) ON DELETE CASCADE;
+
+
+--
+-- Name: story_questions story_questions_book_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_questions
+    ADD CONSTRAINT story_questions_book_id_fkey FOREIGN KEY (book_id) REFERENCES public.story_books(id) ON DELETE CASCADE;
 
 
 --
@@ -13738,14 +18379,6 @@ ALTER TABLE ONLY public.user_feature_first_use
 
 
 --
--- Name: users users_merged_into_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.users
-    ADD CONSTRAINT users_merged_into_fkey FOREIGN KEY (merged_into) REFERENCES public.users(id);
-
-
---
 -- Name: users users_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -13778,6 +18411,30 @@ ALTER TABLE ONLY public.video_quiz_deliveries
 
 
 --
+-- Name: video_reco_events video_reco_events_recommendation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.video_reco_events
+    ADD CONSTRAINT video_reco_events_recommendation_id_fkey FOREIGN KEY (recommendation_id) REFERENCES public.video_recommendations(id);
+
+
+--
+-- Name: video_recommendations video_recommendations_coaching_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.video_recommendations
+    ADD CONSTRAINT video_recommendations_coaching_session_id_fkey FOREIGN KEY (coaching_session_id) REFERENCES public.coaching_sessions(id);
+
+
+--
+-- Name: video_recommendations video_recommendations_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.video_recommendations
+    ADD CONSTRAINT video_recommendations_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
 -- Name: video_requests video_requests_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -13802,31 +18459,71 @@ ALTER TABLE ONLY public.web_quiz_challenge_runs
 
 
 --
--- Name: ab_assignment; Type: ROW SECURITY; Schema: public; Owner: postgres
+-- Name: web_quiz_live_read_keys web_quiz_live_read_keys_student_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_quiz_live_read_keys
+    ADD CONSTRAINT web_quiz_live_read_keys_student_id_fkey FOREIGN KEY (student_id) REFERENCES public.students(id) ON DELETE CASCADE;
+
+
+--
+-- Name: web_quiz_push_subscriptions web_quiz_push_subscriptions_class_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_quiz_push_subscriptions
+    ADD CONSTRAINT web_quiz_push_subscriptions_class_id_fkey FOREIGN KEY (class_id) REFERENCES public.classes(id);
+
+
+--
+-- Name: web_quiz_push_subscriptions web_quiz_push_subscriptions_rebind_of_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_quiz_push_subscriptions
+    ADD CONSTRAINT web_quiz_push_subscriptions_rebind_of_fkey FOREIGN KEY (rebind_of) REFERENCES public.web_quiz_push_subscriptions(id);
+
+
+--
+-- Name: web_quiz_push_subscriptions web_quiz_push_subscriptions_student_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_quiz_push_subscriptions
+    ADD CONSTRAINT web_quiz_push_subscriptions_student_id_fkey FOREIGN KEY (student_id) REFERENCES public.students(id);
+
+
+--
+-- Name: web_quiz_push_subscriptions web_quiz_push_subscriptions_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_quiz_push_subscriptions
+    ADD CONSTRAINT web_quiz_push_subscriptions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: ab_assignment; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.ab_assignment ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: ab_card_lock; Type: ROW SECURITY; Schema: public; Owner: postgres
+-- Name: ab_card_lock; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.ab_card_lock ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: ab_refresh_log; Type: ROW SECURITY; Schema: public; Owner: postgres
+-- Name: ab_refresh_log; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.ab_refresh_log ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: ab_rollup_unit_period; Type: ROW SECURITY; Schema: public; Owner: postgres
+-- Name: ab_rollup_unit_period; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.ab_rollup_unit_period ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: ab_stop_state; Type: ROW SECURITY; Schema: public; Owner: postgres
+-- Name: ab_stop_state; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.ab_stop_state ENABLE ROW LEVEL SECURITY;
@@ -13878,6 +18575,12 @@ ALTER TABLE public.ama_query_audit ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.api_usage_log ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: assessment_topics; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.assessment_topics ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: attendance_records; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13941,6 +18644,36 @@ ALTER TABLE public.byof_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.byof_sessions ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: challenge_draws; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.challenge_draws ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: challenge_items; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.challenge_items ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: challenge_links; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.challenge_links ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: challenge_passages; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.challenge_passages ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: challenge_periods; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.challenge_periods ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: chat_sessions; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -13951,6 +18684,36 @@ ALTER TABLE public.chat_sessions ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.chat_starts ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: child_bind_codes; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.child_bind_codes ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: child_identity; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.child_identity ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: child_language; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.child_language ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: child_phone_bindings; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.child_phone_bindings ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: child_rungs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.child_rungs ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: child_test_blocks; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13965,6 +18728,12 @@ ALTER TABLE public.child_test_blocks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.child_test_draws ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: child_test_sa_item_reviews; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.child_test_sa_item_reviews ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: child_test_sessions; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -13975,6 +18744,18 @@ ALTER TABLE public.child_test_sessions ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.class_enrollments ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: class_links; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.class_links ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: class_round_draws; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.class_round_draws ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: class_teacher_subjects; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13993,6 +18774,18 @@ ALTER TABLE public.class_teachers ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.classes ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coach_feedback; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coach_feedback ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coach_visit_requests; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coach_visit_requests ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: coaching_jobs; Type: ROW SECURITY; Schema: public; Owner: -
@@ -14017,6 +18810,120 @@ ALTER TABLE public.coaching_quality_metrics ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.coaching_sessions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_audit_log; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_audit_log ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_circle_items; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_circle_items ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_interventions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_interventions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_job_runs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_job_runs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_model_runs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_model_runs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_moments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_moments ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_phonics_state; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_phonics_state ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_result_cells; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_result_cells ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_rm_note_schools; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_rm_note_schools ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_rm_notes; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_rm_notes ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_rollups; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_rollups ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_session_facts; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_session_facts ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_session_signals; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_session_signals ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_session_steps; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_session_steps ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_step_checks; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_step_checks ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_steps; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_steps ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_teacher_codes; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_teacher_codes ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_weakness_signals; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_weakness_signals ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: coachip_weaknesses; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.coachip_weaknesses ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: conversations; Type: ROW SECURITY; Schema: public; Owner: -
@@ -14128,16 +19035,64 @@ ALTER TABLE public.lesson_plan_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lesson_plans ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: merge_log; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.merge_log ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: message_ledger; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.message_ledger ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: migration_test; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.migration_test ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: niete_fln_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.niete_fln_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: niete_gb_lp_renders; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.niete_gb_lp_renders ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: niete_lp612_deliveries; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.niete_lp612_deliveries ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: niete_lp612_own_plans; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.niete_lp612_own_plans ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: niete_lp_downloads; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.niete_lp_downloads ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: niete_lp_opens; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.niete_lp_opens ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: niete_lp_own_units; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.niete_lp_own_units ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: users portal_admin_users_read; Type: POLICY; Schema: public; Owner: -
@@ -14178,6 +19133,24 @@ ALTER TABLE public.qa_bug_patterns ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.qa_test_runs ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: quiz_attempts; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.quiz_attempts ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: quiz_item_reviews; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.quiz_item_reviews ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: quiz_teacher_edits; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.quiz_teacher_edits ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: reading_assessments; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -14188,6 +19161,18 @@ ALTER TABLE public.reading_assessments ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.release_notes ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sample_ping_consents; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sample_ping_consents ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sample_pings; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sample_pings ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: schema_versions; Type: ROW SECURITY; Schema: public; Owner: -
@@ -14377,6 +19362,13 @@ CREATE POLICY service_role_classes ON public.classes USING ((auth.role() = 'serv
 
 
 --
+-- Name: coach_feedback service_role_coach_feedback; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coach_feedback ON public.coach_feedback USING ((auth.role() = 'service_role'::text));
+
+
+--
 -- Name: coaching_jobs service_role_coaching_jobs; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -14402,6 +19394,139 @@ CREATE POLICY service_role_coaching_queue ON public.coaching_processing_queue US
 --
 
 CREATE POLICY service_role_coaching_sessions ON public.coaching_sessions USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_audit_log service_role_coachip_audit_log; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_audit_log ON public.coachip_audit_log USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_circle_items service_role_coachip_circle_items; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_circle_items ON public.coachip_circle_items USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_interventions service_role_coachip_interventions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_interventions ON public.coachip_interventions USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_job_runs service_role_coachip_job_runs; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_job_runs ON public.coachip_job_runs USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_model_runs service_role_coachip_model_runs; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_model_runs ON public.coachip_model_runs USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_moments service_role_coachip_moments; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_moments ON public.coachip_moments USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_phonics_state service_role_coachip_phonics_state; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_phonics_state ON public.coachip_phonics_state USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_result_cells service_role_coachip_result_cells; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_result_cells ON public.coachip_result_cells USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_rm_note_schools service_role_coachip_rm_note_schools; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_rm_note_schools ON public.coachip_rm_note_schools USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_rm_notes service_role_coachip_rm_notes; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_rm_notes ON public.coachip_rm_notes USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_rollups service_role_coachip_rollups; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_rollups ON public.coachip_rollups USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_session_facts service_role_coachip_session_facts; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_session_facts ON public.coachip_session_facts USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_session_signals service_role_coachip_session_signals; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_session_signals ON public.coachip_session_signals USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_session_steps service_role_coachip_session_steps; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_session_steps ON public.coachip_session_steps USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_step_checks service_role_coachip_step_checks; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_step_checks ON public.coachip_step_checks USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_steps service_role_coachip_steps; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_steps ON public.coachip_steps USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_teacher_codes service_role_coachip_teacher_codes; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_teacher_codes ON public.coachip_teacher_codes USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_weakness_signals service_role_coachip_weakness_signals; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_weakness_signals ON public.coachip_weakness_signals USING ((auth.role() = 'service_role'::text));
+
+
+--
+-- Name: coachip_weaknesses service_role_coachip_weaknesses; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_role_coachip_weaknesses ON public.coachip_weaknesses USING ((auth.role() = 'service_role'::text));
 
 
 --
@@ -14685,6 +19810,36 @@ CREATE POLICY service_role_website_visits ON public.website_visits USING ((auth.
 
 
 --
+-- Name: story_books; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.story_books ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: story_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.story_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: story_page_voices; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.story_page_voices ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: story_pages; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.story_pages ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: story_questions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.story_questions ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: student_lists; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -14806,13 +19961,81 @@ ALTER TABLE public.wcpm_percentiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.web_quiz_challenge_runs ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: web_quiz_live_read_keys; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.web_quiz_live_read_keys ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: web_quiz_push_subscriptions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.web_quiz_push_subscriptions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: web_quiz_strip_weekly; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.web_quiz_strip_weekly ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: website_visits; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.website_visits ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: FUNCTION ab_tracker_live_tests(); Type: ACL; Schema: public; Owner: postgres
+-- Name: SCHEMA public; Type: ACL; Schema: -; Owner: -
+--
+
+GRANT ALL ON SCHEMA public TO postgres;
+GRANT USAGE ON SCHEMA public TO anon;
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT USAGE ON SCHEMA public TO service_role;
+
+
+--
+-- Name: FUNCTION ab_ledger_advance(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_ledger_advance() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_ledger_advance() TO service_role;
+
+
+--
+-- Name: FUNCTION ab_ledger_call(p_test_id text, p_call text, p_winner text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_ledger_call(p_test_id text, p_call text, p_winner text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_ledger_call(p_test_id text, p_call text, p_winner text) TO service_role;
+
+
+--
+-- Name: FUNCTION ab_ledger_past_tests(p_feature text, p_metric text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_ledger_past_tests(p_feature text, p_metric text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_ledger_past_tests(p_feature text, p_metric text) TO service_role;
+
+
+--
+-- Name: FUNCTION ab_ledger_switch(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_ledger_switch() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_ledger_switch() TO service_role;
+
+
+--
+-- Name: FUNCTION ab_ledger_upsert(p_row jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ab_ledger_upsert(p_row jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ab_ledger_upsert(p_row jsonb) TO service_role;
+
+
+--
+-- Name: FUNCTION ab_tracker_live_tests(); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.ab_tracker_live_tests() FROM PUBLIC;
@@ -14820,7 +20043,7 @@ GRANT ALL ON FUNCTION public.ab_tracker_live_tests() TO service_role;
 
 
 --
--- Name: FUNCTION ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date); Type: ACL; Schema: public; Owner: postgres
+-- Name: FUNCTION ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.ab_tracker_metric_rows(p_test_id text, p_metric_id text, p_from date, p_to date) FROM PUBLIC;
@@ -14828,7 +20051,7 @@ GRANT ALL ON FUNCTION public.ab_tracker_metric_rows(p_test_id text, p_metric_id 
 
 
 --
--- Name: FUNCTION ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb); Type: ACL; Schema: public; Owner: postgres
+-- Name: FUNCTION ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.ab_tracker_refresh_close(p_refresh_id uuid, p_status text, p_detail jsonb) FROM PUBLIC;
@@ -14836,7 +20059,7 @@ GRANT ALL ON FUNCTION public.ab_tracker_refresh_close(p_refresh_id uuid, p_statu
 
 
 --
--- Name: FUNCTION ab_tracker_refresh_open(p_tests integer, p_watermark date); Type: ACL; Schema: public; Owner: postgres
+-- Name: FUNCTION ab_tracker_refresh_open(p_tests integer, p_watermark date); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.ab_tracker_refresh_open(p_tests integer, p_watermark date) FROM PUBLIC;
@@ -14844,7 +20067,7 @@ GRANT ALL ON FUNCTION public.ab_tracker_refresh_open(p_tests integer, p_watermar
 
 
 --
--- Name: FUNCTION ab_tracker_unit_teachers(p_test_id text, p_kind text); Type: ACL; Schema: public; Owner: postgres
+-- Name: FUNCTION ab_tracker_unit_teachers(p_test_id text, p_kind text); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.ab_tracker_unit_teachers(p_test_id text, p_kind text) FROM PUBLIC;
@@ -14852,7 +20075,7 @@ GRANT ALL ON FUNCTION public.ab_tracker_unit_teachers(p_test_id text, p_kind tex
 
 
 --
--- Name: FUNCTION ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows jsonb); Type: ACL; Schema: public; Owner: postgres
+-- Name: FUNCTION ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows jsonb); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows jsonb) FROM PUBLIC;
@@ -14860,26 +20083,11 @@ GRANT ALL ON FUNCTION public.ab_tracker_upsert_rollup(p_refresh_id uuid, p_rows 
 
 
 --
--- Name: SCHEMA public; Type: ACL; Schema: -; Owner: -
---
-
-REVOKE USAGE ON SCHEMA public FROM PUBLIC;
-GRANT USAGE ON SCHEMA public TO anon;
-GRANT USAGE ON SCHEMA public TO authenticated;
-GRANT USAGE ON SCHEMA public TO service_role;
-
-
---
--- Name: FUNCTION _bd_a21ks_probe(); Type: ACL; Schema: public; Owner: -
---
-
-GRANT ALL ON FUNCTION public._bd_a21ks_probe() TO service_role;
-
-
---
 -- Name: FUNCTION acquire_assessment_lock(p_assessment_id uuid, p_expected_status character varying); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.acquire_assessment_lock(p_assessment_id uuid, p_expected_status character varying) TO anon;
+GRANT ALL ON FUNCTION public.acquire_assessment_lock(p_assessment_id uuid, p_expected_status character varying) TO authenticated;
 GRANT ALL ON FUNCTION public.acquire_assessment_lock(p_assessment_id uuid, p_expected_status character varying) TO service_role;
 
 
@@ -14887,13 +20095,26 @@ GRANT ALL ON FUNCTION public.acquire_assessment_lock(p_assessment_id uuid, p_exp
 -- Name: FUNCTION acquire_broadcast_lock(p_broadcast_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.acquire_broadcast_lock(p_broadcast_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.acquire_broadcast_lock(p_broadcast_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.acquire_broadcast_lock(p_broadcast_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION add_soft_delete(p_table text); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.add_soft_delete(p_table text) TO anon;
+GRANT ALL ON FUNCTION public.add_soft_delete(p_table text) TO authenticated;
+GRANT ALL ON FUNCTION public.add_soft_delete(p_table text) TO service_role;
 
 
 --
 -- Name: FUNCTION auto_title_conversation(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.auto_title_conversation() TO anon;
+GRANT ALL ON FUNCTION public.auto_title_conversation() TO authenticated;
 GRANT ALL ON FUNCTION public.auto_title_conversation() TO service_role;
 
 
@@ -14901,6 +20122,8 @@ GRANT ALL ON FUNCTION public.auto_title_conversation() TO service_role;
 -- Name: FUNCTION backfill_chat_sessions(p_session_timeout_minutes integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.backfill_chat_sessions(p_session_timeout_minutes integer) TO anon;
+GRANT ALL ON FUNCTION public.backfill_chat_sessions(p_session_timeout_minutes integer) TO authenticated;
 GRANT ALL ON FUNCTION public.backfill_chat_sessions(p_session_timeout_minutes integer) TO service_role;
 
 
@@ -14908,6 +20131,8 @@ GRANT ALL ON FUNCTION public.backfill_chat_sessions(p_session_timeout_minutes in
 -- Name: FUNCTION calculate_attendance_percentage(p_present_count integer, p_total_students integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.calculate_attendance_percentage(p_present_count integer, p_total_students integer) TO anon;
+GRANT ALL ON FUNCTION public.calculate_attendance_percentage(p_present_count integer, p_total_students integer) TO authenticated;
 GRANT ALL ON FUNCTION public.calculate_attendance_percentage(p_present_count integer, p_total_students integer) TO service_role;
 
 
@@ -14915,6 +20140,8 @@ GRANT ALL ON FUNCTION public.calculate_attendance_percentage(p_present_count int
 -- Name: FUNCTION calculate_retention(p_feature_type text, p_start_date date, p_end_date date); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.calculate_retention(p_feature_type text, p_start_date date, p_end_date date) TO anon;
+GRANT ALL ON FUNCTION public.calculate_retention(p_feature_type text, p_start_date date, p_end_date date) TO authenticated;
 GRANT ALL ON FUNCTION public.calculate_retention(p_feature_type text, p_start_date date, p_end_date date) TO service_role;
 
 
@@ -14922,6 +20149,8 @@ GRANT ALL ON FUNCTION public.calculate_retention(p_feature_type text, p_start_da
 -- Name: FUNCTION calculate_wcpm(p_words_correct integer, p_time_seconds double precision); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.calculate_wcpm(p_words_correct integer, p_time_seconds double precision) TO anon;
+GRANT ALL ON FUNCTION public.calculate_wcpm(p_words_correct integer, p_time_seconds double precision) TO authenticated;
 GRANT ALL ON FUNCTION public.calculate_wcpm(p_words_correct integer, p_time_seconds double precision) TO service_role;
 
 
@@ -14929,6 +20158,8 @@ GRANT ALL ON FUNCTION public.calculate_wcpm(p_words_correct integer, p_time_seco
 -- Name: FUNCTION check_benchmark_status(p_wcpm double precision, p_grade integer, p_language character varying, p_is_l2 boolean); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.check_benchmark_status(p_wcpm double precision, p_grade integer, p_language character varying, p_is_l2 boolean) TO anon;
+GRANT ALL ON FUNCTION public.check_benchmark_status(p_wcpm double precision, p_grade integer, p_language character varying, p_is_l2 boolean) TO authenticated;
 GRANT ALL ON FUNCTION public.check_benchmark_status(p_wcpm double precision, p_grade integer, p_language character varying, p_is_l2 boolean) TO service_role;
 
 
@@ -14936,13 +20167,53 @@ GRANT ALL ON FUNCTION public.check_benchmark_status(p_wcpm double precision, p_g
 -- Name: FUNCTION check_lcpm_benchmark_status(p_lcpm double precision, p_grade integer, p_language character varying); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.check_lcpm_benchmark_status(p_lcpm double precision, p_grade integer, p_language character varying) TO anon;
+GRANT ALL ON FUNCTION public.check_lcpm_benchmark_status(p_lcpm double precision, p_grade integer, p_language character varying) TO authenticated;
 GRANT ALL ON FUNCTION public.check_lcpm_benchmark_status(p_lcpm double precision, p_grade integer, p_language character varying) TO service_role;
+
+
+--
+-- Name: FUNCTION child_test_blocks_keep_marks(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.child_test_blocks_keep_marks() TO anon;
+GRANT ALL ON FUNCTION public.child_test_blocks_keep_marks() TO authenticated;
+GRANT ALL ON FUNCTION public.child_test_blocks_keep_marks() TO service_role;
+
+
+--
+-- Name: FUNCTION child_test_draws_keep_rank(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.child_test_draws_keep_rank() TO anon;
+GRANT ALL ON FUNCTION public.child_test_draws_keep_rank() TO authenticated;
+GRANT ALL ON FUNCTION public.child_test_draws_keep_rank() TO service_role;
+
+
+--
+-- Name: FUNCTION child_test_draws_name_visit(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.child_test_draws_name_visit() TO anon;
+GRANT ALL ON FUNCTION public.child_test_draws_name_visit() TO authenticated;
+GRANT ALL ON FUNCTION public.child_test_draws_name_visit() TO service_role;
+
+
+--
+-- Name: FUNCTION child_test_sessions_name_visit(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.child_test_sessions_name_visit() TO anon;
+GRANT ALL ON FUNCTION public.child_test_sessions_name_visit() TO authenticated;
+GRANT ALL ON FUNCTION public.child_test_sessions_name_visit() TO service_role;
 
 
 --
 -- Name: FUNCTION claim_next_coaching_job(p_worker_id text, p_max_attempts integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.claim_next_coaching_job(p_worker_id text, p_max_attempts integer) TO anon;
+GRANT ALL ON FUNCTION public.claim_next_coaching_job(p_worker_id text, p_max_attempts integer) TO authenticated;
 GRANT ALL ON FUNCTION public.claim_next_coaching_job(p_worker_id text, p_max_attempts integer) TO service_role;
 
 
@@ -14950,14 +20221,45 @@ GRANT ALL ON FUNCTION public.claim_next_coaching_job(p_worker_id text, p_max_att
 -- Name: FUNCTION cleanup_old_coaching_jobs(p_days_old integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.cleanup_old_coaching_jobs(p_days_old integer) TO anon;
+GRANT ALL ON FUNCTION public.cleanup_old_coaching_jobs(p_days_old integer) TO authenticated;
 GRANT ALL ON FUNCTION public.cleanup_old_coaching_jobs(p_days_old integer) TO service_role;
+
+
+--
+-- Name: FUNCTION coachip_audit_append_only(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.coachip_audit_append_only() TO anon;
+GRANT ALL ON FUNCTION public.coachip_audit_append_only() TO authenticated;
+GRANT ALL ON FUNCTION public.coachip_audit_append_only() TO service_role;
+
+
+--
+-- Name: FUNCTION coachip_codes_immutable(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.coachip_codes_immutable() TO anon;
+GRANT ALL ON FUNCTION public.coachip_codes_immutable() TO authenticated;
+GRANT ALL ON FUNCTION public.coachip_codes_immutable() TO service_role;
 
 
 --
 -- Name: FUNCTION complete_coaching_job(p_job_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.complete_coaching_job(p_job_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.complete_coaching_job(p_job_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.complete_coaching_job(p_job_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION cpb_clear_device_on_revoke(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.cpb_clear_device_on_revoke() TO anon;
+GRANT ALL ON FUNCTION public.cpb_clear_device_on_revoke() TO authenticated;
+GRANT ALL ON FUNCTION public.cpb_clear_device_on_revoke() TO service_role;
 
 
 --
@@ -14972,6 +20274,8 @@ GRANT ALL ON FUNCTION public.db_is_replica() TO service_role;
 -- Name: FUNCTION exec_sql(query text); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.exec_sql(query text) TO anon;
+GRANT ALL ON FUNCTION public.exec_sql(query text) TO authenticated;
 GRANT ALL ON FUNCTION public.exec_sql(query text) TO service_role;
 
 
@@ -14979,13 +20283,35 @@ GRANT ALL ON FUNCTION public.exec_sql(query text) TO service_role;
 -- Name: FUNCTION fail_coaching_job(p_job_id uuid, p_error_message text, p_error_stack text, p_retry_delay_seconds integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.fail_coaching_job(p_job_id uuid, p_error_message text, p_error_stack text, p_retry_delay_seconds integer) TO anon;
+GRANT ALL ON FUNCTION public.fail_coaching_job(p_job_id uuid, p_error_message text, p_error_stack text, p_retry_delay_seconds integer) TO authenticated;
 GRANT ALL ON FUNCTION public.fail_coaching_job(p_job_id uuid, p_error_message text, p_error_stack text, p_retry_delay_seconds integer) TO service_role;
+
+
+--
+-- Name: FUNCTION gb_lp_claim_waiters(p_render_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.gb_lp_claim_waiters(p_render_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.gb_lp_claim_waiters(p_render_id uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.gb_lp_claim_waiters(p_render_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION gb_lp_join_waiters(p_render_id uuid, p_entry jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.gb_lp_join_waiters(p_render_id uuid, p_entry jsonb) TO anon;
+GRANT ALL ON FUNCTION public.gb_lp_join_waiters(p_render_id uuid, p_entry jsonb) TO authenticated;
+GRANT ALL ON FUNCTION public.gb_lp_join_waiters(p_render_id uuid, p_entry jsonb) TO service_role;
 
 
 --
 -- Name: FUNCTION get_attendance_summary(p_list_id uuid, p_start_date date, p_end_date date); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.get_attendance_summary(p_list_id uuid, p_start_date date, p_end_date date) TO anon;
+GRANT ALL ON FUNCTION public.get_attendance_summary(p_list_id uuid, p_start_date date, p_end_date date) TO authenticated;
 GRANT ALL ON FUNCTION public.get_attendance_summary(p_list_id uuid, p_start_date date, p_end_date date) TO service_role;
 
 
@@ -14993,6 +20319,8 @@ GRANT ALL ON FUNCTION public.get_attendance_summary(p_list_id uuid, p_start_date
 -- Name: FUNCTION get_broadcast_counts(p_broadcast_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.get_broadcast_counts(p_broadcast_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.get_broadcast_counts(p_broadcast_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.get_broadcast_counts(p_broadcast_id uuid) TO service_role;
 
 
@@ -15000,6 +20328,8 @@ GRANT ALL ON FUNCTION public.get_broadcast_counts(p_broadcast_id uuid) TO servic
 -- Name: FUNCTION get_or_create_session(p_user_id uuid, p_session_timeout_minutes integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.get_or_create_session(p_user_id uuid, p_session_timeout_minutes integer) TO anon;
+GRANT ALL ON FUNCTION public.get_or_create_session(p_user_id uuid, p_session_timeout_minutes integer) TO authenticated;
 GRANT ALL ON FUNCTION public.get_or_create_session(p_user_id uuid, p_session_timeout_minutes integer) TO service_role;
 
 
@@ -15007,6 +20337,8 @@ GRANT ALL ON FUNCTION public.get_or_create_session(p_user_id uuid, p_session_tim
 -- Name: FUNCTION get_portal_users(p_portal_user_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.get_portal_users(p_portal_user_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.get_portal_users(p_portal_user_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.get_portal_users(p_portal_user_id uuid) TO service_role;
 
 
@@ -15014,6 +20346,8 @@ GRANT ALL ON FUNCTION public.get_portal_users(p_portal_user_id uuid) TO service_
 -- Name: FUNCTION get_users_with_last_activity(p_limit integer, p_offset integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.get_users_with_last_activity(p_limit integer, p_offset integer) TO anon;
+GRANT ALL ON FUNCTION public.get_users_with_last_activity(p_limit integer, p_offset integer) TO authenticated;
 GRANT ALL ON FUNCTION public.get_users_with_last_activity(p_limit integer, p_offset integer) TO service_role;
 
 
@@ -15021,6 +20355,8 @@ GRANT ALL ON FUNCTION public.get_users_with_last_activity(p_limit integer, p_off
 -- Name: FUNCTION increment_broadcast_count(p_broadcast_id uuid, p_column_name text); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.increment_broadcast_count(p_broadcast_id uuid, p_column_name text) TO anon;
+GRANT ALL ON FUNCTION public.increment_broadcast_count(p_broadcast_id uuid, p_column_name text) TO authenticated;
 GRANT ALL ON FUNCTION public.increment_broadcast_count(p_broadcast_id uuid, p_column_name text) TO service_role;
 
 
@@ -15028,6 +20364,8 @@ GRANT ALL ON FUNCTION public.increment_broadcast_count(p_broadcast_id uuid, p_co
 -- Name: FUNCTION increment_quiz_completions(quiz_id_param uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.increment_quiz_completions(quiz_id_param uuid) TO anon;
+GRANT ALL ON FUNCTION public.increment_quiz_completions(quiz_id_param uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.increment_quiz_completions(quiz_id_param uuid) TO service_role;
 
 
@@ -15035,13 +20373,26 @@ GRANT ALL ON FUNCTION public.increment_quiz_completions(quiz_id_param uuid) TO s
 -- Name: FUNCTION increment_replied_count(p_broadcast_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.increment_replied_count(p_broadcast_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.increment_replied_count(p_broadcast_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.increment_replied_count(p_broadcast_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION increment_share_code_uses(code_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.increment_share_code_uses(code_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.increment_share_code_uses(code_id uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.increment_share_code_uses(code_id uuid) TO service_role;
 
 
 --
 -- Name: FUNCTION increment_turn_count(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.increment_turn_count() TO anon;
+GRANT ALL ON FUNCTION public.increment_turn_count() TO authenticated;
 GRANT ALL ON FUNCTION public.increment_turn_count() TO service_role;
 
 
@@ -15049,6 +20400,8 @@ GRANT ALL ON FUNCTION public.increment_turn_count() TO service_role;
 -- Name: FUNCTION increment_variant_impressions(p_test_id uuid, p_variant_name text); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.increment_variant_impressions(p_test_id uuid, p_variant_name text) TO anon;
+GRANT ALL ON FUNCTION public.increment_variant_impressions(p_test_id uuid, p_variant_name text) TO authenticated;
 GRANT ALL ON FUNCTION public.increment_variant_impressions(p_test_id uuid, p_variant_name text) TO service_role;
 
 
@@ -15056,6 +20409,8 @@ GRANT ALL ON FUNCTION public.increment_variant_impressions(p_test_id uuid, p_var
 -- Name: FUNCTION is_invitation_valid(p_token character varying); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.is_invitation_valid(p_token character varying) TO anon;
+GRANT ALL ON FUNCTION public.is_invitation_valid(p_token character varying) TO authenticated;
 GRANT ALL ON FUNCTION public.is_invitation_valid(p_token character varying) TO service_role;
 
 
@@ -15063,27 +20418,111 @@ GRANT ALL ON FUNCTION public.is_invitation_valid(p_token character varying) TO s
 -- Name: FUNCTION log_broadcast_changes(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.log_broadcast_changes() TO anon;
+GRANT ALL ON FUNCTION public.log_broadcast_changes() TO authenticated;
 GRANT ALL ON FUNCTION public.log_broadcast_changes() TO service_role;
+
+
+--
+-- Name: FUNCTION log_row_changes(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.log_row_changes() TO anon;
+GRANT ALL ON FUNCTION public.log_row_changes() TO authenticated;
+GRANT ALL ON FUNCTION public.log_row_changes() TO service_role;
+
+
+--
+-- Name: FUNCTION lp612_claim_waiters(p_render_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.lp612_claim_waiters(p_render_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.lp612_claim_waiters(p_render_id uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.lp612_claim_waiters(p_render_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION lp612_join_waiters(p_render_id uuid, p_entry jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.lp612_join_waiters(p_render_id uuid, p_entry jsonb) TO anon;
+GRANT ALL ON FUNCTION public.lp612_join_waiters(p_render_id uuid, p_entry jsonb) TO authenticated;
+GRANT ALL ON FUNCTION public.lp612_join_waiters(p_render_id uuid, p_entry jsonb) TO service_role;
 
 
 --
 -- Name: FUNCTION lp_latency_stats(p_source text, p_lookback_hours integer); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.lp_latency_stats(p_source text, p_lookback_hours integer) TO anon;
+GRANT ALL ON FUNCTION public.lp_latency_stats(p_source text, p_lookback_hours integer) TO authenticated;
 GRANT ALL ON FUNCTION public.lp_latency_stats(p_source text, p_lookback_hours integer) TO service_role;
+
+
+--
+-- Name: FUNCTION message_ledger_add(p_day date, p_trigger text, p_class_id uuid, p_initiated text, p_recipient text, p_n integer, p_usd_each numeric, p_minutes_each numeric); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.message_ledger_add(p_day date, p_trigger text, p_class_id uuid, p_initiated text, p_recipient text, p_n integer, p_usd_each numeric, p_minutes_each numeric) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.message_ledger_add(p_day date, p_trigger text, p_class_id uuid, p_initiated text, p_recipient text, p_n integer, p_usd_each numeric, p_minutes_each numeric) TO service_role;
+
+
+--
+-- Name: FUNCTION observation_field_forms_keep_seal(); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.observation_field_forms_keep_seal() TO anon;
+GRANT ALL ON FUNCTION public.observation_field_forms_keep_seal() TO authenticated;
+GRANT ALL ON FUNCTION public.observation_field_forms_keep_seal() TO service_role;
 
 
 --
 -- Name: FUNCTION queue_coaching_job(p_session_id uuid, p_job_type text, p_payload jsonb); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.queue_coaching_job(p_session_id uuid, p_job_type text, p_payload jsonb) TO anon;
+GRANT ALL ON FUNCTION public.queue_coaching_job(p_session_id uuid, p_job_type text, p_payload jsonb) TO authenticated;
 GRANT ALL ON FUNCTION public.queue_coaching_job(p_session_id uuid, p_job_type text, p_payload jsonb) TO service_role;
+
+
+--
+-- Name: FUNCTION quiz_key_answer_counts(p_min_answers integer, p_recent_days integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.quiz_key_answer_counts(p_min_answers integer, p_recent_days integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.quiz_key_answer_counts(p_min_answers integer, p_recent_days integer) TO service_role;
+
+
+--
+-- Name: FUNCTION quiz_teacher_edit_apply(p_quiz_id uuid, p_teacher_id uuid, p_expect_v integer, p_changes jsonb, p_min integer, p_editor text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.quiz_teacher_edit_apply(p_quiz_id uuid, p_teacher_id uuid, p_expect_v integer, p_changes jsonb, p_min integer, p_editor text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.quiz_teacher_edit_apply(p_quiz_id uuid, p_teacher_id uuid, p_expect_v integer, p_changes jsonb, p_min integer, p_editor text) TO service_role;
+
+
+--
+-- Name: FUNCTION quiz_teacher_edit_pdf(p_quiz_id uuid, p_edit_v integer, p_pdf_key text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.quiz_teacher_edit_pdf(p_quiz_id uuid, p_edit_v integer, p_pdf_key text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.quiz_teacher_edit_pdf(p_quiz_id uuid, p_edit_v integer, p_pdf_key text) TO service_role;
+
+
+--
+-- Name: FUNCTION quiz_teacher_edit_words(x jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.quiz_teacher_edit_words(x jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.quiz_teacher_edit_words(x jsonb) TO service_role;
 
 
 --
 -- Name: FUNCTION refresh_dashboard_views(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.refresh_dashboard_views() TO anon;
+GRANT ALL ON FUNCTION public.refresh_dashboard_views() TO authenticated;
 GRANT ALL ON FUNCTION public.refresh_dashboard_views() TO service_role;
 
 
@@ -15091,6 +20530,8 @@ GRANT ALL ON FUNCTION public.refresh_dashboard_views() TO service_role;
 -- Name: FUNCTION release_broadcast_lock(p_broadcast_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.release_broadcast_lock(p_broadcast_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.release_broadcast_lock(p_broadcast_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.release_broadcast_lock(p_broadcast_id uuid) TO service_role;
 
 
@@ -15127,14 +20568,6 @@ GRANT ALL ON FUNCTION public.roster_hand_over_class(p_class_id uuid, p_school_id
 
 
 --
--- Name: FUNCTION roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb); Type: ACL; Schema: public; Owner: -
---
-
-REVOKE ALL ON FUNCTION public.roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb) TO service_role;
-
-
---
 -- Name: FUNCTION roster_import_students(p_class_id uuid, p_list_id uuid, p_run_id text, p_enrolled_by uuid, p_students jsonb, p_school_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -15146,6 +20579,8 @@ GRANT ALL ON FUNCTION public.roster_import_students(p_class_id uuid, p_list_id u
 -- Name: FUNCTION set_portal_user_context(p_portal_user_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.set_portal_user_context(p_portal_user_id uuid) TO anon;
+GRANT ALL ON FUNCTION public.set_portal_user_context(p_portal_user_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.set_portal_user_context(p_portal_user_id uuid) TO service_role;
 
 
@@ -15169,6 +20604,8 @@ GRANT ALL ON FUNCTION public.teacher_activity_teachers() TO service_role;
 -- Name: FUNCTION update_access_scopes_updated_at(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_access_scopes_updated_at() TO anon;
+GRANT ALL ON FUNCTION public.update_access_scopes_updated_at() TO authenticated;
 GRANT ALL ON FUNCTION public.update_access_scopes_updated_at() TO service_role;
 
 
@@ -15176,6 +20613,8 @@ GRANT ALL ON FUNCTION public.update_access_scopes_updated_at() TO service_role;
 -- Name: FUNCTION update_assessment_status(p_assessment_id uuid, p_new_status character varying, p_error_message text); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_assessment_status(p_assessment_id uuid, p_new_status character varying, p_error_message text) TO anon;
+GRANT ALL ON FUNCTION public.update_assessment_status(p_assessment_id uuid, p_new_status character varying, p_error_message text) TO authenticated;
 GRANT ALL ON FUNCTION public.update_assessment_status(p_assessment_id uuid, p_new_status character varying, p_error_message text) TO service_role;
 
 
@@ -15183,6 +20622,8 @@ GRANT ALL ON FUNCTION public.update_assessment_status(p_assessment_id uuid, p_ne
 -- Name: FUNCTION update_byof_session_timestamp(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_byof_session_timestamp() TO anon;
+GRANT ALL ON FUNCTION public.update_byof_session_timestamp() TO authenticated;
 GRANT ALL ON FUNCTION public.update_byof_session_timestamp() TO service_role;
 
 
@@ -15190,6 +20631,8 @@ GRANT ALL ON FUNCTION public.update_byof_session_timestamp() TO service_role;
 -- Name: FUNCTION update_conversation_on_message(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_conversation_on_message() TO anon;
+GRANT ALL ON FUNCTION public.update_conversation_on_message() TO authenticated;
 GRANT ALL ON FUNCTION public.update_conversation_on_message() TO service_role;
 
 
@@ -15197,6 +20640,8 @@ GRANT ALL ON FUNCTION public.update_conversation_on_message() TO service_role;
 -- Name: FUNCTION update_exam_checker_updated_at(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_exam_checker_updated_at() TO anon;
+GRANT ALL ON FUNCTION public.update_exam_checker_updated_at() TO authenticated;
 GRANT ALL ON FUNCTION public.update_exam_checker_updated_at() TO service_role;
 
 
@@ -15204,6 +20649,8 @@ GRANT ALL ON FUNCTION public.update_exam_checker_updated_at() TO service_role;
 -- Name: FUNCTION update_qa_updated_at(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_qa_updated_at() TO anon;
+GRANT ALL ON FUNCTION public.update_qa_updated_at() TO authenticated;
 GRANT ALL ON FUNCTION public.update_qa_updated_at() TO service_role;
 
 
@@ -15211,6 +20658,8 @@ GRANT ALL ON FUNCTION public.update_qa_updated_at() TO service_role;
 -- Name: FUNCTION update_session_message_count(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_session_message_count() TO anon;
+GRANT ALL ON FUNCTION public.update_session_message_count() TO authenticated;
 GRANT ALL ON FUNCTION public.update_session_message_count() TO service_role;
 
 
@@ -15218,6 +20667,8 @@ GRANT ALL ON FUNCTION public.update_session_message_count() TO service_role;
 -- Name: FUNCTION update_student_count(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_student_count() TO anon;
+GRANT ALL ON FUNCTION public.update_student_count() TO authenticated;
 GRANT ALL ON FUNCTION public.update_student_count() TO service_role;
 
 
@@ -15225,6 +20676,8 @@ GRANT ALL ON FUNCTION public.update_student_count() TO service_role;
 -- Name: FUNCTION update_student_videos_search_vector(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_student_videos_search_vector() TO anon;
+GRANT ALL ON FUNCTION public.update_student_videos_search_vector() TO authenticated;
 GRANT ALL ON FUNCTION public.update_student_videos_search_vector() TO service_role;
 
 
@@ -15232,6 +20685,8 @@ GRANT ALL ON FUNCTION public.update_student_videos_search_vector() TO service_ro
 -- Name: FUNCTION update_updated_at_column(); Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON FUNCTION public.update_updated_at_column() TO anon;
+GRANT ALL ON FUNCTION public.update_updated_at_column() TO authenticated;
 GRANT ALL ON FUNCTION public.update_updated_at_column() TO service_role;
 
 
@@ -15239,39 +20694,41 @@ GRANT ALL ON FUNCTION public.update_updated_at_column() TO service_role;
 -- Name: TABLE _coltypes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public._coltypes TO anon;
+GRANT ALL ON TABLE public._coltypes TO authenticated;
 GRANT ALL ON TABLE public._coltypes TO service_role;
 
 
 --
--- Name: TABLE ab_assignment; Type: ACL; Schema: public; Owner: postgres
+-- Name: TABLE ab_assignment; Type: ACL; Schema: public; Owner: -
 --
 
 GRANT ALL ON TABLE public.ab_assignment TO service_role;
 
 
 --
--- Name: TABLE ab_card_lock; Type: ACL; Schema: public; Owner: postgres
+-- Name: TABLE ab_card_lock; Type: ACL; Schema: public; Owner: -
 --
 
 GRANT ALL ON TABLE public.ab_card_lock TO service_role;
 
 
 --
--- Name: TABLE ab_refresh_log; Type: ACL; Schema: public; Owner: postgres
+-- Name: TABLE ab_refresh_log; Type: ACL; Schema: public; Owner: -
 --
 
 GRANT ALL ON TABLE public.ab_refresh_log TO service_role;
 
 
 --
--- Name: TABLE ab_rollup_unit_period; Type: ACL; Schema: public; Owner: postgres
+-- Name: TABLE ab_rollup_unit_period; Type: ACL; Schema: public; Owner: -
 --
 
 GRANT ALL ON TABLE public.ab_rollup_unit_period TO service_role;
 
 
 --
--- Name: TABLE ab_stop_state; Type: ACL; Schema: public; Owner: postgres
+-- Name: TABLE ab_stop_state; Type: ACL; Schema: public; Owner: -
 --
 
 GRANT ALL ON TABLE public.ab_stop_state TO service_role;
@@ -15281,96 +20738,98 @@ GRANT ALL ON TABLE public.ab_stop_state TO service_role;
 -- Name: TABLE ab_test_events; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ab_test_events TO anon;
+GRANT ALL ON TABLE public.ab_test_events TO authenticated;
 GRANT ALL ON TABLE public.ab_test_events TO service_role;
-GRANT SELECT ON TABLE public.ab_test_events TO anon;
-GRANT SELECT ON TABLE public.ab_test_events TO authenticated;
 
 
 --
 -- Name: TABLE ab_test_variants; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ab_test_variants TO anon;
+GRANT ALL ON TABLE public.ab_test_variants TO authenticated;
 GRANT ALL ON TABLE public.ab_test_variants TO service_role;
-GRANT SELECT ON TABLE public.ab_test_variants TO anon;
-GRANT SELECT ON TABLE public.ab_test_variants TO authenticated;
 
 
 --
 -- Name: TABLE ab_tests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ab_tests TO anon;
+GRANT ALL ON TABLE public.ab_tests TO authenticated;
 GRANT ALL ON TABLE public.ab_tests TO service_role;
-GRANT SELECT ON TABLE public.ab_tests TO anon;
-GRANT SELECT ON TABLE public.ab_tests TO authenticated;
 
 
 --
 -- Name: TABLE academic_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.academic_sessions TO anon;
+GRANT ALL ON TABLE public.academic_sessions TO authenticated;
 GRANT ALL ON TABLE public.academic_sessions TO service_role;
-GRANT SELECT ON TABLE public.academic_sessions TO anon;
-GRANT SELECT ON TABLE public.academic_sessions TO authenticated;
 
 
 --
 -- Name: TABLE access_scopes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.access_scopes TO anon;
+GRANT ALL ON TABLE public.access_scopes TO authenticated;
 GRANT ALL ON TABLE public.access_scopes TO service_role;
-GRANT SELECT ON TABLE public.access_scopes TO anon;
-GRANT SELECT ON TABLE public.access_scopes TO authenticated;
 
 
 --
 -- Name: TABLE ama_conversations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ama_conversations TO anon;
+GRANT ALL ON TABLE public.ama_conversations TO authenticated;
 GRANT ALL ON TABLE public.ama_conversations TO service_role;
-GRANT SELECT ON TABLE public.ama_conversations TO anon;
-GRANT SELECT ON TABLE public.ama_conversations TO authenticated;
 
 
 --
 -- Name: TABLE ama_messages; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ama_messages TO anon;
+GRANT ALL ON TABLE public.ama_messages TO authenticated;
 GRANT ALL ON TABLE public.ama_messages TO service_role;
-GRANT SELECT ON TABLE public.ama_messages TO anon;
-GRANT SELECT ON TABLE public.ama_messages TO authenticated;
 
 
 --
 -- Name: TABLE ama_query_audit; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.ama_query_audit TO anon;
+GRANT ALL ON TABLE public.ama_query_audit TO authenticated;
 GRANT ALL ON TABLE public.ama_query_audit TO service_role;
-GRANT SELECT ON TABLE public.ama_query_audit TO anon;
-GRANT SELECT ON TABLE public.ama_query_audit TO authenticated;
 
 
 --
 -- Name: TABLE api_usage_log; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.api_usage_log TO anon;
+GRANT ALL ON TABLE public.api_usage_log TO authenticated;
 GRANT ALL ON TABLE public.api_usage_log TO service_role;
-GRANT SELECT ON TABLE public.api_usage_log TO anon;
-GRANT SELECT ON TABLE public.api_usage_log TO authenticated;
 
 
 --
 -- Name: TABLE app_settings; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.app_settings TO anon;
+GRANT ALL ON TABLE public.app_settings TO authenticated;
 GRANT ALL ON TABLE public.app_settings TO service_role;
-GRANT SELECT ON TABLE public.app_settings TO anon;
-GRANT SELECT ON TABLE public.app_settings TO authenticated;
 
 
 --
 -- Name: TABLE assessment_papers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.assessment_papers TO anon;
+GRANT ALL ON TABLE public.assessment_papers TO authenticated;
 GRANT ALL ON TABLE public.assessment_papers TO service_role;
 
 
@@ -15378,94 +20837,107 @@ GRANT ALL ON TABLE public.assessment_papers TO service_role;
 -- Name: TABLE assessment_requests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.assessment_requests TO anon;
+GRANT ALL ON TABLE public.assessment_requests TO authenticated;
 GRANT ALL ON TABLE public.assessment_requests TO service_role;
+
+
+--
+-- Name: TABLE assessment_topics; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.assessment_topics TO anon;
+GRANT ALL ON TABLE public.assessment_topics TO authenticated;
+GRANT ALL ON TABLE public.assessment_topics TO service_role;
 
 
 --
 -- Name: TABLE attendance_records; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.attendance_records TO anon;
+GRANT ALL ON TABLE public.attendance_records TO authenticated;
 GRANT ALL ON TABLE public.attendance_records TO service_role;
-GRANT SELECT ON TABLE public.attendance_records TO anon;
-GRANT SELECT ON TABLE public.attendance_records TO authenticated;
 
 
 --
 -- Name: TABLE attendance_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.attendance_sessions TO anon;
+GRANT ALL ON TABLE public.attendance_sessions TO authenticated;
 GRANT ALL ON TABLE public.attendance_sessions TO service_role;
-GRANT SELECT ON TABLE public.attendance_sessions TO anon;
-GRANT SELECT ON TABLE public.attendance_sessions TO authenticated;
 
 
 --
 -- Name: TABLE audio_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.audio_sessions TO anon;
+GRANT ALL ON TABLE public.audio_sessions TO authenticated;
 GRANT ALL ON TABLE public.audio_sessions TO service_role;
-GRANT SELECT ON TABLE public.audio_sessions TO anon;
-GRANT SELECT ON TABLE public.audio_sessions TO authenticated;
 
 
 --
 -- Name: TABLE broadcast_logs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.broadcast_logs TO anon;
+GRANT ALL ON TABLE public.broadcast_logs TO authenticated;
 GRANT ALL ON TABLE public.broadcast_logs TO service_role;
-GRANT SELECT ON TABLE public.broadcast_logs TO anon;
-GRANT SELECT ON TABLE public.broadcast_logs TO authenticated;
 
 
 --
 -- Name: TABLE broadcast_messages; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.broadcast_messages TO anon;
+GRANT ALL ON TABLE public.broadcast_messages TO authenticated;
 GRANT ALL ON TABLE public.broadcast_messages TO service_role;
-GRANT SELECT ON TABLE public.broadcast_messages TO anon;
-GRANT SELECT ON TABLE public.broadcast_messages TO authenticated;
 
 
 --
 -- Name: TABLE byof_approval_log; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.byof_approval_log TO anon;
+GRANT ALL ON TABLE public.byof_approval_log TO authenticated;
 GRANT ALL ON TABLE public.byof_approval_log TO service_role;
-GRANT SELECT ON TABLE public.byof_approval_log TO anon;
-GRANT SELECT ON TABLE public.byof_approval_log TO authenticated;
 
 
 --
 -- Name: TABLE byof_messages; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.byof_messages TO anon;
+GRANT ALL ON TABLE public.byof_messages TO authenticated;
 GRANT ALL ON TABLE public.byof_messages TO service_role;
-GRANT SELECT ON TABLE public.byof_messages TO anon;
-GRANT SELECT ON TABLE public.byof_messages TO authenticated;
 
 
 --
 -- Name: TABLE byof_plans; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.byof_plans TO anon;
+GRANT ALL ON TABLE public.byof_plans TO authenticated;
 GRANT ALL ON TABLE public.byof_plans TO service_role;
-GRANT SELECT ON TABLE public.byof_plans TO anon;
-GRANT SELECT ON TABLE public.byof_plans TO authenticated;
 
 
 --
 -- Name: TABLE byof_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.byof_sessions TO anon;
+GRANT ALL ON TABLE public.byof_sessions TO authenticated;
 GRANT ALL ON TABLE public.byof_sessions TO service_role;
-GRANT SELECT ON TABLE public.byof_sessions TO anon;
-GRANT SELECT ON TABLE public.byof_sessions TO authenticated;
 
 
 --
 -- Name: TABLE call_memory; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.call_memory TO anon;
+GRANT ALL ON TABLE public.call_memory TO authenticated;
 GRANT ALL ON TABLE public.call_memory TO service_role;
 
 
@@ -15473,6 +20945,8 @@ GRANT ALL ON TABLE public.call_memory TO service_role;
 -- Name: TABLE call_recall_docs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.call_recall_docs TO anon;
+GRANT ALL ON TABLE public.call_recall_docs TO authenticated;
 GRANT ALL ON TABLE public.call_recall_docs TO service_role;
 
 
@@ -15480,6 +20954,8 @@ GRANT ALL ON TABLE public.call_recall_docs TO service_role;
 -- Name: TABLE call_trace; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.call_trace TO anon;
+GRANT ALL ON TABLE public.call_trace TO authenticated;
 GRANT ALL ON TABLE public.call_trace TO service_role;
 
 
@@ -15487,6 +20963,8 @@ GRANT ALL ON TABLE public.call_trace TO service_role;
 -- Name: SEQUENCE call_trace_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.call_trace_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.call_trace_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.call_trace_id_seq TO service_role;
 
 
@@ -15494,25 +20972,126 @@ GRANT ALL ON SEQUENCE public.call_trace_id_seq TO service_role;
 -- Name: TABLE calls; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.calls TO anon;
+GRANT ALL ON TABLE public.calls TO authenticated;
 GRANT ALL ON TABLE public.calls TO service_role;
+
+
+--
+-- Name: TABLE challenge_draws; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.challenge_draws TO anon;
+GRANT ALL ON TABLE public.challenge_draws TO authenticated;
+GRANT ALL ON TABLE public.challenge_draws TO service_role;
+
+
+--
+-- Name: TABLE challenge_items; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.challenge_items TO anon;
+GRANT ALL ON TABLE public.challenge_items TO authenticated;
+GRANT ALL ON TABLE public.challenge_items TO service_role;
+
+
+--
+-- Name: TABLE challenge_links; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.challenge_links TO anon;
+GRANT ALL ON TABLE public.challenge_links TO authenticated;
+GRANT ALL ON TABLE public.challenge_links TO service_role;
+
+
+--
+-- Name: TABLE challenge_passages; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.challenge_passages TO anon;
+GRANT ALL ON TABLE public.challenge_passages TO authenticated;
+GRANT ALL ON TABLE public.challenge_passages TO service_role;
+
+
+--
+-- Name: TABLE challenge_periods; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.challenge_periods TO anon;
+GRANT ALL ON TABLE public.challenge_periods TO authenticated;
+GRANT ALL ON TABLE public.challenge_periods TO service_role;
 
 
 --
 -- Name: TABLE chat_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.chat_sessions TO anon;
+GRANT ALL ON TABLE public.chat_sessions TO authenticated;
 GRANT ALL ON TABLE public.chat_sessions TO service_role;
-GRANT SELECT ON TABLE public.chat_sessions TO anon;
-GRANT SELECT ON TABLE public.chat_sessions TO authenticated;
 
 
 --
 -- Name: TABLE chat_starts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.chat_starts TO anon;
+GRANT ALL ON TABLE public.chat_starts TO authenticated;
 GRANT ALL ON TABLE public.chat_starts TO service_role;
-GRANT SELECT ON TABLE public.chat_starts TO anon;
-GRANT SELECT ON TABLE public.chat_starts TO authenticated;
+
+
+--
+-- Name: TABLE child_bind_codes; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.child_bind_codes TO anon;
+GRANT ALL ON TABLE public.child_bind_codes TO authenticated;
+GRANT ALL ON TABLE public.child_bind_codes TO service_role;
+
+
+--
+-- Name: TABLE child_identity; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.child_identity TO anon;
+GRANT ALL ON TABLE public.child_identity TO authenticated;
+GRANT ALL ON TABLE public.child_identity TO service_role;
+
+
+--
+-- Name: TABLE child_language; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.child_language TO anon;
+GRANT ALL ON TABLE public.child_language TO authenticated;
+GRANT ALL ON TABLE public.child_language TO service_role;
+
+
+--
+-- Name: TABLE child_phone_bindings; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.child_phone_bindings TO anon;
+GRANT ALL ON TABLE public.child_phone_bindings TO authenticated;
+GRANT ALL ON TABLE public.child_phone_bindings TO service_role;
+
+
+--
+-- Name: TABLE child_rungs; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE public.child_rungs TO anon;
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE public.child_rungs TO authenticated;
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE public.child_rungs TO service_role;
+
+
+--
+-- Name: SEQUENCE child_rungs_id_seq; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON SEQUENCE public.child_rungs_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.child_rungs_id_seq TO authenticated;
+GRANT ALL ON SEQUENCE public.child_rungs_id_seq TO service_role;
 
 
 --
@@ -15530,6 +21109,15 @@ GRANT ALL ON TABLE public.child_test_draws TO service_role;
 
 
 --
+-- Name: TABLE child_test_sa_item_reviews; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.child_test_sa_item_reviews TO anon;
+GRANT ALL ON TABLE public.child_test_sa_item_reviews TO authenticated;
+GRANT ALL ON TABLE public.child_test_sa_item_reviews TO service_role;
+
+
+--
 -- Name: TABLE child_test_sessions; Type: ACL; Schema: public; Owner: -
 --
 
@@ -15540,339 +21128,557 @@ GRANT ALL ON TABLE public.child_test_sessions TO service_role;
 -- Name: TABLE class_enrollments; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.class_enrollments TO anon;
+GRANT ALL ON TABLE public.class_enrollments TO authenticated;
 GRANT ALL ON TABLE public.class_enrollments TO service_role;
-GRANT SELECT ON TABLE public.class_enrollments TO anon;
-GRANT SELECT ON TABLE public.class_enrollments TO authenticated;
 
 
 --
--- Name: TABLE class_teacher_subjects; Type: ACL; Schema: public; Owner: -
+-- Name: TABLE class_links; Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON TABLE public.class_teacher_subjects TO service_role;
-GRANT SELECT ON TABLE public.class_teacher_subjects TO anon;
-GRANT SELECT ON TABLE public.class_teacher_subjects TO authenticated;
+GRANT ALL ON TABLE public.class_links TO anon;
+GRANT ALL ON TABLE public.class_links TO authenticated;
+GRANT ALL ON TABLE public.class_links TO service_role;
 
 
 --
--- Name: TABLE class_teachers; Type: ACL; Schema: public; Owner: -
+-- Name: TABLE class_round_draws; Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON TABLE public.class_teachers TO service_role;
-GRANT SELECT ON TABLE public.class_teachers TO anon;
-GRANT SELECT ON TABLE public.class_teachers TO authenticated;
+GRANT ALL ON TABLE public.class_round_draws TO anon;
+GRANT ALL ON TABLE public.class_round_draws TO authenticated;
+GRANT ALL ON TABLE public.class_round_draws TO service_role;
 
 
 --
 -- Name: TABLE classes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.classes TO anon;
+GRANT ALL ON TABLE public.classes TO authenticated;
 GRANT ALL ON TABLE public.classes TO service_role;
-GRANT SELECT ON TABLE public.classes TO anon;
-GRANT SELECT ON TABLE public.classes TO authenticated;
+
+
+--
+-- Name: TABLE class_round_lines_v; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.class_round_lines_v TO anon;
+GRANT ALL ON TABLE public.class_round_lines_v TO authenticated;
+GRANT ALL ON TABLE public.class_round_lines_v TO service_role;
+
+
+--
+-- Name: TABLE class_teacher_subjects; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.class_teacher_subjects TO anon;
+GRANT ALL ON TABLE public.class_teacher_subjects TO authenticated;
+GRANT ALL ON TABLE public.class_teacher_subjects TO service_role;
+
+
+--
+-- Name: TABLE class_teachers; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.class_teachers TO anon;
+GRANT ALL ON TABLE public.class_teachers TO authenticated;
+GRANT ALL ON TABLE public.class_teachers TO service_role;
 
 
 --
 -- Name: TABLE coach_directory; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coach_directory TO anon;
+GRANT ALL ON TABLE public.coach_directory TO authenticated;
 GRANT ALL ON TABLE public.coach_directory TO service_role;
-GRANT SELECT ON TABLE public.coach_directory TO anon;
-GRANT SELECT ON TABLE public.coach_directory TO authenticated;
+
+
+--
+-- Name: TABLE coach_feedback; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coach_feedback TO anon;
+GRANT ALL ON TABLE public.coach_feedback TO authenticated;
+GRANT ALL ON TABLE public.coach_feedback TO service_role;
+
+
+--
+-- Name: TABLE coach_visit_requests; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coach_visit_requests TO anon;
+GRANT ALL ON TABLE public.coach_visit_requests TO authenticated;
+GRANT ALL ON TABLE public.coach_visit_requests TO service_role;
 
 
 --
 -- Name: TABLE coaching_jobs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coaching_jobs TO anon;
+GRANT ALL ON TABLE public.coaching_jobs TO authenticated;
 GRANT ALL ON TABLE public.coaching_jobs TO service_role;
-GRANT SELECT ON TABLE public.coaching_jobs TO anon;
-GRANT SELECT ON TABLE public.coaching_jobs TO authenticated;
 
 
 --
 -- Name: TABLE coaching_processing_queue; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coaching_processing_queue TO anon;
+GRANT ALL ON TABLE public.coaching_processing_queue TO authenticated;
 GRANT ALL ON TABLE public.coaching_processing_queue TO service_role;
-GRANT SELECT ON TABLE public.coaching_processing_queue TO anon;
-GRANT SELECT ON TABLE public.coaching_processing_queue TO authenticated;
 
 
 --
 -- Name: TABLE coaching_quality_metrics; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coaching_quality_metrics TO anon;
+GRANT ALL ON TABLE public.coaching_quality_metrics TO authenticated;
 GRANT ALL ON TABLE public.coaching_quality_metrics TO service_role;
-GRANT SELECT ON TABLE public.coaching_quality_metrics TO anon;
-GRANT SELECT ON TABLE public.coaching_quality_metrics TO authenticated;
 
 
 --
 -- Name: TABLE coaching_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.coaching_sessions TO anon;
+GRANT ALL ON TABLE public.coaching_sessions TO authenticated;
 GRANT ALL ON TABLE public.coaching_sessions TO service_role;
-GRANT SELECT ON TABLE public.coaching_sessions TO anon;
-GRANT SELECT ON TABLE public.coaching_sessions TO authenticated;
+
+
+--
+-- Name: TABLE coachip_audit_log; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,MAINTAIN ON TABLE public.coachip_audit_log TO anon;
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,MAINTAIN ON TABLE public.coachip_audit_log TO authenticated;
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,MAINTAIN ON TABLE public.coachip_audit_log TO service_role;
+
+
+--
+-- Name: TABLE coachip_circle_items; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_circle_items TO anon;
+GRANT ALL ON TABLE public.coachip_circle_items TO authenticated;
+GRANT ALL ON TABLE public.coachip_circle_items TO service_role;
+
+
+--
+-- Name: TABLE coachip_interventions; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_interventions TO anon;
+GRANT ALL ON TABLE public.coachip_interventions TO authenticated;
+GRANT ALL ON TABLE public.coachip_interventions TO service_role;
+
+
+--
+-- Name: TABLE coachip_job_runs; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_job_runs TO anon;
+GRANT ALL ON TABLE public.coachip_job_runs TO authenticated;
+GRANT ALL ON TABLE public.coachip_job_runs TO service_role;
+
+
+--
+-- Name: TABLE coachip_model_runs; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_model_runs TO anon;
+GRANT ALL ON TABLE public.coachip_model_runs TO authenticated;
+GRANT ALL ON TABLE public.coachip_model_runs TO service_role;
+
+
+--
+-- Name: TABLE coachip_moments; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_moments TO anon;
+GRANT ALL ON TABLE public.coachip_moments TO authenticated;
+GRANT ALL ON TABLE public.coachip_moments TO service_role;
+
+
+--
+-- Name: TABLE coachip_phonics_state; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_phonics_state TO anon;
+GRANT ALL ON TABLE public.coachip_phonics_state TO authenticated;
+GRANT ALL ON TABLE public.coachip_phonics_state TO service_role;
+
+
+--
+-- Name: TABLE coachip_result_cells; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_result_cells TO anon;
+GRANT ALL ON TABLE public.coachip_result_cells TO authenticated;
+GRANT ALL ON TABLE public.coachip_result_cells TO service_role;
+
+
+--
+-- Name: TABLE coachip_rm_note_schools; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_rm_note_schools TO anon;
+GRANT ALL ON TABLE public.coachip_rm_note_schools TO authenticated;
+GRANT ALL ON TABLE public.coachip_rm_note_schools TO service_role;
+
+
+--
+-- Name: TABLE coachip_rm_notes; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_rm_notes TO anon;
+GRANT ALL ON TABLE public.coachip_rm_notes TO authenticated;
+GRANT ALL ON TABLE public.coachip_rm_notes TO service_role;
+
+
+--
+-- Name: TABLE coachip_rollups; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_rollups TO anon;
+GRANT ALL ON TABLE public.coachip_rollups TO authenticated;
+GRANT ALL ON TABLE public.coachip_rollups TO service_role;
+
+
+--
+-- Name: TABLE coachip_session_facts; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_session_facts TO anon;
+GRANT ALL ON TABLE public.coachip_session_facts TO authenticated;
+GRANT ALL ON TABLE public.coachip_session_facts TO service_role;
+
+
+--
+-- Name: TABLE coachip_session_signals; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_session_signals TO anon;
+GRANT ALL ON TABLE public.coachip_session_signals TO authenticated;
+GRANT ALL ON TABLE public.coachip_session_signals TO service_role;
+
+
+--
+-- Name: TABLE coachip_session_steps; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_session_steps TO anon;
+GRANT ALL ON TABLE public.coachip_session_steps TO authenticated;
+GRANT ALL ON TABLE public.coachip_session_steps TO service_role;
+
+
+--
+-- Name: TABLE coachip_step_checks; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_step_checks TO anon;
+GRANT ALL ON TABLE public.coachip_step_checks TO authenticated;
+GRANT ALL ON TABLE public.coachip_step_checks TO service_role;
+
+
+--
+-- Name: TABLE coachip_steps; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_steps TO anon;
+GRANT ALL ON TABLE public.coachip_steps TO authenticated;
+GRANT ALL ON TABLE public.coachip_steps TO service_role;
+
+
+--
+-- Name: TABLE coachip_teacher_codes; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_teacher_codes TO anon;
+GRANT ALL ON TABLE public.coachip_teacher_codes TO authenticated;
+GRANT ALL ON TABLE public.coachip_teacher_codes TO service_role;
+
+
+--
+-- Name: TABLE coachip_weakness_signals; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_weakness_signals TO anon;
+GRANT ALL ON TABLE public.coachip_weakness_signals TO authenticated;
+GRANT ALL ON TABLE public.coachip_weakness_signals TO service_role;
+
+
+--
+-- Name: TABLE coachip_weaknesses; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.coachip_weaknesses TO anon;
+GRANT ALL ON TABLE public.coachip_weaknesses TO authenticated;
+GRANT ALL ON TABLE public.coachip_weaknesses TO service_role;
 
 
 --
 -- Name: TABLE conversations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.conversations TO anon;
+GRANT ALL ON TABLE public.conversations TO authenticated;
 GRANT ALL ON TABLE public.conversations TO service_role;
-GRANT SELECT ON TABLE public.conversations TO anon;
-GRANT SELECT ON TABLE public.conversations TO authenticated;
 
 
 --
 -- Name: TABLE cta_clicks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.cta_clicks TO anon;
+GRANT ALL ON TABLE public.cta_clicks TO authenticated;
 GRANT ALL ON TABLE public.cta_clicks TO service_role;
-GRANT SELECT ON TABLE public.cta_clicks TO anon;
-GRANT SELECT ON TABLE public.cta_clicks TO authenticated;
 
 
 --
 -- Name: TABLE curriculum_lp_ast; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.curriculum_lp_ast TO anon;
+GRANT ALL ON TABLE public.curriculum_lp_ast TO authenticated;
 GRANT ALL ON TABLE public.curriculum_lp_ast TO service_role;
-GRANT SELECT ON TABLE public.curriculum_lp_ast TO anon;
-GRANT SELECT ON TABLE public.curriculum_lp_ast TO authenticated;
 
 
 --
 -- Name: TABLE dashboard_audit_log; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.dashboard_audit_log TO anon;
+GRANT ALL ON TABLE public.dashboard_audit_log TO authenticated;
 GRANT ALL ON TABLE public.dashboard_audit_log TO service_role;
-GRANT SELECT ON TABLE public.dashboard_audit_log TO anon;
-GRANT SELECT ON TABLE public.dashboard_audit_log TO authenticated;
 
 
 --
 -- Name: TABLE dashboard_users; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.dashboard_users TO anon;
+GRANT ALL ON TABLE public.dashboard_users TO authenticated;
 GRANT ALL ON TABLE public.dashboard_users TO service_role;
-GRANT SELECT ON TABLE public.dashboard_users TO anon;
-GRANT SELECT ON TABLE public.dashboard_users TO authenticated;
 
 
 --
 -- Name: TABLE evaluation_cycles; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.evaluation_cycles TO anon;
+GRANT ALL ON TABLE public.evaluation_cycles TO authenticated;
 GRANT ALL ON TABLE public.evaluation_cycles TO service_role;
-GRANT SELECT ON TABLE public.evaluation_cycles TO anon;
-GRANT SELECT ON TABLE public.evaluation_cycles TO authenticated;
 
 
 --
 -- Name: TABLE exam_check_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_check_sessions TO anon;
+GRANT ALL ON TABLE public.exam_check_sessions TO authenticated;
 GRANT ALL ON TABLE public.exam_check_sessions TO service_role;
-GRANT SELECT ON TABLE public.exam_check_sessions TO anon;
-GRANT SELECT ON TABLE public.exam_check_sessions TO authenticated;
 
 
 --
 -- Name: TABLE exam_grades; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_grades TO anon;
+GRANT ALL ON TABLE public.exam_grades TO authenticated;
 GRANT ALL ON TABLE public.exam_grades TO service_role;
-GRANT SELECT ON TABLE public.exam_grades TO anon;
-GRANT SELECT ON TABLE public.exam_grades TO authenticated;
 
 
 --
 -- Name: TABLE exam_question_bank; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_question_bank TO anon;
+GRANT ALL ON TABLE public.exam_question_bank TO authenticated;
 GRANT ALL ON TABLE public.exam_question_bank TO service_role;
-GRANT SELECT ON TABLE public.exam_question_bank TO anon;
-GRANT SELECT ON TABLE public.exam_question_bank TO authenticated;
 
 
 --
 -- Name: TABLE exam_question_groups; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_question_groups TO anon;
+GRANT ALL ON TABLE public.exam_question_groups TO authenticated;
 GRANT ALL ON TABLE public.exam_question_groups TO service_role;
-GRANT SELECT ON TABLE public.exam_question_groups TO anon;
-GRANT SELECT ON TABLE public.exam_question_groups TO authenticated;
 
 
 --
 -- Name: TABLE exam_questions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_questions TO anon;
+GRANT ALL ON TABLE public.exam_questions TO authenticated;
 GRANT ALL ON TABLE public.exam_questions TO service_role;
-GRANT SELECT ON TABLE public.exam_questions TO anon;
-GRANT SELECT ON TABLE public.exam_questions TO authenticated;
 
 
 --
 -- Name: TABLE exam_submissions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_submissions TO anon;
+GRANT ALL ON TABLE public.exam_submissions TO authenticated;
 GRANT ALL ON TABLE public.exam_submissions TO service_role;
-GRANT SELECT ON TABLE public.exam_submissions TO anon;
-GRANT SELECT ON TABLE public.exam_submissions TO authenticated;
 
 
 --
 -- Name: TABLE exam_templates; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exam_templates TO anon;
+GRANT ALL ON TABLE public.exam_templates TO authenticated;
 GRANT ALL ON TABLE public.exam_templates TO service_role;
-GRANT SELECT ON TABLE public.exam_templates TO anon;
-GRANT SELECT ON TABLE public.exam_templates TO authenticated;
 
 
 --
 -- Name: TABLE exams; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.exams TO anon;
+GRANT ALL ON TABLE public.exams TO authenticated;
 GRANT ALL ON TABLE public.exams TO service_role;
-GRANT SELECT ON TABLE public.exams TO anon;
-GRANT SELECT ON TABLE public.exams TO authenticated;
 
 
 --
 -- Name: TABLE failed_operations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.failed_operations TO anon;
+GRANT ALL ON TABLE public.failed_operations TO authenticated;
 GRANT ALL ON TABLE public.failed_operations TO service_role;
-GRANT SELECT ON TABLE public.failed_operations TO anon;
-GRANT SELECT ON TABLE public.failed_operations TO authenticated;
 
 
 --
 -- Name: TABLE feature_permissions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.feature_permissions TO anon;
+GRANT ALL ON TABLE public.feature_permissions TO authenticated;
 GRANT ALL ON TABLE public.feature_permissions TO service_role;
-GRANT SELECT ON TABLE public.feature_permissions TO anon;
-GRANT SELECT ON TABLE public.feature_permissions TO authenticated;
 
 
 --
 -- Name: TABLE feature_suggestions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.feature_suggestions TO anon;
+GRANT ALL ON TABLE public.feature_suggestions TO authenticated;
 GRANT ALL ON TABLE public.feature_suggestions TO service_role;
-GRANT SELECT ON TABLE public.feature_suggestions TO anon;
-GRANT SELECT ON TABLE public.feature_suggestions TO authenticated;
 
 
 --
 -- Name: TABLE grade_audit_log; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.grade_audit_log TO anon;
+GRANT ALL ON TABLE public.grade_audit_log TO authenticated;
 GRANT ALL ON TABLE public.grade_audit_log TO service_role;
-GRANT SELECT ON TABLE public.grade_audit_log TO anon;
-GRANT SELECT ON TABLE public.grade_audit_log TO authenticated;
 
 
 --
 -- Name: TABLE grade_levels; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.grade_levels TO anon;
+GRANT ALL ON TABLE public.grade_levels TO authenticated;
 GRANT ALL ON TABLE public.grade_levels TO service_role;
-GRANT SELECT ON TABLE public.grade_levels TO anon;
-GRANT SELECT ON TABLE public.grade_levels TO authenticated;
 
 
 --
 -- Name: TABLE hcp_coaching_actions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.hcp_coaching_actions TO anon;
+GRANT ALL ON TABLE public.hcp_coaching_actions TO authenticated;
 GRANT ALL ON TABLE public.hcp_coaching_actions TO service_role;
-GRANT SELECT ON TABLE public.hcp_coaching_actions TO anon;
-GRANT SELECT ON TABLE public.hcp_coaching_actions TO authenticated;
 
 
 --
 -- Name: SEQUENCE hcp_coaching_actions_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.hcp_coaching_actions_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.hcp_coaching_actions_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.hcp_coaching_actions_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.hcp_coaching_actions_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.hcp_coaching_actions_id_seq TO authenticated;
 
 
 --
 -- Name: TABLE hcp_feedback_deliveries; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.hcp_feedback_deliveries TO anon;
+GRANT ALL ON TABLE public.hcp_feedback_deliveries TO authenticated;
 GRANT ALL ON TABLE public.hcp_feedback_deliveries TO service_role;
-GRANT SELECT ON TABLE public.hcp_feedback_deliveries TO anon;
-GRANT SELECT ON TABLE public.hcp_feedback_deliveries TO authenticated;
 
 
 --
 -- Name: TABLE hcp_visit_schedules; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.hcp_visit_schedules TO anon;
+GRANT ALL ON TABLE public.hcp_visit_schedules TO authenticated;
 GRANT ALL ON TABLE public.hcp_visit_schedules TO service_role;
-GRANT SELECT ON TABLE public.hcp_visit_schedules TO anon;
-GRANT SELECT ON TABLE public.hcp_visit_schedules TO authenticated;
 
 
 --
 -- Name: TABLE homework_chapters; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.homework_chapters TO anon;
+GRANT ALL ON TABLE public.homework_chapters TO authenticated;
 GRANT ALL ON TABLE public.homework_chapters TO service_role;
-GRANT SELECT ON TABLE public.homework_chapters TO anon;
-GRANT SELECT ON TABLE public.homework_chapters TO authenticated;
 
 
 --
 -- Name: TABLE image_analysis_requests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.image_analysis_requests TO anon;
+GRANT ALL ON TABLE public.image_analysis_requests TO authenticated;
 GRANT ALL ON TABLE public.image_analysis_requests TO service_role;
-GRANT SELECT ON TABLE public.image_analysis_requests TO anon;
-GRANT SELECT ON TABLE public.image_analysis_requests TO authenticated;
 
 
 --
 -- Name: TABLE invitations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.invitations TO anon;
+GRANT ALL ON TABLE public.invitations TO authenticated;
 GRANT ALL ON TABLE public.invitations TO service_role;
-GRANT SELECT ON TABLE public.invitations TO anon;
-GRANT SELECT ON TABLE public.invitations TO authenticated;
 
 
 --
 -- Name: SEQUENCE lcpm_benchmarks_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.lcpm_benchmarks_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.lcpm_benchmarks_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.lcpm_benchmarks_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.lcpm_benchmarks_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.lcpm_benchmarks_id_seq TO authenticated;
 
 
 --
 -- Name: TABLE lcpm_benchmarks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.lcpm_benchmarks TO anon;
+GRANT ALL ON TABLE public.lcpm_benchmarks TO authenticated;
 GRANT ALL ON TABLE public.lcpm_benchmarks TO service_role;
-GRANT SELECT ON TABLE public.lcpm_benchmarks TO anon;
-GRANT SELECT ON TABLE public.lcpm_benchmarks TO authenticated;
 
 
 --
 -- Name: TABLE leader_roster_audit; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.leader_roster_audit TO anon;
+GRANT ALL ON TABLE public.leader_roster_audit TO authenticated;
 GRANT ALL ON TABLE public.leader_roster_audit TO service_role;
 
 
@@ -15880,135 +21686,198 @@ GRANT ALL ON TABLE public.leader_roster_audit TO service_role;
 -- Name: TABLE leader_schools; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.leader_schools TO anon;
+GRANT ALL ON TABLE public.leader_schools TO authenticated;
 GRANT ALL ON TABLE public.leader_schools TO service_role;
-GRANT SELECT ON TABLE public.leader_schools TO anon;
-GRANT SELECT ON TABLE public.leader_schools TO authenticated;
 
 
 --
 -- Name: TABLE leader_teachers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.leader_teachers TO anon;
+GRANT ALL ON TABLE public.leader_teachers TO authenticated;
 GRANT ALL ON TABLE public.leader_teachers TO service_role;
-GRANT SELECT ON TABLE public.leader_teachers TO anon;
-GRANT SELECT ON TABLE public.leader_teachers TO authenticated;
 
 
 --
 -- Name: TABLE lesson_plan_catalog; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.lesson_plan_catalog TO anon;
+GRANT ALL ON TABLE public.lesson_plan_catalog TO authenticated;
 GRANT ALL ON TABLE public.lesson_plan_catalog TO service_role;
-GRANT SELECT ON TABLE public.lesson_plan_catalog TO anon;
-GRANT SELECT ON TABLE public.lesson_plan_catalog TO authenticated;
 
 
 --
 -- Name: SEQUENCE lesson_plan_catalog_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.lesson_plan_catalog_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.lesson_plan_catalog_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.lesson_plan_catalog_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.lesson_plan_catalog_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.lesson_plan_catalog_id_seq TO authenticated;
 
 
 --
 -- Name: TABLE lesson_plan_requests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.lesson_plan_requests TO anon;
+GRANT ALL ON TABLE public.lesson_plan_requests TO authenticated;
 GRANT ALL ON TABLE public.lesson_plan_requests TO service_role;
-GRANT SELECT ON TABLE public.lesson_plan_requests TO anon;
-GRANT SELECT ON TABLE public.lesson_plan_requests TO authenticated;
 
 
 --
 -- Name: TABLE lesson_plans; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.lesson_plans TO anon;
+GRANT ALL ON TABLE public.lesson_plans TO authenticated;
 GRANT ALL ON TABLE public.lesson_plans TO service_role;
-GRANT SELECT ON TABLE public.lesson_plans TO anon;
-GRANT SELECT ON TABLE public.lesson_plans TO authenticated;
 
 
 --
 -- Name: TABLE lp_feedback; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.lp_feedback TO anon;
+GRANT ALL ON TABLE public.lp_feedback TO authenticated;
 GRANT ALL ON TABLE public.lp_feedback TO service_role;
-GRANT SELECT ON TABLE public.lp_feedback TO anon;
-GRANT SELECT ON TABLE public.lp_feedback TO authenticated;
+
+
+--
+-- Name: TABLE merge_log; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.merge_log TO anon;
+GRANT ALL ON TABLE public.merge_log TO authenticated;
+GRANT ALL ON TABLE public.merge_log TO service_role;
+
+
+--
+-- Name: SEQUENCE merge_log_id_seq; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON SEQUENCE public.merge_log_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.merge_log_id_seq TO authenticated;
+GRANT ALL ON SEQUENCE public.merge_log_id_seq TO service_role;
+
+
+--
+-- Name: TABLE message_ledger; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.message_ledger TO anon;
+GRANT ALL ON TABLE public.message_ledger TO authenticated;
+GRANT ALL ON TABLE public.message_ledger TO service_role;
 
 
 --
 -- Name: SEQUENCE migration_test_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.migration_test_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.migration_test_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.migration_test_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.migration_test_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.migration_test_id_seq TO authenticated;
 
 
 --
 -- Name: TABLE migration_test; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.migration_test TO anon;
+GRANT ALL ON TABLE public.migration_test TO authenticated;
 GRANT ALL ON TABLE public.migration_test TO service_role;
-GRANT SELECT ON TABLE public.migration_test TO anon;
-GRANT SELECT ON TABLE public.migration_test TO authenticated;
 
 
 --
 -- Name: TABLE reading_assessments; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.reading_assessments TO anon;
+GRANT ALL ON TABLE public.reading_assessments TO authenticated;
 GRANT ALL ON TABLE public.reading_assessments TO service_role;
-GRANT SELECT ON TABLE public.reading_assessments TO anon;
-GRANT SELECT ON TABLE public.reading_assessments TO authenticated;
 
 
 --
 -- Name: TABLE users; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.users TO anon;
+GRANT ALL ON TABLE public.users TO authenticated;
 GRANT ALL ON TABLE public.users TO service_role;
-GRANT SELECT ON TABLE public.users TO anon;
-GRANT SELECT ON TABLE public.users TO authenticated;
 
 
 --
 -- Name: TABLE video_requests; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.video_requests TO anon;
+GRANT ALL ON TABLE public.video_requests TO authenticated;
 GRANT ALL ON TABLE public.video_requests TO service_role;
-GRANT SELECT ON TABLE public.video_requests TO anon;
-GRANT SELECT ON TABLE public.video_requests TO authenticated;
 
 
 --
 -- Name: TABLE mv_dashboard_stats; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.mv_dashboard_stats TO anon;
+GRANT ALL ON TABLE public.mv_dashboard_stats TO authenticated;
 GRANT ALL ON TABLE public.mv_dashboard_stats TO service_role;
-GRANT SELECT ON TABLE public.mv_dashboard_stats TO anon;
-GRANT SELECT ON TABLE public.mv_dashboard_stats TO authenticated;
 
 
 --
 -- Name: TABLE mv_dashboard_stats_by_country; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.mv_dashboard_stats_by_country TO anon;
+GRANT ALL ON TABLE public.mv_dashboard_stats_by_country TO authenticated;
 GRANT ALL ON TABLE public.mv_dashboard_stats_by_country TO service_role;
-GRANT SELECT ON TABLE public.mv_dashboard_stats_by_country TO anon;
-GRANT SELECT ON TABLE public.mv_dashboard_stats_by_country TO authenticated;
 
 
 --
 -- Name: TABLE mv_retention_cohorts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.mv_retention_cohorts TO anon;
+GRANT ALL ON TABLE public.mv_retention_cohorts TO authenticated;
 GRANT ALL ON TABLE public.mv_retention_cohorts TO service_role;
-GRANT SELECT ON TABLE public.mv_retention_cohorts TO anon;
-GRANT SELECT ON TABLE public.mv_retention_cohorts TO authenticated;
+
+
+--
+-- Name: TABLE niete_coaching_ab_assignment; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.niete_coaching_ab_assignment TO anon;
+GRANT ALL ON TABLE public.niete_coaching_ab_assignment TO authenticated;
+GRANT ALL ON TABLE public.niete_coaching_ab_assignment TO service_role;
+
+
+--
+-- Name: TABLE niete_fln_events; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.niete_fln_events TO anon;
+GRANT ALL ON TABLE public.niete_fln_events TO authenticated;
+GRANT ALL ON TABLE public.niete_fln_events TO service_role;
+
+
+--
+-- Name: SEQUENCE niete_fln_events_id_seq; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON SEQUENCE public.niete_fln_events_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.niete_fln_events_id_seq TO authenticated;
+GRANT ALL ON SEQUENCE public.niete_fln_events_id_seq TO service_role;
+
+
+--
+-- Name: TABLE niete_gb_lp_renders; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.niete_gb_lp_renders TO anon;
+GRANT ALL ON TABLE public.niete_gb_lp_renders TO authenticated;
+GRANT ALL ON TABLE public.niete_gb_lp_renders TO service_role;
 
 
 --
@@ -16019,9 +21888,20 @@ GRANT ALL ON TABLE public.niete_lp612_deliveries TO service_role;
 
 
 --
+-- Name: TABLE niete_lp612_own_plans; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.niete_lp612_own_plans TO anon;
+GRANT ALL ON TABLE public.niete_lp612_own_plans TO authenticated;
+GRANT ALL ON TABLE public.niete_lp612_own_plans TO service_role;
+
+
+--
 -- Name: TABLE niete_lp612_renders; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp612_renders TO anon;
+GRANT ALL ON TABLE public.niete_lp612_renders TO authenticated;
 GRANT ALL ON TABLE public.niete_lp612_renders TO service_role;
 
 
@@ -16029,6 +21909,8 @@ GRANT ALL ON TABLE public.niete_lp612_renders TO service_role;
 -- Name: TABLE niete_lp612_segments; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp612_segments TO anon;
+GRANT ALL ON TABLE public.niete_lp612_segments TO authenticated;
 GRANT ALL ON TABLE public.niete_lp612_segments TO service_role;
 
 
@@ -16036,6 +21918,8 @@ GRANT ALL ON TABLE public.niete_lp612_segments TO service_role;
 -- Name: TABLE niete_lp_ab_assignment; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_ab_assignment TO anon;
+GRANT ALL ON TABLE public.niete_lp_ab_assignment TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_ab_assignment TO service_role;
 
 
@@ -16043,6 +21927,8 @@ GRANT ALL ON TABLE public.niete_lp_ab_assignment TO service_role;
 -- Name: TABLE niete_lp_asset_sources; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_asset_sources TO anon;
+GRANT ALL ON TABLE public.niete_lp_asset_sources TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_asset_sources TO service_role;
 
 
@@ -16050,9 +21936,9 @@ GRANT ALL ON TABLE public.niete_lp_asset_sources TO service_role;
 -- Name: TABLE niete_lp_assets; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_assets TO anon;
+GRANT ALL ON TABLE public.niete_lp_assets TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_assets TO service_role;
-GRANT SELECT ON TABLE public.niete_lp_assets TO anon;
-GRANT SELECT ON TABLE public.niete_lp_assets TO authenticated;
 
 
 --
@@ -16060,120 +21946,140 @@ GRANT SELECT ON TABLE public.niete_lp_assets TO authenticated;
 --
 
 GRANT ALL ON TABLE public.niete_lp_downloads TO service_role;
-GRANT SELECT ON TABLE public.niete_lp_downloads TO anon;
-GRANT SELECT ON TABLE public.niete_lp_downloads TO authenticated;
 
 
 --
 -- Name: TABLE niete_lp_fidelity_moves; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_fidelity_moves TO anon;
+GRANT ALL ON TABLE public.niete_lp_fidelity_moves TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_fidelity_moves TO service_role;
-GRANT SELECT ON TABLE public.niete_lp_fidelity_moves TO anon;
-GRANT SELECT ON TABLE public.niete_lp_fidelity_moves TO authenticated;
 
 
 --
 -- Name: TABLE niete_lp_opens; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.niete_lp_opens TO anon;
+GRANT ALL ON TABLE public.niete_lp_opens TO authenticated;
 GRANT ALL ON TABLE public.niete_lp_opens TO service_role;
+
+
+--
+-- Name: TABLE niete_lp_own_units; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.niete_lp_own_units TO anon;
+GRANT ALL ON TABLE public.niete_lp_own_units TO authenticated;
+GRANT ALL ON TABLE public.niete_lp_own_units TO service_role;
+
+
+--
+-- Name: TABLE niete_topic_nudge_ab_assignment; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.niete_topic_nudge_ab_assignment TO anon;
+GRANT ALL ON TABLE public.niete_topic_nudge_ab_assignment TO authenticated;
+GRANT ALL ON TABLE public.niete_topic_nudge_ab_assignment TO service_role;
 
 
 --
 -- Name: TABLE nietemigrated_observation_answers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observation_answers TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observation_answers TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observation_answers TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observation_answers TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observation_answers TO authenticated;
 
 
 --
 -- Name: TABLE nietemigrated_observation_question_groups; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observation_question_groups TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observation_question_groups TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observation_question_groups TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observation_question_groups TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observation_question_groups TO authenticated;
 
 
 --
 -- Name: TABLE nietemigrated_observation_questions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observation_questions TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observation_questions TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observation_questions TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observation_questions TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observation_questions TO authenticated;
 
 
 --
 -- Name: TABLE nietemigrated_observation_sections; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observation_sections TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observation_sections TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observation_sections TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observation_sections TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observation_sections TO authenticated;
 
 
 --
 -- Name: TABLE nietemigrated_observation_templates; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observation_templates TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observation_templates TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observation_templates TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observation_templates TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observation_templates TO authenticated;
 
 
 --
 -- Name: TABLE nietemigrated_observations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_observations TO anon;
+GRANT ALL ON TABLE public.nietemigrated_observations TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_observations TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_observations TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_observations TO authenticated;
 
 
 --
 -- Name: TABLE nietemigrated_question_options; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_question_options TO anon;
+GRANT ALL ON TABLE public.nietemigrated_question_options TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_question_options TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_question_options TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_question_options TO authenticated;
 
 
 --
 -- Name: TABLE nietemigrated_school_visits; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_school_visits TO anon;
+GRANT ALL ON TABLE public.nietemigrated_school_visits TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_school_visits TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_school_visits TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_school_visits TO authenticated;
 
 
 --
 -- Name: TABLE nietemigrated_teacher_visits; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_teacher_visits TO anon;
+GRANT ALL ON TABLE public.nietemigrated_teacher_visits TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_teacher_visits TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_teacher_visits TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_teacher_visits TO authenticated;
 
 
 --
 -- Name: TABLE nietemigrated_visit_plans; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.nietemigrated_visit_plans TO anon;
+GRANT ALL ON TABLE public.nietemigrated_visit_plans TO authenticated;
 GRANT ALL ON TABLE public.nietemigrated_visit_plans TO service_role;
-GRANT SELECT ON TABLE public.nietemigrated_visit_plans TO anon;
-GRANT SELECT ON TABLE public.nietemigrated_visit_plans TO authenticated;
 
 
 --
 -- Name: TABLE observation_field_forms; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.observation_field_forms TO anon;
+GRANT ALL ON TABLE public.observation_field_forms TO authenticated;
 GRANT ALL ON TABLE public.observation_field_forms TO service_role;
 
 
@@ -16181,123 +22087,150 @@ GRANT ALL ON TABLE public.observation_field_forms TO service_role;
 -- Name: TABLE observation_schedules; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.observation_schedules TO anon;
+GRANT ALL ON TABLE public.observation_schedules TO authenticated;
 GRANT ALL ON TABLE public.observation_schedules TO service_role;
-GRANT SELECT ON TABLE public.observation_schedules TO anon;
-GRANT SELECT ON TABLE public.observation_schedules TO authenticated;
 
 
 --
 -- Name: TABLE pic_lp_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.pic_lp_sessions TO anon;
+GRANT ALL ON TABLE public.pic_lp_sessions TO authenticated;
 GRANT ALL ON TABLE public.pic_lp_sessions TO service_role;
-GRANT SELECT ON TABLE public.pic_lp_sessions TO anon;
-GRANT SELECT ON TABLE public.pic_lp_sessions TO authenticated;
 
 
 --
 -- Name: TABLE portal_organizations; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.portal_organizations TO anon;
+GRANT ALL ON TABLE public.portal_organizations TO authenticated;
 GRANT ALL ON TABLE public.portal_organizations TO service_role;
-GRANT SELECT ON TABLE public.portal_organizations TO anon;
-GRANT SELECT ON TABLE public.portal_organizations TO authenticated;
 
 
 --
 -- Name: TABLE pre_generated_lps; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.pre_generated_lps TO anon;
+GRANT ALL ON TABLE public.pre_generated_lps TO authenticated;
 GRANT ALL ON TABLE public.pre_generated_lps TO service_role;
-GRANT SELECT ON TABLE public.pre_generated_lps TO anon;
-GRANT SELECT ON TABLE public.pre_generated_lps TO authenticated;
 
 
 --
 -- Name: TABLE qa_analyst_proposals; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.qa_analyst_proposals TO anon;
+GRANT ALL ON TABLE public.qa_analyst_proposals TO authenticated;
 GRANT ALL ON TABLE public.qa_analyst_proposals TO service_role;
-GRANT SELECT ON TABLE public.qa_analyst_proposals TO anon;
-GRANT SELECT ON TABLE public.qa_analyst_proposals TO authenticated;
 
 
 --
 -- Name: TABLE qa_bug_patterns; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.qa_bug_patterns TO anon;
+GRANT ALL ON TABLE public.qa_bug_patterns TO authenticated;
 GRANT ALL ON TABLE public.qa_bug_patterns TO service_role;
-GRANT SELECT ON TABLE public.qa_bug_patterns TO anon;
-GRANT SELECT ON TABLE public.qa_bug_patterns TO authenticated;
 
 
 --
 -- Name: SEQUENCE qa_test_runs_run_number_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.qa_test_runs_run_number_seq TO anon;
+GRANT ALL ON SEQUENCE public.qa_test_runs_run_number_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.qa_test_runs_run_number_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.qa_test_runs_run_number_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.qa_test_runs_run_number_seq TO authenticated;
 
 
 --
 -- Name: TABLE qa_test_runs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.qa_test_runs TO anon;
+GRANT ALL ON TABLE public.qa_test_runs TO authenticated;
 GRANT ALL ON TABLE public.qa_test_runs TO service_role;
-GRANT SELECT ON TABLE public.qa_test_runs TO anon;
-GRANT SELECT ON TABLE public.qa_test_runs TO authenticated;
 
 
 --
 -- Name: TABLE quiz_answers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quiz_answers TO anon;
+GRANT ALL ON TABLE public.quiz_answers TO authenticated;
 GRANT ALL ON TABLE public.quiz_answers TO service_role;
-GRANT SELECT ON TABLE public.quiz_answers TO anon;
-GRANT SELECT ON TABLE public.quiz_answers TO authenticated;
+
+
+--
+-- Name: TABLE quiz_attempts; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.quiz_attempts TO anon;
+GRANT ALL ON TABLE public.quiz_attempts TO authenticated;
+GRANT ALL ON TABLE public.quiz_attempts TO service_role;
+
+
+--
+-- Name: TABLE quiz_item_reviews; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.quiz_item_reviews TO anon;
+GRANT ALL ON TABLE public.quiz_item_reviews TO authenticated;
+GRANT ALL ON TABLE public.quiz_item_reviews TO service_role;
 
 
 --
 -- Name: TABLE quiz_questions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quiz_questions TO anon;
+GRANT ALL ON TABLE public.quiz_questions TO authenticated;
 GRANT ALL ON TABLE public.quiz_questions TO service_role;
-GRANT SELECT ON TABLE public.quiz_questions TO anon;
-GRANT SELECT ON TABLE public.quiz_questions TO authenticated;
 
 
 --
 -- Name: TABLE quiz_sessions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quiz_sessions TO anon;
+GRANT ALL ON TABLE public.quiz_sessions TO authenticated;
 GRANT ALL ON TABLE public.quiz_sessions TO service_role;
-GRANT SELECT ON TABLE public.quiz_sessions TO anon;
-GRANT SELECT ON TABLE public.quiz_sessions TO authenticated;
 
 
 --
 -- Name: TABLE quiz_share_codes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quiz_share_codes TO anon;
+GRANT ALL ON TABLE public.quiz_share_codes TO authenticated;
 GRANT ALL ON TABLE public.quiz_share_codes TO service_role;
-GRANT SELECT ON TABLE public.quiz_share_codes TO anon;
-GRANT SELECT ON TABLE public.quiz_share_codes TO authenticated;
+
+
+--
+-- Name: TABLE quiz_teacher_edits; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.quiz_teacher_edits TO service_role;
 
 
 --
 -- Name: TABLE quizzes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.quizzes TO anon;
+GRANT ALL ON TABLE public.quizzes TO authenticated;
 GRANT ALL ON TABLE public.quizzes TO service_role;
-GRANT SELECT ON TABLE public.quizzes TO anon;
-GRANT SELECT ON TABLE public.quizzes TO authenticated;
 
 
 --
 -- Name: TABLE record_history; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.record_history TO anon;
+GRANT ALL ON TABLE public.record_history TO authenticated;
 GRANT ALL ON TABLE public.record_history TO service_role;
 
 
@@ -16305,6 +22238,8 @@ GRANT ALL ON TABLE public.record_history TO service_role;
 -- Name: SEQUENCE record_history_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.record_history_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.record_history_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.record_history_id_seq TO service_role;
 
 
@@ -16312,60 +22247,134 @@ GRANT ALL ON SEQUENCE public.record_history_id_seq TO service_role;
 -- Name: TABLE region_features; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.region_features TO anon;
+GRANT ALL ON TABLE public.region_features TO authenticated;
 GRANT ALL ON TABLE public.region_features TO service_role;
-GRANT SELECT ON TABLE public.region_features TO anon;
-GRANT SELECT ON TABLE public.region_features TO authenticated;
 
 
 --
 -- Name: TABLE release_notes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.release_notes TO anon;
+GRANT ALL ON TABLE public.release_notes TO authenticated;
 GRANT ALL ON TABLE public.release_notes TO service_role;
-GRANT SELECT ON TABLE public.release_notes TO anon;
-GRANT SELECT ON TABLE public.release_notes TO authenticated;
+
+
+--
+-- Name: TABLE sample_ping_consents; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.sample_ping_consents TO anon;
+GRANT ALL ON TABLE public.sample_ping_consents TO authenticated;
+GRANT ALL ON TABLE public.sample_ping_consents TO service_role;
+
+
+--
+-- Name: TABLE sample_pings; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.sample_pings TO anon;
+GRANT ALL ON TABLE public.sample_pings TO authenticated;
+GRANT ALL ON TABLE public.sample_pings TO service_role;
 
 
 --
 -- Name: TABLE schema_versions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.schema_versions TO anon;
+GRANT ALL ON TABLE public.schema_versions TO authenticated;
 GRANT ALL ON TABLE public.schema_versions TO service_role;
-GRANT SELECT ON TABLE public.schema_versions TO anon;
-GRANT SELECT ON TABLE public.schema_versions TO authenticated;
 
 
 --
 -- Name: TABLE schools; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.schools TO anon;
+GRANT ALL ON TABLE public.schools TO authenticated;
 GRANT ALL ON TABLE public.schools TO service_role;
-GRANT SELECT ON TABLE public.schools TO anon;
-GRANT SELECT ON TABLE public.schools TO authenticated;
 
 
 --
 -- Name: TABLE sections; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.sections TO anon;
+GRANT ALL ON TABLE public.sections TO authenticated;
 GRANT ALL ON TABLE public.sections TO service_role;
-GRANT SELECT ON TABLE public.sections TO anon;
-GRANT SELECT ON TABLE public.sections TO authenticated;
 
 
 --
 -- Name: TABLE shifts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.shifts TO anon;
+GRANT ALL ON TABLE public.shifts TO authenticated;
 GRANT ALL ON TABLE public.shifts TO service_role;
-GRANT SELECT ON TABLE public.shifts TO anon;
-GRANT SELECT ON TABLE public.shifts TO authenticated;
+
+
+--
+-- Name: TABLE story_books; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.story_books TO anon;
+GRANT ALL ON TABLE public.story_books TO authenticated;
+GRANT ALL ON TABLE public.story_books TO service_role;
+
+
+--
+-- Name: TABLE story_events; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.story_events TO anon;
+GRANT ALL ON TABLE public.story_events TO authenticated;
+GRANT ALL ON TABLE public.story_events TO service_role;
+
+
+--
+-- Name: SEQUENCE story_events_id_seq; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON SEQUENCE public.story_events_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.story_events_id_seq TO authenticated;
+GRANT ALL ON SEQUENCE public.story_events_id_seq TO service_role;
+
+
+--
+-- Name: TABLE story_page_voices; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.story_page_voices TO anon;
+GRANT ALL ON TABLE public.story_page_voices TO authenticated;
+GRANT ALL ON TABLE public.story_page_voices TO service_role;
+
+
+--
+-- Name: TABLE story_pages; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.story_pages TO anon;
+GRANT ALL ON TABLE public.story_pages TO authenticated;
+GRANT ALL ON TABLE public.story_pages TO service_role;
+
+
+--
+-- Name: TABLE story_questions; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.story_questions TO anon;
+GRANT ALL ON TABLE public.story_questions TO authenticated;
+GRANT ALL ON TABLE public.story_questions TO service_role;
 
 
 --
 -- Name: SEQUENCE student_code_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.student_code_seq TO anon;
+GRANT ALL ON SEQUENCE public.student_code_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.student_code_seq TO service_role;
 
 
@@ -16373,87 +22382,89 @@ GRANT ALL ON SEQUENCE public.student_code_seq TO service_role;
 -- Name: TABLE student_lists; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.student_lists TO anon;
+GRANT ALL ON TABLE public.student_lists TO authenticated;
 GRANT ALL ON TABLE public.student_lists TO service_role;
-GRANT SELECT ON TABLE public.student_lists TO anon;
-GRANT SELECT ON TABLE public.student_lists TO authenticated;
 
 
 --
 -- Name: TABLE student_video_feedback; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.student_video_feedback TO anon;
+GRANT ALL ON TABLE public.student_video_feedback TO authenticated;
 GRANT ALL ON TABLE public.student_video_feedback TO service_role;
-GRANT SELECT ON TABLE public.student_video_feedback TO anon;
-GRANT SELECT ON TABLE public.student_video_feedback TO authenticated;
 
 
 --
 -- Name: TABLE student_videos; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.student_videos TO anon;
+GRANT ALL ON TABLE public.student_videos TO authenticated;
 GRANT ALL ON TABLE public.student_videos TO service_role;
-GRANT SELECT ON TABLE public.student_videos TO anon;
-GRANT SELECT ON TABLE public.student_videos TO authenticated;
 
 
 --
 -- Name: TABLE students; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.students TO anon;
+GRANT ALL ON TABLE public.students TO authenticated;
 GRANT ALL ON TABLE public.students TO service_role;
-GRANT SELECT ON TABLE public.students TO anon;
-GRANT SELECT ON TABLE public.students TO authenticated;
 
 
 --
 -- Name: TABLE subjects; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.subjects TO anon;
+GRANT ALL ON TABLE public.subjects TO authenticated;
 GRANT ALL ON TABLE public.subjects TO service_role;
-GRANT SELECT ON TABLE public.subjects TO anon;
-GRANT SELECT ON TABLE public.subjects TO authenticated;
 
 
 --
 -- Name: TABLE supervisor_remark_scores; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.supervisor_remark_scores TO anon;
+GRANT ALL ON TABLE public.supervisor_remark_scores TO authenticated;
 GRANT ALL ON TABLE public.supervisor_remark_scores TO service_role;
-GRANT SELECT ON TABLE public.supervisor_remark_scores TO anon;
-GRANT SELECT ON TABLE public.supervisor_remark_scores TO authenticated;
 
 
 --
 -- Name: TABLE supervisor_remarks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.supervisor_remarks TO anon;
+GRANT ALL ON TABLE public.supervisor_remarks TO authenticated;
 GRANT ALL ON TABLE public.supervisor_remarks TO service_role;
-GRANT SELECT ON TABLE public.supervisor_remarks TO anon;
-GRANT SELECT ON TABLE public.supervisor_remarks TO authenticated;
 
 
 --
 -- Name: TABLE teacher_attendance_records; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_attendance_records TO anon;
+GRANT ALL ON TABLE public.teacher_attendance_records TO authenticated;
 GRANT ALL ON TABLE public.teacher_attendance_records TO service_role;
-GRANT SELECT ON TABLE public.teacher_attendance_records TO anon;
-GRANT SELECT ON TABLE public.teacher_attendance_records TO authenticated;
 
 
 --
 -- Name: TABLE teacher_facts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_facts TO anon;
+GRANT ALL ON TABLE public.teacher_facts TO authenticated;
 GRANT ALL ON TABLE public.teacher_facts TO service_role;
-GRANT SELECT ON TABLE public.teacher_facts TO anon;
-GRANT SELECT ON TABLE public.teacher_facts TO authenticated;
 
 
 --
 -- Name: TABLE teacher_nudges; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_nudges TO anon;
+GRANT ALL ON TABLE public.teacher_nudges TO authenticated;
 GRANT ALL ON TABLE public.teacher_nudges TO service_role;
 
 
@@ -16461,380 +22472,447 @@ GRANT ALL ON TABLE public.teacher_nudges TO service_role;
 -- Name: TABLE teacher_progress; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_progress TO anon;
+GRANT ALL ON TABLE public.teacher_progress TO authenticated;
 GRANT ALL ON TABLE public.teacher_progress TO service_role;
-GRANT SELECT ON TABLE public.teacher_progress TO anon;
-GRANT SELECT ON TABLE public.teacher_progress TO authenticated;
 
 
 --
 -- Name: TABLE teacher_training_assignments; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_training_assignments TO anon;
+GRANT ALL ON TABLE public.teacher_training_assignments TO authenticated;
 GRANT ALL ON TABLE public.teacher_training_assignments TO service_role;
-GRANT SELECT ON TABLE public.teacher_training_assignments TO anon;
-GRANT SELECT ON TABLE public.teacher_training_assignments TO authenticated;
 
 
 --
 -- Name: TABLE teacher_training_progress; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.teacher_training_progress TO anon;
+GRANT ALL ON TABLE public.teacher_training_progress TO authenticated;
 GRANT ALL ON TABLE public.teacher_training_progress TO service_role;
-GRANT SELECT ON TABLE public.teacher_training_progress TO anon;
-GRANT SELECT ON TABLE public.teacher_training_progress TO authenticated;
 
 
 --
 -- Name: TABLE textbook_pages; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.textbook_pages TO anon;
+GRANT ALL ON TABLE public.textbook_pages TO authenticated;
 GRANT ALL ON TABLE public.textbook_pages TO service_role;
-GRANT SELECT ON TABLE public.textbook_pages TO anon;
-GRANT SELECT ON TABLE public.textbook_pages TO authenticated;
 
 
 --
 -- Name: TABLE textbook_toc; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.textbook_toc TO anon;
+GRANT ALL ON TABLE public.textbook_toc TO authenticated;
 GRANT ALL ON TABLE public.textbook_toc TO service_role;
-GRANT SELECT ON TABLE public.textbook_toc TO anon;
-GRANT SELECT ON TABLE public.textbook_toc TO authenticated;
 
 
 --
 -- Name: TABLE textbooks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.textbooks TO anon;
+GRANT ALL ON TABLE public.textbooks TO authenticated;
 GRANT ALL ON TABLE public.textbooks TO service_role;
-GRANT SELECT ON TABLE public.textbooks TO anon;
-GRANT SELECT ON TABLE public.textbooks TO authenticated;
 
 
 --
 -- Name: TABLE training_assessment_answers; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_assessment_answers TO anon;
+GRANT ALL ON TABLE public.training_assessment_answers TO authenticated;
 GRANT ALL ON TABLE public.training_assessment_answers TO service_role;
-GRANT SELECT ON TABLE public.training_assessment_answers TO anon;
-GRANT SELECT ON TABLE public.training_assessment_answers TO authenticated;
 
 
 --
 -- Name: TABLE training_assessment_attempts; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_assessment_attempts TO anon;
+GRANT ALL ON TABLE public.training_assessment_attempts TO authenticated;
 GRANT ALL ON TABLE public.training_assessment_attempts TO service_role;
-GRANT SELECT ON TABLE public.training_assessment_attempts TO anon;
-GRANT SELECT ON TABLE public.training_assessment_attempts TO authenticated;
 
 
 --
 -- Name: TABLE training_certificates; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_certificates TO anon;
+GRANT ALL ON TABLE public.training_certificates TO authenticated;
 GRANT ALL ON TABLE public.training_certificates TO service_role;
-GRANT SELECT ON TABLE public.training_certificates TO anon;
-GRANT SELECT ON TABLE public.training_certificates TO authenticated;
 
 
 --
 -- Name: TABLE training_content_change_events; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_content_change_events TO anon;
+GRANT ALL ON TABLE public.training_content_change_events TO authenticated;
 GRANT ALL ON TABLE public.training_content_change_events TO service_role;
-GRANT SELECT ON TABLE public.training_content_change_events TO anon;
-GRANT SELECT ON TABLE public.training_content_change_events TO authenticated;
 
 
 --
 -- Name: TABLE training_courses; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_courses TO anon;
+GRANT ALL ON TABLE public.training_courses TO authenticated;
 GRANT ALL ON TABLE public.training_courses TO service_role;
-GRANT SELECT ON TABLE public.training_courses TO anon;
-GRANT SELECT ON TABLE public.training_courses TO authenticated;
 
 
 --
 -- Name: SEQUENCE training_courses_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.training_courses_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.training_courses_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.training_courses_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.training_courses_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.training_courses_id_seq TO authenticated;
 
 
 --
 -- Name: TABLE training_grand_quizzes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_grand_quizzes TO anon;
+GRANT ALL ON TABLE public.training_grand_quizzes TO authenticated;
 GRANT ALL ON TABLE public.training_grand_quizzes TO service_role;
-GRANT SELECT ON TABLE public.training_grand_quizzes TO anon;
-GRANT SELECT ON TABLE public.training_grand_quizzes TO authenticated;
 
 
 --
 -- Name: SEQUENCE training_grand_quizzes_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.training_grand_quizzes_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.training_grand_quizzes_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.training_grand_quizzes_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.training_grand_quizzes_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.training_grand_quizzes_id_seq TO authenticated;
 
 
 --
 -- Name: TABLE training_levels; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_levels TO anon;
+GRANT ALL ON TABLE public.training_levels TO authenticated;
 GRANT ALL ON TABLE public.training_levels TO service_role;
-GRANT SELECT ON TABLE public.training_levels TO anon;
-GRANT SELECT ON TABLE public.training_levels TO authenticated;
 
 
 --
 -- Name: SEQUENCE training_levels_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.training_levels_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.training_levels_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.training_levels_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.training_levels_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.training_levels_id_seq TO authenticated;
 
 
 --
 -- Name: TABLE training_modules; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_modules TO anon;
+GRANT ALL ON TABLE public.training_modules TO authenticated;
 GRANT ALL ON TABLE public.training_modules TO service_role;
-GRANT SELECT ON TABLE public.training_modules TO anon;
-GRANT SELECT ON TABLE public.training_modules TO authenticated;
 
 
 --
 -- Name: SEQUENCE training_modules_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.training_modules_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.training_modules_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.training_modules_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.training_modules_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.training_modules_id_seq TO authenticated;
 
 
 --
 -- Name: TABLE training_program_scopes; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_program_scopes TO anon;
+GRANT ALL ON TABLE public.training_program_scopes TO authenticated;
 GRANT ALL ON TABLE public.training_program_scopes TO service_role;
-GRANT SELECT ON TABLE public.training_program_scopes TO anon;
-GRANT SELECT ON TABLE public.training_program_scopes TO authenticated;
 
 
 --
 -- Name: TABLE training_programs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_programs TO anon;
+GRANT ALL ON TABLE public.training_programs TO authenticated;
 GRANT ALL ON TABLE public.training_programs TO service_role;
-GRANT SELECT ON TABLE public.training_programs TO anon;
-GRANT SELECT ON TABLE public.training_programs TO authenticated;
 
 
 --
 -- Name: TABLE training_questions; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_questions TO anon;
+GRANT ALL ON TABLE public.training_questions TO authenticated;
 GRANT ALL ON TABLE public.training_questions TO service_role;
-GRANT SELECT ON TABLE public.training_questions TO anon;
-GRANT SELECT ON TABLE public.training_questions TO authenticated;
 
 
 --
 -- Name: SEQUENCE training_questions_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.training_questions_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.training_questions_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.training_questions_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.training_questions_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.training_questions_id_seq TO authenticated;
+
+
+--
+-- Name: TABLE training_sync_runs; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.training_sync_runs TO anon;
+GRANT ALL ON TABLE public.training_sync_runs TO authenticated;
+GRANT ALL ON TABLE public.training_sync_runs TO service_role;
 
 
 --
 -- Name: TABLE training_vendors; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.training_vendors TO anon;
+GRANT ALL ON TABLE public.training_vendors TO authenticated;
 GRANT ALL ON TABLE public.training_vendors TO service_role;
-GRANT SELECT ON TABLE public.training_vendors TO anon;
-GRANT SELECT ON TABLE public.training_vendors TO authenticated;
 
 
 --
 -- Name: TABLE user_feature_first_use; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.user_feature_first_use TO anon;
+GRANT ALL ON TABLE public.user_feature_first_use TO authenticated;
 GRANT ALL ON TABLE public.user_feature_first_use TO service_role;
-GRANT SELECT ON TABLE public.user_feature_first_use TO anon;
-GRANT SELECT ON TABLE public.user_feature_first_use TO authenticated;
 
 
 --
 -- Name: TABLE v_exam_bank_chapters; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.v_exam_bank_chapters TO anon;
+GRANT ALL ON TABLE public.v_exam_bank_chapters TO authenticated;
 GRANT ALL ON TABLE public.v_exam_bank_chapters TO service_role;
-GRANT SELECT ON TABLE public.v_exam_bank_chapters TO anon;
-GRANT SELECT ON TABLE public.v_exam_bank_chapters TO authenticated;
 
 
 --
 -- Name: TABLE v_exam_bank_grades; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.v_exam_bank_grades TO anon;
+GRANT ALL ON TABLE public.v_exam_bank_grades TO authenticated;
 GRANT ALL ON TABLE public.v_exam_bank_grades TO service_role;
-GRANT SELECT ON TABLE public.v_exam_bank_grades TO anon;
-GRANT SELECT ON TABLE public.v_exam_bank_grades TO authenticated;
 
 
 --
 -- Name: TABLE v_exam_bank_subjects; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.v_exam_bank_subjects TO anon;
+GRANT ALL ON TABLE public.v_exam_bank_subjects TO authenticated;
 GRANT ALL ON TABLE public.v_exam_bank_subjects TO service_role;
-GRANT SELECT ON TABLE public.v_exam_bank_subjects TO anon;
-GRANT SELECT ON TABLE public.v_exam_bank_subjects TO authenticated;
 
 
 --
 -- Name: TABLE v_supervisor_remark_scores; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.v_supervisor_remark_scores TO anon;
+GRANT ALL ON TABLE public.v_supervisor_remark_scores TO authenticated;
 GRANT ALL ON TABLE public.v_supervisor_remark_scores TO service_role;
-GRANT SELECT ON TABLE public.v_supervisor_remark_scores TO anon;
-GRANT SELECT ON TABLE public.v_supervisor_remark_scores TO authenticated;
 
 
 --
 -- Name: TABLE video_quiz_deliveries; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.video_quiz_deliveries TO anon;
+GRANT ALL ON TABLE public.video_quiz_deliveries TO authenticated;
 GRANT ALL ON TABLE public.video_quiz_deliveries TO service_role;
-GRANT SELECT ON TABLE public.video_quiz_deliveries TO anon;
-GRANT SELECT ON TABLE public.video_quiz_deliveries TO authenticated;
+
+
+--
+-- Name: TABLE video_reco_events; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.video_reco_events TO anon;
+GRANT ALL ON TABLE public.video_reco_events TO authenticated;
+GRANT ALL ON TABLE public.video_reco_events TO service_role;
+
+
+--
+-- Name: TABLE video_recommendations; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.video_recommendations TO anon;
+GRANT ALL ON TABLE public.video_recommendations TO authenticated;
+GRANT ALL ON TABLE public.video_recommendations TO service_role;
 
 
 --
 -- Name: TABLE video_tasks; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.video_tasks TO anon;
+GRANT ALL ON TABLE public.video_tasks TO authenticated;
 GRANT ALL ON TABLE public.video_tasks TO service_role;
-GRANT SELECT ON TABLE public.video_tasks TO anon;
-GRANT SELECT ON TABLE public.video_tasks TO authenticated;
 
 
 --
 -- Name: TABLE videos; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.videos TO anon;
+GRANT ALL ON TABLE public.videos TO authenticated;
 GRANT ALL ON TABLE public.videos TO service_role;
-GRANT SELECT ON TABLE public.videos TO anon;
-GRANT SELECT ON TABLE public.videos TO authenticated;
 
 
 --
 -- Name: SEQUENCE wcpm_percentiles_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON SEQUENCE public.wcpm_percentiles_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.wcpm_percentiles_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.wcpm_percentiles_id_seq TO service_role;
-GRANT SELECT,USAGE ON SEQUENCE public.wcpm_percentiles_id_seq TO anon;
-GRANT SELECT,USAGE ON SEQUENCE public.wcpm_percentiles_id_seq TO authenticated;
 
 
 --
 -- Name: TABLE wcpm_percentiles; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.wcpm_percentiles TO anon;
+GRANT ALL ON TABLE public.wcpm_percentiles TO authenticated;
 GRANT ALL ON TABLE public.wcpm_percentiles TO service_role;
-GRANT SELECT ON TABLE public.wcpm_percentiles TO anon;
-GRANT SELECT ON TABLE public.wcpm_percentiles TO authenticated;
 
 
 --
 -- Name: TABLE web_quiz_challenge_runs; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.web_quiz_challenge_runs TO anon;
+GRANT ALL ON TABLE public.web_quiz_challenge_runs TO authenticated;
 GRANT ALL ON TABLE public.web_quiz_challenge_runs TO service_role;
+
+
+--
+-- Name: TABLE web_quiz_live_read_keys; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.web_quiz_live_read_keys TO anon;
+GRANT ALL ON TABLE public.web_quiz_live_read_keys TO authenticated;
+GRANT ALL ON TABLE public.web_quiz_live_read_keys TO service_role;
+
+
+--
+-- Name: TABLE web_quiz_push_subscriptions; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.web_quiz_push_subscriptions TO anon;
+GRANT ALL ON TABLE public.web_quiz_push_subscriptions TO authenticated;
+GRANT ALL ON TABLE public.web_quiz_push_subscriptions TO service_role;
+
+
+--
+-- Name: TABLE web_quiz_strip_weekly; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.web_quiz_strip_weekly TO anon;
+GRANT ALL ON TABLE public.web_quiz_strip_weekly TO authenticated;
+GRANT ALL ON TABLE public.web_quiz_strip_weekly TO service_role;
 
 
 --
 -- Name: TABLE website_visits; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.website_visits TO anon;
+GRANT ALL ON TABLE public.website_visits TO authenticated;
 GRANT ALL ON TABLE public.website_visits TO service_role;
-GRANT SELECT ON TABLE public.website_visits TO anon;
-GRANT SELECT ON TABLE public.website_visits TO authenticated;
 
 
 --
 -- Name: TABLE mv_users_activity; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.mv_users_activity TO anon;
+GRANT ALL ON TABLE public.mv_users_activity TO authenticated;
 GRANT ALL ON TABLE public.mv_users_activity TO service_role;
-GRANT SELECT ON TABLE public.mv_users_activity TO anon;
-GRANT SELECT ON TABLE public.mv_users_activity TO authenticated;
 
 
 --
 -- Name: TABLE mv_view_refresh_status; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT ALL ON TABLE public.mv_view_refresh_status TO anon;
+GRANT ALL ON TABLE public.mv_view_refresh_status TO authenticated;
 GRANT ALL ON TABLE public.mv_view_refresh_status TO service_role;
-GRANT SELECT ON TABLE public.mv_view_refresh_status TO anon;
-GRANT SELECT ON TABLE public.mv_view_refresh_status TO authenticated;
 
 
 --
 -- Name: DEFAULT PRIVILEGES FOR SEQUENCES; Type: DEFAULT ACL; Schema: public; Owner: -
 --
 
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO authenticated;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
+
+
+--
+-- Name: DEFAULT PRIVILEGES FOR SEQUENCES; Type: DEFAULT ACL; Schema: public; Owner: -
+--
+
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON SEQUENCES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON SEQUENCES TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
+
+
+--
+-- Name: DEFAULT PRIVILEGES FOR FUNCTIONS; Type: DEFAULT ACL; Schema: public; Owner: -
+--
+
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON FUNCTIONS TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON FUNCTIONS TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON FUNCTIONS TO service_role;
+
+
+--
+-- Name: DEFAULT PRIVILEGES FOR FUNCTIONS; Type: DEFAULT ACL; Schema: public; Owner: -
+--
+
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON FUNCTIONS TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON FUNCTIONS TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON FUNCTIONS TO service_role;
 
 
 --
 -- Name: DEFAULT PRIVILEGES FOR TABLES; Type: DEFAULT ACL; Schema: public; Owner: -
 --
 
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON TABLES TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON TABLES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON TABLES TO service_role;
 
 
 --
--- Name: TABLE ab_assignment; Type: COMMENT; Schema: public; Owner: postgres
+-- Name: DEFAULT PRIVILEGES FOR TABLES; Type: DEFAULT ACL; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.ab_assignment IS '[Internal] A/B tracker: each unit''s arm in a test (unit ids only).';
-
-
---
--- Name: TABLE ab_card_lock; Type: COMMENT; Schema: public; Owner: postgres
---
-
-COMMENT ON TABLE public.ab_card_lock IS '[Internal] A/B tracker: one row per launched test (frozen card hash, unit kind, measures, dates).';
-
-
---
--- Name: TABLE ab_refresh_log; Type: COMMENT; Schema: public; Owner: postgres
---
-
-COMMENT ON TABLE public.ab_refresh_log IS '[Internal] A/B tracker: one row per nightly rollup run.';
-
-
---
--- Name: TABLE ab_rollup_unit_period; Type: COMMENT; Schema: public; Owner: postgres
---
-
-COMMENT ON TABLE public.ab_rollup_unit_period IS '[Internal] A/B tracker: test x unit x measure x day/week sums (n, s, ss).';
-
-
---
--- Name: TABLE ab_stop_state; Type: COMMENT; Schema: public; Owner: postgres
---
-
-COMMENT ON TABLE public.ab_stop_state IS '[Internal] A/B tracker: stop-rule state per test.';
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO postgres;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO service_role;
 
 
 --
