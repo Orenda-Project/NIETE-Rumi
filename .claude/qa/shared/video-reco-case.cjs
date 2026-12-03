@@ -135,7 +135,8 @@ module.exports.run = async function runVideoReco(ctx) {
     const recoRows = await db('video-reco-rows', ['--session-id', sessionId]);
     const reco = Array.isArray(recoRows) ? recoRows[0] || null : null;
     const sess = await db('session-get', ['--session-id', sessionId]);
-    return { job: job || { ok: false, err: r.err || 'no reportJob line', tail: short(plainOut.slice(-400), 400) }, rows, reco, sess, ms: Date.now() - t0 };
+    const hints = plainOut.split('\n').filter((l) => /coaching\.report\.(template|clip_template|link_template|quiz)|Window-closed flag|window check|share template|sendShare/i.test(l)).map((l) => short(l, 220)).slice(-6);
+    return { job: job || { ok: false, err: r.err || 'no reportJob line', tail: short(plainOut.slice(-400), 400) }, rows, reco, sess, hints, ms: Date.now() - t0 };
   }
   const seedCopy = async (opts = {}) => {
     const extra = [];
@@ -327,13 +328,20 @@ module.exports.run = async function runVideoReco(ctx) {
     const again = await report(base.id, ENV.on);
     const second = clipView(again.rows);
     // a closed window: the 131047 cache key makes _hasOpenMessageWindow false, so the report goes as the share template
-    await ensureDonor();
+    await ensureDonor(); await purge();   // the same pick as the first report: no clip history in the prompt
     const id2 = await seedCopy({});
     const key = `meta_window_closed:${String(driver).replace(/^\+/, '')}`;
     const setKey = await SC.redis(['SET', key, '1', 'EX', '900']);
     let closed;
     try { closed = await report(id2, ENV.on); } finally { await SC.redis(['DEL', key]); }
     const third = clipView(closed.rows);
+    if (!third.report || third.report.kind !== 'template') {
+      set('COA94', ...B('the closed-window half could not be set up: with the 131047 window-closed flag set, the report still went as '
+        + (third.report ? third.report.kind : 'nothing') + ', not as the share template, so "a report that came as a template" is not met on this lane',
+        { firstRun: { clipMessages: first.clipMsgs.length, captionLinks: first.captionLinks.length }, rerun: { clipMessages: second.clipMsgs.length, captionLinks: second.captionLinks.length, rows: second.kinds },
+          closedWindow: { redis: setKey, report: third.report, rows: third.kinds, hints: closed.hints, row: pickRow(closed.reco) } }));
+      return;
+    }
     const checks = {
       firstHadOneClip: firstClips === 1,
       rerunSentNoSecond: second.clipMsgs.length === 0 && second.captionLinks.length === 0,
@@ -439,10 +447,13 @@ module.exports.run = async function runVideoReco(ctx) {
       const n = await noClipAnywhere(r.id, r.rep, ENV.aligned);
       seen.push({ label, givenMet: rx.test(r.cardAction), card: short(r.cardAction, 200), silent: n.ok, crReadable: n.crReadable, crHasClip: n.crHasClip, row: pickRow(r.rep.reco), ev: n.ev });
     }
-    const unmet = seen.filter((x) => !x.givenMet);
-    if (unmet.length) { set('COA106', ...B('the Given is not met for: ' + unmet.map((x) => x.label).join(', ') + ' (the card the model wrote asks something else)', { cases: seen })); return; }
-    if (seen.some((x) => !x.crReadable)) { set('COA106', ...B('the /cr report page did not render on the lane, so "no clip card" cannot be judged', { cases: seen })); return; }
-    set('COA106', ...V(seen.every((x) => x.silent && !x.crHasClip), { cases: seen }));
+    // The When is three alternatives ("Or … Or …"): each is judged where its Given held (the card the model wrote really asks
+    // that), and the scenario is BLOCKED only when none held.
+    const met = seen.filter((x) => x.givenMet);
+    const unmet = seen.filter((x) => !x.givenMet).map((x) => ({ label: x.label, card: x.card }));
+    if (!met.length) { set('COA106', ...B('the Given is not met for any alternative (the cards the model wrote ask something else)', { cases: seen })); return; }
+    if (met.some((x) => !x.crReadable)) { set('COA106', ...B('the /cr report page did not render on the lane, so "no clip card" cannot be judged', { cases: seen })); return; }
+    set('COA106', ...V(met.every((x) => x.silent && !x.crHasClip), { judged: met.map((x) => x.label), notMet: unmet, cases: seen }));
   });
 
   await guard('COA107', async () => {

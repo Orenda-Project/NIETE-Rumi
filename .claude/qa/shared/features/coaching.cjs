@@ -804,12 +804,19 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   VR('COA110', 'With later visits switched off, a teacher who already got a clip gets no other');
   // bd-7g913e: was a second @COA72 (two scenarios shared the id); driven since bd-kbo9h0.31.1.
   if (want('COA96')) { if (DEEP) await driveLpListRow({ api, rec, sleep }); else rec('COA96', 'The lesson-plan list says a photo, a PDF, or typing the plan all work', 'SKIP', { why: '@wip/@draft — run with DEEP=1' }, 0); }
-  // bd-v0toag.100.8: the thing to try per grade+subject, held till done, judged on the ask.
-  rec('COA97', 'The thing to try shows only on plans of its own grade and subject', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA98', 'The thing to try stays on my plans until a recording shows I did it', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA99', 'A recording in another subject or grade leaves my thing to try alone', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA100', 'The ask itself is judged, not a move that shares its practice', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA101', 'Outside groups C and D nothing about the thing to try changes', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
+  // bd-v0toag.100.8: the thing to try per grade+subject, held till done, judged on the ask. Not drivable on this lane yet
+  // (bd-kbo9h0.31.1 looked): the lane's only classroom recordings are one Grade 4-5 maths lesson (hameeda_*.m4a, "Types of
+  // Fractions"), so no Grade 2 English recording exists to give, keep or clear a Grade 2 English thing to try; and the
+  // caption half needs a plan of a CHOSEN grade and subject delivered through the lesson-plan Flow with the driver in v10
+  // group C/D (app_settings.ab_v10_enabled + a niete_coaching_ab_assignment row for her school), which this driver does not
+  // walk. Units: tests/coaching/thing-to-try{,-scope,-judge,-pick}.test.js, tests/portal/bd-v0toag.8-thing-to-try{,-step}.test.js.
+  const TTT_NEEDS = { recording: 'a Grade 2 English classroom recording fixture (the lane has one Grade 4-5 maths lesson only)',
+    caption: 'a Grade 2 English / Grade 5 English / Grade 2 Maths plan requested through the lesson-plan Flow with the driver in v10 group C or D (ab_v10_enabled + niete_coaching_ab_assignment), not walked by this driver' };
+  rec('COA97', 'The thing to try shows only on plans of its own grade and subject', 'BLOCKED', { reason: 'needs ' + TTT_NEEDS.recording + ' to give the thing to try, and ' + TTT_NEEDS.caption }, 0);
+  rec('COA98', 'The thing to try stays on my plans until a recording shows I did it', 'BLOCKED', { reason: 'needs two Grade 2 English recordings (the ask not done, then done); ' + TTT_NEEDS.recording }, 0);
+  rec('COA99', 'A recording in another subject or grade leaves my thing to try alone', 'BLOCKED', { reason: 'needs a Grade 2 English thing to try from ' + TTT_NEEDS.recording + ', a Grade 5 English recording, and ' + TTT_NEEDS.caption }, 0);
+  rec('COA100', 'The ask itself is judged, not a move that shares its practice', 'BLOCKED', { reason: 'needs a second recording of the SAME grade and subject as the one that set the ask, judged by thing-to-try-judge; ' + TTT_NEEDS.recording + ' (the fixture recording cannot be its own follow-up: the same audio is answered with the report already made)' }, 0);
+  rec('COA101', 'Outside groups C and D nothing about the thing to try changes', 'BLOCKED', { reason: 'needs the caption and "Quick reminder" compared with and without a v10 A/B (or undrawn) assignment, i.e. ' + TTT_NEEDS.caption }, 0);
 
   // ── bd-q8wt5e.6.3: COA142–COA145 ──
   if (want('COA142')) await drivePhotoBurst({ api, rec, sleep });
@@ -897,6 +904,12 @@ async function driveLpListRow({ api, rec, sleep }) {
     return true;
   };
   const seen = {};
+  // The recent plans the list offers are her lesson-plan DOWNLOADS only while LP fidelity is on (lp-step _recentLpsFor):
+  // the bot (photo-step tap) and the worker run with LP_FIDELITY_ENABLED, as coaching-ext's "recent" run does; put back after.
+  const SC = require(P.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs'));
+  if (!SC.runDir()) { rec('COA96', NAME, 'BLOCKED', { reason: 'no RUN_DIR: LP_FIDELITY_ENABLED is switched by stack-control.restart, which needs the mock stack' }, 0); return; }
+  const on = [await SC.restart('worker', { LP_FIDELITY_ENABLED: 'true' }), await SC.restart('bot', { LP_FIDELITY_ENABLED: 'true' })];
+  if (!on.every((r) => r && r.ok)) { try { await SC.restart('worker', {}); await SC.restart('bot', {}); } catch (_) {} rec('COA96', NAME, 'BLOCKED', { reason: 'could not restart the bot and worker with LP_FIDELITY_ENABLED', restart: on }, 0); return; }
   try {
     try { api.db('seed-lp-download', ['--lesson-id', 'grade_4_math_ch5_seg1']); } catch (_) {}   // a recent plan → the list
     for (const [lang, rowRx] of [['en', /English|انگریزی/], ['ur', /اردو|Urdu/]]) {
@@ -931,6 +944,7 @@ async function driveLpListRow({ api, rec, sleep }) {
     try { await (async () => { const r = await api.sendWait('/language', 60000); const o = (r.btns || []).find((b) => /Languages|زبانیں/.test(b)) || 'Languages'; const l = await api.openList(o); const row = ((l && l.rows) || []).find((x) => /English|انگریزی/.test(x)); if (row) await api.pickRowAndWait(row, 60000); })(); } catch (_) {}
     try { api.db('seed-lp-download', ['--restore']); } catch (_) {}
     await api.resetFlow();
+    try { await SC.restart('worker', {}); await SC.restart('bot', {}); } catch (_) {}
   }
   const listed = ['en', 'ur'].every((l) => seen[l] && seen[l].isList && seen[l].uploadRow);
   if (!listed) { rec('COA96', NAME, 'BLOCKED', { reason: 'the lesson-plan step did not arrive as the list (the Given: recent plans listed) in both languages', seen }, Date.now() - s); return; }

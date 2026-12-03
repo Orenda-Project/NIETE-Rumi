@@ -38,7 +38,10 @@ h2p.htmlToImage = async (html) => Buffer.from(String(html), 'utf8');   // the re
     videoStrip = await require(path.join(root, 'bot', 'shared', 'services', 'coaching', 'video-reco', 'strip'))
       .stripFor({ coachingSessionId: sessionId, language, phone: session.users && session.users.phone_number, userId: session.user_id }).catch(() => null);
   }
-  const out = await generateHeroReport(session, analysis, { teacherName: (session.users && session.users.name) || 'Teacher', brand: 'niete', ...(videoStrip ? { videoStrip } : {}) });
+  // --with-strip renders in the report's own language (report-generator generatePDFReport: resolveReportLanguage), as the image went
+  const language = withStrip ? require(path.join(root, 'bot', 'shared', 'services', 'coaching', 'report-v2', 'report-language'))
+    .resolveReportLanguage({ language: session.users && session.users.preferred_language }, analysis, session) : undefined;
+  const out = await generateHeroReport(session, analysis, { teacherName: (session.users && session.users.name) || 'Teacher', brand: 'niete', ...(language ? { language } : {}), ...(videoStrip ? { videoStrip } : {}) });
   const html = Buffer.isBuffer(out.png) ? out.png.toString('utf8') : String(out.png || '');
   const text = html.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   emit({ ok: true, caption: out.caption || '', text, framework: analysis.framework || null, ...(withStrip ? { strip: videoStrip } : {}) });
