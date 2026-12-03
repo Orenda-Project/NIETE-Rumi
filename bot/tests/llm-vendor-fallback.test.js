@@ -89,7 +89,7 @@ describe('bd-4uw7n — OpenAI stays behind the other vendors', () => {
     expect(client).toBeDefined();
     // quiz.transcript's frozen fallback is the Google model it runs today, NOT gpt-4o
     const { fallbackForJob } = require('../shared/config/model-registry');
-    expect(fallbackForJob('quiz.transcript')).toBe('google/gemini-2.5-flash');
+    expect(fallbackForJob('quiz.transcript')).toBe('google/gemini-3.5-flash-lite');
   });
 
   it('does not arm at all when the caller names no job', async () => {
