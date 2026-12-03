@@ -150,7 +150,9 @@ function requiredOf(m) {
     niete: m.primary_band === true || m.middle_band === true,
     gbtla: m.middle_band === true,
     ai: m.middle_band === true,
-    tdp: m.high_band === true || m.isaps_assigned === true,
+    // bd-l7425a: the Teacher Development Programme (I-SAPS, Grades 9-12) is required of HIGH teachers only. A Middle-only
+    // teacher with earned I-SAPS work keeps it (the bot/portal gate never takes it away) but is not in this population.
+    tdp: m.high_band === true,
   };
 }
 

@@ -217,7 +217,8 @@ describe('Mid/High — the RDF middle/high-programme population', () => {
     expect(ui.teachers).toBe(3);
     expect(ui.partners.oxbridge).toMatchObject({ passed: 2, teachers: 2 });
     // bd-tsa15l: the Teacher Development Programme has no overall status, only Level 1/2/3 (here no catalogue levels)
-    expect(ui.partners.isaps).toMatchObject({ teachers: 2, levels: [] });
+    // bd-l7425a: m1 is Middle-only with earned I-SAPS work, so only m2 (HIGH) is in the population
+    expect(ui.partners.isaps).toMatchObject({ teachers: 1, levels: [] });
     expect(ui.partners.isaps.passed).toBeUndefined();
     expect(out.noSector.partners.isaps).toMatchObject({ teachers: 1 });
     expect(ui.partners.isaps.modules).toBeUndefined();
@@ -527,13 +528,18 @@ describe('Mid/High partners — Teacher Development Programme levels', () => {
     expect(out).not.toHaveProperty('modules');
   });
 
-  it('is required of a HIGH teacher; a Middle-only teacher is in it only with earned work (isaps_assigned)', () => {
+  // bd-l7425a (queue #381, Bushra 3 Dec): the card's population is HIGH teachers. A Middle-only teacher who did I-SAPS
+  // before it was gated keeps her work and still sees it (vendor-band-gate.rules.js), but she is not required to take it,
+  // so she is out of the denominator (and her certificate out of the numerator).
+  it('is required of a HIGH teacher only; a Middle-only teacher with earned work (isaps_assigned) is not counted', () => {
     const out = isaps([
       mem('m1', { mh_cohort: true, middle_band: true, school_id: 's2' }),
       mem('h1', H),
       mem('w1', { mh_cohort: true, middle_band: true, school_id: 's2', isaps_assigned: true, isaps_active_levels: ids(27) }),
+      mem('w2', { mh_cohort: true, middle_band: true, school_id: 's2', isaps_assigned: true, isaps_cert_levels: ids(27) }),
     ]);
-    expect(out.teachers).toBe(2);
+    expect(out.teachers).toBe(1);
+    expect(out.levels.map((l) => [l.passed, l.inProgress, l.notStarted])).toEqual([[0, 0, 1], [0, 0, 1], [0, 0, 1]]);
   });
 
   it('the sectors carry the levels too', () => {
