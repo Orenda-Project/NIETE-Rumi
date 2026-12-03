@@ -27,6 +27,8 @@ test('the dispute is detailed: items as a json array, scope, reason text, voice 
   expect(UP).toMatch(/reason_text text check \(length\(reason_text\) <= 1000\)/);
   expect(UP).toContain('voice_note_key text');
   expect(UP).toMatch(/created_at timestamptz not null default now\(\)/);
+  // D9: a soft-delete column, so a withdrawn dispute is hidden, not lost.
+  expect(UP).toMatch(/deleted_at timestamptz,? ?\)/);
 });
 
 test('RLS on, the dashboard read role can select, nothing destructive, PostgREST reloaded last', () => {
