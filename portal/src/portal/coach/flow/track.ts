@@ -15,6 +15,7 @@ import { browserEnv, getApiBaseUrl } from "@/lib/runtime";
  *   observe.booked_open      All booked opened on Observe
  *   schedule.now_record      Schedule for Now → Start recording
  *   schedule.now_upload      Schedule for Now → Upload recording
+ *   schedule.now_visit       bd-5ctcm4 (queue #375, portal_observe_lp_first): Start Observing Now → the visit's page
  *   schedule.later           Schedule for Later → booked
  *   home.focus               the Home Focus card's button
  *   form.save_slow           bd-o15qnr.38: the v7 Feedback Form's save has had no answer for SAVE_SLOW_MS
@@ -24,7 +25,7 @@ import { browserEnv, getApiBaseUrl } from "@/lib/runtime";
  * Fire-and-forget: it never throws, never waits, never decides anything.
  */
 export type FlowAction = "schedule.cancel_tap" | "schedule.cancel_confirm" | "schedule.start" | "new_visit.level" | "home.today_start" | "observe.start"
-  | "observe.schedule" | "observe.booked_open" | "schedule.now_record" | "schedule.now_upload" | "schedule.later" | "home.focus"
+  | "observe.schedule" | "observe.booked_open" | "schedule.now_record" | "schedule.now_upload" | "schedule.now_visit" | "schedule.later" | "home.focus"
   | "form.save_slow" | "form.save_retry" | "form.save_lost";
 export type FlowLevel = "all" | "primary" | "middle" | "high";
 

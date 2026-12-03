@@ -47,6 +47,11 @@ export const FLOW_V6_COPY = {
   forNowSub: 'You are in the class now.',
   noMessage: (name?: string | null) => `${who(name)} gets no message.`,
   forLater: 'Schedule for Later',
+  /* bd-5ctcm4 (queue #375, V2b; portal_observe_lp_first): two plain buttons and a small caption under each, no sentences. */
+  startObservingNow: 'Start Observing Now',
+  informsTeacher: 'Informs the teacher',
+  teacherNotInformed: 'Teacher not informed',
+  tapToRead: 'Tap to read',
   forLaterSub: (name?: string | null) => `Another time, today or another day. ${who(name)} gets a WhatsApp message.`,
   whatsappMessage: (name?: string | null) => `${who(name)} gets a WhatsApp message.`,
 
@@ -90,6 +95,10 @@ export const FLOW_V6_COPY_UR: FlowV6Copy = {
   forNowSub: 'آپ ابھی کلاس میں ہیں۔',
   noMessage: (name?: string | null) => `${whoUr(name)} کو کوئی پیغام نہیں جائے گا۔`,
   forLater: 'بعد کے لیے شیڈول کریں',
+  startObservingNow: 'ابھی مشاہدہ شروع کریں',
+  informsTeacher: 'ٹیچر کو اطلاع دی جائے گی',
+  teacherNotInformed: 'ٹیچر کو اطلاع نہیں',
+  tapToRead: 'پڑھنے کے لیے دبائیں',
   forLaterSub: (name?: string | null) => `کوئی اور وقت، آج یا کسی اور دن۔ ${whoUr(name)} کو واٹس ایپ پیغام جائے گا۔`,
   whatsappMessage: (name?: string | null) => `${whoUr(name)} کو واٹس ایپ پیغام جائے گا۔`,
 

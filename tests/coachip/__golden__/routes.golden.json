@@ -373,6 +373,7 @@
           "lpOwnGoalStart": "boolean",
           "lpOwnUnit": "boolean",
           "newUi": "boolean",
+          "observeLpFirst": "boolean",
           "selfObservation": "boolean",
           "teacherHomeCard": "boolean",
           "teacherHomeLook": "boolean",
