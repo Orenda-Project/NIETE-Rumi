@@ -1,0 +1,31 @@
+{
+  "name": "document_ready_v1",
+  "category": "UTILITY",
+  "language": "ur",
+  "components": [
+    {
+      "type": "BODY",
+      "text": "آپ کے لیے تیار ہے: {{1}}۔ نیچے بٹن دبائیں، ہم اسے یہیں واٹس ایپ پر بھیج دیں گے۔",
+      "example": {
+        "body_text": [
+          [
+            "سبق کی quiz شیٹ — کسریں"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "FOOTER",
+      "text": "NIETE ڈیجیٹل کوچ"
+    },
+    {
+      "type": "BUTTONS",
+      "buttons": [
+        {
+          "type": "QUICK_REPLY",
+          "text": "بھیج دیں"
+        }
+      ]
+    }
+  ]
+}

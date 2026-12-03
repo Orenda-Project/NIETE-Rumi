@@ -2620,6 +2620,17 @@ const UX_STRINGS = {
     en: '📝 Your quiz: {lesson} — {n} questions.\n\nThis PDF is for you: what you planned, what the quiz checks, and every question with its correct answer marked.\n\nThe NEXT message is for your students — forward it to the class group.',
     ur: '\u200F📝 آپ کا quiz: {lesson}، {n} سوالات۔\n\nیہ PDF آپ کے لیے ہے: آپ کے سبق کا منصوبہ، quiz کیا جانچتا ہے، اور ہر سوال کے ساتھ درست جواب نشان زد۔\n\nاگلا پیغام طلبہ کے لیے ہے — اسے class group میں forward کریں۔',
   },
+  // bd-t9mxp.1 — the {{1}} of the document_ready_v1 template (window closed: "Ready for you: {{1}}.").
+  // A noun phrase with no article and no verb, so it never has to agree with the teacher. Read RAW
+  // (document-window-guard labelFor), never through resolveUx: a template parameter takes no direction mark.
+  docReadyQuizSheet: {
+    en: 'Quiz sheet — {topic}',
+    ur: 'سبق کی quiz شیٹ — {topic}',
+  },
+  docReadyRegister: {
+    en: 'Attendance register — {label}, {month} {year}',
+    ur: 'حاضری رجسٹر — {label}، {month} {year}',
+  },
   tqForwardThis: {
     en: 'Forward THIS message to your students:',
     ur: 'یہ پیغام طلبہ کو forward کریں:',

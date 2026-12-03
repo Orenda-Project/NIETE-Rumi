@@ -261,8 +261,12 @@ describe('held offer: the page makes the quiz itself', () => {
     const { resolveUx } = require('../../bot/shared/config/ux-strings');
     const Handoff = require('../../bot/shared/services/quiz/transcript-quiz-handoff.service');
     for (const fn of Object.values(WhatsApp)) fn.mockClear(); // only the hand-off's own sends are read below
+    // bd-t9mxp.1 — today's hand-off is the open-window path; the closed window has its own suite.
+    const Delivery = require('../../bot/shared/services/quiz/quiz-delivery.service');
+    Delivery._hasOpenMessageWindow.mockResolvedValue(true);
 
-    const out = await Handoff.sendHandoff(QID, PHONE, { firstSend: true });
+    let out;
+    try { out = await Handoff.sendHandoff(QID, PHONE, { firstSend: true }); } finally { Delivery._hasOpenMessageWindow.mockResolvedValue(false); }
     expect(out.ok).toBe(true);
     expect(WhatsApp.sendDocument).toHaveBeenCalledTimes(1);
     expect(WhatsApp.sendDocument.mock.calls[0][0]).toBe(PHONE);
