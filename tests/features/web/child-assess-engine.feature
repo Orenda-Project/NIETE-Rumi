@@ -44,8 +44,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
 
   # From child-test.feature, where it was @no-mock-driver: the events come from the child's page (a browser, not the WhatsApp bot the mock lane drives).
   # Covered at unit level by bot/tests/child-test/sa-device-events.test.js and on the browser lane by the throttle runs.
-  @CT120 @e2e @wip @draft @P1
+  @CT120 @e2e @P1
   Scenario: The phone's readiness is kept on the session
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given a child's test page has prepared its clips
     When it logs device_ready (ready, voice, clips_total, clips_cached, persisted), and any voice_not_ready or voice_retry
     Then those events are kept on the session's events with their values, for reading a slow or refused start afterwards
@@ -112,10 +113,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then Jugnu says the instruction
     And a clip the browser still refuses is kept on the session as voice_held "refused"
 
-  @CT172 @e2e @wip @draft @config-gated @P1
+  @CT172 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: preloading and the browser's start delay are not visible to the mock. Asserted in
   # dashboard/tests/sa-r10-audio.service.test.js; smoothness to the ear needs a real phone.
   Scenario: With sa_r10_practice_gap on, the practice answer follows "The answer is:" without a break
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_r10_practice_gap is on and a practice item models its answer as "The answer is:" then the answer
     When Jugnu says "The answer is:"
     Then the answer clip is already loaded and starts as soon as "The answer is:" ends
@@ -156,8 +158,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And a recording with no voice in it is still offered the reminder at 12 seconds and stopped at 20 seconds, as before
     And the story's reading position and the one-at-a-time pacing hear a voice exactly as before
 
-  @CT181 @e2e @wip @draft @config-gated @P1
+  @CT181 @e2e @config-gated @P1
   Scenario: The coach ends a section in RDF auto
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_end_section and sa_r20_auto_end_section are on and a child is taking RDF auto
     When the coach taps "End this section" and confirms
     Then the part on show ends as end_section, the rest of its subject is skipped (skipped_end_section), and the test goes on at the next subject
@@ -196,10 +199,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And its grid lists every item in order, and the task says how many of them are today's
     And with the switch off those items are sliced away and the task is exactly today's
 
-  @CT199 @e2e @wip @draft @config-gated @P1
+  @CT199 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the extension is the phone's battery engine and the scoring sweep, not the chat.
   # Asserted in dashboard/tests/sa-r28-ceiling-core.service.test.js.
   Scenario: With sa_r28_ceiling on, a fast child keeps getting new words until the minute ends
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_r28_ceiling is on
     And a child has read all of today's words before the minute is over
     When the child moves on from the last of today's words
@@ -207,10 +211,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the task ends only when the minute ends, or when the whole list has been read
     And with sa_r28_ceiling off the task has today's words only
 
-  @CT200 @e2e @wip @draft @config-gated @P1
+  @CT200 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT199. Asserted in dashboard/tests/sa-r28-ceiling-core.service.test.js and
   # bot/tests/child-test/sa-r28-ceiling.test.js.
   Scenario: With sa_r28_ceiling on, an item shown for under half a second at the end of the minute is not counted as tried
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_r28_ceiling is on
     When the minute ends less than half a second after an item came up
     Then that item is still listed as shown, with how long it was on show
@@ -279,10 +284,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the next tap after the sound has started is the answer, with the early taps counted beside it
     And in practice the early tap gets no feedback; without the sound's timing every tap answers as before
 
-  @CT248 @e2e @wip @draft @config-gated @P1
+  @CT248 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js and
   # dashboard/tests/sa-r28-mcq.service.test.js ("Next per mode …", "r9 ON, coach-led …", "r9 ON, RDF auto …").
   Scenario: With sa_r28_letter_pick or sa_r28_mcq on, Next comes after 15 s coach-led and 30 s on the child's own
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given the picker or the story questions are on, with longer question time on
     When an item waits for the child's tap
     Then coach-led Next is offered 15 s after the sound ends, and on the child's own 30 s after
@@ -395,9 +401,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And Jugnu, the practice label and the Skip button all sit whole on the screen and can each be tapped
     And the cards, the replay button, the Next button and the fold are where they are without the Skip button
 
-  @CT272 @e2e @wip @draft @config-gated @P1
+  @CT272 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("… (A8): …").
   Scenario: With sa_r28_letter_pick and the coach's Skip instructions on, coach-led, the try-again line takes the label's place
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_r28_letter_pick and sa_r9_skip_instructions are on, the battery is coach-led and the phone is 360 by 640
     When the child taps a wrong card on the practice item and Jugnu asks them to try again
     Then the feedback line shows whole beside Jugnu in place of the practice label, and the Skip button is not drawn
@@ -810,11 +817,12 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And English, the coach-led phone and the tablet show these screens as before
     And with sa_r28_mcq off there is no story question screen and nothing changes
 
-  @CT317 @e2e @wip @draft @config-gated @P1
+  @CT317 @e2e @config-gated @P1
   # From child-test.feature: the battery route serves a JSON file to the child's page, not a chat. Asserted in
   # dashboard/tests/sa-letter-lists.service.test.js (all 16 served batteries byte for byte, every other switch off and the
   # sandbox's usual switches on). Driven on the web lane over HTTP: child-assess-engine/page-letter-lists.cjs.
   Scenario: With sa_letter_lists_v1 and sa_letters_plain_hamza off, every battery is served exactly as today
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_rdf_w3_forms is on, as on sandbox, so the five-letter letter-name task is served
     And sa_letter_lists_v1 and sa_letters_plain_hamza are off
     When a phone asks for each coach battery, in Urdu and in English
@@ -822,10 +830,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And no battery holds the new letter-name lists, a repeat, a list version or a plain-letter marker
     And the Urdu Letters activity still shows waw-hamza (ؤ) and ye-hamza (ئ) where it does today
 
-  @CT318 @e2e @wip @draft @config-gated @P1
+  @CT318 @e2e @config-gated @P1
   # From child-test.feature: the child's assessment page, not a chat. Asserted in dashboard/tests/sa-letter-lists.service.test.js
   # (the served battery, and the runner's passes and Back). Driven on the web lane: child-assess-engine/page-letter-lists.cjs.
   Scenario: With sa_letter_lists_v1 on, the letter names show every letter once, and start again only while the minute runs
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_letter_lists_v1 is on
     When a child takes the letter-name part in English or in Urdu
     Then English shows the 26 letters A to Z once each, 13 capital and 13 small, in a mixed order, not alphabetical
@@ -836,10 +845,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And Back during a repeat undoes only that repeat's card, never a card of the first pass
     And the child's result says where the first pass ended and how many cards came after it
 
-  @CT320 @e2e @wip @draft @config-gated @P2
+  @CT320 @e2e @config-gated @P2
   # From child-test.feature: the battery route serves a JSON file to the child's page, not a chat. Asserted in
   # dashboard/tests/sa-letter-lists.service.test.js. Driven on the web lane over HTTP: child-assess-engine/page-letter-lists.cjs.
   Scenario: With sa_letters_plain_hamza on, the other Urdu letter activities show plain waw and ye
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_letters_plain_hamza is on
     When a phone asks for an Urdu coach battery
     Then the Urdu Letters part (hear a letter, tap it) and the Urdu letter-sounds card show plain waw (و) for waw-hamza (ؤ) and plain ye (ی) for ye-hamza (ئ), in the card grid, the options and the letter asked for
