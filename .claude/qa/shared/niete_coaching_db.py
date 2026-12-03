@@ -214,6 +214,100 @@ EXT_CMDS.update({"lesson-plans": cmd_lesson_plans, "purge-first-use": cmd_purge_
 EXT_WRITES.add("purge-first-use")
 
 
+# ── video-recommendation levers (bd-kbo9h0.31.1: COA90–95, COA104–110) ────────────────────────────────────────────
+# A report the clip scenarios can vary is a COPY of a session this run analysed (the donor), handed to the report job
+# (bot/scripts/e2e/report-job.js): the transcript, diarization and analysis are the bot's own, only the reflection the
+# teacher typed (conversation_state.questions) or the form name may be set by the scenario. Every copy carries
+# conversation_state.qa_seed = VIDREC_MARK, so purge-video-reco deletes ours and nothing else.
+VIDREC_MARK = "qa-vidrec"
+CLONE_COLS = ("session_id", "audio_url", "audio_duration_seconds", "audio_format", "audio_size_bytes", "transcript_text",
+              "transcript_language", "diarization_data", "diarization_confidence", "analysis_data", "conversation_state",
+              "framework", "silence_markers", "classroom_photos", "has_lesson_plan")
+
+def _donor(creds, uid, donor_id):
+    q = ("id=eq.%s" % donor_id) if donor_id and donor_id != "latest" else \
+        ("user_id=eq.%s&analysis_data->>framework=eq.fico&transcript_text=not.is.null&conversation_state->>qa_seed=is.null"
+         "&order=created_at.desc&limit=1" % uid)
+    rows = _get(creds, "coaching_sessions", q + "&select=id," + ",".join(CLONE_COLS)) or []
+    return rows[0] if rows else None
+
+def cmd_donor_get(creds, uid, a):
+    d = _donor(creds, uid, a.session_id)
+    if not d: print(_json.dumps({"found": False})); return
+    ad = d.get("analysis_data") or {}
+    seg = (d.get("diarization_data") or {}).get("segments") if isinstance(d.get("diarization_data"), dict) else None
+    print(_json.dumps({"found": True, "id": d["id"], "framework": ad.get("framework"), "segments": len(seg or []),
+                       "transcript_chars": len(d.get("transcript_text") or ""), "language": d.get("transcript_language")}))
+
+def cmd_seed_report_session(creds, uid, a):
+    """A copy of the donor (--donor <id>|latest: the driver's newest FICO-analysed session) ready for report_generation.
+    --q3 sets the teacher's reflection (the commitment the card is written from); --framework renames the analysis form."""
+    d = _donor(creds, uid, a.donor)
+    if not d: print(_json.dumps({"created": False, "err": "no analysed (FICO) coaching session on the driver to copy"})); return
+    body = {k: d.get(k) for k in CLONE_COLS if d.get(k) is not None}
+    body.update({"user_id": uid, "status": "generating_report"})
+    cs = dict(body.get("conversation_state") or {})
+    cs["qa_seed"] = VIDREC_MARK
+    cs.pop("current_state", None)
+    if a.q3:
+        cs["questions"] = [{"question_number": 3, "question": "What is one thing you will try in your next class?",
+                            "answer": a.q3, "format": "text", "language": a.q3_language or "en"}]
+        cs["questions_answered"] = 1
+    body["conversation_state"] = cs
+    if a.framework:
+        ad = dict(body.get("analysis_data") or {}); ad["framework"] = a.framework; body["analysis_data"] = ad
+        body["framework"] = a.framework
+    if not a.yes_write: print(_json.dumps({"dry_run": True, "donor": d["id"]})); return
+    st, res = _post_soft(creds, "/rest/v1/coaching_sessions", [body])
+    if st not in (200, 201): print(_json.dumps({"created": False, "http": st, "err": str(res)[:300]})); return
+    print(_json.dumps({"created": True, "id": (res or [{}])[0].get("id"), "donor": d["id"]}))
+
+def cmd_seed_video_shown(creds, uid, a):
+    """A clip the driver was shown before (--seg-id, --module-id): one 'shown' video_recommendations row, on a completed
+    stub session of hers (the row is one per session). recentHistory reads exactly these (status shown, seg_id set)."""
+    d = _donor(creds, uid, "latest")
+    if not d: print(_json.dumps({"created": False, "err": "no analysed coaching session to hang the stub on"})); return
+    if not a.yes_write: print(_json.dumps({"dry_run": True})); return
+    when = (_dt.datetime.utcnow() - _dt.timedelta(days=int(a.days_ago or 7))).replace(microsecond=0).isoformat() + "Z"
+    st, res = _post_soft(creds, "/rest/v1/coaching_sessions", [{"user_id": uid, "session_id": d.get("session_id"), "status": "completed",
+                         "conversation_state": {"qa_seed": VIDREC_MARK}, "created_at": when, "completed_at": when}])
+    if st not in (200, 201): print(_json.dumps({"created": False, "http": st, "err": str(res)[:300]})); return
+    sid = (res or [{}])[0].get("id")
+    st, res = _post_soft(creds, "/rest/v1/video_recommendations", [{"coaching_session_id": sid, "user_id": uid, "status": "shown",
+                         "arm": "video", "module_id": int(a.module_id), "seg_id": a.seg_id, "sent_via": "caption", "created_at": when}])
+    if st not in (200, 201): print(_json.dumps({"created": False, "http": st, "err": str(res)[:300]})); return
+    print(_json.dumps({"created": True, "session": sid, "seg_id": a.seg_id}))
+
+def cmd_video_reco_rows(creds, uid, a):
+    q = "user_id=eq.%s&order=created_at.desc&limit=20&select=*" % uid
+    if a.session_id and a.session_id != "latest": q = "coaching_session_id=eq.%s&select=*" % a.session_id
+    print(_json.dumps(_get(creds, "video_recommendations", q) or [], ensure_ascii=False, default=str))
+
+def cmd_session_card(creds, uid, a):
+    """The commitment card the report wrote on a session (coaching_sessions.prioritized_action): what the teacher was asked."""
+    rows = _get(creds, "coaching_sessions", "id=eq.%s&user_id=eq.%s&select=id,prioritized_action" % (a.session_id, uid)) or []
+    pa = (rows[0].get("prioritized_action") if rows else None) or {}
+    if not pa: print(_json.dumps({"found": False})); return
+    print(_json.dumps({"found": True, "action": pa.get("action"), "commitment": pa.get("commitment"), "indicator": pa.get("indicator"),
+                       "source": pa.get("_source"), "language": pa.get("language")}, ensure_ascii=False))
+
+def cmd_purge_video_reco(creds, uid, a):
+    """The driver's clip history (every video_recommendations row of hers, with its events) and our seeded copies."""
+    rows = _get(creds, "video_recommendations", "user_id=eq.%s&select=id" % uid) or []
+    seeded = _get(creds, "coaching_sessions", "user_id=eq.%s&conversation_state->>qa_seed=eq.%s&select=id" % (uid, VIDREC_MARK)) or []
+    if not a.yes_write: print(_json.dumps({"dry_run": True, "rows": len(rows), "seeded": len(seeded)})); return
+    for r in rows:
+        _req("DELETE", "/rest/v1/video_reco_events?recommendation_id=eq.%s" % r["id"], creds, prefer="return=minimal")
+    if rows: _req("DELETE", "/rest/v1/video_recommendations?user_id=eq.%s" % uid, creds, prefer="return=minimal")
+    for s in seeded:   # archived, not deleted: other tables (report tracking, nudges) may point at a copy
+        _req("PATCH", "/rest/v1/coaching_sessions?id=eq.%s&user_id=eq.%s" % (s["id"], uid), creds, body={"status": "archived"}, prefer="return=minimal")
+    print(_json.dumps({"deleted": len(rows), "archived_copies": len(seeded)}))
+
+EXT_CMDS.update({"donor-get": cmd_donor_get, "seed-report-session": cmd_seed_report_session, "seed-video-shown": cmd_seed_video_shown,
+                 "video-reco-rows": cmd_video_reco_rows, "purge-video-reco": cmd_purge_video_reco, "session-card": cmd_session_card})
+EXT_WRITES.update({"seed-report-session", "seed-video-shown", "purge-video-reco"})
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -231,6 +325,14 @@ def main():
             p.add_argument("--first-time", action="store_true")
         if c == "nudge-rows": p.add_argument("--kind"); p.add_argument("--limit", default="20")
         if c == "purge-first-use": p.add_argument("--feature", required=True)
+        if c in ("donor-get", "video-reco-rows"): p.add_argument("--session-id", default="latest")
+        if c == "session-card": p.add_argument("--session-id", required=True)
+        if c == "seed-report-session":
+            p.add_argument("--donor", default="latest"); p.add_argument("--q3"); p.add_argument("--q3-language", dest="q3_language")
+            p.add_argument("--framework")
+        if c == "seed-video-shown":
+            p.add_argument("--seg-id", dest="seg_id", required=True); p.add_argument("--module-id", dest="module_id", required=True)
+            p.add_argument("--days-ago", dest="days_ago", default="7")
     a = ap.parse_args()
     creds = _creds(a.env)
     uid = _user_id(creds, a.phone)

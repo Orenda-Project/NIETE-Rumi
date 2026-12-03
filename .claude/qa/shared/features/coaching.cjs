@@ -775,29 +775,41 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
           + 'two senders that tightly; pinned by tests/handlers/voice-note-temp-collision.test.js (real handler + '
           + 'AudioService, Date.now pinned) and tests/handlers/audio-service-temp-collision.test.js' }, 0);
 
-  // bd-qmahx1: placeholders for #3317's video-recommendation scenarios (bd-gzfdu9), so the coverage gate sees them.
-  rec('COA90', 'With the clip on, the report is followed by ONE "watch this" message with a video card', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA91', 'The report image itself shows the clip under "Try one thing tomorrow"', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA92', 'The Watch button opens the clip at the right moment, in my language', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA93', 'An Urdu-speaking teacher gets the clip in Urdu, right to left', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA94', 'The clip message goes once, and never after a report that did not arrive', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA95', 'With the clip off, the report is exactly as before', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  // bd-7g913e: was a second @COA72 (two scenarios shared the id, so this one never appeared in a run).
-  rec('COA96', 'The lesson-plan list says a photo, a PDF, or typing the plan all work', 'BLOCKED', { reason: 'no driver yet: this scenario shared @COA72 with the survey 🙏 scenario until bd-7g913e, so it never had driver code of its own; this placeholder only makes it visible in every run, it is not coverage' }, 0);
+  // ══ bd-kbo9h0.31.1: the recommended clip (VIDREC, bd-gzfdu9 / R9 bd-tp4w7n) — video-reco-case.cjs drives it ══════════
+  // Each report runs in a child process with the scenario's VIDEO_RECO_* switches (bot/scripts/e2e/report-job.js) on a
+  // copy of a session this run analysed; the verdicts are read from the outbox, the session's video_recommendations row,
+  // the report image's strip and the /v and /cr pages. Literal ids below, so the coverage gate sees every one.
+  const VR_IDS = ['COA90', 'COA91', 'COA92', 'COA93', 'COA94', 'COA95', 'COA104', 'COA105', 'COA106', 'COA107', 'COA108', 'COA109', 'COA110'];
+  let vr = new Map(); let vrErr = null;
+  if (DEEP && want(VR_IDS)) {
+    try { vr = await require('../video-reco-case.cjs').run({ api, sleep, want }); }
+    catch (e) { vrErr = e; }
+  }
+  const VR = (id, name) => { if (!want(id)) return; const r = vr.get(id);
+    rec(id, name, DEEP ? (r ? r[0] : 'BLOCKED') : 'SKIP',
+        DEEP ? (r ? r[1] : { reason: 'video-reco-case did not record it' + (vrErr ? ' — it threw: ' + String(vrErr.message).slice(0, 200) : '') })
+             : { why: '@wip/@draft — run with DEEP=1' }, (r && r[2] && r[2].ms) || 0, r && r[2]); };
+  VR('COA90', 'With the clip on, the report is followed by ONE "watch this" message with a video card');
+  VR('COA91', 'The report image itself shows the clip under "Try one thing tomorrow"');
+  VR('COA92', 'The Watch button opens the clip at the right moment, in my language');
+  VR('COA93', 'An Urdu-speaking teacher gets the clip in Urdu, right to left');
+  VR('COA94', 'The clip message goes once, and never after a report that did not arrive');
+  VR('COA95', 'With the clip off, the report is exactly as before');
+  VR('COA104', 'A wait-time card gets the clip that shows a teacher holding the silence, and says so');
+  VR('COA105', 'A teacher who has already watched the best clip gets the next one from a different video');
+  VR('COA106', 'A card no clip shows stays silent rather than getting a near-miss');
+  VR('COA107', 'A teacher who already watched the wait-time clip gets no second one until a second clip has cleared');
+  VR('COA108', 'My own report on an observation form the clips cannot read gets no clip, and the skip is recorded');
+  VR('COA109', 'After my first clip, a wait tacked onto another step gets no wait-time clip');
+  VR('COA110', 'With later visits switched off, a teacher who already got a clip gets no other');
+  // bd-7g913e: was a second @COA72 (two scenarios shared the id); driven since bd-kbo9h0.31.1.
+  if (want('COA96')) { if (DEEP) await driveLpListRow({ api, rec, sleep }); else rec('COA96', 'The lesson-plan list says a photo, a PDF, or typing the plan all work', 'SKIP', { why: '@wip/@draft — run with DEEP=1' }, 0); }
   // bd-v0toag.100.8: the thing to try per grade+subject, held till done, judged on the ask.
   rec('COA97', 'The thing to try shows only on plans of its own grade and subject', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
   rec('COA98', 'The thing to try stays on my plans until a recording shows I did it', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
   rec('COA99', 'A recording in another subject or grade leaves my thing to try alone', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
   rec('COA100', 'The ask itself is judged, not a move that shares its practice', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
   rec('COA101', 'Outside groups C and D nothing about the thing to try changes', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  // bd-tp4w7n.1 (VIDREC R9): aligned picks behind VIDEO_RECO_ALIGNED — the shown move, the next video, else silence.
-  rec('COA104', 'A wait-time card gets the clip that shows a teacher holding the silence, and says so', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.1 (VIDREC R9) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA105', 'A teacher who has already watched the best clip gets the next one from a different video', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.1 (VIDREC R9) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA106', 'A card no clip shows stays silent rather than getting a near-miss', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.1 (VIDREC R9) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA107', 'A teacher who already watched the wait-time clip gets no second one until a second clip has cleared', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.5 (VIDREC R9c) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA108', 'My own report on an observation form the clips cannot read gets no clip, and the skip is recorded', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.5 (VIDREC R9c) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA109', 'After my first clip, a wait tacked onto another step gets no wait-time clip', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.6 (VIDREC R9d) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA110', 'With later visits switched off, a teacher who already got a clip gets no other', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.6 (VIDREC R9d) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
 
   // ── bd-q8wt5e.6.3: COA142–COA145 ──
   if (want('COA142')) await drivePhotoBurst({ api, rec, sleep });
@@ -861,4 +873,67 @@ async function drivePhotoBurst({ api, rec, sleep }) {
     try { api.db('cancel-stuck'); } catch (_) {}
     await api.resetFlow();
   }
+}
+
+/** COA96 (bd-kbo9h0.31.1) — the lesson-plan list a teacher with recent plans gets: its "Upload new" row says a photo, a PDF
+ *  or a typed plan all work, in English and in Urdu (lp-selection-list.service.js). A recent plan is seeded so the list,
+ *  not the Yes/No prompt, is sent; a recording the run has not scored is confirmed and the photo step declined; the row is
+ *  read off the list message itself (its description), then the session is cancelled. Once per language, through the
+ *  product's own /language picker; the account is put back to English. */
+async function driveLpListRow({ api, rec, sleep }) {
+  const NAME = 'The lesson-plan list says a photo, a PDF, or typing the plan all work';
+  const WANT = { en: 'A photo or PDF of the plan, or type it', ur: 'منصوبے کی تصویر یا PDF بھیجیں، یا لکھ دیں' };
+  const s = Date.now();
+  const P = require('path');
+  const btn = (r, rx) => ((r && r.btns) || []).find((b) => rx.test(b));
+  const setLanguage = async (rowRx) => {
+    const r = await api.sendWait('/language', 60000);
+    const opener = (r.btns || []).find((b) => /Languages|زبانیں/.test(b)) || 'Languages';
+    const list = await api.openList(opener);
+    const row = ((list && list.rows) || []).find((x) => rowRx.test(x));
+    if (!row) return false;
+    await api.pickRowAndWait(row, 60000);
+    await api.resetFlow();
+    return true;
+  };
+  const seen = {};
+  try {
+    try { api.db('seed-lp-download', ['--lesson-id', 'grade_4_math_ch5_seg1']); } catch (_) {}   // a recent plan → the list
+    for (const [lang, rowRx] of [['en', /English|انگریزی/], ['ur', /اردو|Urdu/]]) {
+      try { api.db('cancel-stuck'); } catch (_) {}
+      if (!(await setLanguage(rowRx))) { seen[lang] = { err: 'no ' + lang + ' row in the /language picker' }; continue; }
+      await api.freshReset();
+      const up = await api.upload(P.join(MEDIA, 'hameeda_15min_alt.m4a'), 'Document', 180000);
+      let card = up;
+      for (let w = 0; !btn(card, /Yes,? Analyze|تجزیہ کریں/i) && w < 30000; w += 1000) { const b = (await api.fresh()).find((r) => btn(r, /Yes,? Analyze|تجزیہ کریں/i)); if (b) card = b; else await sleep(1000); }
+      if (!btn(card, /Yes,? Analyze|تجزیہ کریں/i)) { seen[lang] = { err: 'no "Yes, Analyze" card', reply: (up.txt || '').slice(0, 160) }; continue; }
+      await api.fresh();
+      await api.tapAndWait(btn(card, /Yes,? Analyze|تجزیہ کریں/i), 120000);
+      let lpList = null; let lpPrompt = null;
+      for (let w = 0; !lpPrompt && w < 120000; w += 1500) {
+        for (const r of await api.fresh()) {
+          const x = r.txt || '';
+          if (/add up to \d+ photos|تصاویر بھی شامل|تصویر/i.test(x) && btn(r, /^(No|نہیں)$/i)) { await api.tapAndWait(btn(r, /^(No|نہیں)$/i), 60000); continue; }
+          if (r.list || /link a recent lesson plan|lesson plan for this class|سبق کا منصوبہ/i.test(x)) { lpPrompt = { txt: x.slice(0, 200), btns: r.btns }; lpList = r.list; break; }
+        }
+        if (!lpPrompt) await sleep(1500);
+      }
+      const rows = (lpList && lpList.rows) || [];
+      const upload = rows.find((r) => /^lp_upload_/.test(String(r.id || ''))) || null;
+      seen[lang] = { prompt: lpPrompt, isList: !!lpList, rows: rows.map((r) => ({ title: r.title, description: r.description })), uploadRow: upload && { title: upload.title, description: upload.description } };
+      try { api.db('cancel-stuck'); } catch (_) {}
+      await sleep(1500); await api.fresh();
+    }
+  } catch (e) {
+    seen.err = String(e && e.message || e).slice(0, 200);
+  } finally {
+    try { api.db('cancel-stuck'); } catch (_) {}
+    try { await (async () => { const r = await api.sendWait('/language', 60000); const o = (r.btns || []).find((b) => /Languages|زبانیں/.test(b)) || 'Languages'; const l = await api.openList(o); const row = ((l && l.rows) || []).find((x) => /English|انگریزی/.test(x)); if (row) await api.pickRowAndWait(row, 60000); })(); } catch (_) {}
+    try { api.db('seed-lp-download', ['--restore']); } catch (_) {}
+    await api.resetFlow();
+  }
+  const listed = ['en', 'ur'].every((l) => seen[l] && seen[l].isList && seen[l].uploadRow);
+  if (!listed) { rec('COA96', NAME, 'BLOCKED', { reason: 'the lesson-plan step did not arrive as the list (the Given: recent plans listed) in both languages', seen }, Date.now() - s); return; }
+  const ok = seen.en.uploadRow.description === WANT.en && seen.ur.uploadRow.description === WANT.ur;
+  rec('COA96', NAME, ok ? 'PASS' : 'FAIL', { expected: WANT, en: seen.en.uploadRow, ur: seen.ur.uploadRow }, Date.now() - s);
 }
