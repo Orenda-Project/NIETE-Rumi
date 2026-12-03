@@ -13,6 +13,7 @@
  */
 
 const { LANG_NAME } = require('./transcript-quiz-language');
+const { isYoungClass, youngClassRule } = require('./transcript-quiz-young-class');
 
 const DEFAULT_QUESTIONS = 8;
 
@@ -131,7 +132,7 @@ function questionContract({ gradeBand } = {}) {
 STYLE RULES FOR URDU (when quiz language is Urdu): proper, well-written Urdu in Urdu script — never Roman Urdu; English technical/subject terms are written IN ENGLISH LETTERS inside the Urdu sentence (e.g. "proper fraction", "numerator", "denominator", "noun", "photosynthesis") — NEVER transliterated into Urdu script ("فیکشن", "نیومریٹر", "ڈینومینیٹر" are wrong even if the transcript spells them that way); use the SAME spelling of a term in every question; NAMES ARE NOT TERMS: a person's name from the lesson (a child in a word problem, a character in a story) is written in Urdu script, in every field and in a picture's labels (Hira → حرا, Ali → علی, Sara → سارہ), never in English letters; NEVER begin a question, explanation or feedback sentence with the English word — start with an Urdu word ("ایک fraction میں…", not "fraction میں…") because a sentence that opens with English is displayed left-to-right on the phone; simple, spoken, child-level Urdu.
 ${ADJACENT_TERMS_RULE}
 ${CHILD_ADDRESS_RULE}
-STYLE RULES FOR ENGLISH: short sentences a Grade ${gradeBand || '3-5'} child in Pakistan reads comfortably; no idioms.`;
+STYLE RULES FOR ENGLISH: short sentences a Grade ${gradeBand || '3-5'} child in Pakistan reads comfortably; no idioms.${isYoungClass(gradeBand) ? `\n${youngClassRule()}` : ''}`;
 }
 
 /**

@@ -128,6 +128,9 @@ const CHILD_ADDRESS_REPAIR = 'THE CHILD HAS NO GENDER — REPAIR IN PLACE. A que
  */
 const ADJACENT_TERMS_REPAIR = 'TWO ENGLISH TERMS SIDE BY SIDE — REPAIR IN PLACE. A question rejected for URDU_ADJACENT_TERMS is a good question in which two SEPARATE English terms sit next to each other in an Urdu sentence; the phone shows them as one left-to-right phrase, so a child reading right to left meets the second term first and reads the meaning backwards. Keep the SAME question: the same idea, the same options in meaning, the same correct answer, the same explanation and feedback in meaning. Change ONLY the fields its complaint names: put an Urdu word between the two terms or rephrase so they do not touch — «جب numerator denominator سے چھوٹا ہو» → «جب numerator کی قیمت denominator سے کم ہو»; «Brother کا feminine noun Sister ہے» → «Brother کے لیے feminine noun کا جواب Sister ہے». A single English term of two words ("cross multiplication", "place value") is ONE term and stays together.';
 const ADJACENT_TERMS = /^q\d+: URDU_ADJACENT_TERMS\b/;
+// Grade 1-2 words (bd-ek4vxb.6): a sound question in words a six-year-old cannot read. Repaired in place.
+const YOUNG_CLASS = /^q\d+: (YOUNG_JARGON|URDU_LOOSE_ENGLISH)\b/;
+const YOUNG_CLASS_REPAIR = 'GRADE 1-2 WORDS — REPAIR IN PLACE. A question rejected for YOUNG_JARGON or URDU_LOOSE_ENGLISH is a good question in words a Grade 1-2 child cannot read. Keep the SAME question: the same idea, the same options in meaning, the same correct answer. Change ONLY the words its complaint names: a grammar or textbook word ("linking verb", "superlative", "syllable", "معقول") is left out and the question asks with an example instead; English set loose inside an Urdu sentence is written in Urdu, or, where the child is learning that English, the English stands alone in quotes with no Urdu inside them — «کیا do you like doing?» → «What do you like doing?».';
 // The same question asked twice in one quiz (transcript-quiz-duplicates): the
 // earlier copy is staying, so the replacement must be a different question —
 // a new example, number or case — not the same one with its options shuffled.
@@ -172,7 +175,7 @@ const NAME_IN = /^q\d+: URDU_NAME_LATIN — "([^"]+)"/;
  * change. Over the repair's cap, a question with only these is the one left
  * out — a hard fault never loses its place to it.
  */
-const IN_PLACE = /^q\d+: (PEDAGOGY_GENDERED_CHILD|URDU_ADJACENT_TERMS|URDU_NAME_LATIN|URDU_TRANSLITERATED|URDU_ROMAN|META_STEM)\b/;
+const IN_PLACE = /^q\d+: (PEDAGOGY_GENDERED_CHILD|URDU_ADJACENT_TERMS|YOUNG_JARGON|URDU_LOOSE_ENGLISH|URDU_NAME_LATIN|URDU_TRANSLITERATED|URDU_ROMAN|META_STEM)\b/;
 /**
  * A question whose EVERY complaint is one of these is kept: the repair changes
  * the words its complaints name and nothing else. Such a question is shown to
@@ -184,7 +187,7 @@ const IN_PLACE = /^q\d+: (PEDAGOGY_GENDERED_CHILD|URDU_ADJACENT_TERMS|URDU_NAME_
  * rewritten explanation and feedback carried the same masculine verbs again,
  * and every rewritten `selected_because` came back in English.
  */
-const KEEP_IN_PLACE = /^q\d+: (PEDAGOGY_GENDERED_CHILD|URDU_ADJACENT_TERMS|URDU_NAME_LATIN|URDU_TEACHER_FIELDS|URDU_TRANSLITERATED|URDU_ROMAN|META_STEM)\b/;
+const KEEP_IN_PLACE = /^q\d+: (PEDAGOGY_GENDERED_CHILD|URDU_ADJACENT_TERMS|YOUNG_JARGON|URDU_LOOSE_ENGLISH|URDU_NAME_LATIN|URDU_TEACHER_FIELDS|URDU_TRANSLITERATED|URDU_ROMAN|META_STEM)\b/;
 /**
  * …and its PICTURE is kept too, when every complaint is one of these. A name in
  * English letters is left out on purpose: it has its own contract (the code
@@ -192,7 +195,7 @@ const KEEP_IN_PLACE = /^q\d+: (PEDAGOGY_GENDERED_CHILD|URDU_ADJACENT_TERMS|URDU_
  * `swapOnly` in mergeReplacements — and without one the reply is taken as a
  * text question), which this does not change.
  */
-const KEEP_PICTURE = /^q\d+: (PEDAGOGY_GENDERED_CHILD|URDU_ADJACENT_TERMS|URDU_TEACHER_FIELDS|URDU_TRANSLITERATED|URDU_ROMAN|META_STEM)\b/;
+const KEEP_PICTURE = /^q\d+: (PEDAGOGY_GENDERED_CHILD|URDU_ADJACENT_TERMS|YOUNG_JARGON|URDU_LOOSE_ENGLISH|URDU_TEACHER_FIELDS|URDU_TRANSLITERATED|URDU_ROMAN|META_STEM)\b/;
 const TEACHER_FIELDS_RULE ='TEACHER FIELDS. "selected_because" and every "distractor_misconceptions" entry are printed on the TEACHER\'s Urdu page: write them in Urdu script (English technical terms in English letters are fine). For a question rejected ONLY for this, keep the question and rewrite those two fields in Urdu.';
 // The model rewrote a question with two identical options three times in one
 // production run (2026-09-07, quiz f5d625e9) — the complaint was in front of it
@@ -267,7 +270,7 @@ function tierOf(e) {
   if (/^q\d+: KEY_[A-Z_]+\b/.test(e)) return 0;          // a key that is not true
   if (/^q\d+: PEDAGOGY_GENDERED_CHILD\b/.test(e)) return 2;
   if (/^q\d+: URDU_ADJACENT_TERMS\b/.test(e)) return 3;
-  if (/^q\d+: (URDU_(NAME_LATIN|TRANSLITERATED|ROMAN)|META_STEM)\b/.test(e)) return 4;
+  if (/^q\d+: (URDU_(NAME_LATIN|TRANSLITERATED|ROMAN)|META_STEM|YOUNG_JARGON|URDU_LOOSE_ENGLISH)\b/.test(e)) return 4;
   // A give-away between questions ships if not repaired: it never takes a hard fault's place.
   if (/^q\d+: ANSWER_LEAK\b/.test(e)) return 5;
   if (SOFT_ONLY.test(e)) return 5;                        // recorded and shipped anyway
@@ -442,7 +445,7 @@ ${why}`;
     `THE QUESTIONS THAT ARE STAYING. A replacement must not ask one of these again, and must not have the same answer as one of them.\n${staying || '(none)'}`,
     DISTINCT_QUESTIONS_RULE,
     `REJECTED — write one new question for each, except a question marked REPAIR IN PLACE: return that one as it stands, with only the words its complaints name changed.\n\n${rejected}`,
-    'A RE-WORDING OF A REJECTED QUESTION IS REJECTED AGAIN (except a question rejected ONLY for length, ONLY for how it speaks to the child, ONLY for two English terms side by side, ONLY for a name in English letters, or ONLY for the language of its teacher notes — see LENGTH, THE CHILD HAS NO GENDER, TWO ENGLISH TERMS SIDE BY SIDE, A NAME IN ENGLISH LETTERS and TEACHER FIELDS below). Change WHAT is asked, not how it is phrased: same SLO, same level, same lesson material, a different question — one any child who understood the idea can answer.',
+    'A RE-WORDING OF A REJECTED QUESTION IS REJECTED AGAIN (except a question rejected ONLY for length, ONLY for how it speaks to the child, ONLY for two English terms side by side, ONLY for a name in English letters, ONLY for Grade 1-2 words, or ONLY for the language of its teacher notes — see LENGTH, THE CHILD HAS NO GENDER, TWO ENGLISH TERMS SIDE BY SIDE, A NAME IN ENGLISH LETTERS, GRADE 1-2 WORDS and TEACHER FIELDS below). Change WHAT is asked, not how it is phrased: same SLO, same level, same lesson material, a different question — one any child who understood the idea can answer.',
     'NO NEW PICTURES. Every replacement is a text question: leave "figure" and "figure_role" null. A replacement that carries a figure is thrown away and its rejected question is dropped from the quiz instead, so the child loses a question.',
     questionContract({ gradeBand }),
     SELECTED_BECAUSE_RULE,
@@ -451,6 +454,7 @@ ${why}`;
     ...(indices.some((i) => (byIndex[i] || []).some((e) => OPTIONS_FAULT.test(e))) ? [DISTINCT_OPTIONS_RULE] : []),
     ...(indices.some((i) => (byIndex[i] || []).some((e) => /PEDAGOGY_GENDERED_CHILD/.test(e))) ? [CHILD_ADDRESS_REPAIR] : []),
     ...(indices.some((i) => (byIndex[i] || []).some((e) => ADJACENT_TERMS.test(e))) ? [ADJACENT_TERMS_REPAIR] : []),
+    ...(indices.some((i) => (byIndex[i] || []).some((e) => YOUNG_CLASS.test(e))) ? [YOUNG_CLASS_REPAIR] : []),
     ...(indices.some((i) => (byIndex[i] || []).some((e) => DUPLICATE.test(e))) ? [DUPLICATE_REPAIR] : []),
     ...(indices.some((i) => (byIndex[i] || []).some((e) => TERM_SCRIPT.test(e))) ? [TERM_SCRIPT_REPAIR] : []),
     ...(indices.some((i) => (byIndex[i] || []).some((e) => REPLACE.test(e))) ? [REPLACE_RULE] : []),

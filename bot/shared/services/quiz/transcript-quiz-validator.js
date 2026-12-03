@@ -34,6 +34,7 @@ const { answerLeakErrors } = require('./transcript-quiz-answer-leaks');
 const { metaStemError } = require('./transcript-quiz-meta-stem');
 const { keyByAuthorityError } = require('./transcript-quiz-key-authority');
 const GatesV2 = require('./quiz-author-gates-v2');
+const { youngClassErrors, stripIsolates } = require('./transcript-quiz-young-class');
 
 const MIN_QUESTIONS = 6;
 const MAX_QUESTIONS = 10;
@@ -542,7 +543,7 @@ function validate(rawQuestions, ctx = {}) {
   // letters (transcript-quiz-people). This is the one step every shipped
   // question passes, so a note a repair wrote with "Hira" cannot keep it.
   const spellings = language === 'ur' ? peopleSpellings(digest) : {};
-  const qs = rawQuestions.map(normaliseFeedback)
+  const qs = rawQuestions.map(normaliseFeedback).map(stripIsolates)
     .map((q) => relabelLetterParts(q).question)
     .map((q) => (language === 'ur' ? rtlOpenQuestion(spellQuestion(fixQuestionTransliterations(q), spellings)) : q));
   // What the lesson calls a term, and what a phrase — for URDU_ADJACENT_TERMS.
@@ -591,6 +592,7 @@ function validate(rawQuestions, ctx = {}) {
     // the MATH_TEX check reads the source, because that is what can be broken.
     errs.push(...mathTexErrors(q, i));
     const p = plainView(q);
+    errs.push(...youngClassErrors(p, i, { language, gradeBand }));
     const opts = Array.isArray(p.options) ? p.options.map((o) => String(o ?? '').trim()) : [];
     const multi = Multi.isMultiQuestion(q);
     const fb = p.option_feedback || { correct: '', wrong: {} };
@@ -958,6 +960,7 @@ function validate(rawQuestions, ctx = {}) {
     language, digest, quizId, ...(checkD4 ? { lessonSummary } : {}), authorGates: GatesV2.enabled(ctx.authorGates),
   }).forEach((d) => errs.push(d.message));
 
+  // Every English run in an Urdu child field leaves in an LRI…PDI isolate (bd-ek4vxb.6, §9.2).
   return { ok: errs.length === 0, errors: errs, questions: qs };
 }
 
