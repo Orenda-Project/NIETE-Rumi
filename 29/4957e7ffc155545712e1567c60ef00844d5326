@@ -1,0 +1,1 @@
+{"ts":"2026-12-03T01:06:01Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"294957e7ffc1","branch":"bd-x0339t-lp-offer-builds-off","user":"Haroon Yasin"}
