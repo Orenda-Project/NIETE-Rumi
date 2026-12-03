@@ -18,6 +18,33 @@
 /** The one log line a skip writes, on either surface. */
 const SKIP_MESSAGE = '⚠️ Question(s) with a blank stem skipped — never served (bd-arghnv.3)';
 
+/** The log line for a row that has a key but no way to answer it. */
+const MALFORMED_SKIP_MESSAGE = '⚠️ Question(s) with an answer key but no options skipped — never served (bd-0vd6x6)';
+
+/**
+ * bd-0vd6x6 — a row with an answer key, no options and no pictures is a broken MCQ.
+ *
+ * Genuine written questions carry no key (correct_option ''), and an image-option MCQ carries
+ * option_images. The I-SAPS Level 1 Module 6 exam holds one such row from the source workbook,
+ * 'Saturday Morning' (options [], correct_option 'C'). With no options it was read as a WRITTEN
+ * question, so the paper draw served it as the exam's written question one time in five; nobody can
+ * answer it, the written half scored 0, and 29 teachers failed an exam they had passed.
+ *
+ * A row loaded WITHOUT the options column, or without the correct_option column, says nothing about
+ * itself and is kept (the thin-projection lesson, as in hasQuestionStem).
+ *
+ * @param {object} q training_questions row (or a projection of one)
+ * @returns {boolean}
+ */
+function isKeyedWithoutOptions(q) {
+  if (!q || typeof q !== 'object') return false;
+  if (!Object.prototype.hasOwnProperty.call(q, 'options')) return false;
+  if (!Object.prototype.hasOwnProperty.call(q, 'correct_option')) return false;
+  if (!Array.isArray(q.options) || q.options.length > 0) return false;
+  if (Array.isArray(q.option_images) && q.option_images.length > 0) return false;
+  return typeof q.correct_option === 'string' && q.correct_option.trim() !== '';
+}
+
 /**
  * Does this row carry a question to ask?
  *
@@ -45,14 +72,18 @@ function hasQuestionStem(q) {
  */
 function servableQuestions(rows, { log, where } = {}) {
   const list = Array.isArray(rows) ? rows : [];
-  const servable = list.filter(hasQuestionStem);
+  const servable = list.filter((q) => hasQuestionStem(q) && !isKeyedWithoutOptions(q));
   if (servable.length !== list.length && typeof log === 'function') {
-    log(SKIP_MESSAGE, {
-      ...(where || {}),
-      questionIds: list.filter((q) => !hasQuestionStem(q)).map((q) => (q ? q.id : null)),
-    });
+    const blank = list.filter((q) => !hasQuestionStem(q));
+    const malformed = list.filter((q) => hasQuestionStem(q) && isKeyedWithoutOptions(q));
+    if (blank.length > 0) {
+      log(SKIP_MESSAGE, { ...(where || {}), questionIds: blank.map((q) => (q ? q.id : null)) });
+    }
+    if (malformed.length > 0) {
+      log(MALFORMED_SKIP_MESSAGE, { ...(where || {}), questionIds: malformed.map((q) => q.id) });
+    }
   }
   return servable;
 }
 
-module.exports = { SKIP_MESSAGE, hasQuestionStem, servableQuestions };
+module.exports = { SKIP_MESSAGE, MALFORMED_SKIP_MESSAGE, hasQuestionStem, isKeyedWithoutOptions, servableQuestions };
