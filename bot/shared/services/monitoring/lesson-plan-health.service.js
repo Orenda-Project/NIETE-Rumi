@@ -98,6 +98,13 @@ const STUCK_HOURS = 6;
 // PostgREST answers at most db-max-rows (1,000 on NIETE) whatever .limit() asks for: a full page is a
 // truncated read, never a complete one.
 const MAX_ROWS = 1000;
+// The window read pages past db-max-rows so a busy hour is read whole (not a false "check incomplete");
+// only a genuine flood past this ceiling is reported as truncated.
+const MAX_WINDOW_ROWS = 50 * 1000;
+// Plan→request link health (LP_HEALTH_LINK_CHECK, default off until the write side bd-psl4kb.2.32 is fixed):
+// a reason when fewer than LINK_FLOOR of an hour's plans name the ask that made them, over >= MIN_LINK_VOLUME plans.
+const LINK_FLOOR = 0.8;
+const MIN_LINK_VOLUME = 20;
 /** The grounded queue's attempts (the worker's limit): fewer = a retry follows. */
 const { MAX_ATTEMPTS: GROUNDED_MAX_RETRIES } = require('../../config/lesson-plan-generation');
 const FAIL_RATE = 0.2;
@@ -297,9 +304,9 @@ function withTrackStatus(tracks) {
   });
 }
 
-function verdictFor(sources, stuck, truncated = false, down = [], tracks = []) {
+function verdictFor(sources, stuck, truncated = false, down = [], tracks = [], linkMissing = null) {
   const reasons = [];
-  // A read that hit MAX_ROWS has not seen the whole window: whatever it did not read could be failing.
+  // A read past MAX_WINDOW_ROWS has not seen the whole window — a genuine flood, whatever it left unread could be failing.
   if (truncated) reasons.push('truncated');
   if (stuck > 0) reasons.push('stuck');
   const flagged = new Set();
@@ -318,7 +325,48 @@ function verdictFor(sources, stuck, truncated = false, down = [], tracks = []) {
     reasons.push(`failure_rate:track:${t.track}/${t.channel}`);
   }
   for (const d of down) if (!flagged.has(`${d.source}/${d.channel}`)) reasons.push(`down:${d.source}/${d.channel}`);
+  if (linkMissing) reasons.push(linkMissing);
   return { verdict: reasons.length ? 'degraded' : 'healthy', reasons };
+}
+
+/**
+ * The window read, paged past PostgREST's db-max-rows cap so [start, end) is read in full — a busy hour is no
+ * longer mistaken for a failure-hiding flood. `truncated` only when a genuine flood passes MAX_WINDOW_ROWS.
+ * Resolves { rows, truncated } or { error }.
+ */
+async function pagedWindow(db, start, end) {
+  const rows = [];
+  for (let from = 0; ; from += MAX_ROWS) {
+    const { data, error } = await db.from('lesson_plan_requests')
+      .select('source, channel, status, error_code, retry_count, created_at, delivered_at, fflp_track:textbook_metadata->>fflp_track')
+      .not('source', 'is', null)
+      .gte('created_at', start.toISOString())
+      .lt('created_at', end.toISOString())
+      .order('created_at', { ascending: false })
+      .range(from, from + MAX_ROWS - 1);
+    if (error) return { error };
+    const page = data || [];
+    rows.push(...page);
+    if (page.length < MAX_ROWS) return { rows, truncated: false };
+    if (rows.length >= MAX_WINDOW_ROWS) return { rows, truncated: true };
+  }
+}
+
+/**
+ * The share of this window's lesson_plans that name the ask that made them (lesson_plans.request_id). A drop is
+ * the one signal the request-delivery reads cannot see: the plan→request backlink regressing (bd-psl4kb.2.32).
+ * Best-effort — a read failure resolves to null and never fails the tick. Two head counts, no rows read.
+ */
+async function linkRate(db, start, end) {
+  const inWindow = () => db.from('lesson_plans')
+    .select('id', { count: 'exact', head: true })
+    .gte('created_at', start.toISOString())
+    .lt('created_at', end.toISOString());
+  const [tot, lin] = await Promise.all([inWindow(), inWindow().not('request_id', 'is', null)]);
+  if ((tot && tot.error) || (lin && lin.error)) return null;
+  const total = Number((tot && tot.count) || 0);
+  const linked = Number((lin && lin.count) || 0);
+  return { total, linked, rate: total ? linked / total : 1 };
 }
 
 /**
@@ -331,14 +379,8 @@ async function snapshot({ start, end, db = supabase }) {
   const stuckFrom = new Date(start.getTime() - STUCK_HOURS * 60 * 60 * 1000).toISOString();
   const stuckTo = new Date(end.getTime() - STUCK_HOURS * 60 * 60 * 1000).toISOString();
   const dayFrom = new Date(end.getTime() - DOWN_LOOKBACK_H * 60 * 60 * 1000).toISOString();
-  const [win, stuckRead, day] = await Promise.all([
-    db.from('lesson_plan_requests')
-      .select('source, channel, status, error_code, retry_count, created_at, delivered_at, fflp_track:textbook_metadata->>fflp_track')
-      .not('source', 'is', null)
-      .gte('created_at', start.toISOString())
-      .lt('created_at', end.toISOString())
-      .order('created_at', { ascending: false })
-      .limit(MAX_ROWS),
+  const [winRes, stuckRead, day] = await Promise.all([
+    pagedWindow(db, start, end),
     db.from('lesson_plan_requests')
       .select('id', { count: 'exact', head: true })
       .in('status', [...IN_FLIGHT])
@@ -353,17 +395,28 @@ async function snapshot({ start, end, db = supabase }) {
       .order('created_at', { ascending: false })
       .limit(MAX_ROWS),
   ]);
-  const failedRead = (win && win.error) || (stuckRead && stuckRead.error) || (day && day.error);
+  const failedRead = (winRes && winRes.error) || (stuckRead && stuckRead.error) || (day && day.error);
   if (failedRead) return { ok: false, error: failedRead.message, code: failedRead.code };
 
-  const rows = (win && win.data) || [];
+  const rows = winRes.rows || [];
   const stuck = Number((stuckRead && stuckRead.count) || 0);
   const sources = summarize(rows);
   const tracks = withTrackStatus(summarize(rows, trackKeyOf));
   const down = downPaths((day && day.data) || []);
-  const truncated = rows.length >= MAX_ROWS;
-  const { verdict, reasons } = verdictFor(sources, stuck, truncated, down, tracks);
-  return { ok: true, verdict, reasons, stuck, rowsRead: rows.length, truncated, sources, down, tracks };
+  const truncated = winRes.truncated;
+
+  // Plan→request link health (off until bd-psl4kb.2.32 lands, so prod never alerts on the known-open regression).
+  let link = null;
+  let linkMissing = null;
+  if (/^(1|on|true|yes)$/i.test(process.env.LP_HEALTH_LINK_CHECK || '')) {
+    link = await linkRate(db, start, end);
+    if (link && link.total >= MIN_LINK_VOLUME && link.rate < LINK_FLOOR) {
+      linkMissing = `link_missing:${Math.round(link.rate * 100)}%`;
+    }
+  }
+
+  const { verdict, reasons } = verdictFor(sources, stuck, truncated, down, tracks, linkMissing);
+  return { ok: true, verdict, reasons, stuck, rowsRead: rows.length, truncated, sources, down, tracks, ...(link ? { link } : {}) };
 }
 
 /** `promise`, or a rejection after `ms`: a call that hangs must not hold the tick. */
@@ -480,7 +533,13 @@ function incidentsFor({ reasons, sources, down, stuck, writeFailures, tracks = [
       out.push({ reason, key: 'stuck', text: `*Stuck* — ${countOf(stuck, 'ask', 'asks')} still waiting after ${STUCK_HOURS} hours` });
     } else if (kind === 'truncated') {
       const cap = MAX_ROWS.toLocaleString('en-US');
-      out.push({ reason, key: 'truncated', text: `*Check incomplete* — over ${cap} asks ${between}; only the newest ${cap} were read` });
+      out.push({ reason, key: 'truncated', text: `*Check incomplete* — over ${MAX_WINDOW_ROWS.toLocaleString('en-US')} asks ${between}; read in pages of ${cap}` });
+    } else if (kind === 'link_missing') {
+      out.push({
+        reason, key: 'link_missing',
+        text: `*Plans not linked to their ask* — only ${path} of this hour's plans named the request that made them `
+          + `(expected ~100%); the lesson_plans→request backlink has regressed`,
+      });
     } else if (kind === 'track_shape_disagreement' && trackShapeDisagreement) {
       out.push({
         reason, key: 'track_shape_disagreement',
@@ -620,7 +679,7 @@ async function run({ now = new Date(), redis, db = supabase } = {}) {
     const windowMin = Math.round((end.getTime() - start.getTime()) / 60000);
     logEvent('lesson_plan.health.checked', {
       windowStart: start.toISOString(), windowEnd: end.toISOString(), windowMin, verdict, reasons, stuck,
-      rowsRead: snap.rowsRead, truncated: snap.truncated, sources, down, writeFailures,
+      rowsRead: snap.rowsRead, truncated: snap.truncated, link: snap.link || null, sources, down, writeFailures,
       tracks: snap.tracks, trackShapeDisagreement,
     });
     let told = null;
@@ -637,7 +696,7 @@ async function run({ now = new Date(), redis, db = supabase } = {}) {
     } catch (error) {
       logToFile('⚠️ Lesson-plan health: could not move the watermark — the next tick re-reads this window', { error: error && error.message }, 'warn');
     }
-    return { outcome: 'checked', verdict, reasons, stuck, sources, down, ...(told ? { alert: told.outcome } : {}) };
+    return { outcome: 'checked', verdict, reasons, stuck, sources, down, ...(snap.link ? { link: snap.link } : {}), ...(told ? { alert: told.outcome } : {}) };
   } catch (error) {
     logToFile('❌ Lesson-plan health: tick failed', { error: error && error.message, stack: error && error.stack }, 'error');
     return { outcome: 'error', error: error && error.message };
