@@ -186,6 +186,17 @@ async function childOf(body = {}) {
   return null;
 }
 
+/** The child's group in the practice-door test ({test, arm: 'a'|'b'}), {} outside it or on a failed read. */
+async function groupOf(studentId) {
+  try {
+    const arm = await require('./test-practice/ledger').readArm(studentId);
+    if (arm !== 'a' && arm !== 'b') return {};
+    return { test: require('./test-practice/arm').TEST_ID, arm };
+  } catch (_) {
+    return {};
+  }
+}
+
 /** One page slot line, relayed (fire and forget from the synchronous relay). Never throws. */
 async function relay(e, body = {}, device = null, { onTap = null } = {}) {
   try {
@@ -194,7 +205,9 @@ async function relay(e, body = {}, device = null, { onTap = null } = {}) {
     const kid = studentId ? K.kid(studentId) : null;
     const dk = K.dk(device || body.dr);
     const sit = await sitOf(kid, dk);
-    logEvent(`web_quiz.${e.n}`, envelope3({ ...fields, dk }, { kid, sit }));
+    // a card share carries the sharer's group in the quiz practice-door test (a label only), so shares read A vs B
+    const group = e.n === 'card_share' && studentId ? await groupOf(studentId) : {};
+    logEvent(`web_quiz.${e.n}`, envelope3({ ...fields, dk, ...group }, { kid, sit }));
     // the caller's tap hook (the next-thing slot's streak): passed in, so this module needs nothing from the slot's
     if (e.n === 'next_tap' && kid && fields.offer && typeof onTap === 'function') await onTap(kid, fields.offer);
   } catch (_) { /* a lost line, never a lost page */ }
