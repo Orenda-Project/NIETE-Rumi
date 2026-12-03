@@ -385,6 +385,7 @@
           "lpViewerSlim": "boolean",
           "lpWhatsappSend": "boolean",
           "newUi": "boolean",
+          "observeLpFirst": "boolean",
           "observeOnPortal": "boolean",
           "observeUploadOnly": "boolean",
           "principalApp": "boolean",
