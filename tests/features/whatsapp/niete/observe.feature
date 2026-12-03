@@ -73,7 +73,10 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-command.handler.js action 'onboard'; arm from
     # preferences.observe_onboarding_arm; markOnboarded runs FIRST (idempotent).
 
-  @e2e @data @portal @config-gated @P1 @OBS163
+  # Unit: tests/observe/bd-k8nwp5-roster-keeps-preferences.test.js — the mock lane cannot press the portal's
+  # "Preview report" (a portal API call), so the guarantee is proved where it lives: a roster save from the
+  # portal's coach row, and markOnboarded from a stale user, keep observe_onboarded and every other key.
+  @e2e @data @portal @config-gated @unit-only @P1 @OBS163
   Scenario: A leader who sent a report from the portal is not onboarded to /observe again
     Given the NIETE bot chat is open on a LEADER account that has already been through the /observe onboarding
     And that leader has since used "Preview report" on an observation in the portal
