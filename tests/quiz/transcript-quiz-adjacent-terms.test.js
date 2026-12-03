@@ -353,7 +353,8 @@ describe('4 — on the generate path: repaired in place, and the quiz ships what
     const rows = storedRows();
     expect(rows).toHaveLength(8);
     const q0 = rows.find((x) => x.question_text.includes('Brother'));
-    expect(JSON.stringify(q0.option_feedback)).toContain('feminine noun کا جواب Sister');
+    // Stored, every English run in the Urdu quiz sits in its own LRI…PDI isolate (bd-ek4vxb.6, §9.2).
+    expect(JSON.stringify(q0.option_feedback)).toContain('\u2066feminine noun\u2069 کا جواب \u2066Sister\u2069');
     expect(lastMeta().soft_faults).toBeUndefined();
   });
 
