@@ -130,6 +130,17 @@ const scenarios = [
     return (await fileOr(page, ctx, K5.id, 'the plan screen opens with the survey bar switch on'))
       || { blocked: 'the PDF is on this stack, but ' + id + '\'s steps after the last page have no driver code yet' };
   }) })),
+
+  // bd-83qvad.1 — Answer key only on a plan the lesson list says has one. The demo corpus holds no answer key assets,
+  // so the half with a key cannot be driven here; the half without one is checked on the plan screen.
+  { id: 'TL11', title: 'Teacher app v2: a grades 1-5 plan with no answer key shows no Answer key button',
+    run: teacher({}, async (page, ctx) => {
+      await openK5(page, ctx, K5);
+      const blocked = await fileOr(page, ctx, K5.id, 'the plan screen opens');
+      if (blocked) return blocked;
+      await L.noText(page, /^Answer key$/, 'a plan with no answer key');
+      return { blocked: 'checked: no Answer key on a plan without one. A plan WITH a key needs an answer_key asset the demo corpus lacks' };
+    }) },
 ];
 
 module.exports = scenarios;

@@ -52,7 +52,7 @@ const SUPERVISOR = { firstName: "Asad", lastName: "", phoneNumber: "923000000004
 const PRINCIPAL = { firstName: "Sana", lastName: "", phoneNumber: "923000000003", role: "principal" };
 const TEACHER = { firstName: "Ayesha", lastName: "", phoneNumber: "923000000001", role: "teacher" };
 
-const VIEW = { source: { lane: "k5", lessonId: "g4m2", assetKind: "lesson" }, title: "Place value", crumb: "Math · Chap 1" };
+const VIEW = { source: { lane: "k5", lessonId: "g4m2", assetKind: "lesson", answerKey: true }, title: "Place value", crumb: "Math · Chap 1" };
 const DC = { grade: 4, subjectKey: "maths", plan: "k5:g4m2", lang: null };
 
 beforeEach(() => {

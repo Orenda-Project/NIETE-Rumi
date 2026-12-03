@@ -133,9 +133,11 @@ async function listChapters(grade, subjectKey, bookKeys) {
  * there. A browser has no such limit and a chapter is a handful of lessons.
  */
 async function listLessons(grade, subjectKey, chapterNumber, userId = null, bookKeys = undefined) {
-  const [available, downloaded] = await Promise.all([
+  const [available, downloaded, keys] = await Promise.all([
     V8Delivery.availableLessonIds(),
     userId ? V8Delivery.downloadedLessonIds(userId) : Promise.resolve(new Set()),
+    // bd-83qvad.1 — which lessons have an answer key: the app shows Answer key only for these (a failed read: none).
+    V8Delivery.availableLessonIds('v8', 'answer_key'),
   ]);
 
   // bd-mg0vld: sandbox sometimes answered lessons:[] and nothing said which branch emptied it. One line per
@@ -172,6 +174,7 @@ async function listLessons(grade, subjectKey, chapterNumber, userId = null, book
       topic: l.topic || null,
       pages_label: l.pages_label || null,
       downloaded: downloaded.has(l.lesson_id),
+      answer_key: keys.has(l.lesson_id),
     }));
 }
 

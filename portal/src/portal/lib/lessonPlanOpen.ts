@@ -37,7 +37,8 @@ export function shouldOpenInApp(recording: boolean, mode: InAppMode = IN_APP_LES
  * bd-7tgiyc — or an assessment paper (or its answer key): Paper ready shows it in this same viewer.
  */
 export type LessonPlanSource =
-  | { lane: 'k5'; lessonId: string; assetKind: 'lesson' | 'answer_key' }
+  // bd-83qvad.1 — answerKey: the lesson list said this plan has an answer key (only then is Answer key offered).
+  | { lane: 'k5'; lessonId: string; assetKind: 'lesson' | 'answer_key'; answerKey?: boolean }
   | { lane: 'g612'; renderId: string }
   | { lane: 'paper'; paperId: string; artifact: 'paper' | 'answer_key' }
   // bd-kijmb8 (queue #318) — the plan linked to a recording, from the portal's server; `fileKind` says how to draw it.
