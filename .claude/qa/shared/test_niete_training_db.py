@@ -201,6 +201,137 @@ def test_local_env_creds_come_from_env_vars_only():
                 os.environ[k] = v
 
 
+class _FakeRest:
+    """Records every write; answers reads from a {table: rows} map (filters on eq./like. only, which is all the
+    commands below send). Stands in for _get/_req, the helper's one network boundary."""
+    def __init__(self, tables):
+        self.tables = tables; self.writes = []
+    def _match(self, table, q):
+        import fnmatch, urllib.parse as up
+        rows = list(self.tables.get(table, []))
+        for part in q.split("&"):
+            if "=" not in part: continue
+            k, v = part.split("=", 1)
+            if k in ("select", "order", "limit"): continue
+            if v.startswith("eq."): rows = [r for r in rows if str(r.get(k)).lower() == up.unquote(v[3:]).lower()]
+            elif v.startswith("like."): rows = [r for r in rows if fnmatch.fnmatchcase(str(r.get(k)), up.unquote(v[5:]))]
+        return rows
+    def get(self, creds, table, q):
+        return self._match(table, q)
+    def req(self, method, path, creds, body=None, prefer=None):
+        self.writes.append((method, path, body))
+        table = path.split("/rest/v1/")[1].split("?")[0]
+        if method == "POST":
+            out = [dict(r, id=r.get("id") or "new-%s-%d" % (table, len(self.writes))) for r in body]
+            self.tables.setdefault(table, []).extend(out)
+            return out, None
+        return [], None
+
+
+def _run(cmd, fake, **args):
+    import io, contextlib, json as _json
+    og, orq = t._get, t._req
+    t._get, t._req = fake.get, fake.req
+    try:
+        buf = io.StringIO()
+        A = type("A", (), dict({"phone": "923000000000", "restore": False, "yes_write": True}, **args))
+        with contextlib.redirect_stdout(buf):
+            cmd(("u", "k"), A())
+        return _json.loads(buf.getvalue().strip().splitlines()[-1])
+    finally:
+        t._get, t._req = og, orq
+
+
+DRIVER = {"id": "drv", "phone_number": "923000000000"}
+
+
+def test_seed_lp612_delivery_with_no_delivery_to_copy_hangs_one_on_the_fixture_segment():
+    """bd-kbo9h0.31.6: the mock lane's seed holds no teacher's 6-12 delivery and no Grade 8 maths segment, so the
+    helper exited and T71-T73 were BLOCKED SEED_612:null. Now it inserts the fixture's segment (restore-marked) and a
+    delivery on it with no render, under the driver's own --template-version."""
+    fake = _FakeRest({"users": [DRIVER], "niete_lp612_deliveries": [], "niete_lp612_segments": []})
+    out = _run(t.cmd_seed_lp612_delivery, fake, segment_like="grade_8_mathematics*", template_version="qa-v1")
+    seg = [b for m, p, b in fake.writes if m == "POST" and "niete_lp612_segments" in p]
+    dl = [b for m, p, b in fake.writes if m == "POST" and "niete_lp612_deliveries" in p]
+    assert len(seg) == 1 and seg[0][0]["segment_id"] == "grade_8_mathematics.c06.p097-099", seg
+    assert seg[0][0]["notes"] == t.QA_LP612_SEGMENT_MARK
+    assert dl[0][0]["render_id"] is None and dl[0][0]["segment_id"] == "grade_8_mathematics.c06.p097-099", dl
+    assert dl[0][0]["lang"] == "en" and dl[0][0]["template_version"] == "qa-v1" and dl[0][0]["user_id"] == "drv", dl
+    assert out["id"] and out["segment_id"] == "grade_8_mathematics.c06.p097-099" and out["segment_added"] is True, out
+    assert out["title"] == "Laws of Exponents: Power Law, Zero and Negative Exponents", out   # what the /quiz row shows
+
+
+def test_seed_lp612_delivery_uses_a_segment_the_database_already_has():
+    have = {"segment_id": "grade_7_mathematics.c01.p009-010", "language": "en", "subtopic_title": "Integers", "menu_title": "Integers",
+            "is_current": True, "lp_type": "content", "is_religious": False}
+    fake = _FakeRest({"users": [DRIVER], "niete_lp612_deliveries": [], "niete_lp612_segments": [have]})
+    out = _run(t.cmd_seed_lp612_delivery, fake, segment_like="grade_7_mathematics*", template_version="qa-v1")
+    assert not [1 for m, p, b in fake.writes if m == "POST" and "niete_lp612_segments" in p]
+    assert out["segment_id"] == "grade_7_mathematics.c01.p009-010" and out["segment_added"] is False, out
+
+
+def test_seed_lp612_delivery_restore_takes_out_the_segments_it_added():
+    fake = _FakeRest({"users": [DRIVER]})
+    _run(t.cmd_seed_lp612_delivery, fake, segment_like="grade_8_mathematics*", template_version=None, restore=True)
+    deletes = [p for m, p, b in fake.writes if m == "DELETE"]
+    assert any("niete_lp612_deliveries?user_id=eq.drv" in p for p in deletes), deletes
+    assert any("niete_lp612_segments?notes=eq.%s" % t.QA_LP612_SEGMENT_MARK in p for p in deletes), deletes
+
+
+def _sent_quiz(**meta):
+    m = {"lessons": [{"lesson_id": "grade_4_math_ch5_seg3", "version_stamp": "v", "content_hash": "h"}], "digest": {"x": 1}, "question_count": 6,
+         "key_verify": {"status": "clean"}, "key_check": {"status": "passed"}}
+    m.update(meta)
+    return {"id": "q1", "teacher_id": "drv", "quiz_source": "lp_v8", "status": "sent", "language": "en", "meta": m, "created_at": "2026-12-03T10:00:00Z"}
+
+
+def test_hand_to_donor_moves_the_drivers_sent_quiz_and_its_download_to_a_qa_teacher():
+    """T66 needs another teacher's sent quiz on the same lesson version (the lp quiz cache's donor). The lane holds no
+    teacher's quizzes, so the driver makes one through the product and this hands it, with the download it was made
+    from, to a QA teacher: the quiz row, its share code and the download change owner; nothing else is rewritten."""
+    fake = _FakeRest({"users": [DRIVER], "quizzes": [_sent_quiz()]})
+    out = _run(t.cmd_seed_lp_download, fake, lesson_id="grade_4_math_ch5_seg3", hand_to_donor=True, donor_version=False, created_at=None)
+    donor = [b for m, p, b in fake.writes if m == "POST" and p.endswith("/users")][0][0]
+    assert donor["phone_number"] == t.QA_DONOR_PHONE, donor
+    patches = {p.split("?")[0]: (p, b) for m, p, b in fake.writes if m == "PATCH"}
+    did = out["donor_user_id"]
+    assert patches["/rest/v1/quizzes"] == ("/rest/v1/quizzes?id=eq.q1", {"teacher_id": did}), patches
+    assert patches["/rest/v1/quiz_share_codes"][1]["teacher_user_id"] == did
+    p, b = patches["/rest/v1/niete_lp_downloads"]
+    assert "user_id=eq.drv" in p and "lesson_id=eq.grade_4_math_ch5_seg3" in p and "correlation_id=eq.%s" % t.QA_LP_DOWNLOAD_CID in p and b == {"user_id": did}, patches
+    assert out["handed"] is True and out["can_donate"] is True and out["why_not"] == [] and out["quiz_id"] == "q1", out
+
+
+def test_hand_to_donor_says_why_a_quiz_cannot_donate():
+    fake = _FakeRest({"users": [DRIVER], "quizzes": [_sent_quiz(key_verify={"status": "error"}, soft_faults=["x"])]})
+    out = _run(t.cmd_seed_lp_download, fake, lesson_id="grade_4_math_ch5_seg3", hand_to_donor=True, donor_version=False, created_at=None)
+    assert out["can_donate"] is False and "key_verify error" in out["why_not"] and any("soft faults" in w for w in out["why_not"]), out
+
+
+def test_hand_to_donor_with_no_quiz_says_so_and_writes_nothing():
+    fake = _FakeRest({"users": [DRIVER], "quizzes": []})
+    out = _run(t.cmd_seed_lp_download, fake, lesson_id="grade_4_math_ch5_seg3", hand_to_donor=True, donor_version=False, created_at=None)
+    assert out["handed"] is False and not fake.writes, (out, fake.writes)
+
+
+def test_donor_version_takes_a_quiz_the_cache_would_take_including_a_fixed_blind_solve():
+    """Run 20261203-2009: the handed quiz shipped with key_verify "fixed", which lp-quiz-cache.eligibleDonor accepts
+    (clean / fixed / dropped), but --donor-version only took clean/passed/ok and found no donor. It now applies the
+    cache's own rules."""
+    src = [{"asset_id": "a", "lesson_id": "grade_4_math_ch5_seg3", "version_stamp": "v", "content_hash": "h", "t": "Fractions", "g": "4", "s": "math"}]
+    q = dict(_sent_quiz(key_verify={"status": "fixed"}), teacher_id="dn")
+    fake = _FakeRest({"users": [DRIVER], "niete_lp_asset_sources": src, "quizzes": [q]})
+    out = _run(t.cmd_seed_lp_download, fake, lesson_id="grade_4_math_ch5_seg3", hand_to_donor=False, donor_version=True, created_at=None)
+    assert out["donor"] and out["donor"]["quiz_id"] == "q1" and out["donor"]["key_verify"] == "fixed", out
+
+
+def test_seed_lp_download_restore_also_deletes_the_qa_donor_teacher():
+    fake = _FakeRest({"users": [DRIVER, {"id": "dn", "phone_number": t.QA_DONOR_PHONE}]})
+    out = _run(t.cmd_seed_lp_download, fake, lesson_id=None, hand_to_donor=False, donor_version=False, created_at=None, restore=True)
+    deletes = [p for m, p, b in fake.writes if m == "DELETE"]
+    assert "/rest/v1/users?id=eq.dn" in deletes and out["donors"] == 1, (deletes, out)
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     failed = 0
