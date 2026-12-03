@@ -319,7 +319,10 @@ CONVERSATIONAL FRAMEWORK: S.T.I.C.K.S. PRINCIPLES
         job: 'coaching.pedagogy',
         messages,
         // Note: GPT-5 mini only supports default temperature (1), custom values not allowed
-        max_completion_tokens: 16000
+        max_completion_tokens: 16000,
+        // bd-lk7e3f.31.7: gpt-5.4-mini scored nearest to production at low effort (at medium, all 16,000 tokens went to
+        // reasoning on one lesson). OpenRouter's unified shape, as completeJson sends it; a moved call takes it as a hint.
+        reasoning: { effort: 'low' },
       };
       let response;
       let sentMessages = messages; // what the reply below answers (the photo-less messages after a fallback)
@@ -1887,6 +1890,10 @@ Generate ONLY the script text (no stage directions, just what will be spoken).`;
    * @private
    */
   static _calculateCost(usage) {
+    // bd-lk7e3f.31.7: what OpenRouter billed, when it says (every OpenRouter response carries usage.cost), so the
+    // session's analysis_cost stays true whichever model scored it. The estimate below is gpt-5-mini's list price,
+    // kept only for a lane that reports no cost.
+    if (usage && Number.isFinite(usage.cost)) return usage.cost;
     const INPUT_COST = 0.25 / 1_000_000; // $0.25 per 1M tokens
     const OUTPUT_COST = 2.00 / 1_000_000; // $2.00 per 1M tokens
     const CACHED_COST = 0.025 / 1_000_000; // $0.025 per 1M cached tokens (90% discount)

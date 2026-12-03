@@ -45,7 +45,7 @@ describe('bd-8s2xb — analyzePedagogy attaches images to the scoring call only'
     // A framework that measures plan adherence itself makes no second call.
     expect(calls.length).toBe(1);
     const scoring = calls[0];
-    expect(scoring.model).toMatch(/gpt-5-mini/);
+    expect(scoring.model).toBe('gpt-5.4-mini');
     const user = scoring.messages.find((m) => m.role === 'user');
     expect(Array.isArray(user.content)).toBe(true);
     expect(user.content.filter((p) => p.type === 'text')).toHaveLength(1);
