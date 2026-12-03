@@ -10,3 +10,4 @@
 {"ts":"2026-12-01T08:17:14Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"fde-board-pattern=none-needed (board-pattern papers never offer pictures; covered in teacher-assessment scenario)","sha":"12b0228e3b42","branch":"bd-ylyr8f-07137","user":""}
 {"ts":"2026-12-01T08:17:49Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"ab297e1c-7115-4115-9500-76e1db10c252","sha":"12b0228e3b42","branch":"bd-ylyr8f-07137","user":""}
 {"ts":"2026-12-02T03:42:56Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"12b0228e3b42","branch":"bd-ylyr8f-07137","user":""}
+{"ts":"2026-12-03T01:49:20Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"12b0228e3b42","branch":"bd-ylyr8f-07137","user":""}
