@@ -2,3 +2,4 @@
 {"ts":"2026-12-03T12:20:41Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"a13b69d13c13","branch":"bd-3pgfix-main","user":""}
 {"ts":"2026-12-03T12:20:42Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=ci-copy engine=2.9.5","sha":"a13b69d13c13","branch":"bd-3pgfix-main","user":""}
 {"ts":"2026-12-03T12:20:42Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=ci-copy engine=2.9.5","sha":"a13b69d13c13","branch":"bd-3pgfix-main","user":""}
+{"ts":"2026-12-03T12:21:01Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.9.5 in: impact.py hook_notes.py select_e2e.py spec_sync.py spec_quality.py stale_text.py data_writes.py validate_specs.py tenants_lite.py check-scenar","sha":"a13b69d13c13","branch":"bd-3pgfix-main","user":""}
