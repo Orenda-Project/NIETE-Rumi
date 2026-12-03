@@ -1444,6 +1444,8 @@ async function clipAfterObserveSend({ api, tB, teacherPhone, preview, previewBat
       const ports = SC && SC.ports && SC.ports();
       if (!ports || !ports.bot) return { ok: false, err: 'no bot port' };
       const sim = require(require('path').join(__dirname, '..', '..', '..', '..', 'bot', 'scripts', 'simulate.js'));
+      // the bot skips a webhook for another number ("Cross-WABA"): carry the stack's own PHONE_NUMBER_ID, as the mock does
+      try { const envTxt = require('fs').readFileSync(require('path').join(SC.runDir(), 'src', '.env'), 'utf8'); const m = envTxt.match(/^PHONE_NUMBER_ID=(.*)$/m); if (m) process.env.PHONE_NUMBER_ID = m[1].trim().replace(/^["']|["']$/g, ''); } catch (_) {}
       const body = sim.wrapInWebhook({ type: 'button', button: { payload, text: 'View report' } }, { from: String(tB.driver || teacherPhone) });
       try { const r = await fetch(`http://127.0.0.1:${ports.bot}/webhook`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { ok: r.ok, status: r.status }; }
       catch (e) { return { ok: false, err: String(e.message).slice(0, 120) }; }

@@ -135,7 +135,10 @@ module.exports.run = async function runVideoReco(ctx) {
     const recoRows = await db('video-reco-rows', ['--session-id', sessionId]);
     const reco = Array.isArray(recoRows) ? recoRows[0] || null : null;
     const sess = await db('session-get', ['--session-id', sessionId]);
-    const hints = plainOut.split('\n').filter((l) => /coaching\.report\.(template|clip_template|link_template|quiz)|Window-closed flag|window check|share template|sendShare/i.test(l)).map((l) => short(l, 220)).slice(-6);
+    const lines = plainOut.split('\n');
+    const hints = [];
+    lines.forEach((l, i) => { if (/coaching\.report\.(template|clip_template|link_template|quiz)|Window-closed flag|window check|share template|sendShare|share_send|share-send/i.test(l)) hints.push(short(lines.slice(i, i + 8).join(' '), 400)); });
+    hints.splice(0, Math.max(0, hints.length - 6));
     return { job: job || { ok: false, err: r.err || 'no reportJob line', tail: short(plainOut.slice(-400), 400) }, rows, reco, sess, hints, ms: Date.now() - t0 };
   }
   const seedCopy = async (opts = {}) => {
@@ -338,7 +341,9 @@ module.exports.run = async function runVideoReco(ctx) {
     const key = `meta_window_closed:${String(driver).replace(/^\+/, '')}`;
     const setKey = await SC.redis(['SET', key, '1', 'EX', '900']);
     let closed;
-    try { closed = await report(id2, ENV.on); } finally { await SC.redis(['DEL', key]); }
+    // the closed-window report goes as the share template the sandbox bot names (WHATSAPP_SHARE_TEMPLATE_DC, read from
+    // Railway sandbox/bot 2026-12-03 — a template name); the lane's own env has none, so without it nothing could go
+    try { closed = await report(id2, { ...ENV.on, WHATSAPP_SHARE_TEMPLATE_DC: 'share_dc_report_v1' }); } finally { await SC.redis(['DEL', key]); }
     const third = clipView(closed.rows);
     if (!third.report || third.report.kind !== 'template') {
       set('COA94', ...B('the closed-window half could not be set up: with the 131047 window-closed flag set, the report still went as '
