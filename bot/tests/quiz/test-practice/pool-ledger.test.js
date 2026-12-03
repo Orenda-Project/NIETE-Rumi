@@ -6,8 +6,10 @@
 jest.mock('../../../shared/config/supabase', () => ({}));
 jest.mock('../../../shared/utils/logger', () => ({ logToFile: jest.fn(), logError: jest.fn(), logWarn: jest.fn(), logInfo: jest.fn() }));
 
+const fs = require('fs');
+const path = require('path');
 const { makeFake } = require('../web-quiz/fake-supabase');
-const { strictColumns } = require('../web-quiz/schema-columns');
+const { strictColumns, columnsOf } = require('../web-quiz/schema-columns');
 const supabase = require('../../../shared/config/supabase');
 const { logToFile } = require('../../../shared/utils/logger');
 const Pool = require('../../../shared/services/quiz/test-practice/pool.repo');
@@ -46,6 +48,15 @@ describe('questionsOf', () => {
     use({ quiz_questions: [qq('q1', 'a'), qq('q2', 'a'), qq('q3', 'zz')], quiz_item_reviews: [{ question_id: 'q2', status: 'key_wrong' }] });
     expect((await Pool.questionsOf(['a'])).map((q) => q.id)).toEqual(['q1']);
   });
+  test('each question comes with its own answer feedback and explanation (bd-ek4vxb.5.1)', async () => {
+    // Not strict here: strictColumns reads the review embed as a column, and its quiz_questions list is partial, so the
+    // two columns are checked on the migrations that add them.
+    const sql = ['create_video_quiz_tables.sql'].map((f) => fs.readFileSync(path.join(__dirname, '../../../database/migrations', f), 'utf8')).join('\n');
+    expect(sql).toMatch(/option_feedback JSONB/);
+    expect([...columnsOf('quiz_questions')]).toContain('explanation');
+    use({ quiz_questions: [{ ...qq('q1', 'a'), explanation: 'Because.', option_feedback: { correct: 'Yes! Because.' } }] });
+    expect((await Pool.questionsOf(['a']))[0]).toMatchObject({ explanation: 'Because.', option_feedback: { correct: 'Yes! Because.' } });
+  });
   test('no ids, no read', async () => {
     const fake = use({});
     expect(await Pool.questionsOf([])).toEqual([]);
@@ -76,6 +87,13 @@ describe('blockedTexts', () => {
       textbook_pages: [{ textbook_id: 'tb3', exercises: [{ q: 'Book three ex' }] }, { textbook_id: 'tb4', exercises: ['Book four ex'] }, { textbook_id: 'tbm', exercises: ['Maths ex'] }],
     });
     expect((await Pool.blockedTexts(3)).sort()).toEqual(['Book three ex', 'Exam one?']);
+  });
+  test('a page with no exercises still blocks its own text (page_content; bd-ek4vxb.5.1)', async () => {
+    use({
+      textbooks: [{ id: 'tb3', grade: 3, subject: 'English' }],
+      textbook_pages: [{ textbook_id: 'tb3', exercises: [], page_content: 'Report Inspector: pick one.' }, { textbook_id: 'tb3', exercises: null, page_content: null }],
+    });
+    expect(await Pool.blockedTexts(3)).toEqual(['Report Inspector: pick one.']);
   });
   test('a failed read is null (the caller fails closed)', async () => {
     use({ textbooks: [{ id: 'tb3', grade: 3, subject: 'English' }] });
@@ -115,10 +133,10 @@ describe('ledger', () => {
   test('the row carries the test, the child, the arm and the phone group as block', async () => {
     const fake = use({ ab_assignment: [] });
     await Ledger.writeArm(KID, 'a', 'st:x');
-    expect(fake.db.ab_assignment[0]).toMatchObject({ test_id: 'ict-quiz-practice-door', unit_id: KID, arm: 'a', block: 'st:x' });
+    expect(fake.db.ab_assignment[0]).toMatchObject({ test_id: 'ict-quiz-practice-door-r2', unit_id: KID, arm: 'a', block: 'st:x' });
   });
   test('a write the database refuses (no card lock yet, or a duplicate) is logged, not thrown', async () => {
-    use({ ab_assignment: [{ test_id: 'ict-quiz-practice-door', unit_id: KID, arm: 'a' }] }, { uniques: { ab_assignment: ['test_id', 'unit_id'] } });
+    use({ ab_assignment: [{ test_id: 'ict-quiz-practice-door-r2', unit_id: KID, arm: 'a' }] }, { uniques: { ab_assignment: ['test_id', 'unit_id'] } });
     expect(await Ledger.writeArm(KID, 'b', 'pg:x')).toBe(false);
     expect(await Ledger.readArm(KID)).toBe('a');
     expect(logToFile).toHaveBeenCalled();
@@ -128,5 +146,34 @@ describe('ledger', () => {
     use({});
     supabase.from = () => { throw new Error('down'); };
     expect(await Ledger.readArm(KID)).toBeNull();
+  });
+});
+
+describe('phone group reads (bd-ek4vxb.4)', () => {
+  const SIB = '33333333-3333-4333-8333-333333333333';
+  const OTHER = '44444444-4444-4444-8444-444444444444';
+  const S = 'quiz_sessions';
+  const sess = (id, studentId, device) => ({ id, student_id: studentId, device_ref: device, quiz_id: 'qz' });
+  test('devicesOf: the distinct phones this child played on, no nulls', async () => {
+    use({ [S]: [sess('1', KID, 'd1'), sess('2', KID, 'd1'), sess('3', KID, 'd2'), sess('4', KID, null), sess('5', SIB, 'd9')] }, {}, [...STRICT, S]);
+    expect((await Pool.devicesOf(KID)).sort()).toEqual(['d1', 'd2']);
+  });
+  test('childrenOn: the other children seen on those phones, never the child, and no read without a phone', async () => {
+    const fake = use({ [S]: [sess('1', KID, 'd1'), sess('2', SIB, 'd1'), sess('3', SIB, 'd1'), sess('4', OTHER, 'd7')] }, {}, [...STRICT, S]);
+    expect(await Pool.childrenOn(['d1'], KID)).toEqual([SIB]);
+    const before = fake.calls.length;
+    expect(await Pool.childrenOn([], KID)).toEqual([]);
+    expect(fake.calls.length).toBe(before);
+  });
+  test('readArmsOf: this test\'s rows for those children; none asked → no read; an error → []', async () => {
+    const fake = use({ ab_assignment: [
+      { test_id: 'ict-quiz-practice-door-r2', unit_id: SIB, arm: 'b', block: 'dv:1' },
+      { test_id: 'other-test', unit_id: OTHER, arm: 'a', block: 'x' }] });
+    expect(await Ledger.readArmsOf([SIB, OTHER])).toEqual([expect.objectContaining({ unit_id: SIB, arm: 'b', block: 'dv:1' })]);
+    const before = fake.calls.length;
+    expect(await Ledger.readArmsOf([])).toEqual([]);
+    expect(fake.calls.length).toBe(before);
+    supabase.from = () => { throw new Error('down'); };
+    expect(await Ledger.readArmsOf([SIB])).toEqual([]);
   });
 });
