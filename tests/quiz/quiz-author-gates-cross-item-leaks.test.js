@@ -311,7 +311,7 @@ describe('on the generate path, flag on: repair, else drop within the floor, nev
     const r = await Gen.process(QID, {});
     expect(r.ok).toBe(true);
     expect(storedRows()).toHaveLength(8);
-    expect(storedRows().some((x) => x.question_text.includes('Grandfather کا feminine noun'))).toBe(true);
+    expect(storedRows().some((x) => x.question_text.includes('\u2066Grandfather\u2069 کا \u2066feminine noun\u2069'))).toBe(true);
     expect(lastMeta().answer_leaks).toEqual(expect.objectContaining({ found: 1, fixed: 1, dropped: [], remaining: 0 }));
   });
 

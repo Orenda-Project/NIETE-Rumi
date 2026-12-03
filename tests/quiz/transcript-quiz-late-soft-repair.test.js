@@ -205,7 +205,9 @@ test('a final repair that gives nothing usable keeps the set as it was: the quiz
   expect(rewrites().map(asked)).toEqual([[1], [5]]);
   const rows = storedRows();
   expect(rows).toHaveLength(8);
-  expect(rows.find((r) => r.question_text === PIC5.question).explanation).toBe(LATE_ADJ);
+  // Stored rows carry LRI…PDI isolates around English (bd-ek4vxb.6); the text itself is unchanged.
+  const bare = (t) => String(t).replace(/[\u2066-\u2069]/g, '');
+  expect(bare(rows.find((r) => bare(r.question_text) === PIC5.question).explanation)).toBe(LATE_ADJ);
   expect(adjacentFaults(lastMeta())).toEqual([expect.stringMatching(/URDU_ADJACENT_TERMS/)]);
   expect(lastMeta().final_repair).toEqual(expect.objectContaining({ status: 'unchanged', asked: [5] }));
 });
