@@ -16,7 +16,7 @@
  *                    voice note, her coach when the school has more than one; Send pings the coach
  *                    (dashboard/services/coach-visit-request.js) and she goes back to the card (303, ?coach=).
  *
- *   GET|POST /cr/:token/dispute  q377 / bd-vsel51: "Tell us what is not right": per indicator the DC's level, the level she
+ *   GET|POST /cr/:token/dispute  "Tell us what is not right": per indicator the DC's level, the level she
  *                    thinks is right, a reason, her words, the moment; or the whole report; one voice note. Behind
  *                    app_settings.report_dispute (off → 404, and the card carries no link: today's bytes). Stores one
  *                    report_disputes row (dashboard/services/report-dispute.js), read by the internal dashboard; no coach is

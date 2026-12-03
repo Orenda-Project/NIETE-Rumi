@@ -41,7 +41,8 @@ test('no score is written: the migration names no coaching_sessions or metrics c
 
 test('the rollback drops only the table', () => {
   const stmts = DOWN.split(';').map((s) => s.trim()).filter(Boolean);
-  expect(stmts).toEqual(['begin', 'drop table if exists report_disputes', 'commit']);
+  // No BEGIN/COMMIT: the migration runner's exec_sql refuses transaction control, and one call is one transaction.
+  expect(stmts).toEqual(['drop table if exists report_disputes']);
 });
 
 test('the fresh-install schema carries the table', () => {
