@@ -54,6 +54,7 @@ const AuthorGates = require('./quiz-author-gates');
 const Lp612Source = require('./lp612-quiz-source');
 const GatesV2 = require('./quiz-author-gates-v2');
 const ChildReasons = require('./transcript-quiz-child-reasons');
+const YoungClass = require('./transcript-quiz-young-class');
 const SloStamp = require('./quiz-slo-stamp');
 const Anchors = require('./quiz-anchors');
 const { completeJson } = require('./transcript-quiz-llm');
@@ -241,6 +242,8 @@ const SOFT_FAULT = new RegExp('^('
   // a sound question in an order the phone reads backwards. Repaired in place
   // (IN_PLACE_FAULT, below) and never a reason to send nothing.
   + '|q\\d+: URDU_ADJACENT_TERMS\\b'
+  // Grade 1-2 words (YOUNG_JARGON, URDU_LOOSE_ENGLISH, bd-ek4vxb.6): repaired in place.
+  + '|q\\d+: (YOUNG_JARGON|URDU_LOOSE_ENGLISH)\\b'
   // The same question asked twice in one quiz (DUPLICATE_QUESTION): the later
   // copy is rewritten in place (IN_PLACE_FAULT, below); a quiz whose repair
   // did not take still has seven sound questions and one repeat, and ships.
@@ -283,6 +286,7 @@ const ADDRESS_FAULT = /^q\d+: PEDAGOGY_GENDERED_CHILD\b/;
  * transcript_quiz.adjacent_terms.
  */
 const ADJACENT_FAULT = /^q\d+: URDU_ADJACENT_TERMS\b/;
+const YOUNG_FAULT = /^q\d+: (YOUNG_JARGON|URDU_LOOSE_ENGLISH)\b/;
 /**
  * A later question that asks what an earlier one already asks, with the same
  * answer (DUPLICATE_QUESTION — transcript-quiz-duplicates). The earlier
@@ -313,7 +317,7 @@ const LEAK_FAULT = /^q\d+: ANSWER_LEAK\b/;
 /** "The lesson mentioned…" (quiz_author_gates_v2): the framing changed in place, shipped if not. */
 const META_FAULT = /^q\d+: META_STEM\b/;
 /** A fault that is repaired IN PLACE and then shipped — never re-rolled, never dropped, never fatal. */
-const IN_PLACE_FAULT = new RegExp(`${ADDRESS_FAULT.source}|${ADJACENT_FAULT.source}|${DUPLICATE_FAULT.source}|${NAME_FAULT.source}|${TERM_SCRIPT_FAULT.source}|${LEAK_FAULT.source}|${META_FAULT.source}`);
+const IN_PLACE_FAULT = new RegExp(`${ADDRESS_FAULT.source}|${ADJACENT_FAULT.source}|${YOUNG_FAULT.source}|${DUPLICATE_FAULT.source}|${NAME_FAULT.source}|${TERM_SCRIPT_FAULT.source}|${LEAK_FAULT.source}|${META_FAULT.source}`);
 /**
  * SOFT WITH THE GATES ON. "SLOs uncovered" is a property of the SET: six sound
  * questions covering four of five objectives beat sending nothing (the 7 Sep
@@ -3324,7 +3328,7 @@ async function processQuiz(quizId, payload, flight) {
     }
     if (web.stats) meta.cost_usd = (meta.cost_usd || 0) + (web.stats.cost_usd || 0);
     await supabase.from('quiz_questions').delete().eq('quiz_id', quizId);
-    const { error: insErr } = await supabase.from('quiz_questions').insert(rows);
+    const { error: insErr } = await supabase.from('quiz_questions').insert(YoungClass.isolateRows(rows, language));
     if (insErr) throw new Error(`quiz_questions insert failed: ${insErr.message}`);
     // The teacher's summaries are the teacher's Urdu page too: each person the
     // digest recorded is written in the Urdu spelling there as well.
