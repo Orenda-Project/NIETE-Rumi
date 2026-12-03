@@ -1,0 +1,2 @@
+{"ts":"2026-12-03T09:34:36Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=registration,menu,training,lesson-plan,coaching,language,status,observe,attendance,child-test,fde-board-pattern spec_sync=true","sha":"7cc32131538a","branch":"sandbox","user":"Mah Noor"}
+{"ts":"2026-12-03T09:34:47Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"a467cdad-ee1f-461b-a476-d7dc0fae6751","sha":"7cc32131538a","branch":"sandbox","user":"Mah Noor"}
