@@ -1,1 +1,5 @@
 {"ts":"2026-12-03T16:16:57Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current engine=2.9.5","sha":"e782b24c4b57","branch":"bd-ehz254.28-14328","user":""}
+{"ts":"2026-12-03T16:17:06Z","hook":"post-commit","event":"armed","switch":"","detail":"features=web-quiz-child-page spec_sync=true","sha":"e782b24c4b57","branch":"bd-ehz254.28-14328","user":""}
+{"ts":"2026-12-03T16:17:17Z","hook":"post-commit","event":"armed","switch":"","detail":"features=web-quiz-child-page spec_sync=true","sha":"e782b24c4b57","branch":"bd-ehz254.28-14328","user":""}
+{"ts":"2026-12-03T16:17:29Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=web-quiz-child-page spec_sync=true","sha":"e782b24c4b57","branch":"bd-ehz254.28-14328","user":""}
+{"ts":"2026-12-03T16:17:46Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: web-quiz-child-page owe their Gherkin","sha":"e782b24c4b57","branch":"bd-ehz254.28-14328","user":""}
