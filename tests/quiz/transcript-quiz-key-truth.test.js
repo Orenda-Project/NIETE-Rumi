@@ -65,7 +65,7 @@ const QUIZ = {
 };
 const CTX = { language: 'ur', subject: 'maths', digest: P.DIGEST, nExpected: 8, lessonSummary: P.LESSON_SUMMARY, quizId: QID };
 
-const clean = (s) => String(s || '').replace(/[\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
+const clean = (s) => String(s || '').replace(/[\u200e\u200f\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
 
 /** The items a solver prompt asks about, read off its own item blocks. */
 function itemsIn(prompt) {
