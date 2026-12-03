@@ -119,7 +119,9 @@ function buildHeroReportHtml(vm) {
   const T = (s) => wrapLatin(esc(s));
 
   const n = vm.narrative || {};
-  // overall null (a v6 record with no numeric level, or a broken recording): no percentage is drawn anywhere.
+  // overall null (a v6 record with no numeric level, or a broken recording): no percentage is drawn anywhere. The footnote
+  // box (vm.partialNote, FDE only) adds its rule and its block only when there is a note, so a FICO page's HTML is byte for
+  // byte as before (bd-ra8xu.51).
   const score = vm.score || {};
   const peak = (vm.trend && vm.trend.length) ? Math.max(...vm.trend.map((t) => t.pct)) : score.overall;
   const marksLine = (score.marks != null && score.max != null) ? `${score.marks}/${score.max}${MARKS_WORD[lang] || ''}` : '';
@@ -280,8 +282,8 @@ ${evidenceBlock ? `
   .ev-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;font-weight:700;line-height:${RTL ? '1.8' : '1.4'}}
   .ev-n{min-width:0;overflow-wrap:anywhere}
   .ev-l{flex-shrink:0;font-weight:600;color:${P.mid}}
-  .ev-t{margin-top:3px;font-family:'Lexend',${NON_LATIN},sans-serif;font-size:12.5px;color:${P.note};line-height:${RTL ? '1.85' : '1.45'};unicode-bidi:plaintext;overflow-wrap:anywhere;word-break:break-word}` : ''}
-  .pnote{margin:12px 42px 0;padding:10px 14px;border-radius:8px;background:${P.footBorder};color:${P.note};font-size:12.5px;line-height:${RTL ? '1.7' : '1.5'}}
+  .ev-t{margin-top:3px;font-family:'Lexend',${NON_LATIN},sans-serif;font-size:12.5px;color:${P.note};line-height:${RTL ? '1.85' : '1.45'};unicode-bidi:plaintext;overflow-wrap:anywhere;word-break:break-word}` : ''}${vm.partialNote ? `
+  .pnote{margin:12px 42px 0;padding:10px 14px;border-radius:8px;background:${P.footBorder};color:${P.note};font-size:12.5px;line-height:${RTL ? '1.7' : '1.5'}}` : ''}
   .foot{display:flex;align-items:center;justify-content:space-between;padding:16px 42px 24px;margin-top:14px;border-top:1px solid ${P.footBorder};color:${P.faint};font-size:12px}
   .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:${P.deep};font-size:15px;font-family:'Lexend'}.brand img{width:30px}${vm.breakLongWords ? `
   /* bd-ra8xu.51 (FDE report only): a coach's note is typed by hand and can be one long run with no space (a held-down
@@ -327,8 +329,8 @@ ${evidenceBlock ? `
     ${(vm.trend && vm.trend.length >= 2) ? `<div class="journey"><div class="label">${T(C.journey(vm.trend.length))}</div>${ltrTrend(vm.trend, peak, P)}<div class="j-cap">${T(n.journey_note || '')}</div></div>` : ''}
     ${(vm.uptake && vm.uptake.asked) ? `<div class="uptake"><div class="label">${T(C.uptake_asked)}</div><div class="u-asked">${T(vm.uptake.asked)}</div><div class="u-line"><span class="upill ${esc(vm.uptake.status || 'unknown')}">${T(C['uptake_' + (vm.uptake.status || 'unknown')] || C.uptake_unknown)}</span>${T(vm.uptake.line || '')}</div></div>` : ''}
     ${vm.tryNext ? `<div class="try"><div class="label">${T(C.trynext)}</div><div class="try-text">${T(vm.tryNext)}</div></div>` : ''}${vm.videoStrip ? require('../video-reco/strip').stripHtml(vm.videoStrip, { language: vm.language, T, width: 794 }) : ''}
-    ${vm.partialNote ? `<div class="pnote">${T(vm.partialNote)}</div>` : ''}
-    <div class="foot"><div class="brand">${logo(A.logoNavy, '')}NIETE</div><div>${T(C.made(vm.teacherName || ''))}</div></div>
+    ${vm.partialNote ? `<div class="pnote">${T(vm.partialNote)}</div>
+    ` : ''}<div class="foot"><div class="brand">${logo(A.logoNavy, '')}NIETE</div><div>${T(C.made(vm.teacherName || ''))}</div></div>
   </div>
   </body></html>`;
 }
