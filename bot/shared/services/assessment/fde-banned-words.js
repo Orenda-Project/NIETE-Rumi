@@ -57,4 +57,48 @@ function bannedShortfall(examJson) {
   return [...out.values()];
 }
 
-module.exports = { BANNED_URDU, bannedHits, bannedShortfall };
+// Pig and pork words are allowed but kept rare (bd-5jmnfj.4.61; Amena 1 Dec: no ban, "just make sure there arent too
+// many of it all over"). Sandbox, Sep-Nov: 14 of 57 G1 English papers carried one; 10 of 14 Word Families picked "pig".
+const RARE_EN = /^(pigs?|piglets?|pork|hogs?|swine|bacon)$/i;
+const RARE_UR = new Set(['سور', 'سؤر', 'خنزیر'].map(norm));
+const RARE_RULE = ' Pig and pork words and pictures stay rare: at most one item on a paper uses one, and for an -ig word pick big, dig, fig or wig first.';
+const isRare = (t) => RARE_EN.test(t) || RARE_UR.has(t);
+const rareIn = (q) => [...new Set(strings(q, q.picture && q.picture.name ? [q.picture.name] : [])
+  .flatMap((text) => norm(text).split(/[^\p{L}\p{N}]+/u).filter(isRare).map((t) => t.toLowerCase())))];
+
+/** `{slot, reason:'rare', items}` for every item after the first that carries a pig/pork word (text or picture name). */
+function rareShortfall(examJson) {
+  const out = new Map();
+  let seen = 0;
+  for (const branch of ['seen', 'unseen']) {
+    for (const types of Object.values((examJson && examJson[branch]) || {})) {
+      for (const list of Object.values(types || {})) {
+        if (!Array.isArray(list)) continue;
+        for (const q of list) {
+          const words = q && typeof q === 'object' ? rareIn(q) : [];
+          if (!words.length || seen++ === 0) continue;
+          const r = out.get(q.slot) || { slot: q.slot, reason: 'rare', items: [] };
+          r.items.push(`${String(q.question || '').trim()} → ${words.join(', ')}`);
+          out.set(q.slot, r);
+        }
+      }
+    }
+  }
+  return [...out.values()];
+}
+
+/** Re-ask notes for 'banned' and 'rare' rows, given the pattern's slots by id. */
+function wordNotes(shortfall, slots) {
+  return shortfall.filter((f) => (f.reason === 'banned' || f.reason === 'rare') && slots.has(f.slot)).map((f) => {
+    const sl = slots.get(f.slot);
+    const label = sl.label_en || f.slot;
+    const list = f.items.map((i) => `- ${i}`).join('\n');
+    return f.reason === 'banned'
+      ? `${label} printed a rude word in these items (question → word):\n${list}\n`
+        + `Write ${label} again with no rude or crude word anywhere, and never split a word into parts that form a rude word. ${sl.prompt_rule}`
+      : `${label} used a pig or pork word that another item of this paper already uses (question → word):\n${list}\n`
+        + `Write ${label} again with other words: for an -ig word use big, dig, fig or wig. ${sl.prompt_rule}`;
+  });
+}
+
+module.exports = { BANNED_URDU, RARE_RULE, bannedHits, bannedShortfall, rareShortfall, wordNotes };
