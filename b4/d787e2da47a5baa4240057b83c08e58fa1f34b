@@ -1,2 +1,4 @@
 {"ts":"2026-12-03T04:02:51Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"b4d787e2da47","branch":"bd-ehz254.27-70355","user":""}
 {"ts":"2026-12-03T04:03:00Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"b4d787e2da47","branch":"bd-ehz254.27-70355","user":""}
+{"ts":"2026-12-03T04:03:36Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training spec_sync=true","sha":"b4d787e2da47","branch":"bd-ehz254.27-70355","user":""}
+{"ts":"2026-12-03T04:06:41Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (internal LLM reasoning-effort parameter for quiz making; no teacher-visible step changes)","sha":"b4d787e2da47","branch":"bd-ehz254.27-70355","user":""}
