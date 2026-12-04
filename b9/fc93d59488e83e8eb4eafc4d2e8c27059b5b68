@@ -1,0 +1,2 @@
+{"ts":"2026-12-04T05:18:42Z","hook":"post-commit","event":"armed","switch":"","detail":"features=coaching,language,observe spec_sync=true","sha":"b9fc93d59488","branch":"bd-1353.1-61171","user":""}
+{"ts":"2026-12-04T05:19:08Z","hook":"post-commit","event":"armed","switch":"","detail":"features=coaching,language,observe spec_sync=true","sha":"b9fc93d59488","branch":"bd-1353.1-61171","user":""}
