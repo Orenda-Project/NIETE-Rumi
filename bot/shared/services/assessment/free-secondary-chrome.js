@@ -31,7 +31,19 @@ function headingFor(examJson, type) {
   const name = String(type || '').trim().toLowerCase();
   const id = DATA.bucket_types[name] || (TYPES.find((t) => String(t.title_en).toLowerCase() === name) || {}).id;
   const t = TYPES.find((x) => x.id === id);
-  return (t && t.title_ur) || type;
+  // A G1-5 Urdu paper (forPaper) prints no English heading: the model's Urdu lead under it says what to do.
+  return (t && t.title_ur) || (examJson._urduHeadsOnly ? '' : type);
+}
+
+/**
+ * bd-mkrqoe — the paper as the chrome reads it. A G1-5 paper in an Urdu-medium subject (the renderer's
+ * right-to-left subjects) gets the Urdu chrome a G6-12 Urdu paper gets, and no English heading. A view
+ * only: the stored paper is not changed, and every other paper is returned as it is.
+ */
+function forPaper(examJson, { grade, rtl } = {}) {
+  const g = Number(grade);
+  if (!rtl || !(g >= 1 && g <= 5) || !examJson || examJson._paperLang) return examJson;
+  return { ...examJson, _paperLang: 'ur', _urduHeadsOnly: true };
 }
 
 /** The instruction lines: English as before; Urdu prints only the lines that have Urdu wording. */
@@ -41,6 +53,11 @@ function instructionsFor(examJson, base) {
   return DATA.instructions
     .filter((l) => l.ur && (!l.time || minutes > 0))
     .map((l) => l.ur.replace('{t}', String(minutes)));
+}
+
+/** A match table's two column heads; the Urdu pair is the one the G3/G4 board papers print (fde-mid-match.js). */
+function columnHeads(examJson) {
+  return require('./fde-mid-match').HEADS[isUrdu(examJson) ? 'ur' : 'en'];
 }
 
 function marksWord(examJson) {
@@ -56,4 +73,4 @@ function designPending() {
   return [...Object.values(DATA.labels), ...DATA.instructions].filter((e) => !e.ur).map((e) => e.en);
 }
 
-module.exports = { labelsFor, headingFor, instructionsFor, marksWord, css, designPending };
+module.exports = { forPaper, labelsFor, headingFor, columnHeads, instructionsFor, marksWord, css, designPending };
