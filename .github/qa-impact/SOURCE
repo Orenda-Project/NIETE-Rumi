@@ -1,4 +1,4 @@
-engine 2.9.1
+engine 2.11.0
 Copied from rumi-agent-home's E2E engine by .claude/qa/engine/bin/ci-copy.sh for the GitHub PR check.
 Do not edit here: change the engine, then re-run ci-copy.sh. --check says when this copy is behind.
 38a64c4b2806f872436834d422382410516cf54fd44f3526d0d72b87fe7a6f97  impact.py
@@ -12,4 +12,4 @@ cd83cb3db1c8cb31a38f20ec45e8180e359bd201476e9e84a39beea3f6b2a970  stale_text.py
 48ce1d5317557932d74467c9e12996b6ed100184380f060224ecdf3398ac15b2  tenants_lite.py
 70ca740751b46a08a69ab29122631ad80a7f7e2a68be6181f66d16aabce2b1ad  yaml_lite.py
 ad7de24813611f9991d369826e567f3aecb84c55cd6e0c43b4913c2ee5c50470  ledger.py
-31210270cd0097ea5eec34b903f76138561cdda1cc9a44258cbae08e045e7a05  check-scenario-coverage.py
+b229017398516c2bb44ef66b2e31a10401846e780c73757edd7501645fdc9c9b  check-scenario-coverage.py
