@@ -41,4 +41,4 @@ function midMatchStripKeys(slot, live, lang) {
   return midMatchKey(live, matchOrder(live.map(matchAnswer)), lang);
 }
 
-module.exports = { midMatchTable, midMatchKey, midMatchStripKeys, isMidMatch, letterOf };
+module.exports = { midMatchTable, midMatchKey, midMatchStripKeys, isMidMatch, letterOf, HEADS };
