@@ -1,0 +1,2 @@
+{"ts":"2026-12-04T10:58:11Z","hook":"post-commit","event":"armed","switch":"","detail":"features=attendance spec_sync=true","sha":"562f3ca6813d","branch":"bd-zrdvmi.105-81634","user":""}
+{"ts":"2026-12-04T10:58:31Z","hook":"post-commit","event":"armed","switch":"","detail":"features=attendance spec_sync=true","sha":"562f3ca6813d","branch":"bd-zrdvmi.105-81634","user":""}
