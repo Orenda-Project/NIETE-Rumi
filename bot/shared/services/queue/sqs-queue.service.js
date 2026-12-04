@@ -630,6 +630,15 @@ class SQSQueueService {
   }
 
   /**
+   * bd-upejat.211: hand a main-queue message back as a fresh copy (receive count 0) and delete the
+   * old one, so deploy hand-backs never walk a paper into the DLQ. Throws if the copy is not sent;
+   * the caller then uses releaseInFlightMessage. SQS only — the worker checks for it.
+   */
+  async handBackAsFresh(receiptHandle, body) {
+    return require('./fresh-handback').handBackAsFresh(this, receiptHandle, body);
+  }
+
+  /**
    * Return job to queue for retry
    * Job will become visible again after current visibility timeout expires
    *
