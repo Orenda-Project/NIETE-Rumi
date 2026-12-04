@@ -1,1 +1,3 @@
 {"ts":"2026-12-04T17:48:03Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current engine=2.11.0","sha":"4021a1cd03ae","branch":"bd-3w7nv-06220","user":""}
+{"ts":"2026-12-04T17:48:17Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,lesson-plan spec_sync=true","sha":"4021a1cd03ae","branch":"bd-3w7nv-06220","user":""}
+{"ts":"2026-12-04T17:48:39Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training,lesson-plan owe their Gherkin","sha":"4021a1cd03ae","branch":"bd-3w7nv-06220","user":""}
