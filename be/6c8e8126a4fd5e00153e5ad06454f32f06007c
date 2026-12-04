@@ -1,0 +1,2 @@
+{"ts":"2026-12-04T05:48:01Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,web-quiz-child-page spec_sync=true","sha":"be6c8e8126a4","branch":"bd-q8wt5e.20-60739","user":""}
+{"ts":"2026-12-04T05:48:38Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training,web-quiz-child-page owe their Gherkin","sha":"be6c8e8126a4","branch":"bd-q8wt5e.20-60739","user":""}
