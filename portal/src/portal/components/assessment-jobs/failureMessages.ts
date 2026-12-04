@@ -18,6 +18,7 @@ export const FAILURE_MESSAGE: Record<string, string> = {
   NO_QUESTIONS: "Sorry — we couldn't write questions from that chapter. Please try another.",
   RENDER_FAILED: "Sorry — we couldn't make the file. Please try again.",
   UPLOAD_FAILED: "Sorry — we couldn't save your paper. Please try again.",
+  STALLED: 'Sorry — making your paper stopped before it finished. Please try again.',
 };
 export const FAILURE_FALLBACK = 'Sorry — something went wrong making your paper. Please try again.';
 
