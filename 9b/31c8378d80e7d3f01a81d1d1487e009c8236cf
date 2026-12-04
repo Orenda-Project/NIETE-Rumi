@@ -2,3 +2,4 @@
 {"ts":"2026-12-01T04:45:34Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.7.1","sha":"9b31c8378d80","branch":"HEAD","user":"Mah Noor"}
 {"ts":"2026-12-02T05:03:48Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.9.2","sha":"9b31c8378d80","branch":"HEAD","user":"Mah Noor"}
 {"ts":"2026-12-03T06:20:03Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=ci-copy engine=2.9.5","sha":"9b31c8378d80","branch":"HEAD","user":"Mah Noor"}
+{"ts":"2026-12-04T06:26:24Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=ci-copy engine=2.11.0","sha":"9b31c8378d80","branch":"HEAD","user":"Mah Noor"}
