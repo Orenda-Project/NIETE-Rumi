@@ -83,6 +83,16 @@ describe('switch on', () => {
     jest.spyOn(AB, 'assignArm').mockReturnValue('b');
     expect(await field()).toEqual({});
   });
+  test('the local copy of the draw is unreachable (bd-b32z56.3): the card\'s default arm, no draw, nothing written', async () => {
+    seed({ flag: true, ledger: [{ test_id: 'ict-quiz-practice-door-r2', unit_id: KID, arm: 'b' }] });
+    jest.spyOn(AB, 'readRegistry').mockReturnValue(REG);
+    const draw = jest.spyOn(AB, 'assignArm').mockReturnValue('b');
+    const from = supabase.from;
+    supabase.from = (t) => { if (t === 'ab_assignment') throw new Error('fetch failed'); return from(t); };
+    expect(await field()).toEqual({});
+    expect(draw).not.toHaveBeenCalled();
+    expect(fake.db.ab_assignment).toHaveLength(1);
+  });
   test('a child recorded in B sees the door', async () => {
     seed({ flag: true, ledger: [{ test_id: 'ict-quiz-practice-door-r2', unit_id: KID, arm: 'b' }] });
     expect(await field()).toEqual({ practice_door: { rounds_left: 3 } });
