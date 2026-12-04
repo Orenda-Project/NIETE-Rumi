@@ -9740,6 +9740,7 @@ router.get('/config', async (req, res) => {
       lessonPlanOpen,
       observeLpFirstRaw,
       recordingRepairRaw,
+      lp612UrduOpenRaw,
     ] = await Promise.all([
       isAssessmentGeneratorEnabled(supabase),
       isPortalAssessmentEditingEnabled(supabase),
@@ -9823,6 +9824,8 @@ router.get('/config', async (req, res) => {
       isFlagEnabledForUser(supabase, 'portal_observe_lp_first', userId),
       // bd-8sr958 (queue #320) — damaged-recording check at the pick and "Recovering" on the lesson page; fail-closed.
       isFlagEnabled(supabase, RECORDING_REPAIR_KEY),
+      // bd-zrdvmi.108 — the Grade 6-12 lesson page's "In Urdu" button; per user, fail-closed.
+      isFlagEnabledForUser(supabase, 'portal_lp612_urdu_open', userId),
     ]);
     // bd-w0zbbe (production 16 Nov): a principal saw "Record your Teacher's Lesson" (portal_coach_observation and
     // portal_coach_v2 are true for everyone) while the API admits a principal only on the principal app, so every
@@ -9901,6 +9904,8 @@ router.get('/config', async (req, res) => {
         observeLpFirst: observeLpFirstRaw === true && lessonPlanOpen === true,
         // bd-q261rec (queue #261) — the recording is sent in pieces that resume after a drop (portal_upload_pieces).
         uploadPieces,
+        // bd-zrdvmi.108 — a Grade 6-12 plan can be opened in Urdu from its lesson page (portal_lp612_urdu_open).
+        lp612UrduOpen: lp612UrduOpenRaw === true,
       },
     });
   } catch (error) {
@@ -9953,6 +9958,7 @@ router.get('/config', async (req, res) => {
         recordingRepair: false,
         observeLpFirst: false,
         uploadPieces: false,
+        lp612UrduOpen: false,
         assessmentPageFit: false,
       },
       roleSwitchRoles: [],

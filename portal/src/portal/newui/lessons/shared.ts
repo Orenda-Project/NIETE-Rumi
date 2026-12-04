@@ -134,10 +134,10 @@ export function useOpenLesson() {
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
 
-  const open = useCallback(async (lesson: LpLesson, at: At, opts: { replace?: boolean } = {}) => {
+  const open = useCallback(async (lesson: LpLesson, at: At, opts: { replace?: boolean; lang?: 'ur' | 'en' } = {}) => {
     setBusy(true);
     try {
-      const r = await lessonPlans.open(lesson);
+      const r = await lessonPlans.open(lesson, opts.lang);
       if (r.state === 'ready') {
         const how = await openPlan(r.source, lesson.title, { crumb: LESSONS_COPY.crumb(lessonName(lesson)), replace: opts.replace });
         if (how === 'not_ready') toast({ title: LESSONS_COPY.notReady });
