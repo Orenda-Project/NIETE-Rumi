@@ -1641,6 +1641,17 @@ Redraw of the stored pictures: `06_Logs & Misc/Investigations/workspace/pk-ict/a
 
 **LOCAL-ONLY divergence** until upstream `lp_html/diagrams/types/` carries it.
 
+### 3.46 Worked and faded examples pack one step at a time — `lib/template.js` `blockAtoms()` (2026-12-04, bd-3w7nv)
+
+`worked_example` and `faded_example` with two or more steps are one packing atom per step, on the
+v8.1 YOU-DO `practice` precedent. Tag and prompt are glued to step 1; the result or answer rides with
+the last step; `<ol start>` keeps the numbering; `.exq.more` / `.exq.cont` (and `sp: 0`) join the pieces
+into one box. Why: on the G4 Ch9 corpus these were the tallest unsplittable atoms (faded_example median
+1,166 chars, max 2,141), and one that did not fit moved whole and stranded the rest of the page.
+Measured on `tests/lp612/__fixtures__/travel_poem_main_21nov.lp.json`: teach pages 5 → 4 (it was over the
+hard cap of 4), mean fill 82% → 89%; `v9_gate_base` unchanged. The same edit is made upstream in the
+skill's `lp_html/lib/template.js`.
+
 ## 4 · What was ported (not vendored) from the Python
 
 `bot/shared/services/lp612-author.service.js` ports the control flow of
