@@ -285,6 +285,24 @@ async function get(teacherId, lessonRef) {
  *   assessment, a subject under religious review or a lesson the catalog does not name. Throws on a read error.
  */
 async function nameOf(teacherId, lessonRef) {
+  const row = await ownLessonRow(teacherId, lessonRef);
+  if (!row || String(row.lesson_id || '').endsWith(ASSESSMENT_SUFFIX) || ReligiousHold.isHeldLesson(row)) return null;
+  const topic = offer().catalogTopic(row.lesson_id);
+  return topic ? { topic } : null;
+}
+
+/**
+ * Is this lesson of the teacher's held out of machine-written quizzes (Islamiyat, Urdu ch 1-3; lp-religious-hold)? The
+ * teacher home asks before "Quiz this" so a held lesson is answered `held`, with no "lesson unavailable" WhatsApp message
+ * to a teacher who is on the page (bd-fzyx0a). nameOf's reads; false for a lesson that is not hers. Throws on a read error.
+ */
+async function heldOf(teacherId, lessonRef) {
+  const row = await ownLessonRow(teacherId, lessonRef);
+  return Boolean(row && ReligiousHold.isHeldLesson(row));
+}
+
+/** A sent delivery of the teacher's (with its asset), else a K-5 plan she read in the app, by id; null if neither. */
+async function ownLessonRow(teacherId, lessonRef) {
   if (!teacherId || !lessonRef) return null;
   const [delivered, opened] = await Promise.all([
     supabase.from('niete_lp_downloads').select('id, lesson_id, asset_id, subject')
@@ -293,10 +311,7 @@ async function nameOf(teacherId, lessonRef) {
     AppOpens.viewerOpenLessonById(teacherId, lessonRef),
   ]);
   if (delivered.error) throw new Error(`lp lesson provider: download read failed — ${delivered.error.message || delivered.error}`);
-  const row = (delivered.data && delivered.data.asset_id ? delivered.data : null) || opened;
-  if (!row || String(row.lesson_id || '').endsWith(ASSESSMENT_SUFFIX) || ReligiousHold.isHeldLesson(row)) return null;
-  const topic = offer().catalogTopic(row.lesson_id);
-  return topic ? { topic } : null;
+  return (delivered.data && delivered.data.asset_id ? delivered.data : null) || opened || null;
 }
 
 /**
@@ -418,6 +433,7 @@ module.exports = {
   list,
   get,
   nameOf,
+  heldOf,
   nameReads: 2, // nameOf's reads, asked together: one round trip (logged with every name read)
   existingQuiz,
   start,
