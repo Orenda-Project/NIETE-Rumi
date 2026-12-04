@@ -880,6 +880,10 @@ class SQSCoachingWorker {
             });
           break;
         }
+        // bd-safqef.2: a child who answered every question but never reached the score is finished first, so the
+        // report counts them instead of showing them as not having played. Never throws. Called here, not inside
+        // generate, so the report service never requires the web quiz service (no require cycle).
+        await require('../shared/services/quiz/web-quiz-answered-finish').finishAnsweredFor(shareCodeId);
         await VideoQuizReport.generate(shareCodeId, { reason: 'scheduled' });
         break;
       }
