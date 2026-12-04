@@ -3,3 +3,4 @@
 {"ts":"2026-12-03T22:03:01Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"04e48bcaf61a","branch":"bd-83qvad.2-relay-logs","user":""}
 {"ts":"2026-12-03T22:03:20Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=portal-smoke spec_sync=true","sha":"04e48bcaf61a","branch":"bd-83qvad.2-relay-logs","user":""}
 {"ts":"2026-12-03T22:04:25Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"4958023f-8643-411f-95a1-cb5f2eeb0ac3","sha":"04e48bcaf61a","branch":"bd-83qvad.2-relay-logs","user":""}
+{"ts":"2026-12-04T01:08:19Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current engine=2.9.5","sha":"04e48bcaf61a","branch":"bd-83qvad.2-relay-logs","user":""}
