@@ -2393,8 +2393,9 @@ Feature: Web child quiz page on the portal
     Then right answers and praise are green, "not yet" is amber and stars are gold, never the brand's colour
     # wq.css semantic tokens (--right, --notyet, --star) are not overridden by the brand. @wip.
 
-  @T186 @api @quiz @web @wip @draft @config-gated @P2
+  @T186 @api @quiz @web @config-gated @P2
   Scenario: A deployment that names another brand gets that brand on every screen, with no NIETE left
+    # Verified on web (2026-12-04, run 20261204-062952-dfc52bc-mock-web, commit dfc52bc) — promoted by promote-auto
     Given app_settings "web_quiz_brand" is "rumi", or ORG_NAME (else BOT_NAME) names Rumi, e.g. "Rumi Education", and no setting is stored
     When a child opens a web quiz link
     Then the page wears the Rumi mark, navy and coral, and the Rumi link preview
