@@ -27,6 +27,7 @@ const { stemsBlock, applyStems } = require('./topics/stem-prompt');
 const { seenCategoryLine, keepSeenCategories } = require('./seen-categories');
 const SeenTypes = require('./seen-types');
 const UnseenFit = require('./unseen-type-fit'); // bd-gwk7wf.1
+const SeenGap = require('./seen-gap-fill'); // bd-mkrqoe
 const SeenPicked = require('./seen-picked');
 const PaperDiagram = require('./paper-diagram');
 const { capBlooms, appliesToGrade, APPLY_NOTE } = require('./bloom-ceiling');
@@ -656,6 +657,28 @@ async function fitUnseenTypes(examJson, plan, { ask, system, grade, subject, pag
   }
 }
 
+/**
+ * bd-mkrqoe — a Both paper whose book part came back short of its share: asked once more for the gap as
+ * new questions in her types, which the prompt already promised (seen-gap-fill.js). A failed call keeps
+ * the paper as it is.
+ */
+async function fillSeenGap(examJson, plan, { ask, system, contentSource, grade, subject, pageContent, pageReference, slos }) {
+  const extra = SeenGap.gapTypes({ plan, contentSource, examJson, count: countQuestions });
+  if (!extra.length) return;
+  const gap = extra.reduce((s, t) => s + t.count, 0);
+  try {
+    const texts = [];
+    _walkQuestions(examJson, (q) => texts.push(q.question || q.main_question));
+    const user = buildUserPrompt({ grade, subject, pageContent, pageReference, contentSource: 'unseen',
+      questionCount: gap, questionTypes: extra, slos }) + SeenGap.avoidLine(texts);
+    const res = await ask([system, { role: 'user', content: user }]);
+    const added = SeenGap.mergeExtra(examJson, extractJsonFromResponse(res?.choices?.[0]?.message?.content || ''), extra);
+    logToFile('[assessment] book gap filled with new questions', { gap, added });
+  } catch (err) {
+    logToFile('[assessment] book gap not filled', { gap, error: err.message });
+  }
+}
+
 async function generateExam(args) {
   const { grade, subject, pageContent, pageReference,
           contentSource = 'unseen', questionCount, questionTypes = [], includeAnswerKey = false,
@@ -770,6 +793,7 @@ async function generateExam(args) {
 
   // bd-gwk7wf.1 — her Unseen types at her counts, synonyms filed under her name, a dropped type asked once more.
   await fitUnseenTypes(examJson, plan, { ask, system: messages[0], grade, subject, pageContent, pageReference, slos });
+  await fillSeenGap(examJson, plan, { ask, system: messages[0], contentSource, grade, subject, pageContent, pageReference, slos });
 
   stripImageKeys(examJson);
   normaliseAnswers(examJson);

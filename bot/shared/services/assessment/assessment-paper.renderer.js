@@ -251,7 +251,8 @@ function renderQuestion(question, number, questionType, opts) {
     const a = question.column_a || [];
     const b = question.column_b || [];
     out.push(`<p><b>${number}.</b> ${esc(question.question)} ${marks}</p>`);
-    out.push('<table class="match"><tr><th>Column A</th><th>Column B</th></tr>');
+    const [colA, colB] = opts.columnHeads || ['Column A', 'Column B'];
+    out.push(`<table class="match"><tr><th>${esc(colA)}</th><th>${esc(colB)}</th></tr>`);
     // Pad to the longer column — dropping a row loses a question.
     for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
       out.push(`<tr><td>${esc(a[i] || '')}</td><td>${esc(b[i] || '')}</td></tr>`);
@@ -361,9 +362,11 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
   const rtl = isRtl(subject);
   // bd-nr8mrm: the fit step stored on the paper, so a re-print lays out the same.
   const fit = examJson?._print?.fit || null;
-  const opts = { includeAnswerKey: false, answerLines, marksWord: Chrome.marksWord(examJson), rtl,
+  // bd-mkrqoe: a G1-5 Urdu-medium paper reads its chrome in Urdu; a view, the stored paper is unchanged.
+  const chrome = Chrome.forPaper(examJson, { grade, rtl });
+  const opts = { includeAnswerKey: false, answerLines, marksWord: Chrome.marksWord(chrome), rtl, columnHeads: Chrome.columnHeads(chrome),
     trimLines: fit?.trimLines === true };
-  const L = Chrome.labelsFor(examJson);
+  const L = Chrome.labelsFor(chrome);
 
   const body = [];
   let number = 1;
@@ -378,9 +381,8 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
       // The model's schema has a catch-all bucket, and questions land in it
       // legitimately. "OTHER" printed as a section heading on a child's paper
       // says nothing — the shared instruction under it already does the work.
-      if (type && !GENERIC_TYPES.has(String(type).trim().toLowerCase())) {
-        body.push(`<h3 class="type">${esc(Chrome.headingFor(examJson, type))}</h3>`);
-      }
+      const head = type && !GENERIC_TYPES.has(String(type).trim().toLowerCase()) ? Chrome.headingFor(chrome, type) : '';
+      if (head) body.push(`<h3 class="type">${esc(head)}</h3>`);
       lastType = type;
       lastMain = null;
     }
@@ -452,7 +454,7 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
   table.match th { background: #f2f2f2; }
   .answer-space { margin: 5px 0 0 ${rtl ? '0' : '18px'}; }
   .answer-line { border-bottom: 1px solid #aaa; height: ${lineMm}mm; }
-  .answer { background: #eef7ee; border-${rtl ? 'right' : 'left'}: 3px solid #4a4; padding: 3px 7px; margin-top: 4px; font-size: 10.5pt; }${Chrome.css(examJson)}
+  .answer { background: #eef7ee; border-${rtl ? 'right' : 'left'}: 3px solid #4a4; padding: 3px 7px; margin-top: 4px; font-size: 10.5pt; }${Chrome.css(chrome)}
 </style>${compact || examJson?._print?.compact === true ? compactCss({ rtl }) : ''}${Fit.fitCss(fit)}</head>
 <body>
 ${schoolName ? `<div class="school">${esc(schoolName)}</div>` : ''}
@@ -463,11 +465,17 @@ ${sub ? `<div class="chapter">${sub}</div>` : ''}
   <tr><td class="k">${L.rollNo}</td><td></td><td class="k">${L.date}</td><td></td></tr>
 ${paperKind === 'topic' ? '' : `  <tr><td class="k">${L.totalMarks}</td><td>${totalMarks(questions)}</td><td class="k">${L.obtainedMarks}</td><td></td></tr>
 `}</table>
-<div class="instructions"><b>${L.instructions}</b>
-  <ol>${Chrome.instructionsFor(examJson, INSTRUCTIONS).map((i) => `<li>${esc(i)}</li>`).join('')}</ol>
-</div>
+${instructionsBox(L, Chrome.instructionsFor(chrome, INSTRUCTIONS))}
 ${body.join('\n')}
 </body></html>`;
+}
+
+/** The instructions box; none at all when the paper's language has no instruction line yet (bd-mkrqoe). */
+function instructionsBox(L, lines) {
+  if (!lines.length) return '';
+  return `<div class="instructions"><b>${L.instructions}</b>
+  <ol>${lines.map((i) => `<li>${esc(i)}</li>`).join('')}</ol>
+</div>`;
 }
 
 /** The text a question asks, short enough to sit beside its answer. */
