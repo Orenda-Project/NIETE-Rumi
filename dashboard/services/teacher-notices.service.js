@@ -52,6 +52,8 @@
 const { weekdayDeadline } = require('../lib/weekday-hours');
 // The assessment's own names for its subjects ("Science", "Maths"), as the paper list shows them.
 const { subjectLabel } = require('../../bot/shared/services/assessment/assessment-vocabulary');
+// The lessons held out of machine-written quizzes (Islamiyat, Urdu ch 1-3): never offered on the card (bd-fzyx0a).
+const { isHeldLesson } = require('../../bot/shared/services/quiz/lp-religious-hold');
 // Built-ins only (the bot's logger cannot load in the portal build).
 const telemetry = require('./telemetry.service');
 
@@ -387,7 +389,8 @@ async function quizOfferItem(query, userId, nowMs) {
     const quizzed = await query(QUIZZED_LESSONS_SQL, [userId, new Date(day.start).toISOString(), ids]);
     const done = new Set((quizzed.rows || []).map((r) => r.lesson_id));
     for (const { row, lessons } of candidates) {
-      const lesson = lessons.find((l) => !done.has(l.lessonId));
+      // a held lesson can never be quizzed: its tap would fail (bd-fzyx0a), so it is passed over like a quizzed one
+      const lesson = lessons.find((l) => !done.has(l.lessonId) && !isHeldLesson({ lesson_id: l.lessonId, subject: l.subject }));
       if (!lesson) continue;
       noteShown(row, day.date);
       const at = iso(row.updated_at || row.created_at);
