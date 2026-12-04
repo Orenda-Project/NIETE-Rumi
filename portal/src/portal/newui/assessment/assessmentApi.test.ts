@@ -27,17 +27,17 @@ afterEach(() => {
   delete (globalThis as { Capacitor?: unknown }).Capacitor;
 });
 
-describe("the server's twelve failure codes become short labels", () => {
+describe("the server's failure codes become short labels", () => {
   it("covers every code the old panel had a toast for", () => {
     expect([...FAILURE_CODES].sort()).toEqual([
       "BAD_JSON", "BOOK_NOT_FOUND", "CHAPTER_NOT_FOUND", "INVALID_PAGE_RANGE", "MODEL_UNAVAILABLE", "NO_CONTENT",
-      "NO_QUESTIONS", "PAGE_OUT_OF_RANGE", "RENDER_FAILED", "TOO_MANY_FLAWS", "TRUNCATED", "UPLOAD_FAILED",
+      "NO_QUESTIONS", "PAGE_OUT_OF_RANGE", "RENDER_FAILED", "STALLED", "TOO_MANY_FLAWS", "TRUNCATED", "UPLOAD_FAILED",
     ]);
   });
 
   it.each([
     "BOOK_NOT_FOUND", "CHAPTER_NOT_FOUND", "NO_CONTENT", "PAGE_OUT_OF_RANGE", "INVALID_PAGE_RANGE", "TRUNCATED",
-    "MODEL_UNAVAILABLE", "BAD_JSON", "NO_QUESTIONS", "RENDER_FAILED", "UPLOAD_FAILED",
+    "MODEL_UNAVAILABLE", "BAD_JSON", "NO_QUESTIONS", "RENDER_FAILED", "UPLOAD_FAILED", "STALLED",
   ])("%s is a label, not a sentence", (code) => {
     const label = failureLabel(code);
     expect(label).toBe(ASSESSMENT_COPY.failures[code as keyof typeof ASSESSMENT_COPY.failures]);

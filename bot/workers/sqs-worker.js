@@ -2144,6 +2144,8 @@ function startWorker() {
     recoverStaleLessonPlanRequests(),
     recoverStaleVideoRequests(),
     ExamGradingWorker.recoverStaleExamSessions(),
+    // bd-g2fsng: papers a dead run left `generating`/`queued` fail as STALLED, so the teacher can ask again.
+    require('../shared/services/assessment/paper-stall-sweep').failStalledPapers(),
   ]).then(() => {
     worker.start().catch((error) => {
       logToFile('❌ Fatal error in worker', {
@@ -2161,6 +2163,7 @@ function startWorker() {
         await recoverStaleLessonPlanRequests();
         await recoverStaleVideoRequests();
         await ExamGradingWorker.recoverStaleExamSessions();
+        await require('../shared/services/assessment/paper-stall-sweep').failStalledPapers();
       } catch (error) {
         logToFile('Error in periodic stale check', { error: error.message });
       }
