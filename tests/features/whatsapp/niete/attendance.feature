@@ -85,6 +85,15 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # → attendance-delivery.service.js:37 processAndDeliver (cumulative monthly
     # register → R2 → WhatsApp document).
 
+  @e2e @wip @flow @excel @destructive @content-driven @P1 @new
+  Scenario: The register message names the children marked absent and on leave
+    Given a teacher chose the tap marking method for a class
+    When I mark at least one student absent in the Flow and submit
+    Then the register document's message says "Absent today:" followed by the names of the students I marked absent
+    # ADDED 2026-12-04 (bd-zrdvmi.105, ICT Feedback sheet Attendance row 2): teachers forward this
+    # message to parents; it carried counts only. attendance-register-delivery.service buildCaption +
+    # attendance-caption-names.js; unit cover tests/attendance/register-caption-names.test.js.
+
   @e2e @wip @flow @excel @destructive @content-driven @P1
   Scenario: Tap-to-mark marks the absentees and delivers the register
     Given a teacher chose the tap marking method for a class
