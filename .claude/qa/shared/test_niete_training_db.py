@@ -201,6 +201,41 @@ def test_local_env_creds_come_from_env_vars_only():
                 os.environ[k] = v
 
 
+def _seed_class_quiz_rows(**flags):
+    """Run cmd_seed_class_quiz against a fake REST layer; return the quiz_questions rows it POSTs."""
+    import io, contextlib
+    posted = {}
+    def fake_req(method, path, creds, body=None, prefer=None):
+        table = path.split("/rest/v1/")[1].split("?")[0]
+        if method == "POST": posted.setdefault(table, []).extend(body or [])
+        if table == "quizzes" and method == "POST": return [{"id": "11111111-1111-4111-8111-111111111111"}], 201
+        if table == "quiz_share_codes": return [{"id": "22222222-2222-4222-8222-222222222222"}], 201
+        return None, 204
+    o_req, o_get, o_uid = t._req, t._get, t._uid
+    t._req = fake_req; t._get = lambda c, tbl, q: [{"name": "E2E Driver"}]; t._uid = lambda c, p: "u1"
+    try:
+        class A: phone = "923000000000"; restore = False; yes_write = True; broken_q = False; topic = None; child_prefix = None; language = flags.get("language", "ur"); media_language = flags.get("media_language", False)
+        with contextlib.redirect_stdout(io.StringIO()):
+            t.cmd_seed_class_quiz(("u", "k"), A())
+    finally:
+        t._req, t._get, t._uid = o_req, o_get, o_uid
+    return posted["quiz_questions"]
+
+
+def test_seed_class_quiz_media_language_stamps_rows_like_a_generated_quiz():
+    # bd-kbo9h0.31.11: a generated quiz's rows carry media.language (transcript-quiz-generate applyMedia), and the child's
+    # wrong-answer line is picked by it (video-quiz-render finishAnswerPhase vqWrongFallback). The seed wrote media NULL,
+    # so its Urdu quiz answered a wrong tap in English — a seed artifact, not what an Urdu child of a real quiz sees.
+    rows = _seed_class_quiz_rows(language="ur", media_language=True)
+    assert all((r["media"] or {}).get("language") == "ur" for r in rows), [r["media"] for r in rows]
+
+
+def test_seed_class_quiz_rows_unchanged_without_the_flag():
+    # training.cjs (T38-T58) seeds without the flag and is judged against today's rows: they must stay media NULL.
+    rows = _seed_class_quiz_rows(language="ur")
+    assert all(r["media"] is None for r in rows), [r["media"] for r in rows]
+
+
 class _FakeRest:
     """Records every write; answers reads from a {table: rows} map (filters on eq./like. only, which is all the
     commands below send). Stands in for _get/_req, the helper's one network boundary."""
