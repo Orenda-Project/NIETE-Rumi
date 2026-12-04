@@ -19,9 +19,11 @@ const Arm = require('./arm');
 const Cap = require('./cap');
 const Pool = require('./pool.repo');
 const Ledger = require('./ledger');
+const AbLog = require('../../ab-log-context');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const warn = (m) => logToFile(`⚠️ practice_door ${m}`);
+// Tagged with ab_test/ab_unit_id (+ ab_arm once drawn) from the scope or an explicit ctx (bd-ie63nx).
+const warn = (m, ctx = null) => logToFile(`⚠️ practice_door ${m}`, AbLog.tag(null, ctx));
 const abLog = (m) => logToFile(m);
 let registeredCache = null;
 
@@ -34,19 +36,20 @@ function registered() {
 }
 
 async function armOf(flag, studentId) {
+  const unit = { testId: Arm.TEST_ID, unitId: studentId };
   if (flag.forceB.has(studentId)) return 'b';
   const held = await Ledger.readArm(studentId);
   if (held === 'a' || held === 'b') return held;
   const devices = await Pool.devicesOf(studentId);
   const joined = Arm.inherit(await Ledger.readArmsOf(await Pool.childrenOn(devices, studentId)));
-  if (joined && joined.meet) warn('groups meet: children drawn into different arms share a phone');
+  if (joined && joined.meet) warn('groups meet: children drawn into different arms share a phone', unit);
   let arm; let key;
   if (joined) ({ arm, block: key } = joined);
   else {
     let bindings = [];
-    try { bindings = await Bindings.activeForChild(studentId); } catch (e) { warn(`bindings ${e.message}`); }
+    try { bindings = await Bindings.activeForChild(studentId); } catch (e) { warn(`bindings ${e.message}`, unit); }
     const g = Arm.groupKeyOf(bindings, studentId, devices);
-    if (g.fallback) warn('unit fallback: no phone binding or device, drawn on the child');
+    if (g.fallback) warn('unit fallback: no phone binding or device, drawn on the child', unit);
     key = g.key;
     arm = Arm.drawArm({ flag, studentId, groupKey: key, assign: (t) => AB.assignArm(t, { log: abLog }) });
   }
@@ -89,7 +92,8 @@ async function field(body = {}, out = {}, { now = new Date() } = {}) {
     if (!flag || !out || !out.score) return {};
     const ctx = await context(body.st, flag);
     if (!ctx || ctx.arm !== 'b') return {};
-    const left = await roundsLeft(ctx.s.student_id, now);
+    const ab = { testId: Arm.TEST_ID, arm: ctx.arm, unitId: ctx.s.student_id };
+    const left = await AbLog.run(ab, () => roundsLeft(ctx.s.student_id, now));
     return left > 0 ? { practice_door: { rounds_left: left } } : {};
   } catch (e) {
     warn(`field ${e.message}`);

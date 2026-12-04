@@ -19,9 +19,13 @@ const Round = require('./round');
 const Cap = require('./cap');
 const F = require('./freshness');
 const Videos = require('./videos');
+const AbLog = require('../../ab-log-context');
+const Arm = require('./arm');
 
 const MAX_PICKED = 3;
-const warn = (m) => logToFile(`⚠️ practice_door ${m}`);
+// Each line carries ab_test/ab_arm/ab_unit_id (bd-ie63nx): from the scope, or from ctx for a line outside it.
+const warn = (m, ctx = null) => logToFile(`⚠️ practice_door ${m}`, AbLog.tag(null, abOf(ctx)));
+const abOf = (ctx) => (ctx ? { testId: Arm.TEST_ID, arm: ctx.arm, unitId: ctx.s.student_id } : null);
 
 async function childOf(st) {
   const ctx = await Door.context(st);
@@ -67,37 +71,45 @@ async function build(ctx, picked, rows, left) {
 }
 
 async function start({ st, topics } = {}, { now = new Date() } = {}) {
+  let ctx = null;
   try {
-    const ctx = await childOf(st);
+    ctx = await childOf(st);
     if (!ctx) return null;
-    const rows = await Pool.practiceRows(ctx.s.student_id);
-    const left = Cap.ROUNDS_PER_DAY - Pool.roundsSince(rows, Cap.pktDayStart(now));
-    if (left <= 0) return { capped: true };
-    return await build(ctx, topics, rows, left);
+    return await AbLog.run(abOf(ctx), async () => {
+      const rows = await Pool.practiceRows(ctx.s.student_id);
+      const left = Cap.ROUNDS_PER_DAY - Pool.roundsSince(rows, Cap.pktDayStart(now));
+      if (left <= 0) return { capped: true };
+      return build(ctx, topics, rows, left);
+    });
   } catch (e) {
-    warn(`start ${e.message}`);
+    warn(`start ${e.message}`, ctx);
     return { short: true };
   }
 }
 
 async function finish({ st, round_id: roundId, answers } = {}) {
+  let ctx = null;
   try {
-    const ctx = await childOf(st);
+    ctx = await childOf(st);
     if (!ctx || !roundId) return null;
-    const row = await Pool.quizOf(roundId);
-    const meta = row && row.meta;
-    if (!row || row.quiz_source !== 'practice' || !meta || meta.kind !== 'practice' || meta.student_id !== ctx.s.student_id) return null;
-    if (meta.result) return meta.result;
-    const items = (meta.round && meta.round.items) || [];
-    const result = Round.grade(items, answers);
-    const video = Videos.forRound(ctx.quiz.grade, items, result);
-    if (video) result.video = video;
-    await Pool.updateRound(roundId, { meta: { ...meta, result } });
-    return result;
+    return await AbLog.run(abOf(ctx), () => graded(ctx, roundId, answers));
   } catch (e) {
-    warn(`finish ${e.message}`);
+    warn(`finish ${e.message}`, ctx);
     return null;
   }
+}
+
+async function graded(ctx, roundId, answers) {
+  const row = await Pool.quizOf(roundId);
+  const meta = row && row.meta;
+  if (!row || row.quiz_source !== 'practice' || !meta || meta.kind !== 'practice' || meta.student_id !== ctx.s.student_id) return null;
+  if (meta.result) return meta.result;
+  const items = (meta.round && meta.round.items) || [];
+  const result = Round.grade(items, answers);
+  const video = Videos.forRound(ctx.quiz.grade, items, result);
+  if (video) result.video = video;
+  await Pool.updateRound(roundId, { meta: { ...meta, result } });
+  return result;
 }
 
 module.exports = { MAX_PICKED, start, finish };

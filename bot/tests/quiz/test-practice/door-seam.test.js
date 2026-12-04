@@ -123,6 +123,15 @@ describe('switch on', () => {
     expect(lines.some((l) => /fallback/.test(l))).toBe(true);
     expect(lines.join('\n')).not.toContain(KID);
   });
+  test('draw-time lines carry the test and the child uuid as fields, no arm yet, and no id in the text (bd-ie63nx)', async () => {
+    seed({ flag: true });
+    jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [{ test_id: 'ict-quiz-practice-door-r2', flag_key: 'ab_quiz_practice_door', card_sha256: 'f'.repeat(64) }] });
+    jest.spyOn(AB, 'assignArm').mockReturnValue('b');
+    await field();
+    const fb = logToFile.mock.calls.find((c) => /practice_door unit fallback/.test(String(c[0])));
+    expect(fb[1]).toEqual({ ab_test: 'ict-quiz-practice-door-r2', ab_unit_id: KID });
+    expect(String(fb[0])).not.toContain(KID);
+  });
   test('a bound child draws by the phone group', async () => {
     seed({ flag: true, bindings: [{ id: 'b1', canonical_id: KID, phone_norm: 'n', phone_tomb: 'tomb-1', revoked_at: null, expires_at: '2027-01-01T00:00:00Z', bound_at: '2026-11-01T00:00:00Z' }] });
     jest.spyOn(AB, 'readRegistry').mockReturnValue({ ok: true, entries: [{ test_id: 'ict-quiz-practice-door-r2', flag_key: 'ab_quiz_practice_door', card_sha256: 'f'.repeat(64) }] });

@@ -6,9 +6,10 @@
  */
 const supabase = require('../../../config/supabase');
 const { logToFile } = require('../../../utils/logger');
+const AbLog = require('../../ab-log-context');
 const { TEST_ID } = require('./arm');
 
-const warn = (m) => logToFile(`⚠️ practice_door ledger ${m}`);
+const warn = (m) => logToFile(`⚠️ practice_door ledger ${m}`, AbLog.tag());
 
 async function readArm(studentId) {
   try {

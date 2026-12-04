@@ -128,3 +128,35 @@ describe('finish', () => {
     expect(roundsOf()[0].meta.result).toBeUndefined();
   });
 });
+
+describe('log lines carry the test, the arm and the child uuid (bd-ie63nx)', () => {
+  const { logToFile } = require('../../../shared/utils/logger');
+  const AB_FIELDS = { ab_test: 'ict-quiz-practice-door-r2', ab_arm: 'b', ab_unit_id: KID };
+  const doorLines = () => logToFile.mock.calls.filter((c) => /practice_door /.test(String(c[0])));
+  beforeEach(() => logToFile.mockClear());
+  test('a short round: "practice_door short" with the arm fields, no id in the text', async () => {
+    seed({ bank: [{ subject: 'English', question_statement: 'Which word in sentence p1 is a naming word?' }],
+      pool: ['p1', 'p2', 'p3', 'p4', 'p5'].map((q) => qq(q, 'zA', 'S1')) });
+    await Practice.start({ st, topics: [] }, { now: NOW });
+    const short = doorLines().find((c) => /practice_door short/.test(c[0]));
+    expect(short[1]).toMatchObject(AB_FIELDS);
+    expect(String(short[0])).not.toContain(KID);
+  });
+  test('a pool read that fails inside the round is tagged too', async () => {
+    seed();
+    const from = supabase.from;
+    supabase.from = (t) => { if (t === 'exam_question_bank') throw new Error('down'); return from(t); };
+    await Practice.start({ st, topics: [] }, { now: NOW });
+    const lines = doorLines();
+    expect(lines.length).toBeGreaterThan(0);
+    lines.forEach((c) => expect(c[1]).toMatchObject(AB_FIELDS));
+  });
+  test('a finish that throws: "practice_door finish" with the arm fields', async () => {
+    seed();
+    const r = await Practice.start({ st, topics: [] }, { now: NOW });
+    jest.spyOn(Pool, 'updateRound').mockRejectedValueOnce(new Error('down'));
+    expect(await Practice.finish({ st, round_id: r.round_id, answers: {} })).toBeNull();
+    const fin = doorLines().find((c) => /practice_door finish/.test(c[0]));
+    expect(fin[1]).toMatchObject(AB_FIELDS);
+  });
+});
