@@ -301,26 +301,31 @@ describe('3 · what counts as something wrong', () => {
 
 // ── 4 · quiet hours ──────────────────────────────────────────────────────────
 
-describe('4 · summaries at the even PKT hours 08–22, never overnight', () => {
+describe('4 · summaries at 08:00 and 16:00 PKT only, never overnight', () => {
   test.each([
     [pkt(7, 30), null],
     [pkt(8, 5), '08'],
     [pkt(9, 59), '08'],
-    [pkt(10, 0), '10'],
-    [pkt(22, 10), '22'],
-    [pkt(23, 50), '22'],
+    [pkt(10, 0), '08'],
+    [pkt(15, 59), '08'],
+    [pkt(16, 0), '16'],
+    [pkt(22, 10), '16'],
+    [pkt(23, 50), '16'],
     [pkt(0, 30, 25), null],
   ])('%s → slot %s', (now, hour) => {
     const slot = W.slotFor(now);
     expect(slot ? slot.hour : null).toBe(hour);
   });
 
-  test('the 08:00 summary covers the night since 22:00; every other covers two hours', () => {
+  test('two a day: 08:00 covers 16:00 yesterday→08:00, 16:00 covers the school day 08:00→16:00', () => {
     const morning = W.slotFor(pkt(8, 5));
-    expect(morning.end - morning.start).toBe(10 * H);
-    const noon = W.slotFor(pkt(12, 20));
-    expect(noon.end - noon.start).toBe(2 * H);
-    expect(noon.end.getTime()).toBe(pkt(12, 0).getTime());
+    expect(morning.hour).toBe('08');
+    expect(morning.end - morning.start).toBe(16 * H);
+    expect(morning.end.getTime()).toBe(pkt(8, 0).getTime());
+    const afternoon = W.slotFor(pkt(16, 20));
+    expect(afternoon.hour).toBe('16');
+    expect(afternoon.end - afternoon.start).toBe(8 * H);
+    expect(afternoon.end.getTime()).toBe(pkt(16, 0).getTime());
   });
 });
 
@@ -458,7 +463,7 @@ describe('4b · summaries: once per slot, never overnight, alerts folded in', ()
     await W.run({ now: pkt(10, 20), ...d2 });
     expect(d1.post).toHaveBeenCalledTimes(1);
     expect(d2.post).not.toHaveBeenCalled();
-    expect(d1.post.mock.calls[0][0]).toMatch(/08:00–10:00 PKT/);
+    expect(d1.post.mock.calls[0][0]).toMatch(/16:00–08:00 PKT/);
   });
 
   test('overnight: no summary, and a clean tick posts nothing at all', async () => {
