@@ -2,3 +2,4 @@
 {"ts":"2026-12-02T03:43:04Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"ba6b109fc39a","branch":"HEAD","user":""}
 {"ts":"2026-12-03T01:49:26Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"ba6b109fc39a","branch":"HEAD","user":""}
 {"ts":"2026-12-04T01:25:27Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.9.5","sha":"ba6b109fc39a","branch":"HEAD","user":""}
+{"ts":"2026-12-04T01:25:28Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.9.5","sha":"ba6b109fc39a","branch":"HEAD","user":""}
