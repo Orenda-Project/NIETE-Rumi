@@ -338,6 +338,14 @@ function verdictFor(counts, incidents = [], stream) {
 
 const STREAM_NAME = { transcript: 'Recordings', lp: 'Lesson plans' };
 const short = (id) => String(id).slice(0, 8);
+/**
+ * A send that failed ONLY because her 24h WhatsApp window was shut (reason `window_closed`) is an
+ * expected constraint for an inactive teacher, not an incident — it still shows in the summary's
+ * "link not delivered" count. True iff there are reasons and every one is window_closed; an empty
+ * or unknown reason set is treated as a real failure and still alerts.
+ */
+const onlyWindowClosed = (reasons = []) =>
+  reasons.length > 0 && reasons.every((r) => String(r).split(':')[0] === 'window_closed');
 function idList(ids, cfg) {
   const shown = ids.slice(0, cfg.idsShown).map(short).join(', ');
   return ids.length > cfg.idsShown ? `${shown} +${ids.length - cfg.idsShown} more` : shown;
@@ -431,7 +439,8 @@ function findIncidents(data = {}, now = new Date(), cfg = DEFAULTS) {
     });
   }
 
-  const sendFailed = quizzes.filter((e) => e.last.send_failed >= lookback);
+  const sendFailed = quizzes.filter((e) => e.last.send_failed >= lookback
+    && !onlyWindowClosed(e.reasons.send_failed));
   for (const [stream, list] of Object.entries(groupByStream(sendFailed))) {
     const reasons = [...new Set(list.flatMap((e) => e.reasons.send_failed || []))].join(', ') || 'unknown';
     out.push({
