@@ -1,0 +1,3 @@
+{"ts":"2026-12-04T02:35:26Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe spec_sync=true","sha":"468d4b916a77","branch":"bd-upejat.211-fresh-handback","user":""}
+{"ts":"2026-12-04T02:35:40Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: registration,menu,training,lesson-plan,coaching,language,status,observe owe their Gherkin","sha":"468d4b916a77","branch":"bd-upejat.211-fresh-handback","user":""}
+{"ts":"2026-12-04T02:35:40Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe spec_sync=true","sha":"468d4b916a77","branch":"bd-upejat.211-fresh-handback","user":""}
