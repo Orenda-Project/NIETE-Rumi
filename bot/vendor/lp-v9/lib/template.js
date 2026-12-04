@@ -638,6 +638,10 @@ p{ font-size:18px; }
 .exq h4{ font-size:18px; color:var(--navy); margin-top:var(--sp-1); line-height:${rtl ? "1.85" : "1.45"}; }
 .exq .prompt{ font-size:18px; margin-top:var(--sp-1); }
 .exq ol{ margin:var(--sp-1) 0 0; padding-${start}:21px; }
+/* bd-3w7nv: one example split per step still reads as one box. */
+.exq.more{ border-bottom-width:0; border-bottom-left-radius:0; border-bottom-right-radius:0; padding-bottom:0; }
+.exq.cont{ border-top-width:0; border-top-left-radius:0; border-top-right-radius:0; padding-top:0; }
+.exq.cont ol{ margin-top:0; }
 .exq ol li{ font-size:18px; margin:0; }
 .exq .res{ margin-top:var(--sp-1); font-size:18px; color:var(--leaf); font-weight:700; }
 .pr .tag{ display:inline-block; font-size:14px; font-weight:800; letter-spacing:.08em;
@@ -1899,6 +1903,25 @@ function page1(doc, ctx, secIndex) {
         out.push({ html: `<div class="blk pr"><div class="items">${blk.practiceItem(b.items[i], i)}</div></div>`, sp: 1 });
       }
       return out;
+    }
+    if ((b.type === "worked_example" || b.type === "faded_example") && Array.isArray(b.steps) && b.steps.length >= 2) {
+      // VENDOR DIVERGENCE (SYNC.md §3, bd-3w7nv): ONE ATOM PER STEP, on the practice precedent above.
+      // As one atom these were the tallest blocks on the G4 Ch9 corpus (faded_example median 1,166
+      // chars, max 2,141); one that did not fit moved whole and stranded the rest of the page. The
+      // tag and prompt stay with step 1 (glued, so a page never ends on them), the result or answer
+      // with the last step; the pieces join into one box (.exq.more / .exq.cont, no gap: sp 0) and
+      // the list keeps counting (<ol start>).
+      const we = b.type === "faded_example";
+      const tail = we ? (b.answer ? `<div class="res">${esc(L.answer)}: ${rich(b.answer)}</div>` : "")
+        : (b.result ? `<div class="res">${rich(b.result)}</div>` : "");
+      const last = b.steps.length - 1;
+      return b.steps.map((s, i) => ({
+        html: `<div class="blk exq${we ? " we" : ""}${i ? " cont" : ""}${i < last ? " more" : ""}">${i === 0
+          ? `<span class="tag">${rich(b.title || (we ? L.faded : L.worked))}</span>
+          ${b.prompt ? `<div class="prompt">${rich(b.prompt)}</div>` : ""}` : ""}
+          <ol${i ? ` start="${i + 1}"` : ""}><li>${rich(s)}</li></ol>${i === last ? tail : ""}</div>`,
+        sp: i === 0 ? 2 : 0, glue: i === 0,
+      }));
     }
     const loud = (b.type === "ask" && b.hook) || LOUD.has(b.type);
     return [{ html: blk(b, colPx), sp: loud ? 3 : 2 }];
