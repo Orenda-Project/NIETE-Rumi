@@ -300,6 +300,7 @@ Feature: Web child quiz page on the portal
   @WQ038 @T490
   Scenario: "Not <first>?" on a phone holding one child's open quiz never continues it as another child
     Given identity v2 is on and a phone remembers "Tooba" and "Yusra" of class "4-A"
+    And own-card resume is on (app_settings web_quiz_own_resume, bd-q8wt5e.20)
     And Tooba's quiz is open on this phone with 2 questions answered
     When Yusra taps "Not Tooba?", types "Yusra" and taps "Yes" on "Are you Yusra?"
     Then a new quiz starts for Yusra at question 1
