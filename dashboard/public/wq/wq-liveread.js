@@ -256,18 +256,18 @@
       micAsk: 'Tap the button so Jugnu can hear you read.', micGo: 'Start reading', chrome: 'Open in Chrome', listen: 'Listen with Jugnu instead',
       notNow: 'Not now, just listen', stop: 'Stop for now', grownUps: 'For grown-ups', okListen: 'That\'s OK, let\'s listen with Jugnu.',
       osAsk: 'When the phone asks, tap Allow.', rest: 'Jugnu\'s ears need a rest. Let\'s listen to this one together!',
-      facts: 'The voice is heard only to light up the words as they are read. On a story page nothing is kept. “Not now, just listen” works at any time.',
+      facts: 'While the child reads, the voice goes to Soniox, a speech company, only to light up the words. Jugnu keeps no recording of a story page. “Not now, just listen” works at any time.',
       // the microphone notice (once per child per phone, the first reading with the microphone anywhere): keep = Jugnu keeps
       // its passage recordings (web_quiz_challenge_keep_audio; no automatic deletion; STOP removes the phone link only)
-      noticeKept: 'For grown-ups: Jugnu keeps the recordings of its reading passages, with no end date yet. Only the people who make Jugnu can listen, to help Jugnu hear children better. Story pages are never kept. Sending STOP on WhatsApp removes this phone number; recordings already kept stay.',
-      noticeNone: 'Nothing is kept. Jugnu listens only while you read.' },
+      noticeKept: 'For grown-ups: Jugnu keeps the recordings of its reading passages, with no end date yet. Only the people who make Jugnu can listen, to help Jugnu hear children better. Story pages are never kept. While the child reads, the voice goes to Soniox, a speech company, to hear the words. Sending STOP on WhatsApp removes this phone number; recordings already kept stay.',
+      noticeNone: 'For grown-ups: while the child reads, the voice goes to Soniox, a speech company, so Jugnu can light up the words. Jugnu does not keep the recording.' },
     ur: { done: 'میں نے پڑھ لیا', doneAsk: 'ہو گیا؟', checking: 'آپ کی آواز سنی جا رہی ہے…', readNow: 'اونچی آواز میں پڑھیں!', keepGoing: 'پڑھتے رہیں!', wellRead: 'بہت خوب پڑھا!',
       micAsk: 'بٹن دبائیں تاکہ جگنو آپ کو پڑھتے ہوئے سن سکے۔', micGo: 'پڑھنا شروع کریں', chrome: 'کروم میں کھولیں', listen: 'جگنو سے سن لیں',
       notNow: 'ابھی نہیں، صرف سنیں', stop: 'ابھی کے لیے بس', grownUps: 'بڑوں کے لیے', okListen: 'کوئی بات نہیں۔ آئیں، جگنو سے سنتے ہیں۔',
       osAsk: 'جب فون پوچھے تو «اجازت دیں» (\u2066Allow\u2069) دبائیں۔', rest: 'جگنو کے کانوں کو اب تھوڑا آرام چاہیے۔ آئیں، یہ کہانی مل کر سنتے ہیں!',
-      facts: 'آواز صرف پڑھتے وقت الفاظ کو روشن کرنے کے لیے سنی جاتی ہے۔ کہانی کے صفحے پر کچھ بھی رکھا نہیں جاتا۔ «ابھی نہیں، صرف سنیں» کسی بھی وقت دبا سکتے ہیں۔',
-      noticeKept: 'بڑوں کے لیے: جگنو کی عبارتیں پڑھتے وقت جو ریکارڈنگ ہوتی ہے، وہ جگنو رکھتا ہے، اور ابھی یہ طے نہیں کہ کب تک رکھے گا۔ یہ ریکارڈنگ صرف جگنو بنانے والے لوگ سن سکتے ہیں۔ وہ اسے اس لیے سنتے ہیں تاکہ جگنو بچوں کی آواز بہتر سمجھ سکے۔ کہانی کے صفحوں کی ریکارڈنگ کبھی نہیں رکھی جاتی۔ واٹس\u00a0ایپ پر \u2066STOP\u2069 بھیجنے سے یہ فون نمبر ہٹا دیا جاتا ہے، لیکن جو ریکارڈنگ پہلے سے رکھی جا چکی ہے وہ موجود رہتی ہے۔',
-      noticeNone: 'کچھ بھی نہیں رکھا جاتا۔ جگنو صرف اسی وقت سنتا ہے جب آپ پڑھ رہے ہوں۔' },
+      facts: 'پڑھتے وقت آواز \u2066Soniox\u2069 نامی ایک کمپنی کو بھیجی جاتی ہے جو آواز سے الفاظ پہچانتی ہے، صرف اس لیے کہ الفاظ روشن ہو سکیں۔ کہانی کے صفحے کی کوئی ریکارڈنگ جگنو نہیں رکھتا۔ «ابھی نہیں، صرف سنیں» کسی بھی وقت دبا سکتے ہیں۔',
+      noticeKept: 'بڑوں کے لیے: جگنو کی عبارتیں پڑھتے وقت جو ریکارڈنگ ہوتی ہے، وہ جگنو رکھتا ہے، اور ابھی یہ طے نہیں کہ کب تک رکھے گا۔ یہ ریکارڈنگ صرف جگنو بنانے والے لوگ سن سکتے ہیں۔ وہ اسے اس لیے سنتے ہیں تاکہ جگنو بچوں کی آواز بہتر سمجھ سکے۔ کہانی کے صفحوں کی ریکارڈنگ کبھی نہیں رکھی جاتی۔ پڑھتے وقت آواز \u2066Soniox\u2069 نامی ایک کمپنی کو بھیجی جاتی ہے جو آواز سے الفاظ پہچانتی ہے۔ واٹس\u00a0ایپ پر \u2066STOP\u2069 بھیجنے سے یہ فون نمبر ہٹا دیا جاتا ہے، لیکن جو ریکارڈنگ پہلے سے رکھی جا چکی ہے وہ موجود رہتی ہے۔',
+      noticeNone: 'بڑوں کے لیے: پڑھتے وقت آواز \u2066Soniox\u2069 نامی ایک کمپنی کو بھیجی جاتی ہے جو آواز سے الفاظ پہچانتی ہے، تاکہ جگنو الفاظ روشن کر سکے۔ جگنو یہ ریکارڈنگ نہیں رکھتا۔' },
   };
   // the controls' glyphs are drawn, never a font character (a ✓ or an emoji falls into the Nastaliq face)
   var TICK = '<svg class="lr-tick" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -284,10 +284,10 @@
 
   // ── the microphone notice: ONE mark per child per phone (wq_notice_v:<chip>, the key the Trail's notice keeps), shown on
   //    the first reading with the microphone wherever it is — the storybook's sheet or Jugnu's passage — never again. The
-  //    mark says which words were shown: a kept notice covers everything; a "nothing kept" one does not cover a kept one.
+  //    mark says which words were shown: a kept notice covers everything; a "Jugnu does not keep it" one does not cover a kept one.
   var NOTICE_KEY = 'wq_notice_v:';
-  var NOTICE_KEPT = 'lr3k';
-  var NOTICE_NONE = 'lr3n';
+  var NOTICE_KEPT = 'lr4k';   // lr4: the words now name Soniox (bd-i7b04v), so a child who saw lr3 sees them once more
+  var NOTICE_NONE = 'lr4n';
   function noticeSeen(kid, keep) {
     if (!kid) return false;
     var v = null;
