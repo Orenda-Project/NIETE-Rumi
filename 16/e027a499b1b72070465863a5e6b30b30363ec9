@@ -1,1 +1,4 @@
 {"ts":"2026-12-04T09:02:05Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.11.0","sha":"16e027a499b1","branch":"bd-03je5l-fln-used","user":""}
+{"ts":"2026-12-04T09:02:12Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-login,teacher-lessons,portal-smoke spec_sync=true","sha":"16e027a499b1","branch":"bd-03je5l-fln-used","user":""}
+{"ts":"2026-12-04T09:02:20Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-login,teacher-lessons,portal-smoke spec_sync=true","sha":"16e027a499b1","branch":"bd-03je5l-fln-used","user":""}
+{"ts":"2026-12-04T09:02:37Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-03je5l-fln-used: portal-login web lane spec: NOT UPDATED e2e: missing;teacher-lessons web lane spec: NOT UPDATED e2e: missing","sha":"16e027a499b1","branch":"bd-03je5l-fln-used","user":""}
