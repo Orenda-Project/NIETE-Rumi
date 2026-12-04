@@ -132,7 +132,7 @@ function logDbError(what, error, extra = {}) {
  * which lessons the ask was about — the record of what the teacher was asked
  * disappears at exactly the moment somebody is investigating why.
  */
-async function patchRow(id, patch, contextPatch = null, guard = null) {
+async function patchRow(id, patch, contextPatch = null, guard = null, extraGuard = null) {
   let context;
   if (contextPatch) {
     const { data, error } = await supabase.from(TABLE).select('context').eq('id', id).maybeSingle();
@@ -149,6 +149,7 @@ async function patchRow(id, patch, contextPatch = null, guard = null) {
     updated_at: nowIso(),
   }).eq('id', id);
   if (guard) q = q.eq(guard[0], guard[1]);
+  if (extraGuard) q = q.eq(extraGuard[0], extraGuard[1]);
 
   const { data: updated, error } = await q.select();
   if (error) {
@@ -309,7 +310,7 @@ async function expireStuck({
   const cutoff = new Date(at.getTime() - olderThanMinutes * 60 * 1000).toISOString();
 
   const { data: stuck, error } = await supabase.from(TABLE)
-    .select('id, kind, context')
+    .select('id, kind, context, updated_at')
     .eq('status', STATUS.SENDING)
     .lt('updated_at', cutoff)
     .order('updated_at', { ascending: true })
@@ -324,9 +325,12 @@ async function expireStuck({
   let requeued = 0;
   for (const row of stuck || []) {
     const ctx = row.context || {};
+    // bd-bkz5cu: also guard on the updated_at we selected. Replicas tick together after a deploy; a status-only
+    // guard let one replica's late write requeue a row another had just re-claimed and started: sent twice.
+    const unchanged = ['updated_at', row.updated_at];
     if (requeueKinds.includes(row.kind) && !ctx.send_started_at && !ctx.requeued_at) {
       if (await patchRow(row.id, { status: STATUS.PENDING }, { requeued_at: at.toISOString() },
-        ['status', STATUS.SENDING])) requeued += 1;
+        ['status', STATUS.SENDING], unchanged)) requeued += 1;
       continue;
     }
     const ok = await patchRow(
@@ -334,6 +338,7 @@ async function expireStuck({
       { status: STATUS.FAILED },
       { error: 'stuck_sending' },
       ['status', STATUS.SENDING],
+      unchanged,
     );
     if (ok) expired += 1;
   }
