@@ -98,7 +98,12 @@ export type SchoolCardData = {
   /** `teachers` is the level's when a level is asked for; `roster` (bd-ewbzns.1) is always the whole school's (everyone
    *  Manage acts on, principals too). `principals` (bd-17v39c.4.15): the school's principals, A to Z, never counted as
    *  teachers; [] when none is recorded; absent from an older server (then the card names none and claims nothing). */
-  school: { emis: string; name: string; teachers: number; roster?: number; lastVisitDaysAgo: number | null; principals?: SchoolPrincipal[] };
+  school: {
+    emis: string; name: string; teachers: number; roster?: number; lastVisitDaysAgo: number | null; principals?: SchoolPrincipal[];
+    /** bd-e6gbqj — only where principals teach (the server's region switch is on): how many of `teachers` are principals,
+     *  each a row tagged `isPrincipal`. Absent = none counted (every other region, and the switch off). */
+    principalsInStaff?: number;
+  };
   period: Period;
   /** bd-17v39c.4.13 — absent from an older server: every number then reads "—". */
   overview?: Overview;

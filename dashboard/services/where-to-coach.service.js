@@ -88,7 +88,7 @@ function medianOf(counts) {
 }
 
 /** Her NIETE-use check-in cards (see the header). */
-async function checkinOf(query, coachId, teacher, period, events, dcCount) {
+async function checkinOf(query, coachId, teacher, period, events, dcCount, opts = {}) {
   const inP = (list) => list.filter((e) => P.inPeriod(period, e.day)).length;
   const usage = { dc: dcCount, lp: inP(events.lp), training: inP(events.training), papers: inP(events.papers) };
   const items = [];
@@ -100,7 +100,7 @@ async function checkinOf(query, coachId, teacher, period, events, dcCount) {
 
   if (usage.lp === 0) card('lp', 'none');
   else {
-    const ctx = teacher.emis ? await I.schoolContext(query, coachId, String(teacher.emis)) : null;
+    const ctx = teacher.emis ? await I.schoolContext(query, coachId, String(teacher.emis), undefined, { principalRegions: opts.principalRegions }) : null;
     if (ctx && ctx.teachers.length) {
       const ids = ctx.teachers.map((t) => t.id);
       const b = P.boundsOf(period);
@@ -175,13 +175,13 @@ async function getWhereToCoach(query, coachId, ext, opts = {}) {
     lastAdvice,
     reports,
     moreReports: Math.max(0, dc.length - LIST_MAX),
-    checkin: await checkinOf(query, coachId, teacher, period, events, dc.length),
+    checkin: await checkinOf(query, coachId, teacher, period, events, dc.length, opts),
   };
 }
 
 /** GET /coach/school/:emis/first */
 async function getCoachFirst(query, coachId, emis, opts = {}) {
-  const ctx = await I.schoolContext(query, coachId, emis, opts.level);
+  const ctx = await I.schoolContext(query, coachId, emis, opts.level, { principalRegions: opts.principalRegions });
   if (!ctx) return null;
   const period = I.resolvePeriod(opts);
   const today = opts.today || karachiToday();
