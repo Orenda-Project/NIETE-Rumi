@@ -9,3 +9,4 @@
 {"ts":"2026-12-01T10:06:41Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=session-hooks,ci-copy engine=2.9.1","sha":"f61621d9ab56","branch":"bd-ehz254.25-main","user":""}
 {"ts":"2026-12-02T03:42:41Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"f61621d9ab56","branch":"bd-ehz254.25-main","user":""}
 {"ts":"2026-12-03T01:22:12Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"f61621d9ab56","branch":"bd-ehz254.25-main","user":""}
+{"ts":"2026-12-04T01:08:25Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.9.5","sha":"f61621d9ab56","branch":"bd-ehz254.25-main","user":""}
