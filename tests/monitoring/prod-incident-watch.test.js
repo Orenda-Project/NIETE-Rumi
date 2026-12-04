@@ -30,6 +30,7 @@ const path = require('path');
 const { logEvent } = require('../../bot/shared/utils/structured-logger');
 const W = require('../../bot/shared/services/monitoring/prod-incident-watch.service');
 const FIX = require('./fixtures/niete-prod-2026-11-25-outage.json');
+const FIX4 = require('./fixtures/niete-prod-2026-12-04-nudge-spike.json');
 
 const MIN = 60 * 1000;
 const iso = (ms) => new Date(ms).toISOString();
@@ -55,6 +56,7 @@ function fixtureQuery({ bins = [], baseline = FIX.baseline.rows, boots = [], sam
     if (name === 'bins') return inRange(bins, s, e).map((r) => ({ _time: tOf(r), k: r.k, c: r.c }));
     if (name === 'baseline') return inRange(baseline, s, e).map((r) => ({ _time: tOf(r), k: r.k, c: r.c }));
     if (name === 'boots') return inRange(boots, s, e).map((r) => ({ _time: tOf(r), service: r.service, dep: r.dep || '', rep: r.rep || '' }));
+    if (name === 'causes') return FIX4.outage25Causes;
     if (name === 'sample') return [{ k: 'refusal:key_limit', s: sample }];
     if (name === 'top') return top;
     if (name === 'portal_top') return [{ path: '/api/portal/config', c: 12 }, { path: '/teacher/lessons/0b8f3c1e-1111-4aaa-8aaa-aaaaaaaaaaaa', c: 5 }];
@@ -112,15 +114,18 @@ describe('replaying 25 Nov 2026 (key limit at 10:05 PKT)', () => {
     const top = run.posts.filter((p) => !p.thread_ts);
     expect(top).toHaveLength(1);
     expect(top[0].at).toBe('05:10');
-    expect(top[0].text).toBe('🔴 OpenRouter refusing calls (key limit): 24 since 10:05 PKT · <https://openrouter.ai/settings/keys|keys>');
+    expect(top[0].text).toBe('🔴 OpenRouter refusing calls (key limit): 24 since 10:05 PKT · <https://openrouter.ai/settings/keys|keys>\nCause: OpenRouter key limit reached');
     expect(top[0].color).toBeFalsy();
   });
 
-  it('every post is one short line: no headers, no explanations, no second line', () => {
+  it('every post is short: one line, plus one "Cause:" line (5 words at most) on alerts and updates; resolved stays one line', () => {
     expect(run.posts.length).toBeGreaterThanOrEqual(4);
     for (const p of run.posts) {
-      expect(p.text).not.toMatch(/\n/);
-      expect(p.text.replace(/<[^|>]+\|([^>]+)>/g, '$1').length).toBeLessThanOrEqual(90);
+      const [head, cause, ...more] = p.text.split('\n');
+      expect(more).toEqual([]);
+      expect(head.replace(/<[^|>]+\|([^>]+)>/g, '$1').length).toBeLessThanOrEqual(110);
+      if (/^✅/.test(head)) expect(cause).toBeUndefined();
+      else expect(cause).toMatch(/^Cause: \S+( \S+){0,4}$/);
     }
   });
 
@@ -132,14 +137,14 @@ describe('replaying 25 Nov 2026 (key limit at 10:05 PKT)', () => {
 
   it('puts the job failures in that thread', () => {
     const top = run.posts.find((p) => !p.thread_ts);
-    const jobs = run.posts.find((p) => p.thread_ts && /^🟠 Jobs failing: \d+ since 10:05 PKT$/.test(p.text));
+    const jobs = run.posts.find((p) => p.thread_ts && /^🟠 Jobs failing: \d+ since 10:05 PKT( · <[^|]+\|logs>)?\nCause: OpenRouter key limit reached$/.test(p.text));
     expect(jobs).toBeDefined();
     expect(jobs.thread_ts).toBe(top.ts);
     expect(jobs.at <= '05:15').toBe(true);
   });
 
   it('gives an update at most every 30 minutes', () => {
-    const updates = run.posts.filter((p) => /^Still on: \d+ refusals, \d+ failed jobs$/.test(p.text));
+    const updates = run.posts.filter((p) => /^Still on: \d+ refusals, \d+ failed jobs\nCause: OpenRouter key limit reached$/.test(p.text));
     expect(updates.length).toBeGreaterThanOrEqual(1);
     const mins = updates.map((p) => Number(p.at.slice(0, 2)) * 60 + Number(p.at.slice(3)));
     for (let i = 1; i < mins.length; i += 1) expect(mins[i] - mins[i - 1]).toBeGreaterThanOrEqual(30);
@@ -148,7 +153,7 @@ describe('replaying 25 Nov 2026 (key limit at 10:05 PKT)', () => {
 
   it('posts the all-clear in the thread (and to the channel) after the last refusal at 05:44', () => {
     const top = run.posts.find((p) => !p.thread_ts);
-    const clear = run.posts.filter((p) => /^✅ Resolved after \d+ min$/.test(p.text));
+    const clear = run.posts.filter((p) => /^✅ Resolved after \d+ min · refusals \+ failed jobs cleared$/.test(p.text));
     expect(clear).toHaveLength(1);
     expect(clear[0].thread_ts).toBe(top.ts);
     expect(clear[0].broadcast).toBe(true);
@@ -272,8 +277,9 @@ describe('a service that stops answering', () => {
     const top = posts.filter((p) => !p.thread_ts);
     expect(top).toHaveLength(1);
     expect(top[0].at).toBe('10:05');
-    expect(top[0].text).toBe('🔴 Portal down: /health failed 2× since 15:00 PKT');
+    expect(top[0].text).toBe('🔴 Portal down: /health failed 2× since 15:00 PKT\nCause: Returning 502 errors');
     const clear = posts.find((p) => /^✅ Resolved/.test(p.text));
+    expect(clear.text).toMatch(/^✅ Resolved after \d+ min · portal down cleared$/);
     expect(clear.at).toBe('10:15');
   });
 });
@@ -602,5 +608,147 @@ describe('postToSlack with a mention', () => {
     global.fetch = jest.fn().mockResolvedValue({ json: async () => ({ ok: true, ts: '1.5' }) });
     await Q.postToSlack('hello', { token: 't', channel: 'C' }, { mention: '<@U0TESTAAA1>' });
     expect(JSON.parse(global.fetch.mock.calls[0][1].body).text).toBe('<@U0TESTAAA1> hello');
+  });
+});
+
+
+// ── 10 · "Cause: <=5 words" (operator, 4 Dec 2026) ───────────────────────────────
+// "also give a one liner (5 or so words max) on the cause as well so we know what went wrong" — no model
+// (his 25 Nov rule stands): a known-cause table first, then the top error signature from the same Axiom
+// window, trimmed to 5 words.
+
+const wordsIn = (t) => String(t).trim().split(/\s+/).filter(Boolean).length;
+const row = (o) => ({ service: 'sqs-worker', k: 'error', mc: null, c: 10, sig: 'x', sn: '', ...o });
+const boots = (n) => Array.from({ length: n }, (_, i) => ({ _time: new Date(NOW.getTime() - (5 + i) * MIN).toISOString(), service: 'sqs-worker' }));
+const cause = (rule, rows, extra = {}) => W.causeOf(rule, { sub: null, ...(extra.ev || {}) }, { rows, boots: extra.boots || [], now: NOW, cfg: W.config({}), ...extra });
+
+describe('causeOf: the known-cause table', () => {
+  it('provider refusals name the key, credits, quota or bad key', () => {
+    expect(cause('provider_refusal', [], { ev: { sub: 'key_limit' } })).toBe('OpenRouter key limit reached');
+    expect(cause('provider_refusal', [], { ev: { sub: 'credits' } })).toBe('OpenRouter out of credits');
+    expect(cause('provider_refusal', [], { ev: { sub: 'quota' } })).toBe('Provider quota used up');
+    expect(cause('provider_refusal', [], { ev: { sub: 'bad_key' } })).toBe('Provider rejected API key');
+  });
+  it('a sweep that cannot claim its row is a race, "after restart" when workers rebooted in the last 30 min', () => {
+    const rows = [row({ sig: '❌ teacher_nudges sweep: could not mark the row started; not sending it this tick', c: 83 })];
+    expect(cause('error_rate', rows)).toBe('Nudges sweep race');
+    expect(cause('error_rate', rows, { boots: boots(10) })).toBe('Nudges sweep race after restart');
+    expect(cause('error_rate', [row({ sig: '❌ Failed to send reminder sweep: row claim failed', c: 9 })], { boots: boots(10) })).toBe('Reminder sweep race after restart');
+    expect(cause('error_rate', [row({ sig: 'lp quiz sweep: could not claim the offer', c: 9 })])).toBe('Quiz sweep race');
+  });
+  it('one stray boot is not a restart burst', () => {
+    const rows = [row({ sig: '❌ teacher_nudges sweep: could not mark the row started', c: 40 })];
+    expect(cause('error_rate', rows, { boots: boots(1) })).toBe('Nudges sweep race');
+  });
+  it('database timeouts, an unreachable database and an exhausted pool', () => {
+    expect(cause('error_rate', [row({ sig: 'x failed', sn: 'x failed {"error":"canceling statement due to statement timeout"}', c: 30 })])).toBe('Database timeouts');
+    expect(cause('error_rate', [row({ sig: '❌ User lookup failed — database unreachable', c: 30 })])).toBe('Database unreachable');
+    expect(cause('portal_5xx', [row({ service: 'portal', sig: 'pool', sn: 'remaining connection slots are reserved / timeout acquiring pool connection', c: 30 })])).toBe('DB connection pool exhausted');
+    expect(cause('error_rate', [row({ sig: 'x failed', sn: 'x failed {"error":"canceling statement due to statement timeout"}', c: 30 })], { boots: boots(10) })).toBe('Database timeouts after restart');
+  });
+  it('Meta refusals name the code', () => {
+    expect(cause('rate_limited', [row({ k: 'rate_429', sig: 'whatsapp.rate_limited', mc: '131056', c: 30 })])).toBe('Meta pair rate limit');
+    expect(cause('rate_limited', [row({ k: 'rate_429', sig: 'whatsapp.rate_limited', mc: '130429', c: 30 })])).toBe('Meta throughput limit');
+    expect(cause('rate_limited', [row({ k: 'rate_429', sig: 'whatsapp.rate_limited', mc: '131999', c: 30 })])).toBe('Meta refusal 131999');
+    expect(cause('rate_limited', [row({ k: 'rate_429', sig: '❌ lp quiz: key check call failed', sn: '429 Provider returned error', c: 30 })])).toBe('Provider rate limiting');
+  });
+  it('model-provider 5xx and R2 download failures', () => {
+    expect(cause('error_rate', [row({ sig: '❌ transcript quiz: digest failed', sn: 'digest failed {"error":"503 Provider returned error"}', c: 40 })])).toBe('Model provider server errors');
+    expect(cause('error_rate', [row({ sig: '❌ Error downloading from R2:', c: 140 })])).toBe('R2 storage download failures');
+  });
+  it('a service that stops answering: its last status, or a timeout', () => {
+    const t = (o) => ({ ev: { targets: [{ name: 'portal', fails: 2, ...o }] } });
+    expect(cause('health_down', [], t({ status: 502 }))).toBe('Returning 502 errors');
+    expect(cause('health_down', [], t({ status: null }))).toBe('Not answering (timed out)');
+  });
+});
+
+describe('causeOf: the fallback is the top error signature, trimmed to 5 words', () => {
+  it('service + module + first words of the message', () => {
+    expect(cause('error_rate', [row({ service: 'bot', sig: '[assessment] exercises read failed', c: 8 })])).toBe('bot [assessment] exercises read failed');
+    expect(cause('error_rate', [row({ service: 'sqs-worker', sig: '❌ Transcript returned in Devanagari — Urdu speech identified as Hindi', c: 8 })]))
+      .toBe('sqs-worker Transcript returned in Devanagari');
+  });
+  it('causes of the same kind add up before the top is picked (238 key-limit lines across many messages)', () => {
+    const rows = FIX4.outage25Causes;
+    expect(cause('job_failures', rows)).toBe('OpenRouter key limit reached');
+  });
+  it('never more than 5 words, never an id, a phone number, an email or a link', () => {
+    const nasty = [
+      'bot Send failed for 923001234567 (a@b.co) quiz 0b8f3c1e-1111-4aaa-8aaa-aaaaaaaaaaaa https://x.example/y',
+      '❌ A very long message that goes on and on for far more than five words',
+      '', 'x',
+    ];
+    for (const sig of nasty) {
+      const c = cause('error_rate', [row({ sig, c: 5 })]);
+      if (c === null) continue;
+      expect(wordsIn(c)).toBeLessThanOrEqual(5);
+      expect(c).not.toMatch(/923001234567|a@b\.co|0b8f3c1e|https?:/);
+    }
+  });
+  it('no rows: no cause, never a guess', () => {
+    expect(cause('error_rate', [])).toBeNull();
+    expect(cause('job_failures', null)).toBeNull();
+  });
+  it('a portal 5xx names its busiest path, with ids folded', () => {
+    const rows = [row({ service: 'portal', k: 'portal_5xx', sig: '5xx /api/portal/config', c: 96 }), row({ service: 'portal', k: 'portal_5xx', sig: '5xx /teacher/lessons/0b8f3c1e-1111-4aaa-8aaa-aaaaaaaaaaaa', c: 5 })];
+    expect(cause('portal_5xx', rows)).toBe('5xx mostly on /api/portal/config');
+    expect(cause('portal_5xx', [rows[1]])).toBe('5xx mostly on /teacher/lessons/:id');
+  });
+  it('the sources the table reads never reach Slack', () => {
+    const q = W.aplFor({ env: 'production', dataset: 'niete-logs' }).causes(['error', 'refusal']);
+    expect(q).not.toMatch(/project .*data_json/);
+    expect(q).toMatch(/take 12/);
+  });
+});
+
+describe('4 Dec 2026: the 83-error nudge sweep spike, replayed', () => {
+  const querier = () => jest.fn(async (name, apl, s, e) => {
+    const a = Date.parse(s);
+    const b = Date.parse(e);
+    const inR = (rows) => rows.filter((r) => { const t = Date.parse(r.t); return t >= a && t < b; });
+    if (name === 'bins') return inR(FIX4.bins).map((r) => ({ _time: r.t, k: r.k, c: r.c }));
+    if (name === 'baseline') return FIX4.baseline.map((r) => ({ _time: r.t, k: r.k, c: r.c }));
+    if (name === 'boots') return inR(FIX4.boots).map((r) => ({ _time: r.t, service: r.service, dep: r.dep, rep: r.rep }));
+    if (name === 'causes') return FIX4.causes;
+    return [];
+  });
+  it('one alert at 15:20 PKT that says what happened, a thread update that repeats the cause, and a resolved that names what cleared', async () => {
+    const store = memStore();
+    const posts = [];
+    const post = jest.fn(async (m) => { posts.push({ ...m, ts: `${posts.length + 1}.0` }); return `${posts.length}.0`; });
+    const query = querier();
+    for (let t = Date.parse('2026-12-04T10:00:00Z'); t <= Date.parse('2026-12-04T11:00:00Z'); t += 5 * MIN) {
+      // eslint-disable-next-line no-await-in-loop
+      await W.tick({ now: new Date(t), cfg: W.config({}), query, store, post, env: 'production', dataset: 'niete-logs', axiomOrg: 'org-x', mention: '<@U0TESTAAA1>' });
+    }
+    const top = posts.filter((p) => !p.thread_ts);
+    expect(top).toHaveLength(1);
+    expect(top[0].mention).toBe('<@U0TESTAAA1>');
+    expect(top[0].text).toMatch(/^🟠 Errors: 83 in 15 min \(usual \d+\) · <https:\/\/app\.axiom\.co\/org-x\/query\?initForm=[^|]+\|logs>\nCause: Nudges sweep race after restart$/);
+    const resolved = posts.find((p) => /^✅ Resolved/.test(p.text));
+    expect(resolved.text).toMatch(/^✅ Resolved after \d+ min · errors cleared$/);
+    expect(resolved.thread_ts).toBe(top[0].ts);
+    for (const p of posts) expect(p.text).not.toMatch(/model|AI/);
+  });
+  it('a thread update carries the incident\'s cause without asking Axiom again', () => {
+    const cfg = W.config({});
+    const incident = { rules: { error_rate: { active: true, cause: 'Nudges sweep race after restart' } }, totals: { error: 120 }, first: {}, last: {} };
+    expect(W.buildUpdate(incident, {}, 'Nudges sweep race after restart').text).toBe('Still on: 120 errors\nCause: Nudges sweep race after restart');
+    expect(W.buildUpdate(incident, {}, null).text).toBe('Still on: 120 errors');
+    expect(cfg).toBeDefined();
+  });
+});
+
+describe('the cause line is best-effort: a failed cause query still posts the alert, with no Cause line', () => {
+  it('posts the alert without a Cause line, never with a wrong one', async () => {
+    const store = memStore();
+    const post = jest.fn().mockResolvedValue('1.0');
+    const base = fixtureQuery({ bins: burst('error', 102, NOW, 7), baseline: [] });
+    const query = jest.fn(async (name, ...rest) => { if (name === 'causes') throw new Error('axiom 500'); return base(name, ...rest); });
+    await W.tick({ now: NOW, cfg: W.config({}), query, store, post, env: 'production', dataset: 'niete-logs' });
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post.mock.calls[0][0].text).toMatch(/^🟠 Errors: 102 in 15 min/);
+    expect(post.mock.calls[0][0].text).not.toMatch(/Cause/);
   });
 });
