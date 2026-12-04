@@ -2,3 +2,4 @@
 {"ts":"2026-12-04T16:32:05Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-classes spec_sync=true","sha":"aa6f3c488e0e","branch":"bd-ehz254.32-01389","user":""}
 {"ts":"2026-12-04T16:32:26Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=teacher-classes spec_sync=true","sha":"aa6f3c488e0e","branch":"bd-ehz254.32-01389","user":""}
 {"ts":"2026-12-04T16:32:31Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"7917c08b-a8ab-4a24-88c5-42bd545be2a3","sha":"aa6f3c488e0e","branch":"bd-ehz254.32-01389","user":""}
+{"ts":"2026-12-04T16:32:46Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"aa6f3c488e0e","branch":"bd-ehz254.32-01389","user":""}
