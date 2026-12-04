@@ -10,6 +10,8 @@
  * the two template clauses go. Real content in brackets ("(longer / shorter)", "(Options: …)") stays.
  * The level itself is not lost: it lives in each question's `blooms` field.
  */
+const { orderedLists } = require('./assessment-order');
+
 const BLOOM_LABEL = /\s*\((?:Remember(?:ing)?|Understand(?:ing)?|Apply(?:ing)?|Analy[sz](?:e|ing)|Evaluat(?:e|ing)|Creat(?:e|ing))\)\s*$/i;
 const BASED_ON_TAG = /\s*\(Based on\b[^)]*\)/gi;
 const TEMPLATE_PREFIX = /^\s*Develop original,\s*/i;
@@ -29,8 +31,17 @@ function sanitizeQuestionText(text) {
   return s === text ? text : s.trim();
 }
 
-/** Cleans every question / main_question / sub-question in the tree; `walk` visits each question. */
-function sanitizePaper(examJson, walk) {
+/** Every question in seen/unseen, both list shapes (the same lists the paper prints). */
+function _walk(examJson, visit) {
+  for (const { list } of orderedLists(examJson)) list.forEach((q) => q && typeof q === 'object' && visit(q));
+}
+
+/**
+ * Cleans every question / main_question / sub-question in the tree, in place; `walk` visits each question.
+ * Run where the writer makes a paper (bd-firpy.5) AND where an older paper is copied without it: a re-served
+ * donor (paper-reuse `clean`) and the edit screens and new versions (assessment-revision) — bd-o4anj2.
+ */
+function sanitizePaper(examJson, walk = _walk) {
   let changed = 0;
   const clean = (obj, field) => {
     const before = obj[field];
