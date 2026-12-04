@@ -215,3 +215,12 @@ describe('class names (teacher-attendance.service.withNames)', () => {
     expect(real().withNames([{ gradeCode: 'grade_5', subjectCodes: ['english'] }], 'ur')[0].subjects).toEqual(['انگریزی']);
   });
 });
+
+// bd-ehz254.32 — her WhatsApp chat is quiet (>24 h): the bot holds the register back (bd-t9mxp.1). That is a
+// reason she can act on, not a server fault: 409 with the reason, so the page can tell her what to do.
+test.each(['window_closed', 'window_closed_template_sent'])('register send held back (%s): 409 with the reason, never 502', async (why) => {
+  svc.sendRegister.mockResolvedValue({ delivered: false, error: why });
+  const r = await invoke('post', '/teacher/attendance/classes/:listId/register/send', { params: { listId: LIST }, body: { month: '2026-10' } });
+  expect(r.statusCode).toBe(409);
+  expect(r.payload).toEqual({ success: false, delivered: false, error: why });
+});

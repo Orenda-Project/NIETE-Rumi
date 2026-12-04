@@ -86,6 +86,10 @@ export const ATTENDANCE_V2_COPY = {
   whatsapp: 'Send on WhatsApp',
   sent: 'Sent on WhatsApp',
   notSent: 'Not sent',
+  /** bd-ehz254.32 — her chat quiet a day: WhatsApp takes the file only after she writes. */
+  notSentQuiet: 'WhatsApp us first',
+  /** bd-ehz254.32 — we sent her a tap-to-get message instead of the file. */
+  tapOurMessage: 'Tap our WhatsApp message',
   downloadFailed: 'Not downloaded',
   /* shared */
   failed: 'Could not load',
@@ -168,6 +172,8 @@ export const ATTENDANCE_V2_COPY_UR: AttendanceCopy = {
   whatsapp: 'واٹس ایپ پر بھیجیں',
   sent: 'واٹس ایپ پر بھیجا گیا',
   notSent: 'نہیں بھیجا گیا',
+  notSentQuiet: 'پہلے ہمیں میسج کریں',
+  tapOurMessage: 'ہمارا میسج ٹیپ کریں',
   downloadFailed: 'ڈاؤن لوڈ نہیں ہوا',
   failed: 'لوڈ نہیں ہو سکا',
   retry: 'دوبارہ کوشش کریں',

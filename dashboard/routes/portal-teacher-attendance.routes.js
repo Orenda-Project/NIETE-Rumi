@@ -37,6 +37,8 @@ const GradeSubjects = require('../services/grade-subjects.service');
 const router = express.Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+/** bd-ehz254.32 — the bot's answers when her 24 h WhatsApp window is shut (attendance-register-delivery). */
+const HELD_BACK = new Set(['window_closed', 'window_closed_template_sent']);
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const STATUS = { NOT_FOUND: 404, BAD_DATE: 400, BAD_MONTH: 400, EMPTY_ROSTER: 409 };
 /** bd-33wxxi.10 — the principal's teacher register's listId (the bot's attendance-portal STAFF). */
@@ -160,6 +162,8 @@ router.get('/teacher/attendance/classes/:listId/register', ...guardList, require
 router.post('/teacher/attendance/classes/:listId/register/send', ...guardList, requireMonth((req) => req.body && req.body.month),
   answer('register-send', (userId, req) => Attendance.sendRegister(userId, req.params.listId, req.body.month, ...staffArg(req)), (res, out) => {
     if (out && out.delivered) return res.json({ success: true, delivered: true });
+    // bd-ehz254.32 — her chat is quiet (>24 h), so the bot held the file back (bd-t9mxp.1): a reason she can act on, not a fault.
+    if (out && HELD_BACK.has(out.error)) return res.status(409).json({ success: false, delivered: false, error: out.error });
     return res.status(502).json({ success: false, delivered: false, error: (out && out.error) || 'not_delivered' });
   }));
 
