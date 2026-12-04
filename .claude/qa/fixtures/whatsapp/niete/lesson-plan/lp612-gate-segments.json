@@ -1,0 +1,398 @@
+{
+ "_comment": "Grades 6-12 segments the lesson-plan content-gate drives (L74, L77, L78, L79) author on the mock lane, which the lane's seed does not keep (it keeps Grade 6 and single segments). Each row is the sandbox's own niete_lp612_segments row (read 2026-12-03); notes stay because the author reads them (the figure list is authoritative). lp612-gate-drive.cjs inserts the rows a scenario needs into the run's own database and deletes them after. Page truth is read through to the upstream bucket by local-r2.js. Guard: tests/setup/mock-lane-lp612-gate-segments.test.js.",
+ "segments": [
+  {
+   "segment_id": "grade_7_urdu.c11.p062-064.tafheem",
+   "book_stem": "grade_7_urdu",
+   "grade": 7,
+   "subject": "Urdu",
+   "medium": "Urdu",
+   "language": "ur",
+   "chapter_number": 11,
+   "chapter_title": "حضرتِ ابراہیم خلیل اللہ علیہ السلام (نظم)",
+   "chapter_key": "c11",
+   "part": null,
+   "part_index": null,
+   "subtopic_title": "نظم کا تفہیم: حضرتِ ابراہیم خلیل اللہ علیہ السلام کا مطالعہ اور فہمی سوالات",
+   "menu_title": "حضرتِ ابراہیم: تفہیم",
+   "section_ref": null,
+   "printed_page_start": 62,
+   "printed_page_end": 64,
+   "pages_covered": [
+    62,
+    63,
+    64
+   ],
+   "order_index": 1,
+   "day_number": 53,
+   "segment_index": 1,
+   "lp_type": "content",
+   "skill_type": "tafheem",
+   "slo_text": "نظم ونثر کو منشا اور مقصد کے حوالے سے سمجھ کر درست اتار چڑھاؤ اور روانی سے پڑھ سکیں۔ نظم ونثر کو فہم کے ساتھ پڑھ کر متعلقہ سوالات کے جواب دے سکیں۔ اپنی جماعت کے معیار کے مطابق جملے بنا سکیں۔ مختلف سمعی ذرائع سے (کہانی، نظم، واقعہ، تقریر، خط",
+   "revision_source_segments": [],
+   "prev_segment_id": "grade_7_urdu.c10.r990",
+   "next_segment_id": "grade_7_urdu.c11.p063-065.qawaid",
+   "yt": {
+    "url": "https://www.youtube.com/watch?v=OIbYkLFDW_Y",
+    "score": 0.527,
+    "title": "حضرت ابراہیم خلیل اللہ علیہ السلام ۔تشریح ساتویں جماعت نیشنل بک فاؤنڈیشن",
+    "views": 154,
+    "channel": "saimanadeemstories",
+    "language": "ur",
+    "video_id": "OIbYkLFDW_Y",
+    "inherited": true,
+    "picked_at": "2026-09-03T08:29:00Z",
+    "runner_up": {
+     "url": "https://www.youtube.com/watch?v=N-WbFDznBOE",
+     "score": 0.4332,
+     "title": "Nazam Ibrahim Alaih Salaam/ نظم ابراہیم علیہ السلام",
+     "views": 263,
+     "channel": "Jamaat ul Muslimeen",
+     "video_id": "N-WbFDznBOE",
+     "duration_s": 408
+    },
+    "topic_key": "grade_7_urdu::c11::نظم-کا-تفہیم-حضرتِ-ابراہیم-خلیل-اللہ-علیہ-السلام-کا-مطالعہ-اور-فہمی-سوالات",
+    "checked_at": "2026-09-03T08:29:00Z",
+    "query_used": "نظم: حضرتِ ابراہیم خلیل اللہ علیہ السلام جماعت ہفتم اردو",
+    "http_status": 200,
+    "rank_reason": "score 0.527 of 11 candidates over 3 queries (topic 0.34, grade 0.00, views 0.03, dur 568s)",
+    "availability": "public",
+    "duration_sec": 568,
+    "inherited_at": "2026-09-04T05:55:32Z",
+    "source_pages": [
+     62,
+     64
+    ],
+    "inherited_via": "page_overlap",
+    "queries_tried": [
+     "نظم: حضرتِ ابراہیم خلیل اللہ علیہ السلام جماعت ہفتم اردو",
+     "نظم: حضرتِ ابراہیم خلیل اللہ علیہ السلام اردو اردو",
+     "حضرتِ ابراہیم خلیل اللہ علیہ السلام (نظم) جماعت ہفتم اردو"
+    ],
+    "score_components": {
+     "lang": 0.08,
+     "grade": 0,
+     "score": 0.527,
+     "topic": 0.3357,
+     "views": 0.0313,
+     "channel": 0,
+     "chapter": 0,
+     "subject": 0,
+     "duration": 0.08,
+     "curriculum": 0
+    },
+    "source_segment_id": "grade_7_urdu.c11.p062-064.tafheem",
+    "needs_native_review": false,
+    "inherited_from_segment_id": "grade_7_urdu.c11.p062-063"
+   },
+   "is_religious": false,
+   "notes": "Chapter opener (حاصلاتِ تعلم، پڑھنے سے پہلے پوچھیے، اہم الفاظ) folded into day 1 as pre-reading context. Poem itself is entirely on p63 (single-page نظم); this day covers the whole text plus the 'پڑھیے اور سمجھیے' comprehension block (Q1 short-answer, Q3 MCQ) on p64.\n\n<!-- lp612:figures:begin -->\nFIGURES FOR THIS LESSON (authoritative — do not invent others):\n- USE THE BOOK'S FIGURE: Black-and-white photo of an ancient mudbrick fortress/citadel ruin (crenellated tower and walls) seen through… -> textbook_figure, ref \"grade_7_urdu/pg_062_f0\"\nDo not reference any other ref, and do not emit textbook_figure without a ref from this list. Every textbook_figure MUST carry a `legend` written by you IN THIS LESSON'S OWN LANGUAGE, based on the description above — never copied from it. The figure's labels are baked pixels that vanish at phone scale, and the linter rejects the lesson without a legend.\n<!-- lp612:figures:end -->",
+   "corpus_version": "v1",
+   "is_current": true,
+   "slo_codes": [
+    "U-07-C11-01"
+   ],
+   "slo_descriptions": [
+    "نظم کا تفہیم: حضرتِ ابراہیم خلیل اللہ علیہ السلام کا مطالعہ اور فہمی سوالات"
+   ],
+   "slo_source": "house_minted",
+   "section": "حضرتِ ابراہیم خلیل اللہ علیہ السلام (نظم)",
+   "also_grades": [],
+   "curriculum": "ict"
+  },
+  {
+   "segment_id": "grade_10_pak_studies_english.c01.p016-017",
+   "book_stem": "grade_10_pak_studies_english",
+   "grade": 10,
+   "subject": "Pakistan Studies",
+   "medium": "English",
+   "language": "en",
+   "chapter_number": 1,
+   "chapter_title": "Society and Culture of Pakistan",
+   "chapter_key": "c01",
+   "part": null,
+   "part_index": null,
+   "subtopic_title": "The Sufi Orders of Pakistan and Their Influence on Society",
+   "menu_title": "Sufi orders in Pakistan",
+   "section_ref": null,
+   "printed_page_start": 16,
+   "printed_page_end": 17,
+   "pages_covered": [
+    16,
+    17
+   ],
+   "order_index": 8,
+   "day_number": 8,
+   "segment_index": 8,
+   "lp_type": "content",
+   "skill_type": "concept_build",
+   "slo_text": null,
+   "revision_source_segments": [],
+   "prev_segment_id": "grade_10_pak_studies_english.c01.p014-015",
+   "next_segment_id": "grade_10_pak_studies_english.c01.p018-021",
+   "yt": {
+    "url": "https://www.youtube.com/watch?v=kAP5G8OOScI",
+    "score": 0.5299,
+    "title": "NBF Pakistan Studies| Class 10| Unit# 01 Notes Short and Long Questions including Exercise Question",
+    "views": 233,
+    "channel": "English FBISE SSC",
+    "language": "en",
+    "video_id": "kAP5G8OOScI",
+    "picked_at": "2026-09-03T04:54:23Z",
+    "runner_up": {
+     "url": "https://www.youtube.com/watch?v=6LrLNP7rvW8",
+     "score": 0.4788,
+     "title": "11 August 2026",
+     "views": 2,
+     "channel": "The Learning Axis ",
+     "video_id": "6LrLNP7rvW8",
+     "duration_s": 403
+    },
+    "topic_key": "grade_10_pak_studies_english::c01::the-sufi-orders-of-pakistan-and-their-influence-on-society",
+    "checked_at": "2026-09-03T04:54:23Z",
+    "query_used": "The Sufi Orders of Pakistan and Their Influence on Society class 10 Pakistan Studies",
+    "http_status": 200,
+    "rank_reason": "score 0.530 of 18 candidates over 3 queries (topic 0.08, grade 0.11, views 0.02, dur 344s)",
+    "availability": "public",
+    "duration_sec": 344,
+    "source_pages": [
+     16,
+     17
+    ],
+    "queries_tried": [
+     "The Sufi Orders of Pakistan and Their Influence on Society class 10 Pakistan Studies",
+     "The Sufi Orders of Pakistan and Their Influence on Society Pakistan Studies explained",
+     "Society and Culture of Pakistan The Sufi Orders of Pakistan and Their Influence on Society class 10"
+    ],
+    "score_components": {
+     "lang": 0.08,
+     "grade": 0.11,
+     "score": 0.5299,
+     "topic": 0.08,
+     "views": 0.0199,
+     "channel": 0.06,
+     "chapter": 0,
+     "subject": 0.05,
+     "duration": 0.08,
+     "curriculum": 0.05
+    },
+    "source_segment_id": "grade_10_pak_studies_english.c01.p016-017",
+    "needs_native_review": false
+   },
+   "is_religious": false,
+   "notes": "Mystical Orders of Pakistan (intro carried from p.15), Qadiri Order, Chishti Order, Naqshbandi Order, Suhrawardy Order, Shared Principles in Sufi Teachings, and Influence of Mystic Orders on Pakistani Society and Culture.\n\n<!-- lp612:figures:begin -->\nFIGURES FOR THIS LESSON (authoritative — do not invent others):\n- USE THE BOOK'S FIGURE: Black-and-white photograph of a large domed shrine building with an ornate tiled/brick facade, arched doorway… -> textbook_figure, ref \"grade_10_pak_studies_english/pg_016_f0\"\n- USE THE BOOK'S FIGURE: Black-and-white photograph of a large crowd of devotees gathered in a shrine courtyard with arched cloisters,… -> textbook_figure, ref \"grade_10_pak_studies_english/pg_017_f0\"\nDo not reference any other ref, and do not emit textbook_figure without a ref from this list. Every textbook_figure MUST carry a `legend` written by you IN THIS LESSON'S OWN LANGUAGE, based on the description above — never copied from it. The figure's labels are baked pixels that vanish at phone scale, and the linter rejects the lesson without a legend.\n<!-- lp612:figures:end -->",
+   "corpus_version": "v1",
+   "is_current": true,
+   "slo_codes": [
+    "PS-10-C01-08"
+   ],
+   "slo_descriptions": [
+    "The Sufi Orders of Pakistan and Their Influence on Society"
+   ],
+   "slo_source": "house_minted",
+   "section": "Society and Culture of Pakistan",
+   "also_grades": [],
+   "curriculum": "ict"
+  },
+  {
+   "segment_id": "grade_10_pak_studies_english.c03.p037-038",
+   "book_stem": "grade_10_pak_studies_english",
+   "grade": 10,
+   "subject": "Pakistan Studies",
+   "medium": "English",
+   "language": "en",
+   "chapter_number": 3,
+   "chapter_title": "Constitutional Development",
+   "chapter_key": "c03",
+   "part": null,
+   "part_index": null,
+   "subtopic_title": "Historical roots and the First Constituent Assembly",
+   "menu_title": "First Constituent Assembly",
+   "section_ref": null,
+   "printed_page_start": 37,
+   "printed_page_end": 38,
+   "pages_covered": [
+    37,
+    38
+   ],
+   "order_index": 1,
+   "day_number": 22,
+   "segment_index": 1,
+   "lp_type": "content",
+   "skill_type": "concept_build",
+   "slo_text": "Examine the historical context of the constitution to trace the origins of constitutional evolution in Pakistan. Identify salient features of Objectives Resolution in order to signify its impact on constitutional development in Pakistan. Ou",
+   "revision_source_segments": [],
+   "prev_segment_id": "grade_10_pak_studies_english.c02.r990",
+   "next_segment_id": "grade_10_pak_studies_english.c03.p039-039",
+   "yt": {
+    "url": "https://www.youtube.com/watch?v=IVVYH8GU-gk",
+    "score": 0.6721,
+    "title": "T#6-L#31- First Constituent Assembly of Pakistan (1947-1954) - Provisional Constitution (1947-1956)",
+    "views": 13662,
+    "channel": "RYMAU CSS Academy",
+    "language": "en",
+    "video_id": "IVVYH8GU-gk",
+    "picked_at": "2026-09-03T04:54:23Z",
+    "runner_up": {
+     "url": "https://www.youtube.com/watch?v=n8AWIT4H1Kk",
+     "score": 0.6356,
+     "title": "First Constituent Assembly of Pakistan 1947 | Most Important Topic for CSS, PMS & Judiciary",
+     "views": 223,
+     "channel": "Study Law With Bushra",
+     "video_id": "n8AWIT4H1Kk",
+     "duration_s": 789
+    },
+    "topic_key": "grade_10_pak_studies_english::c03::historical-roots-and-the-first-constituent-assembly",
+    "checked_at": "2026-09-03T04:54:23Z",
+    "query_used": "Historical roots and the First Constituent Assembly Pakistan Studies explained",
+    "http_status": 200,
+    "rank_reason": "score 0.672 of 19 candidates over 3 queries (topic 0.27, grade 0.00, views 0.06, dur 1012s)",
+    "availability": "public",
+    "duration_sec": 1012,
+    "source_pages": [
+     37,
+     38
+    ],
+    "queries_tried": [
+     "Historical roots and the First Constituent Assembly class 10 Pakistan Studies",
+     "Historical roots and the First Constituent Assembly Pakistan Studies explained",
+     "Constitutional Development Historical roots and the First Constituent Assembly class 10"
+    ],
+    "score_components": {
+     "lang": 0.08,
+     "grade": 0,
+     "score": 0.6721,
+     "topic": 0.268,
+     "views": 0.0591,
+     "channel": 0.06,
+     "chapter": 0.025,
+     "subject": 0.05,
+     "duration": 0.08,
+     "curriculum": 0.05
+    },
+    "source_segment_id": "grade_10_pak_studies_english.c03.p037-038",
+    "needs_native_review": false
+   },
+   "is_religious": false,
+   "notes": "Chapter/unit opener (title + SLO list) folded into this first segment; includes the boxed partition-map Activity on p38.\n\n<!-- lp612:figures:begin -->\nFIGURES FOR THIS LESSON (authoritative — do not invent others):\n- USE THE BOOK'S FIGURE: Black-and-white historical photo of the first Constituent Assembly of Pakistan in session — Quaid-e-Azam Muha… -> textbook_figure, ref \"grade_10_pak_studies_english/pg_038_f0\"\nDo not reference any other ref, and do not emit textbook_figure without a ref from this list. Every textbook_figure MUST carry a `legend` written by you IN THIS LESSON'S OWN LANGUAGE, based on the description above — never copied from it. The figure's labels are baked pixels that vanish at phone scale, and the linter rejects the lesson without a legend.\n<!-- lp612:figures:end -->",
+   "corpus_version": "v1",
+   "is_current": true,
+   "slo_codes": [
+    "PS-10-C03-01"
+   ],
+   "slo_descriptions": [
+    "Historical roots and the First Constituent Assembly"
+   ],
+   "slo_source": "house_minted",
+   "section": "Constitutional Development",
+   "also_grades": [],
+   "curriculum": "ict"
+  },
+  {
+   "segment_id": "grade_8_english.c01.r990",
+   "book_stem": "grade_8_english",
+   "grade": 8,
+   "subject": "English",
+   "medium": "English",
+   "language": "en",
+   "chapter_number": 1,
+   "chapter_title": "Hazrat Muhammad Rasulullah صلى الله عليه وسلم - An Embodiment of Justice",
+   "chapter_key": "c01",
+   "part": null,
+   "part_index": null,
+   "subtopic_title": "Chapter 1 review: Hazrat Muhammad Rasulullah صلى الله عليه وسلم - An Embodiment",
+   "menu_title": "Review: Hazrat Muhammad",
+   "section_ref": null,
+   "printed_page_start": 9,
+   "printed_page_end": 14,
+   "pages_covered": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "order_index": 4,
+   "day_number": 4,
+   "segment_index": 990,
+   "lp_type": "revision",
+   "skill_type": "revision",
+   "slo_text": null,
+   "revision_source_segments": [
+    "grade_8_english.c01.p009-012.reading_comprehension",
+    "grade_8_english.c01.p011-014.vocabulary_grammar",
+    "grade_8_english.c01.p011-014.writing"
+   ],
+   "prev_segment_id": "grade_8_english.c01.p011-014.writing",
+   "next_segment_id": "grade_8_english.c02.p015-018.reading_comprehension",
+   "yt": {
+    "url": "https://www.youtube.com/watch?v=knS4U5HTzYg",
+    "score": 0.5241,
+    "title": "Hazrat Muhammad (PBUH) an embodiment of justice | Words and Meanings Class 8 | Unit 1 | NBF English",
+    "views": 3705,
+    "channel": "Compeer Education Pakistan کمپیر ایجوکیشن پاکستان",
+    "language": "en",
+    "video_id": "knS4U5HTzYg",
+    "inherited": true,
+    "picked_at": "2026-09-03T08:37:58Z",
+    "runner_up": {
+     "url": "https://www.youtube.com/watch?v=pxQA6_tRNws",
+     "score": 0.5214,
+     "title": "Hazrat Muhammad (PBUH) an embodiment of justice | Last Question | Class 8 | Unit 1 | NBF English",
+     "views": 1367,
+     "channel": "Compeer Education Pakistan کمپیر ایجوکیشن پاکستان",
+     "video_id": "pxQA6_tRNws",
+     "duration_s": 179
+    },
+    "topic_key": "grade_8_english::c01::chapter-1-review-hazrat-muhammad-rasulullah-صلى-الله-عليه-وسلم-an-embodiment",
+    "checked_at": "2026-09-03T08:37:58Z",
+    "query_used": "Chapter 1 review: Hazrat Muhammad Rasulullah صلى الله عليه وسلم - An Embodiment English explained",
+    "http_status": 200,
+    "rank_reason": "score 0.524 of 14 candidates over 3 queries (topic 0.19, grade 0.11, views 0.05, dur 124s)",
+    "availability": "public",
+    "duration_sec": 124,
+    "inherited_at": "2026-09-04T05:55:32Z",
+    "source_pages": [
+     9,
+     14
+    ],
+    "inherited_via": "topic_key",
+    "queries_tried": [
+     "Chapter 1 review: Hazrat Muhammad Rasulullah صلى الله عليه وسلم - An Embodiment class 8 English revision",
+     "Chapter 1 review: Hazrat Muhammad Rasulullah صلى الله عليه وسلم - An Embodiment English explained",
+     "Hazrat Muhammad Rasulullah صلى الله عليه وسلم - An Embodiment of Justice Chapter 1 review: Hazrat Muhammad Rasulullah صلى الله عليه وسلم - An Embodiment class 8"
+    ],
+    "score_components": {
+     "lang": 0.08,
+     "grade": 0.11,
+     "score": 0.5241,
+     "topic": 0.188,
+     "views": 0.051,
+     "channel": 0.06,
+     "chapter": 0.05,
+     "subject": -0.12,
+     "duration": 0.0551,
+     "curriculum": 0.05
+    },
+    "source_segment_id": "grade_8_english.c01.r990",
+    "needs_native_review": false,
+    "inherited_from_segment_id": "grade_8_english.c01.r990"
+   },
+   "is_religious": false,
+   "notes": "Chapter review generated by the pipeline (segment-index 990).\n\n<!-- lp612:figures:begin -->\nFIGURES FOR THIS LESSON (authoritative — do not invent others):\n- DRAW YOURSELF: Table: Words | Denotative Meaning | Connotative Meaning -> diagram type \"grid\"\n- USE THE BOOK'S FIGURE: Night-time photo of the Masjid al-Haram courtyard in Makkah, brightly illuminated, minarets visible, worshipp… -> textbook_figure, ref \"grade_8_english/pg_010_f0\"\n- USE THE BOOK'S FIGURE: Interior/courtyard view looking up at a row of large folding umbrella-style sunshades over striped black-and-… -> textbook_figure, ref \"grade_8_english/pg_010_f1\"\nDo not reference any other ref, and do not emit textbook_figure without a ref from this list. Every textbook_figure MUST carry a `legend` written by you IN THIS LESSON'S OWN LANGUAGE, based on the description above — never copied from it. The figure's labels are baked pixels that vanish at phone scale, and the linter rejects the lesson without a legend.\n<!-- lp612:figures:end -->",
+   "corpus_version": "v1",
+   "is_current": true,
+   "slo_codes": [
+    "E-08-C01-RV1"
+   ],
+   "slo_descriptions": [
+    "Chapter 1 review: Hazrat Muhammad Rasulullah صلى الله عليه وسلم - An Embodiment"
+   ],
+   "slo_source": "house_minted",
+   "section": "Hazrat Muhammad Rasulullah صلى الله عليه وسلم - An Embodiment of Justice",
+   "also_grades": [],
+   "curriculum": "ict"
+  }
+ ]
+}
