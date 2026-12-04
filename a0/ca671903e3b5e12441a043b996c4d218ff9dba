@@ -1,2 +1,3 @@
 {"ts":"2026-12-04T10:04:48Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,lesson-plan,language,attendance,portal-login,teacher-classes,portal-smoke spec_sync=true","sha":"a0ca671903e3","branch":"bd-3hvng.7-75549","user":""}
 {"ts":"2026-12-04T10:05:13Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,lesson-plan,language,attendance,portal-login,teacher-classes,portal-smoke spec_sync=true","sha":"a0ca671903e3","branch":"bd-3hvng.7-75549","user":""}
+{"ts":"2026-12-04T10:05:56Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"a0ca671903e3","branch":"bd-3hvng.7-75549","user":""}
