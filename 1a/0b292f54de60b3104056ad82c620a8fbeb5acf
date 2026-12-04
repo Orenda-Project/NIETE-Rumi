@@ -5,3 +5,4 @@
 {"ts":"2026-12-01T21:31:18Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"1a0b292f54de","branch":"bd-5jmnfj.4.61-main","user":""}
 {"ts":"2026-12-02T03:42:33Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"1a0b292f54de","branch":"bd-5jmnfj.4.61-main","user":""}
 {"ts":"2026-12-03T01:05:04Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"1a0b292f54de","branch":"bd-5jmnfj.4.61-main","user":""}
+{"ts":"2026-12-04T00:52:53Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.9.5","sha":"1a0b292f54de","branch":"bd-5jmnfj.4.61-main","user":""}
