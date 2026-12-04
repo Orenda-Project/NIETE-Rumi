@@ -73,6 +73,21 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe-command.handler.js action 'onboard'; arm from
     # preferences.observe_onboarding_arm; markOnboarded runs FIRST (idempotent).
 
+  # Unit: tests/observe/bd-k8nwp5-roster-keeps-preferences.test.js — the mock lane cannot press the portal's
+  # "Preview report" (a portal API call), so the guarantee is proved where it lives: a roster save from the
+  # portal's coach row, and markOnboarded from a stale user, keep observe_onboarded and every other key.
+  @e2e @data @portal @config-gated @unit-only @P1 @OBS163
+  Scenario: A leader who sent a report from the portal is not onboarded to /observe again
+    Given the NIETE bot chat is open on a LEADER account that has already been through the /observe onboarding
+    And that leader has since used "Preview report" on an observation in the portal
+    When I send "/observe"
+    Then the bot responds with the visit entry "Let's plan your visit. Pick a school, then a teacher — I'll brief you before you walk in."
+    And it does NOT send the "Welcome to /observe!" onboarding again
+    # bd-k8nwp5 (prod, 26 Nov 2026): portal previewReport gave observe-roster a coach row selected
+    # without `preferences`; the roster save wrote { observe_teachers } alone and erased
+    # observe_onboarded (and Coach Training progress), so the next /observe re-onboarded her.
+    # observe-roster.js and markOnboarded now merge onto the STORED preferences (user-preferences.js).
+
   @e2e @content-driven @flow @config-gated @P1 @OBS03
   Scenario: The visit picker walks school → teacher → brief
     Given the NIETE bot chat is open on a LEADER account with school allocations

@@ -555,6 +555,8 @@ def cmd_seed_class_quiz(creds, a):
         r = {"quiz_id": qid, "sort_order": i, "external_id": "tq:%s:S1:%d" % (qid, i), "question_text": q,
              "option_a": oa, "option_b": ob, "option_c": oc, "option_d": od, "correct_option": corr,
              "explanation": "QA seed", "difficulty_level": 1, "media": None}   # integer column (run 1458: 22P02 on "easy")
+        if getattr(a, "media_language", False):
+            r["media"] = {"language": lang}   # as a generated quiz's rows carry it (applyMedia); the child's feedback reads it
         if a.broken_q and i == 3:
             r["media"] = {"question_card": "https://example.invalid/qa-missing-card.png"}
         rows.append(r)
@@ -939,6 +941,7 @@ def main():
     scq = sub.add_parser("seed-class-quiz", parents=[common]); scq.add_argument("--phone", required=True); scq.add_argument("--language", choices=["en","ur"])
     scq.add_argument("--broken-q", action="store_true", dest="broken_q"); scq.add_argument("--restore", action="store_true"); scq.add_argument("--child-prefix", dest="child_prefix"); scq.add_argument("--yes-write", action="store_true")
     scq.add_argument("--topic", help="the quiz title verbatim (T61 seeds Urdu-only titles)")
+    scq.add_argument("--media-language", action="store_true", dest="media_language", help="stamp media.language on every row, as a generated quiz has it (language LANG44)")
     # seed-lp-download: a lesson plan the driver "took today" (niete_lp_downloads status sent, the exact served
     # version that has a slide script) so /quiz lists it "From lesson plan" with no quiz yet (T64/T65/T67).
     sld = sub.add_parser("seed-lp-download", parents=[common]); sld.add_argument("--phone", required=True); sld.add_argument("--lesson-id", dest="lesson_id")
