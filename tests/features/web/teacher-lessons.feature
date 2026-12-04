@@ -1100,6 +1100,7 @@ Feature: Teacher lesson plans
     # Skip reason window_closed: a survey is never worth a paid template to someone who has not spoken
     # for a day. She normally IS inside the window, because she asked for the link on WhatsApp.
 
+  # parked: no web driver yet for the per-teacher used state; promote once sandbox is verified
   @LPN01 @draft @config-gated
   Scenario: New lesson-plan kinds stay marked "New" until she has used them, then the highlight dims
     Given the teacher app v2 is on and portal_fln_lessons is true
@@ -1116,6 +1117,7 @@ Feature: Teacher lesson plans
     Then the Make my own card is still shown but plain, with no "New" chip
     # Used = a niete_lp_opens row of hers with plan_kind fln; a niete_lp612_own_plans row of hers not failed.
 
+  # parked: no web driver yet for the per-teacher used state; promote once sandbox is verified
   @LPN02 @draft @config-gated @negative
   Scenario: With portal_lp_new_tags off the lesson plan page looks exactly as before
     Given portal_lp_new_tags does not list the demo teacher
