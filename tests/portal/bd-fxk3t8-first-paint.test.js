@@ -82,8 +82,9 @@ describe('GET /config — the flag reads run together', () => {
     // slim layout; and Make my own's whole unit (portal_lp_own_unit, bd-snkn32.59, #5289).
     // bd-oe6r47 (queue #278): + upload-only recording (portal_observe_upload_only); bd-mcksos (queue #279): + its two
     // per-person rows (portal_observe_upload_only_on / _off), read at once with it.
-    // bd-ma9jiy + bd-q261rec: + recording resume and upload pieces; bd-nr8mrm.4: + assessment_page_fit; bd-kijmb8: + portal_lesson_plan_open; bd-5ctcm4: + portal_observe_lp_first.
-    expect(started).toBe(43);
+    // bd-ma9jiy + bd-q261rec: + recording resume and upload pieces; bd-nr8mrm.4: + assessment_page_fit; bd-kijmb8: + portal_lesson_plan_open; bd-5ctcm4: + portal_observe_lp_first;
+    // bd-zrdvmi.108: + portal_lp612_urdu_open.
+    expect(started).toBe(44);
     expect(payload.features).toMatchObject({
       assessmentGenerator: true,
       assessmentEditing: true,
