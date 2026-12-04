@@ -203,6 +203,24 @@ describe('3 · what counts as something wrong', () => {
     expect(inc).toEqual([expect.objectContaining({ kind: 'send_failed', ids: [Q(1)] })]);
   });
 
+  test('a send that failed only because her 24h WhatsApp window was shut is expected, not an alert', () => {
+    const inc = W.findIncidents({ lifecycle: [
+      life(Q(1), 'generated', 'transcript', now - 30 * MIN), life(Q(1), 'sent', 'transcript', now - 29 * MIN),
+      life(Q(1), 'send_failed', 'transcript', now - 29 * MIN, ['window_closed:window_closed']),
+    ] }, now, CFG);
+    expect(inc.map((i) => i.kind)).not.toContain('send_failed');
+  });
+
+  test('a real send failure still alerts, and a sibling window-closed send is not named with it', () => {
+    const inc = W.findIncidents({ lifecycle: [
+      life(Q(1), 'send_failed', 'transcript', now - 29 * MIN, ['window_closed:window_closed']),
+      life(Q(2), 'send_failed', 'transcript', now - 29 * MIN, ['api_error']),
+    ] }, now, CFG);
+    const sf = inc.find((i) => i.kind === 'send_failed');
+    expect(sf).toBeTruthy();
+    expect(sf.ids).toEqual([Q(2)]);
+  });
+
   test('a finished child with no scorecard after 10 minutes', () => {
     const done = { s: S(1), q: Q(1), stage: 'child_completed', source: 'transcript', t: iso(now - 15 * MIN), oks: [] };
     const card = { s: S(1), q: Q(1), stage: 'scorecard_sent', source: 'transcript', t: iso(now - 15 * MIN), oks: ['true'] };
