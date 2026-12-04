@@ -1,0 +1,2 @@
+{"ts":"2026-12-04T07:46:44Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"fef68e9a457d","branch":"bd-ie63nx-68647","user":""}
+{"ts":"2026-12-04T07:46:54Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"fef68e9a457d","branch":"bd-ie63nx-68647","user":""}
