@@ -108,8 +108,13 @@ async function k5Columns(userId, ref) {
   const Delivery = require('./lp-v8-delivery.service');
   let asset = null;
   try { asset = await Delivery.currentAssetFor(ref); } catch (_) { /* provenance only */ }
+  // The portal ask that served this plan, so its lesson_plans row leads back to the ask (bd-psl4kb.2.32).
+  // Mirrors lp-app-open-survey, which is skipped when the in-app survey bar is on — so THIS path is the
+  // one that writes the row for app-delivered plans. Null when LP_LIFECYCLE_PATHS is off, or no completed
+  // ask matches; the row is then written unlinked, exactly as before.
+  const requestId = await require('./lp-v8-lifecycle.service').portalAskFor({ userId, lessonId: ref });
   const lessonPlanId = await Delivery.recordLessonPlanRow({
-    userId, lessonId: ref, hit, asset, voicenoteSent: false, surface: 'app',
+    userId, lessonId: ref, hit, asset, voicenoteSent: false, surface: 'app', requestId,
   });
   if (!lessonPlanId) throw new Error('no lesson_plans row');
   const { lesson, chapter, book } = hit;
