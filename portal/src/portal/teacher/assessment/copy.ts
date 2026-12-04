@@ -320,6 +320,7 @@ export const ASSESSMENT_V2_COPY = {
     NO_QUESTIONS: 'No questions written',
     RENDER_FAILED: 'File not made',
     UPLOAD_FAILED: 'Not saved',
+    STALLED: 'Stopped before finishing',
   } as Record<string, string>,
   failureFallback: 'Something went wrong',
   // A second line under the reason, on the not-made page only, when changing her choices will not help (bd-nr8mrm.10).
@@ -677,6 +678,7 @@ export const ASSESSMENT_V2_COPY_UR: Words<typeof ASSESSMENT_V2_COPY> = {
     NO_QUESTIONS: 'کوئی سوال نہیں بنا',
     RENDER_FAILED: 'فائل نہیں بنی',
     UPLOAD_FAILED: 'محفوظ نہیں ہوا',
+    STALLED: 'مکمل ہونے سے پہلے رک گیا', // machine-drafted, needs review
   },
   failureFallback: 'کچھ مسئلہ ہو گیا',
   failureHints: { MODEL_UNAVAILABLE: 'ایک منٹ بعد دوبارہ کوشش کریں' } as Record<string, string>,
