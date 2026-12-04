@@ -55,10 +55,16 @@ const MIDFLIGHT_STUCK_AGE_MS = 45 * 60 * 1000; // 45 minutes
 // re-runs nor fills the 25-row page ahead of the sessions that are actually live.
 const MIDFLIGHT_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 
+// bd-s8iuo6 (ICT sheet, Portal Issues row 13): 'confirmed' is where a row sits between its insert and the worker
+// claiming its transcription job. A deploy that restarts the worker in that gap loses the job (Mubasher's 3 Dec
+// observation: queued two seconds after SIGTERM, "Analysing" for 20+ hours), and nothing owned the row. It is
+// swept like 'transcribing' now: the job is simply queued again.
+//
 // The processing statuses NO other sweep owns. 'initiated' → bd-2417,
 // awaiting_* → bd-j3j4b photo gate, conducting_conversation → the 12h
 // auto-complete. Observations are IN this set as of bd-go4tl — see above.
 const WATCHDOG_STATUSES = new Set([
+  'confirmed',
   'transcribing',
   'transcription_complete',
   'analyzing',
@@ -69,6 +75,7 @@ const WATCHDOG_STATUSES = new Set([
 
 // Which queue re-enters the pipeline at each death phase.
 const RETRY_QUEUE_BY_STATUS = {
+  confirmed: 'transcription',
   transcribing: 'transcription',
   transcription_complete: 'analysis',
   analyzing: 'analysis',
