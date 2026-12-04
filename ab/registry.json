@@ -8,7 +8,8 @@
     {
       "test_id": "ict-quiz-practice-door-r2",
       "flag_key": "ab_quiz_practice_door",
-      "card_sha256": "e08e2c0d545138e2dc6ad4959a17f68082c87b4ef32eacaf9dd7b90241981f09"
+      "card_sha256": "e08e2c0d545138e2dc6ad4959a17f68082c87b4ef32eacaf9dd7b90241981f09",
+      "default_arm": "a"
     }
   ]
 }
