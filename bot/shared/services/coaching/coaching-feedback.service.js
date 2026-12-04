@@ -179,6 +179,28 @@ async function askIfInTest({ coachingSessionId, userId, phone, language }) {
   }
 }
 
+/**
+ * q377 / bd-vsel51: the link button to her dispute page (/cr/<token>/dispute), when report_dispute covers her.
+ * True only when the button went out. Never throws.
+ */
+async function _sendDisputeLink({ phone, userId, coachingSessionId, language }) {
+  try {
+    if (!(await require('./report-dispute-switch').onFor(userId))) return false;
+    const base = require('./report-link-token').reportLinkUrl({ sessionId: coachingSessionId, userId });
+    if (!base) return false;
+    const sent = await WhatsAppService.sendCtaUrl(phone, {
+      body: ux('coachingDisputeAsk', language),
+      buttonText: ux('coachingDisputeButton', language),
+      url: `${base}/dispute`,
+    });
+    if (sent) logEvent('report_dispute.link_sent', { coachingSessionId, userId });
+    return sent === true;
+  } catch (err) {
+    logToFile('Coaching Feedback: dispute link not sent (the one-line question follows)', { coachingSessionId, error: err.message });
+    return false;
+  }
+}
+
 // ─── 3. Button router entry ───────────────────────────────────────────────
 
 /**
@@ -229,6 +251,10 @@ async function handleFeedbackButton(buttonId, phone, opts = {}) {
     await _thank(phone, opts && opts.messageId, 'coachingSurveyThanks', language, 'coaching_feedback_yes');
     return true;
   }
+
+  // q377: behind report_dispute, "Not accurate" opens the detailed dispute page instead of the one-line question.
+  // Any failure (switch read, no link, a refused send) falls through to today's question below.
+  if (userId && await _sendDisputeLink({ phone, userId, coachingSessionId, language })) return true;
 
   // 👎 — open a short window so her next plain text is read as the answer to
   // "what could we do better?" rather than routed to the bot's normal intent handling.

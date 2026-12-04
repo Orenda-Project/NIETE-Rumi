@@ -10528,4 +10528,27 @@ CREATE INDEX IF NOT EXISTS quiz_attempts_quiz_idx ON quiz_attempts (quiz_id, cre
 CREATE INDEX IF NOT EXISTS quiz_attempts_student_idx ON quiz_attempts (student_id, created_at);
 ALTER TABLE quiz_attempts ENABLE ROW LEVEL SECURITY;
 
+-- ─── report_disputes (migration V1.10.18) — a teacher's detailed dispute of her coaching report ──
+-- Mirrors infrastructure/supabase/migrations/V1.10.18__report_disputes.sql: one row per report; items = per indicator
+-- {code, name, given, thinks, reason, note, at}. Written by the portal behind app_settings.report_dispute; read by the
+-- internal dashboard. No coach routing; writes no score.
+CREATE TABLE IF NOT EXISTS report_disputes (
+  id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  coaching_session_id  UUID NOT NULL UNIQUE REFERENCES coaching_sessions (id),
+  teacher_user_id      UUID NOT NULL REFERENCES users (id),
+  school_id            UUID REFERENCES schools (id),
+  scope                TEXT NOT NULL CHECK (scope IN ('indicators', 'report')),
+  rubric               TEXT,
+  items                JSONB NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(items) = 'array'),
+  reason_text          TEXT CHECK (length(reason_text) <= 1000),
+  voice_note_key       TEXT,
+  language             TEXT CHECK (language IN ('en', 'ur')),
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  deleted_at           TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS report_disputes_created_idx ON report_disputes (created_at);
+CREATE INDEX IF NOT EXISTS report_disputes_teacher_idx ON report_disputes (teacher_user_id);
+ALTER TABLE report_disputes ENABLE ROW LEVEL SECURITY;
+
 NOTIFY pgrst, 'reload schema';

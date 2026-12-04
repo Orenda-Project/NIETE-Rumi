@@ -14,6 +14,7 @@ const { pktDate } = require('./coaching-report-view');
 // The survey's words come from the bot's catalog, so the page asks exactly what A and B are asked on WhatsApp.
 const { resolveUx } = require('../../bot/shared/config/ux-strings');
 const { PING } = require('./coach-ping-page');
+const disputeCopy = require('./report-dispute-page').COPY;
 const vcopy = require('../../bot/shared/services/coaching/video-reco/copy');
 
 const COPY = {
@@ -169,6 +170,8 @@ function renderReportPage(view, env = process.env, links = {}, usefulState, coac
   // Once she has sent the coach ping (C and D only), the question is answered: don't ask again.
   if (links.coach && COACH_SAID[coachState]) parts.push(coachSection(coachState, l));
   else parts.push(usefulSection(links.useful, usefulState, l, links.coach));
+  // q377: behind report_dispute, a way to tell us exactly what is not right (detail, per indicator).
+  if (links.dispute) parts.push(`<a class="more" href="${esc(links.dispute)}">${esc(disputeCopy[l].link)}</a>`);
   return shell(l, c.title, parts.filter(Boolean).join('\n'));
 }
 

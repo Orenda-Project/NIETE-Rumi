@@ -126,7 +126,8 @@ function k5Lesson(row: Row, index: number): LpLesson {
     title: str(row.topic) ?? str(row.section) ?? String(row.lesson_id),
     pages: str(row.pages_label),
     sent: row.downloaded === true,
-    answerKey: true,
+    // bd-83qvad.1 — the service says which plans have a key; most grades 1-5 plans have none.
+    answerKey: row.answer_key === true,
     lane: 'k5',
   };
 }
@@ -254,7 +255,7 @@ export function createLessonPlansApi() {
    */
   async function open(lesson: LpLesson, lang?: string): Promise<OpenResult> {
     if (lesson.lane === 'k5') {
-      return { state: 'ready', source: { lane: 'k5', lessonId: lesson.id, assetKind: 'lesson' } };
+      return { state: 'ready', source: { lane: 'k5', lessonId: lesson.id, assetKind: 'lesson', ...(lesson.answerKey ? { answerKey: true } : {}) } };
     }
     // bd-fmf24g.3 — reopening a plan she had in Urdu asks for it in Urdu; browsing asks in English.
     const asked = lang === 'ur' || lang === 'en' ? lang : LANG_612;
