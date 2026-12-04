@@ -1,2 +1,5 @@
 {"ts":"2026-12-04T17:44:37Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test spec_sync=true","sha":"9f0ef9f5fccb","branch":"bd-ycpeer.1-05449","user":""}
 {"ts":"2026-12-04T17:44:53Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: child-test owe their Gherkin","sha":"9f0ef9f5fccb","branch":"bd-ycpeer.1-05449","user":""}
+{"ts":"2026-12-04T17:44:54Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test spec_sync=true","sha":"9f0ef9f5fccb","branch":"bd-ycpeer.1-05449","user":""}
+{"ts":"2026-12-04T17:45:06Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=child-test spec_sync=true","sha":"9f0ef9f5fccb","branch":"bd-ycpeer.1-05449","user":""}
+{"ts":"2026-12-04T17:48:12Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: child-test owe their Gherkin","sha":"9f0ef9f5fccb","branch":"bd-ycpeer.1-05449","user":""}
