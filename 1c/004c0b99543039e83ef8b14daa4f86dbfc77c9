@@ -3,3 +3,4 @@
 {"ts":"2026-12-04T02:32:34Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training,portal-smoke spec_sync=true","sha":"1c004c0b9954","branch":"bd-fzyx0a-sandbox","user":""}
 {"ts":"2026-12-04T02:43:53Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (held-lesson guard on the app quiz card and teacher-home startQuiz; no training behaviour changed)","sha":"1c004c0b9954","branch":"bd-fzyx0a-sandbox","user":""}
 {"ts":"2026-12-04T02:43:54Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"portal-smoke=none-needed (only the held-lesson quiz card is hidden; pinned by tests/portal/bd-fzyx0a-quiz-card-held-lesson.test.js)","sha":"1c004c0b9954","branch":"bd-fzyx0a-sandbox","user":""}
+{"ts":"2026-12-04T02:43:54Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"abb34762-37e9-4f0d-8d7b-4ddb03311f48","sha":"1c004c0b9954","branch":"bd-fzyx0a-sandbox","user":""}
