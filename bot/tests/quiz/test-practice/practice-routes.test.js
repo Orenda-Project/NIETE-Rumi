@@ -21,6 +21,8 @@ const NextOffer = require('../../../shared/services/quiz/web-quiz-next-offer-res
 const ShareWarm = require('../../../shared/services/quiz/web-quiz-share-warm');
 const Pool = require('../../../shared/services/quiz/test-practice/pool.repo');
 const Door = require('../../../shared/services/quiz/test-practice/door');
+const Practice = require('../../../shared/services/quiz/test-practice/service');
+const SendSource = require('../../../shared/services/whatsapp-send-source');
 
 const KID = '11111111-1111-4111-8111-111111111111';
 const st = T.signSession({ sessionId: 's1', deviceRef: 'dev-1', shareCodeId: 'sc1' });
@@ -95,5 +97,15 @@ describe('switch on, a forced child', () => {
     expect((await post('/practice/start', { st: 5 })).status).toBe(400);
     expect((await post('/practice/start', { st, topics: 'x' })).status).toBe(400);
     expect((await post('/practice/finish', { st, round_id: 7, answers: {} })).status).toBe(400);
+  });
+});
+
+describe('send source (bd-m7vbno)', () => {
+  test('anything the practice routes send is logged under source practice_door', async () => {
+    seed({ on: true, force_b: [KID] });
+    jest.spyOn(Practice, 'start').mockImplementation(async () => ({ source: SendSource.sourceOf() }));
+    jest.spyOn(Practice, 'finish').mockImplementation(async () => ({ source: SendSource.sourceOf() }));
+    expect(await (await post('/practice/start', { st })).json()).toEqual({ source: 'practice_door' });
+    expect(await (await post('/practice/finish', { st, round_id: 'r', answers: {} })).json()).toEqual({ source: 'practice_door' });
   });
 });
