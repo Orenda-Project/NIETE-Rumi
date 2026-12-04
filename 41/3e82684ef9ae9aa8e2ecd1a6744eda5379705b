@@ -1,0 +1,4 @@
+{"ts":"2026-12-04T17:46:05Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"413e82684ef9","branch":"bd-ycpeer.1-05449","user":""}
+{"ts":"2026-12-04T17:46:25Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"413e82684ef9","branch":"bd-ycpeer.1-05449","user":""}
+{"ts":"2026-12-04T17:46:40Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=portal-smoke spec_sync=true","sha":"413e82684ef9","branch":"bd-ycpeer.1-05449","user":""}
+{"ts":"2026-12-04T17:46:58Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: portal-smoke owe their Gherkin","sha":"413e82684ef9","branch":"bd-ycpeer.1-05449","user":""}
