@@ -144,6 +144,33 @@ describe('createClass', () => {
   });
 });
 
+describe('createClass — a blank section never forks a sectioned class (bd-3hvng.7)', () => {
+  const base = { schoolId: SCHOOL, gradeCode: 'grade_5', sessionCode: '2026-2027' };
+
+  it('reuses the one sectioned class when the request has no section', async () => {
+    const a = await svc.createClass({ ...base, section: 'A', teacherUserId: TEACHER });
+    const blank = await svc.createClass({ ...base, section: '', teacherUserId: OTHER_TEACHER });
+    expect(blank.created).toBe(false);
+    expect(blank.class.id).toBe(a.class.id);
+    expect(mockDb._tables.classes.filter(c => c.grade_code === 'grade_5')).toHaveLength(1);
+  });
+
+  it('refuses, rather than forks, when several sections exist and none was given', async () => {
+    await svc.createClass({ ...base, section: 'A', teacherUserId: TEACHER });
+    await svc.createClass({ ...base, section: 'B', teacherUserId: TEACHER });
+    const blank = await svc.createClass({ ...base, teacherUserId: OTHER_TEACHER });
+    expect(blank.error).toBe('section_required');
+    expect(blank.sections).toEqual(['A', 'B']);
+    expect(mockDb._tables.classes.filter(c => c.grade_code === 'grade_5')).toHaveLength(2);
+  });
+
+  it('still creates a section-less class when the grade has no class yet', async () => {
+    const res = await svc.createClass({ ...base, teacherUserId: TEACHER });
+    expect(res.created).toBe(true);
+    expect(res.class.section).toBeNull();
+  });
+});
+
 describe('createClass — the legacy student_lists mirror', () => {
   it('writes a mirror roster row and links it via class_id', async () => {
     const res = await svc.createClass({
