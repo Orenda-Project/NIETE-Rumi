@@ -104,6 +104,14 @@ NO_DRIVER_TAG = "no-mock-driver"
 UNIT_ONLY_TAG = "unit-only"
 EXCUSE_TAGS = (NO_DRIVER_TAG, UNIT_ONLY_TAG)
 EXCUSE_CODES = ("E-EXCUSE-NOREASON", "E-EXCUSE-NOCOVER")
+# bd-9157r.11: three ways a scenario was written, looked covered, and never ran (main bot, 17 Nov – 3 Dec 2026).
+#   E-STUB        the driver records the id ONLY as a hard-coded 'BLOCKED' (a scaffold stub): it can never pass or fail
+#   E-UNENROLLED  the driver records ids, but the spec's live scenarios carry none, so none is checked or driven
+#   E-NOTENANT    a scenario names a tenant (@tenants:tz) that does not enrol its feature (tenants.yaml), so no run has it
+# They ratchet like the excuse codes: a warning with no base, and only one a change ADDS fails (--base / --excuse-base),
+# so the gaps already on a branch cannot turn the gate red on the day the rules land.
+NEW_RULE_CODES = ("E-STUB", "E-UNENROLLED", "E-NOTENANT")
+RATCHET_CODES = EXCUSE_CODES + NEW_RULE_CODES
 # A section comment: a comment block whose first line is a rule (`# ── The web child quiz ──`, `# ═══`, `# ---`).
 SECTION_RE = re.compile(r"^#\s*[─━═=\-]{2,}")
 # A named unit test: a cue word, then (within the same breath) a repo path to a test file or a glob of them.
@@ -347,6 +355,70 @@ def excuse_findings(feature, spec_text, have, read, files, web_dir):
     return out
 
 
+def _stub_call_re(sid):
+    """A call recording `sid` whose verdict argument is the LITERAL 'BLOCKED' (third argument): rec('X', name, 'BLOCKED'.
+    The name may be a string literal or an expression (NAME.X, NAME[sid]). A verdict decided at run time
+    (`ch ? 'FAIL' : 'BLOCKED'`, `...V(ok, ev)`) does not match."""
+    lit = r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`"""
+    return re.compile(r"\b[A-Za-z_$][\w$]*\(\s*'%s'\s*,\s*(?:%s|[\w$.]+(?:\[[^\]]*\])?)\s*,\s*'BLOCKED'\s*[,)]"
+                      % (re.escape(sid), lit))
+
+
+def stub_ids(driver_text, ids):
+    """The ids the driver records ONLY through hard-coded 'BLOCKED' calls: a scaffold stub, not a driver."""
+    out = set()
+    for sid in ids:
+        calls = len(re.findall(r"\b[A-Za-z_$][\w$]*\(\s*'%s'" % re.escape(sid), driver_text))
+        if calls and len(_stub_call_re(sid).findall(driver_text)) == calls:
+            out.add(sid)
+    return out
+
+
+def _tenant_features(root):
+    """{tenant: {features it enrols}} from tenants.yaml, or None when the repo has no manifest (the rule is off)."""
+    try:
+        return {tid: set(td.get("features") or []) for tid, td in _tl.load(root).tenants.items()}
+    except (_tl.ManifestError, AttributeError):
+        return None
+
+
+def _parked_ids(text):
+    """The ids of scenarios not meant to run yet (@wip, @draft, @obsolete, @manual — NOT_LIVE_TAGS)."""
+    out, tags = set(), []
+    for ln in text.splitlines():
+        t = ln.strip()
+        if t.startswith("@"):
+            tags = t.split()
+        elif t.startswith("Scenario:") or t.startswith("Scenario Outline:"):
+            bare = {x[1:].lower() for x in tags}
+            sid = next((c for c in (x[1:] for x in tags) if ID_TAG_RE.match(c) and c.lower() not in PRIORITY_TAGS), None)
+            if sid and bare & NOT_LIVE_TAGS:
+                out.add(sid)
+            tags = []
+        elif t and not t.startswith("#"):
+            tags = []
+    return out
+
+
+def _scenario_tenants(text):
+    """{sid: [tenant ids]} for every @e2e scenario carrying @tenants:<a,b>."""
+    out, tags = {}, []
+    for ln in text.splitlines():
+        t = ln.strip()
+        if t.startswith("@"):
+            tags = t.split()
+        elif t.startswith("Scenario:") or t.startswith("Scenario Outline:"):
+            bare = [x[1:] for x in tags]
+            sid = next((c for c in bare if ID_TAG_RE.match(c) and c.lower() not in PRIORITY_TAGS), None)
+            ten = next((c.split(":", 1)[1] for c in bare if c.startswith("tenants:")), None)
+            if sid and ten:
+                out[sid] = [x.strip() for x in ten.split(",") if x.strip()]
+            tags = []
+        elif t and not t.startswith("#"):
+            tags = []
+    return out
+
+
 def driver_ids(path):
     if not os.path.isfile(path):
         return set()
@@ -374,13 +446,29 @@ def check_feature(root, feature, read=None, files=None):
                if re.match(r"^([A-Za-z]{1,5})\d", i)), feature[:3].upper())
 
     scen = _spec_scenarios_text(spec_text, px)
+    if not scen and existing:
+        # bd-9157r.11 (menu, 1–3 Dec): menu.cjs recorded M01–M04 while none of menu.feature's scenarios carried an id,
+        # so ten new Kenya scenarios were added with no driver and nothing said so. A driver that records ids has
+        # enrolled the feature; each untagged live scenario beside it is a gap.
+        un = [dict(_finding("E-UNENROLLED", feature, None,
+                            "%r is @e2e with no id tag, but %s.cjs records ids (%s), so this scenario is never checked "
+                            "or driven. Tag every scenario in %s.feature with its id (the ones the driver records, "
+                            "the next free @%s## for new ones) and drive it."
+                            % (name, feature, ", ".join(sorted(existing)[:4]), feature, px.upper())), scenario=name)
+              for name in _unidentified_live_text(spec_text)]
+        if un:
+            return un
     if not scen:
         return [_finding("I-NOTENROLLED", feature, None,
                          "no scenario carries an id tag — not enrolled in the coverage gate. "
                          "Tag them (@%s01 …, matching the ids the driver already records) to enrol "
                          "this feature." % px.upper())]
 
-    have, out = existing, []
+    # bd-9157r.11 (training, 17 Nov): a scaffold stub — rec('TRN05', …, 'BLOCKED', …) — is not a driver. Counting it as
+    # one hid 22 training scenarios for weeks, and made each excuse look "driven anyway", skipping its reason check.
+    stubbed = stub_ids(driver_text or "", existing)
+    parked = _parked_ids(spec_text)   # @wip/@draft: not meant to run yet, so neither rule below applies
+    have, out = existing - stubbed, []
     by_id = {}
     for sid, name, _ in scen:
         by_id.setdefault(sid, []).append(name)
@@ -400,7 +488,7 @@ def check_feature(root, feature, read=None, files=None):
                                  "it. Tag it (next free id: @%s%02d) and drive it, or mark it @wip."
                                  % (name, px.upper(), nxt)), scenario=name))
         nxt += 1
-    out += excuse_findings(feature, spec_text, existing, read, files, _web_dir(root))
+    out += excuse_findings(feature, spec_text, have, read, files, _web_dir(root))
     if driver_text is None:
         return [_finding("E-NODRIVERFILE", feature, None,
                          "%d tagged scenario(s) but no driver at %s. Create one: "
@@ -414,6 +502,14 @@ def check_feature(root, feature, read=None, files=None):
         if excused:
             out.append(_finding("I-EXCUSED", feature, sid,
                                 "@%s: %r is declared unrunnable on this lane" % (excused, name)))
+        elif sid in stubbed and sid in parked:
+            continue
+        elif sid in stubbed:
+            out.append(_finding("E-STUB", feature, sid,
+                                "%r is recorded only as a hard-coded 'BLOCKED' (a scaffold stub) — it can never pass "
+                                "or fail, so it tests nothing. Drive it and record V(<pass?>, evidence), or, if the "
+                                "mock lane truly cannot, tag it @no-mock-driver with its own reason and cover."
+                                % name))
         else:
             out.append(_finding("E-NODRIVER", feature, sid,
                                 "%r has no driver — it can never pass, fail or block, so it is "
@@ -421,8 +517,22 @@ def check_feature(root, feature, read=None, files=None):
                                 "python3 .claude/qa/engine/bin/scaffold-driver.py %s --sync"
                                 % (name, feature)))
 
+    # bd-9157r.11 (training on tz, 3 Dec): a scenario only runs on a tenant that enrols its feature in tenants.yaml.
+    tmap = _tenant_features(root)
+    if tmap:
+        tenants_of = _scenario_tenants(spec_text)
+        for sid, name, excused in scen:
+            if excused or sid in parked:
+                continue
+            for tid in tenants_of.get(sid, []):
+                if tid in tmap and feature not in tmap[tid]:
+                    out.append(_finding("E-NOTENANT", feature, sid,
+                                        "%r is @tenants:%s but tenant %s does not enrol %s (tenants.yaml "
+                                        "tenants.%s.features), so no run ever drives it there. Add %s to that list."
+                                        % (name, ",".join(tenants_of[sid]), tid, feature, tid, feature)))
+
     spec_ids = {sid for sid, _, _ in scen}
-    for sid in sorted(have - spec_ids):
+    for sid in sorted(existing - spec_ids):
         # Harness-level ids (COA-preflight) are not scenarios and carry a dash.
         if "-" in sid:
             continue
@@ -475,15 +585,15 @@ def main(argv=None):
         found.extend(check_feature(a.root, f, head_read, head_files))
     if ex_base:
         base_read, base_files = _reader(a.root, ex_base), _lister(a.root, ex_base)
-        names = sorted({f["feature"] for f in found if a.base or f["code"] in EXCUSE_CODES})
+        names = sorted({f["feature"] for f in found if a.base or f["code"] in RATCHET_CODES})
         known = {_key(f) for n in names for f in check_feature(a.root, n, base_read, base_files)
                  if f["code"].startswith("E-")}
         for f in found:
-            if f["code"].startswith("E-") and (a.base or f["code"] in EXCUSE_CODES) and _key(f) in known:
+            if f["code"].startswith("E-") and (a.base or f["code"] in RATCHET_CODES) and _key(f) in known:
                 f["known"] = True
     else:
-        for f in found:   # whole-repo with no base: an excuse written before the rule must not turn the gate red
-            if f["code"] in EXCUSE_CODES:
+        for f in found:   # whole-repo with no base: an excuse (or a bd-9157r.11 gap) written before the rule must not turn the gate red
+            if f["code"] in RATCHET_CODES:
                 f["warn"] = True
 
     def new_err(f):
