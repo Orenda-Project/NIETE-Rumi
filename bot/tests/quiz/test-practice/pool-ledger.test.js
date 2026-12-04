@@ -36,6 +36,17 @@ describe('poolQuizzes', () => {
       lp('t', { quiz_source: 'transcript' }), lp('f', { status: 'failed' }), lp('p', { quiz_source: 'practice', status: 'skipped' })] });
     expect((await Pool.poolQuizzes('3', 'src')).map((z) => z.id)).toEqual(['b', 'a']);
   });
+  test('a cache copy of another teacher\'s quiz (meta.cache_donor set) is never in the pool (bd-fo8110)', async () => {
+    use({ quizzes: [lp('own', { day: 2 }), lp('nul', { day: 3, meta: { cache_donor: null } }),
+      lp('copy', { day: 4, teacher_id: 't2', meta: { cache_donor: { quiz_id: 'own', key: 'k', authored_at: '2026-11-02T00:00:00Z' } } })] });
+    expect((await Pool.poolQuizzes('3', 'src')).map((z) => z.id)).toEqual(['nul', 'own']);
+  });
+  test('cache copies are dropped in the query, before the limit, so 121 newer copies cannot push out an own quiz (bd-xlgy38)', async () => {
+    const at = (i) => new Date(Date.UTC(2026, 10, 20, 0, i)).toISOString();
+    const copies = Array.from({ length: 121 }, (_, i) => lp(`c${i}`, { teacher_id: 't2', created_at: at(i), meta: { cache_donor: { quiz_id: 'x' } } }));
+    use({ quizzes: [...copies, lp('own', { day: 2 })] });
+    expect((await Pool.poolQuizzes('3', 'src')).map((z) => z.id)).toEqual(['own']);
+  });
   test('a read error gives an empty pool', async () => {
     use({});
     supabase.from = () => { throw new Error('down'); };
