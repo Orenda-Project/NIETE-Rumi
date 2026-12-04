@@ -35,6 +35,7 @@ require('dotenv').config();
 const supabase = require('../shared/config/supabase');
 const { logToFile } = require('../shared/utils/logger');
 const SQSQueueService = require('../shared/services/queue');
+const FreshHandback = require('../shared/services/queue/fresh-handback');
 const CoachingService = require('../shared/services/coaching-orchestrator.service');
 const LessonPlanExtractionWorker = require('./lesson-plan-extraction.worker');
 const LessonPlanGenerationWorker = require('./lesson-plan-generation.worker');
@@ -474,7 +475,7 @@ class SQSCoachingWorker {
     if (this.isShuttingDown) {
       const queue = sourceQueue || 'main';
       logToFile('Job claimed after shutdown began; handing it back unstarted', { workerId: this.workerId, jobType, sourceQueue: queue });
-      SQSQueueService.releaseInFlightMessage(receiptHandle, queue).catch((err) => logToFile(
+      this._giveBack(receiptHandle, { sourceQueue: queue, jobType, body }).catch((err) => logToFile(
         '⚠️ Could not hand back a job claimed after shutdown began', { workerId: this.workerId, jobType, error: err.message },
       ));
       return;
@@ -579,7 +580,8 @@ class SQSCoachingWorker {
     // A paper also carries its requestId, the only way shutdown can find its row to hand it back.
     this.activeJobs.set(receiptHandle, {
       promise: jobPromise, sourceQueue, jobType,
-      ...(jobType === 'assessment_generate' ? { requestId: payload && payload.requestId } : {}),
+      // bd-upejat.211: and its body, so a hand-back can send it out again as a fresh message.
+      ...(jobType === 'assessment_generate' ? { requestId: payload && payload.requestId, body } : {}),
     });
     this.stats.jobsProcessed++;
   }
@@ -1133,7 +1135,7 @@ class SQSCoachingWorker {
     const results = await Promise.allSettled(
       entries.map(async ([receiptHandle, meta]) => {
         try {
-          await SQSQueueService.releaseInFlightMessage(receiptHandle, meta && meta.sourceQueue);
+          await this._giveBack(receiptHandle, meta);
           logToFile('🔄 Released in-flight message on shutdown', {
             workerId: this.workerId,
             sourceQueue: meta && meta.sourceQueue,
@@ -1158,11 +1160,32 @@ class SQSCoachingWorker {
   }
 
   /**
+   * bd-upejat.211: give one message back to its queue. A paper goes out as a fresh copy (receive count
+   * 0), because every visibility hand-back counts as a receive and a rolling deploy can hand one paper
+   * back three times, which moves its only message to the DLQ (2 Dec 06:07Z). Anything else, or a
+   * copy that could not be sent, is released by visibility as before.
+   */
+  async _giveBack(receiptHandle, meta) {
+    const queue = (meta && meta.sourceQueue) || 'main';
+    if (FreshHandback.wantsFresh(meta) && typeof SQSQueueService.handBackAsFresh === 'function') {
+      try {
+        await SQSQueueService.handBackAsFresh(receiptHandle, meta.body);
+        return;
+      } catch (err) {
+        logToFile('⚠️ Fresh hand-back failed; releasing the message instead', {
+          workerId: this.workerId, jobType: meta.jobType, error: err.message,
+        });
+      }
+    }
+    await SQSQueueService.releaseInFlightMessage(receiptHandle, queue);
+  }
+
+  /**
    * bd-3itk00: messages a long poll returned after SIGTERM. None of them was started, so each goes
    * straight back to its own queue for a replica that is not shutting down.
    */
   async _handBackUnstarted(jobs) {
-    const entries = jobs.map((j) => [j.receiptHandle, { sourceQueue: j.sourceQueue || 'main', jobType: j.body && j.body.jobType }]);
+    const entries = jobs.map((j) => [j.receiptHandle, { sourceQueue: j.sourceQueue || 'main', jobType: j.body && j.body.jobType, body: j.body }]);
     return this._releaseInFlight(entries, 'received after shutdown began: not started');
   }
 
