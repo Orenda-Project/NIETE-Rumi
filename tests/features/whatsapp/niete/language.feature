@@ -373,8 +373,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # were __TODO_TRANSLATE__ sentinels. Driven 2026-10-06 on the mock lane: the detection card is
     # "مجھے 16 منٹ کی آڈیو ریکارڈنگ ملی ہے", the progress line is "مرحلہ 3/5", every text is Urdu.
 
-  @e2e @wip @draft @language @config-gated @P1 @LANG29
+  @e2e @language @config-gated @P1 @LANG29
   Scenario: A coach reads the observation flow in the COACH's language, not the observed teacher's
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open as a COACH whose language is English
     And I am observing a teacher whose account language is Urdu
     When I drive the observation from recording through debrief to the finished report
@@ -491,8 +492,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
   # handleGeneralConversation, where the decision is made. Seed: the child-join method (a share code owned
   # by a test teacher, so the driver's handset joins as a child); restore the owner afterwards.
 
-  @e2e @language @persona:student @wip @draft @seeded @P2 @LANG35
+  @e2e @language @persona:student @seeded @P2 @LANG35
   Scenario: A child whose quiz was in English and who writes English is answered in English
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a child whose last quiz was in English
     And the study-helper chat has already drifted into Urdu
     When the child writes an English question
@@ -507,21 +509,24 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     And the WhatsApp quiz's message is unchanged
     # ux-strings tqStudentMessageWeb (en + ur) beside tqStudentMessage. Unit: tests/quiz/web-quiz-forward-message.test.js. @wip.
 
-  @e2e @language @persona:student @wip @draft @seeded @P2 @LANG37
+  @e2e @language @persona:student @seeded @P2 @LANG37
   Scenario: A child whose quiz was in English and who writes Roman Urdu is answered in Urdu script
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a child whose last quiz was in English
     When the child writes a question in Roman Urdu
     Then the reply is in Urdu, in Urdu script (English subject terms may stay in English letters)
     And the reply is not Urdu written in English letters
 
-  @e2e @language @persona:student @wip @draft @seeded @P2 @LANG38
+  @e2e @language @persona:student @seeded @P2 @LANG38
   Scenario: A one-letter answer keeps the chat's language
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a child in a study-helper chat whose last reply was in Urdu
     When the child answers "b" to the helper's practice question
     Then the reply stays in Urdu, even if the child's last quiz was in English
 
-  @e2e @language @persona:student @wip @draft @seeded @P2 @LANG39
+  @e2e @language @persona:student @seeded @P2 @LANG39
   Scenario: A child whose quiz was in Urdu and who writes English is answered in English
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a child whose last quiz was in Urdu
     When the child writes an English question
     Then the reply is in English
@@ -576,8 +581,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     When I send "I need a lesson plan on fractions for class 4"
     Then the bot reply is in Urdu
 
-  @e2e @draft @P1 @LANG44
+  @e2e @P1 @LANG44
   Scenario: A child answering an Urdu quiz wrong is told so in Urdu
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a child is taking an Urdu quiz, either the parent roster quiz or a single-answer video quiz
     When the child picks a wrong answer
     Then "Not quite", the right answer line and "keep going" all arrive in Urdu, not English

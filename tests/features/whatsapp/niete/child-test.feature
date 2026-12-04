@@ -218,8 +218,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the block still waits for the same single voice note
     # CONTRACT §11 album rule, §16 (bd-s1oo0.15). Fallback cards: render/ L2 {part:'fallback_*'}.
 
-  @e2e @wip @draft @audio @destructive @config-gated @P2 @CT15
+  @e2e @audio @destructive @config-gated @P2 @CT15
   Scenario: The strip photo can arrive after the next child has started
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given child 1 has sent the maths voice note but not the strip photo
     When I tap child 2, tap "Present" and send child 2's Urdu voice note
     And I then send child 1's strip photo
@@ -394,8 +395,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # to a class on the list; the tap re-checks it. A failed send says "I couldn't reach the class teacher
     # on WhatsApp…". Without the link (the default), see CT62: the class teacher comes from the drawn class.
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT34
+  @e2e @destructive @config-gated @P1 @CT34
   Scenario: Strip photos are claimed in list order, any time during the visit or as a batch at the end
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given child 1 is present, so child 2 was handed the strip to write while waiting
     And neither strip's "Child no." box can be read
     When I send two strip photos during child 1's Urdu block
@@ -405,8 +407,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the bot says "Send the strip photos now, one per child, in any order. Each strip needs its Child no. written clearly: <name> (no. <k>), …"
     And each photo whose number cannot be read is claimed for the oldest child on the list whose strip is missing, and maths is scored once with force
 
-  @e2e @wip @draft @audio @destructive @config-gated @P2 @CT35
+  @e2e @audio @destructive @config-gated @P2 @CT35
   Scenario: One locked voice note keeps recording through card flips
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given child 1 is on the Urdu block
     When I lock the recording, flip the printed card through all its pages, and send one 4-minute voice note
     Then the bot replies "🎧 Got it · Urdu" and stores the whole note as urdu.ogg
@@ -419,8 +422,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the maths line says "for 30 s of quick sums" and the coach sheet prints "Quick sums (30 seconds)"
     # Bank maths.quick_sums_seconds stays 60; the override is sandbox-only (30 or 60).
 
-  @e2e @wip @draft @audio @destructive @config-gated @P1 @CT37
+  @e2e @audio @destructive @config-gated @P1 @CT37
   Scenario: Three voice notes sent within seconds fill the three blocks in order, none overwritten
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given child 1 is present and the Urdu line has arrived, and the coach uses the printed card
     When I send the Urdu, English and maths voice notes within 5 seconds of each other
     Then the bot acknowledges "Got it · Urdu", "Got it · English" and "Got it · Maths", one each
@@ -428,8 +432,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the strip photo is asked for once
     # bd-s1oo0.14 / CONTRACT §16: each note claims ctst:block:<session>:<block> (setNX) before the ack and the upload.
 
-  @e2e @wip @draft @audio @negative @destructive @config-gated @P1 @CT38
+  @e2e @audio @negative @destructive @config-gated @P1 @CT38
   Scenario: A fourth voice note for a child whose three notes are in is not stored
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given child 1's three voice notes have been received and the maths note is still being stored
     When I send a fourth voice note
     Then the bot replies "All three voice notes for <name> are already in, so I did not use this one."
@@ -486,8 +491,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   # ---- names first, never broken by a missing roll (bd-s1oo0.37, bd-s1oo0.36, lane L19; CONTRACT §18) ----
 
-  @e2e @wip @draft @negative @destructive @config-gated @P1 @CT45
+  @e2e @negative @destructive @config-gated @P1 @CT45
   Scenario: A drawn child with no roll number is named on the list and through the test, and nothing breaks
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the SIM class has children with no roll number in the register and one of them is drawn
     When I send "/egra"
     Then today's list arrives, the roll-less child's row is titled with the full name and its description has no roll
@@ -520,16 +526,18 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And each reply names the child it was saved for: "📷 Strip no. <k> saved for <name>."
     And each child's maths is scored once, and each child's check arrives once
 
-  @e2e @wip @draft @negative @destructive @config-gated @P1 @CT48
+  @e2e @negative @destructive @config-gated @P1 @CT48
   Scenario: A strip whose number cannot be read goes to the next child in order, and the reply says so
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given child 1 and child 2 have each sent their maths voice note and no strip photo
     When I send a strip photo whose "Child no." box is empty
     Then the photo is saved for child 1 and the bot replies "📷 I couldn't read a child number on this strip, so it is saved for the next in order: <child 1's name> (no. 1)."
     When I send a strip photo whose box says 9, a number not on today's list
     Then the photo is saved for child 2 and the reply says "Child no. 9 is not waiting for a strip"
 
-  @e2e @wip @draft @negative @destructive @config-gated @P1 @CT49
+  @e2e @negative @destructive @config-gated @P1 @CT49
   Scenario: A number for a child whose strip is already in is not overwritten
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given child 2's strip photo has been saved
     When I send another strip photo with 2 in its "Child no." box
     Then nothing is saved and child 2's maths block keeps its first photo
@@ -748,8 +756,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # The list is grouped by classroom; each class teacher gets only their own room. One shift per list.
   # One card set per grade per term (CHILD_TEST_FORM_POLICY=term). No roll number is shown anywhere.
 
-  @e2e @wip @draft @destructive @config-gated @P0 @CT70
+  @e2e @destructive @config-gated @P0 @CT70
   Scenario: Today's list is grouped by classroom, each room with its class teacher, and no roll anywhere
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the SIM school's Grade 3 has sections A (class teacher Saima Bibi) and B (class teacher Tariq Mehmood)
     When I send "/egra"
     Then the list message is headed "Grade 3 · 5 children"
@@ -760,8 +769,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And no line says "Roll", «رول» or a roll number, though the roster has one for every child
     # conversation/list.js buildListMessage; body ≤ 1024, header ≤ 60, buttons ≤ 20 code points.
 
-  @e2e @wip @draft @destructive @config-gated @P0 @CT71
+  @e2e @destructive @config-gated @P0 @CT71
   Scenario: "Send to the teachers" sends each class teacher only their own room's children
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given today's list spans Grade 3 - A and Grade 3 - B
     When I tap "Send to the teachers"
     Then Saima Bibi receives ONE message: "For today's reading and maths check, please send these children from Grade 3 - A to the coach one at a time, in this order:" followed by only room A's children still waiting
@@ -769,8 +779,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And neither message names a child from the other room, or a roll
     # Fixes R1 §5: one teacher used to get every room's children. list.buildTeacherMessages.
 
-  @e2e @wip @draft @negative @destructive @config-gated @P1 @CT72
+  @e2e @negative @destructive @config-gated @P1 @CT72
   Scenario: A room with no reachable class teacher tells the coach to ask the head teacher
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given Grade 3 - C has no active class teacher with a WhatsApp number
     And today's list includes a child from Grade 3 - C
     When I send "/egra"
@@ -778,16 +789,18 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And "Send to the teachers" sends nothing for Grade 3 - C
     # A class with no flagged class teacher and two reachable teachers is treated the same way.
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT73
+  @e2e @destructive @config-gated @P1 @CT73
   Scenario: Class labels use the roster's own words
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a school whose Grade 3 is one class with no section
     When I send "/egra"
     Then the room reads "*Grade 3*", never "Class —"
     And for a school whose only Grade 3 class is an evening class, the room reads "*Grade 3 - A (evening)*"
     And in Urdu the room reads "جماعت سوم - A" (and «(شام)» for an evening class)
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT74
+  @e2e @destructive @config-gated @P1 @CT74
   Scenario: A same-name classmate is resolved by the father's name, or flagged with the count in the class
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given Ali Hassan is drawn and another Ali Hassan is in the same class but not on today's list
     When I send "/egra"
     Then Ali Hassan's line reads "Ali Hassan (father: <father's name>)" when the two fathers' names differ
@@ -796,8 +809,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # Namesakes are counted against the class roster (listActiveEnrollments), names compared lower-cased
     # without punctuation or digits (R1 §4). R1 §7.4 option A.
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT75
+  @e2e @destructive @config-gated @P1 @CT75
   Scenario: A school-grade with morning and evening classes is drawn from the morning shift only
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the SIM school's Grade 3 has a morning section A and an evening section A
     When I send "/egra" on two visits
     Then every child on both lists is from the morning class

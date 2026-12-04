@@ -751,8 +751,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # (reaction-only-taps.js) before the handler's writes — a 3 s write no longer puts "typing…" up first
     # (sandbox 18:03:56Z, TRIAGE #46). Axiom: inbound_typing.reaction_only_tap. Unit: fx7-reaction-only-taps.test.js.
 
-  @e2e @wip @draft @P1 @COA96
+  @e2e @P1 @COA96
   Scenario: The lesson-plan list says a photo, a PDF, or typing the plan all work
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open
     And an observation I started is waiting at the lesson-plan step with the teacher's recent lesson plans listed
     When I open the list
@@ -982,8 +983,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # A typed "yes" or "جی" sent while the survey question is open is saved as the lesson plan's failure
     # reason (lp-feedback consumeReasonIfPending runs before every router), so the ask is never sent into it.
 
-  @e2e @wip @draft @lp-ask @P2 @COA49
+  @e2e @lp-ask @P2 @COA49
   Scenario: The survey and the coaching ask can be answered in either order
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the lesson-plan survey and the coaching ask are both on screen
     When I tap "Record my lesson"
     And I tap "👍 Yes, useful" on the survey
@@ -1219,8 +1221,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # transcription-processor → photo-prompt.service buildPhotoPromptWithLead; a reminder that would push
     # the body past 1,024 code points is still sent on its own first.
 
-  @e2e @wip @draft @P2 @COA67
+  @e2e @P2 @COA67
   Scenario: Several stale sessions bring ONE reminder, about the newest
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have three coaching sessions waiting at the reflective step for more than 2 hours
     When the stale-session sweep runs, and runs again 15 minutes later
@@ -1354,8 +1357,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then under "Try one thing tomorrow" the image shows the clip's picture, "▶ Watch next:" and its title
     And it says to tap ▶ Watch in the next message
 
-  @e2e @wip @draft @config-gated @P1 @COA92
+  @e2e @config-gated @P1 @COA92
   Scenario: The Watch button opens the clip at the right moment, in my language
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given I got the "watch this" message
     When I tap the "▶ Watch" button
     Then a page opens in WhatsApp with the clip title, "Why this clip" and a video player
@@ -1371,15 +1375,17 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then its button reads "▶ ۲ منٹ دیکھیں" with Urdu digits
     And the clip page reads right to left with "یہ کلپ کیوں"
 
-  @e2e @wip @draft @config-gated @negative @P1 @COA94
+  @e2e @config-gated @negative @P1 @COA94
   Scenario: The clip message goes once, and never after a report that did not arrive
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given VIDEO_RECO_ENABLED is on for the NIETE sandbox bot
     When the report job runs twice for the same session
     Then I get the "watch this" message only once
     And if my 24-hour window had closed and the report came as a template, no clip message is sent
 
-  @e2e @wip @draft @negative @P1 @COA95
+  @e2e @negative @P1 @COA95
   Scenario: With the clip off, the report is exactly as before
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given VIDEO_RECO_ENABLED is not set
     When my coaching report arrives
     Then no "watch this" message, no clip on the image, and no clip card on my report page
@@ -1405,8 +1411,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then the clip is a think-pair-share chapter from a different video
     And it is never the clip I already got
 
-  @e2e @wip @draft @config-gated @negative @P1 @COA106
+  @e2e @config-gated @negative @P1 @COA106
   Scenario: A card no clip shows stays silent rather than getting a near-miss
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given VIDEO_RECO_ALIGNED is on for the NIETE sandbox bot
     When my report asks me to replace "Do you understand?" with "explain it in your own words"
     Or it asks for two versions of the task for students to choose from
@@ -1424,8 +1431,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then my report arrives with no clip message, no clip on the image and no clip card
     And the video recommendation row for that session says aligned:later_uncleared
 
-  @e2e @wip @draft @config-gated @negative @P2 @COA108
+  @e2e @config-gated @negative @P2 @COA108
   Scenario: My own report on an observation form the clips cannot read gets no clip, and the skip is recorded
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given VIDEO_RECO_ALIGNED is on for the NIETE sandbox bot
     And my own recording was scored on a form other than FICO
     When my coaching report arrives
@@ -1436,15 +1444,17 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # shown a clip) gets a clip only for the card's main step, within the clip's subject and grade, only from the clips
   # cleared on later picks (today 804-s2, a think-pair-share with children), and
   # VIDEO_RECO_LATER_VISITS=false stops later-visit clips. Units: the R9d block of tests/coaching/video-reco/r9-aligned.test.js.
-  @e2e @wip @draft @config-gated @negative @P1 @COA109
+  @e2e @config-gated @negative @P1 @COA109
   Scenario: After my first clip, a wait tacked onto another step gets no wait-time clip
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given VIDEO_RECO_ALIGNED is on for the NIETE sandbox bot with the second clips on the allowlist
     And I was already shown a clip
     When my next report asks me to ask "why?" and then wait a few seconds
     Then my report arrives with no clip message, no clip on the image and no clip card
 
-  @e2e @wip @draft @config-gated @negative @P2 @COA110
+  @e2e @config-gated @negative @P2 @COA110
   Scenario: With later visits switched off, a teacher who already got a clip gets no other
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given VIDEO_RECO_ALIGNED is on and VIDEO_RECO_LATER_VISITS is false for the NIETE sandbox bot
     And I was already shown a clip
     When my next report asks me to wait a few seconds after a question

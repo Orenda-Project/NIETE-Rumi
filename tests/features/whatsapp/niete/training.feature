@@ -150,8 +150,9 @@ Feature: NIETE (ICT) Teacher Training
     # no-exam level now shows a blank slot; a finished one "🏆 Level complete — you have finished every session."
     # with "✓ Complete". The step had kept the old line for two months; stale_text.py (engine 2.2.3) found it.
 
-  @e2e @wip @draft @quiz @destructive @P1 @T26
+  @e2e @quiz @destructive @P1 @T26
   Scenario: For an I-SAPS programme passing the ninth module exam certifies the level
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher in the I-SAPS programme who has passed eight of the nine module exams
     And every session of the remaining module is passed
     When I take that module exam and pass it
@@ -172,23 +173,26 @@ Feature: NIETE (ICT) Teacher Training
     And Module 1's first session is open as well
     # bd-vej4h: module_unlock_logic = chain_per_course — one next-up session per module.
 
-  @e2e @wip @draft @quiz @P1 @T86
+  @e2e @quiz @P1 @T86
   Scenario: An I-SAPS session's quick check needs 70% before the next session opens
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher in the I-SAPS programme partway through a module
     When I answer a 3-question quick check with 2 correct
     Then the bot says I did not clear the 70% bar and offers a retry
     And the next session stays locked until I pass
     # bd-vej4h: module_passing_pct = 70. On a 1-3 question check this means every answer correct.
 
-  @e2e @wip @draft @quiz @P1 @T87
+  @e2e @quiz @P1 @T87
   Scenario: An I-SAPS module exam opens only once that module's sessions are passed
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher in the I-SAPS programme with 4 of 6 sessions of Module 1 passed
     When I open Module 1
     Then the module exam row says to finish 2 more sessions first, and cannot be started
     # bd-vej4h: buildModuleExamSlot closes the exam while unitsDone < unitsTotal.
 
-  @e2e @wip @draft @quiz @destructive @P1 @T88
+  @e2e @quiz @destructive @P1 @T88
   Scenario: An I-SAPS module exam is 4 multiple-choice questions and 1 written answer, with two separate pass bars
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher in the I-SAPS programme with every session of Module 1 passed
     When I take the Module 1 exam and get 3 of the 4 multiple-choice questions right
     Then the bot says the multiple choice is cleared and my written answer is being graded
@@ -197,8 +201,9 @@ Feature: NIETE (ICT) Teacher Training
     # UPDATED 2026-10-01 (bd-hxm7a): while I-SAPS written-answer results are HELD, an exam with the MCQs
     # cleared is PENDING REVIEW (neither passed nor failed); fewer than 3 of 4 fails now and can be retaken.
 
-  @e2e @wip @draft @quiz @P0 @T90
+  @e2e @quiz @P0 @T90
   Scenario: An I-SAPS written answer is graded but its mark is not shown while results are held
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher in the I-SAPS programme sitting a module exam
     When I type my written answer
     Then the bot says my written answer is being graded and will take some time
@@ -206,15 +211,17 @@ Feature: NIETE (ICT) Teacher Training
     And the module exam cannot be started again while it is being graded
     # bd-hxm7a: graded against the I-SAPS rubric and stored; app_settings isaps_crq_results_released is the switch.
 
-  @e2e @wip @draft @quiz @P2 @T89
+  @e2e @quiz @P2 @T89
   Scenario: A failed I-SAPS module exam can be retaken straight away
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a teacher in the I-SAPS programme has just failed the Module 1 exam
     When I open Module 1
     Then the module exam can be started again immediately, with a new random draw of questions
     # bd-vej4h: I-SAPS cooldown_hours = 0, and the exam cooldown now reads the vendor row (was a hardcoded 24h).
 
-  @e2e @wip @draft @certificates @P2 @T27
+  @e2e @certificates @P2 @T27
   Scenario: An I-SAPS certificate on production carries no "not a real certificate" watermark
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a teacher in the I-SAPS programme has just been certified on production
     When the certificate PDF arrives
     Then it has no "NOT A REAL CERTIFICATE" watermark
@@ -438,8 +445,9 @@ Feature: NIETE (ICT) Teacher Training
     # lp-lesson-claim: a Redis SET NX per (teacher, lesson) around read → insert → re-read; the re-read keeps
     # the oldest row when Redis fails open. The 15:00 offer goes through the same claim. @wip.
 
-  @e2e @quiz @wip @draft @P1 @T66
+  @e2e @quiz @P1 @T66
   Scenario: A lesson plan another teacher already made into a quiz comes back quickly, with my own name and link
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given another teacher on the same version of a lesson plan has already been sent its quiz
     And the NIETE bot chat is open and /quiz lists that lesson plan with no quiz yet
     When I tap that lesson plan's row
@@ -534,8 +542,9 @@ Feature: NIETE (ICT) Teacher Training
     # the same remake as the Flow's "Make it again". Otherwise tqRowFailedLp and the persisted failure copy.
     # @wip — forcing a failure needs a seeded failed row.
 
-  @e2e @quiz @wip @draft @P2 @T71
+  @e2e @quiz @P2 @T71
   Scenario: A Grades 6-12 lesson plan I received is in /quiz, and becomes a quiz only when I tap it
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open and the 6-12 quiz source is switched on
     And earlier today I took a Grade 8 maths lesson plan from the 6-12 menu
     When I send "/quiz"
@@ -549,8 +558,9 @@ Feature: NIETE (ICT) Teacher Training
     # quiz/lp612-quiz-source.js reads the exact stored lp_doc (R2 lp612/{tv}/{lang}/{segment}.lp.json) and adapts it
     # to the slide-script shape the LP digest reads. Needs V1.5.5 applied and the provider in the /quiz registry. @wip.
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T72
+  @e2e @quiz @config-gated @P2 @T72
   Scenario: With the 6-12 quiz source switched off, no 6-12 lesson is offered and a quiz already made still works
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open, I have a sent quiz made from a 6-12 lesson plan, and QUIZ_LP612_SOURCE is off
     When I send "/quiz"
     Then no 6-12 lesson without a quiz is listed
@@ -560,8 +570,9 @@ Feature: NIETE (ICT) Teacher Training
     # later") and never stops one already made.
     # @config-gated: needs the env var flipped on a test environment. @wip.
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T73
+  @e2e @quiz @config-gated @P2 @T73
   Scenario: A 6-12 lesson tapped in /quiz that could not be started says so honestly, and can be made again once it can be
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open, and the 6-12 quiz source is on where /quiz runs but off where quizzes are written
     When I tap a 6-12 lesson in /quiz and choose the quiz language
     Then the bot says it could not start that quiz, that the problem was on its side and not my lesson plan, and to try again from /quiz a little later
@@ -901,8 +912,9 @@ Feature: NIETE (ICT) Teacher Training
     # be forced live on demand; proven in tests/quiz/transcript-quiz-failure-reasons.test.js and
     # bot/tests/quiz/transcript-quiz-flow-endpoint.test.js.
 
-  @e2e @quiz @wip @draft @P1 @T28
+  @e2e @quiz @P1 @T28
   Scenario: A maths question with fractions reaches the child as a typeset card
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open and a class quiz was made from a maths lesson on comparing fractions
     When a child opens the quiz from its link and reaches a question about fractions
     Then the question arrives as a picture card with the fractions drawn stacked, the way a textbook prints them
@@ -1647,8 +1659,9 @@ Feature: NIETE (ICT) Teacher Training
   # bubbles and loses no word, and keeps its order. Unit: tests/quiz/child-quiz-fewer-bubbles.test.js,
   # child-refusals-once-a-day.test.js, teacher-quiz-handoff-fewer-bubbles.test.js (red-first).
 
-  @e2e @quiz @wip @draft @P1 @T94
+  @e2e @quiz @P1 @T94
   Scenario: A child's answer gets a ✅ or ❌ on the tap, and the verdict rides on the next question when that one starts with words
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a child has opened a class quiz from its link and a question with text answers is waiting
     When the child taps the right answer
     Then a ✅ appears on the child's own tap at once
@@ -1662,8 +1675,9 @@ Feature: NIETE (ICT) Teacher Training
     # body (buttons with no image header, a list, the listen line), only within Meta's 1,024 cap. A verdict
     # under the next question's PICTURE is operator decision D1, not built. @wip.
 
-  @e2e @quiz @wip @draft @P2 @T95
+  @e2e @quiz @P2 @T95
   Scenario: A double tap does not bring the same question twice
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a child has answered a question and the next one has arrived
     When the child taps the old answer again a few seconds later
     Then nothing new arrives, and the question on screen is still the one to answer
@@ -1671,8 +1685,9 @@ Feature: NIETE (ICT) Teacher Training
     # video-quiz.service reconcileFromAnswers: a 23505 duplicate whose next question is the one already sent
     # (currentQuestionId, set only after its picker went out) within RESEND_WINDOW_MS sends nothing. @wip.
 
-  @e2e @quiz @wip @draft @P1 @T96
+  @e2e @quiz @P1 @T96
   Scenario: A class quiz opens in one message when its first question starts with words
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a child the bot already knows taps a class quiz link
     When the quiz starts
     Then one message carries the greeting naming the teacher and the topic, "Good to see you again", "Here we go — 8 questions. Take your time!", "Question 1 of 8" and the first question with its buttons
@@ -1683,8 +1698,9 @@ Feature: NIETE (ICT) Teacher Training
     # it with the lesson note; the opener rides on question 1 through the same foldLead. student-videos-endpoint
     # sendPreDeliveryAck skips a child's video that has a quiz (the Flow's SUCCESS screen says it is on its way). @wip.
 
-  @e2e @quiz @wip @draft @P1 @T97
+  @e2e @quiz @P1 @T97
   Scenario: The score card is the picture on the "invite a friend" message
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a child is answering the last question of a class quiz
     When the child answers it
     Then the verdict arrives, then ONE message: the score card picture, "All done! You got … right", and "Want to send this quiz to a friend?" with "Invite a friend" and "No thanks"
@@ -1693,8 +1709,9 @@ Feature: NIETE (ICT) Teacher Training
     # WhatsAppService.sendImageBufferWithButtons; any failure sends the score card and the invite separately,
     # and the score card is never lost. Watch-more after the invite is unchanged (operator decision D2). @wip.
 
-  @e2e @quiz @wip @draft @P2 @T98
+  @e2e @quiz @P2 @T98
   Scenario: A child who keeps sending voice notes hears the "please type" line once a day
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a child the bot knows as a student
     When the child sends a voice note
     Then the bot says it can only read typed messages
@@ -1704,8 +1721,9 @@ Feature: NIETE (ICT) Teacher Training
     # student-ingress refuse(): each refusal line once per handset per 24 h (Redis set-if-absent); a repeat gets
     # a free reaction, and the line is said again whenever the reaction cannot be sent. @wip.
 
-  @e2e @quiz @wip @draft @P2 @T99
+  @e2e @quiz @P2 @T99
   Scenario: "Not now" on the quiz offer is answered with a 👌
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open and I have been offered a quiz after a coaching session
     When I tap "Not now"
     Then a 👌 appears on my tap and no message is sent
