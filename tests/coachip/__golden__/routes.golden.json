@@ -370,6 +370,7 @@
           "coachipRm": "boolean",
           "lessonPlanOpen": "boolean",
           "loginIntlNumbers": "boolean",
+          "lp612UrduOpen": "boolean",
           "lpOwnGoalStart": "boolean",
           "lpOwnUnit": "boolean",
           "newUi": "boolean",
