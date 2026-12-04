@@ -61,6 +61,7 @@ const isCacheCopy = (z) => Boolean(z && z.meta && z.meta.cache_donor);
 async function poolQuizzes(grade, excludeId) {
   const rows = await one('pool', () => supabase.from('quizzes').select(QUIZ_COLS)
     .eq('quiz_source', 'lp_v8').in('status', LIVE).eq('grade', grade).ilike('subject', '%english%')
+    .is('meta->>cache_donor', null)
     .order('created_at', { ascending: false }).limit(POOL_LIMIT + 1));
   return (rows || []).filter((z) => z.id !== excludeId && !isCacheCopy(z)).slice(0, POOL_LIMIT);
 }
