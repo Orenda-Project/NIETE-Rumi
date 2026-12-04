@@ -1,0 +1,2 @@
+{"ts":"2026-12-04T04:40:03Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe spec_sync=true","sha":"065ba0e519c6","branch":"bd-safqef.2-cycle-staging","user":""}
+{"ts":"2026-12-04T04:40:14Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe spec_sync=true","sha":"065ba0e519c6","branch":"bd-safqef.2-cycle-staging","user":""}
