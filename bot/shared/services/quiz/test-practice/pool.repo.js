@@ -55,11 +55,14 @@ async function answersOf(sessionId) {
   return (await one('answers', () => supabase.from('quiz_answers').select('question_id, is_correct').eq('session_id', sessionId))) || [];
 }
 
+// A cache copy (meta.cache_donor set, lp-quiz-cache.js) carries another teacher's questions: never in the pool (bd-fo8110).
+const isCacheCopy = (z) => Boolean(z && z.meta && z.meta.cache_donor);
+
 async function poolQuizzes(grade, excludeId) {
   const rows = await one('pool', () => supabase.from('quizzes').select(QUIZ_COLS)
     .eq('quiz_source', 'lp_v8').in('status', LIVE).eq('grade', grade).ilike('subject', '%english%')
     .order('created_at', { ascending: false }).limit(POOL_LIMIT + 1));
-  return (rows || []).filter((z) => z.id !== excludeId).slice(0, POOL_LIMIT);
+  return (rows || []).filter((z) => z.id !== excludeId && !isCacheCopy(z)).slice(0, POOL_LIMIT);
 }
 
 // Questions of these quizzes, less any a reviewer held. If the review embed fails, nothing is served from that chunk.
