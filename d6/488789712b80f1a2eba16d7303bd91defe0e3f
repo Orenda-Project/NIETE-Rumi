@@ -3,3 +3,4 @@
 {"ts":"2026-12-04T17:50:08Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training,lesson-plan spec_sync=true","sha":"d6488789712b","branch":"bd-3w7nv-06220","user":""}
 {"ts":"2026-12-04T17:58:15Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (PDF page packing only; no message, button, Flow or conversation step changed)","sha":"d6488789712b","branch":"bd-3w7nv-06220","user":""}
 {"ts":"2026-12-04T17:58:15Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"lesson-plan=none-needed (PDF page packing only; same words, same delivery; pinned by bot/tests/lp-v8/bd-3w7nv-example-steps-split.test.js)","sha":"d6488789712b","branch":"bd-3w7nv-06220","user":""}
+{"ts":"2026-12-04T18:22:54Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"89a6bc7b-09d1-47de-8f0c-8157c1ef40d5","sha":"d6488789712b","branch":"bd-3w7nv-06220","user":""}
