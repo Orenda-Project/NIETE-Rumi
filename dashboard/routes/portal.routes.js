@@ -4496,6 +4496,15 @@ router.post('/classes', requirePortalAuth, async (req, res) => {
     if (data.error === 'unknown_shift') {
       return res.status(400).json({ success: false, error: 'Please choose a shift.' });
     }
+    if (data.error === 'section_required') {
+      // bd-3hvng.7 — this grade already has several sections; a blank one would fork it.
+      return res.status(400).json({
+        success: false,
+        code: 'section_required',
+        sections: Array.isArray(data.sections) ? data.sections : [],
+        error: 'This class already has sections at your school. Please choose your section.',
+      });
+    }
 
     console.error('portal/classes create: bot returned failure', { status: botRes.status, data });
     return res.status(502).json({ success: false, error: 'Could not save the class. Please try again.' });
