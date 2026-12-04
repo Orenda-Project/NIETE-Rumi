@@ -1,1 +1,4 @@
 {"ts":"2026-12-04T07:42:18Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.11.0","sha":"2d78c4f3f2d5","branch":"bd-ie63nx-68647","user":""}
+{"ts":"2026-12-04T07:42:46Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"2d78c4f3f2d5","branch":"bd-ie63nx-68647","user":""}
+{"ts":"2026-12-04T07:43:12Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"2d78c4f3f2d5","branch":"bd-ie63nx-68647","user":""}
+{"ts":"2026-12-04T07:43:12Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training owe their Gherkin","sha":"2d78c4f3f2d5","branch":"bd-ie63nx-68647","user":""}
