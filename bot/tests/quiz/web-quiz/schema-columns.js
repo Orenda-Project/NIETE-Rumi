@@ -3,7 +3,7 @@
  * The column set of a table as the schema bootstrap (infrastructure/supabase/00_complete-schema.sql) declares it:
  * its CREATE TABLE body plus every later ALTER TABLE … ADD COLUMN. `strictColumns(fake, tables)` makes an in-memory
  * Supabase fake answer a select, insert, update or filter that names a column outside that set with Postgres's
- * 42703, so a misspelt column fails the test instead of reading undefined.
+ * 42703 (a jsonb path `meta->>key` is checked by its column, `meta`), so a misspelt column fails the test instead of reading undefined.
  */
 const fs = require('fs');
 const path = require('path');
@@ -37,7 +37,7 @@ function strictColumns(fake, tables) {
     const cols = sets[t];
     if (!cols) return b;
     let bad = null;
-    const check = (names) => { names.forEach((c) => { if (!bad && c && c !== '*' && !cols.has(c)) bad = c; }); };
+    const check = (names) => { names.forEach((c) => { if (!bad && c && c !== '*' && !cols.has(String(c).split('->')[0])) bad = c; }); };
     const wrap = (name, pick) => {
       const orig = b[name];
       b[name] = (...args) => { check(pick(...args)); orig(...args); return b; };
