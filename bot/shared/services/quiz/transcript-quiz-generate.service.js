@@ -23,6 +23,7 @@ const { logToFile } = require('../../utils/logger');
 const { logEvent } = require('../../utils/structured-logger');
 const { resolveUx, digitsFor } = require('../../config/ux-strings');
 const Digest = require('./transcript-quiz-digest.service');
+const BuildSwitch = require('../../config/quiz-build-switch');
 const Author = require('./transcript-quiz-author.service');
 const { fillFromReserves } = require('./transcript-quiz-reserves');
 const {
@@ -2357,6 +2358,18 @@ async function processQuiz(quizId, payload, flight) {
   // A quiz resuming at the hand-off has already been generated; only real work
   // counts as a start. A redelivered job starts again — count distinct quiz_id.
   if (!(quiz.status === 'ready' && meta.step === 'ready')) Funnel.emit('generation_started', funnel);
+
+  // THE SWITCH FOR EVERY NEW BUILD (app_settings quiz_new_builds, config/quiz-build-switch): off, no quiz is
+  // written from any source. Before the daily cap, the lesson-plan cache and every model call, and the try this
+  // build used is given back. A written quiz resuming at its hand-off is not stopped.
+  if (!(quiz.status === 'ready' && meta.step === 'ready') && await BuildSwitch.newBuildsOff()) {
+    const page = phone === require('./page-no-send').PAGE_NO_SEND;
+    const failedMeta = { ...BuildSwitch.giveBackTry(meta, { round: isRound, page }), step: 'failed', error: BuildSwitch.BUILDS_OFF };
+    await updateQuiz(quizId, { status: 'failed', meta: failedMeta });
+    BuildSwitch.logStopped('generate', quizSource, isRound);
+    await tellTeacherFailed(phone, teacherLang, quizId, BuildSwitch.BUILDS_OFF, quizSource, { step: 'switch' }, failedMeta);
+    return { failed: true, reason: BuildSwitch.BUILDS_OFF };
+  }
 
   // THE KILL SWITCH (QUIZ_LP612_SOURCE): off, no 6-12 quiz is WRITTEN. One queued
   // before it was switched off fails honestly ("couldn't start it"); one already

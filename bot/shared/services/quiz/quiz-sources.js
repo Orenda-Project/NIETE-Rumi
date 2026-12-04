@@ -143,6 +143,8 @@ const LP_FAILURE_COPY = {
   // QUIZ_LP612_SOURCE was off where the quiz is written (only a /quiz tap makes
   // a 6-12 quiz, so never the 15:00 offer's line).
   source_off: 'lpQuizCouldNotStartLater',
+  // New builds were switched off (config/quiz-build-switch) — nothing was written.
+  builds_off: 'lpQuizCouldNotStartLater',
   // The teacher reached today's quiz limit (quiz-daily-cap) — nothing was written.
   daily_cap: 'tqDailyCap',
 };
@@ -166,6 +168,8 @@ const TRANSCRIPT_FAILURE_COPY = {
   key_disagreement: 'tqFailedKeyDisagreement',
   // the coaching session it was to be written from is gone
   session_missing: 'tqCouldNotMakeSessionGone',
+  // new builds were switched off (config/quiz-build-switch) — nothing was written
+  builds_off: 'tqCouldNotStartLater',
   // today's quiz limit (quiz-daily-cap) — nothing was written
   daily_cap: 'tqDailyCap',
 };
@@ -278,9 +282,10 @@ function failureReasonOf(meta) {
 // reading the source, never assumes. Without it, a remake would fail the same
 // way and tell the teacher the same thing a second time.
 // daily_cap: today's quiz limit (quiz-daily-cap) — made again on another day.
+// builds_off: new builds were switched off — made again once they are on; a try stopped before then is given back.
 const LP_REMAKE_REASONS = new Set([
   'model_failed', 'validator_failed', 'key_conflict', 'key_disagreement', 'queue_failed', 'source_off', 'source_missing',
-  'daily_cap',
+  'daily_cap', 'builds_off',
 ]);
 const MAX_LP_REMAKES = 2;
 

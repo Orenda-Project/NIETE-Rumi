@@ -19,6 +19,7 @@ const { v21On } = require('./quiz-v21-flag');
 const { LESSON_SOURCES } = require('./quiz-sources');
 const { MAX_AVOID, MAX_CHARS } = require('./quiz-avoid-block');
 const Anchors = require('./quiz-anchors');
+const BuildSwitch = require('../../config/quiz-build-switch');
 
 const DAY_MS = 864e5;
 const MIN_DAYS = 3;
@@ -112,6 +113,9 @@ async function makeRetest(original) {
 async function sweep({ now = new Date() } = {}) {
   if (!(await v21On())) { logToFile('quiz retest sweep: switch off'); return { skipped: 'off' }; }
   if (!inSchoolHours(now)) { logToFile('quiz retest sweep: outside school hours', { pktHour: pktHour(now) }); return { skipped: 'hours' }; }
+  // Nobody asked for a retest, so while new builds are off none is made: one made and then stopped would message
+  // the teacher and use up the original's only retest. A later tick, still inside the window, can make it.
+  if (await BuildSwitch.newBuildsOff()) { logToFile('quiz retest sweep: new quiz builds are off'); return { skipped: BuildSwitch.BUILDS_OFF }; }
   const out = { considered: 0, made: 0, locked: 0, unplayed: 0, errors: 0 };
   try {
     const list = await candidates(now);
