@@ -97,6 +97,28 @@ describe('mock-graph-api: sends', () => {
     expect(h.signals).toBe(2);
   });
 
+  test('signals are kept in their own log, so a driver can read a reaction on a tap (bd-kbo9h0.31.5)', async () => {
+    // training T94/T98/T99 assert "a ✅ appears on the child's tap", "a ✍️ appears on that voice note", "no
+    // typing… before the 👌". Counting signals cannot say WHICH message got WHICH emoji; the log can. It
+    // stays out of /outbox (the test above), and carries the outbox seq it followed so order is readable.
+    await post('/reset', {});
+    await post(`/v21.0/${PH}/messages`, text('Question 1'));
+    await post(`/v21.0/${PH}/messages`, { messaging_product: 'whatsapp', status: 'read', message_id: 'sim_7', typing_indicator: { type: 'text' } });
+    await post(`/v21.0/${PH}/messages`, { messaging_product: 'whatsapp', recipient_type: 'individual', to: '923000000009', type: 'reaction', reaction: { message_id: 'sim_8', emoji: '✅' } });
+    await post(`/v21.0/${PH}/messages`, { messaging_product: 'whatsapp', status: 'read', message_id: 'sim_9' });
+    const all = await get('/signals');
+    expect(all.items.map((s) => [s.kind, s.message_id, s.emoji || null, s.afterSeq])).toEqual([
+      ['typing', 'sim_7', null, 1], ['reaction', 'sim_8', '✅', 1], ['read', 'sim_9', null, 1],
+    ]);
+    expect(all.items[1].to).toBe('923000000009');
+    const mine = await get('/signals?to=923000000009');
+    expect(mine.items.map((s) => s.emoji)).toEqual(['✅']);
+    expect((await get('/signals?after=2')).items.map((s) => s.kind)).toEqual(['read']);
+    expect((await get('/outbox')).items.map((i) => i.txt)).toEqual(['Question 1']);
+    await post('/reset', {});
+    expect((await get('/signals')).items).toEqual([]);
+  });
+
   test('a send to a phone_number_id that is not the bot\'s is refused', async () => {
     const r = await post('/v21.0/other/messages', text('x'));
     expect(r.status).toBe(400);
@@ -244,6 +266,23 @@ describe('mock-graph-api: inbound injection', () => {
       expect(m.document).toMatchObject({ id: j.mediaId, mime_type: 'text/plain', filename: path.basename(p), file_size: 19 });
       const meta = await (await fetch(`http://127.0.0.1:${port}/v21.0/${j.mediaId}`)).json();
       expect(meta.file_size).toBe(19);
+    } finally { await api2.close(); }
+  });
+
+  test('POST /inject kind=sticker forwards a sticker message (training T98: "a sticker gets no reply at all")', async () => {
+    received.length = 0;
+    const os = require('os'); const fs = require('fs'); const path = require('path');
+    const p = path.join(os.tmpdir(), 'sticker-' + Date.now() + '.webp'); fs.writeFileSync(p, 'RIFFxxxxWEBP');
+    const api2 = createMockGraphApi({ phoneNumberId: PH, botUrl });
+    const port = await api2.listen(0);
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/inject`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'sticker', from: '923000000001', path: p }) });
+      const j = await r.json();
+      expect(j.ok).toBe(true);
+      const m = received[0].body.entry[0].changes[0].value.messages[0];
+      expect(m.type).toBe('sticker');
+      expect(m.sticker).toMatchObject({ id: j.mediaId, mime_type: 'image/webp', animated: false });
     } finally { await api2.close(); }
   });
 

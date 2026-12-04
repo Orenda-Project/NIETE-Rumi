@@ -103,6 +103,7 @@ function mediaMessage(kind, mediaId, meta = {}, options = {}) {
     case 'image': media = { ...base, ...(meta.caption ? { caption: meta.caption } : {}), sha256: meta.sha256 || 'mock' }; break;
     case 'audio': media = { ...base, voice: meta.voice !== false }; break;
     case 'video': media = { ...base, ...(meta.caption ? { caption: meta.caption } : {}) }; break;
+    case 'sticker': media = { ...base, animated: meta.animated === true }; break;
     default: throw new Error('mediaMessage: unknown kind ' + kind);
   }
   return wrapInWebhook({ type: kind, [kind]: media }, options);

@@ -160,12 +160,12 @@ function normalize(payload) {
 function createMockGraphApi(opts = {}) {
   const phoneNumberId = opts.phoneNumberId || process.env.PHONE_NUMBER_ID || 'e2e-local';
   const botUrl = (opts.botUrl || process.env.MOCK_BOT_URL || 'http://127.0.0.1:3100').replace(/\/+$/, '');
-  const state = { seq: 0, outbox: [], signals: 0, media: new Map(), mediaSeq: 0 };
+  const state = { seq: 0, outbox: [], signals: 0, signalLog: [], media: new Map(), mediaSeq: 0 };
   // Long-poll waiters on /outbox?wait= (bd-aqi0ay): {to, after, resolve, timer}. Woken by the next send to `to`
   // (or any send when `to` is unset), or by the timer. A reset wakes them all with nothing.
   const waiters = new Set();
   const wake = (item) => { for (const w of [...waiters]) { if (!w.to || w.to === item.to) { waiters.delete(w); clearTimeout(w.timer); w.resolve(); } } };
-  const reset = () => { state.seq = 0; state.outbox = []; state.signals = 0; state.media.clear(); state.mediaSeq = 0; for (const w of [...waiters]) { waiters.delete(w); clearTimeout(w.timer); w.resolve(); } };
+  const reset = () => { state.seq = 0; state.outbox = []; state.signals = 0; state.signalLog = []; state.media.clear(); state.mediaSeq = 0; for (const w of [...waiters]) { waiters.delete(w); clearTimeout(w.timer); w.resolve(); } };
   let selfBase = '';   // set on listen(); the URL getMediaInfo hands back must point at THIS server
   const storeMedia = (bytes, mime, filename) => {
     const id = `media.mock.${++state.mediaSeq}`;
@@ -202,7 +202,7 @@ function createMockGraphApi(opts = {}) {
       case 'button': payload = sim.buttonReply(body.id, body.title, { from }); break;
       case 'list': payload = sim.listReply(body.id, body.title, { from }); break;
       case 'flow': payload = sim.flowReply(body.flowId, body.response_json, { from }); break;
-      case 'document': case 'image': case 'audio': case 'video': {
+      case 'document': case 'image': case 'audio': case 'video': case 'sticker': {
         // The teacher "attaches a file": read it off THIS machine, register it so the bot's
         // downloadMedia() can fetch it back through the Graph API, then forge the message.
         let bytes;
@@ -259,6 +259,14 @@ function createMockGraphApi(opts = {}) {
         }
         return json(res, 200, { items, last: state.seq });
       }
+      // Signals (reactions, read receipts, typing indicators) are never replies, but a scenario can be ABOUT one
+      // ("a ✅ appears on the child's tap", "no typing… before the 👌"). Their own log, paged by its own n;
+      // afterSeq is the outbox seq they followed, so their order against the messages is readable.
+      if (req.method === 'GET' && u.pathname === '/signals') {
+        const after = Number(u.searchParams.get('after') || 0);
+        const to = u.searchParams.get('to');
+        return json(res, 200, { items: state.signalLog.filter((s) => s.n > after && (!to || s.to === to)), last: state.signals });
+      }
       if (req.method === 'POST' && u.pathname === '/reset') { reset(); return json(res, 200, { ok: true }); }
       if (req.method === 'POST' && u.pathname === '/inject') {
         const out = await inject(await readBody(req));
@@ -301,6 +309,11 @@ function createMockGraphApi(opts = {}) {
         const payload = await readBody(req);
         if (isSignal(payload)) {
           state.signals += 1;
+          const kind = payload && payload.type === 'reaction' ? 'reaction' : payload && payload.typing_indicator ? 'typing' : 'read';
+          state.signalLog.push({ n: state.signals, kind, to: (payload && payload.to) || null,
+            message_id: (payload && ((payload.reaction && payload.reaction.message_id) || payload.message_id)) || null,
+            ...(kind === 'reaction' ? { emoji: payload.reaction && payload.reaction.emoji } : {}),
+            afterSeq: state.seq, at: Date.now() });
           say(`signal ${payload.type || payload.status || 'typing'} → ${payload.to || payload.message_id || ''}`);
           return json(res, 200, { messaging_product: 'whatsapp', success: true, messages: [{ id: `wamid.mock.signal.${state.signals}` }] });
         }
