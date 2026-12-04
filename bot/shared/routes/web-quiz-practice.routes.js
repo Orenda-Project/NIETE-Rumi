@@ -12,6 +12,7 @@
 const express = require('express');
 const { logToFile } = require('../utils/logger');
 const Practice = require('../services/quiz/test-practice/service');
+const SendSource = require('../services/whatsapp-send-source');
 
 const router = express.Router();
 
@@ -24,7 +25,8 @@ const serve = (check, fn) => async (req, res) => {
   const b = req.body || {};
   if (!check(b)) return res.status(400).json({ error: 'bad_request' });
   try {
-    const out = await fn(b);
+    // Any WhatsApp send made while serving a practice round is logged as the practice door's (bd-m7vbno).
+    const out = await SendSource.withSource('practice_door', () => fn(b));
     return out ? res.status(200).json(out) : res.status(404).json({ error: 'not_found' });
   } catch (err) {
     logToFile('❌ web quiz practice route failed', { path: req.route && req.route.path, error: err.message }, 'error');

@@ -84,6 +84,7 @@ const GRAPH_API_BASE = `${GRAPH_API_HOST}/${GRAPH_API_VERSION}`;
 // clients are resolved at CALL time, so a test's stub of global.fetch or of the
 // axios module is still what runs underneath.
 const pacer = require('./whatsapp-send-pacer');
+const SendSource = require('./whatsapp-send-source');
 // bd-0wrn4: a message or reaction to the person whose inbound the webhook is handling answers it,
 // so its deferred "typing…" must not go up. Both transports below tell the scope (see inbound-typing.js).
 const InboundTyping = require('./inbound-typing');
@@ -100,13 +101,15 @@ function pacingRefusal(local) {
 
 const axios = {
   get: (...args) => realAxios.get(...args),
-  // `gate` is ours, never axios's: { budget } for a send an HTTP response waits on.
+  // `gate` is ours, never axios's: { budget } for a send an HTTP response waits on, { source } names the feature.
   post: (url, body, config, gate = {}) => {
     if (!pacer.isMessagesUrl(url)) return realAxios.post(url, body, config);
     InboundTyping.noteOutbound(body);
     // Created synchronously, inside the sender, so its stack names the caller.
     const site = new Error('whatsapp send site');
-    return pacer.send({ to: body && body.to, kind: pacer.kindOf(body), budget: gate.budget, site }, async () => {
+    const source = SendSource.sourceOf(gate.source);
+    const kind = pacer.kindOf(body);
+    return pacer.send({ to: body && body.to, kind, budget: gate.budget, site, source }, async () => {
       try {
         return { value: await realAxios.post(url, body, config), code: null };
       } catch (error) {
@@ -116,12 +119,14 @@ const axios = {
       }
     }).then((out) => {
       const sent = out.value;
-      OutboundEcho.note(body, {
+      const result = {
         ok: !out.local && !out.error && !!sent,
         status: sent ? sent.status : (out.error && out.error.response ? out.error.response.status : null),
         messageId: sent && sent.data && sent.data.messages && sent.data.messages[0] && sent.data.messages[0].id,
         local: out.local,
-      });
+      };
+      OutboundEcho.note(body, result);
+      if (body && body.to) SendSource.logSend({ source, kind, to: body.to, ...result, status: out.local ? 429 : result.status });
       if (out.local) {
         throw Object.assign(new Error(pacingRefusal(out.local).data.error.message), {
           response: pacingRefusal(out.local), paced: out.local,
@@ -132,10 +137,21 @@ const axios = {
   },
 };
 
+/** The wamid of a sent message, read from a clone so the caller still reads the body. Never throws. */
+async function messageIdOf(response) {
+  try {
+    if (!response || typeof response.clone !== 'function') return null;
+    const data = await response.clone().json();
+    return (data && data.messages && data.messages[0] && data.messages[0].id) || null;
+  } catch (_) {
+    return null;
+  }
+}
+
 /**
  * @param {string} url
  * @param {object} init
- * @param {{bestEffort?: boolean, budget?: object}} [gate] a best-effort send (a
+ * @param {{bestEffort?: boolean, budget?: object, source?: string}} [gate] a best-effort send (a
  *   reaction) goes only if the recipient has room right now; it is never waited
  *   for or retried. `budget` (pacer SYNC_BUDGET) caps the wait of a send that an
  *   HTTP response is waiting on.
@@ -150,8 +166,10 @@ function fetch(url, init, gate = {}) {
   // A POST with no recipient (the read receipt / typing indicator) is not a
   // message: it is not paced and never retried.
   const to = body && body.to;
+  const source = SendSource.sourceOf(gate.source);
+  const kind = pacer.kindOf(body);
   return pacer.send(
-    { to, kind: pacer.kindOf(body), bestEffort: Boolean(gate.bestEffort) || !to, budget: gate.budget, site },
+    { to, kind, bestEffort: Boolean(gate.bestEffort) || !to, budget: gate.budget, site, source },
     async () => {
       const response = await rawFetch(url, init);
       if (!response || response.ok !== false) return { value: response, code: null };
@@ -168,8 +186,12 @@ function fetch(url, init, gate = {}) {
       };
       return { value: replay, code: pacer.metaCodeOfBody(data) };
     },
-  ).then((out) => {
-    if (to) OutboundEcho.note(body, { ok: !out.local && !!out.value && out.value.ok !== false, status: out.value ? out.value.status : 429, local: out.local });
+  ).then(async (out) => {
+    if (to) {
+      const result = { ok: !out.local && !!out.value && out.value.ok !== false, status: out.value ? out.value.status : 429, local: out.local };
+      OutboundEcho.note(body, result);
+      SendSource.logSend({ source, kind, to, messageId: result.ok ? await messageIdOf(out.value) : null, ...result });
+    }
     if (!out.local) return out.value;
     const refusal = pacingRefusal(out.local);
     return {
@@ -233,7 +255,7 @@ class WhatsAppService {
             text: { body: cleanMessage },
           }),
         },
-        { budget: opts && opts.budget }
+        { budget: opts && opts.budget, source: opts && opts.source }
       );
 
       // Skipped on purpose by the pacer (budgeted ack, no slot in time) — already
@@ -1056,7 +1078,7 @@ class WhatsAppService {
             'Content-Type': 'application/json',
           },
         },
-        { budget: opts && opts.budget }
+        { budget: opts && opts.budget, source: opts && opts.source }
       );
 
       logToFile('✅ Template message sent', {
@@ -1268,7 +1290,7 @@ class WhatsAppService {
         `${GRAPH_API_BASE}/${PHONE_NUMBER_ID}/messages`,
         messagePayload,
         { headers: { Authorization: `Bearer ${WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' } },
-        { budget: opts && opts.budget }
+        { budget: opts && opts.budget, source: opts && opts.source }
       );
       logToFile('✅ Sent document by link', { to, filename, urlPrefix: documentLinkUrl.slice(0, 80), messageId: resp.data?.messages?.[0]?.id });
       return true;

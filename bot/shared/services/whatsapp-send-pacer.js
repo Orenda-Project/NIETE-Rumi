@@ -205,6 +205,7 @@ function emit(level, event, meta, data) {
     ...describeSite(meta.site),
     kind: meta.kind,
     toHash: toHash(meta.to),
+    ...(meta.source ? { source: meta.source } : {}),
     ...data,
   }, level);
 }
@@ -428,6 +429,8 @@ module.exports = {
   metaErrorCodeOf,
   // a log line that names the code that asked for a send
   describeSite,
+  // the recipient's log id (whatsapp-send-source.js logs it on every send line)
+  toHash,
   // the real-Redis contract test (tests/whatsapp/send-pacing.redis.test.js)
   RESERVE_LUA,
   pairKey,
