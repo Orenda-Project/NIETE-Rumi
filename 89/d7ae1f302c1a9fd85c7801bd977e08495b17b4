@@ -1,3 +1,4 @@
 {"ts":"2026-12-04T13:54:48Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"89d7ae1f302c","branch":"bd-mkrqoe-bisect","user":""}
 {"ts":"2026-12-04T13:55:56Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"89d7ae1f302c","branch":"bd-mkrqoe-bisect","user":""}
 {"ts":"2026-12-04T13:57:33Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"89d7ae1f302c","branch":"bd-mkrqoe-bisect","user":""}
+{"ts":"2026-12-04T13:58:43Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"89d7ae1f302c","branch":"bd-mkrqoe-bisect","user":""}
