@@ -303,6 +303,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @wip @edge @config-gated @P3
   Scenario: A leader with no saved roster is asked for the teacher's name and number
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a leader is sending a report and has an empty teacher roster
     When the bot asks for the teacher's details
     And I reply with a name and a Pakistani phone number as free text
@@ -621,6 +622,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @observe @wip @draft @P1
   Scenario: Picking the teacher's lesson plan from the list asks me to confirm before it is used
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open as a coach
     And an observation I started is waiting at the lesson-plan step with the teacher's recent lesson plans listed
     When I tap one of the recent lesson plans in the list
@@ -638,6 +640,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @observe @wip @draft @P1
   Scenario: Changing the lesson plan links nothing and returns to the lesson-plan list
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open as a coach
     And I tapped a recent lesson plan on an observation and was asked to confirm it
     When I tap "Change lesson plan"
@@ -1652,8 +1655,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the teacher gets one "watch this" message after the report image
     And the coach's preview never includes a clip message
 
-  @e2e @wip @draft @config-gated @negative @P2 @OBS72
+  @e2e @config-gated @negative @P2 @OBS72
   Scenario: No clip when the report went only as an invite or to the review number
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given VIDEO_RECO_ENABLED is on for the NIETE sandbox bot
     When the teacher's window was closed and only the invite template went out, or review mode sent it to the operator
     Then no clip message is sent to anyone
