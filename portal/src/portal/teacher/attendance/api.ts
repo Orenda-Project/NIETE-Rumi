@@ -69,13 +69,19 @@ export async function saveRegister(listId: string, month: string): Promise<boole
   }
 }
 
-/** The month's register to her WhatsApp — the bot's existing delivery. Never throws. */
-export async function sendRegister(listId: string, month: string): Promise<boolean> {
+/**
+ * The month's register to her WhatsApp — the bot's existing delivery. Never throws.
+ * bd-ehz254.32 — `quiet`: her chat has been quiet a day, so WhatsApp will not take the file until she writes;
+ * `tap`: we sent her a tap-to-get message instead (409 with the reason, from the server).
+ */
+export type SendOutcome = 'sent' | 'quiet' | 'tap' | 'failed';
+export async function sendRegister(listId: string, month: string): Promise<SendOutcome> {
   try {
     const { data } = await api.post(`${BASE}/${enc(listId)}/register/send`, { month });
-    return data?.delivered === true;
-  } catch {
-    return false;
+    return data?.delivered === true ? 'sent' : 'failed';
+  } catch (e) {
+    const why = (e as { response?: { data?: { error?: string } } })?.response?.data?.error;
+    return why === 'window_closed' ? 'quiet' : why === 'window_closed_template_sent' ? 'tap' : 'failed';
   }
 }
 

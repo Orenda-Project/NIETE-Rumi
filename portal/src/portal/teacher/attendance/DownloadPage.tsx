@@ -6,7 +6,7 @@ import { isNativeApp } from '@/lib/runtime';
 import TeacherPage from '../TeacherPage';
 import { StatusChip } from '../ui';
 import { CARD, FOCUS } from '../ui/styles';
-import { getMonth, saveRegister, sendRegister, useRead } from './api';
+import { getMonth, saveRegister, sendRegister, useRead, type SendOutcome } from './api';
 import { useLang } from '../i18n';
 import { monthLabel, monthOf, onlyStaff, shiftMonth } from './model';
 import { ATTENDANCE_V2_BASE, downloadPath, markPath } from './paths';
@@ -34,7 +34,7 @@ export function DownloadPage() {
   const [pick, setPick] = useState<Pick>('this');
   const [other, setOther] = useState<string | null>(null);
   const [tray, setTray] = useState(false);
-  const [sent, setSent] = useState<boolean | null>(null);
+  const [sent, setSent] = useState<SendOutcome | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const native = isNativeApp();
@@ -83,8 +83,10 @@ export function DownloadPage() {
       testId="attendance-download"
       dock={month ? (
         <div className="flex w-full flex-col gap-2">
-          {sent === true && <StatusChip text={C.sent} tone="done" />}
-          {sent === false && <StatusChip text={C.notSent} tone="error" />}
+          {sent === 'sent' && <StatusChip text={C.sent} tone="done" />}
+          {sent === 'failed' && <StatusChip text={C.notSent} tone="error" />}
+          {sent === 'quiet' && <StatusChip text={C.notSentQuiet} tone="error" />}
+          {sent === 'tap' && <StatusChip text={C.tapOurMessage} tone="done" />}
           {saveFailed && <StatusChip text={C.downloadFailed} tone="error" />}
           <div className="flex gap-2.5">
             <button type="button" onClick={send} disabled={busy} className={cn('flex min-h-[56px] flex-1 items-center justify-center gap-2 rounded-2xl border border-[#e5e7eb] bg-white text-[16px] font-semibold disabled:opacity-60', FOCUS)}>
