@@ -1,0 +1,4 @@
+{"ts":"2026-12-04T17:49:01Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test,portal-smoke spec_sync=true","sha":"c8fb65f1a920","branch":"bd-ycpeer.1-05449","user":""}
+{"ts":"2026-12-04T17:49:22Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test,portal-smoke spec_sync=true","sha":"c8fb65f1a920","branch":"bd-ycpeer.1-05449","user":""}
+{"ts":"2026-12-04T17:49:46Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=child-test,portal-smoke spec_sync=true","sha":"c8fb65f1a920","branch":"bd-ycpeer.1-05449","user":""}
+{"ts":"2026-12-04T17:50:03Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"81f01af2-b420-45dc-abf2-bf505738a9ef","sha":"c8fb65f1a920","branch":"bd-ycpeer.1-05449","user":""}
