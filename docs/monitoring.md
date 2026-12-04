@@ -218,8 +218,12 @@ Axiom; every message is a fixed template filled with counts. No model is called 
 
 One incident is one top-level post of one line (what broke, how many, since when, one link; the most
 severe rule leads). Other rules that fire
-while it is open go in its thread; a one-line "Still on" update goes there at most every 30 minutes; a
-one-line "Resolved" goes in the thread and to the channel. A problem back within an hour continues the same thread.
+while it is open go in its thread; a "Still on" update goes there at most every 30 minutes; a one-line
+"Resolved · <what cleared>" goes in the thread and to the channel. Every alert and update ends with a
+`Cause:` line of at most 5 words, written without a model: a known-cause table first (key limit, credits,
+quota, database timeouts or pool, Meta refusal code, model-provider 5xx, R2 downloads, a sweep race, with
+"after restart" when workers rebooted in the last 30 minutes), then the top error signature of the same
+Axiom window trimmed to 5 words. When nothing is known, the line is left out rather than guessed. A problem back within an hour continues the same thread.
 A second check, every 30 minutes, reads the OpenRouter key's usage (`GET /api/v1/key`, never a completion)
 and warns once a day when under 10% is left or under 3 days at the 7-day burn rate; again at 3% or 1 day.
 
