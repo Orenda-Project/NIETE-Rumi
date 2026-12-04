@@ -8,3 +8,4 @@
 {"ts":"2026-12-02T03:42:57Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"1ea23a65bc16","branch":"bd-z0rfyp-review","user":""}
 {"ts":"2026-12-03T01:49:21Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks,ci-copy engine=2.9.2","sha":"1ea23a65bc16","branch":"bd-z0rfyp-review","user":""}
 {"ts":"2026-12-04T01:25:22Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.9.5","sha":"1ea23a65bc16","branch":"bd-z0rfyp-review","user":""}
+{"ts":"2026-12-04T01:25:22Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.9.5","sha":"1ea23a65bc16","branch":"bd-z0rfyp-review","user":""}
