@@ -4,3 +4,4 @@
 {"ts":"2026-12-04T10:56:09Z","hook":"post-commit","event":"armed","switch":"","detail":"features=attendance spec_sync=true","sha":"9a8dd63b4cd0","branch":"bd-zrdvmi.105-81634","user":""}
 {"ts":"2026-12-04T10:56:25Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=attendance spec_sync=true","sha":"9a8dd63b4cd0","branch":"bd-zrdvmi.105-81634","user":""}
 {"ts":"2026-12-04T10:57:47Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-zrdvmi.105-81634: attendance spec: NOT UPDATED e2e: missing (the run was refused: the scenarios for this change were not written first (SPEC FIRST))","sha":"9a8dd63b4cd0","branch":"bd-zrdvmi.105-81634","user":""}
+{"ts":"2026-12-04T10:57:48Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"9a8dd63b4cd0","branch":"bd-zrdvmi.105-81634","user":""}
