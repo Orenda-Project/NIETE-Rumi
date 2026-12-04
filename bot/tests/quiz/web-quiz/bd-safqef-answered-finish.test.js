@@ -96,10 +96,16 @@ test('running twice completes once; a failed read finishes nothing and never thr
   await expect(Finish.finishAnsweredFor(SC)).resolves.toBe(0);
 });
 
-test('the class report finishes the answered sittings before it reads them', async () => {
-  const spy = jest.spyOn(Finish, 'finishAnsweredFor');
-  const Report = require('../../../shared/services/quiz/video-quiz-report.service');
-  await Report.generate(SC, { reason: 'scheduled' }).catch(() => null);
-  expect(spy).toHaveBeenCalledWith(SC);
-  expect(row('s-all').status).toBe('completed');
+test('the scheduled class report job finishes the answered sittings before the report is built; the report service never requires it (no cycle)', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const worker = fs.readFileSync(path.join(__dirname, '../../../workers/sqs-worker.js'), 'utf8');
+  const at = worker.indexOf("case 'quiz_video_report':");
+  const finish = worker.indexOf("web-quiz-answered-finish').finishAnsweredFor(shareCodeId)", at);
+  const gen = worker.indexOf("VideoQuizReport.generate(shareCodeId, { reason: 'scheduled' })", at);
+  expect(at).toBeGreaterThan(-1);
+  expect(finish).toBeGreaterThan(at);
+  expect(gen).toBeGreaterThan(finish);
+  const report = fs.readFileSync(path.join(__dirname, '../../../shared/services/quiz/video-quiz-report.service.js'), 'utf8');
+  expect(report).not.toMatch(/web-quiz-answered-finish/);
 });
