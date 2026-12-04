@@ -32,6 +32,7 @@ const { resolveUx } = require('../../config/ux-strings');
 // service. Was copied verbatim into three files.
 const { SUBJECT_LABEL } = require('./assessment-vocabulary');
 const SubjectConfig = require('./subject-config');
+const { sanitizePaper } = require('./paper-sanitize');
 
 /** The printable subject: the G6-12 registry label first (null for G1-5), then the G1-5 vocabulary. */
 function subjectTitle(grade, subject) {
@@ -120,6 +121,10 @@ async function _loadOwnedPaper(paperId, userId) {
   }
   if (data.assessment_requests?.user_id !== userId) return { code: 'NOT_FOUND' };
   if (data.status !== 'ready') return { code: 'NOT_READY' };
+  // bd-o4anj2: a paper written before bd-firpy.5 still carries Bloom's / (Based on …) tags; every edit
+  // screen and every save starts from this copy, so none of them shows or stores the tags again.
+  // The stored row is not rewritten here.
+  if (data.exam_json) sanitizePaper(data.exam_json);
   return { paper: data };
 }
 
@@ -468,6 +473,10 @@ async function loadVersion({ paperId, userId }) {
   }
   if (data.assessment_requests?.user_id !== userId) return { code: 'NOT_FOUND' };
   if (data.status !== 'ready') return { code: 'NOT_READY' };
+  // bd-o4anj2: a paper written before bd-firpy.5 still carries Bloom's / (Based on …) tags; every edit
+  // screen and every save starts from this copy, so none of them shows or stores the tags again.
+  // The stored row is not rewritten here.
+  if (data.exam_json) sanitizePaper(data.exam_json);
   return { paper: data };
 }
 
@@ -594,6 +603,8 @@ async function buildVersion({ parentId, userId, tree, schoolName: knownSchool })
   const pattern = isPatternPaper(parent);
   const req = parent.assessment_requests || {};
   const { grade, subject, pageRanges, format, answerLines } = coverageOf(req);
+  // bd-o4anj2: a draft opened before the edit screens cleaned it still has the tags; this copy goes clean.
+  if (tree) { tree = structuredClone(tree); sanitizePaper(tree); }
   const emptied = pattern ? _emptiedSlot(tree, parent.exam_json) : null;
   if (emptied) return { status: 'failed', code: PATTERN_EMPTY_SLOT, slot: emptied };
 
