@@ -1,0 +1,2 @@
+{"ts":"2026-12-04T08:01:16Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,teacher-lessons spec_sync=true","sha":"75f50e6c3d06","branch":"bd-psl4kb.2.32.1-70930","user":"tariqtaleemabad"}
+{"ts":"2026-12-04T08:01:36Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: teacher-lessons owe their Gherkin","sha":"75f50e6c3d06","branch":"bd-psl4kb.2.32.1-70930","user":"tariqtaleemabad"}
