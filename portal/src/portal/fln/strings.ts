@@ -28,7 +28,7 @@ interface FlnStrings {
   subject: Record<FlnSubjectKey, string>;
   /** Kicker line 1, upper-cased in EN by CSS, never by the string. */
   subjectKicker: Record<FlnSubjectKey, string>;
-  band: { title: string; sub: string; loading: string; error: string; retry: string; gradeLabel: string };
+  band: { title: string; sub: string; newTag: string; loading: string; error: string; retry: string; gradeLabel: string };
   bandRow: (count: number, level: number) => string;
   grade: (g: number) => string;
   level: (n: number) => string;
@@ -90,6 +90,7 @@ const EN: FlnStrings = {
   band: {
     title: 'Reading Hour & Numeracy',
     sub: 'Foundational reading and maths · Grades 1–5',
+    newTag: 'New',
     loading: 'Loading…',
     error: "Reading Hour plans aren't available right now",
     retry: 'Try again',
@@ -165,6 +166,7 @@ const UR: FlnStrings = {
   band: {
     title: 'ریڈنگ آور اور بنیادی حساب',
     sub: 'بنیادی پڑھائی اور حساب — جماعت ۱ تا ۵',
+    newTag: 'نیا',
     loading: 'لوڈ ہو رہا ہے…',
     error: 'ریڈنگ آور کے اسباق ابھی دستیاب نہیں — دوبارہ کوشش کریں',
     retry: 'دوبارہ کوشش کریں',
