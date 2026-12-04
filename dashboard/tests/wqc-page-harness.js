@@ -20,7 +20,7 @@ const MENU = {
 const CLIPS = { intro: { text: 'Intro line', url: null }, start: { text: 'Ready? Begin.', url: null }, stop: { text: 'Stop. Thank you!', url: null }, done: { text: 'Great reading! Well done.', url: null } };
 const COPY = {
   stuck: 'The rest is too hard', incomplete: 'You read {words} words. Read for the whole minute to get your number!',
-  micSay: 'Say "Jugnu!" so I can hear you.', micHeard: 'I can hear you! Nothing is saved.', micSilent: "Jugnu can't hear you yet.",
+  micSay: 'Say "Jugnu!" so I can hear you.', micHeard: 'I can hear you!', micSilent: "Jugnu can't hear you yet.",
   stopAsk: 'Stop reading?', wholeMinute: 'You read for the whole minute!',
 };
 const STORY = { text: 'Imran woke up early for school. He washed his face.', dir: 'ltr', tokens: ['Imran', 'woke', 'up', 'early', 'for', 'school.', 'He', 'washed', 'his', 'face.'], lines: [{ from: 0, to: 5 }, { from: 6, to: 9 }] };
