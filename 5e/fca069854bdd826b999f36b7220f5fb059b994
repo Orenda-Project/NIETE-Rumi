@@ -1,2 +1,5 @@
 {"ts":"2026-12-04T09:47:20Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,lesson-plan,language,teacher-training spec_sync=true","sha":"5efca069854b","branch":"bd-rxwtrd-74401","user":""}
 {"ts":"2026-12-04T09:47:38Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training,lesson-plan,language,teacher-training owe their Gherkin","sha":"5efca069854b","branch":"bd-rxwtrd-74401","user":""}
+{"ts":"2026-12-04T09:47:39Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,lesson-plan,language,teacher-training spec_sync=true","sha":"5efca069854b","branch":"bd-rxwtrd-74401","user":""}
+{"ts":"2026-12-04T09:47:52Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training,lesson-plan,language,teacher-training spec_sync=true","sha":"5efca069854b","branch":"bd-rxwtrd-74401","user":""}
+{"ts":"2026-12-04T09:48:34Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"643069e3-c7de-457d-8515-c3fd3b96ec3c","sha":"5efca069854b","branch":"bd-rxwtrd-74401","user":""}
