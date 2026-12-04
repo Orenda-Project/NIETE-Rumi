@@ -1,2 +1,4 @@
 {"ts":"2026-12-04T04:38:07Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe spec_sync=true","sha":"591e4c00b5fc","branch":"bd-safqef.2-cycle","user":""}
 {"ts":"2026-12-04T04:38:22Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe spec_sync=true","sha":"591e4c00b5fc","branch":"bd-safqef.2-cycle","user":""}
+{"ts":"2026-12-04T04:39:25Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=registration,menu,training,lesson-plan,coaching,language,status,observe spec_sync=true","sha":"591e4c00b5fc","branch":"bd-safqef.2-cycle","user":""}
+{"ts":"2026-12-04T04:46:09Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"d283d3ed-25c5-48a5-ad25-a05596726e0d","sha":"591e4c00b5fc","branch":"bd-safqef.2-cycle-staging","user":""}
