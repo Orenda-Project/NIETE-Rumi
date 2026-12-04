@@ -50,6 +50,7 @@
  */
 
 const crypto = require('crypto');
+const { observesOwnSchool } = require('../../../config/role-features');
 const { visitKeyFor } = require('../draw/visit-key');
 const { BLOCK_NAMES } = require('../tasks');
 const blockHistory = require('./block-history');
@@ -97,6 +98,9 @@ async function linkedSchools(d, userId) {
   const links = await rows(d.supabase.from('leader_schools').select('school_id, school_name').eq('leader_user_id', userId));
   const out = new Map();
   for (const l of links) if (l.school_id && !out.has(l.school_id)) out.set(l.school_id, l.school_name || null);
+  // bd-ycpeer.1: a principal's own school (users.school_id) is one of theirs, as for observe (observesOwnSchool)
+  const me = (await rows(d.supabase.from('users').select('id, role, school_id').eq('id', userId).limit(1)))[0];
+  if (me && me.school_id && observesOwnSchool(me) && !out.has(me.school_id)) out.set(me.school_id, null);
   return out;
 }
 
