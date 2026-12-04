@@ -540,10 +540,6 @@ async function generate(shareCodeId, { reason = 'scheduled', force = false } = {
     return false;
   }
 
-  // bd-safqef.2: a child who answered every question but never reached the score is finished now, so the report
-  // below counts them instead of showing them as not having played. Never throws.
-  await require('./web-quiz-answered-finish').finishAnsweredFor(shareCodeId);
-
   // video_quiz_late_report: { k, cap_per_day } when on. A scheduled run on a reported code then applies the late rule
   // (buildAndSend) instead of standing down; it wins over VIDEO_REPORT_SCHEDULED_FOLLOWUP.
   // Read only for a code that already has its report, so a first report's single-flight race is today's exactly.
