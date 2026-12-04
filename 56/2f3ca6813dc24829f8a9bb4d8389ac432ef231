@@ -2,3 +2,5 @@
 {"ts":"2026-12-04T10:58:31Z","hook":"post-commit","event":"armed","switch":"","detail":"features=attendance spec_sync=true","sha":"562f3ca6813d","branch":"bd-zrdvmi.105-81634","user":""}
 {"ts":"2026-12-04T10:58:55Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"562f3ca6813d","branch":"bd-zrdvmi.105-81634","user":""}
 {"ts":"2026-12-04T10:59:17Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"562f3ca6813d","branch":"bd-zrdvmi.105-81634","user":""}
+{"ts":"2026-12-04T10:59:40Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=attendance spec_sync=true","sha":"562f3ca6813d","branch":"bd-zrdvmi.105-81634","user":""}
+{"ts":"2026-12-04T11:27:11Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"91d23c86-932c-4750-9ccb-690a70020e75","sha":"562f3ca6813d","branch":"bd-zrdvmi.105-staging","user":""}
