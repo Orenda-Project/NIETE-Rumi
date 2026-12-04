@@ -195,6 +195,37 @@ describe('grades 1-5', () => {
   });
 });
 
+describe('request_id linkage (bd-psl4kb.2.32): the in-app answer names the ask that served the plan', () => {
+  const PREV = process.env.LP_LIFECYCLE_PATHS;
+  beforeEach(() => { process.env.LP_LIFECYCLE_PATHS = 'all'; });
+  afterEach(() => {
+    if (PREV === undefined) delete process.env.LP_LIFECYCLE_PATHS;
+    else process.env.LP_LIFECYCLE_PATHS = PREV;
+  });
+
+  const ask = (over = {}) => ({
+    id: 'ask-1', user_id: TEACHER, source: 'niete_v8_segment', channel: 'portal',
+    artifact_ref: LESSON, status: 'completed', created_at: new Date().toISOString(), ...over,
+  });
+
+  test('a k5 answer links its lesson_plans row to the completed portal ask for that user+lesson', async () => {
+    seed({ lesson_plan_requests: [ask()] });
+    await InApp.save(InApp.parse({ userId: TEACHER, kind: 'k5', ref: LESSON, useful: true }));
+    const [row] = feedback();
+    const plan = mockDb.rows('lesson_plans').find((p) => p.id === row.lesson_plan_id);
+    expect(plan.request_id).toBe('ask-1');
+  });
+
+  test('no matching ask: the row is written unlinked, and the answer still saves (never throws)', async () => {
+    seed({ lesson_plan_requests: [ask({ artifact_ref: OTHER_LESSON })] }); // ask for a different lesson
+    const out = await InApp.save(InApp.parse({ userId: TEACHER, kind: 'k5', ref: LESSON, useful: true }));
+    expect(out.outcome).toBe('saved');
+    const [row] = feedback();
+    const plan = mockDb.rows('lesson_plans').find((p) => p.id === row.lesson_plan_id);
+    expect(plan.request_id == null).toBe(true);
+  });
+});
+
 describe('grades 6-12 and the band rule', () => {
   test('a 6-12 plan writes lp612_segment_id, never lesson_plan_id', async () => {
     const out = await InApp.save(InApp.parse({ userId: TEACHER, kind: 'g612', ref: SEGMENT, lang: 'en', useful: true }));
