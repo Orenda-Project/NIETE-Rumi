@@ -1,1 +1,2 @@
 {"ts":"2026-12-04T16:57:08Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.11.0","sha":"320e20495851","branch":"bd-kbo9h0.31.13-02158","user":"Mah Noor"}
+{"ts":"2026-12-04T16:57:42Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"320e20495851","branch":"bd-kbo9h0.31.13-02158","user":"Mah Noor"}
