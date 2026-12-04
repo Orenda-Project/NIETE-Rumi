@@ -19,6 +19,7 @@ const { observeStrings, observeLang } = require('../services/observe/observe-str
 const { detectRegion } = require('../utils/region');
 const supabase = require('../config/supabase');
 const { logToFile } = require('../utils/logger');
+const { mergePreferences } = require('../services/user-preferences');
 const { clampLanguage } = require('../config/ux-strings');
 const { observesOwnSchool } = require('../config/role-features');
 
@@ -192,20 +193,18 @@ async function sendVisitRedirect(user, from) {
   return true;
 }
 
+// bd-k8nwp5: merged onto the STORED preferences, not user.preferences — the in-hand copy can predate
+// another feature's key (Coach Training progress), and writing it back would erase that key.
 async function markOnboarded(user) {
-  const mergedPrefs = {
-    ...(user.preferences || {}),
-    observe_onboarded: true,
-    observe_onboarded_at: new Date().toISOString(),
-  };
-  const { error } = await supabase
-    .from('users')
-    .update({ preferences: mergedPrefs })
-    .eq('id', user.id);
-  if (error) {
+  try {
+    user.preferences = await mergePreferences(user.id, {
+      observe_onboarded: true,
+      observe_onboarded_at: new Date().toISOString(),
+    });
+  } catch (error) {
     // Non-fatal: they'd see onboarding again next time. Log and continue.
     logToFile('⚠️ observe: failed to persist observe_onboarded flag', {
-      userId: user.id, error: error.message,
+      tk: require('../services/observe/coach-observe-continue').tkOf(user.id), error: error && error.message,
     });
   }
 }
@@ -299,4 +298,4 @@ async function handleObserveCommand(user, from, messageBody) {
 }
 
 module.exports = {
-  reopenObserveVisitFlow, handleObserveCommand, maybeLaunchVisitFlow, sendVisitRedirect };
+  reopenObserveVisitFlow, handleObserveCommand, maybeLaunchVisitFlow, sendVisitRedirect, markOnboarded };

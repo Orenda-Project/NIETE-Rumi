@@ -99,12 +99,11 @@
   ]
  },
  "bot/shared/handlers/observe-command.handler.js": {
-  "n": 6,
+  "n": 5,
   "area": "handlers",
   "at": [
    "147 userId: user && user.id",
    "177 userId: user && user.id",
-   "199 userId: user.id",
    "219 userId: user && user.id",
    "219 phoneNumber: from",
    "276 userId: user.id"
@@ -1383,13 +1382,6 @@
   "area": "observe",
   "at": [
    "40 userId (shorthand)"
-  ]
- },
- "bot/shared/services/observe/observe-roster.js": {
-  "n": 1,
-  "area": "observe",
-  "at": [
-   "41 userId: user.id"
   ]
  },
  "bot/shared/services/observe/observe-send.service.js": {
