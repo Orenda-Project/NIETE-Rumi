@@ -10,6 +10,7 @@
 const supabase = require('../../../config/supabase');
 const Keys = require('../quiz-key-review.service');
 const { logToFile } = require('../../../utils/logger');
+const AbLog = require('../../ab-log-context');
 const F = require('./freshness');
 
 const QUIZ_COLS = 'id, teacher_id, grade, subject, topic, quiz_source, status, meta, created_at';
@@ -21,7 +22,7 @@ const MAX_PAGES = 40;   // 40,000 rows: more than the whole exam bank
 const CHUNK = 200;      // ids per .in(), under the 16 KB header cap
 const BLOCK_TTL_MS = 10 * 60 * 1000;
 
-const warn = (m) => logToFile(`⚠️ practice_door ${m}`);
+const warn = (m) => logToFile(`⚠️ practice_door ${m}`, AbLog.tag());
 let blockCache = new Map();
 
 async function one(label, build) {
