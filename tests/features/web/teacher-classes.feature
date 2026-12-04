@@ -79,3 +79,16 @@ Feature: Teacher classes and attendance
     When she taps "Open class"
     Then that class's page opens
     And no page error or 5xx happened
+
+  # bd-ehz254.32 — Send on WhatsApp for the register when her chat has been quiet a day: the bot holds the file back
+  # (bd-t9mxp.1) and the page said only "Not sent" (prod 4 Dec: 9 taps, 3 teachers). @unit-only: a shut 24 h
+  # WhatsApp window cannot be staged on the local demo stack (no WhatsApp). Unit: portal/src/portal/teacher/attendance/register-send.test.tsx
+  # and tests/portal/bd-fmf24g.7-teacher-attendance.test.js
+  @unit-only
+  Scenario: Teacher app v2: a register held back by a quiet WhatsApp chat tells her to message us first
+    Given her WhatsApp chat with us has been quiet for more than a day
+    And she is on Download register for her class
+    When she taps Send on WhatsApp
+    Then the page says "WhatsApp us first", not a bare "Not sent"
+    And the server answers 409 with the reason, never a 5xx
+    And when our tap-to-get message went out instead, the page says "Tap our WhatsApp message"
