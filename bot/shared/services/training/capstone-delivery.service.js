@@ -90,7 +90,7 @@ async function loadCapstoneQuestions(grandQuizId) {
   const { supabase, logToFile } = deps();
   const { data } = await supabase
     .from('training_questions')
-    .select('id, question_text, order_index')
+    .select('id, question_text, order_index, rubric')
     .eq('grand_quiz_id', grandQuizId)
     .eq('is_active', true)
     .order('order_index', { ascending: true });
