@@ -30,7 +30,9 @@
  * The debrief recordings are SYNTHETIC (fixtures/…/media/debrief, text-to-speech of a written script,
  * make-debrief-fixtures.cjs); the bot transcribes and judges them like any recording.
  *
- * BLOCKED, each with its evidence in the row: OBS13 (no refresh_on_back in the FICO Flow), OBS16, OBS17,
+ * LANE DATA (bd-kbo9h0.31.7, ../niete_observe_lane.cjs): OBS16 empty roster · OBS17 a 20-teacher school · OBS76 a merged
+ *   twin · OBS95/OBS103/OBS104 Bilal's plans on the lesson-plan list — seeded on the run's own database, taken back after.
+ * BLOCKED, each with its evidence in the row: OBS13 (no refresh_on_back in the FICO Flow),
  * OBS22 (an unknown number gets an account before the gate), OBS24, OBS26/28 (no DB or Graph API fault lever), OBS30,
  * OBS64's second half.
  *
@@ -201,6 +203,12 @@ exports.run = async ({ api, rec, want = () => true }) => {
     OBS84: 'A WhatsApp /observe observation is unchanged',
     OBS97: "/observe's Start asks for the recording and says a recorder-app file goes as a Document",
     OBS99: 'The send confirm names the teacher the report is going to',
+    OBS76: 'A teacher whose old account was merged appears once in my teacher list',
+    OBS95: 'A coach on WhatsApp picks the plan the teacher made with Make my own',
+    OBS103: "Picking the teacher's lesson plan from the list asks me to confirm before it is used",
+    OBS104: 'Changing the lesson plan links nothing and returns to the lesson-plan list',
+    OBS71: 'The observed teacher gets the clip after the report the coach sent',
+    OBS72: 'No clip when the report went only as an invite or to the review number',
   };
   const rr = (id, cond, ev, ms = 0) => R(id, NAMES[id], V(cond, ev), ms);
   const rb = (id, reason, ev) => R(id, NAMES[id], ['BLOCKED', { reason, ...(ev || {}) }], 0);
@@ -208,7 +216,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
 
   const SCHED = ['OBS03', 'OBS04', 'OBS05', 'OBS19', 'OBS62', 'OBS63', 'OBS64'];
   const CHAIN = ['OBS07', 'OBS08', 'OBS09', 'OBS10', 'OBS11', 'OBS12', 'OBS14', 'OBS15', 'OBS18', 'OBS27', 'OBS31',
-    'OBS37', 'OBS38', 'OBS40', 'OBS41', 'OBS42', 'OBS84', 'OBS99', 'OBS65', 'OBS66'];
+    'OBS37', 'OBS38', 'OBS40', 'OBS41', 'OBS42', 'OBS84', 'OBS99', 'OBS65', 'OBS66', 'OBS71', 'OBS72'];
   const CANCEL = ['OBS23', 'OBS29', 'OBS30', 'OBS39'];
   const isFlow = (m) => !!(m && m.raw && m.raw.interactive && m.raw.interactive.type === 'flow');
   const isForm = (m) => isFlow(m) && /FICO/i.test(m.txt || '');
@@ -636,6 +644,9 @@ exports.run = async ({ api, rec, want = () => true }) => {
                     notDriven: '"Someone else" and "Cancel" are not tapped here: this preview goes on to Send now (OBS11). "Someone else" is OBS159.' });
               }
               let delivered = null; let outcome = null;
+              // bd-kbo9h0.31.1 (OBS71/OBS72): the send runs with VIDEO_RECO_ENABLED on the worker (the observe send's
+              // preview → deliver → teacher_tap jobs run there); put back after the clip checks below.
+              const vrWorker = preview && want('OBS71', 'OBS72') && SC65 && SC65.runDir() ? await SC65.restart('worker', { VIDEO_RECO_ENABLED: 'true' }) : null;
               if (preview) {
                 await api.freshReset();
                 const sn = await api.tapAndWait((preview.btns || []).find((b) => /send now/i.test(b)), 180000);
@@ -653,6 +664,8 @@ exports.run = async ({ api, rec, want = () => true }) => {
               rr('OBS12', !!(delivered && delivered.length) && !/\b\d{1,3}\s*\/\s*(?:148|104)\b|\bscore\b|\b\d{1,3}\s*%/i.test(teacherText)
                   && !/poor|failed|bad teacher|useless/i.test(teacherText),
                 { teacherText: teacherText.slice(0, 600) });
+              // ── OBS72 + OBS71 (bd-kbo9h0.31.1) · the recommended clip on the coach-observation path (observe-send hook B2) ──
+              if (want('OBS71', 'OBS72')) await clipAfterObserveSend({ api, tB, teacherPhone: T2.phone, preview, previewBatch, outcome, delivered, vrWorker, SC: SC65, rr, rb, brief });
               const previewText = ((preview && preview.txt) || '') + ' ' + JSON.stringify((sent && sent.outcome) || '');
               const max = (previewText.match(/\/\s*(148|104)\b/) || [])[1];
               if (max) rr('OBS31', max === '148', { found: '/' + max, preview: previewText.slice(0, 400) });
@@ -786,10 +799,14 @@ exports.run = async ({ api, rec, want = () => true }) => {
 
   // ── not drivable here, each with the evidence that says why ──
   rb('OBS13', 'the published FICO Flow sets no refresh_on_back on any screen (fixtures/flows/OBSERVE_MEWAKA_FLOW_ID.json: DOMAIN_B/C/D/F), so WhatsApp handles BACK on the phone and never calls the endpoint; the endpoint re-serve from the Redis edit buffer this scenario describes cannot be triggered by any client');
-  rb('OBS16', "needs a send with an EMPTY roster: the report send asks for the teacher only when the observation is unbound and the coach's legacy users.preferences.observe_teachers is empty; this driver's coach has a fixture roster, and an unbound observation would have to be carried through form + debrief first");
-  rb('OBS17', 'needs a school with more than 18 teachers; the fixture roster seeds two, and seeding 19+ persistent teacher users per driver into the shared sandbox users table was judged not worth the pollution');
   rb('OBS24', "needs a FICO form token naming ANOTHER leader's session; the emulator only opens the token the bot sent this driver, and minting one for another coach's observation would mean fabricating a session for a second leader");
   notReached([...SCHED, ...CHAIN, ...CANCEL, 'OBS97'], 'not selected or an earlier step stopped');
+
+  // ── bd-kbo9h0.31.7: the lane data OBS16 / OBS17 / OBS76 / OBS95 / OBS103 / OBS104 need, seeded on the run's own database ──
+  // the ids are literal first arguments here so check-scenario-coverage.py binds them to this driver
+  const laneId = (id) => id;
+  await require('../niete_observe_lane.cjs')({ api, want, rr, rb, visitMenu, toBrief, uploadAll, collect, isGate, isForm, brief, stackEnv,
+    ids: [laneId('OBS16'), laneId('OBS17'), laneId('OBS76'), laneId('OBS95'), laneId('OBS103'), laneId('OBS104')] });
 
   // ── unbound captures: each starts from a clean slate (resetObserve), so the duplicate guard never
   //    mistakes one scenario's fixture upload for another's ──
@@ -1333,12 +1350,9 @@ exports.run = async ({ api, rec, want = () => true }) => {
   nb('OBS92', "A file that is not a lesson plan, or cannot be read, shows Couldn't read and messages no one", PORTAL);
   nb('OBS93', 'The plan picker refuses what the reader cannot open', PORTAL + ' The refusal is the coach app\'s file picker.');
   nb('OBS94', 'A coach sends the observation with a plan the teacher made herself', PORTAL);
-  nb('OBS95', 'A coach on WhatsApp picks the plan the teacher made with Make my own', LP_LIST);
   nb('OBS96', 'A plan that finishes being read while the analysis runs still scores the lesson-plan part', PORTAL + ' It also needs the plan reader and the analysis to finish in a set order, which the lane cannot hold.');
   nb('OBS98', 'Every Section B move on the form says why the grader rated it that way', 'Section B\'s per-move lines exist only when a lesson plan was graded (observe-draft.service composeEditableFidelity returns null without lesson_plan status ok), and the chain answers the lesson-plan gate "No": ' + LP_LIST);
   nb('OBS102', "In Urdu, the observe messages never guess the coach's or the teacher's gender", 'needs the whole chain with the COACH in Urdu (register, start, debrief, send). The analysis, debrief-guide and coach-feedback prompts carry the coach\'s language, and the lane has cassettes only for the English coach\'s calls; an Urdu run would miss them and the lane makes no live paid calls. The Urdu strings are unit-pinned (tests/language/urdu-gender-neutral-copy.test.js).');
-  nb('OBS103', "Picking the teacher's lesson plan from the list asks me to confirm before it is used", LP_LIST);
-  nb('OBS104', 'Changing the lesson plan links nothing and returns to the lesson-plan list', LP_LIST);
   nb('OBS111', 'Part 1 refuses a number that cannot be right', OBSERVE2_FLOW);
   nb('OBS112', 'A form reopened after Part 1 continues with Part 2', OBSERVE2_FLOW);
   nb('OBS113', 'Part 1 is up to and including guided practice, and Part 2 is independent practice and the wrap-up', OBSERVE2_FLOW);
@@ -1397,10 +1411,66 @@ exports.run = async ({ api, rec, want = () => true }) => {
   // OBS65/OBS66 are driven inside the chain (Send report with the narrative faulted twice, then Regenerate);
   // notReached above records them BLOCKED when the chain stops before Send report.
 
-  // bd-qmahx1: placeholders for #3317's video-recommendation scenarios (bd-gzfdu9), so the coverage gate sees them.
-  rec('OBS71', 'The observed teacher gets the clip after the report the coach sent', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('OBS72', 'No clip when the report went only as an invite or to the review number', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
 
-  // bd-apnnh2.11: placeholder so the coverage gate sees the merged-account scenario. It is not coverage.
-  rec('OBS76', 'A teacher whose old account was merged appears once in my teacher list', 'BLOCKED', { reason: 'no driver yet: needs a merged-account fixture in the mock seed (two users rows for one teacher at a coach\'s school, one retired by a fold: deleted_at set, phone merged:<id>). The mock lane could not run on the machine that wrote this, so an implementation could not be verified. Unit-pinned by tests/observe/bd-apnnh2.11-patch-skips-retired.test.js' }, 0);
 };
+
+/** OBS72 + OBS71 (bd-kbo9h0.31.1) — the recommended clip after a report the coach sent (observe-send.service hook B2:
+ *  recommendForReport + caption-link + sendAfterReport). The chain's Send now ran with VIDEO_RECO_ENABLED on the worker.
+ *  OBS72: the fixture teacher's window is closed, so only the invite template went out — no clip reaches her or the coach.
+ *  OBS71: she taps the invite (its quick-reply payload observe_report_<session>), the report is delivered to her, and one
+ *  "watch this" message must follow the report image; the coach's preview never carries one. The review-number branch of
+ *  OBS72 (OBSERVE review mode) is not driven here: the invite branch is. The worker is put back without the switch. */
+async function clipAfterObserveSend({ api, tB, teacherPhone, preview, previewBatch, outcome, delivered, vrWorker, SC, rr, rb, brief }) {
+  const V_LINK = /\/v\/[A-Za-z0-9_\-.]+/;
+  const hasClip = (m) => !!m && (V_LINK.test(m.txt || '') || !!(m.cta && V_LINK.test(String(m.cta.url || ''))));
+  try {
+    if (!vrWorker || !vrWorker.ok) {
+      const why = 'the worker could not be restarted with VIDEO_RECO_ENABLED (stack-control.restart): ' + JSON.stringify(vrWorker).slice(0, 160);
+      rb('OBS71', why); rb('OBS72', why); return;
+    }
+    if (!preview || !delivered) { rb('OBS71', 'no report was sent to the teacher in this chain (no preview / no delivery)'); rb('OBS72', 'no report was sent to the teacher in this chain'); return; }
+    const coachRows = [...(previewBatch || []), ...((outcome && outcome.seen) || [])];
+    const tmpl = delivered.find((x) => x.template);
+    const comps = (tmpl && tmpl.raw && tmpl.raw.template && tmpl.raw.template.components) || [];
+    const payload = ((comps.find((c) => c.type === 'button') || {}).parameters || []).map((p) => p.payload).find(Boolean) || null;
+    const sessionId = payload ? String(payload).replace(/^observe_report_/, '') : null;
+    // OBS72 — the invite only: nothing about a clip to the teacher or the coach
+    const coachAfterInvite = await api.fresh();
+    rr('OBS72', !!tmpl && !delivered.some(hasClip) && !coachRows.concat(coachAfterInvite).some(hasClip),
+      { teacherGot: delivered.map(brief), inviteTemplate: tmpl && tmpl.template, coachClip: coachRows.concat(coachAfterInvite).filter(hasClip).map(brief),
+        notDriven: 'the review-number branch (OBSERVE review mode sends the report to the operator instead): this chain drives the invite branch' });
+    // OBS71 — she taps the invite; her report comes; one "watch this" message must follow the image
+    if (!payload) { rb('OBS71', 'the invite template carried no observe_report_<session> quick-reply payload to tap', { template: tmpl && tmpl.template }); return; }
+    await tB.fresh();
+    // A template's quick reply reaches the webhook as a type "button" message ({ button: { payload, text } }), not as the
+    // interactive button_reply the mock's tap forges (that one is "Unknown button ID"). The mock forges every inbound the
+    // same way — an unsigned POST to the bot's /webhook — so this posts the quick-reply shape there, from her number.
+    const tapped = await (async () => {
+      const ports = SC && SC.ports && SC.ports();
+      if (!ports || !ports.bot) return { ok: false, err: 'no bot port' };
+      const sim = require(require('path').join(__dirname, '..', '..', '..', '..', 'bot', 'scripts', 'simulate.js'));
+      // the bot skips a webhook for another number ("Cross-WABA"): carry the stack's own PHONE_NUMBER_ID, as the mock does
+      try { const envTxt = require('fs').readFileSync(require('path').join(SC.runDir(), 'src', '.env'), 'utf8'); const m = envTxt.match(/^PHONE_NUMBER_ID=(.*)$/m); if (m) process.env.PHONE_NUMBER_ID = m[1].trim().replace(/^["']|["']$/g, ''); } catch (_) {}
+      const body = sim.wrapInWebhook({ type: 'button', button: { payload, text: 'View report' } }, { from: String(tB.driver || teacherPhone) });
+      try { const r = await fetch(`http://127.0.0.1:${ports.bot}/webhook`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { ok: r.ok, status: r.status }; }
+      catch (e) { return { ok: false, err: String(e.message).slice(0, 120) }; }
+    })();
+    if (!tapped.ok) { rb('OBS71', 'the invite\'s quick-reply tap could not be posted to the bot: ' + JSON.stringify(tapped)); return; }
+    const got = []; const t0 = Date.now(); let imgAt = 0;
+    while (Date.now() - t0 < 150000 && (!imgAt || Date.now() - imgAt < 20000)) {
+      const batch = await tB.fresh();
+      for (const m of batch) { got.push(m); if (m.img && !imgAt) imgAt = Date.now(); }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    const imgIdx = got.findIndex((m) => m.img);
+    if (imgIdx < 0) { rb('OBS71', 'no report image reached the teacher after she tapped the invite (payload ' + payload + ')', { teacherGot: got.map(brief) }); return; }
+    const clipMsgs = got.filter((m) => m.cta && V_LINK.test(String(m.cta.url || '')));
+    const afterImage = clipMsgs.length === 1 && got.indexOf(clipMsgs[0]) > imgIdx;
+    const coachNever = !coachRows.some(hasClip) && !(await api.fresh()).some(hasClip);
+    rr('OBS71', afterImage && coachNever, { sessionId, teacherGot: got.map(brief), clipMessages: clipMsgs.length, captionLink: got.some((m) => V_LINK.test(m.txt || '')),
+      coachPreviewHasClip: !coachNever,
+      ...(!clipMsgs.length ? { why: 'no clip message: observe-send asks the engine with observationType leader_observation, and recommendForReport returns null for a coach visit ("queue #186: a HITL visit\'s report carries no training clip", video-reco/engine.js)' } : {}) });
+  } finally {
+    try { await SC.restart('worker', {}); } catch (_) { /* the next restart or the run's end puts it back */ }
+  }
+}

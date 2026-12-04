@@ -93,12 +93,12 @@ describe('the words: true, a parent\'s, EN + UR', () => {
     expect(ur).toContain('کہانی کے صفحوں کی ریکارڈنگ کبھی نہیں رکھی جاتی');
     expect(ur).toContain('یہ ریکارڈنگ صرف جگنو بنانے والے لوگ سن سکتے ہیں');
     expect(ur).toContain('فون نمبر ہٹا دیا جاتا ہے، لیکن جو ریکارڈنگ پہلے سے رکھی جا چکی ہے وہ موجود رہتی ہے');
-    expect(copyOf('ur').facts).toContain('کہانی کے صفحے پر کچھ بھی رکھا نہیں جاتا');
+    expect(copyOf('ur').facts).toContain('کہانی کے صفحے کی کوئی ریکارڈنگ جگنو نہیں رکھتا');
     expect(copyOf('ur').facts).not.toContain('محفوظ');
   });
-  test('nothing kept: "Nothing is kept. Jugnu listens only while you read." and its Urdu', () => {
-    expect(copyOf('en').noticeNone).toBe('Nothing is kept. Jugnu listens only while you read.');
-    expect(copyOf('ur').noticeNone).toBe('کچھ بھی نہیں رکھا جاتا۔ جگنو صرف اسی وقت سنتا ہے جب آپ پڑھ رہے ہوں۔');
+  test('nothing kept: where the voice goes, and that Jugnu does not keep it, and its Urdu (bd-i7b04v)', () => {
+    expect(copyOf('en').noticeNone).toBe('For grown-ups: while the child reads, the voice goes to Soniox, a speech company, so Jugnu can light up the words. Jugnu does not keep the recording.');
+    expect(copyOf('ur').noticeNone).toBe('بڑوں کے لیے: پڑھتے وقت آواز \u2066Soniox\u2069 نامی ایک کمپنی کو بھیجی جاتی ہے جو آواز سے الفاظ پہچانتی ہے، تاکہ جگنو الفاظ روشن کر سکے۔ جگنو یہ ریکارڈنگ نہیں رکھتا۔');
   });
   test('no assessment word, no "just for fun", no deletion claimed, in either language, anywhere in the sheet\'s copy', () => {
     ['en', 'ur'].forEach((l) => {
@@ -200,7 +200,7 @@ describe('keeping switched off or on later', () => {
   test('nothing kept: the sheet says so; a later keep switched on still owes the kept notice; a kept notice covers a later "nothing kept"', () => {
     const storage = store();
     const a = sheet(storage, { keep: false });
-    expect(plain(a.el.innerHTML)).toContain('Nothing is kept. Jugnu listens only while you read.');
+    expect(plain(a.el.innerHTML)).toContain('Jugnu does not keep the recording.');
     expect(plain(a.el.innerHTML)).not.toMatch(/keeps the recordings/);
     a.el.tap('.lr-go');
     expect(sheet(storage, { keep: false }).el.innerHTML).not.toContain('lr-notice');
@@ -247,5 +247,40 @@ describe('golden: no lr3 on the read payload ⇒ the Trail\'s notice is today\'s
     const without = await passage(store(), { read, lr: false });
     expect(withLr.screen()).toBe('mic-notice');
     expect(withLr.html()).toBe(without.html());
+  });
+});
+
+// bd-i7b04v: the page streams the child's voice to Soniox (a speech company) while they read. Story pages keep no
+// recording, but the words must say where the voice goes, not "Nothing is kept". A changed disclosure is shown again.
+describe('bd-i7b04v: where the voice goes is said, in every notice and in the grown-ups text (EN + UR)', () => {
+  test('"Nothing is kept" is gone; noticeNone, noticeKept and facts name Soniox and say the voice is sent', () => {
+    const en = copyOf('en');
+    const ur = copyOf('ur');
+    [en.noticeNone, en.noticeKept, en.facts].forEach((s) => {
+      expect(s).toContain('Soniox');
+      expect(s).toMatch(/voice goes to Soniox/);
+      expect(s).not.toMatch(/nothing is kept/i);
+    });
+    [ur.noticeNone, ur.noticeKept, ur.facts].forEach((s) => {
+      expect(s).toContain('\u2066Soniox\u2069');
+      expect(s).toContain('بھیجی جاتی ہے');
+      expect(s).not.toContain('کچھ بھی نہیں رکھا جاتا');
+      expect(s).not.toContain('کچھ بھی رکھا نہیں جاتا');
+    });
+    expect(en.noticeNone).toMatch(/Jugnu does not keep the recording/);
+    expect(ur.noticeNone).toContain('جگنو یہ ریکارڈنگ نہیں رکھتا');
+  });
+  test('the unused catalog line wqChMicHeard claims nothing about saving (remove the untrue promise before anyone wires it)', () => {
+    const { UX_STRINGS } = require('../../bot/shared/config/ux-strings');
+    const m = UX_STRINGS.wqChMicHeard;
+    expect(m.en).toBe('I can hear you!');
+    expect(m.ur).toBe('آپ کی آواز آ رہی ہے!');
+  });
+  test('a child who saw the old words (lr3n / lr3k) is shown the new notice once more', () => {
+    ['lr3n', 'lr3k'].forEach((old) => {
+      const storage = store();
+      storage.setItem('wq_notice_v:c1', old);
+      expect(sheet(storage, { keep: false }).el.innerHTML).toContain('lr-notice');
+    });
   });
 });

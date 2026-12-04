@@ -336,7 +336,7 @@ function localDb() {
   if (!url || !key || kind !== 'local') return null;
   const H = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
   const call = async (method, q, body) => { const r = await fetch(`${url}/rest/v1/${q}`, { method, headers: H, body: body ? JSON.stringify(body) : undefined }); return r.ok ? r.json().catch(() => []) : []; };
-  return { get: (q) => call('GET', q), patch: (q, b) => call('PATCH', q, b), del: (q) => call('DELETE', q) };
+  return { get: (q) => call('GET', q), post: (q, b) => call('POST', q, b), patch: (q, b) => call('PATCH', q, b), del: (q) => call('DELETE', q) };
 }
 
 async function runNew({ api, rec, sleep, want, openLP, waitFresh }) {
@@ -627,7 +627,7 @@ async function runNew({ api, rec, sleep, want, openLP, waitFresh }) {
     { reason: 'needs a coach observation (/observe, with a seeded school and observed teacher — observe.feature owns that set-up) whose attached file the extraction worker reads with an LLM; the stale coaching cassettes are being re-recorded under bd-q8wt5e.13' }, 0);
 
   // ── the 6-12 content gate (RELIGIOUS_MARKS, G5c review, overlay): each needs ONE segment authored through the LLM ──
-  await contentGate({ rec, want, db });
+  await contentGate({ api, rec, want, db, sleep, openLP, verdict, uid });
 
   // ── @wip/@draft scenarios given ids (bd-q8wt5e.6.3) — not promoted; recorded so every run lists them ──
   const W = '@wip @draft: not promoted to the lane (promotion is the spec owner\'s call, bd-q8wt5e)';
@@ -842,12 +842,15 @@ async function makeOwn({ api, rec, sleep, want, openLP, walk, uid, verdict }) {
   }
 }
 
-/** L74–L88, L95–L98: the content gate. Each needs one particular 6-12 segment AUTHORED (the LLM writes the plan the gate
- *  then reads). The lane seeds Grade 6 and six single segments (supabase/baseline/seed-keep.json) and serves exactly
- *  one authored lesson (grade_6_computer_science c01 p5, from seed-files.txt); a new authoring is a cassette the lane
- *  has never recorded. So each scenario looks its segment up in the run's database and records which part is missing. */
-async function contentGate({ rec, want, db }) {
+/** L74–L88, L95–L98: the content gate. Driven ones ask for ONE 6-12 lesson through the LP Flow and read the PDF, the render
+ *  row and the stored document (lp612-gate-drive.cjs). Each segment a driven scenario names is kept in the lane's seed or
+ *  in fixtures/whatsapp/niete/lesson-plan/lp612-gate-segments.json, and is authored on the lane (bd-kbo9h0.31.6). The
+ *  rest still look their segment up and record what is missing. */
+async function contentGate({ api, rec, want, db, sleep, openLP, verdict, uid }) {
   const AUTHOR = 'authoring it is an LLM call the replay-only lane has no cassette for; recording one is a paid live call and needs an operator go';
+  // What a scenario needs that no recorded author answer can be made to carry: the document BODY the gate reads is
+  // written by the model, so a string the book never prints is not something a real recording can be asked for.
+  const SCRIPTED = 'the scenario fixes the exact text of the plan body the gate reads, and no book segment prints it, so only a scripted author answer reaches it (stack-control faults, not a recorded cassette); recorded answers only, per the operator — left BLOCKED';
   const CASES = [
     ['L74', 'An Urdu plan that uses ordinary religious vocabulary is delivered, not withheld', 'an Urdu 6-12 segment whose text uses «انبیاء»', null],
     ['L75', 'An Islamiat plan names and classifies its surahs correctly, even where the textbook page does not', 'the Grade 11 Islamiat ch 2 segment on pages 10-12', 'grade_11_islamiat%c02%p010-012'],
@@ -869,33 +872,152 @@ async function contentGate({ rec, want, db }) {
     ['L97', 'A Latin salutation the gate cannot reach still withholds the lesson', 'English 6-12 segments with the three uncleared salutations', null],
     ['L98', 'A cache repair that cannot clear its religious content leaves my lesson exactly as it was', 'a served Urdu 6-12 lesson and the overlay repair job, run on demand', null],
   ];
-  const gate = async (id) => {
+  const nameOf = (id) => CASES.find((c) => c[0] === id)[1];
+  const parked = async (id) => {
     const [, name, need, like] = CASES.find((c) => c[0] === id);
-    if (!want(id)) return;
     let found = null;
     if (like && db) { const rows = await db.get(`niete_lp612_segments?select=segment_id&segment_id=like.${encodeURIComponent(like)}&limit=1`); found = rows[0] ? rows[0].segment_id : false; }
     const where = found ? `${found} is in the lane's seed, but ${AUTHOR}`
       : `${need} is not in the lane's seed (supabase/baseline/seed-keep.json: Grade 6 and six single segments), and ${AUTHOR}`;
     rec(id, name, 'BLOCKED', { reason: 'needs ' + need + ' authored on the lane: ' + where, segment: found }, 0);
   };
-  // one call per id: check-scenario-coverage reads `fn('L..'` call sites, never an id inside an array
-  await gate('L74');
-  await gate('L75');
-  await gate('L76');
-  await gate('L77');
-  await gate('L78');
-  await gate('L79');
-  await gate('L80');
-  await gate('L81');
-  await gate('L82');
-  await gate('L83');
-  await gate('L84');
-  await gate('L85');
-  await gate('L86');
-  await gate('L87');
-  await gate('L88');
-  await gate('L95');
-  await gate('L96');
-  await gate('L97');
-  await gate('L98');
+  const scripted = (id, ev) => rec(id, nameOf(id), 'BLOCKED', { reason: SCRIPTED, ...ev }, 0);
+
+  const G = require('../lp612-gate-drive.cjs');
+  const D = G.make({ api, db, sleep, openLP });
+  const [origLang] = db && uid ? await db.get(`users?select=preferred_language,language_locked&id=eq.${uid}`) : [];
+  const short = (x, n = 160) => String(x == null ? '' : x).slice(0, n);
+  const fold = (s) => G.norm(String(s || '').normalize('NFKC')).replace(/\s+/g, '');
+  const has = (text, phrase) => { const t = fold(text); const p = fold(phrase); return t.includes(p) || t.includes([...p].reverse().join('')); };
+  const teacherText = (doc) => G.strings(doc || {}).filter(({ at }) => !/^\/(revisions|notes|provenance|human_review_reason)/.test(at));
+  const docHas = (doc, re) => teacherText(doc).filter(({ s }) => re.test(s)).map(({ at, s }) => ({ at, s: short(s, 140) }));
+  const base = (x) => ({ file: x.file || null, render: x.render, religiousInFinalLint: ((x.render && x.render.lint_fails) || []).filter((f) => /RELIGIOUS/.test(f)).map((f) => short(f, 160)), waitedMs: x.waitedMs, trail: x.trail, messages: (x.messages || []).slice(-6), cassetteMisses: x.misses });
+  // A drive that never reached the product (Flow not offered, worker not restarted) is the harness's, never a FAIL.
+  const run = async (id, args, judge) => {
+    const s0 = Date.now();
+    let x;
+    try { x = await D.drive(args); } catch (e) { return rec(id, nameOf(id), 'BLOCKED', { harness: 'the drive threw: ' + short(e.message, 200) }, Date.now() - s0); }
+    if (!x.ok) return rec(id, nameOf(id), 'BLOCKED', { harness: x.err, trail: x.trail }, Date.now() - s0);
+    if (x.misses && x.misses.length && !x.pdf) return rec(id, nameOf(id), 'BLOCKED', { reason: 'cassette miss on the replay-only lane — the author was not recorded for this segment', ...base(x) }, Date.now() - s0);
+    const out = judge(x);
+    rec(id, nameOf(id), ...(out.length === 3 ? [out[0], out[2]] : verdict(out[0], out[1], s0)), Date.now() - s0);
+    return x;
+  };
+  const SEG612 = 'grade_6_computer_science.c01.p005-005';
+  const MISTAKES = { en: 'What pupils say or write', ur: 'طلبہ کیا کہتے یا لکھتے ہیں' };
+  try {
+    // ── L84 / L83: the lane's cached Grade 6 Computer Science lesson, in English and then Urdu (the renderer's badges
+    //    and labels; no gate involved, so the stored document is taken as it is) ──
+    let en84 = null, ur84 = null;
+    if (want('L84') || want('L83')) {
+      en84 = await D.drive({ segmentId: SEG612, lang: 'en', author: false, waitMs: 4 * 60 * 1000 }).catch((e) => ({ ok: false, err: e.message }));
+      ur84 = await D.drive({ segmentId: SEG612, lang: 'ur', author: false, waitMs: 8 * 60 * 1000 }).catch((e) => ({ ok: false, err: e.message }));
+    }
+    // The English PDF's text layer is read as printed (the label prints in capitals). The Urdu PDF's is not readable —
+    // the Nastaliq face carries no ToUnicode map — so the Urdu page is read from the builder that printed it.
+    const page84 = { en: en84 && en84.doc ? D.pageOf(en84.doc, 'en') : null, ur: ur84 && ur84.doc ? D.pageOf(ur84.doc, 'ur') : null };
+    const row84 = (x, lang) => {
+      if (!x || !x.ok) return { judged: false, harness: x && x.err };
+      const listsMistakes = !!(x.doc && x.doc.page2 && Array.isArray(x.doc.page2.mistakes) && x.doc.page2.mistakes.length);
+      const headed = lang === 'en' ? (x.text || '').toLowerCase().includes(MISTAKES.en.toLowerCase()) : !!(page84.ur && page84.ur.text.includes(MISTAKES.ur));
+      return { judged: !!x.pdf && listsMistakes && (lang === 'en' || !!page84.ur), pdf: !!x.pdf, file: x.file, listsMistakes, headed, label: MISTAKES[lang], readFrom: lang === 'en' ? 'the PDF text layer' : 'the printed page (template.js buildHtml over the stored document)', render: x.render, cassetteMisses: x.misses };
+    };
+    if (want('L84')) {
+      const e = row84(en84, 'en'); const u = row84(ur84, 'ur');
+      const ev = { English: e, Urdu: u };
+      if (!e.judged || !u.judged) rec('L84', nameOf('L84'), 'BLOCKED', { reason: 'a row could not be judged (no PDF, or the plan lists no common mistakes)', ...ev }, 0);
+      else rec('L84', nameOf('L84'), e.headed && u.headed ? 'PASS' : 'FAIL', ev, 0);
+    }
+    if (want('L83')) {
+      if (!(en84 && en84.pdf && page84.en) || !(ur84 && ur84.pdf && page84.ur)) rec('L83', nameOf('L83'), 'BLOCKED', { harness: 'the English and Urdu lessons did not both arrive with their documents', en: en84 && (en84.err || en84.file), ur: ur84 && (ur84.err || ur84.file), urMessages: ur84 && (ur84.messages || []).slice(-4) }, 0);
+      else {
+        const SECTIONS = ['Introduction', 'Development', 'Activity', 'Conclusion', 'Home work'];
+        const split = (pg) => { const i = pg.badges.findIndex((b, k) => k >= 5 || /board|تختۂ/i.test(b.band)); const at = i < 0 ? 5 : Math.min(i, 5); return { sections: pg.badges.slice(0, at).map((b) => b.badge), support: pg.badges.slice(at).map((b) => b.badge) }; };
+        const u = split(page84.ur); const e = split(page84.en);
+        const urdu = /_ur\.pdf$/i.test(ur84.file || '');
+        const sectionsUrdu = JSON.stringify(u.sections) === JSON.stringify(['۱', '۲', '۳', '۴', '۵']);
+        const supportUrdu = u.support.length > 0 && u.support.every((b, i) => b === ['الف', 'ب', 'ج', 'د', 'ہ'][i]);
+        const boardUrdu = page84.ur.boardOrderList == null ? null : /persian|urdu|arabic-indic/.test(page84.ur.boardOrderList);
+        const enSectionsAtoE = JSON.stringify(e.sections) === JSON.stringify(['A', 'B', 'C', 'D', 'E']);
+        const enSupportABC = e.support.length > 0 && e.support.every((b, i) => b === 'ABCDE'[i]);
+        const ev = { urFile: ur84.file, enFile: en84.file, deliveredInUrdu: urdu, overlayDropped: ur84.render && ur84.render.overlay_dropped,
+          urdu: { sectionBadges: u.sections, supportBadges: u.support, boardOrderList: page84.ur.boardOrderList }, english: { sectionBadges: e.sections, supportBadges: e.support, sectionBands: page84.en.badges.slice(0, 5).map((b) => b.band) },
+          checks: { sectionsUrdu, supportUrdu, boardOrderUrduDigits: boardUrdu, englishSectionsAtoE: enSectionsAtoE, englishSupportABC: enSupportABC },
+          readFrom: 'the printed page: template.js buildHtml over each stored document (the Urdu PDF text layer is unreadable)', sectionsExpected: SECTIONS };
+        rec('L83', nameOf('L83'), urdu && sectionsUrdu && supportUrdu && boardUrdu !== false && enSectionsAtoE && enSupportABC ? 'PASS' : 'FAIL', ev, 0);
+      }
+    }
+
+    // ── authored on the lane: the gate runs on what the author wrote ──
+    // L74 — an Urdu lesson about a prophet: the plan uses «انبیاء», and is delivered
+    if (want('L74')) await run('L74', { segmentId: 'grade_7_urdu.c11.p062-064.tafheem', lang: 'ur', author: true }, (x) => {
+      // where the gate READS (lint_lp.js religiousMarks detection: every field but /revisions, /notes, /provenance —
+      // /human_review_reason included, which is the second half of the bd-kpqu6 fix)
+      const uses = G.strings(x.doc || {}).filter(({ at, s }) => !/^\/(revisions|notes|provenance)/.test(at) && /انبیاء/.test(s)).map(({ at, s }) => ({ at, s: short(s, 140) }));
+      const ev = { ...base(x), usesAnbiya: uses.slice(0, 3) };
+      if (x.pdf && !uses.length) return ['BLOCKED', null, { reason: 'the recorded plan for this segment does not use «انبیاء», so the gate\'s old false positive is not exercised', ...ev }];
+      return [!!x.pdf && (x.messages || []).length > 0, ev];
+    });
+    // L77 — an English Pakistan Studies lesson naming the Quaid, in a document with religious content
+    if (want('L77')) await run('L77', { segmentId: 'grade_10_pak_studies_english.c03.p037-038', lang: 'en', author: true }, (x) => {
+      const quaid = docHas(x.doc, /Muhammad Ali Jinnah/i);
+      // the gate's own scope test (lint_lp.js religiousMarks `isReligious`): an Urdu prophet token or salutation in the
+      // document; without it the Latin lane, and the cleared-name rule, is never reached
+      const religious = docHas(x.doc, /ﷺ|صل[یى]\s*الل[ہه]|رضی\s*اللہ|علیہ\s*السلام|سیرت|حدیث|قرآن|نبی|حضور|محمد|رسول/);
+      const ev = { ...base(x), namesQuaid: quaid.slice(0, 3), religiousContent: religious.slice(0, 3) };
+      if (!x.pdf && !x.doc) return [false, ev];
+      if (!quaid.length || !religious.length) return ['BLOCKED', null, { reason: 'the recorded plan does not both name "Muhammad Ali Jinnah" and fall in the gate\'s religious scope (an Urdu prophet token or salutation in the document — lint_lp.js religiousMarks), so the cleared-name rule is never reached', ...ev }];
+      return [!!x.pdf && x.render && x.render.rounds_used === 1, ev];
+    });
+    // L78 — the chained name the book saluted at the end of the chain
+    if (want('L78')) await run('L78', { segmentId: 'grade_8_english.c01.r990', lang: 'en', author: true }, (x) => {
+      const chain = docHas(x.doc, /Muhammad\s+Rasulullah\s*(ﷺ|صلى الله عليه وسلم|صلی اللہ علیہ وسلم)/i);
+      const ev = { ...base(x), chainSaluted: chain.slice(0, 3) };
+      if (x.pdf && !chain.length) return ['BLOCKED', null, { reason: 'the recorded plan does not carry "Hazrat Muhammad Rasulullah" with the salutation at the end of the chain', ...ev }];
+      return [!!x.pdf && x.render && x.render.rounds_used === 1, ev];
+    });
+    // L79 — the book's "(PBUH)" reaches the teacher as the Arabic stamp
+    if (want('L79')) await run('L79', { segmentId: 'grade_10_pak_studies_english.c01.p016-017', lang: 'en', author: true }, (x) => {
+      const wrote = (x.answers || []).filter((a) => /Muhammad\s*\((PBUH|SAW|S\.A\.W\.?)\)/i.test(a)).length;
+      const latinLeft = /PBUH|\(SAW\)/i.test(x.text || '') || docHas(x.doc, /PBUH|\(SAW\)/i).length > 0;
+      const stamped = docHas(x.doc, /Muhammad\s*ﷺ/);
+      const ev = { ...base(x), authorWroteLatinHonorific: wrote, latinLeftInPlan: latinLeft, stampAfterName: stamped.slice(0, 3) };
+      if (x.pdf && !wrote) return ['BLOCKED', null, { reason: 'the recorded author answers never wrote "Muhammad (PBUH)" or "(SAW)", so the rewrite is not exercised', ...ev }];
+      return [!!x.pdf && !latinLeft && stamped.length > 0, ev];
+    });
+    if (want('L80')) scripted('L80', { needs: 'the overlay model answering in English with its Urdu only inside brackets ("Chapter 10 (کیمیائی توازن)") — a model misbehaving on cue' });
+    // L86 — a worked example with an unnamed helper: named, or they/them, every time; objective codes not repeated
+    if (want('L86')) await run('L86', { segmentId: 'grade_6_computer_science.c03.p059-059', lang: 'en', author: true }, (x) => {
+      const ROLE = /\b(shopkeeper|seller|customer|helper|assistant|vendor|farmer|worker|labourer|someone|a person|a man|a woman|a boy|a girl|the owner|cashier|clerk)\b/i;
+      const blocks = G.strings(x.doc || {}).filter(({ at }) => /worked_example|faded_example|scenario|story/.test(at) || /\/(prompt|steps|setup)\b/.test(at));
+      const withHelper = blocks.filter(({ s }) => ROLE.test(s));
+      const gendered = withHelper.filter(({ s }) => /\b(he|she|him|her|his|hers|himself|herself)\b/i.test(s)).map(({ at, s }) => ({ at, s: short(s, 140) }));
+      const codes = G.strings((x.doc || {}).objectives || {}).map(({ s }) => (s.match(/\bO\d+\b/g) || [])).flat();
+      const dup = codes.filter((c, i) => codes.indexOf(c) !== i);
+      const ev = { ...base(x), helperLines: withHelper.slice(0, 4).map(({ at, s }) => ({ at, s: short(s, 120) })), genderedForUnnamed: gendered, objectiveCodes: codes, repeatedCodes: dup,
+        note: 'a block naming a role (the shopkeeper, a customer…) is checked for he/she/him/her/his; a named person is not judged' };
+      if (x.pdf && !withHelper.length) return ['BLOCKED', null, { reason: 'the recorded plan\'s worked examples name no unnamed helper (a role such as "the shopkeeper")', ...ev }];
+      return [!!x.pdf && gendered.length === 0 && dup.length === 0, ev];
+    });
+    // L87 — the last lesson of a chapter (empty next_segment_id): page 1 names no next lesson
+    if (want('L87')) await run('L87', { segmentId: 'grade_6_computer_science.c06.r990', lang: 'en', author: true }, (x) => {
+      const p1 = (x.pages || [])[0] || '';
+      const next = (x.doc && x.doc.sequence) ? x.doc.sequence.next : undefined;
+      const ev = { ...base(x), sequenceNext: next == null ? null : short(next, 120), page1NextLabel: /\bNext\b\s*:/.test(p1), page1Head: short(p1, 300) };
+      return [!!x.pdf && !/\bNext\b\s*:/.test(p1) && next == null, ev];
+    });
+    if (want('L96')) scripted('L96', { needs: 'an English religious-scope plan body naming the bare "Muhammad", and "Muhammad Zubair Farooqi", with no honorific: the author adds the salutation itself, and the second name is invented for the scenario' });
+    if (want('L97')) scripted('L97', { needs: 'plan bodies reading exactly "Hazrat Muhammad Rasulullah, the final Prophet", "Hazrat Muhammad Rasulullah (PBUH)" and "Muhammad saw the crescent moon that evening"' });
+  } finally {
+    await D.cleanup(origLang);
+  }
+  // still parked: not part of bd-kbo9h0.31.6 (one call per id: check-scenario-coverage reads `fn('L..'` call sites)
+  await parked('L75');
+  await parked('L76');
+  await parked('L81');
+  await parked('L82');
+  await parked('L85');
+  await parked('L88');
+  await parked('L95');
+  await parked('L98');
 }

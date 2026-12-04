@@ -737,7 +737,7 @@ describe('mount(): a story page reads itself (the component alone, a fake DOM an
     expect(h).toContain('<svg class="lr-os"');                       // the OS prompt as a picture
     expect(h).toMatch(/class="wq-btn wq-go lr-go" type="button"><svg class="lr-mic"/);
     expect(h).toContain('Not now, just listen');
-    expect(h).toMatch(/<details class="lr-grown"><summary>For grown-ups<\/summary><p>[^<]*nothing is kept/);
+    expect(h).toMatch(/<details class="lr-grown"><summary>For grown-ups<\/summary><p>[^<]*voice goes to Soniox[^<]*Jugnu keeps no recording of a story page/);
     expect(h).not.toMatch(/🎤|✓/u);
     expect(evs).toEqual([['mic_ask', { src: 'story' }]]);
     D.kids['.lr-listen'].l.click();

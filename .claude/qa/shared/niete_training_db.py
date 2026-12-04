@@ -558,7 +558,8 @@ def cmd_seed_class_quiz(creds, a):
               ("\u06a9\u0633 \u0646\u0645\u0628\u0631 \u0645\u06cc\u06ba \u062f\u06c1\u0627\u0626\u06cc \u06a9\u06cc \u062c\u06af\u06c1 \u067e\u0631 5 \u06c1\u06d2\u061f", "15", "51", "5", "105", "B"),
               ("42 \u0645\u06cc\u06ba \u06a9\u062a\u0646\u06cc \u0627\u06a9\u0627\u0626\u06cc\u0627\u06ba \u06c1\u06cc\u06ba\u061f", "4", "42", "2", "24", "C"),
               ("\u0633\u0628 \u0633\u06d2 \u0628\u0691\u0627 \u0646\u0645\u0628\u0631 \u06a9\u0648\u0646 \u0633\u0627 \u06c1\u06d2\u061f", "29", "92", "19", "91", "B")]
-    rows = _class_quiz_rows(qid, qs, broken_q=a.broken_q, card_qs=_card_qs(a), card_url=getattr(a, "card_url", None) or QA_CARD_URL)
+    rows = _class_quiz_rows(qid, qs, broken_q=a.broken_q, card_qs=_card_qs(a), card_url=getattr(a, "card_url", None) or QA_CARD_URL,
+                           media_language=lang if getattr(a, "media_language", False) else None)
     _req("POST", "/rest/v1/quiz_questions", creds, body=rows, prefer="return=minimal")
     import random, string
     code = "".join(random.choice(string.ascii_uppercase + string.digits) for _ in range(6))
@@ -599,13 +600,15 @@ def _card_qs(a):
     raw = getattr(a, "card_q", None) or ""
     return {int(x) for x in str(raw).split(",") if x.strip().isdigit()}
 
-def _class_quiz_rows(qid, qs, broken_q=False, card_qs=(), card_url=None):
+def _class_quiz_rows(qid, qs, broken_q=False, card_qs=(), card_url=None, media_language=None):
     """The quiz_questions rows of a seeded class quiz. Pure (no I/O) so a guard test can read them."""
     rows = []
     for i, (q, oa, ob, oc, od, corr) in enumerate(qs, 1):
         r = {"quiz_id": qid, "sort_order": i, "external_id": "tq:%s:S1:%d" % (qid, i), "question_text": q,
              "option_a": oa, "option_b": ob, "option_c": oc, "option_d": od, "correct_option": corr,
              "explanation": "QA seed", "difficulty_level": 1, "media": None}   # integer column (run 1458: 22P02 on "easy")
+        if media_language:
+            r["media"] = {"language": media_language}   # as a generated quiz's rows carry it (applyMedia); the child's feedback reads it
         if broken_q and i == 3:
             r["media"] = {"question_card": "https://example.invalid/qa-missing-card.png"}
         elif i in set(card_qs or ()):
@@ -981,6 +984,7 @@ def main():
     scq.add_argument("--with-video", action="store_true", dest="with_video", help="the share code carries a lesson video that goes first (T96)")
     scq.add_argument("--report-sent", action="store_true", dest="report_sent", help="the class report is already out (T97's late finisher)")
     scq.add_argument("--video-quiz", action="store_true", dest="video_quiz", help="the quiz belongs to a library video (quiz_source video) — T96's library clause")
+    scq.add_argument("--media-language", action="store_true", dest="media_language", help="stamp media.language on every row, as a generated quiz has it (language LANG44)")
     # seed-lp-download: a lesson plan the driver "took today" (niete_lp_downloads status sent, the exact served
     # version that has a slide script) so /quiz lists it "From lesson plan" with no quiz yet (T64/T65/T67).
     sld = sub.add_parser("seed-lp-download", parents=[common]); sld.add_argument("--phone", required=True); sld.add_argument("--lesson-id", dest="lesson_id")
