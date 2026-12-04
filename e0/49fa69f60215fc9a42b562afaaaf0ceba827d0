@@ -1,3 +1,4 @@
 {"ts":"2026-12-03T04:03:30Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"e049fa69f602","branch":"bd-zrdvmi.102.1-stg","user":""}
 {"ts":"2026-12-03T04:03:30Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"e049fa69f602","branch":"bd-zrdvmi.102.1-stg","user":""}
 {"ts":"2026-12-03T04:29:59Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,session-hooks engine=2.9.2","sha":"e049fa69f602","branch":"bd-zrdvmi.102.1-stg","user":""}
+{"ts":"2026-12-04T01:25:23Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current engine=2.9.5","sha":"e049fa69f602","branch":"bd-zrdvmi.102.1-stg","user":""}
