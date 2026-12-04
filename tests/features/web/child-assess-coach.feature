@@ -186,3 +186,14 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     And at an ICT school in the same state the add is refused and nothing is drawn or written, as before
     And at a school that is not the coach's the page shows only its message, with no "Add a child"
     And a day list for another school or another day is never opened from "Add a child"
+
+  # bd-ycpeer.1 (Nilore/Tarnol principal rollout, plan step A0). @unit-only for now: the web lane's seed signs in the
+  # demo coach only, with no principal whose own school is on their account. Unit: tests/child-test/L7/sa-api-principal-school.test.js
+  @unit-only
+  Scenario: A principal with no coach-school link sees their own school in the Learning assessment
+    Given the Learning assessment is on for a principal whose own school is on their account and who has no coach-school link
+    When the principal opens the Learning assessment in the coach app
+    Then their own school is in the school list, once
+    And they can open that school's day list
+    And a coach's school list is exactly as before: their own school on their account is not added
+    And a principal with no school on their account sees an empty list, with no error
