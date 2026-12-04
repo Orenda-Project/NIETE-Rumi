@@ -3,3 +3,5 @@
 {"ts":"2026-12-04T16:27:24Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-classes spec_sync=true","sha":"89fbeaf79a09","branch":"bd-ehz254.32-01389","user":""}
 {"ts":"2026-12-04T16:27:46Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-ehz254.32-01389: teacher-classes web lane spec: NOT UPDATED e2e: missing","sha":"89fbeaf79a09","branch":"bd-ehz254.32-01389","user":""}
 {"ts":"2026-12-04T16:27:46Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: check-scenario-coverage.py","sha":"89fbeaf79a09","branch":"bd-ehz254.32-01389","user":""}
+{"ts":"2026-12-04T16:27:59Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=teacher-classes spec_sync=true","sha":"89fbeaf79a09","branch":"bd-ehz254.32-01389","user":""}
+{"ts":"2026-12-04T16:28:18Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-ehz254.32-01389: teacher-classes web lane spec: NOT UPDATED e2e: missing","sha":"89fbeaf79a09","branch":"bd-ehz254.32-01389","user":""}
