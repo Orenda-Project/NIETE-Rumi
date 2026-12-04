@@ -1,1 +1,2 @@
 {"ts":"2026-12-04T09:18:09Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.11.0","sha":"d43ffde7cd0e","branch":"bd-3hvng.7-75549","user":""}
+{"ts":"2026-12-04T09:18:37Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.11.0","sha":"d43ffde7cd0e","branch":"bd-rxwtrd-74401","user":""}
