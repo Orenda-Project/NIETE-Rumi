@@ -30,7 +30,8 @@ import { LESSONS_V2_COPY as C } from "./copy";
 import { HOME_CARD_COPY } from "../home/copy";
 
 const http = api as unknown as { get: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn> };
-const VIEW = { source: { lane: "k5", lessonId: "g1e8s6", assetKind: "lesson" }, title: "Sounds" };
+// bd-83qvad.1 — a plan the list said has an answer key (the button shows only then; ViewerPage.answerKey.test).
+const VIEW = { source: { lane: "k5", lessonId: "g1e8s6", assetKind: "lesson", answerKey: true }, title: "Sounds" };
 const DC = { grade: 3, subject: "math" };
 
 beforeEach(() => {

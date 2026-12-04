@@ -1187,7 +1187,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WQI;
     if (!SOUND) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended' && actx.resume) actx.resume();
+      if (actx.state === 'suspended' && actx.resume) wakeCtx(actx);
       var notes = kind === 'right' ? [660, 880] : kind === 'done' ? [523, 659, 784] : [330];
       notes.forEach(function (f, i) {
         var o = actx.createOscillator(), g = actx.createGain();
@@ -1227,7 +1227,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = WQI;
     return wa.ctx;
   }
   // The child's tap wakes a context the browser suspended (autoplay rules); nothing is made before the first refused clip.
-  function waWake() { try { if (wa.ctx && wa.ctx.state === 'suspended' && wa.ctx.resume) wa.ctx.resume(); } catch (e) {} }
+  // bd-ehz254.28: resume() returns a promise that WebKit rejects ('Failed to start the audio device') when the phone
+  // cannot start audio. A context left suspended is already handled (no sound; playWa fails 'ctx'), so the refusal
+  // is caught here instead of reaching the page's unhandledrejection listener as a web_quiz.error.
+  function wakeCtx(c) { var p = c.resume(); if (p && p.catch) p.catch(function () {}); }
+  function waWake() { try { if (wa.ctx && wa.ctx.state === 'suspended' && wa.ctx.resume) wakeCtx(wa.ctx); } catch (e) {} }
   // h.play() when it starts, h.end() when it ends, h.fail(step) once if it cannot (fetch | decode | ctx | timeout | play).
   // A line stopped meanwhile (voiceGen) neither plays nor fails.
   function playWa(url, gen, h) {

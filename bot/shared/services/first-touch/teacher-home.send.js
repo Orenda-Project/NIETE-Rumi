@@ -122,7 +122,7 @@ async function againSend({ uid, lang, quizId }, deps) {
 /**
  * "Quiz this": start the existing job for a lesson plan (`kind:'lesson'`, id = the /quiz list's `lsn_…` key) or a
  * recorded lesson (`kind:'coaching'`, id = the coaching session id). The server re-checks ownership (the providers
- * do). → { quizId } (queued, or a quiz that already exists for it) | { error: 'not_found'|'unavailable'|'busy' }.
+ * do). → { quizId } (queued, or a quiz that already exists for it) | { error: 'not_found'|'held'|'unavailable'|'busy'|'claim_failed'|'queue_failed' }.
  */
 async function startQuiz({ user, kind, id, lang }, deps) {
   const quizLanguage = messageLang(lang);
@@ -132,6 +132,8 @@ async function startQuiz({ user, kind, id, lang }, deps) {
   if (kind === 'lesson') {
     const parsed = providersOf(deps).parseLessonKey(id);
     if (!parsed || !parsed.provider) return { error: 'not_found' };
+    // a lesson held out of machine-written quizzes: said on the page, never a "lesson unavailable" WhatsApp (bd-fzyx0a)
+    if (typeof parsed.provider.heldOf === 'function' && await parsed.provider.heldOf(user.id, parsed.lessonRef)) return { error: 'held' };
     const out = await parsed.provider.start(teacher, parsed.lessonRef, { phone, quizLanguage, via: 'home' });
     if (out && out.quizId && (out.outcome === 'queued' || out.outcome === 'already')) return { quizId: out.quizId };
     return { error: out && out.outcome === 'unavailable' ? 'unavailable' : 'busy' };
@@ -145,7 +147,9 @@ async function startQuiz({ user, kind, id, lang }, deps) {
     if (existing && !REMAKE.has(listOf(deps).quizState(existing))) return { quizId: existing.id };
     const out = await transcriptOf(deps).startTranscriptLesson(teacher, id, { phone, quizLanguage, via: 'home' });
     if (out && out.outcome === 'queued' && out.quizId) return { quizId: out.quizId };
-    return { error: out && out.outcome === 'not_found' ? 'not_found' : 'busy' };
+    // the real reason is kept (teacher_home.quiz_make outcome): a held subject, a failed claim or queue (bd-fzyx0a)
+    if (out && out.outcome === 'not_found') return { error: 'not_found' };
+    return { error: out && ['held', 'claim_failed', 'queue_failed'].includes(out.outcome) ? out.outcome : 'busy' };
   }
   return { error: 'not_found' };
 }

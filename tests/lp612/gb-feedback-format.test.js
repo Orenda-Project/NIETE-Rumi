@@ -49,6 +49,8 @@ function mockBuilder(table) {
     update: () => b,
     select: () => b,
     eq: (c, v) => { state.filters.push([c, v]); return b; },
+    order: () => b,
+    limit: () => b,
     single: settle,
     maybeSingle: settle,
     then: (res, rej) => settle().then(res, rej),

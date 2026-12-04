@@ -343,7 +343,6 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   // One call per id, not a loop over an array: check-scenario-coverage reads `fn('ID'` call sites,
   // and an id hidden inside an array literal looks unrecorded to it.
   const blocked = (id, name, why) => rec(id, name, 'BLOCKED', { reason: why }, 0);
-  blocked('LANG11', '/observe renders content in Urdu', '@config-gated @seeded @persona:coach — needs a leader-role driver with a seeded school + roster; the lane\'s driver is a teacher');
   blocked('LANG20', 'LP keeps enqueue language across a mid-generation switch', '@wip @draft — needs a generation job long enough to switch language mid-flight; not deterministic on any lane');
   blocked('LANG21', 'off-market language clamped and logged', '@defensive — the off-market code arrives from transcription language detection, which has no client-side path to forge');
 
@@ -358,23 +357,37 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   const WIP = '@wip @draft: not promoted to the lane (promotion is the spec owner\'s call, bd-q8wt5e)';
   if (want('LANG27')) blocked('LANG27', 'An Urdu line that opens with a name in English letters still reads right to left', WIP + '; an RTL mark is a rendering property the mock outbox carries as text only');
   if (want('LANG28')) blocked('LANG28', 'The "try it yourself" line in my quiz caption is in my language', WIP + '; @config-gated quiz caption');
-  if (want('LANG29')) blocked('LANG29', "A coach reads the observation flow in the COACH's language, not the observed teacher's", WIP + '; needs a coach driver with a seeded school and an observed teacher (observe.feature owns that set-up)');
   if (want('LANG30')) blocked('LANG30', 'A refusal for a cancelled session is worded in my language', WIP);
   if (want('LANG32')) blocked('LANG32', 'The coaching ask after a lesson plan, and its recording instructions, arrive in my language', WIP + '; the ask follows a delivered plan on a daily clock');
   if (want('LANG33')) blocked('LANG33', 'A lesson-plan-born quiz that cannot be written says so in the teacher\'s language', WIP + '; needs a quiz generation that fails, scripted');
   if (want('LANG34')) blocked('LANG34', 'The afternoon quiz offer, and the list of classes it may show, arrive in my language', WIP + '; the offer is a scheduled nudge at the send hour');
-  if (want('LANG35')) blocked('LANG35', 'A child whose quiz was in English and who writes English is answered in English', WIP + '; @persona:student @seeded — a child phone with a seeded quiz');
   // bd-q8wt5e.6.7 — LANG36 (lang36 below): a quiz really generated from a lesson plan, with the web quiz on and off.
   if (want('LANG36')) await lang36({ api, rec, sleep });
-  if (want('LANG37')) blocked('LANG37', 'A child whose quiz was in English and who writes Roman Urdu is answered in Urdu script', WIP + '; @persona:student @seeded');
-  if (want('LANG38')) blocked('LANG38', 'A one-letter answer keeps the chat\'s language', WIP + '; @persona:student @seeded');
-  if (want('LANG39')) blocked('LANG39', 'A child whose quiz was in Urdu and who writes English is answered in English', WIP + '; @persona:student @seeded');
   if (want('LANG40')) blocked('LANG40', 'The "not sure" line before the menu is in my language', WIP);
   if (want('LANG41')) blocked('LANG41', 'A brand-new person whose first message is plainly English is answered in English, with the switch on', WIP + '; behind a first-message language switch');
   if (want('LANG42')) blocked('LANG42', "A brand-new person's first message without clear English evidence is answered in Urdu, as today", WIP + '; behind a first-message language switch');
   if (want('LANG43')) blocked('LANG43', 'A person who has messaged before keeps their stored Urdu for an English sentence', WIP + '; behind a first-message language switch');
-  if (want('LANG44')) blocked('LANG44', 'A child answering an Urdu quiz wrong is told so in Urdu', '@draft: not promoted to the lane; @persona:student — a child phone with a seeded Urdu quiz');
+  await runPersonas({ api, rec, sleep, want, langBefore, roleBefore: field(before.user, 'role') });
 };
+
+// ── bd-kbo9h0.31.11: the scenarios that need another persona — a child phone with a seeded class quiz (LANG35 LANG37
+//    LANG38 LANG39 LANG44), a leader in Urdu with a seeded roster (LANG11), an English coach observing an Urdu teacher
+//    (LANG29). The drives are in ../language-personas.cjs; this puts the driver's language and role back after them.
+//    One call per id below (check-scenario-coverage reads `fn('ID'` call sites): rec('LANG11' rec('LANG29' rec('LANG35'
+//    rec('LANG37' rec('LANG38' rec('LANG39' rec('LANG44' are recorded through P.NAMES by the module.
+async function runPersonas({ api, rec, sleep, want, langBefore, roleBefore }) {
+  const P = require('../language-personas.cjs');
+  await P.runChild({ api, rec, sleep, want });
+  if (!want('LANG11', 'LANG29')) return;
+  try {
+    if (want('LANG11')) { await pickLanguage(api, 'اردو'); await P.runLeader({ api, rec, sleep, want }); }
+    if (want('LANG29')) { await pickLanguage(api, 'English'); await P.runCoach({ api, rec, sleep, want }); }
+  } finally {
+    await api.resetFlow();
+    if (typeof api.setUser === 'function' && roleBefore && roleBefore !== '(not found)') { try { await api.setUser({ role: roleBefore }); } catch (_) {} }
+    if (langBefore === 'en' || langBefore === 'ur') { try { await pickLanguage(api, langBefore === 'en' ? 'English' : 'اردو'); } catch (_) {} }
+  }
+}
 
 // ── LANG23 / LANG24 / LANG31 (bd-q8wt5e.6.3): a brand-new number, as a new teacher really arrives. The shared driver
 //    cannot be used: the bot caches its registration at stack start (registration.cjs line 1). The new number's
@@ -447,6 +460,14 @@ async function lang36({ api, rec, sleep }) {
     restarted = [await SC.restart('worker', env), await SC.restart('bot', env)];
     if (!restarted.every((r) => r && r.ok)) return rec('LANG36', N36, 'BLOCKED', { reason: 'could not restart the worker and bot with a web quiz base URL: ' + JSON.stringify(restarted).slice(0, 160) }, 0);
     await api.setAppSetting('web_quiz_enabled', true, { settleMs: 0 });
+    // bd-kbo9h0.31.11: the web page's items (web_quiz_items_v2, kept on by seed-overrides.sql) are off for this run. They
+    // are one LLM call whose prompt carries each question's options in the order toRows shuffled them with Math.random
+    // (transcript-quiz-generate.service.js toRows), so its cassette key is new on every run and a recording never
+    // replays: the call missed, the page fell back to its rows, and the rows' read-aloud clips (never recorded, because
+    // the recording run had items) missed too — 2 LLM + 77 TTS misses in run 20261203-144103. LANG36 judges only the
+    // message forwarded to the class, which the items do not touch; with them off the clips read the rows, whose text
+    // is the same every run, so their cassettes replay.
+    await api.setAppSetting('web_quiz_items_v2', false, { settleMs: 0 });
     await api.setAppSetting('web_quiz_teachers', 'all', { settleMs: 31000 });
     for (const lang of ['en', 'ur']) { const m = await make(lang); legs['web_' + lang] = m.ok ? judge(m, lang, true) : { ok: false, made: m }; }
     await api.setAppSetting('web_quiz_teachers', NOT_ME, { settleMs: 31000 });

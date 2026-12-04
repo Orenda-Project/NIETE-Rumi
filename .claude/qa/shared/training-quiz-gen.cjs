@@ -433,8 +433,27 @@ exports.run = async (ctx) => {
     let g66 = null;
     if (want('T28', 'T66')) try {
       s = t();
-      const dlC = dbJson('seed-lp-download', ['--lesson-id', 'grade_4_math_ch5_seg3', '--donor-version']);
-      if (!dlC || !dlC.id) throw new Error('SEED_DL_C:' + JSON.stringify(dlC));
+      let dlC = dbJson('seed-lp-download', ['--lesson-id', 'grade_4_math_ch5_seg3', '--donor-version']);
+      // "Another teacher on the same version has already been sent its quiz": a database with no teacher's quizzes
+      // (the mock lane's seed keeps none) has no such donor. The product makes one here — the driver takes the
+      // lesson and makes its quiz, which is authored, keyed and sent like any other — and the helper hands that quiz
+      // and its download to a QA teacher. The scenario then starts as written, from a fresh download of the same
+      // version. The donor's quiz is not the driver's, so it leaves the driver's daily-cap count too.
+      let donorMade = null;
+      if (!dlC || !dlC.id) {
+        const dl0 = dbJson('seed-lp-download', ['--lesson-id', 'grade_4_math_ch5_seg3']); seeds.lpDownload = true;
+        if (!dl0 || !dl0.id) throw new Error('SEED_DL_C0:' + JSON.stringify(dl0));
+        const m0 = await makeVia((i) => String(i.id || '') === 'lsn_lp_v8_' + dl0.id, /make_en|English/i, { timeoutMs: 540000 });
+        const hand = dbJson('seed-lp-download', ['--lesson-id', 'grade_4_math_ch5_seg3', '--hand-to-donor']);
+        donorMade = { made: m0.ok, arrival: m0.ev.arrival, hand };
+        if (hand && hand.quiz_id && me.id) await SC.redis(['SREM', `quizcap:${me.id}:${new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10)}`, hand.quiz_id]);
+        dlC = dbJson('seed-lp-download', ['--lesson-id', 'grade_4_math_ch5_seg3', '--donor-version']);
+        if (!dlC || !dlC.id) {
+          const reason = !m0.ok ? 'the donor quiz (the driver\'s own, to be handed to a QA teacher) did not arrive' : !(hand && hand.handed) ? 'the donor quiz could not be handed over: ' + JSON.stringify(hand) : 'the handed quiz cannot donate: ' + ((hand.why_not || []).join('; ') || 'no eligible version');
+          for (const id of ['T66', 'T28']) blocked(id, 'no cache donor for grade_4_math_ch5_seg3 — ' + reason, { donorMade });
+          throw new Error('SEED_DL_C:' + JSON.stringify(dlC));
+        }
+      }
       const isRow = (i) => String(i.id || '') === 'lsn_lp_v8_' + dlC.id;
       // The donor's pictures live in the SANDBOX bot's bucket (rumi-sandbox); the lane's keys point the
       // worker at another bucket, and extractKeyFromUrl cannot read a URL on a different bucket, so the
@@ -450,7 +469,7 @@ exports.run = async (ctx) => {
       const same = donor.questions && rr.questions && donor.questions.length === rr.questions.length && donor.questions.every((q, i) => normText(q.question_text) === normText(rr.questions[i].question_text));
       const pdf = made.arr && made.arr.doc ? await pdfOf(made.arr.doc, 'T66-quiz.pdf') : { text: '' };
       const today = new Date(); const dateWords = [String(today.getDate()), today.toLocaleString('en-GB', { month: 'short' }), today.toLocaleString('en-GB', { month: 'long' })];
-      const ev = { ...made.ev, donorCopy: copyFail ? 'could not copy the donor pictures: ' + copyFail[1] : 'no copy failure logged', servedVersion: dlC.version_stamp, donorSeeded: dlC.donor, cached: !!donorId, donorId, donorQuestionsEqual: !!same, questions: (rr.questions || []).length, arrivedInMs: made.ev.arrival && made.ev.arrival.waitedMs,
+      const ev = { ...made.ev, donorMadeOnThisLane: donorMade, donorCopy: copyFail ? 'could not copy the donor pictures: ' + copyFail[1] : 'no copy failure logged', servedVersion: dlC.version_stamp, donorSeeded: dlC.donor, cached: !!donorId, donorId, donorQuestionsEqual: !!same, questions: (rr.questions || []).length, arrivedInMs: made.ev.arrival && made.ev.arrival.waitedMs,
         pdfCarriesMyName: !!teacherName && (pdf.text || '').includes(teacherName), teacherName, pdfCarriesLessonDate: dateWords.some((w) => (pdf.text || '').includes(w)),
         forwardCarriesMyName: !!teacherName && !!(made.arr && made.arr.fwd) && made.arr.fwd.txt.includes(teacherName), newCode: codeOf(made.arr && made.arr.fwd), donorCode: donor.share && donor.share.code, codeIsNew: !!codeOf(made.arr && made.arr.fwd) && codeOf(made.arr && made.arr.fwd) !== (donor.share && donor.share.code) };
       done('T66', ...(copyFail && /Access Denied|NoSuchKey|extract R2 key/i.test(copyFail[1]) && !ev.cached
