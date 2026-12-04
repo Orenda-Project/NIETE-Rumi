@@ -1099,3 +1099,26 @@ Feature: Teacher lesson plans
     Then the chat receives no "Was it useful?" survey and no template message
     # Skip reason window_closed: a survey is never worth a paid template to someone who has not spoken
     # for a day. She normally IS inside the window, because she asked for the link on WhatsApp.
+
+  @LPN01 @draft @config-gated
+  Scenario: New lesson-plan kinds stay marked "New" until she has used them, then the highlight dims
+    Given the teacher app v2 is on and portal_fln_lessons is true
+    And portal_lp_new_tags lists the demo teacher
+    And the demo teacher has never opened an FLN lesson plan and has never made her own plan
+    When they open /portal/teacher/lessons/new
+    Then the FLN band has the green "New" look with a "New" tag beside its heading
+    And the Make my own card has a green border with a "New" chip beside its title
+    When she opens an FLN lesson plan
+    And they open /portal/teacher/lessons/new again
+    Then the FLN band is still shown but plain white with no "New" tag
+    When she makes her own plan and it does not fail
+    And they open /portal/teacher/lessons/new again
+    Then the Make my own card is still shown but plain, with no "New" chip
+    # Used = a niete_lp_opens row of hers with plan_kind fln; a niete_lp612_own_plans row of hers not failed.
+
+  @LPN02 @draft @config-gated @negative
+  Scenario: With portal_lp_new_tags off the lesson plan page looks exactly as before
+    Given portal_lp_new_tags does not list the demo teacher
+    When they open /portal/teacher/lessons/new
+    Then neither the FLN band nor the Make my own card shows a "New" tag
+    And GET /api/portal/lp/new-tags answers 404
