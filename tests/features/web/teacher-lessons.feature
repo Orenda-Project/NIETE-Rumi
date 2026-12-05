@@ -1124,3 +1124,23 @@ Feature: Teacher lesson plans
     When they open /portal/teacher/lessons/new
     Then neither the FLN band nor the Make my own card shows a "New" tag
     And GET /api/portal/lp/new-tags answers 404
+
+  # bd-zrdvmi.108 (ICT sheet, Lesson Plan row 1009): a Grade 9 English teacher asked for the plan in Urdu.
+  # parked: the web driver has no Grade 6-12 render on the demo stack; covered by NewLessonPlans.test.tsx until then
+  @LPU01 @draft @config-gated
+  Scenario: With portal_lp612_urdu_open on, a Grade 6-12 lesson page opens the same plan in Urdu
+    Given portal_lp612_urdu_open lists the demo teacher
+    When they open a Grade 9 lesson's page under Lesson Plans
+    Then beside Open there is a second button "اردو"
+    When she taps "اردو"
+    Then the app asks POST /api/portal/lp612/request for that lesson with lang "ur"
+    And the plan opens, or the Preparing page shows until the Urdu plan is ready
+
+  @LPU02 @draft @config-gated @negative
+  Scenario: Without portal_lp612_urdu_open, or on a Grade 1-5 lesson, there is no Urdu button
+    Given portal_lp612_urdu_open does not list the demo teacher
+    When they open a Grade 9 lesson's page under Lesson Plans
+    Then only Open is shown, and it asks for the plan with lang "en"
+    Given portal_lp612_urdu_open lists the demo teacher
+    When they open a Grade 4 lesson's page under Lesson Plans
+    Then there is no "اردو" button

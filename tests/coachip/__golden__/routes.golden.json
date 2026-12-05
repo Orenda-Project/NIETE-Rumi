@@ -376,6 +376,7 @@
           "helpVideos": "boolean",
           "lessonPlanOpen": "boolean",
           "loginIntlNumbers": "boolean",
+          "lp612UrduOpen": "boolean",
           "lpFeedbackBar": "boolean",
           "lpMakeOwn": "boolean",
           "lpOwnGoalStart": "boolean",
