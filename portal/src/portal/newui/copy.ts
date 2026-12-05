@@ -193,6 +193,8 @@ export const LESSONS_COPY = {
   sent: 'Sent',
   open: 'Open',
   answerKey: 'Answer key',
+  /** bd-zrdvmi.108 — a Grade 6-12 plan in Urdu: the language named in its own script, as the Language tile does. */
+  openUrdu: 'اردو',
   openOutside: 'Open in another app',
   preparing: 'Preparing…',
   expectedWait: '~5 min',

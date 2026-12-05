@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { BookOpen, CheckCheck, CircleAlert, Clock, ExternalLink, FileText, KeyRound, List as ListIcon, Loader2, RotateCcw } from 'lucide-react';
+import { BookOpen, CheckCheck, CircleAlert, Clock, ExternalLink, FileText, KeyRound, Languages, List as ListIcon, Loader2, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import PortalLayout from '../../components/PortalLayout';
@@ -20,6 +20,7 @@ import {
   type At,
 } from './shared';
 import { LoadStatus } from './LoadStatus';
+import { useLp612UrduOpen } from './lp612Urdu';
 
 /**
  * bd-5rz1v.14 — the pages INSIDE Lesson Plans (deep-screens.html, Lesson Plans 4–8), each a light
@@ -168,6 +169,7 @@ export function ReadyPage({ at }: { at: AtLesson }) {
   const [lessons, retry] = useLessons(at);
   const lesson = dataOf(lessons)?.find((l) => l.id === at.lesson) ?? null;
   const { open, openAnswerKey, busy } = useOpenLesson();
+  const urduOn = useLp612UrduOpen();
 
   // Opened straight from an address (a reload, a link): the main page shows this pick too.
   useEffect(() => {
@@ -192,6 +194,11 @@ export function ReadyPage({ at }: { at: AtLesson }) {
               <BottomButton icon={BookOpen} disabled={busy} onClick={() => { void open(lesson, at); }} testId="lp-open">
                 {LESSONS_COPY.open}
               </BottomButton>
+              {urduOn && lesson.lane === 'g612' ? (
+                <BottomButton tone="outline" icon={Languages} disabled={busy} onClick={() => { void open(lesson, at, { lang: 'ur' }); }} testId="lp-open-ur">
+                  {LESSONS_COPY.openUrdu}
+                </BottomButton>
+              ) : null}
               {lessonPlans.answerKey(lesson) ? (
                 <BottomButton tone="outline" icon={KeyRound} onClick={() => { void openAnswerKey(lesson); }}>
                   {LESSONS_COPY.answerKey}
