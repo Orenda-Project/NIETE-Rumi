@@ -245,10 +245,12 @@ function createEmulator(flowJson, opts) {
   const norm = (s) => String(s || '').trim().toLowerCase();
   // `id` picks a row by its own id — the quiz LESSONS list titles every row "28 Sep · Mathematics",
   // so a title click lands on the first of them (run 20260927-1742: eleven scenarios opened the wrong lesson).
-  function findItem(text, { exact = false, kinds = null, id = null } = {}) {
+  // `field` keeps the search to one component's options: the seal screen's three Dropdowns carry the same titles.
+  function findItem(text, { exact = false, kinds = null, id = null, field = null } = {}) {
     const want = norm(text);
-    if (id != null) return probe().items.find((i) => (!kinds || kinds.includes(i.kind)) && String(i.id) === String(id)) || null;
-    return probe().items.find((i) => (!kinds || kinds.includes(i.kind)) && (exact ? norm(i.text) === want : (norm(i.text).includes(want) || norm(i.hay).includes(want))));
+    const inField = (i) => field == null || i.name === field;
+    if (id != null) return probe().items.find((i) => (!kinds || kinds.includes(i.kind)) && inField(i) && String(i.id) === String(id)) || null;
+    return probe().items.find((i) => (!kinds || kinds.includes(i.kind)) && inField(i) && (exact ? (norm(i.text) === want || (i.title != null && norm(i.title) === want)) : (norm(i.text).includes(want) || norm(i.hay).includes(want))));
   }
 
   function enterScreen(id, data) {
@@ -364,10 +366,11 @@ function createEmulator(flowJson, opts) {
       // back through probe(); a completion is delivered through onComplete.
       return r.ok ? { ok: true, clicked: it.text } : r;
     },
-    /** Select an option of a Dropdown / RadioButtonsGroup / CheckboxGroup / ChipsSelector by title — like flow-lib.pickOption. */
+    /** Select an option of a Dropdown / RadioButtonsGroup / CheckboxGroup / ChipsSelector by title — like flow-lib.pickOption.
+     *  opts.field names the component when several carry the same titles. */
     pick(want, opts = {}) {
       if (!st.open) return { ok: false, err: 'FLOW_CLOSED' };
-      const it = findItem(want, { exact: !!opts.exact, kinds: ['option'] });
+      const it = findItem(want, { exact: !!opts.exact, kinds: ['option'], field: opts.field || null });
       if (!it) return { ok: false, err: 'OPTION_ABSENT:' + want };
       if (it.disabled) return { ok: false, err: 'OPTION_DISABLED:' + it.text };
       const c = components().find((x) => x.name === it.name);

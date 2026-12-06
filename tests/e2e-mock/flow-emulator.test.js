@@ -397,4 +397,22 @@ describe('flow-emulator: what the field form needs', () => {
     expect(p.items.find((i) => i.text === 'No work on their own').selected).toBe(true);
     expect(em.back()).toEqual({ ok: false, err: 'NO_BACK:ONE' });
   });
+
+  test('pick(title, { field }) picks in that field only, when two Dropdowns carry the same titles', async () => {
+    const TWIN = { version: '7.3', routing_model: { A: [] }, screens: [{ id: 'A', title: 'A', terminal: true, layout: { type: 'SingleColumnLayout', children: [
+      { type: 'Form', name: 'f', children: [
+        { type: 'Dropdown', name: 'priority', label: 'Work on first', required: true, 'data-source': [{ id: 'C7', title: 'Real group work', description: 'Assigning and managing group work.' }] },
+        { type: 'Dropdown', name: 'also_1', label: 'Also work on', required: false, 'data-source': [{ id: 'none', title: 'Nothing else' }, { id: 'C7', title: 'Real group work' }] },
+        { type: 'Footer', label: 'Seal', 'on-click-action': { name: 'complete', payload: { p: '${form.priority}', a: '${form.also_1}' } } } ] } ] } }] };
+    const em = createEmulator(TWIN, { flowId: 't', flowToken: 'tok', action: 'navigate', screen: 'A' });
+    await em.open();
+    expect(em.pick('Real group work', { field: 'also_1' })).toEqual({ ok: true, picked: 'Real group work' });
+    const sel = () => em.probe().items.filter((i) => i.selected).map((i) => `${i.name}:${i.id}`);
+    expect(sel()).toEqual(['also_1:C7']);
+    expect(em.pick('Real group work', { field: 'nope' })).toEqual({ ok: false, err: 'OPTION_ABSENT:Real group work' });
+    // exact matches the option's title even when the row also shows a description
+    expect(em.pick('Real group work', { field: 'priority', exact: true })).toEqual({ ok: true, picked: 'Real group work · Assigning and managing group work.' });
+    expect(sel()).toEqual(['priority:C7', 'also_1:C7']);
+  });
 });
+
