@@ -9,7 +9,9 @@
  *     the counterpart in these tests, so the contract is the real one), `complete` (the
  *     nfm_reply payload: the action payload, or the endpoint's extension_message_response.params);
  *   · a probe shaped like the browser helper's: { text, items:[{text, disabled, kind}] };
- *   · honesty: PhotoPicker and anything else it does not model is refused, not faked.
+ *   · honesty: anything it does not model is refused, not faked. PhotoPicker / DocumentPicker are modelled
+ *     (bd-kbo9h0.31.13): an optional one can stay empty; a file is attached for real — encrypted and hosted as
+ *     WhatsApp's media CDN does, and the bot's own roster-media.decryptMedia recovers the bytes in these tests.
  *
  * Red-first: fails on develop — the module does not exist.
  */
@@ -197,9 +199,9 @@ describe('flow-emulator: navigate Flow', () => {
 
   test('a component it does not model is refused honestly, never faked', async () => {
     const pp = JSON.parse(JSON.stringify(NAV));
-    pp.screens[0].layout.children[0].children.push({ type: 'PhotoPicker', name: 'photos', label: 'Add a photo' });
+    pp.screens[0].layout.children[0].children.push({ type: 'ImageCarousel', name: 'pics', images: [] });
     const em = createEmulator(pp, { flowId: 'f1', flowToken: 'tok', action: 'navigate', screen: 'PICK' });
-    await expect(em.open()).rejects.toThrow(/UNSUPPORTED_COMPONENT:PhotoPicker/);
+    await expect(em.open()).rejects.toThrow(/UNSUPPORTED_COMPONENT:ImageCarousel/);
   });
 });
 
@@ -270,5 +272,129 @@ describe('flow-emulator: endpoint (data_exchange) Flow against the bot\'s own en
     em._debugSetScreen('SUCCESS');
     const r = await em.exchange({ anything: 1 });
     expect(r).toEqual({ ok: false, err: 'ENDPOINT_ERROR:unexpected' });
+  });
+});
+
+
+// ── bd-kbo9h0.31.13: the /observe2 field form (Flow JSON 7.3) — expression If conditions, the media pickers,
+//    a same-screen endpoint reply that refuses an answer, and the client's back button. ──
+describe('flow-emulator: what the field form needs', () => {
+  const { decryptMedia } = require('../../bot/shared/services/roster/roster-media');
+  // A stand-in for WhatsApp's media CDN: put() stores the uploaded (encrypted) bytes and names an https URL.
+  const cdn = () => { const store = new Map(); let n = 0; return { store, async put(buf) { const url = `https://cdn.test/m/${++n}`; store.set(url, Buffer.from(buf)); return url; } }; };
+  const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082', 'hex');
+
+  const FORM = {
+    version: '7.3',
+    routing_model: { ONE: ['TWO'], TWO: [] },
+    screens: [
+      { id: 'ONE', title: 'One', data: { error_messages: { type: 'object', __example__: {} } }, layout: { type: 'SingleColumnLayout', children: [
+        { type: 'Form', name: 'f1', 'error-messages': '${data.error_messages}', children: [
+          { type: 'TextInput', name: 'present', label: 'Children present', required: true },
+          { type: 'RadioButtonsGroup', name: 'task', label: 'Did each child have a task?', required: true, 'data-source': [{ id: 'all', title: 'Every child had a task' }, { id: 'none', title: 'No work on their own' }] },
+          { type: 'If', condition: "${form.task} != 'none'", then: [
+            { type: 'RadioButtonsGroup', name: 'stuck', label: 'When the work got hard', required: true, 'data-source': [{ id: 'kept', title: 'Tried unasked, kept going' }] } ], else: [] },
+          { type: 'If', condition: "${form.task} == 'all' && (${form.present} != '0' || !${data.strict})", then: [ { type: 'TextBody', text: 'Every child working' } ], else: [ { type: 'TextBody', text: 'Not everyone' } ] },
+          { type: 'PhotoPicker', name: 'snaps', label: 'Optional photos', 'photo-source': 'camera_gallery', 'max-uploaded-photos': 2, 'max-file-size-kb': 1024 },
+          { type: 'Footer', label: 'Part 1 done', 'on-click-action': { name: 'data_exchange', payload: { screen: 'ONE', present: '${form.present}', task: '${form.task}', stuck: '${form.stuck}', snaps: '${form.snaps}' } } } ] } ] } },
+      { id: 'TWO', title: 'Two', terminal: true, data: {}, layout: { type: 'SingleColumnLayout', children: [
+        { type: 'Form', name: 'f2', children: [
+          { type: 'DocumentPicker', name: 'plan', label: 'The plan', 'min-uploaded-documents': 1, 'max-uploaded-documents': 2, 'max-file-size-kb': 1, 'allowed-mime-types': ['application/pdf', 'image/png'] },
+          { type: 'Footer', label: 'Next', 'on-click-action': { name: 'data_exchange', payload: { screen: 'TWO', plan: '${form.plan}' } } } ] } ] } },
+    ],
+  };
+  const endpoint = (reply) => { const seen = []; return { seen, transport: { exchange: async (url, req) => { seen.push(req); return reply(req); } } }; };
+
+  test('an If with == / != / && / || / ! and parentheses is evaluated, not read as non-empty text', async () => {
+    const em = createEmulator(FORM, { flowId: 'ff', flowToken: 'tok', action: 'navigate', screen: 'ONE', data: { strict: true } });
+    await em.open();
+    em.pick('No work on their own');
+    let p = em.probe();
+    expect(p.text).not.toContain('When the work got hard');            // != 'none' is false now
+    expect(p.text).toContain('Not everyone');
+    em.pick('Every child had a task'); em.type('0', { field: 'present' });
+    p = em.probe();
+    expect(p.text).toContain('When the work got hard');
+    expect(p.text).toContain('Not everyone');                           // 'all' && ('0' != '0' || !true) → false
+    em.type('30', { field: 'present' });
+    expect(em.probe().text).toContain('Every child working');
+  });
+
+  test('an optional picker can be left empty: the footer is live and the payload carries no media', async () => {
+    const { seen, transport } = endpoint(() => ({ screen: 'TWO', data: {} }));
+    const em = createEmulator(FORM, { flowId: 'ff', flowToken: 'tok', action: 'navigate', screen: 'ONE', transport, endpointUrl: 'http://bot/x' });
+    await em.open();
+    const picker = em.probe().items.find((i) => i.name === 'snaps');
+    expect(picker).toMatchObject({ kind: 'media', text: 'Optional photos', required: false, count: 0 });
+    em.type('30', { field: 'present' }); em.pick('No work on their own');
+    expect(em.state('Part 1 done')).toEqual({ found: true, text: 'Part 1 done', disabled: false });
+    expect(await em.click('Part 1 done')).toEqual({ ok: true, clicked: 'Part 1 done' });
+    expect(seen[0].data).toEqual({ screen: 'ONE', present: '30', task: 'none' });
+  });
+
+  test('a required picker holds the footer until a real file is attached, sent as WhatsApp\'s encrypted media the bot can decrypt', async () => {
+    const host = cdn();
+    const { seen, transport } = endpoint((req) => (req.screen === 'ONE' ? { screen: 'TWO', data: {} } : { data: { ok: true } }));
+    const em = createEmulator(FORM, { flowId: 'ff', flowToken: 'tok', action: 'navigate', screen: 'ONE', transport, endpointUrl: 'http://bot/x' });
+    await em.open(); em.type('30', { field: 'present' }); em.pick('No work on their own'); await em.click('Part 1 done');
+    expect(em.probe().screen).toBe('TWO');
+    expect(em.state('Next').disabled).toBe(true);                       // min-uploaded-documents: 1
+    expect(await em.attach('plan', [{ data: PNG, fileName: 'plan.png', mime: 'image/png' }])).toEqual({ ok: false, err: 'NO_MEDIA_HOST:plan' });
+    expect(await em.attach('plan', [{ data: Buffer.alloc(2048), fileName: 'big.pdf', mime: 'application/pdf' }], { host })).toEqual({ ok: false, err: 'TOO_LARGE:big.pdf' });
+    expect(await em.attach('plan', [{ data: PNG, fileName: 'a.txt', mime: 'text/plain' }], { host })).toEqual({ ok: false, err: 'MIME_NOT_ALLOWED:text/plain' });
+    expect(await em.attach('plan', [1, 2, 3].map((i) => ({ data: PNG, fileName: `p${i}.png`, mime: 'image/png' })), { host })).toEqual({ ok: false, err: 'TOO_MANY:3>2' });
+    expect(await em.attach('nope', [{ data: PNG, fileName: 'p.png', mime: 'image/png' }], { host })).toEqual({ ok: false, err: 'NO_PICKER:nope' });
+    expect(await em.attach('plan', [{ data: PNG, fileName: 'plan.png', mime: 'image/png' }], { host })).toEqual({ ok: true, attached: 1 });
+    expect(em.state('Next').disabled).toBe(false);
+    await em.click('Next');
+    const sent = seen[seen.length - 1].data.plan;
+    expect(sent).toHaveLength(1);
+    expect(Object.keys(sent[0]).sort()).toEqual(['cdn_url', 'encryption_metadata', 'file_name', 'media_id']);
+    expect(Object.keys(sent[0].encryption_metadata).sort()).toEqual(['encrypted_hash', 'encryption_key', 'hmac_key', 'iv', 'plaintext_hash']);
+    expect(sent[0].cdn_url).toMatch(/^https:\/\/cdn\.test\//);
+    // the bot's own decryption (sha256, HMAC, AES-256-CBC, plaintext hash) recovers the exact bytes
+    const back = await decryptMedia(sent[0], { fetch: async (u) => host.store.get(u) });
+    expect(back).toEqual({ mediaId: sent[0].media_id, fileName: 'plan.png', data: PNG });
+  });
+
+  test('a picker value is never put in a complete payload: WhatsApp delivers that media another way, not modelled', async () => {
+    const host = cdn();
+    const C = JSON.parse(JSON.stringify(FORM));
+    C.screens[0].layout.children[0].children[5]['on-click-action'] = { name: 'complete', payload: { snaps: '${form.snaps}' } };
+    const em = createEmulator(C, { flowId: 'ff', flowToken: 'tok', action: 'navigate', screen: 'ONE' });
+    await em.open(); em.type('30', { field: 'present' }); em.pick('No work on their own');
+    await em.attach('snaps', [{ data: PNG, fileName: 's.png', mime: 'image/png' }], { host });
+    expect(await em.click('Part 1 done')).toEqual({ ok: false, err: 'PICKER_IN_COMPLETE_NOT_MODELLED:snaps' });
+  });
+
+  test('an endpoint reply to the SAME screen keeps what was typed and shows its error under the field', async () => {
+    const { transport } = endpoint(() => ({ screen: 'ONE', data: { error_messages: { present: "Can't be more than 32." } } }));
+    const em = createEmulator(FORM, { flowId: 'ff', flowToken: 'tok', action: 'navigate', screen: 'ONE', transport, endpointUrl: 'http://bot/x' });
+    await em.open(); em.type('99', { field: 'present' }); em.pick('No work on their own');
+    await em.click('Part 1 done');
+    const p = em.probe();
+    expect(p.screen).toBe('ONE');
+    expect(p.errors).toEqual({ present: "Can't be more than 32." });
+    expect(p.items.find((i) => i.name === 'present')).toMatchObject({ value: '99', error: "Can't be more than 32." });
+    expect(p.text).toContain("Can't be more than 32.");
+    expect(em.missing()).toEqual([]);
+  });
+
+  test('missing() names the required answers that hold the footer, by label', async () => {
+    const em = createEmulator(FORM, { flowId: 'ff', flowToken: 'tok', action: 'navigate', screen: 'ONE' });
+    await em.open(); em.type('30', { field: 'present' }); em.pick('Every child had a task');
+    expect(em.missing()).toEqual(['When the work got hard']);
+  });
+
+  test('back() returns to the previous screen with its answers, as the client\'s back arrow does', async () => {
+    const { transport } = endpoint(() => ({ screen: 'TWO', data: {} }));
+    const em = createEmulator(FORM, { flowId: 'ff', flowToken: 'tok', action: 'navigate', screen: 'ONE', transport, endpointUrl: 'http://bot/x' });
+    await em.open(); em.type('30', { field: 'present' }); em.pick('No work on their own'); await em.click('Part 1 done');
+    expect(em.probe().screen).toBe('TWO');
+    expect(em.back()).toEqual({ ok: true, screen: 'ONE' });
+    const p = em.probe();
+    expect(p.items.find((i) => i.name === 'present').value).toBe('30');
+    expect(p.items.find((i) => i.text === 'No work on their own').selected).toBe(true);
+    expect(em.back()).toEqual({ ok: false, err: 'NO_BACK:ONE' });
   });
 });
