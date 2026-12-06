@@ -1,0 +1,1 @@
+{"ts":"2026-12-06T17:56:41Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.11.1","sha":"ce00dcc5854a","branch":"bd-kbo9h0.31.13-drive","user":"Mah Noor"}
