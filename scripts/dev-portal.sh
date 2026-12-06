@@ -56,10 +56,23 @@ portal_port() { local p; p=$(sed -nE 's/^PORT=//p' "$RUN/portal/.env" 2>/dev/nul
 # link) go out as WhatsApp cta_url messages, which must be https (whatsapp.service sendCtaUrl refuses anything else).
 # This stack serves plain http, so the bot is given the https spelling of THIS portal; a test maps it back to
 # http://localhost:<port> before opening it. The page's own share links use its origin and are unaffected.
+# FLN_CORPUS_BASE: the Reading Hour + Numeracy corpus (dashboard fln-corpus.service, bot fln-index.service) is a bundle
+# on the content bucket, never in the repo. A local stack reads it through ITS OWN file store, path-style
+# (local-r2.js: the seed snapshot, else read-through to the upstream bucket, read-only) — so the FLN pages open on a
+# test stack. Without it the catalogue answered 503 and every FLN scenario was BLOCKED (bd-kbo9h0.31.14). Empty when
+# the stack has no file store (a sandbox-database stack): the corpus then stays off, as before.
+fln_base() {
+  local _m _b _r _w r2 bucket
+  read -r _m _b _r _w r2 _rest <"$RUN/ports" 2>/dev/null || return 0
+  bucket=$(sed -nE 's/^R2_BUCKET_NAME=(.*)$/\1/p' "$RUN/src/.env" 2>/dev/null | head -1 | tr -d "\"' ")
+  [ -n "${r2:-}" ] && [ -n "$bucket" ] && echo "FLN_CORPUS_BASE=http://127.0.0.1:$r2/$bucket/fln/corpus"
+  return 0
+}
 bot_overrides() {
   local port; port=$(portal_port)
   printf '%s\n' "INTERNAL_API_KEY=$(cat "$RUN/internal-key")" "PORTAL_URL=http://localhost:$port" \
     "WEB_QUIZ_BASE_URL=${WEB_QUIZ_BASE_URL:-https://localhost:$port}"
+  fln_base
 }
 build_spa() {
   log "building the portal SPA (a few minutes the first time)…"
@@ -138,6 +151,7 @@ up() {
     echo "INTERNAL_API_KEY=$key"
     echo "RESEND_API_KEY=re_local_placeholder"
     grep -E '^R2_' "$RUN/src/.env"
+    fln_base
     # No AXIOM_*: telemetry stays off, nothing leaves the laptop.
   } > "$RUN/portal/.env"
   chmod 600 "$RUN/portal/.env"

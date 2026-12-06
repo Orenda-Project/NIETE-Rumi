@@ -186,8 +186,11 @@ function cassetteMiss(ctx, mark) {
 async function flnCorpus(page, ctx) {
   const r = await page.request.get(ctx.baseUrl + '/api/portal/fln/catalogue?grade=1&subject=rh-en');
   if (r.status() === 200) return null;
+  // dev-portal.sh points FLN_CORPUS_BASE at the run's file store, which reads the bundle through to the upstream content
+  // bucket only when this machine has a keys file (keys/niete-local.env): without one the catalogue still answers 503
   return 'the test portal has no FLN corpus: GET /api/portal/fln/catalogue answers ' + r.status()
-    + " (no FLN_CORPUS_BASE or CONTENT_R2_PUBLIC_URL in the web lane's portal env), so no FLN list or plan can open here";
+    + " (the run's file store could not serve the fln_corpus_version bundle: it reads it through to the content bucket"
+    + ' only with keys/niete-local.env on this machine — see <run>/r2.log), so no FLN list or plan can open here';
 }
 // The viewer has drawn its buttons (Download PDF is on every plan screen, whether or not the file itself shows).
 async function viewerWait(page) { return seeText(page, /Download PDF/, 'the viewer', 30000); }

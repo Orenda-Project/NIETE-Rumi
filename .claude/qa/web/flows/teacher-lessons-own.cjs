@@ -39,7 +39,10 @@ async function settings(ctx, extra) {
   return s;
 }
 // sign the demo teacher in with the switches, run body(page), put everything back
+// The grades 1–5 learning outcomes and the three grades 6–12 chapters the demo seed lacks are put in first (once per run:
+// lessons-seed.cjs, the sandbox's own rows).
 const asTeacher = (extra, body) => async (page, ctx) => L.withSettings(ctx, await settings(ctx, extra), async () => {
+  require('./lessons-seed.cjs').ensure();
   L.watch(page);
   await L.asRole(page, ctx, 'teacher');
   return body(page, ctx);

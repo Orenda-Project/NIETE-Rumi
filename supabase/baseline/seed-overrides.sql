@@ -42,3 +42,11 @@ ON CONFLICT (region) DO UPDATE SET
 INSERT INTO public.region_features (region, organization, display_name, sort_order, curriculum_key, pic_lp_enabled)
 VALUES ('gilgit-baltistan', 'moawin', 'Gilgit-Baltistan', 1, 'nbf_snc', false)
 ON CONFLICT (region) DO NOTHING;
+
+-- The FLN (Reading Hour + Numeracy) bundle the lane reads (bd-kbo9h0.31.14). The snapshot carries the sandbox's
+-- fln_corpus_version, a bundle on the sandbox's own public bucket, which a local stack's file store cannot reach. A
+-- web-lane stack reads the corpus through its file store (scripts/dev-portal.sh FLN_CORPUS_BASE → local-r2.js, read
+-- through to the upstream content bucket), and this is that bucket's newest bundle (built from the same 19 Oct source
+-- as the sandbox's). The mock lane's bot has no FLN_CORPUS_BASE, so this row changes nothing there.
+-- Guard: tests/setup/web-lane-lessons-seed.test.js.
+update public.app_settings set value = to_jsonb('v2-20261129-c8851c67'::text), updated_at = now() where key = 'fln_corpus_version';
