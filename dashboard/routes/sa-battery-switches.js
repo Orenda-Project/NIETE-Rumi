@@ -73,6 +73,8 @@
  *                           the measure) keeps its timings.
  *   sa_r9_comp_text         item 6: the story's questions are written on the screen as well as spoken.
  *   sa_r9_scroll_cue        item 7: a screen whose content runs past the bottom shows a scroll cue until the end is in view.
+ *   sa_r9_comp_per_answer   bd-k6f5jw.5: with sa_section_recording, a comprehension task records one clip per question
+ *                           (after Jugnu asks it), so his questions never play into an open mic.
  *   sa_r9_skip_instructions item 3: coach-led (RDF manual), the coach can skip a part's instructions (never the part);
  *                           one skip_instructions event on the session.
  *
@@ -165,6 +167,7 @@ const SWITCHES = {
   r9Audio: 'sa_r9_audio',
   r9QuestionTime: 'sa_r9_question_time', r9CompText: 'sa_r9_comp_text', r9ScrollCue: 'sa_r9_scroll_cue',
   r9SkipInstructions: 'sa_r9_skip_instructions',
+  r9CompPerAnswer: 'sa_r9_comp_per_answer', // bd-k6f5jw.5
   // round 10
   r10HintOnce: 'sa_r10_hint_once', r10PracticeNext: 'sa_r10_practice_next', r10UrduFit: 'sa_r10_urdu_fit',
   r10NumberFit: 'sa_r10_number_fit',
@@ -217,7 +220,7 @@ const UI = { oneAtATime: 'one_at_a_time', passagePunct: 'passage_punct', rdfManu
   r8ReadingPosition: 'r8_reading_position', r8TimeupContinue: 'r8_timeup_continue', r8Counts: 'r8_counts',
   r8IosMic: 'r8_ios_mic', r9Audio: 'r9_audio',
   r9QuestionTime: 'r9_question_time', r9CompText: 'r9_comp_text', r9ScrollCue: 'r9_scroll_cue',
-  r9SkipInstructions: 'r9_skip_instructions',
+  r9SkipInstructions: 'r9_skip_instructions', r9CompPerAnswer: 'r9_comp_per_answer',
   r10HintOnce: 'r10_hint_once', r10PracticeNext: 'r10_practice_next', r10UrduFit: 'r10_urdu_fit', r10NumberFit: 'r10_number_fit',
   r10BiggerAudio: 'r10_bigger_audio', r10PracticeGap: 'r10_practice_gap', r12IntroOnce: 'r12_intro_once',
   r20AutoEndSection: 'r20_auto_end_section',

@@ -562,6 +562,11 @@
     var manual = !!opts.manual;
     var appAsks = manual && !!opts.app_asks; // sa_app_asks (round 6, R6-2)
     var sectionRec = !!opts.section_recording; // an oral task is one recording from Begin (sa_section_recording)
+    // bd-k6f5jw.5 (sa_r9_comp_per_answer): a comprehension task records one clip per question, opened after Jugnu asks
+    // it, so his questions never play into an open (echo-cancelled, quiet) mic; other oral tasks keep the one recording
+    function secRec(t) {
+      return sectionRec && !((opts.battery && opts.battery.ui || {}).r9_comp_per_answer === true && !!t && /comprehension$/.test(t.subtask || ''));
+    }
     // sa_coach_last_word: the coach marks the last word read; the recording suggests it, the coach confirms (coach mode only)
     // sa_auto_child_last_word (round 5): in RDF auto the child taps it, as before; the coach's screen is RDF manual's only.
     var childLW = !!opts.auto_child_last_word && mode === 'proctored' && !manual;
@@ -2654,7 +2659,7 @@
 
     function sRunOral(v) {
       var it = v.item, t = v.task;
-      var on = sectionRec ? recording === t : !!(oralRec && oralRec.key === keyOf(v));
+      var on = secRec(t) ? recording === t : !!(oralRec && oralRec.key === keyOf(v));
       var asked = compText(it, t);
       var mic = h('div', { class: 'sae-mic sa-mic' + (on ? ' is-on' : ''), 'aria-hidden': 'true' }, [h('span', { text: '🎤' })]);
       // r9_comp_text: the written question first, then Jugnu, the replay and the mic on one row (all in view on a phone)
@@ -3820,7 +3825,7 @@
           sayItem(v.item, t).then(function () {
             if (!alive || g2 !== gen || lastKey !== key) return;
             if (runner.promptDone) runner.promptDone(); // the answer window starts after the question
-            if (sectionRec) return; // the task's one recording is already running (recorderHooks)
+            if (secRec(t)) return; // the task's one recording is already running (recorderHooks)
             oralRec = { task: t, item: v.item, key: key };
             try { if (opts.onRecordStart) opts.onRecordStart(t, v.item); } catch (e) { /* recorder */ }
             var mic = el.querySelector('.sae-mic');
@@ -3874,7 +3879,7 @@
     function stuckEl() { return h('p', { class: 'sae-sub sae-r8-stuck', text: tx(line('stuck_press_next')) || C.stuck_press_next }); }
     // The recorder hooks: a record task's running phase (however it ends), and each oral question.
     function recorderHooks(v) {
-      var isRec = v.phase === 'running' && v.task && (v.task.mode === 'record' || (sectionRec && v.task.mode === 'oral'));
+      var isRec = v.phase === 'running' && v.task && (v.task.mode === 'record' || (secRec(v.task) && v.task.mode === 'oral'));
       if (isRec && recording !== v.task) {
         var task = v.task;
         recording = task;
