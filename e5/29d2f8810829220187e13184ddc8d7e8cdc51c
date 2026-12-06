@@ -1,1 +1,3 @@
 {"ts":"2026-12-06T12:02:09Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current engine=2.11.0","sha":"e529d2f88108","branch":"bd-k6f5jw.5-65021","user":""}
+{"ts":"2026-12-06T12:03:59Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"e529d2f88108","branch":"bd-k6f5jw.5-65021","user":""}
+{"ts":"2026-12-06T12:20:52Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"e529d2f88108","branch":"bd-k6f5jw.5-65021","user":""}
