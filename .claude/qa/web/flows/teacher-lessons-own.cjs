@@ -32,7 +32,10 @@ async function settings(ctx, extra) {
   return s;
 }
 // sign the demo teacher in with the switches, run body(page), put everything back
+// The grades 1–5 learning outcomes and the three grades 6–12 chapters the demo seed lacks are put in first (once per run:
+// lessons-seed.cjs, the sandbox's own rows).
 const asTeacher = (extra, body) => async (page, ctx) => L.withSettings(ctx, await settings(ctx, extra), async () => {
+  require('./lessons-seed.cjs').ensure();
   L.watch(page);
   await L.asRole(page, ctx, 'teacher');
   return body(page, ctx);
@@ -106,7 +109,6 @@ async function subjectOr(page, ctx, grade, subject, done) {
   return { blocked: (done ? 'checked: ' + done + '. ' : '') + 'the demo grades 6–12 catalogue has no Grade ' + grade + ' ' + subject
     + ' (GET /api/portal/lp612/subjects?grade=' + grade + ' lists ' + JSON.stringify(have) + '; it carries one lesson per grade), so that chapter cannot be opened' };
 }
-const NEXT_LESSON = 'no grades 6–12 chapter in the demo catalogue has a second lesson (one lesson per grade: GET /api/portal/lp612/lessons), so "Add the next lesson\'s pages" can never be offered here';
 
 // The demo teacher as a GB teacher for the body (users.source main_rumi_gb: region.service GB_SOURCES), then back.
 async function asGb(ctx, body) {
@@ -117,6 +119,11 @@ async function asGb(ctx, body) {
 }
 
 async function apiStatus(page, ctx, p) { return (await page.request.get(ctx.baseUrl + '/api/portal' + p)).status(); }
+
+// The grades 1–5 learning-goal scenarios' steps (lessons-goal.cjs), built on this file's own walk (bd-kbo9h0.31.14).
+// The grades 6–12 and made-plan scenarios' steps (lessons-own612.cjs), on the same walk (bd-kbo9h0.31.14).
+const M = require('./lessons-own612.cjs')({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan, madeOr, stepOf, T });
+const GOAL = require('./lessons-goal.cjs')({ L, OWN, okBtn, walkToCheck, makePlan, outcomesOr });
 
 const scenarios = [
   { id: 'OWN01', title: 'Make my own for grades 1–5: she sees the day\'s book pages and can add the next day\'s',
@@ -147,7 +154,13 @@ const scenarios = [
       const mark = L.logMark(ctx, 'worker.log');
       const made = await makePlan(page);
       L.expect(made.preparing, 'Make my plan did not open Preparing: ' + made.at + ' (' + made.status + ')');
-      return (await madeOr(page, ctx, mark, 'From/To = the day\'s pages, the next day\'s pages, Check the pages and OK off, the check screen with her pages')) || { made };
+      const b = await madeOr(page, ctx, mark, 'From/To = the day\'s pages, the next day\'s pages, Check the pages and OK off, the check screen with her pages');
+      if (b) return b;
+      // the plan she gets names those pages in its header (her PDF's first line: "GRADE 4 · Math · 40 min · p.75-78 · Mine")
+      const row = await ctx.sql('select r2_key from niete_lp612_own_plans where user_id = ' + L.q(await T(ctx)) + " and status = 'ready' order by created_at desc limit 1");
+      const h = await M.headerNames(ctx, { key: row }, f0, last);
+      L.expect(h.ok, 'her plan\'s header does not name her pages p.' + f0 + '-' + last + ': ' + JSON.stringify(h.head));
+      return { made: { status: made.status, at: made.at }, header: h.head };
     }) },
 
   { id: 'OWN02', title: 'The Lesson Plans first screen offers ready-made plans and Make my own as two separate choices',
@@ -182,14 +195,10 @@ const scenarios = [
     }) },
 
   { id: 'OWN05', title: 'The learning-goal start shows skills only, never a chapter name, and lets her add her own goal',
-    run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => {
-      await L.go(page, ctx, '/portal/teacher/lessons/new?pick=own');
-      await L.seeText(page, /From a learning goal/, 'Make my own');
-      return (await outcomesOr(page, ctx, 3, 'math', '"From a learning goal" is offered')) || { goals: true };
-    }) },
+    run: asTeacher({ portal_lp_own_goal_start: 'me' }, GOAL.OWN05) },
 
   { id: 'OWN06', title: 'A Grades 6–12 learning-goal list is one list with no chapter headings',
-    run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => (await subjectOr(page, ctx, 7, 'General Science')) || { subject: true }) },
+    run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => (await subjectOr(page, ctx, 7, 'General Science')) || M.OWN06(page, ctx)) },
 
   { id: 'OWN03', title: 'A GB teacher gets neither Make my own nor the shelf, even with both switches on for teachers',
     run: async (page, ctx) => L.withSettings(ctx, { ...L.modeSettings('teacherV2'), portal_lp_make_own: 'teachers', portal_lp_own_shelf: 'teachers' }, () => asGb(ctx, async () => {
@@ -205,11 +214,11 @@ const scenarios = [
     })) },
 
   { id: 'MKO01', title: 'A Grade 8 teacher says what the lesson is for, and gets ways for a subject lesson',
-    run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 8, 'General Science')) || { subject: true }) },
+    run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 8, 'General Science')) || M.MKO01(page, ctx)) },
   { id: 'MKO02', title: 'A Grade 10 teacher preparing for the board exam is suggested past-paper practice',
-    run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 10, 'Chemistry')) || { subject: true }) },
+    run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 10, 'Chemistry')) || M.MKO02(page, ctx)) },
   { id: 'MKO03', title: 'A Grade 10 lesson whose SLOs are mixed asks which outcomes come first; one that is not mixed does not',
-    run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 10, 'Chemistry')) || { subject: true }) },
+    run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 10, 'Chemistry')) || M.MKO03(page, ctx)) },
 
   { id: 'MKO04', title: 'A Grade 1–5 teacher says what the lesson is for, from a book day or a learning goal, with no exam practice',
     run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => {
@@ -230,34 +239,27 @@ const scenarios = [
       L.expect(/Teach at each child.s level|Things → pictures → numbers|Sounds first|Games and movement|Story and talk/.test(check), 'the teaching way is not a grades 1–5 way');
       const made = await makePlan(page);
       L.expect(made.body && made.body.answers && made.body.answers.purpose === 'reteach', 'POST /lp612/own carries purpose ' + JSON.stringify(made.body && made.body.answers && made.body.answers.purpose));
-      return (await outcomesOr(page, ctx, 3, 'math', 'the book-day path: Teach new/Revise/Re-teach, Teach new picked, no exam practice and no outcomes step, "Lesson for Re-teach", grades 1–5 ways, POST purpose reteach'))
-        || { made };
+      const gate = await outcomesOr(page, ctx, 3, 'math', 'the book-day path: Teach new/Revise/Re-teach, Teach new picked, no exam practice and no outcomes step, "Lesson for Re-teach", grades 1–5 ways, POST purpose reteach');
+      if (gate) return gate;
+      await GOAL.MKO04goal(page, ctx); // then from a learning goal on Grade 3 Math: the same three choices
+      return { made: { status: made.status, at: made.at } };
     }) },
 
   { id: 'OWN15', title: 'Make my own offers the next lesson\'s pages, and the plan she asks for covers both lessons',
-    run: asTeacher({}, async () => ({ blocked: NEXT_LESSON })) },
+    run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 8, 'General Science')) || M.OWN15(page, ctx)) },
 
   { id: 'OWN16', title: 'On the last lesson of a chapter there is no next lesson to add',
-    run: asTeacher({}, async (page, ctx) => {
-      await L.go(page, ctx, OWN + '?grade=9&subject=Biology&chapter=c05&seg=' + encodeURIComponent(G9_SEG));
-      await L.seeText(page, /Mitosis/, 'Make my own on the chapter\'s only (last) lesson');
-      await page.waitForTimeout(1000);
-      await L.noText(page, /Add the next lesson.s pages/, 'the last lesson of the chapter');
-      await walkToCheck(page);
-      const mark = L.logMark(ctx, 'worker.log');
-      const made = await makePlan(page);
-      L.expect(!(made.body && made.body.ext), 'the plan asks for a next lesson: ' + JSON.stringify(made.body));
-      return (await madeOr(page, ctx, mark, 'no "Add the next lesson\'s pages" on the chapter\'s last lesson, and the plan asks for no next lesson')) || { made };
-    }) },
+    run: asTeacher({}, async (page, ctx) => M.OWN16(page, ctx, { G9_SEG })) },
 
-  { id: 'OWN04', title: 'Changing the lesson clears the next-lesson choice', run: asTeacher({}, async () => ({ blocked: NEXT_LESSON })) },
+  { id: 'OWN04', title: 'Changing the lesson clears the next-lesson choice',
+    run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 8, 'General Science')) || M.OWN04(page, ctx)) },
 
   { id: 'TL04', title: 'Make my own: after scrolling down Grade and subject, the chapter list opens at chapter 1',
     run: asTeacher({}, async (page, ctx) => {
       await page.setViewportSize({ width: 360, height: 740 });
       await L.go(page, ctx, '/portal/teacher/lessons/new?pick=own&start=book');
       await page.getByText('Select grade and subject', { exact: true }).first().click();
-      await page.getByText('Grade 4', { exact: true }).first().click();
+      await L.gradeTile(page, 4).click();
       const subj = page.getByText('Urdu', { exact: true }).last();
       await subj.scrollIntoViewIfNeeded();
       await page.mouse.wheel(0, 400);
@@ -339,11 +341,7 @@ const scenarios = [
     }) },
 
   { id: 'GOAL04', title: 'A listed teacher starts a Grades 1–5 plan from an official learning outcome',
-    run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => {
-      await L.go(page, ctx, OWN + '?grade=4&subject=math&chapter=1');
-      await L.seeText(page, /Start from a learning goal or topic/, 'step 1 on a grades 1–5 chapter');
-      return (await outcomesOr(page, ctx, 4, 'math', 'step 1 offers "Start from a learning goal or topic"')) || { goals: true };
-    }) },
+    run: asTeacher({ portal_lp_own_goal_start: 'me' }, GOAL.GOAL04) },
 
   { id: 'GOAL05', title: 'Make my own opens on two equal starts, and the goal start needs no chapter',
     run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => {
@@ -365,18 +363,17 @@ const scenarios = [
       return { cards: [a && Math.round(a.x), b && Math.round(b.x)], at: L.pathOf(page) };
     }) },
 
-  ...[{ id: 'GOAL06', a: ['Grades 1–5 learning goals are skill-sized and grouped by skill'] },
-    { id: 'GOAL08', a: ['A misspelt or Roman Urdu topic offers "Did you mean" goals, and nothing is picked until she taps one'] },
-    { id: 'GOAL09', a: ['A goal of another grade is named'] },
-    { id: 'GOAL11', a: ['A goal plan says it is being checked, and opens with her goal at the top'] },
-    { id: 'GOAL13', a: ['A grades 1-5 goal plan the check asks to fix gets its one fix, and ends ready or with the calm refusal'] },
-    { id: 'GOAL17', a: ['A Grade 5 English writing goal gets a plan about that goal, not the book day beside it', 5, 'english'] },
-    { id: 'GOAL18', a: ['A Grade 3 English vowel-sounds goal gets a plan about vowel sounds, not the dictionary day it sits on', 3, 'english'] },
-    { id: 'GOAL19', a: ['A Grade 3 Maths subtraction goal is not refused over a small tip'] },
-    { id: 'GOAL20', a: ['A Grade 4 Urdu goal plan that says the board is not there is not refused for using a board', 4, 'urdu'] },
-    { id: 'GOAL14', a: ['Make my own\'s check screen names the subject, not its key'] },
-  ].map(({ id, a: [title, g, s] }) => ({ id, title, run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) =>
-    (await outcomesOr(page, ctx, g || 3, s || 'math', '')) || { blocked: 'outcomes are listed on this stack, but ' + id + ' has no further driver code yet' }) })),
+  ...[['GOAL06', 'Grades 1–5 learning goals are skill-sized and grouped by skill'],
+    ['GOAL08', 'A misspelt or Roman Urdu topic offers "Did you mean" goals, and nothing is picked until she taps one'],
+    ['GOAL09', 'A goal of another grade is named'],
+    ['GOAL11', 'A goal plan says it is being checked, and opens with her goal at the top'],
+    ['GOAL13', 'A grades 1-5 goal plan the check asks to fix gets its one fix, and ends ready or with the calm refusal'],
+    ['GOAL17', 'A Grade 5 English writing goal gets a plan about that goal, not the book day beside it'],
+    ['GOAL18', 'A Grade 3 English vowel-sounds goal gets a plan about vowel sounds, not the dictionary day it sits on'],
+    ['GOAL19', 'A Grade 3 Maths subtraction goal is not refused over a small tip'],
+    ['GOAL20', 'A Grade 4 Urdu goal plan that says the board is not there is not refused for using a board'],
+    ['GOAL14', 'Make my own\'s check screen names the subject, not its key'],
+  ].map(([id, title]) => ({ id, title, run: asTeacher({ portal_lp_own_goal_start: 'me' }, GOAL[id]) })),
 
   { id: 'GOAL07', title: 'With the goal switch off, Make my own\'s first screen is unchanged',
     run: asTeacher({}, async (page, ctx) => {
@@ -389,17 +386,10 @@ const scenarios = [
     }) },
 
   { id: 'GOAL10', title: 'A topic off the curriculum, or with a blocked word, is refused',
-    run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => {
-      const ask = async (q) => (await page.request.get(ctx.baseUrl + '/api/portal/lp612/own/goals/match?grade=3&subject=math&q=' + encodeURIComponent(q))).json();
-      const off = await ask('cricket world cup');
-      L.expect(off.status === 'none' && !off.match, '"cricket world cup" is answered ' + JSON.stringify(off).slice(0, 200));
-      const bad = await ask('gun');
-      L.expect(bad.status === 'blocked' && !bad.match, 'a blocked word is answered ' + JSON.stringify(bad).slice(0, 200));
-      return (await outcomesOr(page, ctx, 3, 'math', 'the server refuses "cricket world cup" (none) and a blocked word (blocked), with nothing picked; the screen\'s two messages are shown on the goal step, which lists no goals here')) || { off, bad };
-    }) },
+    run: asTeacher({ portal_lp_own_goal_start: 'me' }, GOAL.GOAL10) },
 
   { id: 'GOAL12', title: 'A goal plan the check refuses shows a calm refusal, not Try again',
-    run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => (await outcomesOr(page, ctx, 3, 'math', '')) || { blocked: 'needs a goal plan the worker refused with OWN_GOAL_UNSURE, which needs the model' }) },
+    run: asTeacher({ portal_lp_own_goal_start: 'me' }, GOAL.GOAL12) },
 
   { id: 'GOAL15', title: 'Try again after her own plan failed takes her back to her own answers',
     run: asTeacher({}, async (page, ctx) => {
@@ -548,30 +538,23 @@ const scenarios = [
     }) },
 
   { id: 'OWN10', title: 'A whole unit from learning goals has no textbook: her goals become days, review and check days included',
-    run: asTeacher({ portal_lp_own_unit: 'me', portal_lp_own_goal_start: 'me' }, async (page, ctx) => (await outcomesOr(page, ctx, 3, 'math', '')) || { blocked: 'outcomes listed, but OWN10 has no further driver code yet' }) },
+    run: asTeacher({ portal_lp_own_unit: 'me', portal_lp_own_goal_start: 'me' }, GOAL.OWN10) },
 
   { id: 'OWN11', title: 'A goal with a blocked word is refused and a unit needs at least two goals',
-    run: asTeacher({ portal_lp_own_unit: 'me', portal_lp_own_goal_start: 'me' }, async (page, ctx) => (await outcomesOr(page, ctx, 3, 'math', '')) || { blocked: 'outcomes listed, but OWN11 has no further driver code yet' }) },
+    run: asTeacher({ portal_lp_own_unit: 'me', portal_lp_own_goal_start: 'me' }, GOAL.OWN11) },
 
   { id: 'OWN12', title: 'A book-path note with an everyday lesson word is kept; only a goal start drops a blocked-word note',
-    run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 8, 'General Science')) || { subject: true }) },
+    run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 8, 'General Science')) || M.OWN12(page, ctx)) },
 
-  ...[{ id: 'OWN13', a: ['A Grades 1-5 change keeps You Do alone, and a note asking to skip a part or to cram is not used'] },
-    { id: 'OWN14', a: ['A grades 1-5 own plan still refused tells her what to change'] },
-    { id: 'RLP01', a: ['A grades 1-5 plan of her own, opened in the app, reopens from Recent Lesson Plans as a grades 1-5 plan'] },
-    { id: 'RATE01', a: ['Her own plan asks how good it was and saves her rating'] },
-  ].map(({ id, a: [title] }, i) => ({ id, title, run: asTeacher({}, async (page, ctx) => {
-    // each needs one of her own grades 1–5 plans MADE: try to make one (each on its own day with a stored plan, so no
-    // scenario's plan still being made holds up the next), and report what stopped it
-    await L.go(page, ctx, K5_DAYS[i]);
-    await page.getByTestId('own-pg-from').waitFor({ timeout: 15000 });
-    await walkToCheck(page);
-    const mark = L.logMark(ctx, 'worker.log');
-    const made = await makePlan(page);
-    L.expect(made.preparing, 'Make my plan did not open Preparing: ' + made.at + ' (' + made.status + ')');
-    return (await madeOr(page, ctx, mark, 'her answers reach Make my plan and Preparing opens'))
-      || { blocked: 'her plan was made here; ' + id + '\'s steps after it have no driver code yet' };
-  }) })),
+  { id: 'OWN13', title: 'A Grades 1-5 change keeps You Do alone, and a note asking to skip a part or to cram is not used',
+    run: asTeacher({}, async (page, ctx) => M.OWN13(page, ctx, { K5_DAYS })) },
+  { id: 'OWN14', title: 'A grades 1-5 own plan still refused tells her what to change',
+    run: asTeacher({}, async () => ({ blocked: 'needs a grades 1-5 own plan the worker refused with OWN_NEEDS_BOARD after its repair round: '
+      + 'that is the model\'s own outcome, and the plans recorded on this lane are made ready, so the Preparing page never learns that failure here' })) },
+  { id: 'RLP01', title: 'A grades 1-5 plan of her own, opened in the app, reopens from Recent Lesson Plans as a grades 1-5 plan',
+    run: asTeacher({}, async (page, ctx) => M.RLP01(page, ctx, { K5_DAYS })) },
+  { id: 'RATE01', title: 'Her own plan asks how good it was and saves her rating',
+    run: asTeacher({}, async (page, ctx) => M.RATE01(page, ctx, { K5_DAYS })) },
 
   { id: 'SHF03', title: 'Someone not listed cannot reach the check',
     run: asTeacher({ portal_lp_own_shelf: true }, async (page, ctx) => L.withSettings(ctx, { portal_lp_own_reviewers: [await L.userId(ctx, L.DEMO.coach)] }, async () => {
@@ -583,12 +566,9 @@ const scenarios = [
       L.expect(s === 404, 'the review API answers ' + s + ', not 404');
       return { at, review: s };
     })) },
-  ...[{ id: 'SHF04', a: ['An AI-passed plan is listed with no person\'s approval'] },
-    { id: 'SHF01', a: ['A reviewer approves an AI-passed plan, and it appears under "Made by a teacher"'] },
-    { id: 'SHF02', a: ['A rejection needs a reason, and a rejected plan is never listed'] },
-  ].map(({ id, a: [title] }) => ({ id, title, run: asTeacher({ portal_lp_own_shelf: true }, async () => ({ blocked:
-    'needs a teacher\'s own plan the AI reviewer passed: making one needs the model (no cassette answer on this lane), and no seed '
-    + 'of an AI-passed niete_lp612_own_plans row with its PDF is written yet; the spec\'s reviewer is a sandbox teacher, not one of the demo network' })) })),
+  { id: 'SHF04', title: 'An AI-passed plan is listed with no person\'s approval', run: asTeacher({}, M.SHF04) },
+  { id: 'SHF01', title: 'A reviewer approves an AI-passed plan, and it appears under "Made by a teacher"', run: asTeacher({}, M.SHF01) },
+  { id: 'SHF02', title: 'A rejection needs a reason, and a rejected plan is never listed', run: asTeacher({}, M.SHF02) },
 ];
 
 module.exports = scenarios;

@@ -4,8 +4,8 @@
 //
 // What the web lane's demo stack cannot give, and so is reported BLOCKED after every step it CAN check has passed:
 //   · a grades 6–12 plan: the worker writes it with a model, and the lane's cassette holds no answer (cassetteMiss);
-//   · the FLN pages' plans: the test portal has no FLN corpus (no FLN_CORPUS_BASE / CONTENT_R2_PUBLIC_URL; the
-//     catalogue answers 503), checked live by flnCorpus();
+//   · the FLN pages' plans: on a machine whose file store cannot reach the corpus bundle the catalogue answers 503,
+//     checked live by flnCorpus();
 //   · lp.leader_open: telemetry.service sends it to Axiom only; a local stack has no sink to read it from.
 // The grades 1–5 plan's file is not in the demo file store either, so the viewer shows "Can't show it here" around
 // its buttons; the buttons are what these scenarios check, and that file's 502 is allowed in the health check.
@@ -162,11 +162,26 @@ const scenarios = [
   { id: 'LDR05', title: 'A leader\'s way back from an FLN page is their Lesson Plans tab',
     run: async (page, ctx) => L.withSettings(ctx, { ...L.modeSettings('coachV2'), portal_fln_lessons: true }, async () => {
       await L.asRole(page, ctx, 'coach');
-      await L.go(page, ctx, '/portal/teacher/lessons/new');
-      await L.seeText(page, /Reading Hour & Numeracy/, 'the coach\'s Lesson Plans');
+      await L.go(page, ctx, '/portal/teacher/lessons');
+      await L.seeText(page, /Reading Hour & Numeracy/, 'the coach\'s Lesson Plans (/portal/teacher/lessons)');
       const why = await flnCorpus(page, ctx);
       if (why) return { blocked: 'the Reading Hour & Numeracy band is on the page; ' + why };
-      throw new Error('the FLN corpus is loaded on this stack: the FLN list and plan steps have no driver code yet');
+      await page.waitForSelector('section.fln-band a.fln-row', { timeout: 20000 });
+      const from = L.pathOf(page);
+      await page.locator('section.fln-band a.fln-row').first().click();
+      await page.waitForURL(/\/portal\/fln\/list\//, { timeout: 15000 });
+      await page.waitForTimeout(1000);
+      await page.locator('.fln-top .fln-back').first().click(); // the list's Back (fln/listShared.tsx TopBar)
+      await page.waitForTimeout(2000);
+      const back = L.pathOf(page);
+      L.expect(back === '/portal/teacher/lessons/new', 'Back from the FLN list (opened from ' + from + ') landed on ' + back + ', not /portal/teacher/lessons/new');
+      await L.go(page, ctx, '/portal/fln/p/999999999');
+      await L.seeText(page, /This lesson isn.t available/, 'an unknown FLN plan');
+      await page.locator('.fln-plan--empty .fln-btn').first().click();
+      await page.waitForTimeout(2000);
+      const home = L.pathOf(page);
+      L.expect(home === '/portal/teacher/lessons', 'the link under "This lesson isn\'t available" landed on ' + home + ', not /portal/teacher/lessons');
+      return { back, home };
     }) },
 
   { id: 'LDR06', title: 'Send a lesson plan: each row has View, which opens that plan\'s page',
@@ -174,7 +189,37 @@ const scenarios = [
       await L.asRole(page, ctx, 'coach');
       const why = await flnCorpus(page, ctx);
       if (why) return { blocked: why };
-      throw new Error('the FLN corpus is loaded on this stack: the Send a lesson plan steps have no driver code yet');
+      const FLN = require('./teacher-lessons-fln.cjs');
+      await L.go(page, ctx, '/portal/fln/send');
+      await FLN.pickBuilder(page, 3, 'Numeracy');
+      const rows = page.locator('[data-testid^="fln-send-row-"]');
+      const n = await rows.count();
+      for (let i = 0; i < Math.min(n, 5); i++) {
+        const r = rows.nth(i);
+        L.expect(await r.getByRole('link', { name: 'View', exact: true }).count(), 'row ' + (i + 1) + ' has no View');
+        L.expect(await r.getByRole('button', { name: 'Send to teacher', exact: true }).count(), 'row ' + (i + 1) + ' has no Send to teacher');
+        L.expect(await r.getByRole('group', { name: 'Share link' }).count(), 'row ' + (i + 1) + ' has no Share link');
+      }
+      const id = (await rows.first().getAttribute('data-testid')).replace('fln-send-row-', '');
+      await rows.first().getByRole('link', { name: 'View', exact: true }).click();
+      await page.waitForURL(/\/portal\/fln\/p\//, { timeout: 15000 });
+      const at = L.pathOf(page);
+      L.expect(at === '/portal/fln/p/' + id + '?grade=3', 'View opened ' + at + ', not /portal/fln/p/' + id + '?grade=3');
+      await FLN.planDrawn(page);
+      // Send to teacher and Share link, from the plan
+      const bar = page.getByTestId('fln-share-bar');
+      await bar.getByText('Share link').click();
+      await page.getByTestId('fln-share-sheet').waitFor({ timeout: 10000 });
+      L.expect(new RegExp('/portal/fln/p/' + id).test(await page.getByTestId('fln-share-url').innerText()), 'Share link shows another plan\'s link');
+      await page.keyboard.press('Escape');
+      await page.goBack().catch(() => {});
+      await L.go(page, ctx, at);
+      await FLN.planDrawn(page);
+      await page.getByTestId('fln-share-bar').getByText('Send to teacher').click();
+      const send = page.getByTestId('fln-send-sheet');
+      await send.waitFor({ timeout: 10000 });
+      await send.locator('[role="checkbox"]').first().waitFor({ timeout: 20000 });
+      return { rows: n, view: at };
     }) },
 ];
 
