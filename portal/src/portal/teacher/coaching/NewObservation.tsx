@@ -195,11 +195,11 @@ export function NewObservationPage() {
     }
     if (prefill.pick) {
       const key = planKeyOf(prefill.pick);
-      const known = (dataOf(recentPlans) ?? []).find((p) => p.planKey === key);
+      const known = key ? (dataOf(recentPlans) ?? []).find((p) => p.planKey === key) : undefined;
       setPlan({
         kind: 'library',
         pick: known ? pickOf(known) : prefill.pick,
-        title: known?.title || C.planFallback,
+        title: known?.title || prefill.title || C.planFallback,
         chips: known ? planChips(known, C.picker) : [],
       });
     }

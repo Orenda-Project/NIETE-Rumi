@@ -3,7 +3,17 @@
 // Every page is checked by lib.visit: it settles where expected (not bounced to login), no uncaught page error,
 // no 5xx from the API, no error screen, and its own heading/content.
 'use strict';
-const { pagesScenario } = require('../lib.cjs');
+const { pagesScenario, asRole, visit, expect } = require('../lib.cjs');
+
+// TC06: the FLN plan page's "Start DC observation" link carries plan=fln:<id>; the one screen opens with that plan attached.
+const FLN_LINK = '/portal/teacher/coaching/new?grade=2&plan=fln:10208&subjectName=Numeracy&title=Counting%20to%2010';
+const tc06 = { id: 'TC06', title: 'Teacher app v2: an FLN plan opens Start DC observation with the plan attached', run: async (page, ctx) => {
+  await asRole(page, ctx, 'teacher', 'teacherV2');
+  const seen = await visit(page, ctx, FLN_LINK, { settle: '/portal/teacher/coaching/new', heading: /^Start DC observation$/ });
+  const body = await page.evaluate(() => document.body.innerText);
+  expect(body.includes('Counting to 10'), FLN_LINK + ': the picked FLN plan is not shown on the one screen');
+  return { role: 'teacher', mode: 'teacherV2', pages: [seen] };
+} };
 
 const scenarios = [
   pagesScenario("TC01", "Teacher app v2: Digital Coaching lists her recent observations", "teacher", "teacherV2", [{ path: "/portal/teacher/coaching", heading: /^Digital Coaching$/ }, { path: "/portal/teacher/coaching/all", heading: /^Recent DC Observations/ }]),
@@ -11,6 +21,7 @@ const scenarios = [
   pagesScenario("TC03", "Classic portal: Coaching opens", "teacher", "classic", [{ path: "/portal/coaching", heading: /^Coaching$/ }]),
   pagesScenario("TC04", "Teacher app v2: Start DC observation opens its one screen", "teacher", "teacherV2", [{ path: "/portal/teacher/coaching/new", heading: /^Start DC observation$/ }]),
   pagesScenario("TC05", "Teacher app v2: the link for a recording kept from WhatsApp opens the one screen", "teacher", "teacherV2", [{ path: "/portal/teacher/coaching/new?recording=whatsapp", heading: /^Start DC observation$/ }]),
+  tc06,
 ];
 
 module.exports = { feature: "teacher-coaching", spec: 'tests/features/web/teacher-coaching.feature', scenarios };

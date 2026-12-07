@@ -25,7 +25,9 @@ import { isHeld, readPicked, READ_RETRY_MS, Unreadable } from "./pickedRead";
 import { PiecesUnavailable, sendInPieces, type PiecesApi, type PiecesOptions, type WaitInfo } from "./pieceUpload";
 import { readConfigShared } from "./useNewUi";
 
-export type LibraryPick = { assetId: string } | { lessonId: string } | { segmentId: string; lang: "en" | "ur" } | { ownId: string };
+export type LibraryPick = { assetId: string } | { lessonId: string } | { segmentId: string; lang: "en" | "ur" } | { ownId: string }
+  /** An FLN plan (Reading Hour / Numeracy): the server sends the bot its text. */
+  | { flnId: string };
 
 export type PlanChoice =
   | { kind: "library"; pick: LibraryPick }

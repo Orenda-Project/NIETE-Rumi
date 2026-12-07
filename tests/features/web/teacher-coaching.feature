@@ -40,3 +40,11 @@ Feature: Teacher digital coaching and coach visits
     And demo teacher 03000000911 is signed in
     When she opens /portal/teacher/coaching/new?recording=whatsapp
     Then the one screen opens on "Start DC observation"
+
+  @TC06
+  Scenario: Teacher app v2: an FLN plan opens Start DC observation with the plan attached
+    Given the teacher app v2 is on and the coach app v2 is off
+    And demo teacher 03000000911 is signed in
+    When she opens /portal/teacher/coaching/new?grade=2&plan=fln:10208&subjectName=Numeracy&title=Counting%20to%2010
+    Then the one screen opens on "Start DC observation"
+    And the plan "Counting to 10" is already attached

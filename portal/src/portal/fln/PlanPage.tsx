@@ -24,6 +24,7 @@ import { useFln } from './FlnContext';
 import { FlnPlayerProvider, SoundGrid, gridClips, useFlnPlayer } from './player';
 import { Details } from './plan/Details';
 import { DownloadPdf } from './plan/DownloadPdf';
+import { ObserveButton } from './plan/ObserveButton';
 import { Header } from './plan/Header';
 import { Section } from './plan/Section';
 import { TimeBar } from './plan/TimeBar';
@@ -260,6 +261,7 @@ export function PlanScreen({ me, lang }: { me: FlnMe; lang: FlnLang }) {
         <Header plan={p} placement={first} uiLang={lang} />
         <Details plan={p} uiLang={lang} />
         <DownloadPdf planId={p.id} lang={lang} />
+        {me.role === 'teacher' ? <ObserveButton planId={p.id} title={p.title} grade={first?.grade ?? null} subject={p.subject} lang={lang} lessons={!!me.lessons} /> : null}
         <TimeBar plan={p} uiLang={lang} />
         {hasGrid ? (
           <div className="fln-grid-box">
