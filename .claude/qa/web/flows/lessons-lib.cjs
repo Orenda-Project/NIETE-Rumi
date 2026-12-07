@@ -145,9 +145,12 @@ function healthy(page, allow = []) {
 
 // The ready-made walk from /portal/teacher/lessons/new: open the picker, pick the grade and subject, then the
 // chapter (its number) and the lesson (text). Leaves the page on the viewer.
+// The grade is the PICKER's radio (teacher/ui/ClassPicker data-radio-key), never "Grade n" text: the FLN band under the
+// picker has its own "Grade n" chips (.fln-chip), and the first match was the band's (bd-kbo9h0.31.14).
+const gradeTile = (page, grade) => page.locator('button[role="radio"][data-radio-key="' + grade + '"]').first();
 async function pickGradeSubject(page, grade, subject) {
   await page.getByText('Select grade and subject', { exact: true }).first().click();
-  await page.getByText('Grade ' + grade, { exact: true }).first().click();
+  await gradeTile(page, grade).click();
   await page.getByText(subject, { exact: true }).first().click();
 }
 async function openReadyPlan(page, ctx, { grade, subject, chapter = 1, lesson }) {
@@ -196,4 +199,4 @@ async function flnCorpus(page, ctx) {
 async function viewerWait(page) { return seeText(page, /Download PDF/, 'the viewer', 30000); }
 
 module.exports = { flnCorpus, viewerWait, logMark, logSince, cassetteMiss, DEMO, MODES, expect, asRole, watch, e164, q, userId, withSettings, modeSettings, bodyText, waitText, seeText,
-  noText, menu, inOrder, go, afterRead, goFor, goGated, pathOf, healthy, pickGradeSubject, openReadyPlan };
+  noText, menu, inOrder, go, afterRead, goFor, goGated, pathOf, healthy, gradeTile, pickGradeSubject, openReadyPlan };

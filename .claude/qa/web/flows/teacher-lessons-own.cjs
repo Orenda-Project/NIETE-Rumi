@@ -267,7 +267,7 @@ const scenarios = [
       await page.setViewportSize({ width: 360, height: 740 });
       await L.go(page, ctx, '/portal/teacher/lessons/new?pick=own&start=book');
       await page.getByText('Select grade and subject', { exact: true }).first().click();
-      await page.getByText('Grade 4', { exact: true }).first().click();
+      await L.gradeTile(page, 4).click();
       const subj = page.getByText('Urdu', { exact: true }).last();
       await subj.scrollIntoViewIfNeeded();
       await page.mouse.wheel(0, 400);
