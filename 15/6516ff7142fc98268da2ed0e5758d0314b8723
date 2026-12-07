@@ -1,1 +1,2 @@
 {"ts":"2026-12-04T05:10:29Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.9.5","sha":"156516ff7142","branch":"bd-kbo9h0.31.1-09162","user":"Mah Noor"}
+{"ts":"2026-12-07T11:10:00Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.11.1","sha":"156516ff7142","branch":"bd-kbo9h0.31.1-09162","user":"Mah Noor"}
