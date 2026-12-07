@@ -414,5 +414,24 @@ describe('flow-emulator: what the field form needs', () => {
     expect(em.pick('Real group work', { field: 'priority', exact: true })).toEqual({ ok: true, picked: 'Real group work · Assigning and managing group work.' });
     expect(sel()).toEqual(['priority:C7', 'also_1:C7']);
   });
+
+  test('a SCREEN reply whose data carries its own `error` text is a screen (the field form refuses this way), not an endpoint error', async () => {
+    const { transport } = endpoint(() => ({ screen: 'ONE', data: { error_messages: { present: 'Too many.' }, error: 'Too many.', has_error: true } }));
+    const em = createEmulator(FORM, { flowId: 'ff', flowToken: 'tok', action: 'navigate', screen: 'ONE', transport, endpointUrl: 'http://bot/x' });
+    await em.open(); em.type('99', { field: 'present' }); em.pick('No work on their own');
+    expect(await em.click('Part 1 done')).toEqual({ ok: true, clicked: 'Part 1 done' });
+    expect(em.probe().errors).toEqual({ present: 'Too many.' });
+    // Meta's own error shape (no screen, error_message) is still surfaced
+    const bad = endpoint(() => ({ data: { error: true, error_message: 'unexpected' } }));
+    const em2 = createEmulator(FORM, { flowId: 'ff', flowToken: 'tok', action: 'navigate', screen: 'ONE', transport: bad.transport, endpointUrl: 'http://bot/x' });
+    await em2.open(); em2.type('9', { field: 'present' }); em2.pick('No work on their own');
+    expect(await em2.click('Part 1 done')).toEqual({ ok: false, err: 'ENDPOINT_ERROR:unexpected' });
+  });
+
+  test('missingFields() names each required answer still empty: its field name, label and type', async () => {
+    const em = createEmulator(FORM, { flowId: 'ff', flowToken: 'tok', action: 'navigate', screen: 'ONE' });
+    await em.open(); em.pick('Every child had a task');
+    expect(em.missingFields()).toEqual([{ name: 'present', label: 'Children present', type: 'TextInput' }, { name: 'stuck', label: 'When the work got hard', type: 'RadioButtonsGroup' }]);
+  });
 });
 

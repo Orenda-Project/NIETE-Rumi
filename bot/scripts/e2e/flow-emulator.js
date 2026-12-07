@@ -272,7 +272,10 @@ function createEmulator(flowJson, opts) {
     let res;
     try { res = await o.transport.exchange(o.endpointUrl, req); } catch (e) { return { ok: false, err: 'ENDPOINT_FAILED:' + e.message.slice(0, 160) }; }
     if (o.onExchange) o.onExchange(req, res);
-    if (res && res.data && (res.data.error || res.data.error_message)) return { ok: false, err: 'ENDPOINT_ERROR:' + (res.data.error_message || res.data.error) };
+    // Meta's error reply is data.error_message (the bot's createErrorResponse), or an `error` with no screen. A reply that
+    // names a screen is that screen, whatever its data holds: the field form refuses an answer with the same screen and
+    // its own `error` / `has_error` text under the fields.
+    if (res && res.data && (res.data.error_message || (res.data.error && !res.screen))) return { ok: false, err: 'ENDPOINT_ERROR:' + (res.data.error_message || res.data.error) };
     if (res && res.screen === 'SUCCESS' && (!screensById.SUCCESS || ((screensById.SUCCESS.data || {}).extension_message_response && res.data && res.data.extension_message_response))) {
       // Meta's reserved terminal screen, answered by an endpoint whose Flow JSON defines no SUCCESS
       // screen of its own: the client closes the Flow and sends a completion whose response_json is
@@ -432,6 +435,8 @@ function createEmulator(flowJson, opts) {
     },
     /** The labels of the required answers still empty on this screen — what holds the footer. */
     missing() { return st.open ? requiredUnmet().map((c) => String(label(c) || c.name)) : []; },
+    /** The same, as { name, label, type }: a screen whose required fields share a label ("Level") is filled by name. */
+    missingFields() { return st.open ? requiredUnmet().map((c) => ({ name: c.name, label: String(label(c) || c.name), type: c.type })) : []; },
     /** The client's back arrow: the previous screen with what was typed there. No request reaches the endpoint. */
     back() {
       if (!st.open) return { ok: false, err: 'FLOW_CLOSED' };

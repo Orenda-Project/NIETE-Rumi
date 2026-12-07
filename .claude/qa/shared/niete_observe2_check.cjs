@@ -50,16 +50,22 @@ module.exports = async function observe2Check(ctx) {
       const first = opts.find((x) => /^fid_|step/i.test(x.name || '') && x.title === 'Partly done' && !x.selected);
       if (first) { em.pick('Partly done', { field: first.name, exact: true }); changedStep = first.name; }
     }
-    for (let k = 0; k < 6; k++) {   // fill what holds the footer: the first choice, or a reason
-      const miss = em.missing(); if (!miss.length) break;
-      const it = em.probe().items.find((x) => x.text === miss[0] || (x.kind === 'option' && false));
-      const field = (em.probe().items.find((x) => x.kind !== 'option' && x.text === miss[0]) || {}).name;
-      if (field) { em.type('E2E: what the coach saw in the room, for this level.', { field }); continue; }
-      const grp = em.probe().items.filter((x) => x.kind === 'option');
-      const byLabel = grp.find((x) => x.name && p.text.includes(miss[0]) && !x.selected);
-      if (byLabel) em.pick(byLabel.title, { field: byLabel.name, exact: true }); else break;
-      void it;
+    // Fill only what holds the footer, by field: a level the coach must set (FICO17 v6's "From the room": nothing is
+    // chosen for you) gets its first level, a count box a count, a reason box a reason of 20+ characters.
+    const filled = [];
+    for (let k = 0; k < 40; k++) {
+      const miss = em.missingFields(); if (!miss.length) break;
+      const m = miss[0];
+      if (['RadioButtonsGroup', 'Dropdown', 'CheckboxGroup', 'ChipsSelector'].includes(m.type)) {
+        const first = em.probe().items.find((x) => x.kind === 'option' && x.name === m.name && !x.disabled);
+        if (!first) break;
+        em.pick(first.title, { field: m.name, exact: true }); filled.push(`${m.name}=${first.title}`);
+      } else {
+        const v = /count|how many|number|children/i.test(m.label) && m.type === 'TextInput' ? '6' : 'E2E: what the coach saw in the room for this level, in the lesson.';
+        em.type(v, { field: m.name }); filled.push(`${m.name}=${v.slice(0, 12)}`);
+      }
     }
+    if (filled.length) screens[screens.length - 1].filled = filled;
     const f = em.probe().items.find((x) => x.kind === 'footer');
     if (!f) break;
     const c = await tap(f.text);
@@ -73,7 +79,7 @@ module.exports = async function observe2Check(ctx) {
   const row = await formRow(formA.formId);
   const T = (id) => (screens.find((x) => x.screen === id) || {}).text || '';
   const allText = screens.map((x) => x.text || '').join('\n');
-  const ev = (extra) => ({ via: 'flow-emulator', screens: screens.map((x) => ({ screen: x.screen, selected: x.selected, text: short(x.text, 900), refused: x.refused })), ...extra });
+  const ev = (extra) => ({ via: 'flow-emulator', screens: screens.map((x) => ({ screen: x.screen, sel: x.sel, filled: x.filled, text: short(x.text, 2500), refused: x.refused, missing: x.missing })), rubric: row && row.rubric_version, ...extra });
   const reached = screens.some((x) => x.screen === 'DONE' || x.screen === 'PRIORITY');
   if (!reached) return blockAll('the check walk stopped before "Work on first": ' + JSON.stringify(screens[screens.length - 1]).slice(0, 300), ev({}));
 
