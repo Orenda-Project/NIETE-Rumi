@@ -51,7 +51,7 @@ const R7B = ['backButton', 'endTestRestart', 'endSection', 'silenceRepeat', 'inc
   'r8ReadingNoDone', 'r8CompWaitNext', 'r8PracticeAutoplay', 'r8LatinDigits', 'r8MissingNumber', 'r8Layout', 'r8StorySnap',
   'r8Nudges', 'r8Highlight', 'r8LangSwitch', 'r8ReadingPosition', 'r8TimeupContinue', 'r8Counts', 'r8IosMic',
   // round 9 (the reviewer's 2 Nov list)
-  'r9Audio', 'r9QuestionTime', 'r9CompText', 'r9ScrollCue', 'r9SkipInstructions',
+  'r9Audio', 'r9QuestionTime', 'r9CompText', 'r9ScrollCue', 'r9SkipInstructions', 'r9CompPerAnswer',
   // round 10 (the reviewers' 6 Nov list, the test screens)
   'r10HintOnce', 'r10PracticeNext', 'r10UrduFit', 'r10NumberFit',
   // round 10, Jugnu's voice (the reviewers' 6 Nov list, audio 3 and 4)
