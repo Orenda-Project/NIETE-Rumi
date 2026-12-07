@@ -1,3 +1,4 @@
 {"ts":"2026-12-07T19:33:16Z","hook":"post-commit","event":"armed","switch":"","detail":"features=coaching,teacher-coaching spec_sync=true","sha":"c5ac22d27786","branch":"bd-4b0l9b.1-69988","user":""}
 {"ts":"2026-12-07T19:33:26Z","hook":"post-commit","event":"armed","switch":"","detail":"features=coaching,teacher-coaching spec_sync=true","sha":"c5ac22d27786","branch":"bd-4b0l9b.1-69988","user":""}
 {"ts":"2026-12-07T19:33:28Z","hook":"commit-e2e","event":"driver-missing","switch":"","detail":"not driven: a new scenario has no driver (coaching)","sha":"c5ac22d27786","branch":"bd-4b0l9b.1-69988","user":""}
+{"ts":"2026-12-07T19:33:45Z","hook":"pre-push","event":"pushed-undriven","switch":"","detail":"bd-4b0l9b.1-69988: E-NODRIVER:coaching","sha":"c5ac22d27786","branch":"bd-4b0l9b.1-69988","user":""}
