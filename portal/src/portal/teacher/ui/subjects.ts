@@ -25,7 +25,7 @@ export function subjectIcon(subject: string | null | undefined): SubjectIconKey 
   const s = subjectWords(subject);
   if (/english/.test(s)) return 'en';
   if (/urdu|اردو/.test(s)) return 'ur';
-  if (/math/.test(s)) return 'calc';
+  if (/math|numeracy/.test(s)) return 'calc';
   if (/computer/.test(s)) return 'monitor';
   if (/physics/.test(s)) return 'atom';
   if (/chemistry/.test(s)) return 'tube';
@@ -71,7 +71,7 @@ export interface SubjectShortForm {
 export const SUBJECT_SHORT: readonly SubjectShortForm[] = [
   { key: 'english', match: /english/, en: 'Eng', ur: 'انگریزی', family: 'languages' },
   { key: 'urdu', match: /urdu|اردو/, en: 'Urdu', ur: 'اردو', family: 'languages' },
-  { key: 'maths', match: /math/, en: 'Math', ur: 'ریاضی', family: 'maths' },
+  { key: 'maths', match: /math|numeracy/, en: 'Math', ur: 'ریاضی', family: 'maths' },
   { key: 'computer', match: /computer/, en: 'Comp', ur: 'کمپیوٹر', family: 'computer' },
   { key: 'physics', match: /physics/, en: 'Phy', ur: 'طبیعیات', family: 'sciences' },
   { key: 'chemistry', match: /chemistry/, en: 'Chem', ur: 'کیمیا', family: 'sciences' },
