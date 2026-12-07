@@ -1095,9 +1095,11 @@ router.post('/classes/create', requireInternalKey, async (req, res) => {
     });
 
     if (result.error || !result.class) {
-      const BAD_INPUT = ['unknown_grade', 'unknown_session', 'unknown_section', 'unknown_shift'];
+      const BAD_INPUT = ['unknown_grade', 'unknown_session', 'unknown_section', 'unknown_shift', 'section_required'];
       const status = BAD_INPUT.includes(result.error) ? 400 : 500;
-      return res.status(status).json({ success: false, error: result.error || 'create_failed' });
+      const body = { success: false, error: result.error || 'create_failed' };
+      if (result.sections) body.sections = result.sections; // bd-3hvng.7: which sections to pick from
+      return res.status(status).json(body);
     }
 
     const assigned = await ClassService.assignTeacher({
