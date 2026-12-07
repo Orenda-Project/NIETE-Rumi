@@ -1,2 +1,3 @@
 {"ts":"2026-12-07T05:28:36Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"6308cc2f1ef1","branch":"HEAD","user":"Mah Noor"}
 {"ts":"2026-12-07T18:28:53Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (leftover marker: this commit shipped in merged PR #6666, whose own spec sync and checks ran there; agent worktree is finished)","sha":"6308cc2f1ef1","branch":"bd-kbo9h0.31.16-79290","user":"Mah Noor"}
+{"ts":"2026-12-07T18:28:53Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"git-6308cc2f1ef1","sha":"6308cc2f1ef1","branch":"bd-kbo9h0.31.16-79290","user":"Mah Noor"}
