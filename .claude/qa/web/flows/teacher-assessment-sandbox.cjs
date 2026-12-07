@@ -4,9 +4,8 @@
 // Each proves on the local stack what the local stack can prove, and says plainly what it cannot:
 //   TA23  the soft paper limit, for real: ten requests this hour seeded for the demo teacher and the limit switch on (both
 //         on THIS run's database, put back), a plain paper's Make answered 429 by the server; English and Urdu.
-//   TA24  the report button's tag in the request the app sends (generate caught by page.route). The stored half is
-//         BLOCKED: this lane's database (supabase/baseline/schema.sql) has no assessment_requests.origin column
-//         (V1.7.6__assessment_request_origin.sql is not in the baseline), so the bot cannot store the tag here.
+//   TA24  the report button's tag, in the request the app sends AND in the request row the bot stores: Make my paper goes
+//         to the real portal and bot, and the rows are read from this run's database (bd-kbo9h0.31.16).
 //   TA25/26  Edit paper's Bloom's summary and FDE target, from a paper answer given by page.route (shapes as the editor's
 //         unit suites). The printed paper and answer key need a real model-written paper (vendor calls are replay-only
 //         here): that half is BLOCKED with the reason.
@@ -110,13 +109,41 @@ async function ta24(page, ctx) {
   await ctx.sql("insert into subjects (code) values ('english') on conflict (code) do nothing");
   await ctx.sql("insert into textbooks (curriculum, grade, subject, filename, total_pages) select 'ict', 3, 'english', 'e2e-g3-english.pdf', 100 "
     + "where not exists (select 1 from textbooks t where t.curriculum = 'ict' and t.grade = 3 and t.subject = 'english')");
+  // the book's real table of contents (copied from the sandbox: .claude/qa/fixtures/assessment/g3-english-toc.json), where
+  // the run's book has none: the bot refuses a chapter that is not in it ("That chapter is not in this book.")
+  const toc = require('../../fixtures/assessment/g3-english-toc.json').rows;
+  const tocIds = String(await ctx.sql('insert into textbook_toc (textbook_id, chapter_number, chapter_title, page_start, page_end, curriculum, grade, subject) '
+    + "select t.id, x.n, x.title, x.ps, x.pe, 'ict', 3, 'english' from textbooks t, (values "
+    + toc.map((c) => '(' + c.chapter_number + ", '" + c.chapter_title.replace(/'/g, "''") + "', " + c.page_start + ', ' + c.page_end + ')').join(', ')
+    + ") as x(n, title, ps, pe) where t.curriculum = 'ict' and t.grade = 3 and t.subject = 'english' "
+    + 'and not exists (select 1 from textbook_toc o where o.textbook_id = t.id) returning id')).split('\n').filter(Boolean);
+  try {
   await english(page);
   await asRole(page, ctx, 'teacher', 'teacherV2');
   const sent = [];
   await routeClass(page, { grade: 3, subject: 'english', name: 'English', types: typesOf([['MCQs', 'objective'], ['Fill in the Blanks', 'objective']]),
     chapters: [1, 2, 3, 4, 5].map((n) => ({ chapter_number: n, chapter_title: 'Unit ' + n, page_start: n * 10, page_end: n * 10 + 9, page_count: 10 })) });
-  await page.route('**/api/portal/assessment/generate', (r) => { sent.push(r.request().postDataJSON()); return json(r, { success: true, requestId: 'e2e-ta24-' + sent.length }, 202); });
-  await page.route('**/api/portal/assessment/status/**', (r) => json(r, { success: true, status: 'queued' }));
+  // Make my paper goes to the real portal and bot (bd-kbo9h0.31.16): the bot writes the request row, which is what the
+  // Thens read. The paper itself is not this scenario's: the demo book has no pages, so its writing fails on its own.
+  const stored = [];
+  page.on('response', async (r) => {
+    if (!/\/api\/portal\/assessment\/generate$/.test(new URL(r.url()).pathname)) return;
+    sent.push(r.request().postDataJSON());
+    stored.push({ status: r.status(), body: await r.json().catch(() => null) });
+  });
+  const made = [];
+  const rowOf = async (i) => {
+    await until(() => stored[i], 15000);
+    const res = stored[i] || {};
+    expect(res.status < 300 && res.body && res.body.requestId, 'Make my paper should queue the paper, got ' + res.status + ' ' + String(JSON.stringify(res.body)).slice(0, 200));
+    made.push(res.body.requestId);
+    const row = String(await ctx.sql("select coalesce(origin, '<null>') || '|' || grade_code || '|' || subject_code from assessment_requests where id = '" + res.body.requestId + "'")).trim();
+    expect(row, 'no assessment_requests row was stored for ' + res.body.requestId);
+    const [origin, grade, subject] = row.split('|');
+    return { origin: origin === '<null>' ? null : origin, grade, subject };
+  };
+  // the first paper leaves "being made" (the demo book has no pages to write from) before the second is asked for
+  const settle = async (id) => until(async () => !/^(queued|generating|pending)?$/.test(String(await ctx.sql("select coalesce((select status from assessment_papers where request_id = '" + id + "' order by created_at desc limit 1), 'none')")).trim()), 120000);
   const make = async () => {
     await page.waitForURL('**' + NEW + 'cover', { timeout: 15000 });
     await page.getByTestId('step-next').click(); // Chapters → Questions (the report's chapter is picked)
@@ -130,6 +157,9 @@ async function ta24(page, ctx) {
   };
   await page.goto(ctx.baseUrl + NEW + 'class?origin=report&grade=3&subject=english&chapter=4', { waitUntil: 'domcontentloaded' });
   const first = await make();
+  const firstRow = await rowOf(0);
+  expect(firstRow.origin === 'report', 'the stored request should say it came from the report, origin is ' + firstRow.origin);
+  await settle(made[0]);
   expect(first.origin === 'report' && first.grade === 3 && first.subject === 'english' && JSON.stringify(first.chapterNumbers) === '[4]',
     'the report\'s paper should be Grade 3 English chapter 4 tagged origin report, got ' + JSON.stringify({ origin: first.origin, grade: first.grade, subject: first.subject, ch: first.chapterNumbers }));
   // a new paper from the paper maker's own door
@@ -142,20 +172,19 @@ async function ta24(page, ctx) {
   await page.getByRole('checkbox').first().click();
   const second = await make();
   expect(!('origin' in second) || second.origin == null, 'a paper from the door should carry no report mark, got ' + second.origin);
+  const secondRow = await rowOf(1);
+  expect(secondRow.origin == null, 'the door\'s stored request should carry no report mark, origin is ' + secondRow.origin);
   // a report link whose grade has no such subject: she stays on Class, still marked as from the report
   await page.goto(ctx.baseUrl + NEW + 'class?origin=report&grade=3&subject=urdu&chapter=4', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);
   expect(new URL(page.url()).pathname === NEW + 'class', 'a report link for a subject the grade lacks should keep her on Class, is on ' + new URL(page.url()).pathname);
   const p = await page.evaluate((k) => JSON.parse(sessionStorage.getItem(k) || 'null'), PICKS_KEY);
   expect(p && p.origin === 'report', 'she should still be marked as from the report, picks: ' + JSON.stringify(p && p.origin));
-  const cols = String(await ctx.sql("select count(*) from information_schema.columns where table_name = 'assessment_requests' and column_name = 'origin'"));
-  if (cols.trim() === '0') {
-    return { blocked: "the stored half: this lane's database has no assessment_requests.origin column (supabase/baseline/schema.sql "
-      + 'predates V1.7.6__assessment_request_origin.sql), so the bot cannot store the tag here. Proved: the report paper\'s request '
-      + 'carries origin report, the door\'s next paper carries none, and a report link for a missing subject stays on Class still marked',
-    request: { origin: first.origin }, next: { origin: second.origin ?? null } };
+  await ctx.sql('delete from assessment_requests where id in (' + made.map((id) => "'" + id + "'").join(', ') + ')').catch(() => {});
+  return { stored: [firstRow, secondRow], request: { origin: first.origin }, next: { origin: second.origin ?? null } };
+  } finally {
+    if (tocIds.length) await ctx.sql('delete from textbook_toc where id in (' + tocIds.map((id) => "'" + id + "'").join(', ') + ')');
   }
-  return { blocked: 'the stored half reads the bot\'s request row, which a caught request never writes; run on sandbox', request: { origin: first.origin } };
 }
 
 /* ── TA25 / TA26 ──────────────────────────────────────────────────────────── */

@@ -102,7 +102,9 @@ add({ id: 'RP06' }, 'An Urdu quiz\'s PDF section is Urdu; the caption follows th
 
 add({ id: 'RP07' }, 'The reteach guidance in the PDF is the guidance the web report shows', async (page, ctx) => {
   await F.switches(ctx, ON_LIST);
-  const { T } = await background(ctx);
+  // a lesson quiz (quiz-sources LESSON_SOURCES): the report stamps quizzes.status and meta only on one of those, and the
+  // fixture's default 'lesson_plan' is the column's historical value, which is none of them (bd-kbo9h0.31.16)
+  const { T } = await background(ctx, { quiz: { source: 'lp_v8' } });
   const from = require('fs').statSync(require('path').join(ctx.runDir, 'worker.log')).size;
   const r = await report(ctx, T);
   const meta = await F.one(ctx, 'select meta::text from quizzes where id = ' + F.q(T.quizId));

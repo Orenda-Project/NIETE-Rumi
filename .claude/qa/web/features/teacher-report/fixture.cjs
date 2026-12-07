@@ -68,7 +68,8 @@ async function teacher(ctx, opts = {}) {
   return { ...T, ...(await addQuiz(ctx, T, opts.quiz || {})) };
 }
 
-/** Another sent quiz of the same teacher (its own code): { quizId, code, shareCodeId, topic, language }. */
+/** Another sent quiz of the same teacher (its own code): { quizId, code, shareCodeId, topic, language }. Q.source is its
+ *  quizzes.quiz_source (default the column's historical 'lesson_plan'; a lesson quiz the report stamps is 'lp_v8'). */
 async function addQuiz(ctx, T, Q = {}) {
   const { teacherId, lists } = T;
   const quizId = uuid(), code = newCode(), shareCodeId = uuid();
@@ -77,7 +78,7 @@ async function addQuiz(ctx, T, Q = {}) {
   const topic = Q.topic || (language === 'ur' ? 'پودے کے حصے' : 'Parts of a plant');
   const bound = Q.bound === undefined ? (lists[0] ? lists[0].id : null) : Q.bound;
   await ctx.sql('insert into quizzes (id, teacher_id, quiz_source, topic, grade, subject, status, language, total_students_sent, created_at, list_id, meta) values ('
-    + [q(quizId), q(teacherId), q('lesson_plan'), q(topic), q(String(Q.grade || '5')), q('science'), q(Q.status || 'sent'), q(language), '0',
+    + [q(quizId), q(teacherId), q(Q.source || 'lesson_plan'), q(topic), q(String(Q.grade || '5')), q('science'), q(Q.status || 'sent'), q(language), '0',
       "now() - interval '" + (Q.hoursAgo || 2) + " hours'", q(bound), q(JSON.stringify({ share_code_id: shareCodeId, ...(Q.meta || {}) })) + '::jsonb'].join(', ') + ')');
   // the source quiz's first five plain questions (the Urdu one has a sixth, picture, question: left out)
   await ctx.sql('insert into quiz_questions (id, quiz_id, question_text, option_a, option_b, option_c, option_d, correct_option, explanation, difficulty_level, sort_order) '

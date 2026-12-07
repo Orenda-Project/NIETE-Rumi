@@ -1594,9 +1594,15 @@ async function generateGuidance(context) {
   try {
     const OpenAI = require('openai');
     // bd-wgso2: measured, not rerouted -- same client, key and model; only the label is stripped and the spend recorded.
+    // The E2E lane's record/replay (off unless E2E_CASSETTE is set, and forced off against production): this client is
+    // not llm-client's, so without the wrap the lane could neither replay nor record the reteach box, and the sealed
+    // lane, which holds no OpenAI key, needs a stand-in key for the SDK to build a client at all.
+    const cassette = require('../e2e-cassette');
+    const onCassette = cassette.mode() !== 'off';
     const openai = require('../llm-client').withSpendRecording(
-      new OpenAI({ apiKey: process.env.OPENAI_API_KEY }), { lane: 'openai-direct' },
+      new OpenAI({ apiKey: process.env.OPENAI_API_KEY || (onCassette ? 'e2e-cassette' : undefined) }), { lane: 'openai-direct' },
     );
+    if (onCassette) cassette.wrapChatCompletions(openai);
 
     const ask = async (p) => {
       const res = await openai.chat.completions.create({

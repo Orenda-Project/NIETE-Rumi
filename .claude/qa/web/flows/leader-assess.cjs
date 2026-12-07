@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
 const L = require('./lessons-lib.cjs');
+const D = require('./leader-assess-dash.cjs');
 
 const MIGRATIONS = ['V1.6.20__child_test_self_admin', 'V1.6.21__child_test_response_mode', 'V1.7.3__child_test_all_grades', 'V1.7.4__child_test_sa_item_reviews'];
 const SCHOOL = 'Demo Model School G-6/2';
@@ -38,7 +39,7 @@ async function ready(ctx) {
     const coach = await L.userId(ctx, L.DEMO.coach);
     const port = new URL(ctx.baseUrl).port;
     const env = ['INTERNAL_API_KEY=' + ctx.internalKey, 'PORTAL_URL=http://localhost:' + port, 'WEB_QUIZ_BASE_URL=https://localhost:' + port,
-      'CHILD_TEST_ENABLED=true', 'CHILD_TEST_DRAW_SECRET=e2e-web-lane-only', 'CHILD_TEST_COACH_IDS=' + coach];
+      'CHILD_TEST_ENABLED=true', 'CHILD_TEST_DRAW_SECRET=e2e-web-lane-only', 'CHILD_TEST_COACH_IDS=' + coach + ',' + D.COACH_B_ID];
     const r = await sh('bash', [path.join(ctx.runDir, 'src', 'bot/scripts/e2e/local-stack.sh'), 'restart', 'bot', ctx.runDir, ...env]);
     // the restart line echoes its env: never let the internal key reach a result
     if (!r.ok) throw new Error('could not restart the run\'s bot with the child test on: ' + r.out.replace(ctx.internalKey, '<key>').slice(-200));
@@ -82,17 +83,6 @@ async function openList(page, school, grade) {
   await page.getByRole('button', { name: /^Ready/ }).click();
 }
 
-// The dashboard's own line says how many sessions it reads: with none finished, nothing it counts can be checked.
-async function sessionsOr(page, ctx) {
-  await L.go(page, ctx, '/portal/leader/assess/dashboard');
-  const t = await L.seeText(page, /Live data: \d+ sessions|No child has finished/, 'the results dashboard');
-  const n = Number((t.match(/Live data: (\d+) sessions/) || [])[1] || 0);
-  if (n > 0) return null;
-  return { blocked: 'the results dashboard reads "Live data: ' + n + ' sessions": the demo data holds no finished self-administered session, '
-    + 'and finishing one means a child working through the whole battery (about 29 minutes of listening, speaking and tapping), '
-    + 'so no count, filter or skip list can be checked here' };
-}
-
 // Tick a school on the Get ready card (the first, when none is) and, with every grade on, its Grade 3.
 async function tickForPrep(page) {
   if (!(await page.locator('input[type="checkbox"]:checked').count())) await page.locator('input[type="checkbox"]').first().check();
@@ -100,7 +90,7 @@ async function tickForPrep(page) {
   if (await g.count() && await g.getAttribute('aria-pressed') !== 'true') await g.click();
 }
 
-const DASH = { sa_real_dashboard: true, sa_dash_filters: true };
+const DASH = { sa_real_dashboard: true, sa_dash_filters: true, sa_results_admins: true };
 const OFFLINE_NEEDS = 'needs the battery\'s files kept on the phone';
 
 const scenarios = [
@@ -135,18 +125,26 @@ const scenarios = [
         + '("End this section" beside it) needs a coach-led (RDF manual) session, which this driver does not start yet' };
     }) },
 
+  // LP33–LP09 (bd-kbo9h0.31.16): real sandbox sessions seeded for the scenario (flows/leader-assess-dash.cjs); the demo
+  // coach is a results admin (sa_results_admins), so both seeded coaches' sessions are on the board
   { id: 'LP33', title: 'Results dashboard: a coach-led / auto filter applies across the whole dashboard (sa_dash_filters)',
-    run: coach(DASH, async (page, ctx) => (await sessionsOr(page, ctx)) || { blocked: 'sessions exist, but LP33 has no further driver code yet' }) },
+    run: coach(DASH, async (page, ctx) => D.lp33(page, ctx)) },
   { id: 'LP07', title: 'Results dashboard: filter by date (Pakistan days) and by coach, combined with the mode',
-    run: coach(DASH, async (page, ctx) => (await sessionsOr(page, ctx)) || { blocked: 'sessions exist, but LP07 has no further driver code yet' }) },
+    run: coach(DASH, async (page, ctx) => {
+      // a results admin is a named one here, so the second coach stays a plain coach
+      await ctx.sql("update app_settings set value = jsonb_build_array(" + L.q(await L.userId(ctx, L.DEMO.coach)) + "::text) where key = 'sa_results_admins'");
+      return D.lp07(page, ctx);
+    }) },
   { id: 'LP08', title: 'Results dashboard: every skip and stop by type and by coach',
-    run: coach(DASH, async (page, ctx) => (await sessionsOr(page, ctx)) || { blocked: 'sessions exist, but LP08 has no further driver code yet' }) },
+    run: coach(DASH, async (page, ctx) => D.lp08(page, ctx)) },
   { id: 'LP10', title: 'Every words-per-minute number is correct words per minute, labelled CWPM (sa_cwpm)',
-    run: coach({ ...DASH, sa_cwpm: true }, async (page, ctx) => (await sessionsOr(page, ctx)) || { blocked: 'sessions exist, but LP10 has no further driver code yet' }) },
+    run: coach({ ...DASH, sa_cwpm: true, sa_results_view: true, sa_review_page: true }, async (page, ctx) => D.lp10(page, ctx,
+      (v) => (v == null ? ctx.sql("delete from app_settings where key = 'sa_cwpm'")
+        : ctx.sql("insert into app_settings (key, value) values ('sa_cwpm', 'true'::jsonb) on conflict (key) do update set value = excluded.value")))) },
   { id: 'LP11', title: 'Results dashboard: children from the random draw against children added by the coach',
-    run: coach(DASH, async (page, ctx) => (await sessionsOr(page, ctx)) || { blocked: 'sessions exist, but LP11 has no further driver code yet' }) },
+    run: coach(DASH, async (page, ctx) => D.lp11(page, ctx)) },
   { id: 'LP09', title: 'Results dashboard without sa_dash_filters is unchanged',
-    run: coach({ sa_real_dashboard: true, sa_dash_filters: null }, async (page, ctx) => (await sessionsOr(page, ctx)) || { blocked: 'sessions exist, but LP09 has no further driver code yet' }) },
+    run: coach({ ...DASH, sa_dash_filters: null }, async (page, ctx) => D.lp09(page, ctx)) },
 
   { id: 'LP29', title: 'Learning assessment: the practice school is first in the school list (sa_r19_practice_first)',
     run: async (page, ctx) => {
@@ -209,14 +207,13 @@ const scenarios = [
       return { ok: true };
     }) },
 
-  ...[{ id: 'LP30', a: ['Learning assessment: at a Gilgit-Baltistan school with no class list for the grade, "Add a child" seats the first child (sa_add_child)'] },
-    { id: 'LP31', a: ['Learning assessment: on a second visit to a Gilgit-Baltistan school where every child was tested, "Add a child" opens the day\'s list (sa_add_child)'] },
-  ].map(({ id, a: [title] }) => ({ id, title, run: async (page, ctx) => {
-    const gb = await ctx.sql("select count(*) from schools s join leader_schools l on l.school_id = s.id where l.leader_user_id = "
-      + L.q(await L.userId(ctx, L.DEMO.coach)) + " and s.region ilike any (array['%gilgit%', '%gb%', '%skardu%', '%hunza%'])");
-    if (Number(gb) === 0) return { blocked: 'the demo network has no Gilgit-Baltistan school: the demo coach\'s schools are all Islamabad (ICT) ones (portal-demo-seed.js SCHOOLS), so "Add a child" at a GB school cannot be reached' };
-    throw new Error('a GB school is linked to the demo coach, but ' + id + ' has no further driver code yet');
-  } })),
+  // LP30/LP31 (bd-kbo9h0.31.16): a real Gilgit-Baltistan school (copied from the sandbox) linked to the demo coach
+  { id: 'LP30', title: 'Learning assessment: at a Gilgit-Baltistan school with no class list for the grade, "Add a child" seats the first child (sa_add_child)',
+    run: coach({ sa_add_child: true }, async (page, ctx) => D.lp30(page, ctx, { openList,
+      setAddChild: (v) => (v == null ? ctx.sql("delete from app_settings where key = 'sa_add_child'")
+        : ctx.sql("insert into app_settings (key, value) values ('sa_add_child', 'true'::jsonb) on conflict (key) do update set value = excluded.value")) })) },
+  { id: 'LP31', title: 'Learning assessment: on a second visit to a Gilgit-Baltistan school where every child was tested, "Add a child" opens the day\'s list (sa_add_child)',
+    run: coach({ sa_add_child: true }, async (page, ctx) => D.lp31(page, ctx, { openList })) },
 
   { id: 'LP20', title: 'Learning assessment: Start opens the test within 1.5 s even when the server is slow (sa_r8_fast_start)',
     run: async (page, ctx) => {
