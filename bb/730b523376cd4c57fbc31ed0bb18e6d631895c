@@ -1,0 +1,2 @@
+{"ts":"2026-12-07T21:24:17Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,lesson-plan,coaching,language,observe spec_sync=true","sha":"bb730b523376","branch":"bd-ehz254.10.1-78538","user":""}
+{"ts":"2026-12-07T21:24:40Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: registration,lesson-plan,coaching,language,observe owe their Gherkin","sha":"bb730b523376","branch":"bd-ehz254.10.1-78538","user":""}
