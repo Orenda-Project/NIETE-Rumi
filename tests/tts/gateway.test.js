@@ -162,6 +162,21 @@ describe('tts.synthesize — bracketed text Soniox would read aloud', () => {
     expect(logError).not.toHaveBeenCalled();
     expect(logWarn).toHaveBeenCalledWith('tts.text.dropped', expect.objectContaining({ dropped: ['[enthusiastic teacher voice]'] }));
   });
+
+  // bd-ehz254.10.1: prod 30 Nov-7 Dec, every error-level drop but two was an Urdu tone hint like these.
+  it.each([
+    ['[گرمجوشی سے]'], ['[نرمی سے]'], ['[حوصلہ افزائی سے]'], ['[تھوڑا سا سوچتے ہوئے]'], ['[پرجوش انداز میں]'],
+    ['[قدم بہ قدم]'],
+  ])('an Urdu tone hint %s is a stage direction: a warning, not an error', async (hint) => {
+    await tts.synthesize({ text: `${hint} جی بالکل، آپ کی بات درست ہے۔`, language: 'ur', useCase: 'conversation', site: 'voice_reply' });
+    expect(logError).not.toHaveBeenCalledWith('tts.text.dropped', expect.anything());
+    expect(logWarn).toHaveBeenCalledWith('tts.text.dropped', expect.objectContaining({ dropped: [hint] }));
+  });
+
+  it('an Urdu section label left in a report is still an error', async () => {
+    await tts.synthesize({ text: '[سلام] آج کا سبق اچھا تھا۔ [بہتری کا موقع]', language: 'ur', useCase: 'coaching', site: 'report_voicenote' });
+    expect(logError).toHaveBeenCalledWith('tts.text.dropped', expect.objectContaining({ dropped: ['[سلام]', '[بہتری کا موقع]'] }));
+  });
 });
 
 describe('tts.synthesize — a caller that cannot wait', () => {
