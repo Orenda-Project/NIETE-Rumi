@@ -1,3 +1,4 @@
 {"ts":"2026-12-02T07:59:10Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.9.3","sha":"f3ff1763ccf7","branch":"bd-kbo9h0.22-88157","user":"Mah Noor"}
 {"ts":"2026-12-03T06:19:14Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=- engine=2.9.5","sha":"f3ff1763ccf7","branch":"bd-kbo9h0.22-88157","user":"Mah Noor"}
 {"ts":"2026-12-04T06:24:38Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=ci-copy engine=2.11.0","sha":"f3ff1763ccf7","branch":"bd-kbo9h0.22-88157","user":"Mah Noor"}
+{"ts":"2026-12-07T11:09:36Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.11.1","sha":"f3ff1763ccf7","branch":"bd-kbo9h0.22-88157","user":"Mah Noor"}
