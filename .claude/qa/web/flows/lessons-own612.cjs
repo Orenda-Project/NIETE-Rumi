@@ -475,9 +475,17 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
   }
   const SHF_DAY = OWN + '?grade=4&subject=math&chapter=5&seg=grade_4_math_ch5_seg1';
   const SHF_CHAPTER = '/portal/teacher/lessons/lessons?grade=4&subject=math&chapter=5';
-  // the reviewer: another demo teacher (the spec's 03000000939 is not in the demo network), signed in in her own context
-  const REVIEWER = '03000000912';
+  // the reviewer: another demo-network teacher with a portal password (the spec's reviewer is not in the demo network),
+  // read from the run's database — the first by number after the demo teacher — and signed in in her own context
+  const REVIEWER = 'reviewer';
+  const reviewerPhone = async (ctx) => {
+    const p = await ctx.sql("select phone_number from users where role = 'teacher' and portal_password_hash is not null and phone_number > "
+      + L.q(L.e164(L.DEMO.teacher)) + " and phone_number like '9230000009%' order by phone_number limit 1");
+    L.expect(p, 'the demo network has no second teacher with a portal password to review');
+    return '0' + p.slice(2);
+  };
   async function asOther(page, ctx, phone, body) {
+    if (phone === REVIEWER) phone = await reviewerPhone(ctx);
     const { open, signIn, PASSWORD, settledPath } = require('../lib.cjs');
     const other = await page.context().browser().newContext({ viewport: { width: 412, height: 915 } });
     try {
@@ -517,7 +525,7 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     const t = thens();
     const plan = await passedPlan(page, ctx, SHF_DAY);
     if (plan.blocked) return plan;
-    const rid = await ctx.sql('select id from users where phone_number = ' + L.q(L.e164(REVIEWER)));
+    const rid = await ctx.sql('select id from users where phone_number = ' + L.q(L.e164(await reviewerPhone(ctx))));
     await undecide(ctx, plan.id);
     try {
     return await L.withSettings(ctx, { portal_lp_own_shelf: true, portal_lp_own_reviewers: [rid], lp_own_library_rule: null }, () => asOther(page, ctx, REVIEWER, async (p) => {
@@ -564,7 +572,7 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     const t = thens();
     const plan = await passedPlan(page, ctx, SHF_DAY);
     if (plan.blocked) return plan;
-    const rid = await ctx.sql('select id from users where phone_number = ' + L.q(L.e164(REVIEWER)));
+    const rid = await ctx.sql('select id from users where phone_number = ' + L.q(L.e164(await reviewerPhone(ctx))));
     await undecide(ctx, plan.id);
     try {
     return await L.withSettings(ctx, { portal_lp_own_shelf: true, portal_lp_own_reviewers: [rid], lp_own_library_rule: null }, () => asOther(page, ctx, REVIEWER, async (p) => {
