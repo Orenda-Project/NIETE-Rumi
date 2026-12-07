@@ -1,1 +1,2 @@
 {"ts":"2026-12-04T05:35:28Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"c8130116b83d","branch":"bd-kbo9h0.31.7-10199","user":"Mah Noor"}
+{"ts":"2026-12-07T11:10:36Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.11.1","sha":"c8130116b83d","branch":"bd-kbo9h0.31.7-10199","user":"Mah Noor"}
