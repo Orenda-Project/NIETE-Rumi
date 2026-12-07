@@ -340,6 +340,9 @@ const scenarios = TABLE.map(({ id, title }, i) => ({ id, title, run: runs[id] ||
 // used to be patched by the first challenge scenario only; a shard without one (e2e-web.sh E2E_WEB_SHARDS) then served
 // /c/ and /ch/ as 503. Every shard is its own database, so the patch belongs to the run.
 const { ensureProvenance } = require(path.join(PARTS_DIR, 'challenge.cjs'));
-async function before(ctx) { await ensureProvenance(ctx); }
+// The video-quiz bank and the grade 3 English lesson-plan quizzes (library.cjs, practicedoor.cjs): the bot reads the bank
+// once and keeps it 10 minutes, so the rows go in before any scenario can open a page (bd-kbo9h0.31.15).
+const QuizBank = require(path.join(__dirname, '..', '..', 'shared', 'web-quiz-bank-fixture.cjs'));
+async function before(ctx) { await ensureProvenance(ctx); await QuizBank.seed(ctx); }
 
 module.exports = { feature: 'web-quiz-child-page', spec: 'tests/features/web/web-quiz-child-page.feature', scenarios, before };

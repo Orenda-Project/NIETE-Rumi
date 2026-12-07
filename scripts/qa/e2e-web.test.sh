@@ -149,9 +149,20 @@ grep -q "too many clients" "$ROOT/.claude/qa/web/web-runner.cjs" && ok "W15b set
 chk "W20 test runs turn the portal's flag cache off" "$(bash "$SH" portal-login --print-plan 2>&1 | sed -nE 's/^FLAG_CACHE_TTL_MS=//p')" "0"
 chk "W20b a developer's own FLAG_CACHE_TTL_MS does not leak into a test run" \
     "$(FLAG_CACHE_TTL_MS=30000 bash "$SH" portal-login --print-plan 2>&1 | sed -nE 's/^FLAG_CACHE_TTL_MS=//p')" "0"
+
+# W30 — the test portal's telemetry stays on the laptop and is readable (bd-kbo9h0.31.15): telemetry-capture.cjs is
+# preloaded from the run dir and the Axiom ingest lands in <run>/portal-telemetry.ndjson (WQ184 reads it).
+plan30=$(bash "$SH" portal-login --print-plan 2>&1); rd30=$(printf '%s\n' "$plan30" | sed -nE 's/^RUN_DIR=//p')
+chk "W30 the portal preloads the telemetry shim from its run dir" "$(printf '%s\n' "$plan30" | sed -nE 's/^NODE_OPTIONS=//p')" "--require=$rd30/telemetry-capture.cjs"
+chk "W30b its events go to the run's capture file" "$(printf '%s\n' "$plan30" | sed -nE 's/^TELEMETRY_CAPTURE_FILE=//p')" "$rd30/portal-telemetry.ndjson"
+[ -f "$ROOT/.claude/qa/web/telemetry-capture.cjs" ] && ok "W30c the shim exists" || no "W30c the shim exists"
 # W21 — the login's "Register on WhatsApp" needs this deployment's bot number (app-login.routes.js botNumber: 10+
 #       digits); a test stack gets a fictional 555-01xx number, never a real one.
 chk "W21 test runs give the portal a fictional bot number" "$(bash "$SH" portal-login --print-plan 2>&1 | sed -nE 's/^WHATSAPP_BOT_NUMBER=//p')" "15550100000"
+# W29 — the quiz's own address (web-quiz-canonical.js): the portal as a person opens it (BASE_URL, localhost), so the same
+#       server asked as 127.0.0.1 is "the platform's default domain" and its child pages answer 301 (WQ170).
+plan29=$(bash "$SH" portal-login --slot 7 --print-plan 2>&1)
+chk "W29 the portal's canonical quiz address is its own localhost URL" "$(printf '%s\n' "$plan29" | sed -nE 's/^WEB_QUIZ_BASE_URL=//p')" "$(printf '%s\n' "$plan29" | sed -nE 's/^BASE_URL=//p')"
 
 # W13 — /e2e-web, the portal's /e2e-mock: no feature runs the fallback, `all` runs every web feature at once.
 chk "W13 no feature → portal-smoke (the fallback)" \

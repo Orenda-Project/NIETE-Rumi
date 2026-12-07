@@ -139,19 +139,42 @@ on('WQ260', 'off', async (page, ctx) => {
   } finally { await playing(ctx, page, null); }
 });
 
+// A ready Grade 3 English storybook for this run: the sandbox's own rows (.claude/qa/fixtures/web/storybook-g3-english.json,
+// read-only copy: the book, its pages, their current voices), inserted once per run database. The voices' .ogg files are
+// not in it: the sandbox keeps them in its quiz-audio bucket, which neither the lane's read-through nor the record key
+// can read.
+const STORY = require('../../../fixtures/web/storybook-g3-english.json');
+async function seedStorybook(ctx) {
+  if (await L.one(ctx, 'select 1 from story_books where id = ' + q(STORY.book.id))) return STORY.book.id;
+  const put = (table, list) => ctx.sql('insert into ' + table + ' select * from jsonb_populate_recordset(null::' + table + ', ' + q(JSON.stringify(list)) + "::jsonb) on conflict do nothing");
+  await put('story_books', [STORY.book]);
+  await put('story_pages', STORY.pages);
+  await put('story_page_voices', STORY.voices);
+  return STORY.book.id;
+}
+
 on('WQ261', 'off', async (page, ctx) => {
+  await seedStorybook(ctx);
   const row = await L.rows(ctx, "select b.id, v.audio_key from story_page_voices v join story_pages p on p.id = v.page_id join story_books b on b.id = p.book_id where v.is_current and b.status = 'ready' and v.audio_key like '%.ogg' limit 1").catch(() => []);
-  if (!row.length) return { blocked: 'this lane\'s database has no ready storybook with a stored voice (the demo seed carries no story audio in local storage)' };
+  if (!row.length) return { blocked: 'this lane\'s database has no ready storybook with a stored voice' };
   const [bookId, key] = row[0];
   const mp3 = ctx.baseUrl + '/s/' + bookId + '/' + String(key).split('/').pop().replace(/\.ogg$/, '.mp3');
-  await L.base.setSetting(ctx, 'web_quiz_stories', 'true');
-  await L.base.setSetting(ctx, 'web_quiz_story_mp3', 'true');
+  const stories = await L.one(ctx, "select value::text from app_settings where key = 'web_quiz_stories'");
   try {
+    await L.base.setSetting(ctx, 'web_quiz_stories', 'true');
+    await sleep(31000);   // the edge reads the stories switch with a 30 s cache
+    // the voice the mp3 is made from must be in this run's file store
+    const ogg = await page.request.get(ctx.baseUrl + '/s/' + bookId + '/' + String(key).split('/').pop());
+    if (ogg.status() === 404) return { blocked: 'the storybook rows are seeded from the sandbox (.claude/qa/fixtures/web/storybook-g3-english.json), but the page voice ' + String(key).split('/').pop() + ' is not in this lane\'s file store: the sandbox keeps story voices in its quiz-audio bucket (WEB_QUIZ_AUDIO_BUCKET), which the lane\'s read-through and the sandbox record key (R2_BUCKET_NAME) cannot read, so there is no real .ogg to make the mp3 from' };
+    await L.base.setSetting(ctx, 'web_quiz_story_mp3', 'true');
     await sleep(31000);   // the edge reads both switches with a 30 s cache
     const r = await page.request.get(mp3);
     expect(r.status() === 200 && /audio\/mpeg/.test(r.headers()['content-type'] || ''), 'the .mp3 → ' + r.status() + ' ' + r.headers()['content-type']);
     return { mp3: r.status(), bytes: (await r.body()).length };
-  } finally { await ctx.sql("delete from app_settings where key = 'web_quiz_story_mp3'"); }
+  } finally {
+    await ctx.sql("delete from app_settings where key = 'web_quiz_story_mp3'");
+    if (stories) await L.base.setSetting(ctx, 'web_quiz_stories', stories); else await ctx.sql("delete from app_settings where key = 'web_quiz_stories'");
+  }
 });
 
 // "Your turn" in the class preview (bd-21q0kr; app_settings web_quiz_practice_your_turn): the preview link names its
@@ -166,6 +189,7 @@ on('WQ262', 'off', async (page, ctx) => {
   for (const k of LIVE_SWITCHES) await L.base.setSetting(ctx, k, 'true');
   await playing(ctx, page, 'true');
   try {
+    await seedStorybook(ctx);
     const shelf = await api(ctx, 'GET', '/stories/shelf/h/' + encodeURIComponent(t) + '?l=en');
     const first = shelf.status === 200 ? (shelf.json.books || [])[0] : null;
     if (!first) return { blocked: 'no Grade 3 English storybook on this lane (shelf ' + shelf.status + ')' };

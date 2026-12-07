@@ -321,15 +321,10 @@ for (const [id, why] of [
   ['WQ073', 'the bucket path is written by the recording job: ' + NO_VENDOR + '; WEB_QUIZ_AUDIO_BUCKET is not set on this lane'],
   ['WQ160', 'the feedback lines\' language follows quiz.voice_lang; the shared library is served (WQ053), the per-quiz clips are not recorded here: ' + NO_VENDOR],
   ['WQ176', 'needs a quiz whose clips land during the play: ' + NO_VENDOR],
-  ['WQ185', 'library (bank) questions with recorded clips need the video lesson bank, absent from the demo seed'],
-  ['WQ186', 'a listen-and-identify library item needs the lesson bank\'s clips, absent from the demo seed'],
   ['WQ187', 'the recording job and the bank clips: ' + NO_VENDOR + '; no lesson bank in the demo seed'],
   ['WQ201', 'the ten figure pointer lines are served from the shared library (dashboard/public/wq/voice); which one plays before a figure is audible, not visible — and the phone voice for an own wording is headless silence'],
-  ['WQ202', 'a transcribed, checked explanation clip is lesson-bank data, absent from the demo seed'],
+  ['WQ202', 'the lesson bank is seeded now (fixtures/web/web-quiz-bank.json), but a transcribed, checked explanation clip lives in the sandbox\'s quiz-audio recording bucket (meta.web.audio), which this lane cannot read, so the fixture carries no explanation clip'],
   ['WQ203', 'the voice text of a sum is what the recording job sends the vendor: ' + NO_VENDOR],
-  ['WQ193', 'a library quiz that starts with its lesson video needs the lesson bank, absent from the demo seed'],
-  ['WQ195', 'library lessons in another language need the lesson bank, absent from the demo seed'],
-  ['WQ196', 'needs a finished library lesson in another language (lesson bank), absent from the demo seed'],
 ]) on(id, 'off', async () => ({ blocked: why }));
 
 on('WQ072', 'off', async (page, ctx) => {
