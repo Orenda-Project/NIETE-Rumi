@@ -15,6 +15,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g1_ch4_English_seg7.v9.html` | Hosted v9 lesson page G1 English ch4 seg7 (en): ABC Order, Missing Vowels & Spell-a-thon |
 | `g1_ch4_English_seg8.v9.html` | Hosted v9 lesson page G1 English ch4 seg8 (en): Write Rhyming Words (Butterflies) & Oopsy-Moment Draw |
 | `g1_ch4_Islamiat_seg1.v9.html` | (unmapped) |
+| `g1_ch4_Islamiat_seg2.v9.html` | (unmapped) |
+| `g1_ch4_Islamiat_seg3.v9.html` | (unmapped) |
 | `g1_ch4_Islamiat_seg4.v9.html` | (unmapped) |
 | `g1_ch4_Islamiat_seg5.v9.html` | (unmapped) |
 | `g1_ch4_Maths_seg2.v9.html` | Hosted v9 lesson page G1 Maths ch4 seg2 (en): Identify Pakistani coins & notes |

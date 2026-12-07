@@ -28,6 +28,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `move.test.tsx` | Vitest for Move: markdown subset only, escaped text, one pill per audio, image retry, videos not preloaded, PDF link |
 | `narration.test.tsx` | Vitest: story narration step reaches the real SoundPill with its clip role ("Listen to the story") |
 | `naskh.test.tsx` | Vitest (R5 RT5-NASKH): Arabic-script text under an Urdu FLN root computes the Nastaliq stack whatever html lang says |
+| `onePicker.page.test.tsx` | (unmapped) |
+| `onePicker.test.tsx` | (unmapped) |
 | `openLink.test.tsx` | Vitest for open_link event: one per /go (src=send) or ?src=wa landing, none on 404 or without src |
 | `planpage.test.tsx` | Vitest for plan page states: 404/503 notices, kicker from placement, no Share slot for teachers, batched telemetry |
 | `player.test.ts` | Vitest for createFlnPlayer with fake audio/clock: one at a time, restart/repeat, prefetch, errors and retry |

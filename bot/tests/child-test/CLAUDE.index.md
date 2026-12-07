@@ -32,6 +32,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `sa-extra.test.js` | Pins the extra SA subtasks built from item-bank.sa-extra.v1.json: official items, placement, engine runs them |
 | `sa-grade-with-visit.test.js` | Pins sa_all_grades at a school with today's observe visit: the named grade is honoured, never the visit's list |
 | `sa-last-word-hint.test.js` | Pins lastWordIndex alignment, saLastWordHint and its internal route for the sa_coach_last_word suggestion |
+| `sa-letter-lists-score.test.js` | (unmapped) |
 | `sa-mic-check-kept.test.js` | (unmapped) |
 | `sa-number-id-g13-60.test.js` | (unmapped) |
 | `sa-per-visit.test.js` | (unmapped) |

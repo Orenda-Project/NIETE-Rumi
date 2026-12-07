@@ -1,7 +1,7 @@
 # coaching — Root jest suite for the AI coaching pipeline: analysis, reports, reflection, LP linking
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=tests/coaching kg=ae616763532b gen=b615c016a944 overflow=260 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=tests/coaching kg=a765692cb09a gen=6d992edb3334 overflow=266 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `bd-s192t-roles-threading.test.js` — model of a test that runs the real chain, not a helper plus a grep
@@ -22,7 +22,7 @@ Full index: `CLAUDE.index.md`
 | `bd-9h2mm-section-b-not-assessed.test.js` | bd-9h2mm: Section B leaves the FICO total when no fidelity was measured and every surface says so |
 | `bd-hk2jm3-fde-ict-only.test.js` | (unmapped) |
 | `bd-r2uzg1.12-mismatch-soft-line.test.js` | (unmapped) |
-| … | 334 more → `CLAUDE.index.md` |
+| … | 340 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

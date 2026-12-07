@@ -1,7 +1,7 @@
 # nudges — Scheduled teacher nudges: store, sweeper, caps, coaching ask, quiz offer
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/nudges kg=bc849f0e3f58 gen=9b3486e2ecaf overflow=89 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/nudges kg=07b9e2e881d8 gen=6fece047a4b8 overflow=91 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `teacher-nudges.sweeper.js` — periodic tick that claims and dispatches due rows
@@ -19,7 +19,7 @@ Full index: `CLAUDE.index.md`
 | … | 14 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `quizzes` (written by `lp-quiz-offer.service.js`) ← read by `bot/scripts/quiz-teacher-edit-revert.js:72:2bad8432`? · `bot/scripts/quiz/backfill-bank-quiz-audio.js:134:6e461853`? (+74)
+- table `quizzes` (written by `lp-quiz-offer.service.js`) ← read by `bot/scripts/quiz-teacher-edit-revert.js:72:2bad8432`? · `bot/scripts/quiz/backfill-bank-quiz-audio.js:134:6e461853`? (+75)
 - column `quizzes.meta` (written by `lp-quiz-offer.service.js`) ← read by `bot/scripts/quiz-teacher-edit-revert.js:72:2bad8432` · `bot/scripts/quiz/backfill-bank-quiz-audio.js:134:6e461853` (+38)
 - column `quizzes.quiz_source` (written by `lp-quiz-offer.service.js`) ← read by `bot/scripts/quiz/backfill-bank-quiz-audio.js:135:8cb71b1f` · `bot/scripts/quiz/gb-quiz-readiness.js:44:fa852d64` (+35)
 - … 35 more → `CLAUDE.index.md`
@@ -32,7 +32,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/qfix-offers/held-path.test.js` (lp-coaching-ask.service.js, lp-quiz-offer.service.js, pkt-time.js, teacher-nudges.sweeper.js, window-closed-template.js)
 - `tests/qfix-offers/offer-net-retry.test.js` (lp-quiz-offer.service.js, pkt-time.js, send-retry.js, teacher-nudges.sweeper.js)
-- … 53 more → `CLAUDE.index.md`
+- … 55 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/CLAUDE.md`? · `docs/quiz-telemetry.md`? · `infrastructure/templates/drafts/README.md`?

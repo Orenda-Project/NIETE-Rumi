@@ -15,6 +15,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g3_ch5_English_seg7.v9.html` | Hosted v9 lesson page G3 English ch5 seg7 (en): Jojo's Action Adventures: simple present verbs (habitual actions) |
 | `g3_ch5_English_seg8.v9.html` | Hosted v9 lesson page G3 English ch5 seg8 (en): Imagination Canvas: Nature's Daily Dance + My Green (+ more topics) |
 | `g3_ch5_English_seg9.v9.html` | Hosted v9 lesson page G3 English ch5 seg9 (en): Connect and Create: My Nature Report |
+| `g3_ch5_Islamiat_seg1.v9.html` | (unmapped) |
 | `g3_ch5_Maths_seg1.v9.html` | Hosted v9 lesson page G3 Math ch5 seg1 (en): 2-part word problems: intro with CUBES |
 | `g3_ch5_Maths_seg2.v9.html` | Hosted v9 lesson page G3 Math ch5 seg2 (en): 2-part word problems: mixed-operation practice |
 | `g3_ch5_Maths_seg3.v9.html` | Hosted v9 lesson page G3 Math ch5 seg3 (en): 2-step word problems |

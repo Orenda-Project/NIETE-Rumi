@@ -1,7 +1,7 @@
 # hooks — Auth hooks: the signed-in user is read once and shared
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/hooks kg=af5c6e59be64 gen=1669c5fc403c overflow=125 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/hooks kg=fb4947da58b4 gen=87fe2f509276 overflow=125 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `AuthProvider.tsx` — reads the user once per visit above all routes
@@ -19,7 +19,7 @@ Full index: `CLAUDE.index.md`
 
 ## Who reads this (generated)
 - `useAuth.ts` ← imported by `portal/src/portal/analytics/SchoolsAnalytics.tsx:5:9dad902b` · `portal/src/portal/auth/AnalyticsLogin.tsx:4:9dad902b` (+45)
-- `authContext.ts` ← imported by `portal/src/portal/analytics/AnalyticsOnlyGuard.tsx:3:6035b119` · `portal/src/portal/coach/card/harness.testdata.tsx:10:31538eab` (+21)
+- `authContext.ts` ← imported by `portal/src/portal/analytics/AnalyticsOnlyGuard.tsx:3:6035b119` · `portal/src/portal/coach/card/harness.testdata.tsx:10:31538eab` (+23)
 - `AuthProvider.tsx` ← imported by `portal/src/App.tsx:29:d59841bd`
 
 ## Never (human)

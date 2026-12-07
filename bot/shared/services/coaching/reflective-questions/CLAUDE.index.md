@@ -14,12 +14,12 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `question-prompt.js` | Builds the system prompt for one question of the v12 conversational reflective chain |
 
 ## Who reads this (all, generated)
-- `corpus-normalise.js` ← imported by `bot/shared/services/gpt5-mini.service.js:814:9b0e7afb`
-- `corpus-prompt.js` ← imported by `bot/shared/services/gpt5-mini.service.js:802:86d791bc`
-- `guardrails.js` ← imported by `bot/shared/services/coaching/coaching-card/commitment-card.service.js:27:35714644` · `bot/shared/services/coaching/reflective-conversation.service.js:110:6e560a9c` · `bot/shared/services/gpt5-mini.service.js:844:d5aeeb7e`
-- `language-profiles.js` ← imported by `bot/shared/services/coaching/reflective-conversation.service.js:111:cb1b4a9f` · `bot/shared/services/gpt5-mini.service.js:801:e574b931`
-- `llm-router.service.js` ← imported by `bot/shared/services/gpt5-mini.service.js:803:7c9a8fe1`
-- `question-prompt.js` ← imported by `bot/shared/services/gpt5-mini.service.js:842:ef82afe5`
+- `corpus-normalise.js` ← imported by `bot/shared/services/gpt5-mini.service.js:817:9b0e7afb`
+- `corpus-prompt.js` ← imported by `bot/shared/services/gpt5-mini.service.js:805:86d791bc`
+- `guardrails.js` ← imported by `bot/shared/services/coaching/coaching-card/commitment-card.service.js:27:35714644` · `bot/shared/services/coaching/reflective-conversation.service.js:110:6e560a9c` · `bot/shared/services/gpt5-mini.service.js:847:d5aeeb7e`
+- `language-profiles.js` ← imported by `bot/shared/services/coaching/reflective-conversation.service.js:111:cb1b4a9f` · `bot/shared/services/gpt5-mini.service.js:804:e574b931`
+- `llm-router.service.js` ← imported by `bot/shared/services/gpt5-mini.service.js:806:7c9a8fe1`
+- `question-prompt.js` ← imported by `bot/shared/services/gpt5-mini.service.js:845:ef82afe5`
 
 ## Tests (all, generated)
 - `corpus-prompt.js` ← `tests/coaching/corpus-time-anchor.test.js`

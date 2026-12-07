@@ -23,6 +23,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-0c01q-fico-v4.test.js` | bd-0c01q: FICO v4 framework, 26 indicators, three count-based rungs, applicable-only; red-first prompt and scoring rules |
 | `bd-0c01q-observe-scale.test.js` | bd-0c01q: /observe HITL form takes its rating scale from the FICO framework, never pre-selects non-applicable indicators |
 | `bd-0c80s-guard-ignores-observe.test.js` | bd-0c80s: in-flight guard ignores a coach's observation OF the teacher so a first recording is not deferred |
+| `bd-0kkp3i-no-book-subjects-dc.test.js` | (unmapped) |
 | `bd-0wws3e-lp-pdf-nul-and-corpus-link.test.js` | bd-0wws3e: Urdu LP PDF extraction strips NUL bytes, links own corpus LP by lesson_id, saves safely (extraction worker) |
 | `bd-1mcpe-per-photo-captions.test.js` | bd-1mcpe: one report caption per framed photo from that photo's own description, first clause only (photo-note) |
 | `bd-1t1wz-fico-bilingual-headings.test.js` | bd-1t1wz: Urdu DC report carries bracketed Urdu FICO section labels, English variant stays English (fico-adapter) |
@@ -108,6 +109,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-lfzoz-internal-coaching-routes.test.js` | bd-lfzoz: bot internal API /api/internal/coaching/* for portal-uploaded recordings; refuses requests without userId |
 | `bd-lfzoz-portal-coaching.test.js` | bd-lfzoz: portal-coaching.service presigns audio PUTs and starts a session from a portal-uploaded recording |
 | `bd-lfzoz-portal-pipeline.test.js` | bd-lfzoz: the three places a portal row (R2 key portal_<id>) differs from WhatsApp: hand-off, handlers, stale recovery |
+| `bd-lk7e3f.31.7-focus-area-urdu-script.test.js` | (unmapped) |
 | `bd-pdliko-coach-flag-removed.test.js` | (unmapped) |
 | `bd-pv2tl-classroom-photo-vm.test.js` | bd-pv2tl: report photo strip builder caps at 2, returns base64 data URIs, skips a failed download (classroom-photo-vm) |
 | `bd-pw1ccr.11-recording-books-topic-nudge.test.js` | (unmapped) |
@@ -166,6 +168,10 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-v0toag.79-neutral-question.test.js` | bd-v0toag.79: report feedback question asks what the teacher thinks, not whether she agrees (leading-question fix) |
 | `bd-v0toag.80-metrics-write.test.js` | bd-v0toag.80: agree thumb and reason update coaching_quality_metrics, never insert a third row when two exist |
 | `bd-v0toag.85-urdu-wells.test.js` | bd-v0toag.85: Urdu report card uses the stored Urdu strength_note, not English grader text, for what went well |
+| `bd-vsel51-dispute-whatsapp.test.js` | (unmapped) |
+| `bd-vsel51-report-dispute-indicators.test.js` | (unmapped) |
+| `bd-vsel51-report-dispute-service.test.js` | (unmapped) |
+| `bd-vsel51-report-dispute-switch.test.js` | (unmapped) |
 | `bd-we73k-pasted-lesson-plan.test.js` | bd-we73k: a lesson plan pasted as chat text at the coaching LP step is attached to the waiting session |
 | `bd-x3k1q-session-complete-boundary.test.js` | bd-x3k1q (DC:133): coaching session announces it is complete, in the teacher's language, before the next feature speaks |
 | `bd-xc6jv-narrative-applicable.test.js` | bd-xc6jv: non-applicable indicators (maths for an Urdu lesson) are never named as weaknesses in the narrative |

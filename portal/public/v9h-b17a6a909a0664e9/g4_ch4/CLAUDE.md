@@ -1,7 +1,7 @@
 # g4_ch4 — Hosted v9 pages, Grade 4 chapter 4 (23 segs: English 9, Math 7, Urdu 7)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g4_ch4 kg=97b77519e456 gen=f88958431fae overflow=13 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g4_ch4 kg=c54f1fb52d75 gen=bcd07a3f9f11 overflow=14 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `g4_ch4_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -20,9 +20,12 @@ Full index: `CLAUDE.index.md`
 | `g4_ch4_English_seg7.v9.html` | Hosted v9 lesson page G4 English ch4 seg7 (en): Vocabulary & Punctuation: Synonyms/Antonyms, Abbreviations, Hyphen Hunt |
 | `g4_ch4_English_seg8.v9.html` | Hosted v9 lesson page G4 English ch4 seg8 (en): Write: Creative Mission — Draw & Reflect (Imagination Canvas) |
 | `g4_ch4_English_seg9.v9.html` | Hosted v9 lesson page G4 English ch4 seg9 (en): Write & Create: Argumentative Paragraph (Time Capsule Task) |
+| `g4_ch4_Islamiat_seg1.v9.html` | (unmapped) |
+| `g4_ch4_Islamiat_seg2.v9.html` | (unmapped) |
 | `g4_ch4_Islamiat_seg3.v9.html` | (unmapped) |
-| `g4_ch4_Maths_seg1.v9.html` | Hosted v9 lesson page G4 Math ch4 seg1 (en): Divisibility rules for 2, 3, 5 and 10 |
-| … | 13 more → `CLAUDE.index.md` |
+| `g4_ch4_Islamiat_seg4.v9.html` | (unmapped) |
+| `g4_ch4_Islamiat_seg5.v9.html` | (unmapped) |
+| … | 14 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

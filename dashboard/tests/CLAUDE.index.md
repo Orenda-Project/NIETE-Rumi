@@ -120,6 +120,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `sa-game-ur-lines.service.test.js` | Reads sa-game/game.css: Urdu .sg-say, .sg-stone and .sg-why must set a line-height of at least 1.8 |
 | `sa-image-unavailable.service.test.js` | Tests sa-core/sa-ui when a task picture fails: ends as assets_unavailable, keeps prior answers, no celebration |
 | `sa-last-word-hint-relay.service.test.js` | Tests that the portal relays /sa/session/:id/last-word-hint with taskId behind saGates |
+| `sa-letter-lists.service.test.js` | (unmapped) |
 | `sa-mic.service.test.js` | Tests sa-mic: reads both mic writers, remembers the game check and its level |
 | `sa-offline-images.service.test.js` | Tests sa-offline images(): every session picture once from site root; other language and unsafe paths left out |
 | `sa-offline.service.test.js` | Tests sa-offline and sw.js: worker answers its own files only; session keeps its own language's lines |
@@ -225,6 +226,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `sa-r8-switches.service.test.js` | Tests round 8 battery switches in sa-battery-switches and engine routes: ON sets battery.ui flags |
 | `sa-r8-timeup-continue.service.test.js` | Tests r8_timeup_continue in sa-core: time up on a cell continues to the next part of the same language |
 | `sa-r9-audio.service.test.js` | (unmapped) |
+| `sa-r9-comp-per-answer.service.test.js` | (unmapped) |
 | `sa-r9-comp.service.test.js` | (unmapped) |
 | `sa-r9-question-time.service.test.js` | (unmapped) |
 | `sa-r9-scroll-cue-line.service.test.js` | (unmapped) |
@@ -494,6 +496,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `web-quiz-practice-card.service.test.js` | Tests the scorecard of a practice round in wq.js card() |
 | `web-quiz-practice-door-edge.service.test.js` | (unmapped) |
 | `web-quiz-practice-door-page.service.test.js` | (unmapped) |
+| `web-quiz-practice-door-video.service.test.js` | (unmapped) |
 | `web-quiz-preview-urdu-digits.service.test.js` | Tests the Urdu link preview of /q/<CODE> (og:title, og:description) uses Urdu digits U+06F0-06F9 |
 | `web-quiz-push-remind-slot.service.test.js` | Tests the results screen's remind me tomorrow slot (finish push_remind, web_quiz_push_remind) |
 | `web-quiz-q-server-timing.service.test.js` | Tests GET /q/:code says where its wait went via Server-Timing, as the hub page does |

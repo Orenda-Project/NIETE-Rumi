@@ -7,25 +7,25 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | path | purpose |
 |---|---|
 | `__mocks__/` | → (no door; 24 files: 0 test + 24 support) |
-| `ab-tracker/` | → (no door; 15 files: 14 test + 1 support) |
+| `ab-tracker/` | → (no door; 17 files: 16 test + 1 support) |
 | `app-funnel/` | → (no door; 13 tests) |
-| `app-redirect/` | → (no door; 35 tests) |
+| `app-redirect/` | → (no door; 36 tests) |
 | `assessment/` | Tests for the assessment/exam generator: WhatsApp Flow, portal editor, FDE board papers → `assessment/CLAUDE.md` |
 | `attendance/` | WhatsApp attendance: router, marking Flow, voice roll call, registers and portal service → `attendance/CLAUDE.md` |
 | `books/` | (no description yet) → `books/CLAUDE.md` |
 | `broadcast/` | → (no door; 6 tests) |
 | `cache/` | → (no door; 4 tests) |
 | `child-test/` | EGRA/EGMA child test a coach runs over WhatsApp; one folder per build lane → `child-test/CLAUDE.md` |
-| `classes/` | → (no door; 22 tests) |
+| `classes/` | → (no door; 23 tests) |
 | `coaching/` | Root jest suite for the AI coaching pipeline: analysis, reports, reflection, LP linking → `coaching/CLAUDE.md` |
 | `coachip-media/` | → (no door; 2 tests) |
 | `coachip-rm/` | → (no door; 1 tests) |
 | `coachip/` | COACHIP coach/RM insight routes tested over HTTP against a throwaway Postgres → `coachip/CLAUDE.md` |
-| `config/` | → (no door; 15 tests) |
+| `config/` | → (no door; 16 tests) |
 | `conversation-state/` | → (no door; 12 tests) |
 | `dashboard/` | Dashboard portal proxy routes to the bot: assessment, classes, board pattern → `dashboard/CLAUDE.md` |
 | `data-analyst/` | → (no door; 12 files: 11 test + 1 support) |
-| `database/` | → (no door; 36 tests) |
+| `database/` | → (no door; 38 tests) |
 | `deploy/` | → (no door; 1 tests) |
 | `e2e-mock/` | (no description yet) → `e2e-mock/CLAUDE.md` |
 | `exam-checker/` | → (no door; 4 tests) |
@@ -40,7 +40,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `identity/` | (no description yet) → `identity/CLAUDE.md` |
 | `language/` | → (no door; 6 tests) |
 | `lesson-plan-lifecycle/` | lesson_plan_requests lifecycle rows per LP path, plus the hourly health check → `lesson-plan-lifecycle/CLAUDE.md` |
-| `llm/` | → (no door; 31 tests) |
+| `llm/` | → (no door; 32 tests) |
 | `lp-v8/` | (no description yet) → `lp-v8/CLAUDE.md` |
 | `lp-whatsapp-off/` | → (no door; 5 tests) |
 | `lp612/` | Grade 6-12 LP lane: author ladder, render, catalogue, Urdu overlay, religious gate → `lp612/CLAUDE.md` |
@@ -48,18 +48,18 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `menu/` | → (no door; 6 tests) |
 | `meta-bill-cut/` | → (no door; 6 tests) |
 | `migrations/` | → (no door; 1 tests) |
-| `monitoring/` | → (no door; 3 files: 2 test + 1 support) |
+| `monitoring/` | → (no door; 4 files: 2 test + 2 support) |
 | `observability/` | → (no door; 2 tests) |
 | `observe/` | (no description yet) → `observe/CLAUDE.md` |
 | `observe2/` | Tests /observe2, the live field-form coaching visit: form, moments, check, brief → `observe2/CLAUDE.md` |
 | `portal/` | Root jest tests pinning the portal's dashboard routes, services and Android shell → `portal/CLAUDE.md` |
 | `pregen/` | → (no door; 1 tests) |
-| `qfix-offers/` | → (no door; 11 tests) |
-| `queue/` | → (no door; 12 tests) |
+| `qfix-offers/` | → (no door; 13 tests) |
+| `queue/` | → (no door; 13 tests) |
 | `quiz/` | Tests for the quiz stack: authoring, validator, offers, class reports, web quiz → `quiz/CLAUDE.md` |
 | `reading/` | → (no door; 4 tests) |
 | `region/` | → (no door; 7 tests) |
-| `registration/` | → (no door; 24 tests) |
+| `registration/` | → (no door; 26 tests) |
 | `remark/` | → (no door; 1 tests) |
 | `reports/` | → (no door; 5 tests) |
 | `roster/` | → (no door; 23 tests) |
@@ -71,6 +71,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `status/` | → (no door; 9 tests) |
 | `student-videos/` | → (no door; 2 tests) |
 | `teacher-activity/` | → (no door; 4 tests) |
+| `teacher-development/` | (no description yet) → `teacher-development/CLAUDE.md` |
 | `textbook-lp-v2/` | → (no door; 5 tests) |
 | `training/` | Tests teacher training: levels, quizzes, exams, certificates, I-SAPS and portal routes → `training/CLAUDE.md` |
 | `tts/` | → (no door; 7 tests) |

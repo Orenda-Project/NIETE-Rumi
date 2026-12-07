@@ -1,7 +1,7 @@
 # supabase — Fresh-install SQL (schema, RLS, seed) and versioned migrations for NIETE Supabase
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=infrastructure/supabase kg=6626389c3565 gen=3831c355b9aa overflow=1068 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=infrastructure/supabase kg=f5530fbd4606 gen=e95f02f4c5d3 overflow=1071 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `migrations/` — V*.sql plus ROLLBACK_V*.sql pairs, applied in order
@@ -18,10 +18,10 @@ Full index: `CLAUDE.index.md`
 | … | 1 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- column `users.id` (written by `00_complete-schema.sql`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632` · `bot/shared/calls/call-context.repo.js:36:6776a642` (+206)
-- column `app_settings.key` (written by `00_complete-schema.sql`) ← read by `bot/shared/config/feature-flags.js:116:b7610a0c` · `bot/shared/config/model-settings.js:162:19a9a79a` (+182)
-- column `app_settings.value` (written by `00_complete-schema.sql`) ← read by `bot/shared/config/feature-flags.js:115:2cf61275` · `bot/shared/config/model-settings.js:162:19a9a79a` (+182)
-- … 1067 more → `CLAUDE.index.md`
+- column `users.id` (written by `00_complete-schema.sql`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632` · `bot/shared/calls/call-context.repo.js:36:6776a642` (+207)
+- column `app_settings.key` (written by `00_complete-schema.sql`) ← read by `bot/shared/config/feature-flags.js:116:b7610a0c` · `bot/shared/config/model-settings.js:162:19a9a79a` (+187)
+- column `app_settings.value` (written by `00_complete-schema.sql`) ← read by `bot/shared/config/feature-flags.js:115:2cf61275` · `bot/shared/config/model-settings.js:162:19a9a79a` (+187)
+- … 1070 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Do not add BEGIN/COMMIT to a migration; exec_sql refuses transaction control (migrations/V1.8.0__coachip_insights.sql:20)

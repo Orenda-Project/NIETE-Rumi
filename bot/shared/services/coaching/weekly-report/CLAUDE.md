@@ -1,7 +1,7 @@
 # weekly-report — Group B weekly usage report sent Saturday as a Meta template
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/weekly-report kg=abe7ea146697 gen=ac6778ea955e overflow=7 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/weekly-report kg=78bea4223a55 gen=2851dd514968 overflow=7 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `job.js` — prepare and send, registers in the nudge sweeper
@@ -22,7 +22,7 @@ Full index: `CLAUDE.index.md`
 - `message.js` ← imported by `bot/shared/services/quiz/web-quiz-evening-round.js:1220:c0a1ec83` · `bot/shared/services/coaching/weekly-report/job.js:20:bc995631`
 - `summarise.js` ← imported by `bot/shared/services/coaching/weekly-report/job.js:19:934b7eba` · `bot/shared/services/coaching/weekly-report/message.js:13:8fb51b5e`
 - `week.js` ← imported by `bot/shared/services/nudges/weak-skill-jugnu/job.js:23:c64a117a` · `bot/shared/services/coaching/weekly-report/job.js:18:6cec1210`
-- `job.js` ← imported by `bot/workers/sqs-worker.js:2258:3f57026f`
+- `job.js` ← imported by `bot/workers/sqs-worker.js:2288:3f57026f`
 - `reader.js` ← imported by `bot/shared/services/coaching/weekly-report/job.js:16:73533146`
 - `switch.js` ← imported by `bot/shared/services/coaching/weekly-report/job.js:17:2a9c4c5a`
 

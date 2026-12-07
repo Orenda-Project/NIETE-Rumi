@@ -1,7 +1,7 @@
 # dashboard — Express server: admin pages, teacher/coach portal API, child-quiz edge
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=dashboard kg=bc9924bcc4d7 gen=987285ae1ac6 overflow=24 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=dashboard kg=35d5bdd74ca1 gen=f27e550ce6fa overflow=24 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `index.js` — app wiring: sessions, limits, every router mount, admin pages, portal build serving
@@ -18,8 +18,8 @@ Full index: `CLAUDE.index.md`
 | … | 31 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `coaching_sessions` (written by `index.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+106)
-- column `coaching_sessions.analysis_data` (written by `index.js`) ← read by `bot/shared/calls/call-context.repo.js:64:24fe63d9` · `bot/shared/calls/call-tools.repo.js:58:c286009d` (+37)
+- table `coaching_sessions` (written by `index.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
+- column `coaching_sessions.analysis_data` (written by `index.js`) ← read by `bot/shared/calls/call-context.repo.js:64:24fe63d9` · `bot/shared/calls/call-tools.repo.js:58:c286009d` (+38)
 - table `coaching_sessions` whole row (`*`) (written by `index.js`) ← read by `bot/shared/handlers/text-message.handler.js:1983:d2b02c3e`? · `bot/shared/handlers/voice-message.handler.js:770:d2b02c3e`? (+8)
 - … 29 more → `CLAUDE.index.md`
 

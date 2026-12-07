@@ -1,7 +1,7 @@
 # app — Coach-app API and app_settings switches for the self-administered assessment
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/child-test/app kg=91f96bb0305e gen=21af5820aaee overflow=104 rendered=2026-12-02 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/child-test/app kg=e40bca747af3 gen=917a027891e6 overflow=104 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `sa-api.service.js` — schools, day list, outcomes, battery, sessions for the portal
@@ -20,10 +20,10 @@ Full index: `CLAUDE.index.md`
 | … | 24 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- `app-api.service.js` ← imported by `bot/shared/handlers/jugnu-command.js:126:4324bdc8` · `bot/shared/services/child-test/app/sa-api.service.js:77:83955dcf` (+1)
+- `app-api.service.js` ← imported by `bot/shared/handlers/jugnu-command.js:126:4324bdc8` · `bot/shared/services/child-test/app/sa-api.service.js:78:83955dcf` (+1)
 - `mcq-switch.js` ← imported by `bot/shared/services/child-test/sa-store.js:221:a7228eb8` · `bot/shared/services/child-test/sa/score.js:130:55ca8896` (+1)
-- `coach-last-word-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:120:6ae06b45` · `bot/shared/services/child-test/app/sa-api.service.js:64:317cbf62`
-- `per-visit-switch.js` ← imported by `bot/shared/services/child-test/app/app-api.service.js:307:c74394e6` · `bot/shared/services/child-test/app/sa-api.service.js:61:7ef79205`
+- `coach-last-word-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:120:6ae06b45` · `bot/shared/services/child-test/app/sa-api.service.js:65:317cbf62`
+- `per-visit-switch.js` ← imported by `bot/shared/services/child-test/app/app-api.service.js:307:c74394e6` · `bot/shared/services/child-test/app/sa-api.service.js:62:7ef79205`
 - … 30 more → `CLAUDE.index.md`
 
 ## Never (human)

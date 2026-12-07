@@ -1,7 +1,7 @@
 # database — Legacy v3.0 schema, guides and ad-hoc SQL migrations from the main-bot era
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/database kg=3796ea42f54b gen=dca94a4d7d74 overflow=21 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/database kg=05aac394d064 gen=ad594a1e1c52 overflow=21 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `migrations/web_quiz_challenge_registry.sql` — requires:/rollback-pair header style; apply sandbox first
@@ -17,11 +17,11 @@ Full index: `CLAUDE.index.md`
 | `SESSION_MIGRATION_GUIDE.md` | How-to for the v3.1.0 chat_sessions migration (30-minute session timeout); historical Nov 2025 rollout note |
 
 ## Who reads this (generated)
-- column `users.id` (written by `schema.sql`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632` · `bot/shared/calls/call-context.repo.js:36:6776a642` (+206)
+- column `users.id` (written by `schema.sql`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632` · `bot/shared/calls/call-context.repo.js:36:6776a642` (+207)
 - column `users.phone_number` (written by `schema.sql`) ← read by `bot/shared/calls/call-context.repo.js:37:2b4c151c` · `bot/shared/database/queries.js:106:fef21f32` (+103)
 - column `users.name` (written by `schema.sql`) ← read by `bot/shared/calls/call-context.repo.js:36:6776a642` · `bot/shared/calls/call-tools.repo.js:247:774e00e5` (+70)
 - column `lesson_plans.user_id` (written by `schema.sql`) ← read by `bot/scripts/recover-lost-lp-feedback.js:43:01bde647` · `bot/shared/database/bot-helpers.js:420:219f5683` (+14)
-- column `lesson_plans.id` (written by `schema.sql`) ← read by `bot/scripts/recover-lost-lp-feedback.js:42:65cbde1e` · `bot/shared/database/bot-helpers.js:419:5950c690` (+12)
+- column `lesson_plans.id` (written by `schema.sql`) ← read by `bot/scripts/recover-lost-lp-feedback.js:42:65cbde1e` · `bot/shared/database/bot-helpers.js:419:5950c690` (+13)
 - … 21 more → `CLAUDE.index.md`
 
 ## Never (human)

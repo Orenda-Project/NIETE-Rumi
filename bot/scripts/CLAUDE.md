@@ -1,7 +1,7 @@
 # scripts — Operator scripts: LP corpus builds, backfills, template and Flow registration
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/scripts kg=b60879ec757a gen=7d3255a6da07 overflow=130 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/scripts kg=7d6a11c87977 gen=a921732fa087 overflow=132 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `check-syntax.js` — parse every tracked JS file before deploy
@@ -14,10 +14,10 @@ Full index: `CLAUDE.index.md`
 |---|---|
 | 19 sub-dirs, each with `CLAUDE.md` | `assessment/` · `assets/` · `audit/` · `child-test/` · `data-analyst/` · `deployment/` · `docs/` · `e2e/` · `load/` · `migration/` · `onboarding/` · `ops/` · `quiz/` · `render/` · `setup/` · `sheet-lps/` · `templates/` · `testing/` · `video-reco/` |
 | `build*` | 4 files; most used `build-lp-catalog.js`: Offline build of bot/data/lp_catalog.json from the K-5 ingestion tree; the LP Flow endpoint reads the output at runtime |
-| … | 85 more → `CLAUDE.index.md` |
+| … | 86 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `quizzes` (written by `quiz-teacher-edit-revert.js`) ← read by `bot/shared/routes/quiz-flow-endpoint.js:229:2c6afb51`? · `bot/shared/routes/teacher-report-internal.routes.js:255:3b7858e9`? (+74)
+- table `quizzes` (written by `quiz-teacher-edit-revert.js`) ← read by `bot/shared/routes/quiz-flow-endpoint.js:229:2c6afb51`? · `bot/shared/routes/teacher-report-internal.routes.js:255:3b7858e9`? (+75)
 - table `quiz_questions` (written by `quiz-teacher-edit-revert.js`) ← read by `bot/shared/services/first-touch/maker.bank.js:89:ec1258c5`? · `bot/shared/services/quiz/lp-quiz-cache.js:163:2421430e`? (+22)
 - … 67 more → `CLAUDE.index.md`
 
@@ -30,7 +30,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/lp-v8/catalog-splits.test.js` (build-lp-catalog.js, lp-catalog-splits.js)
 - `bot/tests/lp-v8/elective-catalog-merge.test.js` (build-lp-catalog.js, lp-catalog-merge.js)
-- … 58 more → `CLAUDE.index.md`
+- … 59 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/CLAUDE.md`? · `docs/LP_PATHS.md`? · `docs/ab-tracker-store.md`? · `docs/e2e-mock-lane.md`? · `docs/fico17-v6.md`? · `docs/lesson-plan-data-model-debt.md`? (+1)

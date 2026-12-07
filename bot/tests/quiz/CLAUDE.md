@@ -1,7 +1,7 @@
 # quiz — Jest suites for the quiz stack: video/chat quiz, reports, student door, web quiz
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/tests/quiz kg=e160b7a1658a gen=8fb37a1e8c37 overflow=81 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/tests/quiz kg=4a5ef7eaaf6b gen=375da5dfd25a overflow=84 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `quiz-sources.test.js` — smallest map of quiz_source kinds (transcript, lp_v8, lp612) the rest assume
@@ -16,13 +16,13 @@ Full index: `CLAUDE.index.md`
 | `goldens/` | → (no door; 2 files: 0 test + 2 support) |
 | `helpers/` | Render-and-measure helpers that read PDFs and pages back as ink for layout tests → `helpers/CLAUDE.md` |
 | `teacher-quiz-menu/` | Tests for the teacher /quiz home, report list and button routing → `teacher-quiz-menu/CLAUDE.md` |
-| `test-practice/` | → (no door; 7 tests) |
+| `test-practice/` | → (no door; 9 tests) |
 | `web-quiz/` | Jest suite for the kid-facing web quiz, hub, Challenge, stories and share flows → `web-quiz/CLAUDE.md` |
-| `transcript*` | 5 files; most used `transcript-quiz-flow-endpoint.test.js`: R6 lane M: /quiz as one WhatsApp Flow; paging stays in-Flow, lesson tap shows results, actions end on DONE |
+| `transcript*` | 7 files; most used `transcript-quiz-flow-endpoint.test.js`: R6 lane M: /quiz as one WhatsApp Flow; paging stays in-Flow, lesson tap shows results, actions end on DONE |
 | `one-voice-missing-keys.test.js` | Pins read-only pre-flip check one-voice-missing-keys.js for web_quiz_one_voice: lists missing clips by id |
 | `report*` | 5 files; most used `report-delivery-send.test.js`: Pins that an accepted class report keeps its wamid in Redis report_msg:<id> for 48h when quiz_report_send_checked is on |
 | `chat-quiz-report-send-checked.test.js` | Pins quiz_report_send_checked in quiz-job-handler handleQuizReport: flag set only if WhatsApp took it, 3 tries |
-| … | 115 more → `CLAUDE.index.md` |
+| … | 121 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

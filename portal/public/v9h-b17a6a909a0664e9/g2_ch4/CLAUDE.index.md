@@ -13,7 +13,12 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g2_ch4_English_seg5.v9.html` | Hosted v9 lesson page G2 English ch4 seg5 (en): Grammar Playground: Gender of Nouns & Daily Routine Verbs |
 | `g2_ch4_English_seg6.v9.html` | Hosted v9 lesson page G2 English ch4 seg6 (en): Imagination Canvas: Vowel Sounds & Building Sentences |
 | `g2_ch4_English_seg7.v9.html` | Hosted v9 lesson page G2 English ch4 seg7 (en): Connect and Create: My Role Model Paragraph |
+| `g2_ch4_Islamiat_seg3.v9.html` | (unmapped) |
+| `g2_ch4_Islamiat_seg5.v9.html` | (unmapped) |
 | `g2_ch4_Islamiat_seg6.v9.html` | (unmapped) |
+| `g2_ch4_Islamiat_seg7.v9.html` | (unmapped) |
+| `g2_ch4_Islamiat_seg8.v9.html` | (unmapped) |
+| `g2_ch4_Islamiat_seg9.v9.html` | (unmapped) |
 | `g2_ch4_Maths_seg1.v9.html` | Hosted v9 lesson page G2 Math ch4 seg1 (en): Identifying International Currency & Denominations (dollars, cents) |
 | `g2_ch4_Maths_seg2.v9.html` | Hosted v9 lesson page G2 Math ch4 seg2 (en): Money Problems — Addition of Rupees & Dollars (CUBES) |
 | `g2_ch4_Maths_seg3.v9.html` | Hosted v9 lesson page G2 Math ch4 seg3 (en): Money Problems — Subtraction / Making Change (CUBES + bar model) |

@@ -1,7 +1,7 @@
 # types — Shared TypeScript shapes of portal API answers
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/types kg=de2a78303a7c gen=ee17a2e660c1 overflow=4 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/types kg=4d63d2cff87e gen=ef7d5adbbb6a overflow=5 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `portal.ts` — User, dashboard and coaching types used across the portal
@@ -31,10 +31,10 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `portal/src/portal/analytics/MoawinView.test.tsx` (portal.ts)
 - `portal/src/portal/components/childTest/BlockRecorder.test.tsx` (childTest.ts)
+- `portal/src/portal/lib/assess/cohortStats.letterLists.test.ts` (childTestSa.ts)
 - `portal/src/portal/lib/assess/cohortStats.r28.test.ts` (childTestSa.ts)
 - `portal/src/portal/lib/assess/guessFloor.test.ts` (childTestSa.ts)
-- `portal/src/portal/lib/assess/realCohort.test.ts` (childTestSa.ts)
-- … 4 more → `CLAUDE.index.md`
+- … 5 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `portal/src/portal/CLAUDE.md`?

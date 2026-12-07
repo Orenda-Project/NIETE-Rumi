@@ -1,7 +1,7 @@
 # routes — Express routers: portal API, coach/teacher app APIs, child-quiz edge pages, admin routes
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=dashboard/routes kg=3c5e1914e55e gen=81a4a5cad849 overflow=589 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=dashboard/routes kg=a10046bead3a gen=d315dd789df5 overflow=599 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `portal.routes.js` — main /api/portal API (9k lines)
@@ -14,12 +14,12 @@ Full index: `CLAUDE.index.md`
 |---|---|
 | `portal.routes.js` | Main teacher/coach portal API at /api/portal: auth, setup, reset, dashboard, lessons, coaching, training; 9k lines. |
 | `web-quiz.routes.js` | Child web-quiz public edge: /q/:code pages, share art, /api/wq/* forwarded to the bot, hub /h, landing /k; 2.1k lines. |
-| … | 80 more → `CLAUDE.index.md` |
+| … | 81 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `coach-training-progress.routes.js` (+1)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
+- table `users` (written by `coach-training-progress.routes.js` (+1)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+224)
 - table `training_assessment_attempts` (written by `portal.routes.js`) ← read by `bot/shared/routes/teacher-training-endpoint.js:1292:7cb7cc00`? · `bot/shared/services/teacher-state.service.js:416:2a4bc949`? (+10)
-- … 133 more → `CLAUDE.index.md`
+- … 134 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Never let an edge router answer while its switch is off; it must call next() (`edge-mounts.js:5`)
@@ -30,7 +30,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `dashboard/tests/edge-relay-harness.js` (first-touch.routes.js, quiz-go.routes.js, quiz-teacher.routes.js, teacher-report.routes.js, teacher-stories.routes.js)
 - `tests/coachip/coachip-golden.test.js` (portal-child-test.routes.js, portal-coachip.routes.js, portal-fln.routes.js, portal.routes.js)
-- … 406 more → `CLAUDE.index.md`
+- … 414 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `dashboard/CLAUDE.md`? · `docs/app-funnel-telemetry.md`? · `docs/reports/bug131-phase2-portal-quiz-ui.md`? · `docs/reports/bug131-phase3-grand-quiz.md`? · `docs/reports/bug131-phase4-media-complete.md`? · `docs/teacher-activity-store.md`? (+1)

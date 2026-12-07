@@ -1,7 +1,7 @@
 # portal — Root jest tests pinning the portal's dashboard routes, services and Android shell
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=tests/portal kg=0651c9d54c46 gen=97b50c0d5df0 overflow=225 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=tests/portal kg=27e11d20dc55 gen=107b3778ae43 overflow=233 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `portal-teacher-home.routes.test.js` — typical route suite: real Express over dashboard/routes, injected boundaries
@@ -23,7 +23,7 @@ Full index: `CLAUDE.index.md`
 | `bd-tacnwy-role-switch.test.js` | (unmapped) |
 | `bd-bfagiy-school-search.test.js` | (unmapped) |
 | `bd-z3cadk-report-extras.test.js` | Pins bd-z3cadk report-extras: portal report shows Last time we asked, journey note, repeat-recording date |
-| … | 294 more → `CLAUDE.index.md` |
+| … | 302 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

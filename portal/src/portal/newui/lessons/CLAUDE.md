@@ -1,7 +1,7 @@
 # lessons — New-UI Lesson Plans, grades 1-12, behind one client over two services
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/newui/lessons kg=dbad2a5ca065 gen=122f7a807f3d overflow=43 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/newui/lessons kg=6119eb0ae9c8 gen=92ec3d121c0b overflow=50 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `NewLessonPlans.tsx` — main page and flow router; `RecentPlans.tsx` shows the last 10
@@ -16,14 +16,14 @@ Full index: `CLAUDE.index.md`
 | `NewLessonPlans.test.tsx` | bd-5rz1v.14/bd-k23p38: new Lesson Plans flow for grades 1-12, main page and Recent last 10 |
 | `gbOnRequest.test.tsx` | (unmapped) |
 | `LoadStatus.tsx` | Loading spinner Hero, "Not loaded" with Try again, or "Nothing yet" for a lesson-plans load state |
-| … | 5 more → `CLAUDE.index.md` |
+| … | 7 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - `shared.ts` ← imported by `portal/src/portal/coach/disagreements/DisagreementCard.tsx:4:e5dbc0df` · `portal/src/portal/coach/disagreements/DisagreementsPage.tsx:6:e5dbc0df` (+42)
-- `lessonPlansApi.ts` ← imported by `portal/src/portal/coach/pages/CoachCheckSend.tsx:7:1a1a4623` · `portal/src/portal/teacher/coaching/NewObservation.tsx:33:0f0b92bd` (+16)
+- `lessonPlansApi.ts` ← imported by `portal/src/portal/coach/observe/lessonClass.tsx:4:1a1a4623` · `portal/src/portal/coach/pages/CoachCheckSend.tsx:7:1a1a4623` (+17)
 - `LoadStatus.tsx` ← imported by `portal/src/portal/newui/lessons/LessonPlanPages.tsx:22:45665a4c` · `portal/src/portal/newui/lessons/NewLessonPlans.tsx:17:45665a4c`
 - `LessonPlanPages.tsx` ← imported by `portal/src/portal/newui/lessons/NewLessonPlans.tsx:18:3378c26b`
-- … 2 more → `CLAUDE.index.md`
+- … 3 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Only lessonPlansApi.ts may know the two lesson-plan services (lessonPlansApi.ts:7, bd-5rz1v.14)
@@ -31,8 +31,8 @@ Full index: `CLAUDE.index.md`
 
 ## Tests (generated)
 - `portal/src/portal/newui/lessons/NewLessonPlans.test.tsx` (NewLessonPlans.tsx, lessonPlansApi.ts)
-- `portal/src/portal/coach/pages/CoachCheckSend.picker40.test.tsx` (lessonPlansApi.ts)
-- … 38 more → `CLAUDE.index.md`
+- `portal/src/portal/coach/pages/CoachCheckSend.noBook.test.tsx` (lessonPlansApi.ts)
+- … 42 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `portal/src/portal/newui/DESIGN.md`?

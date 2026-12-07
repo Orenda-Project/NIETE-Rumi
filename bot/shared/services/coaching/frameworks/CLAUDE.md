@@ -1,7 +1,7 @@
 # frameworks — Observation frameworks (FICO, OECD, HOTS, MEWAKA, Teach): prompts and scoring
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/frameworks kg=f68311e9e4b5 gen=70e66a2d3266 overflow=97 rendered=2026-11-27 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/frameworks kg=f431267f8bd5 gen=99faa12493c2 overflow=99 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `framework-registry.js` — key to module lookup
@@ -36,7 +36,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/coaching/fico-s-v1-2.test.js` (fico-s-framework.js, framework-registry.js, own-rubric.js)
 - `bot/tests/observe/observe-endpoint-hots.test.js` (hots-framework.js, mewaka-framework.js)
-- … 82 more → `CLAUDE.index.md`
+- … 84 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `coaching`?

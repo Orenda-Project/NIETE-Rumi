@@ -14,7 +14,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - env `REDIS_URL` read at `bot/shared/services/cache/railway-redis.service.js:25:d6231a76`
 
 ## Tests (all, generated)
-- `railway-redis.service.js` ← `bot/scripts/e2e/lp-feedback-e2e.js` · `bot/tests/first-touch/door-bound-seam.test.js` · `bot/tests/first-touch/door-cache.test.js` · `bot/tests/first-touch/door-keys.test.js` · `bot/tests/first-touch/door-known.golden.test.js` · `bot/tests/first-touch/door-off.golden.test.js` (+223: `python3 kg/kg.py who-reads bot/shared/services/cache/railway-redis.service.js`)
+- `railway-redis.service.js` ← `bot/scripts/e2e/lp-feedback-e2e.js` · `bot/tests/first-touch/door-bound-seam.test.js` · `bot/tests/first-touch/door-cache.test.js` · `bot/tests/first-touch/door-keys.test.js` · `bot/tests/first-touch/door-known.golden.test.js` · `bot/tests/first-touch/door-off.golden.test.js` (+226: `python3 kg/kg.py who-reads bot/shared/services/cache/railway-redis.service.js`)
 
 ## Related (all, generated)
 - skills: `cross-agent-safety`?

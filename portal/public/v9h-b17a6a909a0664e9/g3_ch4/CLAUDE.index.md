@@ -16,6 +16,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g3_ch4_English_seg8.v9.html` | Hosted v9 lesson page G3 English ch4 seg8 (en): Expressive Words in Wondrous Worlds (multi-syllable (+ more topics) |
 | `g3_ch4_English_seg9.v9.html` | Hosted v9 lesson page G3 English ch4 seg9 (en): Connect and Create: My Mini-Travel Diary + Time-Travel Souvenir |
 | `g3_ch4_Islamiat_seg1.v9.html` | (unmapped) |
+| `g3_ch4_Islamiat_seg4.v9.html` | (unmapped) |
+| `g3_ch4_Islamiat_seg5.v9.html` | (unmapped) |
 | `g3_ch4_Maths_seg1.v9.html` | Hosted v9 lesson page G3 Math ch4 seg1 (en): Division concept + dividing mentally |
 | `g3_ch4_Maths_seg2.v9.html` | Hosted v9 lesson page G3 Math ch4 seg2 (en): Number line + 2-digit / 1-digit (with & without remainder) |
 | `g3_ch4_Maths_seg3.v9.html` | Hosted v9 lesson page G3 Math ch4 seg3 (en): Dividing a 3-digit number by a 1-digit number (with & without remainder) |

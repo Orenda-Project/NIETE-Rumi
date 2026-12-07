@@ -6,6 +6,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 ## Children (all, generated)
 | path | purpose |
 |---|---|
+| `g2_ch14_GK_seg1.v9.html` | (unmapped) |
 | `g2_ch14_Maths_seg1.v9.html` | Hosted v9 lesson page G2 Math ch14 seg1 (en): Geometrical Patterns on a Square Grid (shape, size, colour) |
 | `g2_ch14_Maths_seg2.v9.html` | Hosted v9 lesson page G2 Math ch14 seg2 (en): Grid Patterns Consolidation — Discovery Playground + Skill Sharpener |
 | `g2_ch14_Maths_seg3.v9.html` | Hosted v9 lesson page G2 Math ch14 seg3 (en): 2-D and 3-D Shape Patterns |

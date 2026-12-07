@@ -20,6 +20,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `send-no-recipient.test.js` | bd-mo5pru: sendMessage never calls Meta without a recipient; logs whatsapp.send.no_recipient at warn |
 | `send-pacing.redis.test.js` | Runs the per-recipient reservation Lua script against real Redis: burst, distinct concurrent slots, penalties |
 | `send-pacing.test.js` | Pins per-recipient send pacing and retry of Meta 131056 rate-limit refusals on text, buttons and documents |
+| `send-source.test.js` | (unmapped) |
 | `send-sync-budget.test.js` | Pins that a send an HTTP response waits on (Flow data_exchange) never waits out the pacing schedule (ifLate) |
 | `send-temp-collision.test.js` | bd-c00np: concurrent media sends in the same millisecond each upload their own bytes; temp files cleaned up |
 | `send-template.test.js` | bd-1881: WhatsAppService.sendTemplate exists, POSTs a type:template payload and passes the language code |

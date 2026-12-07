@@ -27,6 +27,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-2zopnc-own-gb.test.js` | (unmapped) |
 | `bd-3emr5-diagram-latex.test.js` | bd-3emr5: pins diagram.spec text rendering maths as Unicode, never raw TeX, in the PDF panels |
 | `bd-ehz254-22-urdu-sign-board.test.js` | (unmapped) |
+| `bd-ehz254-26-price-board.test.js` | (unmapped) |
 | `bd-fwz1uy-endpoint-own-k5.test.js` | (unmapped) |
 | `bd-iceyyu-catalog-lead.test.js` | (unmapped) |
 | `bd-iceyyu-endpoint-own.test.js` | (unmapped) |
@@ -163,6 +164,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `overlay-urdu-gate.test.js` | bd-y478d: pins OVERLAY_MIN_URDU gate measuring a glossed Urdu delta as a translation, not an English page |
 | `owed-redelivery.e2e.test.js` | (unmapped) |
 | `owed-redelivery.test.js` | (unmapped) |
+| `own-612-keeps-gated-parts.test.js` | (unmapped) |
 | `own-612-pages.test.js` | (unmapped) |
 | `own-approval.test.js` | (unmapped) |
 | `own-board-negation.test.js` | (unmapped) |
@@ -217,6 +219,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `own-materials.test.js` | (unmapped) |
 | `own-mine-route.test.js` | (unmapped) |
 | `own-mine.test.js` | (unmapped) |
+| `own-neutral-address.test.js` | (unmapped) |
 | `own-pages-route.test.js` | (unmapped) |
 | `own-period.test.js` | (unmapped) |
 | `own-rating.test.js` | (unmapped) |

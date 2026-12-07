@@ -1,7 +1,7 @@
 # ui — Teacher UI kit: shared components, styles, bidi and copy defaults (see README.md)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/teacher/ui kg=5dd2c6b19a4e gen=d59589cd7081 overflow=204 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/teacher/ui kg=c2bbedbf6256 gen=c591284c04df overflow=211 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `README.md` — catalogue of every kit component, props and the rules; `index.ts` — barrel
@@ -15,13 +15,13 @@ Full index: `CLAUDE.index.md`
 | `styles.ts` | Shared class strings for the teacher kit (CHIP_TONE, CARD, CARD_SELECTED) in the v28 coach-v2 look |
 | `index.ts` | Barrel for the teacher UI kit behind portal_teacher_v2: every shared component, helper and style |
 | `useKitCopy.ts` | Hook returning the kit's default words in the page's language for components' copy props (bd-fmf24g.13) |
-| … | 105 more → `CLAUDE.index.md` |
+| … | 107 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- `styles.ts` ← imported by `portal/src/portal/analytics/journey/JourneyDrill.tsx:5:4632c169` · `portal/src/portal/coach/card/training.tsx:6:55bdb8b8` (+180)
-- `index.ts` ← imported by `portal/src/portal/coach/analytics/CoachAnalytics.tsx:5:537d2327` · `portal/src/portal/coach/analytics/model.ts:2:0fe353a8` (+141)
-- `useKitCopy.ts` ← imported by `portal/src/portal/coach/card/SessionReportPage.tsx:6:98653aa9` · `portal/src/portal/coach/feedback/FeedbackPage.tsx:9:98653aa9` (+49)
-- … 58 more → `CLAUDE.index.md`
+- `styles.ts` ← imported by `portal/src/portal/analytics/journey/JourneyDrill.tsx:5:4632c169` · `portal/src/portal/coach/card/training.tsx:6:55bdb8b8` (+183)
+- `index.ts` ← imported by `portal/src/portal/coach/analytics/CoachAnalytics.tsx:5:537d2327` · `portal/src/portal/coach/analytics/model.ts:2:0fe353a8` (+144)
+- `useKitCopy.ts` ← imported by `portal/src/portal/coach/card/SessionReportPage.tsx:6:98653aa9` · `portal/src/portal/coach/feedback/FeedbackPage.tsx:9:98653aa9` (+50)
+- … 59 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Kit components use start/end only, motion under motion-safe:, 56px targets (checks.test.tsx:20, :37)
@@ -31,7 +31,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `portal/src/portal/teacher/ui/checks.test.tsx` (ClassPicker.tsx, DateRangeBar.tsx, GradeSubjectButton.tsx, HistoryList.tsx, HistoryRow.tsx, ListRow.tsx, ProgressSteps.tsx, VoiceNote.tsx, copy.ts)
 - `portal/src/portal/teacher/ui/bidi.test.tsx` (GradeSubjectButton.tsx, HistoryRow.tsx, ListRow.tsx, StatusChip.tsx, bidi.ts)
-- … 61 more → `CLAUDE.index.md`
+- … 65 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `portal/src/components/CLAUDE.md`? · `portal/src/portal/teacher/CLAUDE.md`? · `portal/src/portal/teacher/ui/README.md`?

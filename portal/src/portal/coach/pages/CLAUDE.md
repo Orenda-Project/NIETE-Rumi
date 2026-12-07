@@ -1,7 +1,7 @@
 # pages — Coach v2 page components: schedule, observe flow, people, reports
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/coach/pages kg=0eebeba3abe7 gen=97fea010fbad overflow=120 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/coach/pages kg=f6a36094f3e3 gen=fafdaa771476 overflow=123 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `CoachObservation.tsx` — the one observation page every report row opens
@@ -13,10 +13,10 @@ Full index: `CLAUDE.index.md`
 | path | purpose |
 |---|---|
 | `CoachVisit.tsx` | One scheduled visit: teacher card, Start/Upload recording squares, Reschedule and Cancel |
+| `CoachCheckSend*` | 9 files; most used `CoachCheckSend.tsx`: Check and send: play recording, attach plan (recent, library or own file), photos, then send observation |
 | `CoachAndroidFiles.test.tsx` | (unmapped) |
-| `CoachCheckSend*` | 8 files; most used `CoachCheckSend.tsx`: Check and send: play recording, attach plan (recent, library or own file), photos, then send observation |
 | `CoachObservation*` | 6 files; most used `CoachObservation.tsx`: The one v2 observation page with five steps, opened from Reports and teacher History (bd-o15qnr.19) |
-| … | 53 more → `CLAUDE.index.md` |
+| … | 54 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - `CoachAttach.tsx` ← imported by `portal/src/App.tsx:140:275f6ea3` · `portal/src/portal/teacher/principal/routes.tsx:15:79596b0c` (+1)
@@ -31,7 +31,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `portal/src/portal/coach/pages/CoachFeedback1.test.tsx` (CoachHome.tsx, CoachNewVisit.tsx, CoachObserve.tsx, CoachObservePick.tsx, CoachPeople.tsx, CoachReports.tsx, CoachScheduling.tsx)
 - `portal/src/portal/coach/people/checks.test.tsx` (CoachAddSchool.tsx, CoachAddTeacher.tsx, CoachEditTeacher.tsx, CoachPeople.tsx, CoachRemoveTeachers.tsx, CoachSchool.tsx, CoachTeacher.tsx)
-- … 58 more → `CLAUDE.index.md`
+- … 61 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `portal/src/portal/coach/CLAUDE.md`? · `portal/src/portal/coach/observe/CLAUDE.md`? · `portal/src/portal/coach/people/CLAUDE.md`? · `portal/src/portal/newui/lessons/CLAUDE.md`?

@@ -33,8 +33,10 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `overwrite-acknowledged.test.js` | bd-2730: CONFIRM names earlier tallies and warns before re-marking replaces a day; silent for a fresh day |
 | `principal-owns-a-class.test.js` | bd-37lyd: a principal who is also a class teacher can mark their own class after the tap-or-voice question |
 | `principal-teachers-only.test.js` | bd-43520: /attendance for a principal is staff attendance only, starting with the tap-or-voice chat question |
+| `register-caption-names.test.js` | (unmapped) |
 | `register-delivery-temp-race.test.js` | bd-c00np: two same-named register files delivered at once each reach their own school's principal; temp dir left clean |
 | `register-delivery.test.js` | bd-43520: attendance-register-delivery sends the month-to-date .xlsx named for school and month, queries the whole month |
+| `register-window-guard.test.js` | (unmapped) |
 | `router-action-coverage.test.js` | Every action the attendance router emits must be handled by both consumers (message handler and generic fallthrough) |
 | `schema-mirror.test.js` | Guards that 00_complete-schema.sql carries the same attendance objects as the V1.0.7 attendance migration |
 | `student-flow-four-asks.test.js` | bd-43523: student attendance reuses the principal path (picker, voice, REVIEW, register); radios to five classes |

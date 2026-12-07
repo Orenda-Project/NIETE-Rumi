@@ -40,7 +40,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `overlay.js` ← `bot/tests/lp-v8/bd-k3ry8-pupil-says-label.test.js` · `tests/lp612/erq-heading-teacher-words.test.js` · `tests/lp612/fbise-slo-chips.test.js`
 - `religious_facts.js` ← `tests/lp612/religious-facts.test.js`
 - `rich.js` ← `tests/lp612/bidi-caps.test.js`
-- `template.js` ← `bot/tests/lp-v8/bd-ain69z-light-print.test.js` · `bot/tests/lp-v8/bd-psa3u-urdu-badges.test.js` · `tests/lp612/bidi-caps.test.js` · `tests/lp612/erq-heading-teacher-words.test.js` · `tests/lp612/fbise-slo-chips.test.js` · `tests/lp612/figure-widen-repair.test.js` (+8: `python3 kg/kg.py who-reads bot/vendor/lp-v9/lib/template.js`)
+- `template.js` ← `bot/tests/lp-v8/bd-3w7nv-example-steps-split.test.js` · `bot/tests/lp-v8/bd-ain69z-light-print.test.js` · `bot/tests/lp-v8/bd-psa3u-urdu-badges.test.js` · `tests/lp612/bidi-caps.test.js` · `tests/lp612/erq-heading-teacher-words.test.js` · `tests/lp612/fbise-slo-chips.test.js` (+9: `python3 kg/kg.py who-reads bot/vendor/lp-v9/lib/template.js`)
 - `validate.js` ← `tests/lp612/fbise-slo-chips.test.js` · `tests/lp612/key-repair.test.js` · `tests/lp612/vendor-integrity.test.js`
 
 ## Related (all, generated)

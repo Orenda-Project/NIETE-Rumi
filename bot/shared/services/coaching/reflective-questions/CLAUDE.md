@@ -1,7 +1,7 @@
 # reflective-questions — Reflective question generation: prompts, language profiles, guardrails, LLM ladder
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/reflective-questions kg=116620958886 gen=a13c07e3bd00 overflow=11 rendered=2026-11-20 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/reflective-questions kg=e3568ecf226b gen=ba8e0249fbb0 overflow=11 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `question-prompt.js` — per-question prompt for the v12 chain
@@ -21,9 +21,9 @@ Full index: `CLAUDE.index.md`
 
 ## Who reads this (generated)
 - `guardrails.js` ← imported by `bot/shared/services/coaching/coaching-card/commitment-card.service.js:27:35714644` · `bot/shared/services/coaching/reflective-conversation.service.js:110:6e560a9c` (+1)
-- `language-profiles.js` ← imported by `bot/shared/services/coaching/reflective-conversation.service.js:111:cb1b4a9f` · `bot/shared/services/gpt5-mini.service.js:801:e574b931`
-- `corpus-normalise.js` ← imported by `bot/shared/services/gpt5-mini.service.js:814:9b0e7afb`
-- `corpus-prompt.js` ← imported by `bot/shared/services/gpt5-mini.service.js:802:86d791bc`
+- `language-profiles.js` ← imported by `bot/shared/services/coaching/reflective-conversation.service.js:111:cb1b4a9f` · `bot/shared/services/gpt5-mini.service.js:804:e574b931`
+- `corpus-normalise.js` ← imported by `bot/shared/services/gpt5-mini.service.js:817:9b0e7afb`
+- `corpus-prompt.js` ← imported by `bot/shared/services/gpt5-mini.service.js:805:86d791bc`
 - … 2 more → `CLAUDE.index.md`
 
 ## Never (human)

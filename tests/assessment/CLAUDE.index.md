@@ -68,6 +68,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `assessment-paper.renderer.test.js` | Pins the printed A4 paper (marking header, instructions, six question shapes) rendered by assessment-paper.renderer |
 | `assessment-per-type-counts.test.js` | Pins the COUNTS screen: one count per picked type instead of one total divided evenly (endpoint, question-types) |
 | `assessment-pick-navigation.test.js` | Pins that the PICK list has a way out and back, given a NavigationList must be the only component on its screen |
+| `assessment-picture-route.test.js` | (unmapped) |
 | `assessment-portal-flag-whatsapp-unaffected.test.js` | bd-6faz8m: pins that the portal editing switch does not affect WhatsApp editing (assessment-delivery) |
 | `assessment-question-count.test.js` | Pins parseQuestionCount and the typed question-count QUESTIONS screen replacing the 10/15/20/25/30 dropdown |
 | `assessment-rebuild-completion.test.js` | Pins that a closed review Flow still rebuilds the paper because PICK_DONE completes without calling the endpoint |
@@ -88,6 +89,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `assessment-selection.test.js` | Pins stable question ids and applySelection: unticking questions yields the tree a new PDF is built from |
 | `assessment-subjects-follow-grade.test.js` | Pins that picking a grade makes the endpoint return that grade's subjects on the CLASS screen |
 | `assessment-submit-coverage.test.js` | Pins that every submitted request records its page ranges, fixing chapter picks that violated page_ranges NOT NULL |
+| `assessment-teacher-picture.test.js` | (unmapped) |
 | `assessment-terminal-completion.test.js` | Pins that every terminal Flow screen has a completion branch that does the work its button promises |
 | `assessment-total-marks-screen.test.js` | Pins the optional total-marks box on QUESTIONS and the review summary of target versus actual (endpoint) |
 | `assessment-total-marks.test.js` | Pins parseTotalMarks and that the marks budget reaches the generation prompt (generation.service, question-types) |
@@ -101,6 +103,11 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `assessment-versions-service.test.js` | Pins createVersion/versionNumberOf: each Make my paper is a new row and no ready version is rewritten (revision.service) |
 | `assessment-vocabulary.test.js` | Pins shortType and defaultInstruction copy that fits the check/cross list row's 20 code points (assessment-vocabulary) |
 | `backfill-paper-versions.test.js` | Pins the backfill script that splits each old-style edited paper into v1 and v2 with deterministic UUIDv5 ids |
+| `bd-ehz254-24-runaway-exercise-read.test.js` | (unmapped) |
+| `bd-ft93ll-exercise-read-retry.test.js` | (unmapped) |
+| `bd-g2fsng-stuck-papers.test.js` | (unmapped) |
+| `bd-mkrqoe-early-urdu-chrome.test.js` | (unmapped) |
+| `bd-mkrqoe-seen-gap-fill.test.js` | (unmapped) |
 | `bloom-ceiling-wiring.test.js` | (unmapped) |
 | `bloom-ceiling.test.js` | (unmapped) |
 | `board-pattern-g5-only.test.js` | (unmapped) |
@@ -272,6 +279,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `fde-r9-urdu-b.test.js` | Pins that Urdu model-authored text carries no religious maxim, hadith, verse, dua or worship act (prompt and backstop) |
 | `fde-r9-urdu.test.js` | Pins Urdu word-list slots: the printed instruction stands and a model-written restated question is dropped |
 | `fde-r9b-reask.test.js` | Round 9b: pins the one re-ask after the cross-section hold being told what the paper already tests (generatePatternExam) |
+| `fde-rare-words.test.js` | (unmapped) |
 | `fde-reader-gate.test.js` | Pins assessment_fde_reader_pass_subjects: read per pattern paper by the orchestrator, fail closed, subject-limited |
 | `fde-reader-refuse-text.test.js` | Pins that the reader-pass record on a paper never stops it printing, and its failure paths (fde-reader) |
 | `fde-reader-urdu.test.js` | Pins the Urdu reader pass after final layout: a flagged item does not print, versus the recorded paper as printed today |
@@ -301,6 +309,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `fde-stem-check-parts.test.js` | bd-5jmnfj.29: pins the stem check seeing an unseen passage's lettered sub-questions (fde-stem-check) |
 | `fde-stem-check-topics.test.js` | bd-5jmnfj.28: pins the stem check seeing the topics an item prints (English Q8 paragraph topics) |
 | `fde-stem-check.test.js` | bd-5jmnfj.22: pins the stem-check prompt and reply reading that catches self-contradicting questions (fde-stem-check) |
+| `fde-stem-counts.test.js` | (unmapped) |
 | `fde-teacher-slot.test.js` | (unmapped) |
 | `fde-urdu-common-error-lang.test.js` | (unmapped) |
 | `fde-urdu-lesson-scope-probes.test.js` | Probes Urdu Q1 grammar limited to chosen lessons and its hold; full syllabus and other subjects must not move |
@@ -533,9 +542,11 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `paper-reuse-plain-key.test.js` | (unmapped) |
 | `paper-reuse-wiring.test.js` | (unmapped) |
 | `paper-reuse.test.js` | (unmapped) |
+| `paper-sanitize-copies.test.js` | (unmapped) |
 | `pattern-question-cap.test.js` | Pins that every FDE pattern's slot-count sum fits the DB question_count cap (reads migrations; patterns) |
 | `picture-types-hidden.test.js` | Pins that Label the Diagram and Picture Description are no longer offered (question-types, create route, renderer) |
 | `prompts-6-12.test.js` | (unmapped) |
+| `question-picture.test.js` | (unmapped) |
 | `question-types-6-12.test.js` | (unmapped) |
 | `r2-list-keys.test.js` | Unit test for r2.listKeys(prefix) used by the version backfill to find a paper's first-delivered PDF |
 | `repair-backfilled-v1-created-at.test.js` | bd-5ioto.11: pins the repair script moving backfilled v1 rows' created_at off their child's timestamp |

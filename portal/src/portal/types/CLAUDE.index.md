@@ -20,7 +20,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 
 ## Tests (all, generated)
 - `childTest.ts` ← `portal/src/portal/components/childTest/BlockRecorder.test.tsx` · `portal/src/portal/lib/childTest/checkDraft.test.ts`
-- `childTestSa.ts` ← `portal/src/portal/lib/assess/cohortStats.r28.test.ts` · `portal/src/portal/lib/assess/guessFloor.test.ts` · `portal/src/portal/lib/assess/realCohort.test.ts`
+- `childTestSa.ts` ← `portal/src/portal/lib/assess/cohortStats.letterLists.test.ts` · `portal/src/portal/lib/assess/cohortStats.r28.test.ts` · `portal/src/portal/lib/assess/guessFloor.test.ts` · `portal/src/portal/lib/assess/realCohort.test.ts`
 - `portal.ts` ← `portal/src/portal/analytics/MoawinView.test.tsx` · `portal/src/portal/teacher/analytics/model.test.ts` · `portal/src/portal/teacher/classes/model.test.ts` · `portal/src/portal/teacher/coaching/duplicateInFlight.test.ts`
 
 ## Related (all, generated)

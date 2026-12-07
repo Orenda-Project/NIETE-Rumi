@@ -1,7 +1,7 @@
 # video-reco — Training-video recommendation engine for coaching reports (VIDREC)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/video-reco kg=c01d3bd9cfb4 gen=ecce679e64ef overflow=129 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/video-reco kg=0b9b9addbfba gen=92ce32a20772 overflow=130 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `engine.js` — recommendForReport pipeline
@@ -19,8 +19,8 @@ Full index: `CLAUDE.index.md`
 | … | 22 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `clip-pref.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+222)
-- `copy.js` ← imported by `dashboard/routes/video-reco.routes.js:23:acc21039` · `dashboard/services/coaching-report-page.js:17:07c6eb0f` (+9)
+- table `users` (written by `clip-pref.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
+- `copy.js` ← imported by `dashboard/routes/video-reco.routes.js:23:acc21039` · `dashboard/services/coaching-report-page.js:18:07c6eb0f` (+9)
 - `flags.js` ← imported by `dashboard/services/video-reco-events.js:75:f1208529` · `bot/shared/services/coaching/video-reco/arm.js:12:0666eb1f` (+6)
 - `store.js` ← imported by `bot/shared/services/coaching/report-generator.service.js:547:dfac1b4e` · `bot/shared/services/coaching/report-window-send.js:39:51417dab` (+5)
 - … 29 more → `CLAUDE.index.md`
@@ -33,7 +33,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/coaching/video-reco/skip-iab.test.js` (arm.js, caption-link.js, catalog.js, clip-pref.js, engine.js, flags.js, link-token.js, send.js, strip.js)
 - `tests/coaching/video-reco/r7c.test.js` (catalog.js, copy.js, engine.js, prompt.js, select.js, shortlist.js, silence.js)
-- … 81 more → `CLAUDE.index.md`
+- … 82 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/coaching/CLAUDE.md`?

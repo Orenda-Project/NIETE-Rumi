@@ -13,6 +13,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g3_ch11_English_seg5.v9.html` | Hosted v9 lesson page G3 English ch11 seg5 (en): Grammar: Modal Madness (modal verbs) |
 | `g3_ch11_English_seg6.v9.html` | Hosted v9 lesson page G3 English ch11 seg6 (en): Past Continuous Board Game |
 | `g3_ch11_English_seg7.v9.html` | Hosted v9 lesson page G3 English ch11 seg7 (en): Imagination Canvas + Connect and Create: A Day in the (+ more topics) |
+| `g3_ch11_GK_seg1.v9.html` | (unmapped) |
 | `g3_ch11_Maths_seg1.v9.html` | Hosted v9 lesson page G3 Math ch11 seg1 (en): Units of capacity: litres & millilitres |
 | `g3_ch11_Maths_seg2.v9.html` | Hosted v9 lesson page G3 Math ch11 seg2 (en): Capacity word problems: add & subtract (CUBES) |
 | `g3_ch11_Maths_seg3.v9.html` | Hosted v9 lesson page G3 Math ch11 seg3 (en): Capacity: Discovery + Skill Sharpener |

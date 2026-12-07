@@ -1,7 +1,7 @@
 # assessment — Tests for the assessment/exam generator: WhatsApp Flow, portal editor, FDE board papers
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=tests/assessment kg=190e34001273 gen=80c2d53ac5ae overflow=517 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=tests/assessment kg=b775201f08d8 gen=fc0c53fd404c overflow=523 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `golden.test.js` — start here: pins today's prompts, printed papers/keys, options payloads against fixtures/golden
@@ -23,7 +23,7 @@ Full index: `CLAUDE.index.md`
 | `fde-v25-g1-pictures.test.js` | (unmapped) |
 | `fde-v34-layout.test.js` | (unmapped) |
 | `fde-v37-english-r3.test.js` | (unmapped) |
-| … | 543 more → `CLAUDE.index.md` |
+| … | 554 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

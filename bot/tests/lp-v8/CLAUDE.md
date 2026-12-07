@@ -1,7 +1,7 @@
 # lp-v8 — Tests for lesson-plan delivery: v8/v9 corpus, Flow, uploader, LP chat context
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/tests/lp-v8 kg=64bf952fa9e1 gen=9ff61e168a35 overflow=39 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/tests/lp-v8 kg=0f52fe0a7e0e gen=28e8801d798e overflow=41 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `delivery.test.js` — deliverV8Lesson, presigned URL and sent rows
@@ -21,7 +21,7 @@ Full index: `CLAUDE.index.md`
 | `voicenote*` | 3 files; most used `voicenote-off.test.js`: (unmapped) |
 | `bd-oak77-cutover-inflight.test.js` | Pins cutover for an in-flight Gamma job: drained and failed, teacher handed menu with a user-id flow token (bd-oak77.4) |
 | `bd-oak77-endpoint-route-all.test.js` | Pins that the LP Flow endpoint with LP_612_ROUTE_ALL stops falling back to the old Oxbridge picker (bd-oak77.4 LEAK 2) |
-| … | 54 more → `CLAUDE.index.md` |
+| … | 56 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

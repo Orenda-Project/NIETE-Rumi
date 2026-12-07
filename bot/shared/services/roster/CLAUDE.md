@@ -1,7 +1,7 @@
 # roster — /roster pipeline: decrypt photo, vision-extract rows, edit lines, store photos
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/roster kg=a4081ed3aa8d gen=7ca03a62bd05 overflow=0 rendered=2026-11-20 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/roster kg=99fe7fb37091 gen=c020e383ee59 overflow=0 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `roster-extraction.service.js` — register photo to structured rows
@@ -26,6 +26,7 @@ Full index: `CLAUDE.index.md`
 
 ## Tests (generated)
 - `tests/database/bd-a21ks-actor-ledger.test.js` (roster-lines.js)
+- `tests/e2e-mock/flow-emulator.test.js` (roster-media.js)
 - `tests/observe2/external-plan.test.js` (roster-media.js)
 - `tests/observe2/form-endpoint.test.js` (roster-media.js)
 - `tests/roster/roster-boxes-and-rolls.test.js` (roster-lines.js)

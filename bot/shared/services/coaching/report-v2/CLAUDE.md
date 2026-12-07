@@ -1,7 +1,7 @@
 # report-v2 — Hero report: score view model, narrative, templates, PNG image
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/report-v2 kg=cf132f1d795b gen=e352e8659217 overflow=85 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/report-v2 kg=c283b92fb1f1 gen=744d183fbb2d overflow=86 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `hero-report.service.js` — the render pipeline
@@ -19,8 +19,8 @@ Full index: `CLAUDE.index.md`
 | … | 12 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `coaching_sessions` (written by `narrative-store.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+106)
-- column `coaching_sessions.analysis_data` (written by `narrative-store.js`) ← read by `bot/shared/calls/call-context.repo.js:64:24fe63d9` · `bot/shared/calls/call-tools.repo.js:58:c286009d` (+37)
+- table `coaching_sessions` (written by `narrative-store.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
+- column `coaching_sessions.analysis_data` (written by `narrative-store.js`) ← read by `bot/shared/calls/call-context.repo.js:64:24fe63d9` · `bot/shared/calls/call-tools.repo.js:58:c286009d` (+38)
 - table `coaching_sessions` whole row (`*`) (written by `narrative-store.js`) ← read by `bot/shared/handlers/text-message.handler.js:1983:d2b02c3e`? · `bot/shared/handlers/voice-message.handler.js:770:d2b02c3e`? (+8)
 - … 15 more → `CLAUDE.index.md`
 
@@ -31,7 +31,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/coaching/bd-9h2mm-section-b-not-assessed.test.js` (hero-report.service.js, hero-report.template.js, narrative.service.js, score-adapter.service.js)
 - `tests/coaching/bd-r2uzg1-23-12-report-source.test.js` (hero-report.service.js, hero-report.template.js, report-title.js, slim-card.template.js)
-- … 60 more → `CLAUDE.index.md`
+- … 61 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `coaching`?

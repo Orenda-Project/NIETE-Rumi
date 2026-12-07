@@ -1,7 +1,7 @@
 # migrations — Versioned NIETE migrations V1.0.0 to V1.8.3; some carry a ROLLBACK_ file
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=infrastructure/supabase/migrations kg=a08c5b564538 gen=c9115345b5e9 overflow=590 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=infrastructure/supabase/migrations kg=513ddad8cc3d gen=da671eb3f095 overflow=597 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `V1.8.0__coachip_insights.sql` — largest: 19 coachip_* tables and 25 enum types
@@ -15,13 +15,13 @@ Full index: `CLAUDE.index.md`
 | `ROLLBACK_V1.10.10__weak_skill_jugnu_nudge.sql` | (unmapped) |
 | `ROLLBACK_V1.4.0__lp612_render_degraded.sql` | Reverses V1.4.0: drops niete_lp612_renders.render_degraded; roll code back first as worker and serving read it |
 | `ROLLBACK_V1.5.6__assessment_paper_versions.sql` | Reverses V1.5.6: drops edited_from, its check and indexes, renumbering version rows as extra attempts |
-| … | 206 more → `CLAUDE.index.md` |
+| … | 210 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `V1.0.3__users_teacher_uuid_backfill.sql` (+2)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
-- table `app_settings` (written by `ROLLBACK_V1.10.10__weak_skill_jugnu_nudge.sql` (+13)) ← read by `bot/shared/config/feature-flags.js:114:8d5282ae`? · `bot/shared/config/model-settings.js:162:19a9a79a`? (+183)
-- column `users.role` (written by `V1.0.7__teacher_attendance.sql`) ← read by `bot/shared/calls/call-context.repo.js:36:6776a642` · `bot/shared/handlers/flow-response.handler.js:543:e1438837` (+56)
-- … 384 more → `CLAUDE.index.md`
+- table `users` (written by `V1.0.3__users_teacher_uuid_backfill.sql` (+2)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+224)
+- table `app_settings` (written by `ROLLBACK_V1.10.10__weak_skill_jugnu_nudge.sql` (+13)) ← read by `bot/shared/config/feature-flags.js:114:8d5282ae`? · `bot/shared/config/model-settings.js:162:19a9a79a`? (+188)
+- column `users.role` (written by `V1.0.7__teacher_attendance.sql`) ← read by `bot/shared/calls/call-context.repo.js:36:6776a642` · `bot/shared/handlers/flow-response.handler.js:543:e1438837` (+57)
+- … 387 more → `CLAUDE.index.md`
 
 ## Never (human)
 - V1.4.4 drops users.first_name/last_name only after the reading code is live (V1.4.4__drop_first_last_name_columns.sql:3)

@@ -1,7 +1,7 @@
 # live-moves — Live move ticking while a teacher records in the app (group D only)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/live-moves kg=422ed5fc7fc1 gen=b9a5cdc34f8f overflow=14 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/live-moves kg=b8e2a5ea365c gen=923100dfe3ee overflow=14 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `live-moves.service.js` — logic behind /api/internal/coaching/live/*
@@ -19,7 +19,7 @@ Full index: `CLAUDE.index.md`
 | … | 4 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `coaching_sessions` (written by `live-moves.service.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+106)
+- table `coaching_sessions` (written by `live-moves.service.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
 - `live-record.js` ← imported by `bot/shared/services/coaching/portal-coaching.service.js:322:2229b7f6` · `bot/shared/services/coaching/live-moves/live-moves.service.js:7:2e8dfb9a`
 - `card-store.js` ← imported by `bot/shared/services/coaching/live-moves/live-moves.service.js:17:ac8199c3`
 - `detector-prompt.js` ← imported by `bot/shared/services/coaching/live-moves/detector.js:6:805ddbc5`

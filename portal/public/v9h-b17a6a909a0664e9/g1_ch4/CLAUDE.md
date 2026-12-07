@@ -1,7 +1,7 @@
 # g1_ch4 — Hosted v9 pages, Grade 1 chapter 4 (21 segs: English 8, Maths 6, Urdu 7)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g1_ch4 kg=698cac2c887c gen=123fa246d97d overflow=11 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g1_ch4 kg=920655b80331 gen=8982a697e98b overflow=12 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `g1_ch4_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -20,11 +20,12 @@ Full index: `CLAUDE.index.md`
 | `g1_ch4_English_seg7.v9.html` | Hosted v9 lesson page G1 English ch4 seg7 (en): ABC Order, Missing Vowels & Spell-a-thon |
 | `g1_ch4_English_seg8.v9.html` | Hosted v9 lesson page G1 English ch4 seg8 (en): Write Rhyming Words (Butterflies) & Oopsy-Moment Draw |
 | `g1_ch4_Islamiat_seg1.v9.html` | (unmapped) |
+| `g1_ch4_Islamiat_seg2.v9.html` | (unmapped) |
+| `g1_ch4_Islamiat_seg3.v9.html` | (unmapped) |
 | `g1_ch4_Islamiat_seg4.v9.html` | (unmapped) |
 | `g1_ch4_Islamiat_seg5.v9.html` | (unmapped) |
 | `g1_ch4_Maths_seg2.v9.html` | Hosted v9 lesson page G1 Maths ch4 seg2 (en): Identify Pakistani coins & notes |
-| `g1_ch4_Maths_seg3.v9.html` | Hosted v9 lesson page G1 Maths ch4 seg3 (en): Colour & count coins by denomination |
-| … | 11 more → `CLAUDE.index.md` |
+| … | 12 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

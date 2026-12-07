@@ -1,7 +1,7 @@
 # attendance — WhatsApp attendance: router, marking Flow, voice roll call, registers and portal service
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=tests/attendance kg=0e1fc5af868d gen=57a8ed6cdb8b overflow=19 rendered=2026-11-20 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=tests/attendance kg=41a59437ad27 gen=673b0b100fbb overflow=19 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `attendance-router.test.js` — who gets which Flow on "attendance"
@@ -17,11 +17,10 @@ Full index: `CLAUDE.index.md`
 | `empty-roster-dead-end.test.js` | bd-2713: an empty roster never dead-ends the attendance Flow; routing model has one entry screen per way in |
 | `bd-33wxxi.10-staff-register.test.js` | (unmapped) |
 | `empty-roster-renders.test.js` | bd-2732: MARK never sends an empty data-source for a class with nobody in it, so the CheckboxGroup renders |
-| `register-delivery-temp-race.test.js` | bd-c00np: two same-named register files delivered at once each reach their own school's principal; temp dir left clean |
+| `register*` | 4 files; most used `register-delivery-temp-race.test.js`: bd-c00np: two same-named register files delivered at once each reach their own school's principal; temp dir left clean |
 | `absent-then-leave.test.js` | bd-2727: attendance Flow routes MARK to a separate LEAVE page so a student cannot be both absent and on leave |
 | `class-setup-endpoint.test.js` | attendance-setup-endpoint paste-a-roster: parseRoster turns one paste into a clean student list, numbering stripped |
-| `edit-class-enrolls.test.js` | bd-dz6qb.2: "edit class" enrols each child it adds (class_enrollments), not only the legacy students.list_id |
-| … | 27 more → `CLAUDE.index.md` |
+| … | 30 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

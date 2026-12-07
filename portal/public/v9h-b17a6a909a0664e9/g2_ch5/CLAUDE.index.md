@@ -13,6 +13,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g2_ch5_English_seg5.v9.html` | Hosted v9 lesson page G2 English ch5 seg5 (en): Grammar Playground: Describing Words & Commas/Joining Words |
 | `g2_ch5_English_seg6.v9.html` | Hosted v9 lesson page G2 English ch5 seg6 (en): Imagination Canvas: Rhyme & Cartoon Conversations |
 | `g2_ch5_English_seg7.v9.html` | Hosted v9 lesson page G2 English ch5 seg7 (en): Connect and Create: My Kite Day Story |
+| `g2_ch5_Islamiat_seg1.v9.html` | (unmapped) |
 | `g2_ch5_Maths_seg1.v9.html` | Hosted v9 lesson page G2 Math ch5 seg1 (en): Skip Counting in 3s and 4s (repeated addition -> tables) |
 | `g2_ch5_Maths_seg2.v9.html` | Hosted v9 lesson page G2 Math ch5 seg2 (en): Skip Counting in 5s, 10s and 100s |
 | `g2_ch5_Maths_seg3.v9.html` | Hosted v9 lesson page G2 Math ch5 seg3 (en): Skip-Counting Practice + Arrays (Array City) + Skill Sharpener |

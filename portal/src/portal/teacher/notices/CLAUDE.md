@@ -1,7 +1,7 @@
 # notices — Shell notices: Being made strip, ready banner, Home Ready for you, evening reminder card
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/teacher/notices kg=ccee3bb7cd3c gen=5ffcd12335e1 overflow=62 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/src/portal/teacher/notices kg=519e67635b25 gen=872a419c9ab9 overflow=63 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `tracker.ts` — app-wide job tracker; `NoticeHost.tsx` — strip and banners mounted by PortalLayout
@@ -32,7 +32,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `portal/src/portal/teacher/assessment/fde.r8.banner.test.tsx` (NoticeHost.tsx, model.ts, tracker.ts)
 - `portal/src/portal/teacher/notices/NoticeHost.test.tsx` (NoticeHost.tsx, model.ts, tracker.ts)
-- … 38 more → `CLAUDE.index.md`
+- … 39 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `portal/src/portal/teacher/CLAUDE.md`? · `portal/src/portal/teacher/remind/CLAUDE.md`?

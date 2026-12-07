@@ -1,7 +1,7 @@
 # g4_ch5 — Hosted v9 pages, Grade 4 chapter 5 (25 segs: English 9, Math 10, Urdu 6)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g4_ch5 kg=06386129c1bd gen=46796280f0ff overflow=19 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g4_ch5 kg=59628f2e2665 gen=11b761e5de9a overflow=21 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `g4_ch5_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -23,7 +23,9 @@ Full index: `CLAUDE.index.md`
 | `g4_ch5_Islamiat_seg1.v9.html` | (unmapped) |
 | `g4_ch5_Islamiat_seg2.v9.html` | (unmapped) |
 | `g4_ch5_Islamiat_seg3.v9.html` | (unmapped) |
-| … | 19 more → `CLAUDE.index.md` |
+| `g4_ch5_Islamiat_seg4.v9.html` | (unmapped) |
+| `g4_ch5_Islamiat_seg5.v9.html` | (unmapped) |
+| … | 21 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

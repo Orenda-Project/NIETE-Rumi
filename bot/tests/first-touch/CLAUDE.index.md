@@ -12,6 +12,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `_json-path-select.js` | Wraps the in-memory Supabase fake so aliased jsonb path selects return the alias like PostgREST and record the columns |
 | `_mini-dom.js` | Minimal DOM that runs the maker page's real inline scripts in a vm context, since jsdom is absent |
 | `adventure-look.first-pages.test.js` | Pins the adventure look on the one door's pages: token layer hash, one-button gate, byte-identical when OFF |
+| `bd-fzyx0a-held-lesson-quiz.test.js` | (unmapped) |
 | `door-bound-seam.test.js` | Seam test that door-bound.js keys its counters by the real phone-binding hash and never the phone |
 | `door-cache.test.js` | Pins the first_door verdict cache TTL (60s, not 10 minutes) and warm replay without a read |
 | `door-fixture.js` | Fixture for first-touch door tests: synthetic unknown phone, switch maps, in-memory Supabase with user_feature_first_use |

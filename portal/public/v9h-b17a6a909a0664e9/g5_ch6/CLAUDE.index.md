@@ -15,6 +15,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g5_ch6_English_seg7.v9.html` | Hosted v9 lesson page G5 English ch6 seg7 (en): Connect and Create: Crafting Your Recycling Essay (+ more topics) |
 | `g5_ch6_Islamiat_seg1.v9.html` | (unmapped) |
 | `g5_ch6_Islamiat_seg3.v9.html` | (unmapped) |
+| `g5_ch6_Islamiat_seg4.v9.html` | (unmapped) |
 | `g5_ch6_Maths_seg1.v9.html` | Hosted v9 lesson page G5 Math ch6 seg1 (en): Convert fractions to decimals & vice versa |
 | `g5_ch6_Maths_seg10.v9.html` | Hosted v9 lesson page G5 Math ch6 seg10 (en): Real-world decimal word problems (CUBES method) |
 | `g5_ch6_Maths_seg11.v9.html` | Hosted v9 lesson page G5 Math ch6 seg11 (en): Decimal word problems consolidation |
@@ -31,6 +32,9 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g5_ch6_Maths_seg9.v9.html` | Hosted v9 lesson page G5 Math ch6 seg9 (en): Divide decimals consolidation |
 | `g5_ch6_Science_seg1.v9.html` | (unmapped) |
 | `g5_ch6_Science_seg3.v9.html` | (unmapped) |
+| `g5_ch6_Science_seg4.v9.html` | (unmapped) |
+| `g5_ch6_Science_seg5.v9.html` | (unmapped) |
+| `g5_ch6_Science_seg6.v9.html` | (unmapped) |
 | `g5_ch6_Science_seg7.v9.html` | (unmapped) |
 | `g5_ch6_Urdu_seg1.v9.html` | Hosted v9 lesson page G5 Urdu ch6 seg1 (ur): نئے الفاظ اور لغت کی مدد سے معانی |
 | `g5_ch6_Urdu_seg2.v9.html` | Hosted v9 lesson page G5 Urdu ch6 seg2 (ur): حروف کا معمہ — ارکان سازی اور تلاشِ الفاظ |

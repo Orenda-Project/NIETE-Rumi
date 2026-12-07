@@ -1,7 +1,7 @@
 # assessment — Backfills for exam-paper versioning (edited_from families)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/scripts/assessment kg=49b2d3efc4d2 gen=55abba62ef57 overflow=11 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/scripts/assessment kg=f57ba6dc4c8a gen=771a59babdf5 overflow=11 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `backfill-paper-versions.js` — turns old edited papers into two versions
@@ -15,10 +15,10 @@ Full index: `CLAUDE.index.md`
 | `repair-backfilled-v1-created-at.js` | Repairs v1 rows the first paper-versions backfill wrote with wrong created_at (bd-5ioto.11); dry run default |
 
 ## Who reads this (generated)
-- table `assessment_papers` (written by `backfill-paper-versions.js` (+1)) ← read by `bot/shared/services/assessment/assessment-browse.service.js:176:d5e4566e`? · `bot/shared/services/assessment/assessment-feedback.service.js:67:760b644f`? (+9)
-- column `assessment_papers.id` (written by `backfill-paper-versions.js`) ← read by `bot/shared/services/assessment/assessment-browse.service.js:177:16468a3d` · `bot/shared/services/assessment/assessment-feedback.service.js:67:760b644f` (+6)
-- column `assessment_papers.created_at` (written by `backfill-paper-versions.js` (+1)) ← read by `bot/shared/services/assessment/assessment-browse.service.js:177:16468a3d` · `bot/shared/services/assessment/assessment-orchestrator.service.js:456:2e6454e9` (+5)
-- column `assessment_papers.status` (written by `backfill-paper-versions.js`) ← read by `bot/shared/services/assessment/assessment-browse.service.js:177:16468a3d` · `bot/shared/services/assessment/assessment-orchestrator.service.js:159:71e60a4b` (+5)
+- table `assessment_papers` (written by `backfill-paper-versions.js` (+1)) ← read by `bot/shared/services/assessment/assessment-browse.service.js:176:d5e4566e`? · `bot/shared/services/assessment/assessment-feedback.service.js:67:760b644f`? (+10)
+- column `assessment_papers.id` (written by `backfill-paper-versions.js`) ← read by `bot/shared/services/assessment/assessment-browse.service.js:177:16468a3d` · `bot/shared/services/assessment/assessment-feedback.service.js:67:760b644f` (+7)
+- column `assessment_papers.status` (written by `backfill-paper-versions.js`) ← read by `bot/shared/services/assessment/assessment-browse.service.js:177:16468a3d` · `bot/shared/services/assessment/assessment-orchestrator.service.js:161:71e60a4b` (+6)
+- column `assessment_papers.created_at` (written by `backfill-paper-versions.js` (+1)) ← read by `bot/shared/services/assessment/assessment-browse.service.js:177:16468a3d` · `bot/shared/services/assessment/assessment-orchestrator.service.js:458:2e6454e9` (+5)
 - … 11 more → `CLAUDE.index.md`
 
 ## Never (human)

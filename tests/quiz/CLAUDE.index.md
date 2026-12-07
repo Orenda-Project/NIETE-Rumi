@@ -11,6 +11,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `helpers/` | Shared stubs and fixtures for quiz suites: Supabase fakes, lesson fixtures → `helpers/CLAUDE.md` |
 | `__snapshots__/` | → (not mapped: excluded; 1 files) |
 | `base-ten-thousands.test.js` | base_ten gets a thousands place: place-value mat columns thousands to ones (also in Urdu), a thousand drawn as a cube |
+| `bd-ehz254-23-provider-region-retry.test.js` | (unmapped) |
 | `child-card-subject-and-topic.test.js` | Child scorecard and class card name the subject in the card's language, never the key; English topic cut at its end |
 | `child-copy-urdu-grammar.test.js` | Four Urdu grammar faults on child surfaces: rank ordinals on the class card, scorecard caption, post-join greeting |
 | `child-quiz-fewer-bubbles.test.js` | Children's quiz sends fewer bubbles (NQ1 etc.): the verdict rides on the next question; same words, same order |
@@ -94,6 +95,10 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `quiz-author-gates-translit-soft.test.js` | Gates v2: a transliterated term names its question and is never a reason to send no quiz (soft complaint) |
 | `quiz-author-gates-v2.test.js` | Quiz author gates v2 through the real validator: faults a pedagogy review found become q-named complaints for rewrite |
 | `quiz-bare-text-routing.test.js` | A teacher typing 'quiz' in any spelling lands on the /quiz menu, not general AI chat; decision logged with ids only |
+| `quiz-build-switch-offer.test.js` | (unmapped) |
+| `quiz-build-switch-retest.test.js` | (unmapped) |
+| `quiz-build-switch-surfaces.test.js` | (unmapped) |
+| `quiz-build-switch.test.js` | (unmapped) |
 | `quiz-daily-cap.test.js` | Runaway guard: at most QUIZ_DAILY_CAP quizzes per teacher per PKT day, counted before any model call, in Redis |
 | `quiz-flow-endpoint.test.js` | Smoke test that quiz-flow-endpoint actually loads with infra mocked and is wired into flow-configs as /api/flows/quiz |
 | `quiz-funnel-children.test.js` | Quiz funnel, children's side: child_joined to report_sent events carry the quiz stream; report_sent_at stamping finding |
@@ -138,6 +143,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `report-class-line.test.js` | PLAN_R5 §0 item 6: the report names the class the children entered, never the digest's grade band (classesTaught) |
 | `report-fallback-direction.test.js` | Class report text fallback states each line's direction so Urdu reports with Latin terms paint correctly |
 | `report-guidance-address.test.js` | The Urdu class report's for-tomorrow box addresses the teacher without gender: prompt rule and gendered-verb field check |
+| `report-guidance-cassette.test.js` | (unmapped) |
 | `report-guidance-depth.test.js` | PLAN_R5 item 12: the for-tomorrow box asks for a detailed 2-3 sentence reteach/stretch move; off-language field checks |
 | `report-guidance-grade.test.js` | The for-tomorrow guidance prompt names the class's own grade (Grade 4 / Urdu form), never Grade primary |
 | `report-labels-and-guidance-box.test.js` | Class report's own words: header names the class the children entered (classHeading); guidance box (PLAN_R5 §0) |
@@ -219,6 +225,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `transcript-quiz-gendered-teacher.test.js` | PEDAGOGY_GENDERED_TEACHER: the teacher has no gender anywhere in a quiz; prompts and validator across all fields |
 | `transcript-quiz-generate.test.js` | bd-mg9c7.11: the generate step: author, validate, store, PDF, link, paced teacher messages; idempotent per step |
 | `transcript-quiz-handoff.test.js` | bd-mg9c7.63 (lane F): sendHandoff is the same inline or via /quiz resend; the share code is minted at most once |
+| `transcript-quiz-home-urdu-language.test.js` | (unmapped) |
 | `transcript-quiz-intro-video.test.js` | The quiz offer intro film rides the first N offers chosen by teacher language, gated by a showing count (D7) |
 | `transcript-quiz-key-truth.test.js` | A key is right by the subject, not by class talk: KEY_BY_AUTHORITY fault (Proper Fraction 4/8) named per question |
 | `transcript-quiz-key-verify-model.test.js` | The blind solve runs on its own model (quiz.keyVerify, TRANSCRIPT_QUIZ_VERIFY_MODEL) billed and failed over separately |
@@ -283,6 +290,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `transcript-quiz-validator.test.js` | bd-mg9c7.9: the deterministic validator that runs before rows are stored: structure, counts, options, language (pure) |
 | `transcript-quiz-wiring.test.js` | bd-mg9c7: edits to existing files run on their live branch: report-generator offers a quiz; offer failure never fails it |
 | `transcript-quiz-word-blank.test.js` | A word_blank never costs the child the question: the blank is inferred from the stem when the spec names none |
+| `transcript-quiz-young-class-wiring.test.js` | (unmapped) |
 | `video-quiz-join-lock-env.test.js` | VIDEO_QUIZ_JOIN_LOCK_SECS shortens the one-join-per-minute class-link lock for test lanes; unset stays 60 s |
 | `video-quiz-report-dual-language.test.js` | bd-mg9c7.27: class report reads in the teacher's language and quotes questions in the quiz's language (dual language) |
 | `video-quiz-reuse-open-run.test.js` | (unmapped) |
@@ -306,4 +314,4 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - (none)
 
 ## Related (all, generated)
-- docs: `bot/shared/services/monitoring/CLAUDE.md`? · `bot/shared/services/queue/CLAUDE.md`? · `bot/shared/services/quiz/providers/CLAUDE.md`? · `bot/vendor/lp-v9/SYNC.md`? · `bot/vendor/lp-v9/diagrams/CLAUDE.md`? · `bot/vendor/lp-v9/diagrams/lib/CLAUDE.md`? · `bot/vendor/lp-v9/diagrams/types/CLAUDE.md`? · `docs/student-mode.md`? · `infrastructure/templates/drafts/README.md`? · `scripts/qa/render-matrix/CLAUDE.md`? · `tests/CLAUDE.md`?
+- docs: `bot/shared/services/monitoring/CLAUDE.md`? · `bot/shared/services/quiz/providers/CLAUDE.md`? · `bot/vendor/lp-v9/SYNC.md`? · `bot/vendor/lp-v9/diagrams/CLAUDE.md`? · `bot/vendor/lp-v9/diagrams/lib/CLAUDE.md`? · `bot/vendor/lp-v9/diagrams/types/CLAUDE.md`? · `docs/student-mode.md`? · `infrastructure/templates/drafts/README.md`? · `scripts/qa/render-matrix/CLAUDE.md`? · `tests/CLAUDE.md`?

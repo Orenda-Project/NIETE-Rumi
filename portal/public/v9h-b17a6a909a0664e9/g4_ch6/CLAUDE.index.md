@@ -14,6 +14,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g4_ch6_English_seg6.v9.html` | Hosted v9 lesson page G4 English ch6 seg6 (en): Grammar: Comparatives/Superlatives + Present Verbs Party |
 | `g4_ch6_English_seg7.v9.html` | Hosted v9 lesson page G4 English ch6 seg7 (en): Write: Design Your Dream World Poster (draft & edit) |
 | `g4_ch6_English_seg8.v9.html` | Hosted v9 lesson page G4 English ch6 seg8 (en): Write & Create: Reporter's Spotlight (news report) |
+| `g4_ch6_Islamiat_seg1.v9.html` | (unmapped) |
 | `g4_ch6_Maths_seg1.v9.html` | Hosted v9 lesson page G4 Math ch6 seg1 (en): Reading & writing decimals to 3 places; place value |
 | `g4_ch6_Maths_seg10.v9.html` | Hosted v9 lesson page G4 Math ch6 seg10 (en): Real-world decimal word problems |
 | `g4_ch6_Maths_seg11.v9.html` | Hosted v9 lesson page G4 Math ch6 seg11 (en): Decimal word problems — practice (money & menus) |
@@ -31,8 +32,11 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g4_ch6_Science_seg1.v9.html` | (unmapped) |
 | `g4_ch6_Science_seg2.v9.html` | (unmapped) |
 | `g4_ch6_Science_seg3.v9.html` | (unmapped) |
+| `g4_ch6_Science_seg4.v9.html` | (unmapped) |
 | `g4_ch6_Science_seg5.v9.html` | (unmapped) |
 | `g4_ch6_Science_seg6.v9.html` | (unmapped) |
+| `g4_ch6_Science_seg8.v9.html` | (unmapped) |
+| `g4_ch6_Science_seg9.v9.html` | (unmapped) |
 | `g4_ch6_Urdu_seg1.v9.html` | Hosted v9 lesson page G4 Urdu ch6 seg1 (ur): نئے الفاظ — مشکل الفاظ کی پہچان |
 | `g4_ch6_Urdu_seg2.v9.html` | Hosted v9 lesson page G4 Urdu ch6 seg2 (ur): بلند خوانی — چینی لوک کہانی کا متن |
 | `g4_ch6_Urdu_seg3.v9.html` | Hosted v9 lesson page G4 Urdu ch6 seg3 (ur): تفہیم — عنوان، عناصر اور نتائج اخذ کرنا |

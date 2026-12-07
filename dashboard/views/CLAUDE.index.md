@@ -53,6 +53,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 ## Tests (all, generated)
 - `funnel.ejs` ← `scripts/app-funnel/test_funnel.py`?
 - `transcript.ejs` ← `portal/src/portal/lib/transcript.test.ts`?
+- `videos.ejs` ← `bot/tests/quiz/test-practice/videos.test.js`?
 
 ## Related (all, generated)
 - docs: `dashboard/CLAUDE.md`?

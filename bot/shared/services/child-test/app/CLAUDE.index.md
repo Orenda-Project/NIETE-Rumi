@@ -38,29 +38,29 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `words-prompt-switch.js` | (unmapped) |
 
 ## Who reads this (all, generated)
-- `add-child-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:63:2739d149`
-- `all-grades-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:60:c470a703`
-- `any-school-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:66:5dfe29a5`
-- `app-api.service.js` ← imported by `bot/shared/handlers/jugnu-command.js:126:4324bdc8` · `bot/shared/services/child-test/app/sa-api.service.js:77:83955dcf` · `bot/shared/services/child-test/app/sa-review.service.js:19:6a7c12b1`
-- `block-history.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:55:b5dfe4f9`
+- `add-child-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:64:2739d149`
+- `all-grades-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:61:c470a703`
+- `any-school-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:67:5dfe29a5`
+- `app-api.service.js` ← imported by `bot/shared/handlers/jugnu-command.js:126:4324bdc8` · `bot/shared/services/child-test/app/sa-api.service.js:78:83955dcf` · `bot/shared/services/child-test/app/sa-review.service.js:19:6a7c12b1`
+- `block-history.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:56:b5dfe4f9`
 - `ceiling-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:129:eaf3bd9a`
 - `child-only-answer-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:128:e861eeac`
-- `coach-last-word-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:120:6ae06b45` · `bot/shared/services/child-test/app/sa-api.service.js:64:317cbf62`
-- `coach-name-guard-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:71:5092edf4`
-- `dash-filters-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:68:933586b9`
-- `end-test-restart-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:67:bf703b11`
-- `hide-practice-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:69:b58a64a9`
+- `coach-last-word-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:120:6ae06b45` · `bot/shared/services/child-test/app/sa-api.service.js:65:317cbf62`
+- `coach-name-guard-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:72:5092edf4`
+- `dash-filters-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:69:933586b9`
+- `end-test-restart-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:68:bf703b11`
+- `hide-practice-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:70:b58a64a9`
 - `letter-gate-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:123:78c8282b`
-- `level-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:72:c5a4dba5`
-- `mcq-switch.js` ← imported by `bot/shared/services/child-test/sa-store.js:221:a7228eb8` · `bot/shared/services/child-test/sa/score.js:130:55ca8896` · `bot/shared/services/child-test/app/sa-api.service.js:73:a40d0d62`
+- `level-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:73:c5a4dba5`
+- `mcq-switch.js` ← imported by `bot/shared/services/child-test/sa-store.js:221:a7228eb8` · `bot/shared/services/child-test/sa/score.js:130:55ca8896` · `bot/shared/services/child-test/app/sa-api.service.js:74:a40d0d62`
 - `no-echo-ur-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:127:29bc353b`
-- `per-visit-switch.js` ← imported by `bot/shared/services/child-test/app/app-api.service.js:307:c74394e6` · `bot/shared/services/child-test/app/sa-api.service.js:61:7ef79205`
-- `practice-first-switch.js` ← imported by `bot/shared/services/child-test/conversation/context.js:14:53582a8a` · `bot/shared/services/child-test/app/sa-api.service.js:70:c91ae99c`
-- `practice-only-switch.js` ← imported by `bot/shared/services/child-test/app/app-api.service.js:83:0b89114b` · `bot/shared/services/child-test/app/sa-api.service.js:65:38022a6f`
-- `rdf-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:57:52e3beeb`
-- `rdf-w3-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:58:36a7eeb7`
-- `resume-repick-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:59:a5c58d0e`
-- `stop-rules-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:119:9b745876` · `bot/shared/services/child-test/app/sa-api.service.js:62:d22b901d`
+- `per-visit-switch.js` ← imported by `bot/shared/services/child-test/app/app-api.service.js:307:c74394e6` · `bot/shared/services/child-test/app/sa-api.service.js:62:7ef79205`
+- `practice-first-switch.js` ← imported by `bot/shared/services/child-test/conversation/context.js:14:53582a8a` · `bot/shared/services/child-test/app/sa-api.service.js:71:c91ae99c`
+- `practice-only-switch.js` ← imported by `bot/shared/services/child-test/app/app-api.service.js:83:0b89114b` · `bot/shared/services/child-test/app/sa-api.service.js:66:38022a6f`
+- `rdf-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:58:52e3beeb`
+- `rdf-w3-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:59:36a7eeb7`
+- `resume-repick-switch.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:60:a5c58d0e`
+- `stop-rules-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:119:9b745876` · `bot/shared/services/child-test/app/sa-api.service.js:63:d22b901d`
 - `story-minute-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:132:3fe60660`
 - `variant-wait-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:121:a813d896`
 - `voice-help-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:125:cbe3971d`
@@ -69,8 +69,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - env `CHILD_TEST_COACH_IDS` read at `bot/shared/services/child-test/app/app-api.service.js:81:7c1feadb`
 - env `CHILD_TEST_ENABLED` read at `bot/shared/services/child-test/app/app-api.service.js:53:b63ce370`
 - env `CHILD_TEST_R2_ENV` read at `bot/shared/services/child-test/app/app-api.service.js:58:882dfd55`
-- env `CHILD_TEST_SA_LINK_ONE_PHONE` read at `bot/shared/services/child-test/app/sa-api.service.js:1216:b78d313b`
-- env `CHILD_TEST_SA_SCORE_LATER` read at `bot/shared/services/child-test/app/sa-api.service.js:565:db6cf7d8`
+- env `CHILD_TEST_SA_LINK_ONE_PHONE` read at `bot/shared/services/child-test/app/sa-api.service.js:1220:b78d313b`
+- env `CHILD_TEST_SA_SCORE_LATER` read at `bot/shared/services/child-test/app/sa-api.service.js:569:db6cf7d8`
 - env `RAILWAY_ENVIRONMENT` read at `bot/shared/services/child-test/app/app-api.service.js:58:882dfd55`
 
 ## Tests (all, generated)

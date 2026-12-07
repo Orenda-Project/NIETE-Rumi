@@ -1,7 +1,7 @@
 # utils — Small shared helpers: language, logging, phone, SQS, rendering, text
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/utils kg=b41cc71ebff6 gen=7f7ce72866b7 overflow=688 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/utils kg=892fd5e61d0e gen=9c442bd2cb03 overflow=700 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `resolve-response-language.js` — which language a reply uses
@@ -20,9 +20,9 @@ Full index: `CLAUDE.index.md`
 | … | 50 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- `logger.js` ← imported by `bot/scripts/ab-tracker-cron.js:13:ec72845d` · `bot/shared/calls/call-forwarder.js:18:9949d551` (+729)
-- table `users` (written by `language-cache.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+222)
-- `structured-logger.js` ← imported by `bot/scripts/ab-tracker-cron.js:25:034a322d` · `bot/shared/handlers/exam-checker.handler.js:14:6565d9d3` (+205)
+- `logger.js` ← imported by `bot/scripts/ab-tracker-cron.js:13:ec72845d` · `bot/shared/calls/call-forwarder.js:18:9949d551` (+740)
+- table `users` (written by `language-cache.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
+- `structured-logger.js` ← imported by `bot/scripts/ab-tracker-cron.js:25:034a322d` · `bot/shared/config/quiz-build-switch.js:19:fada67b3` (+208)
 - … 122 more → `CLAUDE.index.md`
 
 ## Never (human)
@@ -33,7 +33,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/quiz/transcript-quiz-flow-endpoint.test.js` (logger.js, structured-logger.js, text-format.js)
 - `bot/tests/quiz/web-quiz/teacher-report-library-send.test.js` (html-to-pdf.js, logger.js, structured-logger.js)
-- … 587 more → `CLAUDE.index.md`
+- … 599 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `coaching`? · `debugging`? · `logging`? · `whatsapp-flows`?

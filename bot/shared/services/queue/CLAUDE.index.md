@@ -7,11 +7,13 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | path | purpose |
 |---|---|
 | `bullmq-queue.service.js` | BullMQ Redis queue driver with the same surface as the SQS driver, for AWS-free deployments |
+| `fresh-handback.js` | (unmapped) |
 | `index.js` | Selects the queue driver (sqs default or bullmq) from QUEUE_DRIVER for producers and workers |
 | `sqs-queue.service.js` | AWS SQS FIFO queue service for coaching, lesson plan and video jobs with dedup ids; used by sqs-worker |
 
 ## Who reads this (all, generated)
 - `bullmq-queue.service.js` ← imported by `bot/shared/services/queue/index.js:17:6dd34b59`
+- `fresh-handback.js` ← imported by `bot/workers/sqs-worker.js:38:628bd413` · `bot/shared/services/queue/sqs-queue.service.js:638:7c5ff07a`
 - `index.js` ← imported by `bot/shared/routes/homework-request-endpoint.js:26:12f2ae3c` · `bot/shared/services/assessment/assessment-request.service.js:152:75453fe6` · `bot/shared/services/coaching/coaching-job-queue.service.js:96:75453fe6` · `bot/shared/services/gb-lp-serving.service.js:101:99cbc821` (+23: `python3 kg/kg.py who-reads index.js`)
 - `sqs-queue.service.js` ← imported by `bot/shared/services/queue/index.js:26:72d57016`
 - env `AWS_ACCESS_KEY_ID` read at `bot/shared/services/queue/sqs-queue.service.js:58:b1d05116`
@@ -20,7 +22,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - env `BULLMQ_MAIN_QUEUE` read at `bot/shared/services/queue/bullmq-queue.service.js:41:9801981e`
 - env `BULLMQ_QUIZ_QUEUE` read at `bot/shared/services/queue/bullmq-queue.service.js:43:3d390258`
 - env `BULLMQ_VIDEO_QUEUE` read at `bot/shared/services/queue/bullmq-queue.service.js:42:e05f2f9c`
-- env `NODE_ENV` read at `bot/shared/services/queue/sqs-queue.service.js:802:d8e24952`
+- env `NODE_ENV` read at `bot/shared/services/queue/sqs-queue.service.js:811:d8e24952`
 - env `QUEUE_DRIVER` read at `bot/shared/services/queue/index.js:14:710952b9`
 - env `REDIS_URL` read at `bot/shared/services/queue/bullmq-queue.service.js:52:d78719e9`
 - env `SQS_DLQ_URL` read at `bot/shared/services/queue/sqs-queue.service.js:66:a5cf1989`
@@ -30,7 +32,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 
 ## Tests (all, generated)
 - `bullmq-queue.service.js` ← `tests/llm/cost-user-attribution.test.js` · `tests/queue/bullmq-queue.test.js` · `tests/queue/queue-driver-index.test.js` · `tests/queue/queue-driver-parity.test.js` · `tests/quiz/quiz-queue-uses-driver.test.js`
-- `index.js` ← `bot/tests/quiz/old-link-redirect.test.js` · `bot/tests/workers/quiz-queue-own-loop.test.js` · `tests/fflp/queue-worker.test.js` · `tests/fflp/seam-goldens.test.js` · `tests/lesson-plan-lifecycle/grounded-path.test.js` · `tests/lesson-plan-lifecycle/requeue-grounded.test.js` (+8: `python3 kg/kg.py who-reads bot/shared/services/queue/index.js`)
+- `fresh-handback.js` ← `tests/queue/bd-upejat-211-paper-handback-fresh.test.js`
+- `index.js` ← `bot/tests/quiz/old-link-redirect.test.js` · `bot/tests/workers/quiz-queue-own-loop.test.js` · `tests/fflp/queue-worker.test.js` · `tests/fflp/seam-goldens.test.js` · `tests/lesson-plan-lifecycle/grounded-path.test.js` · `tests/lesson-plan-lifecycle/requeue-grounded.test.js` (+9: `python3 kg/kg.py who-reads bot/shared/services/queue/index.js`)
 - `sqs-queue.service.js` ← `bot/tests/observe/bd-lh9c2-dedup-nonce-wired.test.js` · `bot/tests/observe/bd-rkofm-lang-toggle-dedup.test.js` · `bot/tests/observe/observe-debrief-requeue.test.js` · `bot/tests/qfix-class-link/generate-silent.test.js` · `bot/tests/qfix-class-link/round-boundaries.test.js` · `bot/tests/qfix-class-link/who-quiz-ready.test.js` (+48: `python3 kg/kg.py who-reads bot/shared/services/queue/sqs-queue.service.js`)
 
 ## Related (all, generated)

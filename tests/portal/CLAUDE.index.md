@@ -56,8 +56,10 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-33wxxi.4-principal-observation-reads.test.js` | (unmapped) |
 | `bd-33wxxi.4-principal-observe-gate.test.js` | (unmapped) |
 | `bd-33wxxi.9.1-principal-home-card.test.js` | (unmapped) |
+| `bd-4b0l9b-lp-fln-picker-flag.test.js` | (unmapped) |
 | `bd-4ryvw-android-certificate-file.test.js` | Pins bd-4ryvw: CertificateFile Capacitor plugin saves a certificate via MediaStore off the main thread, https only |
 | `bd-4ryvw-android-ci-sdk-licenses.test.js` | Pins bd-4ryvw: Android workflows avoid setup-android@v3, accept SDK licenses non-interactively, run Node 22+ |
+| `bd-5ctcm4-observe-lp-first-flag.test.js` | (unmapped) |
 | `bd-5gyspy.12-selected-tab-contrast.test.js` | Pins bd-5gyspy.12: child hub selected-tab label meets 4.5:1 contrast, read from the shipped wq stylesheets |
 | `bd-5gyspy.8-relay-late-answer.test.js` | Pins bd-5gyspy.8: a bot answer arriving after the portal's 504 does not throw ERR_HTTP_HEADERS_SENT in relayToBot |
 | `bd-5gyspy.9-10-db-client-timeouts.test.js` | Pins bd-5gyspy.9/.10: held pg client errors are handled and the DB-context budget follows the route budget |
@@ -67,6 +69,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-5rz1v.6.4-teacher-sees-observation.test.js` | Pins bd-5rz1v.6.4: a coach's sent observation appears in the teacher's coaching list and report routes |
 | `bd-5rz1v.6.5-my-analytics-sent-observations.test.js` | Pins bd-5rz1v.6.5: teacher /my-analytics counts a coach observation only once the coach has sent it |
 | `bd-644bcx-share-paper-id.test.js` | (unmapped) |
+| `bd-83qvad.2-relay-failure-logged.test.js` | (unmapped) |
 | `bd-97daxo.22-gb-school-without-emis.test.js` | (unmapped) |
 | `bd-9br45q-share-transient-retry.test.js` | (unmapped) |
 | `bd-aqotzx-class-check-history.test.js` | Pins bd-aqotzx: teacher DC history shows not-a-class recordings as Needs your answer / stopped, outside the numbers |
@@ -94,6 +97,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-fmf24g.7-teacher-attendance.test.js` | Pins bd-fmf24g.7 teacher attendance routes: classes, roster, mark (bot-relayed), day/month and .xlsx register |
 | `bd-fxk3t8-first-paint.test.js` | Pins bd-fxk3t8 server-side first paint: parallel /config flag reads and portal static cache headers |
 | `bd-fxk3t8-me.test.js` | Pins bd-fxk3t8 GET /me: same user as /dashboard without the count queries, 401 signed out, 500 on bad read |
+| `bd-fzyx0a-quiz-card-held-lesson.test.js` | (unmapped) |
 | `bd-hl4a4y-card-training-route.test.js` | (unmapped) |
 | `bd-jjcofw-coach-full-app-flag.test.js` | (unmapped) |
 | `bd-ma9jiy-recording-beats.test.js` | (unmapped) |
@@ -157,10 +161,13 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-v0toag.8-thing-to-try-step.test.js` | Pins bd-v0toag.8 PR3: thing-to-try.service carries the lesson-plan step so the teacher app opens at that heading |
 | `bd-v0toag.8-thing-to-try.test.js` | Pins bd-v0toag.8 PR2: GET /teacher/thing-to-try and POST /tap routes, switch and school-draw gates |
 | `bd-v0toag.80-cancel-keeps-reasons.test.js` | Pins bd-v0toag.80: Cancel on the C/D tell-my-coach page keeps ticked reasons as user_feedback and asks no coach |
+| `bd-vsel51-report-dispute-page.test.js` | (unmapped) |
+| `bd-vsel51-report-dispute-routes.test.js` | (unmapped) |
 | `bd-w0zbbe-holding-without-school.test.js` | (unmapped) |
 | `bd-w0zbbe-principal-observe-config.test.js` | (unmapped) |
 | `bd-xorfy-portal-visit-notice.test.js` | Pins bd-xorfy: portal visit booking/cancel asks the bot (observe-notice.service) to WhatsApp the teacher; outage-safe |
 | `bd-z3cadk-report-extras.test.js` | Pins bd-z3cadk report-extras: portal report shows Last time we asked, journey note, repeat-recording date |
+| `bd-zrdvmi.108-lp612-urdu-open-flag.test.js` | (unmapped) |
 | `bd-zrdvmi.70-download-pdf.test.js` | (unmapped) |
 | `capstone-submit-budget.test.js` | Pins bd-te5lae: written capstone submit gets a 120s+ route budget in middleware/timeout, marking deadline inside it |
 | `certificates-client.test.js` | Pins certificates.service client as a wire: posts session userId to bot, throws on outage or success:false |
@@ -229,6 +236,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `lp-feedback-route.test.js` | (unmapped) |
 | `lp-leader-bot-calls.test.js` | Pins bd-4joiqz: lp-catalogue and lp612 services tell the bot reader:leader for a coach, teacher calls unchanged |
 | `lp-leader-open.test.js` | Pins bd-4joiqz: a leader's lesson-plan open is not logged as a teacher's use, for K-5, 6-12 and FLN plans |
+| `lp-new-tags-route.test.js` | (unmapped) |
 | `lp-open-logging.test.js` | Pins bd-5rz1v.15: viewer open of a lesson plan writes one deduped niete_lp_opens row; 404 records none |
 | `lp-open-survey-trigger.test.js` | Pins bd-qvevax.2: a recorded viewer open asks the bot's internal API for the lesson-plan survey with only the open id |
 | `lp-own-unit-route.test.js` | (unmapped) |

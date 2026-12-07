@@ -20,7 +20,10 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g4_ch7_Maths_seg4.v9.html` | Hosted v9 lesson page G4 Math ch7 seg4 (en): Expressions — practice & 'think of a number' Discovery |
 | `g4_ch7_Maths_seg5.v9.html` | Hosted v9 lesson page G4 Math ch7 seg5 (en): Connect and Create: Pocket Money Management Project |
 | `g4_ch7_Science_seg1.v9.html` | (unmapped) |
+| `g4_ch7_Science_seg2.v9.html` | (unmapped) |
 | `g4_ch7_Science_seg4.v9.html` | (unmapped) |
+| `g4_ch7_Science_seg5.v9.html` | (unmapped) |
+| `g4_ch7_Science_seg6.v9.html` | (unmapped) |
 | `g4_ch7_Urdu_seg1.v9.html` | Hosted v9 lesson page G4 Urdu ch7 seg1 (ur): نئے الفاظ و ارکان سازی — مُستَقِل، کلیجا، دَھک |
 | `g4_ch7_Urdu_seg2.v9.html` | Hosted v9 lesson page G4 Urdu ch7 seg2 (ur): بلند خوانی — چوہے کی ڈائری (روزنامچہ) |
 | `g4_ch7_Urdu_seg3.v9.html` | Hosted v9 lesson page G4 Urdu ch7 seg3 (ur): تفہیم — گہرائی تک پہنچنا (خالی جگہ، صحیح/غلط، مختصر و تفصیلی) |

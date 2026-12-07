@@ -14,6 +14,9 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g3_ch10_English_seg6.v9.html` | Hosted v9 lesson page G3 English ch10 seg6 (en): A Trip to the Past with Pinky (past simple) |
 | `g3_ch10_English_seg7.v9.html` | Hosted v9 lesson page G3 English ch10 seg7 (en): Imagination Canvas + Connect and Create: Healthy Day / (+ more topics) |
 | `g3_ch10_GK_seg1.v9.html` | (unmapped) |
+| `g3_ch10_GK_seg2.v9.html` | (unmapped) |
+| `g3_ch10_GK_seg3.v9.html` | (unmapped) |
+| `g3_ch10_GK_seg4.v9.html` | (unmapped) |
 | `g3_ch10_Maths_seg1.v9.html` | Hosted v9 lesson page G3 Math ch10 seg1 (en): Units of mass: kilograms, grams, milligrams |
 | `g3_ch10_Maths_seg2.v9.html` | Hosted v9 lesson page G3 Math ch10 seg2 (en): Reading scales + measuring mass: Practice, Discovery + Skill Sharpener |
 | `g3_ch10_Maths_seg3.v9.html` | Hosted v9 lesson page G3 Math ch10 seg3 (en): Mass word problems: add & subtract (CUBES) |

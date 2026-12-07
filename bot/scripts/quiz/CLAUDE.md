@@ -1,7 +1,7 @@
 # quiz — Quiz and Challenge audio, language and kept-reading maintenance scripts
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/scripts/quiz kg=1ca5bf664d6c gen=54e2bbfcb53c overflow=16 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/scripts/quiz kg=1ca5bf664d6c gen=60f974d9afdd overflow=16 rendered=2026-12-07 kg.py=1.1.0 -->
 
 ## Entry points
 - `backfill-bank-quiz-audio.js` — pre-record library quiz clips
@@ -20,7 +20,7 @@ Full index: `CLAUDE.index.md`
 | … | 4 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `quizzes` (written by `restore-bank-recorded-voices.js`) ← read by `bot/scripts/quiz-teacher-edit-revert.js:72:2bad8432`? · `bot/shared/routes/quiz-flow-endpoint.js:229:2c6afb51`? (+74)
+- table `quizzes` (written by `restore-bank-recorded-voices.js`) ← read by `bot/scripts/quiz-teacher-edit-revert.js:72:2bad8432`? · `bot/shared/routes/quiz-flow-endpoint.js:229:2c6afb51`? (+75)
 - column `quizzes.meta` (written by `restore-bank-recorded-voices.js`) ← read by `bot/scripts/quiz-teacher-edit-revert.js:72:2bad8432` · `bot/shared/routes/teacher-report-internal.routes.js:255:3b7858e9` (+38)
 - table `quiz_questions` (written by `restore-bank-recorded-voices.js`) ← read by `bot/shared/services/first-touch/maker.bank.js:89:ec1258c5`? · `bot/shared/services/quiz/lp-quiz-cache.js:163:2421430e`? (+21)
 - … 7 more → `CLAUDE.index.md`
