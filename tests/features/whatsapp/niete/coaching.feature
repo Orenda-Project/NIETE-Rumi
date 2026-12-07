@@ -1520,7 +1520,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # bd-nfjhgl: the two labels were swapped (curriculum convention: 995 = assessment, 990 = revision).
     # lp-coaching/lp-selection-format.js. Unit: bot/tests/unit/lp-selection-format-segment-label.test.js.
 
-  @e2e @draft @config-gated @P1 @COA146
+  # @no-mock-driver: the FLN plan text is resolved by the portal server from its corpus, which the mock lane does not
+  # load. Web lane: @TC06 (teacher-coaching). Unit: tests/portal/bd-4b0l9b.1-fln-start-route.test.js
+  @e2e @draft @config-gated @unit-only @P1 @COA146
   Scenario: A recording started from an FLN plan is graded against that plan
     Given portal_lp_fln_picker is on for me and FLN lessons are on for me
     And I open a Reading Hour or Numeracy plan in the portal and tap "Start DC observation"

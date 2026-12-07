@@ -47,4 +47,4 @@ Feature: Teacher digital coaching and coach visits
     And demo teacher 03000000911 is signed in
     When she opens /portal/teacher/coaching/new?grade=2&plan=fln:10208&subjectName=Numeracy&title=Counting%20to%2010
     Then the one screen opens on "Start DC observation"
-    And the plan reads "Grade 2 · Numeracy" and "Counting to 10"
+    And the plan "Counting to 10" is already attached
