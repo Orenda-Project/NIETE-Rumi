@@ -48,3 +48,13 @@ Feature: Teacher digital coaching and coach visits
     When she opens /portal/teacher/coaching/new?grade=2&plan=fln:10208&subjectName=Numeracy&title=Counting%20to%2010
     Then the one screen opens on "Start DC observation"
     And the plan "Counting to 10" is already attached
+
+  @TC07
+  Scenario: Teacher app v2: an FLN plan she opened is listed in the Lesson plan tray
+    Given the teacher app v2 is on and the coach app v2 is off
+    And the FLN lesson-plan switch is on
+    And demo teacher 03000000911 is signed in
+    When she opens the FLN plan /portal/fln/p/10208
+    And she opens /portal/teacher/coaching/new?grade=2&subjectName=Numeracy
+    And she taps Lesson plan
+    Then the tray lists that FLN plan under her recent plans

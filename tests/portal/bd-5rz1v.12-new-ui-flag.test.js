@@ -185,7 +185,7 @@ describe('GET /config — features.newUi', () => {
       // The lesson plan in the app: the survey bar, real false unless portal_lp_feedback_bar names her.
       // bd-zrdvmi.108 — a Grade 6-12 plan in Urdu from its lesson page: a real false unless portal_lp612_urdu_open names her.
       'lp612UrduOpen',
-      // bd-4b0l9b (TASK-398) — FLN in the one lesson-plan picker: a real false unless portal_lp_fln_picker names her.
+      // bd-4b0l9b — FLN in the one lesson-plan picker: a real false unless portal_lp_fln_picker names her.
       'lpFeedbackBar', 'lpFlnPicker', 'lpMakeOwn', 'lpOwnGoalStart', 'lpOwnReviewer', 'lpOwnShelf',
       // bd-snkn32.59 (queue #165) — A whole unit: real false unless portal_lp_own_unit names her (with Make my own on).
       'lpOwnUnit',

@@ -3,7 +3,7 @@
 // Every page is checked by lib.visit: it settles where expected (not bounced to login), no uncaught page error,
 // no 5xx from the API, no error screen, and its own heading/content.
 'use strict';
-const { pagesScenario, asRole, visit, expect } = require('../lib.cjs');
+const { pagesScenario, asRole, setFlags, visit, expect } = require('../lib.cjs');
 
 // TC06: the FLN plan page's "Start DC observation" link carries plan=fln:<id>; the one screen opens with that plan attached.
 const FLN_LINK = '/portal/teacher/coaching/new?grade=2&plan=fln:10208&subjectName=Numeracy&title=Counting%20to%2010';
@@ -15,6 +15,28 @@ const tc06 = { id: 'TC06', title: 'Teacher app v2: an FLN plan opens Start DC ob
   return { role: 'teacher', mode: 'teacherV2', pages: [seen] };
 } };
 
+// TC07: with the FLN switch on, an FLN plan she opened is listed in Start DC observation's Lesson plan tray for her
+// Numeracy class (the tray keeps FLN plans only behind portal_lp_fln_picker; its title is the one the API names).
+const FLN_PLAN = '10208';
+const tc07 = { id: 'TC07', title: 'Teacher app v2: an FLN plan she opened is listed in the Lesson plan tray', run: async (page, ctx) => {
+  await asRole(page, ctx, 'teacher', 'teacherV2');
+  await setFlags(ctx, { portal_lp_fln_picker: true });
+  const plan = await visit(page, ctx, '/portal/fln/p/' + FLN_PLAN, { settle: '/portal/fln/p/' + FLN_PLAN });
+  let row = null;
+  for (let i = 0; i < 10 && !row; i++) {
+    const rows = await page.evaluate(async () => (await (await fetch('/api/portal/lesson-plans/recent?limit=20', { credentials: 'include' })).json()));
+    const list = Array.isArray(rows) ? rows : (rows.plans || rows.items || []);
+    row = list.find((r) => r.open && r.open.lane === 'fln' && String(r.open.planId) === FLN_PLAN && r.title) || null;
+    if (!row) await page.waitForTimeout(500);
+  }
+  expect(row, 'opening FLN plan ' + FLN_PLAN + ' left no named FLN row in her recent plans');
+  const link = '/portal/teacher/coaching/new?grade=2&subjectName=Numeracy';
+  const seen = await visit(page, ctx, link, { settle: '/portal/teacher/coaching/new', heading: /^Start DC observation$/ });
+  await page.getByRole('button', { name: /^Lesson plan/ }).first().click();
+  await page.getByRole('dialog').getByText(row.title, { exact: false }).first().waitFor({ timeout: 10000 });
+  return { role: 'teacher', mode: 'teacherV2', pages: [plan, seen] };
+} };
+
 const scenarios = [
   pagesScenario("TC01", "Teacher app v2: Digital Coaching lists her recent observations", "teacher", "teacherV2", [{ path: "/portal/teacher/coaching", heading: /^Digital Coaching$/ }, { path: "/portal/teacher/coaching/all", heading: /^Recent DC Observations/ }]),
   pagesScenario("TC02", "Teacher app v2: coach visits (Observations) open", "teacher", "teacherV2", [{ path: "/portal/teacher/observations", heading: /^Observations$/ }]),
@@ -22,6 +44,7 @@ const scenarios = [
   pagesScenario("TC04", "Teacher app v2: Start DC observation opens its one screen", "teacher", "teacherV2", [{ path: "/portal/teacher/coaching/new", heading: /^Start DC observation$/ }]),
   pagesScenario("TC05", "Teacher app v2: the link for a recording kept from WhatsApp opens the one screen", "teacher", "teacherV2", [{ path: "/portal/teacher/coaching/new?recording=whatsapp", heading: /^Start DC observation$/ }]),
   tc06,
+  tc07,
 ];
 
 module.exports = { feature: "teacher-coaching", spec: 'tests/features/web/teacher-coaching.feature', scenarios };

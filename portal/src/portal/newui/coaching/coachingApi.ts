@@ -2,6 +2,9 @@ import api from '../../services/api';
 import type { LibraryPick } from '../../lib/coachingSend';
 import type { LessonPlanUsed } from '../home/progressApi';
 import { PICKER_WORDS_EN, type PickerWords } from './pickerWords';
+import { readConfigShared } from '../../lib/useNewUi';
+import { sameSubjectName } from '../../lib/classKey';
+import { subjectIcon } from '../../teacher/ui/subjects';
 
 /**
  * bd-5rz1v.26 — Check and send's "Recent lesson plans": GET /api/portal/lesson-plans/recent
@@ -9,23 +12,42 @@ import { PICKER_WORDS_EN, type PickerWords } from './pickerWords';
  * across both grade bands. Each carries `open` — exactly what Coaching's lesson-plan pick takes.
  *
  * A shortcut, not a requirement: a failure is an empty list, and plans the catalogue no longer
- * has (`found: false`) are left out.
+ * has (`found: false`) are left out. A Reading Hour / Numeracy (FLN) plan is kept only while the FLN
+ * picker switch is on (the server checks it again when the recording starts); off or unread, it is left out.
  */
 export async function getRecentPlans(limit = 3): Promise<LessonPlanUsed[]> {
   try {
-    const { data } = await api.get('/lesson-plans/recent', { params: { limit } });
+    const [{ data }, flnOn] = await Promise.all([
+      api.get('/lesson-plans/recent', { params: { limit } }),
+      readConfigShared().then((c) => c?.features?.lpFlnPicker === true, () => false),
+    ]);
     const plans: LessonPlanUsed[] = Array.isArray(data?.plans) ? data.plans : [];
-    return plans.filter((p) => p && p.found === true && p.open && p.open.lane !== 'fln'); // bd-t7zk3t.12: no FLN coaching yet
+    return plans.filter((p) => p && p.found === true && p.open && (p.open.lane !== 'fln' || flnOn));
   } catch {
     return [];
   }
 }
 
-/** What the bot links the lesson to: a grades 1-5 lesson, or a grades 6-12 segment in its language. */
+/** What the bot links the lesson to: a grades 1-5 lesson, an FLN plan, or a grades 6-12 segment in its language. */
 export function pickOf(plan: LessonPlanUsed): LibraryPick {
   if (plan.open.lane === 'k5') return { lessonId: plan.open.lessonId };
-  if (plan.open.lane === 'fln') throw new Error('an FLN plan is not a coaching pick'); // getRecentPlans never returns one
+  if (plan.open.lane === 'fln') return { flnId: plan.open.planId };
   return { segmentId: plan.open.segmentId, lang: plan.open.lang === 'ur' ? 'ur' : 'en' };
+}
+
+/** The FLN subjects a class can use, by its subject's icon: Numeracy is Math, Reading Hour is English or Urdu. */
+const FLN_FAMILIES = new Set(['calc', 'en', 'ur']);
+
+/**
+ * Her recent plans for one class, at most three. A class plan matches grade and subject; an FLN plan has no grade
+ * (it is level-banded and opened by teachers of any grade), so it matches by subject alone.
+ * bd-1p5nkt: names compared in any script; an Urdu class no longer matches every Urdu-named plan.
+ */
+export function plansForClass(plans: LessonPlanUsed[], grade: number | null, subject: string): LessonPlanUsed[] {
+  const family = subjectIcon(subject);
+  return plans.filter((p) => (p.open.lane === 'fln'
+    ? FLN_FAMILIES.has(family) && subjectIcon(p.subject) === family
+    : p.grade === grade && sameSubjectName(p.subject, subject))).slice(0, 3);
 }
 
 /** A recent plan's chips: "Grade 4", "Science", "Day 3" (the grade in `words`' language; English by default). */

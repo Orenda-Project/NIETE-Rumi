@@ -3,7 +3,7 @@ import { render, screen, waitFor, cleanup, fireEvent, within } from "@testing-li
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 /**
- * bd-4b0l9b (TASK-398 part 1; Qurat-ul-ain, 7 Dec: "There's still a separate FLN box below the New Lesson Plan card")
+ * bd-4b0l9b (ICT review, 7 Dec: "There's still a separate FLN box below the New Lesson Plan card")
  * — the New lesson plan page itself. portal_lp_fln_picker on: no band; Grade 2 in the one picker lists Reading Hour ·
  * English, Reading Hour · Urdu and Numeracy with New, each to its lesson list. Off: the band, as today.
  * Network boundary only: `services/api` (axios), `fetch` (FLN + new tags) and /config.
