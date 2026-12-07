@@ -23,8 +23,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `runtime.browser.test.ts` | Tests classifyBrowser (runtime.ts): Capacitor app is native, WhatsApp in-app browser detected from UA (bd-fmf24g.30) |
 | `runtime.ts` | Runtime adapter: reads Capacitor, Vite env, location, feeds app-target.cjs; isNativeApp, isPortalTarget, classifyBrowser |
 | `slowBootNote.test.ts` | (unmapped) |
-| `staleBuild.test.ts` | (unmapped) |
-| `staleBuild.ts` | (unmapped) |
 | `textDir.ts` | latinDir/useTextDir: marks data strings with no Urdu as dir=ltr on Urdu pages so clamps and ellipsis work (bd-fmf24g.62) |
 | `urduLatin.test.tsx` | Guards that Urdu mode keeps the English font for Latin text: Arabic-only Nastaliq range, one English stack (index.css) |
 | `urduLeading.test.ts` | Reads index.css to pin Urdu line-height, clip-room and 13px minimum rules (bd-fmf24g.24); real check is urdu-fit/run.mjs |
@@ -43,9 +41,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `funnelTracking.ts` ← imported by `portal/src/components/FinalCTA.tsx:5:6b304a1d` · `portal/src/components/Hero.tsx:5:6b304a1d` · `portal/src/components/Navigation.tsx:6:6b304a1d` · `portal/src/hooks/useFunnelTracking.ts:6:755610e5` (+1: `python3 kg/kg.py who-reads funnelTracking.ts`)
 - `lazyPage.ts` ← imported by `portal/src/App.tsx:32:f8a16879` · `portal/src/portal/components/PortalLayout.tsx:2:52e3f833` · `portal/src/portal/pages/PortalDashboard.tsx:2:30d5645c` · `portal/src/portal/teacher/analytics/routes.tsx:3:a99d9950` (+12: `python3 kg/kg.py who-reads lazyPage.ts`)
 - `runtime.ts` ← imported by `portal/src/App.tsx:6:84711a37` · `portal/src/portal/coach/flow/track.ts:1:2abaa55e` · `portal/src/portal/coach/observe/trouble.ts:2:2abaa55e` · `portal/src/portal/components/AppLinkListener.tsx:3:2073a29f` (+24: `python3 kg/kg.py who-reads runtime.ts`)
-- `staleBuild.ts` ← imported by `portal/src/portal/teacher/assessment/NewPaperSteps.tsx:29:4ebf5f63`
 - `textDir.ts` ← imported by `portal/src/portal/newui/InnerBar.tsx:7:85f7d44b` · `portal/src/portal/newui/List.tsx:7:85f7d44b` · `portal/src/portal/teacher/TeacherPage.tsx:8:a8f6c61b` · `portal/src/portal/teacher/assessment/EditPages.tsx:5:0474b1dc` (+5: `python3 kg/kg.py who-reads textDir.ts`)
-- `utils.ts` ← imported by `portal/src/components/ui/alert-dialog.tsx:4:a05a987a` · `portal/src/components/ui/badge.tsx:4:a05a987a` · `portal/src/components/ui/button.tsx:5:a05a987a` · `portal/src/components/ui/card.tsx:3:a05a987a` (+272: `python3 kg/kg.py who-reads utils.ts`)
+- `utils.ts` ← imported by `portal/src/components/ui/alert-dialog.tsx:4:a05a987a` · `portal/src/components/ui/badge.tsx:4:a05a987a` · `portal/src/components/ui/button.tsx:5:a05a987a` · `portal/src/components/ui/card.tsx:3:a05a987a` (+270: `python3 kg/kg.py who-reads utils.ts`)
 - `whatsapp.ts` ← imported by `portal/src/components/FinalCTA.tsx:2:eff5b19a` · `portal/src/components/Hero.tsx:2:eff5b19a` · `portal/src/components/Navigation.tsx:2:eff5b19a` · `portal/src/pages/HowItWorks.tsx:2:eff5b19a` (+8: `python3 kg/kg.py who-reads whatsapp.ts`)
 - env `MODE` read at `portal/src/lib/lazyPage.ts:67:a41c959a`
 - env `PROD` read at `portal/src/lib/runtime.ts:53:cc7428bc`
@@ -60,9 +57,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `bootReads.ts` ← `portal/src/lib/bootReads.test.ts`
 - `firstScreen.ts` ← `portal/src/lib/firstScreen.test.ts`
 - `funnel-route.cjs` ← `tests/app-funnel/route-parity.test.js`
-- `lazyPage.ts` ← `portal/src/lib/lazyOptional.test.tsx` · `portal/src/lib/lazyPage.prefetch.test.ts` · `portal/src/lib/lazyPage.test.tsx` · `portal/src/portal/components/PortalLayout.notices.test.tsx` · `portal/src/portal/teacher/analytics/SchoolView.test.tsx` · `portal/src/portal/teacher/assessment/topicsStep.test.tsx` (+22: `python3 kg/kg.py who-reads portal/src/lib/lazyPage.ts`)
+- `lazyPage.ts` ← `portal/src/lib/lazyOptional.test.tsx` · `portal/src/lib/lazyPage.prefetch.test.ts` · `portal/src/lib/lazyPage.test.tsx` · `portal/src/portal/components/PortalLayout.notices.test.tsx` · `portal/src/portal/teacher/analytics/SchoolView.test.tsx` · `portal/src/portal/teacher/assessment/topicsStep.test.tsx` (+21: `python3 kg/kg.py who-reads portal/src/lib/lazyPage.ts`)
 - `runtime.ts` ← `portal/src/lib/runtime.browser.test.ts` · `portal/src/portal/coach/observe/ContinueOnWhatsApp.test.tsx` · `portal/src/portal/components/CertificatesPanel.test.tsx` · `portal/src/portal/lib/saveRecording.test.tsx` · `portal/src/portal/pages/PortalCurriculum.tab.test.tsx` · `portal/src/portal/pages/PortalCurriculum.viewer.test.tsx`
-- `staleBuild.ts` ← `portal/src/lib/staleBuild.test.ts`
 - `whatsapp.ts` ← `portal/src/lib/whatsapp.botNumber.test.tsx` · `portal/src/portal/auth/setup-link.test.tsx` · `portal/src/portal/coach/disagreements/CoachingBox.test.tsx` · `portal/src/portal/coach/disagreements/suggestion.test.ts` · `portal/src/portal/coach/observe/ContinueOnWhatsApp.test.tsx` · `portal/src/portal/coach/observe/ObservePage.whatsapp.test.tsx` (+5: `python3 kg/kg.py who-reads portal/src/lib/whatsapp.ts`)
 
 ## Related (all, generated)

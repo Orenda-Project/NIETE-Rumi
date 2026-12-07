@@ -18,8 +18,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g4_ch5_Islamiat_seg1.v9.html` | (unmapped) |
 | `g4_ch5_Islamiat_seg2.v9.html` | (unmapped) |
 | `g4_ch5_Islamiat_seg3.v9.html` | (unmapped) |
-| `g4_ch5_Islamiat_seg4.v9.html` | (unmapped) |
-| `g4_ch5_Islamiat_seg5.v9.html` | (unmapped) |
 | `g4_ch5_Maths_seg1.v9.html` | Hosted v9 lesson page G4 Math ch5 seg1 (en): Proper fractions, improper fractions & mixed numbers |
 | `g4_ch5_Maths_seg10.v9.html` | Hosted v9 lesson page G4 Math ch5 seg10 (en): Connect and Create: Cooking with Math! |
 | `g4_ch5_Maths_seg2.v9.html` | Hosted v9 lesson page G4 Math ch5 seg2 (en): Converting improper fractions to mixed numbers and back |
@@ -30,10 +28,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g4_ch5_Maths_seg7.v9.html` | Hosted v9 lesson page G4 Math ch5 seg7 (en): Dividing fractions (keep-change-flip) + multiplication maze |
 | `g4_ch5_Maths_seg8.v9.html` | Hosted v9 lesson page G4 Math ch5 seg8 (en): Real-world fraction word problems |
 | `g4_ch5_Maths_seg9.v9.html` | Hosted v9 lesson page G4 Math ch5 seg9 (en): Fraction word problems — practice |
-| `g4_ch5_SST_seg1.v9.html` | (unmapped) |
 | `g4_ch5_SST_seg2.v9.html` | (unmapped) |
 | `g4_ch5_Science_seg6.v9.html` | (unmapped) |
-| `g4_ch5_Science_seg7.v9.html` | (unmapped) |
 | `g4_ch5_Science_seg9.v9.html` | (unmapped) |
 | `g4_ch5_Urdu_seg1.v9.html` | Hosted v9 lesson page G4 Urdu ch5 seg1 (ur): نئے الفاظ — معنی کا اندازہ لگانا |
 | `g4_ch5_Urdu_seg2.v9.html` | Hosted v9 lesson page G4 Urdu ch5 seg2 (ur): ارکان سازی — دیے گئے الفاظ کی ارکان سازی |

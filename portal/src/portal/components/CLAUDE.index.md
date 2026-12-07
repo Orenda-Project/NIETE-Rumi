@@ -167,7 +167,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `Skeleton.tsx` ← imported by `portal/src/App.tsx:30:2648ae31` · `portal/src/portal/auth/AnalyticsLogin.tsx:8:e21a4d15` · `portal/src/portal/coach/card/CoachLanding.tsx:1:c2987858` · `portal/src/portal/coach/card/frame.tsx:5:c2987858` (+27: `python3 kg/kg.py who-reads Skeleton.tsx`)
 - `StatCard.tsx` ← imported by `portal/src/portal/pages/LeaderHome.tsx:7:273f3985` · `portal/src/portal/pages/LeaderTeacherDetail.tsx:6:273f3985` · `portal/src/portal/pages/PortalDashboard.tsx:16:a854d5cb`
 - `UrduAware.tsx` ← imported by `portal/src/portal/pages/PortalCoachingDetail.tsx:7:023eb6ee` · `portal/src/portal/components/ScoreBreakdown.tsx:20:8be957ab`
-- `lessonPlanSheetCopy.ts` ← imported by `portal/src/portal/coach/observe/ObservePrepare.tsx:7:58bf137b` · `portal/src/portal/coach/pages/RecordPlanButton.tsx:5:58bf137b` · `portal/src/portal/components/LessonPlanOpenRow.tsx:3:1f20c24c` · `portal/src/portal/components/LessonPlanSheet.tsx:4:1f20c24c`
+- `lessonPlanSheetCopy.ts` ← imported by `portal/src/portal/coach/pages/RecordPlanButton.tsx:5:58bf137b` · `portal/src/portal/components/LessonPlanOpenRow.tsx:3:1f20c24c` · `portal/src/portal/components/LessonPlanSheet.tsx:4:1f20c24c`
 - `stepMark.tsx` ← imported by `portal/src/portal/components/LessonPlanPage.tsx:2:37cb3e3d` · `portal/src/portal/components/LessonPlanViewer.tsx:7:bcbb0e1b`
 
 ## Tests (all, generated)

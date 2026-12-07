@@ -14,8 +14,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g1_ch10_English_seg6.v9.html` | Hosted v9 lesson page G1 English ch10 seg6 (en): Full Stops & Commas in a List (Punctuation) |
 | `g1_ch10_English_seg7.v9.html` | Hosted v9 lesson page G1 English ch10 seg7 (en): Topic/Opening Sentence & Starting with Capital Letters |
 | `g1_ch10_English_seg8.v9.html` | Hosted v9 lesson page G1 English ch10 seg8 (en): Pinky's Journal: Observe & Write Simple Sentences |
-| `g1_ch10_GK_seg5.v9.html` | (unmapped) |
-| `g1_ch10_GK_seg6.v9.html` | (unmapped) |
 | `g1_ch10_Maths_seg1.v9.html` | Hosted v9 lesson page G1 Maths ch10 seg1 (en): 2D Shapes: rectangle, square, circle, triangle (sides & corners) |
 | `g1_ch10_Maths_seg2.v9.html` | Hosted v9 lesson page G1 Maths ch10 seg2 (en): Shape Hunt & the 2D attribute table |
 | `g1_ch10_Maths_seg3.v9.html` | Hosted v9 lesson page G1 Maths ch10 seg3 (en): 2D Shapes: Skill Sharpener (name, match, identify) |

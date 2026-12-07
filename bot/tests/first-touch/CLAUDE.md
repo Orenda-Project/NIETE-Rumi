@@ -1,7 +1,7 @@
 # first-touch — Tests for one door, quiz maker and teacher home, with recorded goldens
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/tests/first-touch kg=46a735f71ca0 gen=bae4a6363a92 overflow=55 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/tests/first-touch kg=cb7e88f9677c gen=745afb4b482f overflow=54 rendered=2026-10-29 kg.py=1.1.0 -->
 
 ## Entry points
 - `one-door-entry.test.js` — /quiz one reply, OFF compared to golden
@@ -22,7 +22,7 @@ Full index: `CLAUDE.index.md`
 | `maker.routes.test.js` | Tests the maker router: OFF answers 404 off:true, ON pages, other token kinds, step route, mount wrapper |
 | `maker-fallback.test.js` | Tests the maker cta refused-send fallback: one counted reply, 20-point buttons, each button opens today's entry |
 | `maker.cards.assessment-door.test.js` | Pins that the maker Test-paper card word reaches openAssessmentFlow exactly once through the real text handler |
-| … | 72 more → `CLAUDE.index.md` |
+| … | 71 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

@@ -1,7 +1,7 @@
 # training — Tests teacher training: levels, quizzes, exams, certificates, I-SAPS and portal routes
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=tests/training kg=577888784ae1 gen=3c1f690d0f99 overflow=92 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=tests/training kg=18602b552e74 gen=e99e900821ca overflow=90 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `portal-grand-quiz.test.js` — portal level-exam endpoints; `quiz-delivery` tests list WhatsApp side
@@ -21,7 +21,7 @@ Full index: `CLAUDE.index.md`
 | `bd-r2uzg1-10-one-level-number.test.js` | (unmapped) |
 | `bd-w2daa-8-fewer-bubbles.test.js` | bd-w2daa.8: Teacher Training merges verdict and next question into fewer billed WhatsApp sends, same words |
 | `capstone*` | 4 files; most used `capstone-reachable.test.js`: bd-2472/2473/2474: the capstone is offered after the last quizzed module of a Beacon House level; no dead end |
-| … | 137 more → `CLAUDE.index.md` |
+| … | 135 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

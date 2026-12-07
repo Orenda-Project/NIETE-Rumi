@@ -1,7 +1,7 @@
 # g2_ch5 — Hosted v9 pages, Grade 2 chapter 5 (20 segs: English 7, Math 7, Urdu 6)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g2_ch5 kg=d1b550a019ce gen=a64df37129a0 overflow=9 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g2_ch5 kg=7fafdc6253b2 gen=04b33f9c9aae overflow=9 rendered=2026-10-29 kg.py=1.1.0 -->
 
 ## Entry points
 - `g2_ch5_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -18,7 +18,6 @@ Full index: `CLAUDE.index.md`
 | `g2_ch5_English_seg5.v9.html` | Hosted v9 lesson page G2 English ch5 seg5 (en): Grammar Playground: Describing Words & Commas/Joining Words |
 | `g2_ch5_English_seg6.v9.html` | Hosted v9 lesson page G2 English ch5 seg6 (en): Imagination Canvas: Rhyme & Cartoon Conversations |
 | `g2_ch5_English_seg7.v9.html` | Hosted v9 lesson page G2 English ch5 seg7 (en): Connect and Create: My Kite Day Story |
-| `g2_ch5_Islamiat_seg1.v9.html` | (unmapped) |
 | `g2_ch5_Maths_seg1.v9.html` | Hosted v9 lesson page G2 Math ch5 seg1 (en): Skip Counting in 3s and 4s (repeated addition -> tables) |
 | `g2_ch5_Maths_seg2.v9.html` | Hosted v9 lesson page G2 Math ch5 seg2 (en): Skip Counting in 5s, 10s and 100s |
 | `g2_ch5_Maths_seg3.v9.html` | Hosted v9 lesson page G2 Math ch5 seg3 (en): Skip-Counting Practice + Arrays (Array City) + Skill Sharpener |

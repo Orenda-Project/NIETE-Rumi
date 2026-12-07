@@ -1,7 +1,6 @@
 # monitoring — Lesson-plan health (hourly) and quiz-funnel (2-hourly) watcher alerts to operators
-Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/monitoring kg=c352d4f4a123 gen=7dc1530a62b8 overflow=2 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/monitoring kg=68c018862226 gen=067dac020873 overflow=0 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `lesson-plan-health.service.js` — reads lesson_plan_requests, alerts when unhealthy
@@ -19,10 +18,9 @@ Full index: `CLAUDE.index.md`
 
 ## Who reads this (generated)
 - `quiz-funnel-watch.service.js` ← imported by `bot/scripts/quiz-funnel-watch.js:59:ba7c8c89` · `bot/shared/services/ab-tracker/ab-tracker-rollup.service.js:158:02370cee` (+9)
-- `lesson-plan-health.service.js` ← imported by `bot/shared/routes/internal-api.routes.js:1485:02e8fa18` · `bot/workers/sqs-worker.js:1949:972f943e`
-- `prod-incident-watch.service.js` ← imported by `bot/workers/sqs-worker.js:1830:7723305a` · `bot/scripts/prod-incident-watch.js:176:60d1b23c`
+- `lesson-plan-health.service.js` ← imported by `bot/shared/routes/internal-api.routes.js:1476:02e8fa18` · `bot/workers/sqs-worker.js:1922:972f943e`
+- `prod-incident-watch.service.js` ← imported by `bot/workers/sqs-worker.js:1803:7723305a` · `bot/scripts/prod-incident-watch.js:176:60d1b23c`
 - `web-quiz-voice-watch.service.js` ← imported by `bot/workers/web-quiz-voice-watch-schedule.js:15:b69a8ddc`
-- env read here: `LP_HEALTH_LINK_CHECK`
 
 ## Never (human)
 - lesson_plan_requests is also read by `bot/shared/services/teacher-state.service.js:93` (who-reads); keep column names
@@ -33,7 +31,8 @@ Full index: `CLAUDE.index.md`
 - `tests/lesson-plan-lifecycle/health-check.test.js` (lesson-plan-health.service.js)
 - `tests/lesson-plan-lifecycle/health-tick-cadence.test.js` (lesson-plan-health.service.js)
 - `tests/quiz/quiz-funnel-watch-evening-round.test.js` (quiz-funnel-watch.service.js)
-- … 2 more → `CLAUDE.index.md`
+- `tests/quiz/quiz-funnel-watch-owed.test.js` (quiz-funnel-watch.service.js)
+- `tests/quiz/quiz-funnel-watch.test.js` (quiz-funnel-watch.service.js)
 
 ## Related (generated)
 - docs: `bot/shared/services/CLAUDE.md`? · `docs/monitoring.md`? · `docs/quiz-telemetry.md`?

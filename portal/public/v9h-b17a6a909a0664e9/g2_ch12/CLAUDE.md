@@ -1,7 +1,7 @@
 # g2_ch12 — Hosted v9 pages, Grade 2 chapter 12 (18 segs: English 7, Math 5, Urdu 6)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g2_ch12 kg=5a1a94c14605 gen=8de7d6e831d1 overflow=8 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g2_ch12 kg=ba4e4a0629c8 gen=33fe7bcddf24 overflow=7 rendered=2026-10-29 kg.py=1.1.0 -->
 
 ## Entry points
 - `g2_ch12_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -18,11 +18,11 @@ Full index: `CLAUDE.index.md`
 | `g2_ch12_English_seg5.v9.html` | Hosted v9 lesson page G2 English ch12 seg5 (en): Grammar Playground: Tenses & Transitional Words |
 | `g2_ch12_English_seg6.v9.html` | Hosted v9 lesson page G2 English ch12 seg6 (en): Imagination Canvas: Writing a Rhyming Poem |
 | `g2_ch12_English_seg7.v9.html` | Hosted v9 lesson page G2 English ch12 seg7 (en): Connect and Create: Sharing Story & Evils Escape Maze |
-| `g2_ch12_GK_seg1.v9.html` | (unmapped) |
 | `g2_ch12_Maths_seg1.v9.html` | Hosted v9 lesson page G2 Math ch12 seg1 (en): Reading & Writing Time — o'clock, quarter past/to, half (+ more topics) |
 | `g2_ch12_Maths_seg2.v9.html` | Hosted v9 lesson page G2 Math ch12 seg2 (en): Reading Time Consolidation — Maze + Skill Sharpener |
 | `g2_ch12_Maths_seg3.v9.html` | Hosted v9 lesson page G2 Math ch12 seg3 (en): Showing Time — Drawing Hands on an Analogue Clock |
-| … | 8 more → `CLAUDE.index.md` |
+| `g2_ch12_Maths_seg4.v9.html` | Hosted v9 lesson page G2 Math ch12 seg4 (en): Calendar — the Solar Calendar (days, weeks, months) |
+| … | 7 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

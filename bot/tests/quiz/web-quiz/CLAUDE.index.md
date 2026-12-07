@@ -13,8 +13,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `__snapshots__/` | → (not mapped: excluded; 13 files) |
 | `all-grades-shelves.test.js` | bd-5gyspy.5: no grade forbids anything on any shelf; stories, videos, games show every grade, grade only a default |
 | `backfill-video-language.test.js` | Pins scripts/web-quiz/backfill-video-language: student_videos.language from lesson quiz, NULL rows only, dry-run default |
-| `bd-safqef-answered-finish.test.js` | (unmapped) |
-| `bd-safqef-read-page-finish.test.js` | (unmapped) |
 | `bind-way-back.test.js` | Pins web_quiz_bind_way_back "Keep my place": each JUGNU- binder outcome answers chat once, with a way back |
 | `challenge-bank-v4.test.js` | Pins Challenge bank v4 registry: v3 bank bytes and item-bank.js exports unchanged, passage dir and registry seed SQL |
 | `challenge-calibration.test.js` | Pins the monthly Challenge calibration job that only proposes: equating links, item estimates, never sets status |
@@ -171,7 +169,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `web-quiz-card-fold.test.js` | Pins finish() card_fold for a class child's own run under web_quiz_home_v3, and the card Home row via POST /hubdoor |
 | `web-quiz-card-image.test.js` | Pins web_quiz_card_v3 finish-card server half: sealed card token, 1200x630 picture and shared link facts over HTTP |
 | `web-quiz-card-ready.test.js` | Pins web_quiz_card_ready: a minted token is marked and its picture and page facts are stored in the stories bucket |
-| `web-quiz-card-share-arm.test.js` | (unmapped) |
 | `web-quiz-card.test.js` | Pins the Jugnu card on the scorecard: jugnu_card for a class child's own grade 2-5 run, POST /hubdoor mints the link |
 | `web-quiz-challenge-budget.test.js` | Pins the read-aloud daily cap web_quiz_challenge_daily_reads (default 500): menu falls back, 429 enough_for_today |
 | `web-quiz-challenge-comp-race.test.js` | Pins that a late-landing checked score cannot overwrite a tap's meta.comp tally (two meta writers race on one run row) |
@@ -362,7 +359,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `web-quiz-one-voice-say-as.test.js` | Pins that Urdu words a voice would misread are spelled for the voice only (web-quiz-ur-say.js), page text unchanged |
 | `web-quiz-one-voice-short-clip.test.js` | Pins that a plan's loudness_lufs levels short clips too (loudnorm gain with a peak ceiling) |
 | `web-quiz-one-voice.test.js` | Pins web quiz audio: one voice per language, configurable bucket, readable keys, recording kill switch and daily cap |
-| `web-quiz-own-resume.test.js` | (unmapped) |
 | `web-quiz-pack-flag.test.js` | Pins web_quiz_pack: hub JSON says pack true only on stored JSON true, on every hub answer including locked |
 | `web-quiz-pack-waves.test.js` | Pins that web_quiz_pack adds no DB round trip or settings read to the kid hub (rides one batched read, +0) |
 | `web-quiz-page-boot.test.js` | Pins web_quiz_page_boot: page switches are warmed at process start so a fresh process's first page reads none |
@@ -401,7 +397,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `web-quiz-share-card-a.test.js` | Pins web_quiz_share_card_a: the share token is marked and the picture is design A from web-quiz-card-a.js |
 | `web-quiz-share-card-ink.test.js` | Pins that Urdu text on share pictures is never clipped (overhanging strokes, line-height 2+ on finish card) |
 | `web-quiz-share-data.test.js` | Pins web_quiz_share_data: finish score, stars, words and badge read from server rows at mint and sealed into the token |
-| `web-quiz-share-joined-arm.test.js` | (unmapped) |
 | `web-quiz-share-joined.test.js` | Pins web_quiz_share_joined: the sharer hears 'A friend joined Jugnu from your card!' via the card's short id |
 | `web-quiz-share-lang-score.test.js` | Pins three share fixes (first-score after replay, language, score) each behind its own default-off switch |
 | `web-quiz-share-name-bidi.test.js` | Pins web_quiz_share_name_bidi: the challenger is named the same way on Urdu and English pages |

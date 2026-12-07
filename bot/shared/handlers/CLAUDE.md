@@ -1,7 +1,7 @@
 # handlers — Inbound WhatsApp message handlers and slash-command doors
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/handlers kg=acc8437072cd gen=7ea56a1ad2e2 overflow=209 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/handlers kg=e6f4f46e2fde gen=7102777e4892 overflow=209 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `text-message.handler.js` — main text router
@@ -19,10 +19,10 @@ Full index: `CLAUDE.index.md`
 | … | 17 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `flow-response.handler.js` (+1)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+224)
-- table `coaching_sessions` (written by `text-message.handler.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
+- table `users` (written by `flow-response.handler.js` (+2)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
+- table `coaching_sessions` (written by `text-message.handler.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+106)
 - column `users.phone_number` (written by `observe-visit-flow.handler.js`) ← read by `bot/shared/calls/call-context.repo.js:37:2b4c151c` · `bot/shared/database/queries.js:106:fef21f32` (+102)
-- … 57 more → `CLAUDE.index.md`
+- … 58 more → `CLAUDE.index.md`
 
 ## Never (human)
 - child-test.handler stays inert unless CHILD_TEST_ENABLED=true (child-test.handler.js:7)
@@ -31,7 +31,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/first-touch/maker.cards.assessment-door.test.js` (exam-checker.handler.js, lesson-plan-v2.handler.js, text-message.handler.js)
 - `tests/child-test/L4/media-claim.test.js` (child-test.handler.js, image-message.handler.js, voice-message.handler.js)
-- … 149 more → `CLAUDE.index.md`
+- … 148 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `reading-assessment`? · `registration`? · `whatsapp-flows`?

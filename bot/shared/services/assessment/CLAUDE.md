@@ -1,7 +1,7 @@
 # assessment — Assessment (exam paper) generator: textbook pages to marked, rendered papers
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/assessment kg=0d324c185b29 gen=83ba0721e721 overflow=979 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/assessment kg=c5719cbecf45 gen=353a1d7fd5a4 overflow=962 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `assessment-orchestrator.service.js` — runs a queued request end to end (generate, render, deliver)
@@ -18,13 +18,12 @@ Full index: `CLAUDE.index.md`
 | `patterns/` | Board-pattern definitions (FDE grades 1, 2, 5) as frozen data → `patterns/CLAUDE.md` |
 | `slo-map/` | (no description yet) → `slo-map/CLAUDE.md` |
 | `subject-config/` | (no description yet) → `subject-config/CLAUDE.md` |
-| `topics/` | Curriculum-matrix rows to the tickable topics of a chapter; pure grouping → `topics/CLAUDE.md` |
-| … | 236 more → `CLAUDE.index.md` |
+| … | 232 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - `fde-near-repeats.js` ← imported by `bot/shared/services/assessment/fde-answer-repeats.js:39:cc246831` · `bot/shared/services/assessment/fde-concept-caps.js:16:3a65e219` (+26)
 - `assessment-paper.renderer.js` ← imported by `bot/scripts/assessment/backfill-paper-versions.js:103:10ace4e3` · `bot/shared/routes/assessment-gen-endpoint.js:810:7568e5aa` (+11)
-- … 259 more → `CLAUDE.index.md`
+- … 252 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Don't pick the renderer or file extension outside assessment-format.js (assessment-format.js:3-6)
@@ -34,7 +33,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/assessment/fde-v37-science-r2.test.js` (fde-circuit-frame.js, fde-layout.js, fde-science-keys.js, fde-science-r2.js, fde-science-repeats.js, fde-science-shared-facts.js, marking-scheme.js)
 - `tests/assessment/fde-r6s2.test.js` (assessment-generation.service.js, assessment-paper-fde.renderer.js, assessment-selection.js, fde-layout.js, marking-scheme.js, maths-check.js)
-- … 510 more → `CLAUDE.index.md`
+- … 500 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/CLAUDE.md`? · `todo.md`?

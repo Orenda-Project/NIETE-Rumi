@@ -1,7 +1,7 @@
 # g5_ch4 — Hosted v9 pages, Grade 5 chapter 4 (24 segs: English 7, Math 10, Urdu 7)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g5_ch4 kg=fb29108abb15 gen=d12030af2d40 overflow=14 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g5_ch4 kg=194e14921ee8 gen=fb9cbf0641c1 overflow=14 rendered=2026-11-27 kg.py=1.1.0 -->
 
 ## Entry points
 - `g5_ch4_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -18,7 +18,6 @@ Full index: `CLAUDE.index.md`
 | `g5_ch4_English_seg5.v9.html` | Hosted v9 lesson page G5 English ch4 seg5 (en): Grammar Playground: Word Jumble/Anagrams + The Trouble (+ more topics) |
 | `g5_ch4_English_seg6.v9.html` | Hosted v9 lesson page G5 English ch4 seg6 (en): Imagination Canvas: Abbreviation Exploration + Syllable (+ more topics) |
 | `g5_ch4_English_seg7.v9.html` | Hosted v9 lesson page G5 English ch4 seg7 (en): Connect and Create: Write a Short Speech |
-| `g5_ch4_Islamiat_seg3.v9.html` | (unmapped) |
 | `g5_ch4_Maths_seg1.v9.html` | Hosted v9 lesson page G5 Math ch4 seg1 (en): Divisibility rules for 7 and 11 |
 | `g5_ch4_Maths_seg10.v9.html` | Hosted v9 lesson page G5 Math ch4 seg10 (en): Connect & Create: Math-Builder Game |
 | `g5_ch4_Maths_seg2.v9.html` | Hosted v9 lesson page G5 Math ch4 seg2 (en): Prime & composite numbers + divisibility consolidation |

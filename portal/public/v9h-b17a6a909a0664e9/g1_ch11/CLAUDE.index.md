@@ -14,7 +14,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g1_ch11_English_seg6.v9.html` | Hosted v9 lesson page G1 English ch11 seg6 (en): Action Words & Simple Present Verbs (habitual actions) |
 | `g1_ch11_English_seg7.v9.html` | Hosted v9 lesson page G1 English ch11 seg7 (en): Opening-Sentence Challenge & Dictation Time |
 | `g1_ch11_English_seg8.v9.html` | Hosted v9 lesson page G1 English ch11 seg8 (en): Short Sentences & Personal Info, Storyboard (+ more topics) |
-| `g1_ch11_GK_seg1.v9.html` | (unmapped) |
 | `g1_ch11_Maths_seg1.v9.html` | Hosted v9 lesson page G1 Maths ch11 seg1 (en): Patterns Are Everywhere - what repeats & what comes next |
 | `g1_ch11_Maths_seg2.v9.html` | Hosted v9 lesson page G1 Maths ch11 seg2 (en): Spot & Sort Patterns; match by shape |
 | `g1_ch11_Maths_seg3.v9.html` | Hosted v9 lesson page G1 Maths ch11 seg3 (en): What Comes Next? - identify & extend the pattern |

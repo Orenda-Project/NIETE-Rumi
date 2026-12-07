@@ -13,7 +13,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g2_ch12_English_seg5.v9.html` | Hosted v9 lesson page G2 English ch12 seg5 (en): Grammar Playground: Tenses & Transitional Words |
 | `g2_ch12_English_seg6.v9.html` | Hosted v9 lesson page G2 English ch12 seg6 (en): Imagination Canvas: Writing a Rhyming Poem |
 | `g2_ch12_English_seg7.v9.html` | Hosted v9 lesson page G2 English ch12 seg7 (en): Connect and Create: Sharing Story & Evils Escape Maze |
-| `g2_ch12_GK_seg1.v9.html` | (unmapped) |
 | `g2_ch12_Maths_seg1.v9.html` | Hosted v9 lesson page G2 Math ch12 seg1 (en): Reading & Writing Time — o'clock, quarter past/to, half (+ more topics) |
 | `g2_ch12_Maths_seg2.v9.html` | Hosted v9 lesson page G2 Math ch12 seg2 (en): Reading Time Consolidation — Maze + Skill Sharpener |
 | `g2_ch12_Maths_seg3.v9.html` | Hosted v9 lesson page G2 Math ch12 seg3 (en): Showing Time — Drawing Hands on an Analogue Clock |

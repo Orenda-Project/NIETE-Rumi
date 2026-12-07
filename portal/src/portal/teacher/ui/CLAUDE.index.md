@@ -48,8 +48,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `ListRow.urdu.test.tsx` | Pins that ListRow's Urdu stacked prefix does not spill the fixed 52px lead box (bd-fmf24g.25) |
 | `NoticeIcon.tsx` | Round feature icon used by notices: the banner and Home's Ready for you |
 | `NumberField.tsx` | Open digits-only number box (no stepper) normalising Urdu and Arabic-Indic digits via digits.ts |
-| `PickerExtraCell.test.tsx` | (unmapped) |
-| `PickerExtraCell.tsx` | (unmapped) |
 | `ProgressSteps.test.tsx` | Pins ProgressSteps: steps from real stages, 'n of N' heading, done/current states (COMPONENTS.md section 6) |
 | `ProgressSteps.tsx` | White card showing where a report is up to, with heading, n of N and per-stage steps |
 | `README.md` | Developer guide to the teacher UI kit: component catalogue, rules (start/end, motion-safe, 56px) and Urdu notes |
@@ -125,7 +123,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `ChoiceChips.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:53:49b45f05`
 - `ChoicePair.tsx` ← imported by `portal/src/portal/teacher/ui/RecordUploadPair.tsx:7:1b5f567c` · `portal/src/portal/teacher/ui/index.ts:59:b4999a12`
 - `ChosenSoFar.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:42:a8555ea8`
-- `ClassPicker.tsx` ← imported by `portal/src/portal/fln/onePicker.ts:17:de469f20` · `portal/src/portal/teacher/ui/index.ts:32:3af811f9`
+- `ClassPicker.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:32:3af811f9`
 - `ConfirmTray.tsx` ← imported by `portal/src/portal/coach/pages/CoachRecord.tsx:7:03890d2d` · `portal/src/portal/components/coaching/coach/CoachRecorder.tsx:4:2494527e` · `portal/src/portal/newui/coaching/RecordPage.tsx:19:d8487683` · `portal/src/portal/teacher/ui/index.ts:21:fb5bbf29`
 - `DateRangeBar.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:34:1ee6444b`
 - `DayStrip.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:46:1fce5607`
@@ -141,7 +139,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `ListRow.tsx` ← imported by `portal/src/portal/teacher/help/HelpListPage.tsx:8:4ee478c1` · `portal/src/portal/teacher/home/activity/HomeActivity.tsx:9:993486e8` · `portal/src/portal/teacher/journey/JourneyPage.tsx:9:4ee478c1` · `portal/src/portal/teacher/ui/SelectField.tsx:6:471aaaa2` (+1: `python3 kg/kg.py who-reads ListRow.tsx`)
 - `NoticeIcon.tsx` ← imported by `portal/src/portal/teacher/ui/ReadyBanner.tsx:5:4c6fa82f` · `portal/src/portal/teacher/ui/ReadyCard.tsx:4:4c6fa82f` · `portal/src/portal/teacher/ui/index.ts:26:d52cf4fe`
 - `NumberField.tsx` ← imported by `portal/src/portal/teacher/assessment/ui.tsx:8:bb3c8758` · `portal/src/portal/teacher/ui/index.ts:61:8f227a6d`
-- `PickerExtraCell.tsx` ← imported by `portal/src/portal/teacher/ui/ClassPicker.tsx:16:eb59741d`
 - `ProgressSteps.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:37:33c6e500`
 - `RatingScale.tsx` ← imported by `portal/src/portal/coach/reports/FormV7.tsx:8:a5b7224f` · `portal/src/portal/coach/reports/V6Parts.tsx:6:a5b7224f` · `portal/src/portal/teacher/ui/index.ts:49:ad162453`
 - `ReadyBanner.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:23:fe81c62b`
@@ -154,9 +151,9 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `ShareActions.tsx` ← imported by `portal/src/portal/coach/reports/SendReport.tsx:14:4dc76120` · `portal/src/portal/fln/share/ShareSheet.tsx:11:3d1a46a5` · `portal/src/portal/teacher/assessment/PaperPage.tsx:11:6c8b2f2d` · `portal/src/portal/teacher/assessment/RequestPage.tsx:8:6c8b2f2d` (+5: `python3 kg/kg.py who-reads ShareActions.tsx`)
 - `SlotGroup.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:50:093d3090`
 - `StatStrip.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:54:40179790`
-- `StatusChip.tsx` ← imported by `portal/src/portal/coach/flow/FocusCard.tsx:8:904f105e` · `portal/src/portal/coach/observe/PlanState.tsx:4:904f105e` · `portal/src/portal/coach/pages/CoachAttach.tsx:5:904f105e` · `portal/src/portal/coach/pages/CoachCheckSend.tsx:12:904f105e` (+19: `python3 kg/kg.py who-reads StatusChip.tsx`)
+- `StatusChip.tsx` ← imported by `portal/src/portal/coach/flow/FocusCard.tsx:8:904f105e` · `portal/src/portal/coach/observe/PlanState.tsx:4:904f105e` · `portal/src/portal/coach/pages/CoachAttach.tsx:5:904f105e` · `portal/src/portal/coach/pages/CoachCheckSend.tsx:12:904f105e` (+17: `python3 kg/kg.py who-reads StatusChip.tsx`)
 - `StepBar.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:48:4163ed70`
-- `SubjectTile.tsx` ← imported by `portal/src/portal/teacher/ui/ClassPicker.tsx:14:6febe5d2` · `portal/src/portal/teacher/ui/GradeSubjectButton.tsx:9:6febe5d2` · `portal/src/portal/teacher/ui/HistoryRow.tsx:12:6febe5d2` · `portal/src/portal/teacher/ui/PickerExtraCell.tsx:5:6febe5d2` (+1: `python3 kg/kg.py who-reads SubjectTile.tsx`)
+- `SubjectTile.tsx` ← imported by `portal/src/portal/teacher/ui/ClassPicker.tsx:14:6febe5d2` · `portal/src/portal/teacher/ui/GradeSubjectButton.tsx:9:6febe5d2` · `portal/src/portal/teacher/ui/HistoryRow.tsx:12:6febe5d2` · `portal/src/portal/teacher/ui/index.ts:12:6aa96714`
 - `Tabs.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:52:2d737a8a`
 - `TextLine.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:62:fb073f40`
 - `TimePicker.tsx` ← imported by `portal/src/portal/teacher/ui/index.ts:47:333af850`
@@ -164,27 +161,27 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `Tray.tsx` ← imported by `portal/src/portal/coach/pages/CoachAttach.tsx:7:c67de01b` · `portal/src/portal/coach/pages/CoachCheckSend.tsx:10:c67de01b` · `portal/src/portal/coach/schedule/CancelVisitTray.tsx:2:c67de01b` · `portal/src/portal/teacher/assessment/BookPicker.tsx:6:15225517` (+14: `python3 kg/kg.py who-reads Tray.tsx`)
 - `TrendChart.tsx` ← imported by `portal/src/portal/teacher/analytics/BandChart.tsx:1:ccec3648` · `portal/src/portal/teacher/ui/index.ts:56:7d30043f`
 - `VoiceNote.tsx` ← imported by `portal/src/portal/teacher/ui/AudioCard.tsx:9:059eeecb` · `portal/src/portal/teacher/ui/index.ts:38:46c079f2`
-- `bidi.ts` ← imported by `portal/src/portal/coach/pages/CoachObservation.tsx:17:aa536fe5` · `portal/src/portal/teacher/assessment/FdeCheck.tsx:8:8a762185` · `portal/src/portal/teacher/assessment/RequestPage.tsx:21:8a762185` · `portal/src/portal/teacher/home/activity/HomeActivity.tsx:13:036627cc` (+21: `python3 kg/kg.py who-reads bidi.ts`)
-- `catalogue.ts` ← imported by `portal/src/portal/lib/noBookSubjects.ts:10:0555b443` · `portal/src/portal/teacher/ui/ClassPicker.tsx:7:829a71c8` · `portal/src/portal/teacher/ui/index.ts:29:ccb1985a`
-- `copy.ts` ← imported by `portal/src/portal/coach/pages/CoachCheckSend.tsx:38:382a4a45` · `portal/src/portal/teacher/principal/ObserveV6.tsx:10:cb1fe36b` · `portal/src/portal/teacher/ui/AudioCard.tsx:5:5a1954c8` · `portal/src/portal/teacher/ui/ChosenSoFar.tsx:6:5a1954c8` (+25: `python3 kg/kg.py who-reads copy.ts`)
+- `bidi.ts` ← imported by `portal/src/portal/coach/pages/CoachObservation.tsx:17:aa536fe5` · `portal/src/portal/teacher/assessment/FdeCheck.tsx:8:8a762185` · `portal/src/portal/teacher/assessment/RequestPage.tsx:21:8a762185` · `portal/src/portal/teacher/home/activity/HomeActivity.tsx:13:036627cc` (+20: `python3 kg/kg.py who-reads bidi.ts`)
+- `catalogue.ts` ← imported by `portal/src/portal/teacher/ui/ClassPicker.tsx:7:829a71c8` · `portal/src/portal/teacher/ui/index.ts:29:ccb1985a`
+- `copy.ts` ← imported by `portal/src/portal/coach/pages/CoachCheckSend.tsx:36:382a4a45` · `portal/src/portal/teacher/principal/ObserveV6.tsx:10:cb1fe36b` · `portal/src/portal/teacher/ui/AudioCard.tsx:5:5a1954c8` · `portal/src/portal/teacher/ui/ChosenSoFar.tsx:6:5a1954c8` (+25: `python3 kg/kg.py who-reads copy.ts`)
 - `dates.ts` ← imported by `portal/src/portal/teacher/journey/weeks.ts:6:130bc599` · `portal/src/portal/teacher/ui/DayStrip.tsx:6:b96b95f3` · `portal/src/portal/teacher/ui/index.ts:45:9c93134e`
 - `digits.ts` ← imported by `portal/src/portal/teacher/assessment/model.ts:285:b13b993e` · `portal/src/portal/teacher/ui/NumberField.tsx:3:f9559031` · `portal/src/portal/teacher/ui/index.ts:64:e8c7a783`
 - `gradeColours.ts` ← imported by `portal/src/portal/teacher/ui/ClassPicker.tsx:12:986b0bd1` · `portal/src/portal/teacher/ui/HistoryRow.tsx:10:986b0bd1` · `portal/src/portal/teacher/ui/index.ts:14:08870d86`
-- `index.ts` ← imported by `portal/src/portal/coach/analytics/CoachAnalytics.tsx:5:537d2327` · `portal/src/portal/coach/analytics/model.ts:2:0fe353a8` · `portal/src/portal/coach/card/HerItemsPage.tsx:2:eb562094` · `portal/src/portal/coach/card/SessionReportPage.tsx:4:2e0926c1` (+142: `python3 kg/kg.py who-reads index.ts`)
+- `index.ts` ← imported by `portal/src/portal/coach/analytics/CoachAnalytics.tsx:5:537d2327` · `portal/src/portal/coach/analytics/model.ts:2:0fe353a8` · `portal/src/portal/coach/card/HerItemsPage.tsx:2:eb562094` · `portal/src/portal/coach/card/SessionReportPage.tsx:4:2e0926c1` (+139: `python3 kg/kg.py who-reads index.ts`)
 - `initials.ts` ← imported by `portal/src/portal/teacher/ui/HistoryRow.tsx:14:5e47464c` · `portal/src/portal/teacher/ui/SlotGroup.tsx:11:5e47464c`
 - `range.ts` ← imported by `portal/src/portal/coach/reports/CoachReportsAll.tsx:4:3610659c` · `portal/src/portal/teacher/analytics/AnalyticsPage.tsx:23:8ffffdf7` · `portal/src/portal/teacher/analytics/SchoolView.tsx:11:8ffffdf7` · `portal/src/portal/teacher/coaching/CoachingAll.tsx:11:8ffffdf7` (+3: `python3 kg/kg.py who-reads range.ts`)
 - `recordPair.css` ← imported by `portal/src/portal/teacher/ui/RecordUploadPair.tsx:9:450896da`
 - `signedLink.ts` ← imported by `portal/src/portal/teacher/ui/AudioCard.tsx:10:e7d96530`
 - `sounding.ts` ← imported by `portal/src/portal/teacher/ui/AudioCard.tsx:6:d17991ae` · `portal/src/portal/teacher/ui/VoiceNote.tsx:7:d17991ae`
-- `styles.ts` ← imported by `portal/src/portal/analytics/journey/JourneyDrill.tsx:5:4632c169` · `portal/src/portal/coach/card/training.tsx:6:55bdb8b8` · `portal/src/portal/coach/disagreements/CoachingBox.tsx:4:d8e874ab` · `portal/src/portal/coach/disagreements/DisagreementCard.tsx:6:cbd9177e` (+181: `python3 kg/kg.py who-reads styles.ts`)
+- `styles.ts` ← imported by `portal/src/portal/analytics/journey/JourneyDrill.tsx:5:4632c169` · `portal/src/portal/coach/card/training.tsx:6:55bdb8b8` · `portal/src/portal/coach/disagreements/CoachingBox.tsx:4:d8e874ab` · `portal/src/portal/coach/disagreements/DisagreementCard.tsx:6:cbd9177e` (+178: `python3 kg/kg.py who-reads styles.ts`)
 - `subjects.ts` ← imported by `portal/src/portal/coach/card/WhereToCoachPage.tsx:5:ea579406` · `portal/src/portal/coach/card/scores.tsx:5:ea579406` · `portal/src/portal/lib/saveRecording.ts:25:e149e2a6` · `portal/src/portal/teacher/journey/steps.ts:12:32ab3c52` (+7: `python3 kg/kg.py who-reads subjects.ts`)
-- `useKitCopy.ts` ← imported by `portal/src/portal/coach/card/SessionReportPage.tsx:6:98653aa9` · `portal/src/portal/coach/feedback/FeedbackPage.tsx:9:98653aa9` · `portal/src/portal/coach/pages/CoachCheckSend.tsx:37:98653aa9` · `portal/src/portal/coach/pages/CoachNewVisit.tsx:12:98653aa9` (+48: `python3 kg/kg.py who-reads useKitCopy.ts`)
+- `useKitCopy.ts` ← imported by `portal/src/portal/coach/card/SessionReportPage.tsx:6:98653aa9` · `portal/src/portal/coach/feedback/FeedbackPage.tsx:9:98653aa9` · `portal/src/portal/coach/pages/CoachCheckSend.tsx:35:98653aa9` · `portal/src/portal/coach/pages/CoachNewVisit.tsx:12:98653aa9` (+47: `python3 kg/kg.py who-reads useKitCopy.ts`)
 - `useOpenTarget.ts` ← imported by `portal/src/portal/lib/saveRecording.ts:24:b667a8ef` · `portal/src/portal/teacher/lessons/ViewerPage.tsx:14:1758e6b1` · `portal/src/portal/teacher/notices/ClassLinkCard.tsx:8:98a8d469` · `portal/src/portal/teacher/ui/ShareActions.tsx:8:94d6ed46` (+1: `python3 kg/kg.py who-reads useOpenTarget.ts`)
 
 ## Tests (all, generated)
 - `ActionStrip.tsx` ← `portal/src/portal/teacher/ui/ActionStrip.test.tsx`
 - `AudioCard.tsx` ← `portal/src/portal/lib/saveRecording.test.tsx` · `portal/src/portal/teacher/ui/AudioCard.controls39.test.tsx` · `portal/src/portal/teacher/ui/AudioCard.seek239.test.tsx`
-- `ClassPicker.tsx` ← `portal/src/portal/fln/tests/onePicker.test.tsx` · `portal/src/portal/teacher/ui/ClassPicker.colours.test.tsx` · `portal/src/portal/teacher/ui/ClassPicker.test.tsx` · `portal/src/portal/teacher/ui/checks.test.tsx`
+- `ClassPicker.tsx` ← `portal/src/portal/teacher/ui/ClassPicker.colours.test.tsx` · `portal/src/portal/teacher/ui/ClassPicker.test.tsx` · `portal/src/portal/teacher/ui/checks.test.tsx`
 - `ConfirmTray.tsx` ← `portal/src/portal/teacher/ui/ConfirmTray.test.tsx`
 - `DateRangeBar.tsx` ← `portal/src/portal/teacher/ui/DateRangeBar.test.tsx` · `portal/src/portal/teacher/ui/checks.test.tsx` · `portal/src/portal/teacher/ui/copy.ur.test.tsx`
 - `FeatureCard.tsx` ← `portal/src/portal/teacher/ui/FeatureCard.test.tsx`
@@ -195,7 +192,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `KpiTiles.tsx` ← `portal/src/portal/teacher/ui/KpiTiles.dense.test.tsx` · `portal/src/portal/teacher/ui/KpiTiles.test.tsx`
 - `LeaveNote.tsx` ← `portal/src/portal/teacher/notices/checks.test.tsx` · `portal/src/portal/teacher/ui/LeaveNote.test.tsx` · `portal/src/portal/teacher/ui/observationKit.test.tsx`
 - `ListRow.tsx` ← `portal/src/lib/urduLatin.test.tsx` · `portal/src/portal/teacher/help/help.test.tsx` · `portal/src/portal/teacher/ui/ListRow.test.tsx` · `portal/src/portal/teacher/ui/bidi.test.tsx` · `portal/src/portal/teacher/ui/checks.test.tsx` · `portal/src/portal/teacher/ui/copy.ur.test.tsx`
-- `PickerExtraCell.tsx` ← `portal/src/portal/teacher/ui/PickerExtraCell.test.tsx`
 - `ProgressSteps.tsx` ← `portal/src/portal/teacher/ui/ProgressSteps.test.tsx` · `portal/src/portal/teacher/ui/checks.test.tsx`
 - `ReadyBanner.tsx` ← `portal/src/portal/teacher/notices/checks.test.tsx` · `portal/src/portal/teacher/ui/ReadyBanner.test.tsx` · `portal/src/portal/teacher/ui/observationKit.test.tsx`
 - `ReadyCard.tsx` ← `portal/src/portal/teacher/notices/checks.test.tsx` · `portal/src/portal/teacher/ui/ReadyCard.test.tsx`
@@ -211,13 +207,13 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `VoiceNote.tsx` ← `portal/src/portal/teacher/ui/VoiceNote.iab.test.tsx` · `portal/src/portal/teacher/ui/VoiceNote.test.tsx` · `portal/src/portal/teacher/ui/checks.test.tsx`
 - `bidi.ts` ← `portal/src/lib/urduLatin.test.tsx` · `portal/src/portal/teacher/assessment/fde.r5.test.tsx` · `portal/src/portal/teacher/ui/HistoryRow.test.tsx` · `portal/src/portal/teacher/ui/bidi.test.tsx`
 - `catalogue.ts` ← `portal/src/portal/teacher/ui/Tray.test.tsx`
-- `copy.ts` ← `portal/src/portal/coach/observe/madeWhen.test.ts` · `portal/src/portal/coach/schedule/model.test.ts` · `portal/src/portal/teacher/lessons/own/OwnStart.test.tsx` · `portal/src/portal/teacher/ui/ClassPicker.test.tsx` · `portal/src/portal/teacher/ui/checks.test.tsx` · `portal/src/portal/teacher/ui/copy.ur.test.tsx`
+- `copy.ts` ← `portal/src/portal/coach/observe/madeWhen.test.ts` · `portal/src/portal/coach/schedule/model.test.ts` · `portal/src/portal/teacher/ui/ClassPicker.test.tsx` · `portal/src/portal/teacher/ui/checks.test.tsx` · `portal/src/portal/teacher/ui/copy.ur.test.tsx`
 - `gradeColours.ts` ← `portal/src/portal/teacher/ui/gradeColours.test.ts`
 - `index.ts` ← `portal/src/portal/coach/flow/concept1.test.tsx` · `portal/src/portal/coach/flow/flowV2.test.tsx` · `portal/src/portal/coach/flow/inProgress45.test.tsx` · `portal/src/portal/coach/flow/v6.test.tsx` · `portal/src/portal/coach/observe/keptLink.test.tsx` · `portal/src/portal/coach/observe/keptNeedsYou.test.tsx` (+12: `python3 kg/kg.py who-reads portal/src/portal/teacher/ui/index.ts`)
 - `initials.ts` ← `portal/src/portal/coach/flow/inProgress45.test.tsx`
 - `range.ts` ← `portal/src/portal/teacher/ui/DateRangeBar.test.tsx`
 - `signedLink.ts` ← `portal/src/portal/teacher/ui/AudioCard.seek239.test.tsx`
-- `styles.ts` ← `portal/src/portal/teacher/coaching/ReportPage.iabRows.test.tsx` · `portal/src/portal/teacher/lessons/StartCard.test.tsx` · `portal/src/portal/teacher/ui/HistoryRow.test.tsx` · `portal/src/portal/teacher/ui/PickerExtraCell.test.tsx`
+- `styles.ts` ← `portal/src/portal/teacher/coaching/ReportPage.iabRows.test.tsx` · `portal/src/portal/teacher/ui/HistoryRow.test.tsx`
 - `subjects.ts` ← `portal/src/portal/teacher/ui/SubjectTile.test.tsx` · `portal/src/portal/teacher/ui/copy.ur.test.tsx`
 - `useOpenTarget.ts` ← `portal/src/portal/teacher/ui/useOpenTarget.test.tsx`
 

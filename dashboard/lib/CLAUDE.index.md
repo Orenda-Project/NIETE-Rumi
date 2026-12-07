@@ -55,31 +55,31 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `closed-way-back-switch.js` ← imported by `dashboard/routes/quiz-go.routes.js:31:03c0d9ed` · `dashboard/routes/web-quiz.routes.js:48:03c0d9ed`
 - `edge-learn.js` ← imported by `dashboard/routes/web-quiz.routes.js:1364:75655047`
 - `edge-redis.js` ← imported by `dashboard/index.js:237:5bfd3abc` · `dashboard/routes/coach-handoff.routes.js:23:06c3e311` · `dashboard/routes/portal-role-switch.routes.js:25:06c3e311` · `dashboard/routes/web-quiz.routes.js:2007:d3c71ffc` (+2: `python3 kg/kg.py who-reads edge-redis.js`)
-- `feature-flags.js` ← imported by `dashboard/routes/app-login.routes.js:117:132c2e3b` · `dashboard/routes/coach-card.routes.js:36:2687a7b5` · `dashboard/routes/coach-handoff.routes.js:22:aced6703` · `dashboard/routes/portal-child-test.routes.js:55:fcf4ec1d` (+25: `python3 kg/kg.py who-reads feature-flags.js`)
+- `feature-flags.js` ← imported by `dashboard/routes/app-login.routes.js:116:132c2e3b` · `dashboard/routes/coach-card.routes.js:36:2687a7b5` · `dashboard/routes/coach-handoff.routes.js:22:aced6703` · `dashboard/routes/portal-child-test.routes.js:55:fcf4ec1d` (+24: `python3 kg/kg.py who-reads feature-flags.js`)
 - `fetch-all-paged.js` ← imported by `dashboard/routes/portal.routes.js:48:f63ad678` · `dashboard/services/training-library.service.js:17:f63ad678` · `scripts/load-analytics-lists.js:232:c7f81231`
-- `final-error-handler.js` ← imported by `dashboard/index.js:3845:9a939a1b`
+- `final-error-handler.js` ← imported by `dashboard/index.js:3844:9a939a1b`
 - `fln-access.js` ← imported by `dashboard/routes/portal-fln-links.routes.js:19:9e499725` · `dashboard/routes/portal-fln-pdf.routes.js:10:6fe983f4` · `dashboard/routes/portal-fln-send.routes.js:76:06d869fe` · `dashboard/routes/portal-fln.routes.js:45:03f88d41`
-- `health.js` ← imported by `dashboard/index.js:3778:93291bde`
+- `health.js` ← imported by `dashboard/index.js:3777:93291bde`
 - `leader-role.js` ← imported by `dashboard/routes/hcp.routes.js:39:7f62b386` · `dashboard/routes/portal-child-test.routes.js:52:7f62b386` · `dashboard/routes/portal-coachip.routes.js:20:3b203e06` · `dashboard/routes/portal-principal.routes.js:20:0242d68b` (+7: `python3 kg/kg.py who-reads leader-role.js`)
 - `lesson-plan-file.js` ← imported by `dashboard/routes/portal-lp612-shelf.routes.js:25:9341eb55` · `dashboard/routes/portal.routes.js:50:9341eb55`
 - `local-dev.js` ← imported by `dashboard/config/database.js:15:2f21d74f` · `dashboard/index.js:10:8ee1c78d`
 - `lp-app-switches.js` ← imported by `dashboard/routes/portal-analytics-journey.routes.js:18:6b38c467` · `dashboard/routes/portal-lp-feedback.routes.js:23:a00bee7f` · `dashboard/routes/portal-share.routes.js:20:1f560e2c` · `dashboard/routes/portal-teacher-home.routes.js:51:1f560e2c` (+2: `python3 kg/kg.py who-reads lp-app-switches.js`)
-- `media-url.js` ← imported by `dashboard/routes/portal.routes.js:5519:4bdd2404` · `dashboard/routes/video-reco.routes.js:52:d0ee1aba` · `dashboard/services/training-library.service.js:18:e6d2fabe`
+- `media-url.js` ← imported by `dashboard/routes/portal.routes.js:5496:4bdd2404` · `dashboard/routes/video-reco.routes.js:52:d0ee1aba` · `dashboard/services/training-library.service.js:18:e6d2fabe`
 - `pk-range.js` ← imported by `dashboard/routes/portal-teacher-coaching.routes.js:33:a69bbe61` · `dashboard/routes/portal-teacher-lessons.routes.js:21:150648cb` · `dashboard/routes/portal.routes.js:65:150648cb` · `dashboard/services/lp-activity.service.js:163:0070d575` (+3: `python3 kg/kg.py who-reads pk-range.js`)
-- `portal-auth.js` ← imported by `dashboard/routes/app-feedback.routes.js:58:7365b659` · `dashboard/routes/attendance.routes.js:57:7725a0c7` · `dashboard/routes/coach-handoff.routes.js:25:7725a0c7` · `dashboard/routes/hcp.routes.js:47:7725a0c7` (+25: `python3 kg/kg.py who-reads portal-auth.js`)
-- `portal-host.js` ← imported by `dashboard/index.js:3798:02854100`
-- `portal-static-cache.js` ← imported by `dashboard/index.js:3808:595624d3`
+- `portal-auth.js` ← imported by `dashboard/routes/app-feedback.routes.js:58:7365b659` · `dashboard/routes/attendance.routes.js:57:7725a0c7` · `dashboard/routes/coach-handoff.routes.js:25:7725a0c7` · `dashboard/routes/hcp.routes.js:47:7725a0c7` (+24: `python3 kg/kg.py who-reads portal-auth.js`)
+- `portal-host.js` ← imported by `dashboard/index.js:3797:02854100`
+- `portal-static-cache.js` ← imported by `dashboard/index.js:3807:595624d3`
 - `school-card-period.js` ← imported by `dashboard/routes/coach-school-card.routes.js:26:99711cf0` · `dashboard/routes/portal-principal.routes.js:18:4b4661dd` · `dashboard/services/coach-school-card.service.js:56:fe0880b0` · `dashboard/services/where-to-coach.service.js:32:fe0880b0`
-- `session-lesson-plan-route.js` ← imported by `dashboard/routes/portal.routes.js:8028:83308f11`
-- `teacher-app.js` ← imported by `dashboard/routes/app-login.routes.js:118:24ae2e7c` · `dashboard/routes/portal-help.routes.js:18:24ae2e7c` · `dashboard/routes/portal-lp-feedback.routes.js:22:24ae2e7c` · `dashboard/routes/portal-lp-own-unit.routes.js:27:24ae2e7c` (+12: `python3 kg/kg.py who-reads teacher-app.js`)
+- `session-lesson-plan-route.js` ← imported by `dashboard/routes/portal.routes.js:8005:83308f11`
+- `teacher-app.js` ← imported by `dashboard/routes/app-login.routes.js:117:24ae2e7c` · `dashboard/routes/portal-help.routes.js:18:24ae2e7c` · `dashboard/routes/portal-lp-feedback.routes.js:22:24ae2e7c` · `dashboard/routes/portal-lp-own-unit.routes.js:27:24ae2e7c` (+12: `python3 kg/kg.py who-reads teacher-app.js`)
 - `teacher-observation.js` ← imported by `dashboard/routes/portal-teacher-home.routes.js:49:18c3fdef` · `dashboard/routes/portal.routes.js:165:18c3fdef` · `dashboard/services/progress.service.js:41:18c3fdef` · `dashboard/services/teacher-home-order.service.js:58:18c3fdef` (+1: `python3 kg/kg.py who-reads teacher-observation.js`)
 - `user-school-name.js` ← imported by `dashboard/routes/portal.routes.js:163:fd6341ed`
 - `visit-time.js` ← imported by `dashboard/routes/coach-school-card.routes.js:27:b13361c4` · `dashboard/services/coach-school-card.service.js:59:b13361c4` · `dashboard/services/coach-v2.service.js:32:b13361c4` · `dashboard/services/leader-assignment.service.js:67:78fa166f` (+3: `python3 kg/kg.py who-reads visit-time.js`)
 - `weekday-hours.js` ← imported by `dashboard/services/teacher-notices.service.js:52:2b07e944`
 - env `FLAG_CACHE_TTL_MS` read at `dashboard/lib/feature-flags.js:46:15f765ee`
 - env `NODE_ENV` read at `dashboard/lib/final-error-handler.js:23:e3ded45c` · `dashboard/lib/health.js:64:f48a92b6`
-- env `R2_BUCKET_NAME` read at `dashboard/lib/lesson-plan-file.js:63:e6f424df`
-- env `R2_ENDPOINT` read at `dashboard/lib/lesson-plan-file.js:64:699c5628`
+- env `R2_BUCKET_NAME` read at `dashboard/lib/lesson-plan-file.js:48:e6f424df`
+- env `R2_ENDPOINT` read at `dashboard/lib/lesson-plan-file.js:49:699c5628`
 
 ## Tests (all, generated)
 - `analytics-account-name.js` ← `tests/portal/portal-login-account-name.test.js`
@@ -97,7 +97,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `fln-access.js` ← `tests/portal/fln-access-gb.test.js` · `tests/portal/fln-access.test.js` · `tests/portal/fln-links-mount.test.js` · `tests/portal/fln-routes.test.js` · `tests/portal/portal-auth-retired-user.test.js`
 - `health.js` ← `dashboard/tests/health-db-writable.service.test.js`
 - `leader-role.js` ← `dashboard/tests/leader-role.middleware.test.js` · `tests/portal/analytics-schools-route.test.js` · `tests/portal/bd-33wxxi.1-principal-app-switch.test.js` · `tests/portal/bd-r2uzg1.21.4-principal-no-school.test.js` · `tests/portal/portal-name-once.test.js`
-- `lesson-plan-file.js` ← `tests/portal/bd-83qvad.2-relay-failure-logged.test.js` · `tests/portal/lesson-plan-file-proxy.test.js`
+- `lesson-plan-file.js` ← `tests/portal/lesson-plan-file-proxy.test.js`
 - `local-dev.js` ← `tests/portal/local-dev.test.js` · `tests/portal/session-rolling.test.js`
 - `lp-app-switches.js` ← `tests/portal/lp-app-switches.test.js` · `tests/portal/lp-viewer-slim-switch.test.js`
 - `pk-range.js` ← `tests/portal/progress-range.test.js`

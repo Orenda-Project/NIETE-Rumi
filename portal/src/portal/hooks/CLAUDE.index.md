@@ -15,7 +15,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 
 ## Who reads this (all, generated)
 - `AuthProvider.tsx` ← imported by `portal/src/App.tsx:29:d59841bd`
-- `authContext.ts` ← imported by `portal/src/portal/analytics/AnalyticsOnlyGuard.tsx:3:6035b119` · `portal/src/portal/coach/card/harness.testdata.tsx:10:31538eab` · `portal/src/portal/coach/flow/useCoachFlowV2.ts:3:7b8a1356` · `portal/src/portal/coach/observe/lpFirst.ts:3:7b8a1356` (+21: `python3 kg/kg.py who-reads authContext.ts`)
+- `authContext.ts` ← imported by `portal/src/portal/analytics/AnalyticsOnlyGuard.tsx:3:6035b119` · `portal/src/portal/coach/card/harness.testdata.tsx:10:31538eab` · `portal/src/portal/coach/flow/useCoachFlowV2.ts:3:7b8a1356` · `portal/src/portal/coach/observe/uploadOnly.ts:3:7b8a1356` (+19: `python3 kg/kg.py who-reads authContext.ts`)
 - `useAuth.ts` ← imported by `portal/src/portal/analytics/SchoolsAnalytics.tsx:5:9dad902b` · `portal/src/portal/auth/AnalyticsLogin.tsx:4:9dad902b` · `portal/src/portal/coach/CoachGate.tsx:3:e19b2fbe` · `portal/src/portal/coach/card/SlimHome.tsx:1:8a2e7934` (+43: `python3 kg/kg.py who-reads useAuth.ts`)
 
 ## Tests (all, generated)

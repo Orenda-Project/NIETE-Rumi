@@ -6,7 +6,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 ## Children (all, generated)
 | path | purpose |
 |---|---|
-| `bd-0vd6x6-keyed-optionless-never-served.test.js` | (unmapped) |
 | `bd-2672-backfill-assignment.test.js` | bd-2672: deriveBands maps grade ids to PRIMARY/MIDDLE/HIGH for backfilling training assignments of new users |
 | `bd-2676-certificate-inline-view.test.js` | bd-2676: the bot's R2 presigner can sign an inline application/pdf URL so certificates open viewable |
 | `bd-43478-band-apply.test.js` | bd-43478: applyBandSelection writes training_bands and assignments for both bot Flow and portal, leaving users.levels |
@@ -62,7 +61,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-r2uzg1-18-13-quick-check-cursor-behind-answers.test.js` | (unmapped) |
 | `bd-r2uzg1-18-3-certificate-name-refresh.test.js` | (unmapped) |
 | `bd-r2uzg1-23-11-isaps-exam-left.test.js` | (unmapped) |
-| `bd-rxwtrd-capstone-rubric-reaches-grader.test.js` | (unmapped) |
 | `bd-s42dye-4-legacy-media-rehost.test.js` | bd-s42dye.4: legacy-media-rehost rules pick unplayable media and key it identically across environments |
 | `bd-s42dye-4-legacy-vendor-coach-only.test.js` | bd-s42dye.4: the TALEEMABAD_LEGACY vendor is coach-library only, hidden from teachers, never certified |
 | `bd-s42dye5-release-held-attempts.test.js` | bd-s42dye.5: releasing held I-SAPS CRQ attempts script: flag pre-check, dry-run versus --apply, backfill |

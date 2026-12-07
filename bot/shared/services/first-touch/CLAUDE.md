@@ -1,7 +1,7 @@
 # first-touch — One-door /quiz entry, quiz-maker and teacher-home pages, all switch-gated
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/first-touch kg=71df7b8d8873 gen=ccbb636b26bf overflow=189 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/first-touch kg=52cc6ed32fd9 gen=5320161494ef overflow=187 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `one-door.service.js` — the single reply for any quiz request
@@ -19,7 +19,7 @@ Full index: `CLAUDE.index.md`
 
 ## Who reads this (generated)
 - table `quiz_share_codes` (written by `teacher-home.send.js`) ← read by `bot/shared/services/push/web-quiz-push.service.js:179:f7c412e9`? · `bot/shared/services/quiz/child-identity-reuse.js:31:2111be10`? (+33)
-- column `quiz_share_codes.active` (written by `teacher-home.send.js`) ← read by `bot/shared/services/quiz/report-page-quiz.js:218:e2cbfcb0` · `bot/shared/services/quiz/story-teacher.service.js:193:2c3900c5` (+10)
+- column `quiz_share_codes.active` (written by `teacher-home.send.js`) ← read by `bot/shared/services/quiz/report-page-quiz.js:217:e2cbfcb0` · `bot/shared/services/quiz/story-teacher.service.js:193:2c3900c5` (+10)
 - … 51 more → `CLAUDE.index.md`
 
 ## Never (human)
@@ -30,7 +30,7 @@ Full index: `CLAUDE.index.md`
 
 ## Tests (generated)
 - `bot/tests/first-touch/teacher-home.routes.test.js` (maker.bank.js, maker.page.js, teacher-home-counts.flag.js, teacher-home.copy.js, teacher-home.flags.js, teacher-home.model.js, teacher-home.more-flags.js, teacher-home.page.js, teacher-home.routes.js, teacher-home.sent.js, teacher-home.strings.js, teacher-home.token.js, teacher-stories-stale.flag.js)
-- … 105 more → `CLAUDE.index.md`
+- … 103 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/CLAUDE.md`?

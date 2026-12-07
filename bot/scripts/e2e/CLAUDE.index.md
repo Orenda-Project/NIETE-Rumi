@@ -10,7 +10,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `dns-pin.js` | node -r preload giving the mock lane a public-resolver DNS fallback when the machine's resolver fails |
 | `flow-emulator.js` | Plays Meta's side of a WhatsApp Flow from stored FLOW_JSON, including endpoint encryption; not a rendering test |
 | `flow-inventory.js` | Fetches each published Flow JSON by id, stores it as a fixture, records drift against repo copies and a component census |
-| `flow-media-host.js` | (unmapped) |
 | `hero-text.js` | Re-renders a coaching hero report's text from its session so a driver can read the FICO image; mock lane, refuses prod |
 | `local-db-bootstrap.sql` | Provides Supabase roles, extensions schema and auth.uid/role/jwt on plain Postgres for local golden databases (bd-z3ze4) |
 | `local-db-linux.test.sh` | Hermetic test of local-db install-tools and doctor on Linux with shimmed apt, sudo and curl (bd-z3ze4.8) |
@@ -32,7 +31,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `mock-console.html` | Browser chat UI imitating WhatsApp that talks to the mock stack so a person can chat with the local bot |
 | `mock-console.sh` | Brings up the mock stack and holds it open with the live mock-WhatsApp console URL until Ctrl+C |
 | `mock-graph-api.js` | Local stand-in for Meta's WhatsApp Cloud API: serves /messages, keeps an ordered outbox, injects forged webhooks |
-| `page-get.js` | (unmapped) |
 | `portable.sh` | Sourced helpers for macOS/Linux differences (port_listening etc.) used by local-db.sh, local-stack.sh, run-suite.sh (bd… |
 | `portal-demo-seed.js` | Prints SQL for a made-up school network (schools, coach, teachers, classes, LPs, FICO) so the local portal has data |
 | `portal-demo-seed.test.sh` | Tests local-db.sh demo-seed fills one run DB with schools, coach, principal, teachers and their activity (bd-hnhlgn) |
@@ -43,7 +41,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `quiz-job.js` | Enqueues one quiz job to the local stack's BullMQ worker or runs its handler directly |
 | `record-env.sh` | Prints record-mode env layer: AI vendor keys once from the keys file, then lane settings with those keys removed (bd-hn… |
 | `refresh-views.test.sh` | Tests local-db.sh refresh-views populates materialized views wherever Postgres lives; dev-portal uses it (bd-hnhlgn.3) |
-| `report-job.js` | (unmapped) |
 | `sandbox-copy-finish.sql` | Post-load step for local-db sandbox-copy: advances sequences past copied ids, including text codes built from sequences… |
 | `sandbox-copy.test.sh` | Tests local-db.sh sandbox-copy: refuses non-sandbox source, copies by column name, sequences advanced (bd-hnhlgn.2) |
 | `sandbox-env.sh` | (unmapped) |
@@ -60,4 +57,4 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 
 ## Related (all, generated)
 - skills: `niete-mock-e2e`?
-- docs: `.claude/skills/niete-mock-e2e/reference/exit-codes.md`? · `bot/scripts/CLAUDE.md`? · `bot/shared/services/cache/CLAUDE.md`? · `docs/e2e-mock-lane.md`? · `docs/onboarding/local-portal.md`? · `docs/qa-automation.md`?
+- docs: `.claude/skills/niete-mock-e2e/reference/exit-codes.md`? · `bot/scripts/CLAUDE.md`? · `bot/shared/services/cache/CLAUDE.md`? · `docs/e2e-mock-lane.md`? · `docs/onboarding/local-portal.md`?

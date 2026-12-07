@@ -1,7 +1,7 @@
 # g2_ch14 — Hosted v9 pages, Grade 2 chapter 14 (12 segs: Math 6, Urdu 6)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g2_ch14 kg=b68de2810196 gen=073dc16c9a2d overflow=0 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g2_ch14 kg=16b2fa365f13 gen=741d48bc05b8 overflow=0 rendered=2026-10-29 kg.py=1.1.0 -->
 
 ## Entry points
 - `g2_ch14_Maths_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -11,7 +11,7 @@ Full index: `CLAUDE.index.md`
 ## Children (generated)
 | path | purpose |
 |---|---|
-| `g2*` | 13 files; most used `g2_ch14_Urdu_seg6.v9.html`: Hosted v9 lesson page G2 Urdu ch14 seg6 (ur): تخلیقی لکھائی — پارک کی ہدایات اور بورڈ بنانا |
+| `g2*` | 12 files; most used `g2_ch14_Urdu_seg6.v9.html`: Hosted v9 lesson page G2 Urdu ch14 seg6 (ur): تخلیقی لکھائی — پارک کی ہدایات اور بورڈ بنانا |
 
 ## Who reads this (generated)
 - (none)

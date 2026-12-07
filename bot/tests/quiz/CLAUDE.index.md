@@ -10,20 +10,17 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `goldens/` | → (no door; 2 files: 0 test + 2 support) |
 | `helpers/` | Render-and-measure helpers that read PDFs and pages back as ink for layout tests → `helpers/CLAUDE.md` |
 | `teacher-quiz-menu/` | Tests for the teacher /quiz home, report list and button routing → `teacher-quiz-menu/CLAUDE.md` |
-| `test-practice/` | → (no door; 9 tests) |
+| `test-practice/` | → (no door; 7 tests) |
 | `web-quiz/` | Jest suite for the kid-facing web quiz, hub, Challenge, stories and share flows → `web-quiz/CLAUDE.md` |
 | `backfill-bank-quiz-audio.test.js` | Pins the video-bank quiz audio backfill script: ranking, dry-run makes zero calls, real publishQuizAudio with fakes |
 | `backfill-quiz-language.test.js` | Pins backfill-quiz-language: decideLanguage rule (ur if half of questions Arabic-script), dry-run default, filters |
 | `backfill-quiz-lesson-links.test.js` | (unmapped) |
-| `bd-ehz254-27-reasoning-models.test.js` | (unmapped) |
 | `bd-v0toag-126-quiz-offer-window.test.js` | bd-v0toag.126: quiz offer processOffer checks the 24h window first; closed means no claim, digest or send (131047) |
 | `chat-quiz-report-send-checked.test.js` | Pins quiz_report_send_checked in quiz-job-handler handleQuizReport: flag set only if WhatsApp took it, 3 tries |
 | `child-flow-token.test.js` | bd-2475: ChildFlowToken build/parse round-trip of the phone-keyed flow token for anonymous quiz children |
 | `child-quiz-home.test.js` | Pins child /quiz opening a Home hub cta_url (flag web_quiz_child_quiz_home) via the real webhook; teacher never gets it |
 | `class-report-layout.test.js` | Prints the class-results report through real Chromium and checks page count and packing, Urdu and English |
 | `digest-failure-detail.test.js` | (unmapped) |
-| `doc-ready-tap.test.js` | (unmapped) |
-| `document-window-guard.test.js` | (unmapped) |
 | `fln-lesson-digest-run.test.js` | (unmapped) |
 | `fln-lesson-hint.test.js` | (unmapped) |
 | `handout-class-binding.test.js` | Pins deliverClassLink: known class mints a bound share code, ambiguous sends unbound then asks, none unchanged |
@@ -34,7 +31,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `lp-quiz-offer-worker-wiring.test.js` | Boots the real startWorker and checks lp_quiz_offer is registered once on the sweeping main worker only |
 | `lp-quiz-queue-failed.test.js` | Pins that a lesson-plan quiz whose generate job cannot be queued keeps lessons, class and date and offers Make it again |
 | `lp-quiz-report.test.js` | R8 lane D 3.5: class report of an lp_v8 quiz carries digest objectives; markReportSent flips lp_v8 via isLessonQuiz |
-| `lp-source-carry.test.js` | (unmapped) |
 | `meta-window-cache-status.test.js` | bd-v0toag.108: a 131047 status receipt flags that phone's 24h window closed in meta-window-cache.service |
 | `old-link-redirect.test.js` | Pins the QUIZ-<code> old-link redirect to ONE web-quiz cta_url under web_quiz_old_link_redirect, with guards |
 | `old-link-reoffer.test.js` | Pins re-offering the Start quiz button once to a child who types after the redirect, plus redirect wamid logging |
@@ -78,9 +74,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `transcript-quiz-flow-action-empty.test.js` | Pins /quiz Flow fix for empty tq_action submits and undeclared error_message: bare Continue acts or refuses loudly |
 | `transcript-quiz-flow-class-labels.test.js` | Pins the /quiz lesson screen writing each child's class one way (named once or per line) in the teacher's language |
 | `transcript-quiz-flow-endpoint.test.js` | R6 lane M: /quiz as one WhatsApp Flow; paging stays in-Flow, lesson tap shows results, actions end on DONE |
-| `transcript-quiz-handoff-window.test.js` | (unmapped) |
 | `transcript-quiz-lp-hint-app-opens.test.js` | Pins transcript-quiz-digest lpHintFor counting niete_lp_opens app opens (LP_CONTEXT_COUNT_APP_OPENS) within -36h/+6h |
-| `transcript-quiz-young-class.test.js` | (unmapped) |
 | `urdu-line-spacing.test.js` | Measures ink gaps between Nastaliq lines on teacher sheet, report and class card via line-ink; fixes overlap |
 | `urdu-spacing-kill-switch.test.js` | Pins QUIZ_URDU_SPACING_V2 kill switch: off gives pre-spacing CSS; on is one appended block, removable byte-for-byte |
 | `ux-strings-teacher-word.test.js` | Pins exact Urdu and English bytes of child-facing ux-strings that use the word ٹیچر (expired link, join help, button) |

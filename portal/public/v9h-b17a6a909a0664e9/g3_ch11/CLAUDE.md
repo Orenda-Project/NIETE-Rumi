@@ -1,7 +1,7 @@
 # g3_ch11 — Hosted v9 pages, Grade 3 chapter 11 (16 segs: English 7, Math 4, Urdu 5)
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g3_ch11 kg=69e5de125787 gen=fcbb97586b89 overflow=5 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/public/v9h-b17a6a909a0664e9/g3_ch11 kg=2b38bcdbbd6b gen=654752d99718 overflow=5 rendered=2026-10-29 kg.py=1.1.0 -->
 
 ## Entry points
 - `g3_ch11_English_seg1.v9.html` — first page in the chapter; standalone HTML+KaTeX, fonts from ../fonts-*.css
@@ -18,7 +18,6 @@ Full index: `CLAUDE.index.md`
 | `g3_ch11_English_seg5.v9.html` | Hosted v9 lesson page G3 English ch11 seg5 (en): Grammar: Modal Madness (modal verbs) |
 | `g3_ch11_English_seg6.v9.html` | Hosted v9 lesson page G3 English ch11 seg6 (en): Past Continuous Board Game |
 | `g3_ch11_English_seg7.v9.html` | Hosted v9 lesson page G3 English ch11 seg7 (en): Imagination Canvas + Connect and Create: A Day in the (+ more topics) |
-| `g3_ch11_GK_seg1.v9.html` | (unmapped) |
 | `g3_ch11_Maths_seg1.v9.html` | Hosted v9 lesson page G3 Math ch11 seg1 (en): Units of capacity: litres & millilitres |
 | `g3_ch11_Maths_seg2.v9.html` | Hosted v9 lesson page G3 Math ch11 seg2 (en): Capacity word problems: add & subtract (CUBES) |
 | `g3_ch11_Maths_seg3.v9.html` | Hosted v9 lesson page G3 Math ch11 seg3 (en): Capacity: Discovery + Skill Sharpener |

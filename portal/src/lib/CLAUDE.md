@@ -1,7 +1,7 @@
 # lib — Runtime helpers: app target, Android links/back key, lazy chunks, Urdu text, WhatsApp
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=portal/src/lib kg=e857170c68fc gen=8985601daa60 overflow=88 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=portal/src/lib kg=83e928e34a0d gen=71599425dbfd overflow=83 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `runtime.ts` — reads Capacitor/env and applies the pure rules in app-target.cjs
@@ -15,14 +15,14 @@ Full index: `CLAUDE.index.md`
 | `utils.ts` | cn(): clsx plus tailwind-merge class-name helper used across shadcn and portal components |
 | `lazyPage*` | 3 files; most used `lazyPage.ts`: lazyPage/lazyOptional/prefetchPages: code-split pages that reload once after a deploy removes chunks; idle prefetch |
 | `runtime.ts` | Runtime adapter: reads Capacitor, Vite env, location, feeds app-target.cjs; isNativeApp, isPortalTarget, classifyBrowser |
-| … | 23 more → `CLAUDE.index.md` |
+| … | 21 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- `utils.ts` ← imported by `portal/src/components/ui/alert-dialog.tsx:4:a05a987a` · `portal/src/components/ui/badge.tsx:4:a05a987a` (+274)
+- `utils.ts` ← imported by `portal/src/components/ui/alert-dialog.tsx:4:a05a987a` · `portal/src/components/ui/badge.tsx:4:a05a987a` (+272)
 - `runtime.ts` ← imported by `portal/src/App.tsx:6:84711a37` · `portal/src/portal/coach/flow/track.ts:1:2abaa55e` (+26)
 - `lazyPage.ts` ← imported by `portal/src/App.tsx:32:f8a16879` · `portal/src/portal/components/PortalLayout.tsx:2:52e3f833` (+14)
 - `whatsapp.ts` ← imported by `portal/src/components/FinalCTA.tsx:2:eff5b19a` · `portal/src/components/Hero.tsx:2:eff5b19a` (+10)
-- … 14 more → `CLAUDE.index.md`
+- … 13 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Add imports to the .cjs files: they are plain CommonJS shared with root jest (app-target.cjs:11)
@@ -32,7 +32,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `portal/src/portal/coach/observe/ContinueOnWhatsApp.test.tsx` (runtime.ts, whatsapp.ts)
 - `dashboard/tests/portal-host.service.test.js` (app-target.cjs)
-- … 57 more → `CLAUDE.index.md`
+- … 55 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `portal/ANDROID.md`? · `portal/src/CLAUDE.md`? · `portal/src/components/CLAUDE.md`? · `portal/src/pages/CLAUDE.md`? · `portal/src/portal/auth/CLAUDE.md`?

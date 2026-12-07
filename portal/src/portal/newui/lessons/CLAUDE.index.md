@@ -15,8 +15,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `lessonPlansApi.lang.test.ts` | bd-fmf24g.3: a grades 6-12 plan held in Urdu reopens in Urdu; browsing still asks English |
 | `lessonPlansApi.test.ts` | bd-5rz1v.14: one lesson-plans client merges grades 1-5 catalogue and 6-12 lanes |
 | `lessonPlansApi.ts` | bd-5rz1v.14: single client for lesson plans grades 1-12, hiding the /curriculum catalogue vs 6-12 services |
-| `lp612Urdu.test.ts` | (unmapped) |
-| `lp612Urdu.ts` | (unmapped) |
 | `shared.ts` | Lesson Plans screens' shared path constant, View types and helpers |
 
 ## Who reads this (all, generated)
@@ -24,14 +22,12 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `LoadStatus.tsx` ← imported by `portal/src/portal/newui/lessons/LessonPlanPages.tsx:22:45665a4c` · `portal/src/portal/newui/lessons/NewLessonPlans.tsx:17:45665a4c`
 - `NewLessonPlans.tsx` ← imported by `portal/src/portal/pages/PortalCurriculum.tsx:51:4a89704d`
 - `RecentPlans.tsx` ← imported by `portal/src/portal/newui/lessons/NewLessonPlans.tsx:15:0fc662c2`
-- `lessonPlansApi.ts` ← imported by `portal/src/portal/coach/observe/lessonClass.tsx:4:1a1a4623` · `portal/src/portal/coach/pages/CoachCheckSend.tsx:7:1a1a4623` · `portal/src/portal/teacher/coaching/NewObservation.tsx:33:0f0b92bd` · `portal/src/portal/teacher/coaching/libraryPick.ts:2:d4185e0b` (+15: `python3 kg/kg.py who-reads lessonPlansApi.ts`)
-- `lp612Urdu.ts` ← imported by `portal/src/portal/newui/lessons/LessonPlanPages.tsx:23:2f3cb0dd`
+- `lessonPlansApi.ts` ← imported by `portal/src/portal/coach/pages/CoachCheckSend.tsx:7:1a1a4623` · `portal/src/portal/teacher/coaching/NewObservation.tsx:33:0f0b92bd` · `portal/src/portal/teacher/coaching/libraryPick.ts:2:d4185e0b` · `portal/src/portal/teacher/lessons/ChaptersPage.tsx:2:0f0b92bd` (+14: `python3 kg/kg.py who-reads lessonPlansApi.ts`)
 - `shared.ts` ← imported by `portal/src/portal/coach/disagreements/DisagreementCard.tsx:4:e5dbc0df` · `portal/src/portal/coach/disagreements/DisagreementsPage.tsx:6:e5dbc0df` · `portal/src/portal/coach/pages/CoachReports.tsx:9:e5dbc0df` · `portal/src/portal/fln/FlnBandBody.tsx:31:d7deee28` (+40: `python3 kg/kg.py who-reads shared.ts`)
 
 ## Tests (all, generated)
 - `NewLessonPlans.tsx` ← `portal/src/portal/newui/lessons/NewLessonPlans.test.tsx`
-- `lessonPlansApi.ts` ← `portal/src/portal/coach/pages/CoachCheckSend.noBook.test.tsx` · `portal/src/portal/coach/pages/CoachCheckSend.picker40.test.tsx` · `portal/src/portal/fln/tests/fln-ab-isolation.client.test.ts` · `portal/src/portal/fln/tests/golden.flagOff.test.tsx` · `portal/src/portal/fln/tests/hiddenBand.page.test.tsx` · `portal/src/portal/fln/tests/onePicker.page.test.tsx` (+37: `python3 kg/kg.py who-reads portal/src/portal/newui/lessons/lessonPlansApi.ts`)
-- `lp612Urdu.ts` ← `portal/src/portal/newui/lessons/lp612Urdu.test.ts`
+- `lessonPlansApi.ts` ← `portal/src/portal/coach/pages/CoachCheckSend.picker40.test.tsx` · `portal/src/portal/fln/tests/fln-ab-isolation.client.test.ts` · `portal/src/portal/fln/tests/golden.flagOff.test.tsx` · `portal/src/portal/fln/tests/hiddenBand.page.test.tsx` · `portal/src/portal/newui/lessons/NewLessonPlans.test.tsx` · `portal/src/portal/newui/lessons/gbOnRequest.test.tsx` (+34: `python3 kg/kg.py who-reads portal/src/portal/newui/lessons/lessonPlansApi.ts`)
 
 ## Related (all, generated)
 - docs: `portal/src/portal/newui/DESIGN.md`?

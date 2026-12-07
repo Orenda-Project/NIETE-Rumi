@@ -1,7 +1,7 @@
 # database — Supabase helpers for users and sessions, dashboard queries, original schema
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/database kg=e6fbcc973315 gen=15dd681c9bd5 overflow=45 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/database kg=02b9fd6e49ca gen=2c696155399d overflow=45 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `bot-helpers.js` — getOrCreateUser, sessions, conversations
@@ -17,11 +17,11 @@ Full index: `CLAUDE.index.md`
 | `schema.sql` | Original v3.0 Rumi bot Postgres schema (Nov 2025: users, conversations, sessions); historical baseline only |
 
 ## Who reads this (generated)
-- table `users` (written by `bot-helpers.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
-- column `users.id` (written by `schema.sql`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632` · `bot/shared/calls/call-context.repo.js:36:6776a642` (+207)
+- table `users` (written by `bot-helpers.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+222)
+- column `users.id` (written by `schema.sql`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632` · `bot/shared/calls/call-context.repo.js:36:6776a642` (+206)
 - column `users.phone_number` (written by `bot-helpers.js` (+1)) ← read by `bot/shared/calls/call-context.repo.js:37:2b4c151c` · `bot/shared/handlers/observe-visit-flow.handler.js:1249:9e1a4c71` (+103)
 - column `users.name` (written by `schema.sql`) ← read by `bot/shared/calls/call-context.repo.js:36:6776a642` · `bot/shared/calls/call-tools.repo.js:247:774e00e5` (+70)
-- table `lesson_plans` (written by `bot-helpers.js`) ← read by `bot/scripts/recover-lost-lp-feedback.js:42:65cbde1e`? · `bot/shared/routes/quiz-flow-endpoint.js:163:611f2601`? (+18)
+- table `lesson_plans` (written by `bot-helpers.js`) ← read by `bot/scripts/recover-lost-lp-feedback.js:42:65cbde1e`? · `bot/shared/routes/quiz-flow-endpoint.js:163:611f2601`? (+17)
 - … 36 more → `CLAUDE.index.md`
 
 ## Never (human)

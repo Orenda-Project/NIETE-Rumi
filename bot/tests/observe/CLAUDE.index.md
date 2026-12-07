@@ -74,7 +74,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `bd-ri5o9-report-tap-routing.test.js` | Pins matchObserveReportTap and the text fallback in report-tap-routing (bd-ri5o9.1) |
 | `bd-rkofm-lang-toggle-dedup.test.js` | Pins re-queued preview dedup nonce and an active nonce mechanism (bd-rkofm, bd-sf6m7, bd-fwqvm) |
 | `bd-rw4so-endpoint-refusal-logged.test.js` | Pins the Flow endpoint refusing a finished observation with a countable log and clear reason (bd-rw4so) |
-| `bd-s8iuo6-confirmed-sweep.test.js` | (unmapped) |
 | `bd-sweep-market-floor-contract.test.js` | (unmapped) |
 | `bd-tju8f-audio-wall.test.js` | Pins the audio duration wall and duration truth when webhooks carry no duration (bd-tju8f T1.1) |
 | `bd-tju8f-binding.test.js` | Pins the audio-to-observation parking FIFO and binding list in observe-binding (bd-tju8f T1.2) |
@@ -149,7 +148,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `rubric-feedback-report-wiring.test.js` | (unmapped) |
 | `rubric-feedback-report.test.js` | (unmapped) |
 | `rubric-notes-wrong-answer.test.js` | (unmapped) |
-| `rubric-round2-notes.test.js` | (unmapped) |
 | `rubric-round2-sandbox-test.test.js` | (unmapped) |
 | `schedule-store.test.js` | Pins observation-schedule save and list: one active row per coach, school, teacher (bd-2441) |
 | `school-fk.test.js` | Pins adding a school linking the real leader_schools FK and creating the master school if missing |
@@ -178,4 +176,4 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - (none)
 
 ## Related (all, generated)
-- docs: `bot/shared/services/cache/CLAUDE.md`? · `bot/shared/services/coaching/CLAUDE.md`? · `bot/shared/services/coaching/frameworks/CLAUDE.md`? · `bot/shared/services/coaching/report-renderers/CLAUDE.md`? · `bot/shared/services/observe/CLAUDE.md`? · `bot/shared/services/observe/assignment/CLAUDE.md`? · `bot/tests/CLAUDE.md`? · `bot/workers/CLAUDE.md`? · `docs/features/role-based-menu.md`? · `docs/flows/CLAUDE.md`? · `scripts/CLAUDE.md`?
+- docs: `bot/shared/services/cache/CLAUDE.md`? · `bot/shared/services/coaching/CLAUDE.md`? · `bot/shared/services/coaching/frameworks/CLAUDE.md`? · `bot/shared/services/coaching/report-renderers/CLAUDE.md`? · `bot/shared/services/observe/CLAUDE.md`? · `bot/shared/services/observe/assignment/CLAUDE.md`? · `bot/shared/services/queue/CLAUDE.md`? · `bot/tests/CLAUDE.md`? · `bot/workers/CLAUDE.md`? · `docs/features/role-based-menu.md`? · `docs/flows/CLAUDE.md`? · `scripts/CLAUDE.md`?

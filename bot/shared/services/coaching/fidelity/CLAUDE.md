@@ -1,7 +1,7 @@
 # fidelity — Lesson-plan fidelity (Section B): grade moves vs transcript, score in code
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/fidelity kg=6e00ef00f41b gen=ffe610c14f9a overflow=45 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/fidelity kg=4d64f6b1df85 gen=c0a890d71bf3 overflow=45 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `fidelity-orchestrator.js` — entry point; resolves moves, grades, scores
@@ -19,7 +19,7 @@ Full index: `CLAUDE.index.md`
 | … | 9 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `coaching_sessions` (written by `fidelity-recompute.service.js` (+1)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+108)
+- table `coaching_sessions` (written by `fidelity-recompute.service.js` (+1)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
 - `fidelity-orchestrator.js` ← imported by `bot/shared/services/coaching/analysis-processor.service.js:472:d298275c` · `bot/shared/services/coaching/lp-coaching/lp-step.service.js:62:7d821bd0` (+4)
 - … 18 more → `CLAUDE.index.md`
 

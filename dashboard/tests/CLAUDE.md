@@ -1,7 +1,7 @@
 # tests — Jest suite for the dashboard server: web-quiz edge, SA runner, leader services
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=dashboard/tests kg=93c18f7b8a64 gen=21d333bc49db overflow=549 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=dashboard/tests kg=b6bc5116da5c gen=5fe7af75253e overflow=546 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `web-quiz-edge.service.test.js` — start here: the portal edge pages and bot relay pattern; Run: cd dashboard && ./run-tests.sh tests/<file> --maxWorkers=2 (jest.config.js testRegex)
@@ -22,7 +22,7 @@ Full index: `CLAUDE.index.md`
 | `support/` | Shared helper for the SA Urdu fit tests, not a test file itself → `support/CLAUDE.md` |
 | `__snapshots__/` | → (not mapped: excluded; 3 files) |
 | `wq*` | 4 files; most used `wq-page-harness.js`: Shared harness for web quiz page tests: runs public/wq/wq.js and wq.css in a vm with fakes |
-| … | 588 more → `CLAUDE.index.md` |
+| … | 585 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)

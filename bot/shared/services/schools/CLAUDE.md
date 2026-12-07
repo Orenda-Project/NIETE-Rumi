@@ -1,6 +1,6 @@
 # schools — School lookup from the schools table and the legacy-migration transforms
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/schools kg=817614de326c gen=8bffa8e793e0 overflow=0 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/schools kg=1f94a569d1c0 gen=9504aed01c81 overflow=0 rendered=2026-11-27 kg.py=1.1.0 -->
 
 ## Entry points
 - `school-resolver.service.js` — user to school via users.school_id
@@ -31,7 +31,6 @@
 - `tests/registration/bd-97daxo6-organization-from-region.test.js` (school-search.service.js)
 - `tests/registration/bd-x7aprz2-registration-v5.test.js` (school-search.service.js)
 - `tests/registration/bd-x7aprz9-finish-closes-flow.test.js` (school-search.service.js)
-- `tests/registration/n3-is-this-you-active.test.js` (school-search.service.js)
 - `tests/registration/n3-is-this-you-endpoint.test.js` (school-search.service.js)
 
 ## Related (generated)

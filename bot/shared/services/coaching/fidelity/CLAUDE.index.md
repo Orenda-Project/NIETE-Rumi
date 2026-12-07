@@ -34,7 +34,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `photo-credit-guard.js` ← imported by `bot/shared/services/coaching/fidelity/fidelity-orchestrator.js:24:d6b78b0d`
 - `section-b-backfill.service.js` ← imported by `bot/scripts/backfill-section-b-retranscribe.js:159:f70a1f2f`
 - `upload-extractor-prompt.js` ← imported by `bot/shared/services/coaching/fidelity/lp-upload-extractor.js:12:a1861133`
-- table `coaching_sessions` (written by `fidelity-recompute.service.js`, `section-b-backfill.service.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? · `bot/shared/calls/call-context.repo.js:63:5911672a`? · `bot/shared/calls/call-tools.repo.js:56:4a173bcd`? (+106: `python3 kg/kg.py who-reads coaching_sessions`)
+- table `coaching_sessions` (written by `fidelity-recompute.service.js`, `section-b-backfill.service.js`) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? · `bot/shared/calls/call-context.repo.js:63:5911672a`? · `bot/shared/calls/call-tools.repo.js:56:4a173bcd`? (+105: `python3 kg/kg.py who-reads coaching_sessions`)
 - env `LP_FIDELITY_EMPTY_RETRY_EFFORT` read at `bot/shared/services/coaching/fidelity/fidelity-analyzer.js:54:b46a7780`
 - env `LP_FIDELITY_ENABLED` read at `bot/shared/services/coaching/fidelity/fidelity-orchestrator.js:64:41aed0ea`
 - env `LP_FIDELITY_MAX_TOKENS` read at `bot/shared/services/coaching/fidelity/fidelity-analyzer.js:59:311e6594`

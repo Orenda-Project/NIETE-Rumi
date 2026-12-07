@@ -8,7 +8,6 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 |---|---|
 | `blocks.test.ts` | Pins blocks.ts: five ordered blocks, start block moves per Pakistan day, pickBlock skips used blocks, "full" option |
 | `blocks.ts` | Learning assessment: which battery block (B1..B5, full, RDF variants) a child takes; rotates by Pakistan day |
-| `cohortStats.letterLists.test.ts` | (unmapped) |
 | `cohortStats.r28.test.ts` | (unmapped) |
 | `cohortStats.test.ts` | Pins exampleCohort (seeded 1,000 synthetic students) and cohortStats/rwpNorms numbers shown on the dashboard |
 | `cohortStats.ts` | Results-dashboard maths: ORF/comprehension/maths benchmark bands and filtering, computed from SaTaskResult shape |
@@ -62,10 +61,10 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 
 ## Tests (all, generated)
 - `blocks.ts` ← `portal/src/portal/lib/assess/blocks.test.ts` · `portal/src/portal/pages/LeaderAssess.lastrec.test.tsx` · `portal/src/portal/pages/LeaderAssess.test.tsx`
-- `cohortStats.ts` ← `portal/src/portal/lib/assess/cohortStats.letterLists.test.ts` · `portal/src/portal/lib/assess/cohortStats.r28.test.ts` · `portal/src/portal/lib/assess/cohortStats.test.ts` · `portal/src/portal/lib/assess/guessFloor.test.ts` · `portal/src/portal/lib/assess/realCohort.test.ts`
+- `cohortStats.ts` ← `portal/src/portal/lib/assess/cohortStats.r28.test.ts` · `portal/src/portal/lib/assess/cohortStats.test.ts` · `portal/src/portal/lib/assess/guessFloor.test.ts` · `portal/src/portal/lib/assess/realCohort.test.ts`
 - `copy.ts` ← `portal/src/portal/components/assess/AssessPreflight.floor.test.tsx` · `portal/src/portal/components/assess/AssessPreflight.ios.test.tsx` · `portal/src/portal/components/assess/AssessPreflight.test.tsx` · `portal/src/portal/components/assess/AssessVisitBar.test.tsx` · `portal/src/portal/lib/assess/copy.stops.test.ts` · `portal/src/portal/lib/assess/copy.test.ts` (+1: `python3 kg/kg.py who-reads portal/src/portal/lib/assess/copy.ts`)
-- `dashboardCopy.ts` ← `portal/src/portal/lib/assess/cohortStats.letterLists.test.ts` · `portal/src/portal/lib/assess/cohortStats.r28.test.ts`
-- `exampleCohort.ts` ← `portal/src/portal/lib/assess/cohortStats.letterLists.test.ts` · `portal/src/portal/lib/assess/cohortStats.r28.test.ts` · `portal/src/portal/lib/assess/cohortStats.test.ts` · `portal/src/portal/lib/assess/guessFloor.test.ts`
+- `dashboardCopy.ts` ← `portal/src/portal/lib/assess/cohortStats.r28.test.ts`
+- `exampleCohort.ts` ← `portal/src/portal/lib/assess/cohortStats.r28.test.ts` · `portal/src/portal/lib/assess/cohortStats.test.ts` · `portal/src/portal/lib/assess/guessFloor.test.ts`
 - `guessFloor.ts` ← `portal/src/portal/lib/assess/guessFloor.test.ts`
 - `offlineReport.ts` ← `portal/src/portal/lib/assess/offlineReport.test.ts` · `portal/src/portal/pages/LeaderAssess.r11report.test.tsx`
 - `qr.ts` ← `portal/src/portal/lib/assess/qr.test.ts`

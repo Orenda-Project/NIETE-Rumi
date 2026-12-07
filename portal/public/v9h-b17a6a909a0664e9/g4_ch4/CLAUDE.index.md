@@ -15,11 +15,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `g4_ch4_English_seg7.v9.html` | Hosted v9 lesson page G4 English ch4 seg7 (en): Vocabulary & Punctuation: Synonyms/Antonyms, Abbreviations, Hyphen Hunt |
 | `g4_ch4_English_seg8.v9.html` | Hosted v9 lesson page G4 English ch4 seg8 (en): Write: Creative Mission — Draw & Reflect (Imagination Canvas) |
 | `g4_ch4_English_seg9.v9.html` | Hosted v9 lesson page G4 English ch4 seg9 (en): Write & Create: Argumentative Paragraph (Time Capsule Task) |
-| `g4_ch4_Islamiat_seg1.v9.html` | (unmapped) |
-| `g4_ch4_Islamiat_seg2.v9.html` | (unmapped) |
 | `g4_ch4_Islamiat_seg3.v9.html` | (unmapped) |
-| `g4_ch4_Islamiat_seg4.v9.html` | (unmapped) |
-| `g4_ch4_Islamiat_seg5.v9.html` | (unmapped) |
 | `g4_ch4_Maths_seg1.v9.html` | Hosted v9 lesson page G4 Math ch4 seg1 (en): Divisibility rules for 2, 3, 5 and 10 |
 | `g4_ch4_Maths_seg2.v9.html` | Hosted v9 lesson page G4 Math ch4 seg2 (en): Divisibility — apply the rules |
 | `g4_ch4_Maths_seg3.v9.html` | Hosted v9 lesson page G4 Math ch4 seg3 (en): Factors and factor pairs |

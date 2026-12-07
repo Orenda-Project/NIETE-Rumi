@@ -1,7 +1,7 @@
 # topics — Curriculum-matrix rows to the tickable topics of a chapter; pure grouping
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/assessment/topics kg=11646fea4a69 gen=753b46838743 overflow=54 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/assessment/topics kg=57c9bb545e1c gen=571a178a5382 overflow=53 rendered=2026-11-20 kg.py=1.1.0 -->
 
 ## Entry points
 - `group.js` — groupChapter/groupAll, the entry point
@@ -17,7 +17,8 @@ Full index: `CLAUDE.index.md`
 | `topics.repo.js` | Reads assessment_topics for one chapter; throws on DB error rather than returning empty |
 | `short-name.js` | Builds short teacher-facing topic names and id slugs, counting Urdu in code points |
 | `collect.js` | Unions the day rows behind one topic: sorted pages and SLO codes in first-seen order |
-| … | 17 more → `CLAUDE.index.md` |
+| `reconcile.js` | Diffs stored topics against a fresh import into upsert and retire lists, scoped per grade-subject |
+| … | 16 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - `short-name.js` ← imported by `bot/shared/services/assessment/topics/distinct-names.js:8:4ea89936` · `bot/shared/services/assessment/topics/group-language.js:13:22aff0f7` (+2)
@@ -36,4 +37,4 @@ Full index: `CLAUDE.index.md`
 - … 26 more → `CLAUDE.index.md`
 
 ## Related (generated)
-- docs: `bot/shared/services/assessment/CLAUDE.md`?
+- (none)

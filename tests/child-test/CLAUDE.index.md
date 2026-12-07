@@ -45,7 +45,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `L40/` | → (no door; 5 files: 4 test + 1 support) |
 | `L5/` | Scoring engine: windows, story, spoken maths, thresholds, assembler, scoreBlock → `L5/CLAUDE.md` |
 | `L6/` | Check Flow: prefill from AI marks, endpoint, coach marks and edits, completion → `L6/CLAUDE.md` |
-| `L7/` | → (no door; 11 files: 10 test + 1 support) |
+| `L7/` | → (no door; 10 files: 9 test + 1 support) |
 | `L8/` | → (no door; 1 tests) |
 | `jugnu-door.test.js` | (unmapped) |
 | `sa-letter-names-say-the-name.test.js` | (unmapped) |

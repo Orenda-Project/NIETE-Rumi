@@ -1,7 +1,7 @@
 # workers — SQS job worker, cron sweeps and per-job handlers run outside the web process
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/workers kg=886f7cee9403 gen=8ca9d0204dd7 overflow=185 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/workers kg=4a5a87298e41 gen=443b739d7fee overflow=183 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `sqs-worker.js` — queue poller and jobType router
@@ -18,8 +18,8 @@ Full index: `CLAUDE.index.md`
 | … | 18 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `coaching_sessions` (written by `lesson-plan-extraction.worker.js` (+2)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+108)
-- table `quiz_sessions` (written by `quiz-job-handler.js`) ← read by `bot/scripts/quiz/backfill-bank-quiz-audio.js:144:a4d322ab`? · `bot/shared/handlers/text-message.handler.js:270:e211522c`? (+53)
+- table `coaching_sessions` (written by `lesson-plan-extraction.worker.js` (+2)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
+- table `quiz_sessions` (written by `quiz-job-handler.js`) ← read by `bot/scripts/quiz/backfill-bank-quiz-audio.js:144:a4d322ab`? · `bot/shared/handlers/text-message.handler.js:270:e211522c`? (+51)
 - … 86 more → `CLAUDE.index.md`
 
 ## Never (human)
@@ -30,7 +30,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/observe/cancelled-observation-stays-cancelled.test.js` (sqs-worker.js, stale-session.worker.js)
 - `bot/tests/qfix-keys/quiz-key-review-schedule.test.js` (quiz-key-review-schedule.js, sqs-worker.js)
-- … 117 more → `CLAUDE.index.md`
+- … 115 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `coaching`? · `video-generation`?

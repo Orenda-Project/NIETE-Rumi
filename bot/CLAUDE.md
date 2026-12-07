@@ -1,7 +1,7 @@
 # bot — NIETE WhatsApp bot: webhook, workers, services, tests, migrations
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot kg=ae0d46051ac3 gen=bb29337dabfe overflow=59 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot kg=39cd3f9258a6 gen=807c32ed1bb6 overflow=58 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `whatsapp-bot.js` — the Express webhook (GET/POST /webhook at :467/:488) and button/message routing
@@ -18,8 +18,8 @@ Full index: `CLAUDE.index.md`
 | … | 21 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `reading_assessments` (written by `whatsapp-bot.js`) ← read by `dashboard/database/queries.js:753:4337985e`? · `dashboard/routes/portal.routes.js:9057:4337985e`? (+12)
-- table `reading_assessments` whole row (`*`) (written by `whatsapp-bot.js`) ← read by `dashboard/database/queries.js:754:7a0c163a`? · `dashboard/routes/portal.routes.js:9133:d2b02c3e`? (+4)
+- table `reading_assessments` (written by `whatsapp-bot.js`) ← read by `dashboard/database/queries.js:753:4337985e`? · `dashboard/routes/portal.routes.js:9034:4337985e`? (+12)
+- table `reading_assessments` whole row (`*`) (written by `whatsapp-bot.js`) ← read by `dashboard/database/queries.js:754:7a0c163a`? · `dashboard/routes/portal.routes.js:9110:d2b02c3e`? (+4)
 - … 11 more → `CLAUDE.index.md`
 
 ## Never (human)
@@ -30,7 +30,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/coaching/bd-uwpohl-lesson-file-goes-to-app.test.js` (whatsapp-bot.js)
 - `bot/tests/first-touch/maker-fallback.webhook.test.js` (whatsapp-bot.js)
-- … 44 more → `CLAUDE.index.md`
+- … 43 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `coaching`? · `video-generation`? · `whatsapp-flows`?

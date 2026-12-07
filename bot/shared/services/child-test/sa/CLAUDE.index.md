@@ -25,15 +25,15 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 ## Who reads this (all, generated)
 - `build-w3.js` ← imported by `bot/shared/services/child-test/sa/build.js:20:4f7a86ac`
 - `build.js` ← imported by `bot/scripts/child-test/build-sa-bank.js:16:34f356b8`
-- `counts.js` ← imported by `dashboard/routes/sa-battery-switches.js:231:c975a915` · `bot/shared/services/child-test/sa/build-w3.js:22:6ce17fda` · `bot/shared/services/child-test/sa/score.js:248:84a91658`
-- `last-word-hint.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:76:048b2c5b`
-- `letter-lists.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:57:6533fa42` · `dashboard/routes/sa-engine.routes.js:42:bafb9454` · `bot/shared/services/child-test/sa/score.js:135:93095098`
-- `level.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:75:a093766f`
+- `counts.js` ← imported by `dashboard/routes/sa-battery-switches.js:228:c975a915` · `bot/shared/services/child-test/sa/build-w3.js:22:6ce17fda` · `bot/shared/services/child-test/sa/score.js:248:84a91658`
+- `last-word-hint.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:75:048b2c5b`
+- `letter-lists.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:56:6533fa42` · `dashboard/routes/sa-engine.routes.js:42:bafb9454` · `bot/shared/services/child-test/sa/score.js:135:93095098`
+- `level.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:74:a093766f`
 - `review-store.js` ← imported by `bot/shared/services/child-test/app/sa-review.service.js:37:2ae41dd9`
 - `reviewed-lines.js` ← imported by `bot/shared/services/child-test/sa/build.js:21:e282362f`
-- `score.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:784:dfafea0e` · `bot/whatsapp-bot.js:3107:1f15208c`
-- `scripts.js` ← imported by `dashboard/routes/sa-battery-switches.js:232:36bc0454` · `bot/shared/services/child-test/sa/build-w3.js:21:e8856283` · `bot/shared/services/child-test/sa/build.js:19:41b0657a` · `bot/shared/services/child-test/sa/letter-lists.js:28:257b7d5b`
-- `set-aside.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:77:e5ebbf41` · `bot/shared/services/child-test/app/sa-review.service.js:20:e5ebbf41` · `bot/shared/services/child-test/sa-store.js:289:2ca04ca8` · `bot/shared/services/child-test/sa/score.js:134:1d2f1506`
+- `score.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:780:dfafea0e` · `bot/whatsapp-bot.js:3107:1f15208c`
+- `scripts.js` ← imported by `dashboard/routes/sa-battery-switches.js:229:36bc0454` · `bot/shared/services/child-test/sa/build-w3.js:21:e8856283` · `bot/shared/services/child-test/sa/build.js:19:41b0657a` · `bot/shared/services/child-test/sa/letter-lists.js:28:257b7d5b`
+- `set-aside.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:76:e5ebbf41` · `bot/shared/services/child-test/app/sa-review.service.js:20:e5ebbf41` · `bot/shared/services/child-test/sa-store.js:289:2ca04ca8` · `bot/shared/services/child-test/sa/score.js:134:1d2f1506`
 - `ur-tashdeed.js` ← imported by `bot/scripts/child-test/record-sa-voice.js:99:46fcd804`
 - `voice-activity.js` ← imported by `bot/shared/services/child-test/sa/score.js:124:a25eddb9`
 - `voice-help.js` ← imported by `bot/shared/services/child-test/sa/score.js:126:8eaa2105`

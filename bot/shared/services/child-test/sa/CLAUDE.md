@@ -1,7 +1,7 @@
 # sa — Self-administered battery: bank builder, in-bot spoken-task scorer, Jugnu lines
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/child-test/sa kg=5d15526d171a gen=6174ec827078 overflow=81 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/child-test/sa kg=2d5a62674804 gen=0bba624816d0 overflow=81 rendered=2026-12-02 kg.py=1.1.0 -->
 
 ## Entry points
 - `build.js` — builds the SA bank and runtime batteries from official banks
@@ -21,10 +21,10 @@ Full index: `CLAUDE.index.md`
 | … | 9 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- `scripts.js` ← imported by `dashboard/routes/sa-battery-switches.js:232:36bc0454` · `bot/shared/services/child-test/sa/build-w3.js:21:e8856283` (+2)
-- `set-aside.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:77:e5ebbf41` · `bot/shared/services/child-test/app/sa-review.service.js:20:e5ebbf41` (+2)
-- `counts.js` ← imported by `dashboard/routes/sa-battery-switches.js:231:c975a915` · `bot/shared/services/child-test/sa/build-w3.js:22:6ce17fda` (+1)
-- `letter-lists.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:57:6533fa42` · `dashboard/routes/sa-engine.routes.js:42:bafb9454` (+1)
+- `scripts.js` ← imported by `dashboard/routes/sa-battery-switches.js:229:36bc0454` · `bot/shared/services/child-test/sa/build-w3.js:21:e8856283` (+2)
+- `set-aside.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:76:e5ebbf41` · `bot/shared/services/child-test/app/sa-review.service.js:20:e5ebbf41` (+2)
+- `counts.js` ← imported by `dashboard/routes/sa-battery-switches.js:228:c975a915` · `bot/shared/services/child-test/sa/build-w3.js:22:6ce17fda` (+1)
+- `letter-lists.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:56:6533fa42` · `dashboard/routes/sa-engine.routes.js:42:bafb9454` (+1)
 - … 23 more → `CLAUDE.index.md`
 
 ## Never (human)

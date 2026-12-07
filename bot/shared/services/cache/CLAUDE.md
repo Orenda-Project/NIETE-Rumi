@@ -1,7 +1,7 @@
 # cache — Railway Redis client: caching, rate limits, webhook dedup, distributed locks
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/cache kg=69aa4396e061 gen=b49c282929d3 overflow=215 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/cache kg=69dfa1f8dead gen=9c277045d359 overflow=212 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `railway-redis.service.js` — singleton used across handlers; mocked in `shared/services/__mocks__/cache/`
@@ -38,7 +38,7 @@ _None found in code comments, tests or git log for this directory._
 - `bot/tests/menu/issue-57-lesson-plan-state.test.js` (railway-redis.service.js)
 - `bot/tests/observe/bd-2kxxa2-media-target.test.js` (railway-redis.service.js)
 - `bot/tests/observe/bd-lh9c2-dedup-nonce-wired.test.js` (railway-redis.service.js)
-- … 215 more → `CLAUDE.index.md`
+- … 212 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `cross-agent-safety`?

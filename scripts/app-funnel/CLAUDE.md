@@ -1,6 +1,6 @@
 # app-funnel — Teacher-app funnel report built from Axiom journey events
 
-<!-- kg:meta repo=NIETE-Rumi dir=scripts/app-funnel kg=4d3a0c9d8a5d gen=0025e700baad overflow=0 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=scripts/app-funnel kg=ee6705c1dc8c gen=3009574b96e8 overflow=0 rendered=2026-10-29 kg.py=1.1.0 -->
 
 ## Entry points
 - `funnel.py` — CLI: journeys per step and drop-off page, per starting command
@@ -25,4 +25,4 @@ _None found in code comments, tests or git log for this directory._
 - `scripts/app-funnel/test_funnel.py` (funnel.py)
 
 ## Related (generated)
-- docs: `docs/app-funnel-telemetry.md`? · `scripts/CLAUDE.md`?
+- docs: `dashboard/views/CLAUDE.md`? · `docs/app-funnel-telemetry.md`? · `scripts/CLAUDE.md`?

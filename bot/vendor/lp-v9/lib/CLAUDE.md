@@ -1,7 +1,7 @@
 # lib — Renderer support: template, rich text, fonts, overlay, validation, fact lint
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/vendor/lp-v9/lib kg=befa3d2e27e2 gen=fac197b2cc51 overflow=32 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/vendor/lp-v9/lib kg=4f9e0f3b4743 gen=1e21a79f7741 overflow=31 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `template.js` — builds the two-page A4 HTML
@@ -35,7 +35,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/lp612/fbise-slo-chips.test.js` (overlay.js, template.js, validate.js)
 - `tests/lp612/bidi-caps.test.js` (rich.js, template.js)
-- … 18 more → `CLAUDE.index.md`
+- … 17 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/vendor/lp-v9/CLAUDE.md`? · `bot/vendor/lp-v9/SYNC.md`?

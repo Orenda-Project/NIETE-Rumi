@@ -1,7 +1,7 @@
 # views — EJS pages for the observability admin portal plus one static demo HTML
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=dashboard/views kg=2f3a99fed537 gen=c2293efcb44c overflow=24 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=dashboard/views kg=d4aaee62669a gen=5a2aaa1c2133 overflow=22 rendered=2026-10-29 kg.py=1.1.0 -->
 
 ## Entry points
 - `partials/navigation.ejs` — nav shared by admin pages
@@ -24,7 +24,8 @@ Full index: `CLAUDE.index.md`
 | `broadcast.ejs` | Compose and send a WhatsApp broadcast with filters and template approval (/observability/broadcast), admin only. |
 | `byof*` | 4 files; most used `byof.ejs`: BYOF home listing the user's bug/feature sessions (/observability/byof). |
 | `change-password.ejs` | Change-password form for dashboard users (rendered by routes/settings.js). |
-| … | 28 more → `CLAUDE.index.md` |
+| `coaching.ejs` | Coaching sessions list with status and date filters (/observability/coaching). |
+| … | 27 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
 - (none)
@@ -34,9 +35,8 @@ _None found in code comments, tests or git log for this directory._
 <!-- read: map-read-niete-portal 2026-10-29 -->
 
 ## Tests (generated)
-- `bot/tests/quiz/test-practice/videos.test.js`? (videos.ejs)
 - `portal/src/portal/lib/transcript.test.ts`? (transcript.ejs)
-- … 1 more → `CLAUDE.index.md`
+- `scripts/app-funnel/test_funnel.py`? (funnel.ejs)
 
 ## Related (generated)
 - docs: `dashboard/CLAUDE.md`?

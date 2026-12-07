@@ -1,7 +1,7 @@
 # observe — /observe: coach observations, debrief, report to teacher, scheduling, calendar
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/observe kg=bd11286f65ce gen=96c0c514dcb9 overflow=442 rendered=2026-12-07 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/observe kg=8746ae2be819 gen=b2ccedc6b019 overflow=441 rendered=2026-12-01 kg.py=1.1.0 -->
 
 ## Entry points
 - `observe-debrief.service.js` — guided debrief entry, recording intake, coach feedback
@@ -19,9 +19,9 @@ Full index: `CLAUDE.index.md`
 | … | 61 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `bound-teacher.js` (+2)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+224)
-- table `coaching_sessions` (written by `coach-report-whatsapp.service.js` (+8)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+108)
-- … 133 more → `CLAUDE.index.md`
+- table `users` (written by `bound-teacher.js` (+3)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
+- table `coaching_sessions` (written by `coach-report-whatsapp.service.js` (+8)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
+- … 134 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Don't read `session.users` for language: use observe-language (observe-language.js:22)
@@ -31,7 +31,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/observe/bd-5rz1v.6-portal-observe-worker.test.js` (observe-coach-card.js, observe-debrief.service.js, observe-draft.service.js, observe-send.service.js, observe-state.service.js, observe-strings.js, portal-observe.service.js)
 - `bot/tests/observe/bd-jrxo3-no-bare-capture.test.js` (observe-audio-router.js, observe-binding.service.js, observe-capture.service.js, observe-debrief.service.js, observe-state.service.js, observe-strings.js)
-- … 273 more → `CLAUDE.index.md`
+- … 271 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/CLAUDE.md`? · `docs/fico17-v6.md`?
