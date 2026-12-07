@@ -339,7 +339,7 @@ module.exports = async function observe2Form(ctx) {
     pick('Followed a lesson plan', 'lp'); pick('Upload new', 'lp_pick'); pick('Type it', 'lp_how');
     await tap('Next');
     if (probe().screen !== 'LP_TEXT') throw Object.assign(new Error('form A: Type it did not open LP_TEXT: ' + probe().screen), { stage: 'form A plan' });
-    type('lp_text', 'Warm-up: count in tens to 100 together. Explanation: show halves and quarters with paper strips. Guided practice: children fold strips in pairs and name each part. Independent practice: shade the fraction on the worksheet. Wrap-up: two children explain which is bigger, a half or a quarter.');
+    type('lp_text', 'Warm-up: count in tens to 100 together. Explanation: show halves and quarters with paper strips. Guided practice: children fold strips in pairs and name each part. Independent practice: shade the fraction on the worksheet. Wrap-up: two children explain which is bigger, a half or a quarter. Homework: colour one half and one quarter of two shapes at home.');
     await tap('Next');
     pick('No photos', 'photo_how'); await tap('Next');
     const pA = probe();

@@ -16,6 +16,8 @@ const MEDIA = path.resolve(__dirname, '..', 'fixtures', 'whatsapp', 'niete', 'me
 const AUDIO = 'hameeda_16min.m4a';
 const short = (s, n = 300) => String(s == null ? '' : s).replace(/\s+/g, ' ').slice(0, n);
 
+const ADDED_AFTER = (screens) => { const i = screens.findIndex((x) => x.screen === 'FIDELITY'); return i >= 0 && screens.slice(i + 1).some((x) => /^ADDED/.test(x.screen || '')); };
+
 module.exports = async function observe2Check(ctx) {
   const { api, collect, isFlow, brief, formA, formRow, P, B, probe, tap } = ctx;
   const IDS = ['OBS115', 'OBS116', 'OBS118', 'OBS135', 'OBS149'];
@@ -117,9 +119,20 @@ module.exports = async function observe2Check(ctx) {
     if (fs0 && fs0.status && fs0.status !== 'ok') P('OBS149', false, ev({ why: 'the typed plan was not graded: ' + JSON.stringify(fs0).slice(0, 300) }));
     else B('OBS149', 'no "Did the lesson follow the plan?" screen: the typed plan has no grading on the record (rumi_moments.fidelity ' + JSON.stringify(fs0 || null).slice(0, 160) + '), so the check went straight to the levels', ev({}));
   } else {
-    P('OBS149', /Did the lesson follow the plan\?/.test(fid) && /Done as planned/.test(fid) && /Couldn't tell/.test(fid) && !!changedStep
-        && !!(row && row.evidence_review && row.evidence_review.fidelity),
-      ev({ changedStep, reviewed: row && row.evidence_review && row.evidence_review.fidelity && { pct: row.evidence_review.fidelity.fidelity_pct } }));
+    // the spec's clauses: how many steps, how many count, done / partly / not done; each step's phase, the step, what the
+    // recording showed and a pre-selected answer from the six; a step that does not count says "(not counted)";
+    // a changed step re-scores the result (evidence_review.fidelity) and the levels follow.
+    const fsel = (screens.find((x) => x.screen === 'FIDELITY') || {}).sel || {};
+    const six = ['Done as planned', 'Done another way, as good', 'Done another way, better', 'Partly done', 'Not done', "Couldn't tell"];
+    const graded = row && row.rumi_moments && row.rumi_moments.fidelity;
+    const reviewed = row && row.evidence_review && row.evidence_review.fidelity;
+    const hdr = (fid.match(/The plan has \d+ steps[^\n]*\n?[^\n]*\(\d+%\)\./) || [''])[0];
+    P('OBS149', /Did the lesson follow the plan\?/.test(fid) && /The plan has (\d+) steps; (\d+) count toward the result\./.test(fid)
+        && /From the recording: .*\d+ (done|not done|partly)/.test(fid) && /Step 1 of \d+ · [A-Z][^:]+:/.test(fid) && /From the recording: /.test(fid.split('Step 1 of')[1] || '')
+        && six.every((x) => fid.includes(x)) && Object.keys(fsel).length >= 1 && /\(not counted\)/.test(fid)
+        && !!changedStep && !!reviewed && !!graded && reviewed.fidelity_pct !== graded.fidelity_pct && ADDED_AFTER(screens),
+      ev({ header: hdr, notCounted: (fid.match(/Step \d+ of \d+[^:]*\(not counted\)[^\n]*/) || [null])[0], preselected: fsel, changedStep,
+        rescored: { recording: graded && graded.fidelity_pct, afterMyAnswers: reviewed && reviewed.fidelity_pct } }));
   }
   // OBS135 — the picks through the check and the brief; the teacher's report is after the debrief
   const pri = T('PRIORITY');
