@@ -113,6 +113,35 @@ const noLevels = (j) => j && !('levels' in j);
 const RESULTS = { sa_results_view: true };
 const DASH = { sa_real_dashboard: true };
 
+// CT251's phone: the engine page (child-assess-engine's own helpers), coach-led, the story and its questions only
+async function fivePhone(page, ctx) {
+  const E = require('../child-assess-engine/_mcq-lib.cjs');
+  const R = require('../child-assess-engine/mcq-read.cjs');
+  const EL = require('../child-assess-engine/lib.cjs');
+  const b = await EL.battery(ctx, E.FORM.ur);
+  const t = b.tasks.find((x) => x.id === E.MCQ.ur);
+  expect(t, 'the served battery has no ' + E.MCQ.ur + ' (sa_r28_mcq not served)');
+  const k = (t.variants || []).findIndex((v) => (v.items || []).length === 5);
+  expect(k >= 0, 'the served story questions have no 5-question version: ' + JSON.stringify((t.variants || []).map((v) => [v.id, (v.items || []).length])));
+  // the page's own hash (sa-page.js hash: FNV-1a); a session id whose version is the 5-question one
+  const hash = (s) => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x; };
+  let session = null;
+  for (let n = 0; !session; n++) { const s = 'e2e5q' + Date.now().toString(36) + n; if (hash(s) % t.variants.length === k) session = s; }
+  return E.run(page, ctx, { manual: true, only: [E.STORY.ur, E.MCQ.ur], session }, async (ph) => {
+    const story = b.tasks.find((x) => x.id === E.STORY.ur);
+    const shown = R.versionOf(story, await R.readStory(ph, 29)); // 30 words read
+    let asked = 0;
+    for (;;) {
+      const v = await require('../child-assess-engine/_pick-lib.cjs').advance(ph, (x) => (x.phase === 'running' && x.task && x.task.kind === 'mcq') || x.phase === 'battery_end', 'the questions', 150000);
+      if (v.phase !== 'running') break;
+      asked++;
+      await E.answerOn(ph, asked === 5 ? [0, 1, 2, 3].find((i) => i !== v.item.target_index) : v.item.target_index);
+    }
+    const r = (await ph.results()).find((x) => x.task_id === E.MCQ.ur) || null;
+    return { session, five: t.variants[k].id, story_shown: shown, questions: asked, mcq: r && { of_all: r.of_all, correct: r.correct, attempted: r.attempted, variant: r.variant, unavailable: r.unavailable || 0 } };
+  });
+}
+
 const runs = {
   CT182: async (page, ctx) => X.coach(page, ctx, { ...RESULTS, sa_r20_level: true }, async () => {
     // Urdu: the story questions kept, not scored yet (Story, more to come). English: the letter names not scored yet,
@@ -173,11 +202,17 @@ const runs = {
     });
   }),
 
-  CT251: async (page, ctx) => X.coach(page, ctx, { ...RESULTS, ...DASH, sa_r28_mcq: true, sa_r20_level: true }, async () => {
-    // the 5-question story: 4 of the 5 right, of_all 5 as the phone records it on that variant; the scorer has applied
-    // the reading floor (the passage was read: 30 words) and credits the taps
+  CT251: async (page, ctx) => {
+    // the phone first (the battery engine, coach-led): a session whose story version is the 5-question one — the page
+    // rotates by its session id (sa-page.js rotate: hash(session) % versions) — the child reads 30 words, taps 4 of the 5
+    // right: what the phone records is what the stored result below carries
+    const phone = await fivePhone(page, ctx);
+    expect(phone.mcq && phone.mcq.of_all === 5 && phone.mcq.correct === 4 && phone.mcq.variant === phone.five && phone.questions === 5, 'the phone did not record the 5-question story as 4 of 5: ' + JSON.stringify(phone));
+    const out = await X.coach(page, ctx, { ...RESULTS, ...DASH, sa_r28_mcq: true, sa_r20_level: true }, async () => {
+    // the 5-question story: 4 of the 5 right, of_all 5 as the phone recorded it above; the scorer has applied the reading
+    // floor (the passage was read: 30 words) and credits the taps
     const five = () => [spoken('ur.letter_names5', grid(5, 5)), spoken('ur.letter_sounds5', grid(5, 5)), spoken('ur.words4', grid(4, 4)), spoken('ur.story_w3', passage(30)),
-      mcq('ur.story_mcq_w3', 4, { ofAll: 5, marks: { tap_correct: 4, tap_attempted: 5, options_n: 4, chance_corrected: 3.67, detail: { kind: 'mcq', gate: 'read' } } })];
+      mcq('ur.story_mcq_w3', phone.mcq.correct, { ofAll: phone.mcq.of_all, marks: { tap_correct: 4, tap_attempted: 5, options_n: 4, chance_corrected: 3.67, detail: { kind: 'mcq', gate: 'read' } } })];
     return X.withSeed(ctx, Array.from({ length: 5 }, () => ({ grade: 3, blocks: five() })), async (ids) => {
       const j = await serverUntil(page, ctx, '/session/' + ids[0] + '/results', hasLevels, 'levels');
       const row = (j.tasks || []).find((t) => t.taskId === 'ur.story_mcq_w3');
@@ -191,12 +226,11 @@ const runs = {
       expect(/100%/.test(d.rwc || '') && /listen and tap/.test(d.rwc || ''), 'the 80%+ share (4 of 5 each) reads ' + JSON.stringify(d.rwc));
       const dc = d.cards['ur.story_mcq_w3'] || {};
       expect(dc.floor === 'By guessing alone, 1.6% of children reach 4 of 5.', 'the dashboard\'s guessing line reads ' + JSON.stringify(dc.floor));
-      return { blocked: 'checked: a stored 5-question result (of_all 5, 4 right) reads 4 of 5 on Results (level "Understands the story", guessing floor 1.6% at 4 of 5, never 6) '
-        + 'and counts in the dashboard\'s 80%+ share (100%, its floor at 4 of 5). Not driven: the phone rotating the child to the 5-question variant and '
-        + 'recording of_all 5 before any lost clip — the battery engine on the phone (child-assess-engine lane); this part writes that result as the phone leaves it',
-      results: { floor: card.floor, level: r.levels.ur }, dashboard: { rwc: d.rwc, floor: dc.floor } };
+      return { results: { floor: card.floor, level: r.levels.ur, text: card.text }, dashboard: { rwc: d.rwc, floor: dc.floor } };
     });
-  }),
+    });
+    return Object.assign({ phone }, out);
+  },
 
   CT286: async (page, ctx) => X.coach(page, ctx, { ...RESULTS, sa_r28_mcq: true, sa_stop_rules: true }, async () => {
     // the passage read stopped on its first line (EGRA's rule); the child tapped all 6 questions (3 of them right on

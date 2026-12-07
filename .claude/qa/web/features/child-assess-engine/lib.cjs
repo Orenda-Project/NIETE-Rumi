@@ -129,7 +129,7 @@ async function phone(runnerPage, ctx, opts, fn) {
     page.on('pageerror', (e) => errors.push(String(e.message || e).split('\n')[0]));
     const api = {
       page, context, errors,
-      // open the page: form, block (rdf_auto | rdf_manual | full …), only (task ids to keep), lang, session, reshape(b)
+      // open the page: form, block (rdf_auto | rdf_manual | full …), only (task ids to keep), lang, session, reshape(b), qs (more query)
       async open(o) {
         o = o || {};
         const lang = o.lang || 'ur';
@@ -154,7 +154,7 @@ async function phone(runnerPage, ctx, opts, fn) {
             await route.fulfill({ response: res, body: JSON.stringify(out), headers: { ...res.headers(), 'content-type': 'application/json' } });
           });
         }
-        const qs = new URLSearchParams({ s: session, form, lang, ...(o.block ? { block: o.block } : {}), ...(o.embed ? { embed: '1' } : {}) });
+        const qs = new URLSearchParams({ s: session, form, lang, ...(o.block ? { block: o.block } : {}), ...(o.embed ? { embed: '1' } : {}), ...(o.qs || {}) });
         await page.goto(ctx.baseUrl + '/sa/play.html?' + qs + (o.name ? '#n=' + encodeURIComponent(o.name) : ''));
         await page.waitForFunction(() => window.__sae && window.__sae.runner, null, { timeout: 30000 });
         if (api.cutMissing) throw new Error('the served battery has no task ' + api.cutMissing.join(', ') + ' (tasks: ' + (api.served ? api.served.tasks.map((t) => t.id).join(' ') : '?') + ')');

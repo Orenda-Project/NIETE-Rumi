@@ -22,7 +22,9 @@ const INIT = () => {
   const log = (k, s) => window.__au.push([Date.now(), k, String(s || '')]);
   const P = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () {
-    const src = this.currentSrc || this.src || '';
+    // src first: the page reuses its audio elements, and currentSrc still names the LAST clip until the new one loads, so
+    // a failed clip's rule also failed the next clip played on the same element (bd-kbo9h0.31.17)
+    const src = this.src || this.currentSrc || '';
     const rule = Object.keys(window.__fail).find((k) => src.indexOf(k) >= 0);
     if (rule) {
       const f = window.__fail[rule]; f.seen = (f.seen || 0) + 1;
@@ -283,10 +285,17 @@ function shot(ph, name) {
 }
 
 const noExtra = (b) => !(b.ui && (b.ui.r9_skip_instructions || b.ui.back_button || b.ui.r9_question_time));
+// The switches noExtra wants OFF. The local database is a sandbox copy (supabase/baseline), where the tier serves all
+// three ON; a run that waited for noExtra without turning them off waited for a state nothing makes ("the served battery
+// … did not follow the switches … within 100 s", run 20261204-062952-dfc52bc-mock-web). A run with no pred of its own
+// turns them off (rows it names win); withSwitches puts them back after.
+const NO_EXTRA_ROWS = { sa_r9_skip_instructions: null, sa_back_button: null, sa_r9_question_time: null };
+/** The rows a run sets: its own, plus NO_EXTRA_ROWS when it waits on the default noExtra predicate. */
+function runRows(o) { return o.pred ? Object.assign({}, o.rows || {}) : Object.assign({}, NO_EXTRA_ROWS, o.rows || {}); }
 /** Open the picker (alone unless o.only) coach-led (o.manual) or RDF auto on a phone; fn(ph, task as served). */
 function pickRun(page, ctx, o, fn) {
   o = o || {};
-  return onPick(ctx, o.rows, o.pred || noExtra, () => phone(page, ctx, o.phone, async (ph) => {
+  return onPick(ctx, runRows(o), o.pred || noExtra, () => phone(page, ctx, o.phone, async (ph) => {
     await ph.open({ only: o.only || [o.id || PICK.ur], block: o.manual ? 'rdf_manual' : 'rdf_auto', lang: o.lang, form: o.form, embed: o.embed });
     const t = await T(ph).evaluate(() => JSON.parse(JSON.stringify(window.__sae.runner.view().task)));
     if (o.fail) await T(ph).evaluate((r) => { window.__fail = r; }, o.fail);
@@ -314,10 +323,22 @@ function offCheck(page, ctx) {
   if (!offMemo) offMemo = offCheckOnce(page, ctx).catch((e) => ({ error: String(e.message || e) }));
   return offMemo;
 }
+/** The OFF leg's rows: every switch the battery route reads (dashboard/routes/sa-battery-switches.js SWITCHES) and every
+ *  tier switch off, coach-led and the W3 forms on. The tier fixture alone missed switches the seed serves ON
+ *  (r20_silence_stop, r28_check_fit, the voice versions …), so the served ui never came down to rdf_manual alone. */
+function offRows() {
+  const { SWITCHES } = require(path.join(__dirname, '..', '..', '..', '..', '..', 'dashboard', 'routes', 'sa-battery-switches.js'));
+  // plus the voice versions, which re-point every clip path (sa/v4/… for sa/v1/…) and are read outside SWITCHES
+  const keys = new Set(Object.keys(TIER).concat(Object.values(SWITCHES), ['sa_voice_v2', 'sa_voice_v4', 'sa_voice_tashdeed']));
+  return Object.assign(Object.fromEntries(Array.from(keys).map((k) => [k, null])), { sa_rdf_manual: true, sa_rdf_w3_forms: true });
+}
 async function offCheckOnce(page, ctx) {
-  const rows = Object.assign(Object.fromEntries(Object.keys(TIER).map((k) => [k, null])), { sa_rdf_manual: true, sa_rdf_w3_forms: true });
+  const rows = offRows();
   const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', '..', 'bot', 'shared', 'data', 'child-test', 'sa', 'sa.coach.G3.A.ur.json'), 'utf8'));
-  return L.withSwitches(ctx, rows, (b) => !b.tasks.some((t) => t.r28) && b.ui && Object.keys(b.ui).join() === 'rdf_manual', async () => {
+  // the voice switches are read through their own cached flag (sa-engine.routes.js), not the battery switches' hold: wait
+  // until no clip is served from a later voice set either (over 100 s on the local stack: 200 s, as CT204's wait)
+  const offServed = (b) => !b.tasks.some((t) => t.r28) && b.ui && Object.keys(b.ui).join() === 'rdf_manual' && !/"sa\/v[234]\//.test(JSON.stringify(b));
+  return L.withSwitches(ctx, rows, offServed, async () => {
     const b = await L.battery(ctx);
     const out = { battery: {} };
     out.battery.no_r28_task = !b.tasks.some((t) => t.r28 || t.kind === 'pick' || t.kind === 'mcq');
@@ -368,7 +389,7 @@ async function offCheckOnce(page, ctx) {
       return o;
     });
     return out;
-  });
+  }, { ms: 200000 });
 }
 
-module.exports = { noExtra, pickRun, nextItem, played, untilT, foldOf, openFold, evsOf, MIC_OK, PICK, ON, TIER, INIT, T, au, ev, answers, short, tail, onPick, phone, advance, isRunning, atPractice, heard, now, tapCard, tapSel, wrongOf, geo, fits, sameR, inkOf, coachLineInk, shot, offCheck };
+module.exports = { offRows, noExtra, NO_EXTRA_ROWS, runRows, pickRun, nextItem, played, untilT, foldOf, openFold, evsOf, MIC_OK, PICK, ON, TIER, INIT, T, au, ev, answers, short, tail, onPick, phone, advance, isRunning, atPractice, heard, now, tapCard, tapSel, wrongOf, geo, fits, sameR, inkOf, coachLineInk, shot, offCheck };
