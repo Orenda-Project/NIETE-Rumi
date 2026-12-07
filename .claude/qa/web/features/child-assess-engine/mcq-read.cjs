@@ -222,11 +222,8 @@ const runs = {
     const rot = await drive();
     const ex = { rotation: rot };
     L.expect(rot.story.has && rot.questions.has && rot.story.variant === rot.shown && rot.questions.variant === rot.shown && rot.shown, 'the results do not both name the version shown: ' + JSON.stringify(rot), ex);
-    ex.no_rotation = await L.withSwitches(ctx, { sa_passage_rotation: null }, null, async () => {
-      // the rotation is the page's own (sa-page.js rotate, read from app_settings through the battery route's hold)
-      await L.sleep(65000);
-      return drive();
-    });
+    // rotation off: the battery route drops the versions (sa-battery-switches.js: no variants[]), after its hold
+    ex.no_rotation = await L.withSwitches(ctx, { sa_passage_rotation: null }, (b) => !(b.tasks.find((t) => t.id === M.STORY.ur) || {}).variants && !(b.tasks.find((t) => t.id === M.MCQ.ur) || {}).variants, () => drive(), { ms: 200000 });
     const nr = ex.no_rotation;
     L.expect(nr.story.has && nr.questions.has && nr.story.variant === null && nr.questions.variant === null, 'with no rotation the results do not both say null: ' + JSON.stringify(nr), ex);
     return ex;

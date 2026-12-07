@@ -80,6 +80,8 @@ function run(page, ctx, o, fn) {
   const pred = (b) => mcqPred(lang)(b) && (!o.pred || o.pred(b));
   return P.onPick(ctx, rows, pred, () => P.phone(page, ctx, { init: INIT, viewport: o.viewport }, async (ph) => {
     if (o.fail) await ph.context.addInitScript((r) => { window.__fail = r; }, o.fail);
+    // the other language's battery not reachable (not on the phone): the page draws no language toggle
+    if (o.blockOther) await ph.page.route('**/sa/batteries/' + FORM[o.blockOther] + '.json', (route) => route.abort());
     if (o.slow) await ph.context.addInitScript((r) => { window.__slow = r; }, o.slow);
     await ph.open({ only: o.only || [MCQ[lang]], block: o.manual ? 'rdf_manual' : 'rdf_auto', lang, form: o.form || FORM[lang], embed: o.embed, qs: o.qs, reshape: o.reshape, session: o.session });
     await wrapRunner(ph);
