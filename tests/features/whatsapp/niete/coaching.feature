@@ -1519,3 +1519,15 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And the lesson ending in segment 990 reads "Ch<n> Revision"
     # bd-nfjhgl: the two labels were swapped (curriculum convention: 995 = assessment, 990 = revision).
     # lp-coaching/lp-selection-format.js. Unit: bot/tests/unit/lp-selection-format-segment-label.test.js.
+
+  @e2e @draft @config-gated @P1 @COA146
+  Scenario: A recording started from an FLN plan is graded against that plan
+    Given portal_lp_fln_picker is on for me and FLN lessons are on for me
+    And I open a Reading Hour or Numeracy plan in the portal and tap "Start DC observation"
+    When I upload my classroom recording from the one screen that opens
+    Then the portal sends the bot the plan's id and its text, never text the browser sent
+    And the bot stores it as a pasted lesson plan, so the report has a lesson-plan section graded against that plan
+    And with the switch off, or a plan that is hidden or unknown, the start is refused with plan_not_found and nothing is recorded
+    # bd-4b0l9b.1: dashboard/services/fln-coaching-plan.js (resolveFlnPick, fail-closed) → /coaching-upload/start →
+    # portal-coaching.service.js libraryPick { flnId, text } → pastedText extraction, lpUploaded:true analysis.
+    # Unit: tests/coaching/bd-4b0l9b.1-fln-plan-text.test.js, tests/portal/bd-4b0l9b.1-fln-start-route.test.js.
