@@ -1,5 +1,5 @@
 /**
- * bd-4b0l9b (TASK-398 part 1; Qurat-ul-ain 7 Dec: "There's still a separate FLN box below the New Lesson Plan card") —
+ * bd-4b0l9b (ICT review, 7 Dec: "There's still a separate FLN box below the New Lesson Plan card") —
  * GET /api/portal/config carries `features.lpFlnPicker`: the app lists Reading Hour · English, Reading Hour · Urdu and
  * Numeracy inside the one Grade and subject picker and drops the separate band. app_settings.portal_lp_fln_picker
  * (true / a users.id list / "teachers"), fail-closed: a real false on any other value, signed out, and in the error

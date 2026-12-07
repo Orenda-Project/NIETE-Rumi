@@ -1,5 +1,5 @@
 /**
- * TASK-398 part 1 (bd-4b0l9b) — FLN in the ONE lesson-plan picker, not a second one.
+ * bd-4b0l9b — FLN in the ONE lesson-plan picker, not a second one.
  *
  *   useFlnOnePicker   true only when GET /config features.lpFlnPicker is a real true (app_settings
  *                     portal_lp_fln_picker, per user, fail-closed) AND GET /fln/me says FLN lessons are on for her.

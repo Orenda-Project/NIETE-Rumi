@@ -1163,7 +1163,7 @@ Feature: Teacher lesson plans
     When they open a Grade 4 lesson's page under Lesson Plans
     Then there is no "اردو" button
 
-  # bd-4b0l9b (TASK-398 part 1; Qurat-ul-ain, 7 Dec): FLN is a subject in the one picker, not a second picker.
+  # bd-4b0l9b (ICT review, 7 Dec): FLN is a subject in the one picker, not a second picker.
   # covered by portal/src/portal/fln/tests/onePicker.page.test.tsx until a web driver exists
   @LPF01 @draft @config-gated
   Scenario: With portal_lp_fln_picker on, Reading Hour and Numeracy sit inside the one Grade and subject picker
