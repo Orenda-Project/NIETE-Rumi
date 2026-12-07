@@ -5,7 +5,7 @@
 // one Gilgit-Baltistan school, copied read-only from the sandbox by niete_sa_dashboard_fixture.py (no names, people,
 // transcripts, recordings or anything a child said). Here they are re-pointed at the demo network
 // (bot/scripts/e2e/portal-demo-seed.js): the fixture's coach "a" becomes the demo coach, coach "b" a second demo coach
-// added for the scenario (phone 923000000903, the demo block), each session one demo school (the three in turn) and one
+// added for the scenario (phone ending 03 in the demo block), each session one demo school (the three in turn) and one
 // of that school's enrolled demo children (never the same child twice, as uq_child_test_draws_student requires).
 //
 // Every write goes through ctx.sql — the web runner's psql on the run's OWN local database (web-runner.cjs refuses
