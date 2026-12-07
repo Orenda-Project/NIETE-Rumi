@@ -16,6 +16,7 @@ Full index: `CLAUDE.index.md`
 | `lp-feedback-e2e.js` | Local E2E smoke of the full LP feedback lifecycle against real NIETE Supabase with an in-memory Redis stub and stubbed… |
 | `mock*` | 3 files; most used `mock-graph-api.js`: Local stand-in for Meta's WhatsApp Cloud API: serves /messages, keeps an ordered outbox, injects forged webhooks |
 | `flow-emulator.js` | Plays Meta's side of a WhatsApp Flow from stored FLOW_JSON, including endpoint encryption; not a rendering test |
+| `flow-media-host.js` | An https stand-in for WhatsApp's media CDN: the emulator's picked files are served from it, and the bot trusts it through NODE_EXTRA_CA_CERTS only |
 | `dns-pin.js` | node -r preload giving the mock lane a public-resolver DNS fallback when the machine's resolver fails |
 | `flow-inventory.js` | Fetches each published Flow JSON by id, stores it as a fixture, records drift against repo copies and a component census |
 | `local*` | 15 files; most used `local-stack.sh`: Starts the bot from one pinned commit in a detached worktree behind the mock Graph API for the E2E mock lane; up/down/r… |

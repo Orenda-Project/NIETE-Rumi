@@ -1048,15 +1048,28 @@ exports.run = async ({ api, rec, want = () => true }) => {
     OBS110: 'The period button sends the live form with the steps before the lesson',
     OBS161: "A teacher's /observe2 is refused",
   };
+  const tokenOf = (m) => String((((m && m.raw && m.raw.interactive && m.raw.interactive.action) || {}).parameters || {}).flow_token || '');
   if (want('OBS162')) {
+    // The lane names both /observe2 Flows since bd-kbo9h0.31.13 (local-lane.env), so "not configured" is made here: the bot
+    // restarted with the two ids empty (dotenv keeps a key already in the environment), and put back after.
     s = Date.now();
-    await api.setRole('coach'); api.closeFlow(); await api.resetFlow(); await api.freshReset();
-    const r = await api.sendWait('/observe2', 120000);
-    const items = await api.fresh();
-    const txt = items.map((m) => m.txt || '').join('\n') || (r.txt || '');
-    rec('OBS162', '/observe2 is plain text where its Flows are not configured',
-        ...V(!!r.ok && !!txt.trim() && !items.some(isFlow) && !/plan the \/observe2 visit|for coaches and school leaders|How long is this period/i.test(txt),
-          { reply: txt.slice(0, 240), flows: items.filter(isFlow).length, lane: 'OBSERVE2_FIELD_FORM_FLOW_ID / OBSERVE2_CHECK_FLOW_ID unset (local-lane.env)' }), Date.now() - s);
+    let sc162 = null; try { sc162 = require(require('path').join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs')); } catch (_) {}
+    const off = sc162 && sc162.runDir && sc162.runDir() ? await sc162.restart('bot', { OBSERVE2_FIELD_FORM_FLOW_ID: '', OBSERVE2_CHECK_FLOW_ID: '' }) : null;
+    try {
+      if (!off || !off.ok) rec('OBS162', '/observe2 is plain text where its Flows are not configured', 'BLOCKED', { reason: 'the bot could not be restarted with the /observe2 Flow ids unset: ' + JSON.stringify(off).slice(0, 160) }, 0);
+      else {
+        await api.setRole('coach'); api.closeFlow(); await api.resetFlow(); await api.freshReset();
+        const r = await api.sendWait('/observe2', 120000);
+        const items = await api.fresh();
+        const txt = items.map((m) => m.txt || '').join('\n') || (r.txt || '');
+        rec('OBS162', '/observe2 is plain text where its Flows are not configured',
+            // "no /observe2 Flow" (the spec): a Flow whose token carries an /observe2 marker (observe2-visit / -form / -check).
+            // As any other text the message may be read by the intent classifier and open /observe's own planner: that is
+            // not an /observe2 Flow, and it is named in the evidence.
+            ...V(!!r.ok && !!txt.trim() && !items.some((m) => isFlow(m) && /:observe2-/.test(tokenOf(m))) && !/plan the \/observe2 visit|for coaches and school leaders|How long is this period/i.test(txt),
+              { reply: txt.slice(0, 240), flows: items.filter(isFlow).map(tokenOf).map((t) => t.replace(/^[^:]*:/, '<user>:')), lane: 'the bot restarted with OBSERVE2_FIELD_FORM_FLOW_ID / OBSERVE2_CHECK_FLOW_ID empty' }), Date.now() - s);
+      }
+    } finally { if (off && off.ok) await sc162.restart('bot', {}); }
   }
   if (want(...Object.keys(O2N))) {
     const o2 = (id, verdict, ms = 0) => rec(id, O2N[id], verdict[0], verdict[1], ms);
@@ -1064,7 +1077,8 @@ exports.run = async ({ api, rec, want = () => true }) => {
     let stack = null; try { stack = require(require('path').join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs')); } catch (_) {}
     if (!stack || !stack.runDir || !stack.runDir()) o2b(Object.keys(O2N), 'no RUN_DIR: /observe2 is switched on by stack-control.restart, which needs the mock stack');
     else {
-      const on = await stack.restart('bot', { OBSERVE2_FIELD_FORM_FLOW_ID: 'e2e-observe2-form', OBSERVE2_CHECK_FLOW_ID: 'e2e-observe2-check' });
+      // the lane names the stored /observe2 Flows (local-lane.env, bd-kbo9h0.31.13); a fresh bot for these scenarios
+      const on = await stack.restart('bot', {});
       try {
         if (!on || !on.ok) o2b(Object.keys(O2N), 'stack-control.restart(bot) with the /observe2 Flow ids failed: ' + JSON.stringify(on).slice(0, 160));
         else {
@@ -1333,8 +1347,8 @@ exports.run = async ({ api, rec, want = () => true }) => {
   //    missing, so adding that thing to the lane names every scenario it unblocks. ──
   const PORTAL = 'the step is taken in the coach app (portal-observe.service through the portal\'s own server), and the mock lane starts the bot, its worker and the mock Graph API only: no portal server or page runs (PORTAL_URL in local-lane.env points at a dev portal nobody starts), so a portal recording, draft, talk, report send or plan upload cannot be made here.';
   const CALENDAR = 'the coach\'s invite is a Google Calendar event (observe-calendar.service: OBSERVE_CALENDAR_ENABLED + her coach_directory work_email). The lane sets neither and has no Calendar mock, so "one invite / moved / removed" cannot be observed; and the booking is made on the portal, which the lane does not run.';
-  const OBSERVE2_FLOW = 'needs the /observe2 field form or its "Check the moments" Flow OPENED: the emulator plays a Flow from its stored FLOW_JSON (.claude/qa/fixtures/flows/manifest.json), and the lane has no copy of OBSERVE2_FIELD_FORM_FLOW_ID or OBSERVE2_CHECK_FLOW_ID (local-lane.env sets neither). Adding them is a lane change (the flows manifest + local-lane.env), outside this driver. OBS105-OBS110 drive everything before the form opens.';
-  const OBSERVE2_SEALED = 'needs an /observe2 visit sealed or recorded into: the seal is the field form\'s "Seal and send", inside a Flow the lane cannot open (' + 'no stored OBSERVE2_FIELD_FORM_FLOW_ID / OBSERVE2_CHECK_FLOW_ID), and the moments and the brief are model calls on an /observe2 transcript that have no recorded cassette (the lane makes no live paid calls).';
+  const OBSERVE2_FLOW = 'needs a step of the /observe2 field form or its check that ../niete_observe2_form.cjs does not drive yet: the form and the check are stored (fixtures/flows) and the emulator plays them (pickers included), so this scenario is unblocked by adding its walk there.';
+  const OBSERVE2_SEALED = 'needs an /observe2 visit sealed and recorded into, then a step after it that ../niete_observe2_form.cjs does not drive: its form A is sealed and recorded (the check walked to the brief), so this scenario is unblocked by adding its step there, with the cassettes its model calls need.';
   const LP_LIST = 'needs the lesson-plan step with plans listed for the observed teacher: the fixture teachers have no lesson plans and no Make my own plan, and the lane has no seed for one (the coaching_db/training_db tools seed the DRIVER\'s own rows only), so the capture gates are answered "No" and no plan list is ever sent.';
   // the id is a literal first argument on purpose: check-scenario-coverage.py reads recorded ids from the source
   const nb = (id, name, reason) => { if (want(id)) rec(id, name, 'BLOCKED', { reason }, 0); };
@@ -1353,31 +1367,16 @@ exports.run = async ({ api, rec, want = () => true }) => {
   nb('OBS96', 'A plan that finishes being read while the analysis runs still scores the lesson-plan part', PORTAL + ' It also needs the plan reader and the analysis to finish in a set order, which the lane cannot hold.');
   nb('OBS98', 'Every Section B move on the form says why the grader rated it that way', 'Section B\'s per-move lines exist only when a lesson plan was graded (observe-draft.service composeEditableFidelity returns null without lesson_plan status ok), and the chain answers the lesson-plan gate "No": ' + LP_LIST);
   nb('OBS102', "In Urdu, the observe messages never guess the coach's or the teacher's gender", 'needs the whole chain with the COACH in Urdu (register, start, debrief, send). The analysis, debrief-guide and coach-feedback prompts carry the coach\'s language, and the lane has cassettes only for the English coach\'s calls; an Urdu run would miss them and the lane makes no live paid calls. The Urdu strings are unit-pinned (tests/language/urdu-gender-neutral-copy.test.js).');
-  nb('OBS111', 'Part 1 refuses a number that cannot be right', OBSERVE2_FLOW);
-  nb('OBS112', 'A form reopened after Part 1 continues with Part 2', OBSERVE2_FLOW);
-  nb('OBS113', 'Part 1 is up to and including guided practice, and Part 2 is independent practice and the wrap-up', OBSERVE2_FLOW);
-  nb('OBS114', 'With work of their own, Part 2 asks what the teacher did and what children did when stuck', OBSERVE2_FLOW);
-  nb('OBS115', "The teacher's checking moves during independent practice reach the levels they evidence", OBSERVE2_FLOW);
-  nb('OBS116', 'Part 1 asks what materials were used, and they are named, not scored', OBSERVE2_FLOW);
-  nb('OBS117', "Part 2 asks what the children's work showed: repeating, or reasoning", OBSERVE2_FLOW);
-  nb('OBS118', 'The check and the brief group the thinking indicators as "Thinking"', OBSERVE2_FLOW);
   nb('OBS119', 'A form opened before the parts changed keeps its own Part 2', OBSERVE2_FLOW);
-  nb('OBS120', 'A reopened form shows the notes I typed', OBSERVE2_FLOW);
-  nb('OBS121', 'Going back to Part 1 does not empty Part 2', OBSERVE2_FLOW);
   nb('OBS122', "After Part 2 the coach picks the lesson plan from the teacher's own plans", OBSERVE2_FLOW);
   nb('OBS123', 'A plan the teacher read in the app yesterday is in "Which plan?"', OBSERVE2_FLOW);
-  nb('OBS124', "A plan the bot didn't give the teacher is added in the form as photos, a file, or typed text", OBSERVE2_FLOW);
   nb('OBS125', 'An added plan is read and its steps checked after the recording, as /observe does', OBSERVE2_SEALED);
   nb('OBS126', "A PDF of the teacher's own Rumi plan is graded from that plan's own steps", OBSERVE2_SEALED);
   nb('OBS127', "An added plan that can't be read, or has no lesson steps, is named as such, with what to do next", OBSERVE2_SEALED);
-  nb('OBS128', 'No lesson plan goes on to the photos, then the seal', OBSERVE2_FLOW);
   nb('OBS129', 'Classroom photos are taken now, or uploaded from the ones already on the phone', OBSERVE2_FLOW);
   nb('OBS130', 'Sealing locks the record and the chat says what to do with the recording', OBSERVE2_FLOW);
   nb('OBS131', 'The coach picks one thing to work on first, up to two more, and can pick the plan\'s steps', OBSERVE2_FLOW);
-  nb('OBS132', 'The same thing cannot be picked twice', OBSERVE2_FLOW);
   nb('OBS133', 'The check keeps all three picks, and the brief and the report follow the first', OBSERVE2_SEALED);
-  nb('OBS134', '"Work on first" offers the coaching focus areas coaches asked for, and says what each choice means', OBSERVE2_FLOW);
-  nb('OBS135', "A coaching focus area carries through the check, the brief and the teacher's report", OBSERVE2_SEALED);
   nb('OBS136', 'A check opened on the older Flow keeps a sealed coaching focus area it cannot show', OBSERVE2_FLOW);
   nb('OBS137', 'The recording joins the sealed record and its moments come back to check', OBSERVE2_SEALED);
   nb('OBS138', "Every moment's words are in the recording, at the minute they were said", OBSERVE2_SEALED);
@@ -1386,22 +1385,27 @@ exports.run = async ({ api, rec, want = () => true }) => {
   nb('OBS141', 'A recording sent before the seal waits for it, and the plan attached afterwards is checked', OBSERVE2_SEALED);
   nb('OBS142', 'Record first: a lesson recording sent with no form open is saved as its own visit', 'needs "my latest observation was an /observe2 visit": ' + OBSERVE2_SEALED);
   nb('OBS143', 'The teacher is not on "Which teacher did you observe?": the coach types the name', 'the "Which teacher did you observe?" list is record-first\'s (OBS142): ' + OBSERVE2_SEALED);
-  nb('OBS144', 'A typed name that fits more than one teacher, or none', 'the "Someone else" typed-name wait follows record-first\'s list (OBS142): ' + OBSERVE2_SEALED + ' It also needs two fixture teachers sharing a first name.');
+  nb('OBS144', 'A typed name that fits more than one teacher, or none', 'not driven by the field-form walk (../niete_observe2_form.cjs): it needs record-first — a lesson recording sent with no form open after an /observe2 visit, held as its own visit (observe2/hold.js), its own transcript and moments cassettes — and two teachers in the coach\'s schools sharing a first name, which the fixture roster (Ayesha Khan, Bilal Ahmed) does not have. The form, the seal and the check it would follow are driven there.');
   nb('OBS145', 'A command typed while the bot waits for a name is not taken as a name', 'the typed-name wait follows record-first\'s "Someone else" (OBS142): ' + OBSERVE2_SEALED);
   nb('OBS146', 'Record first: two lessons back to back, each saved and named on its own', 'needs "my latest observation was an /observe2 visit": ' + OBSERVE2_SEALED);
   nb('OBS147', 'Record first: the form is filled later, from the saved message or "Complete the form"', OBSERVE2_SEALED);
-  nb('OBS149', 'With a picked plan, the check shows each step of the plan pre-rated from the recording', OBSERVE2_SEALED);
   nb('OBS150', 'Each moment is evidence about the teaching, and says why it was picked', OBSERVE2_SEALED);
   nb('OBS151', 'A part of the lesson with no moment says so, never a blank question', OBSERVE2_SEALED);
   nb('OBS152', 'The check pre-fills every level and Submit asks about the debrief, as /observe does', OBSERVE2_SEALED);
   nb('OBS153', "The visit ends as /observe's does: the debrief recording, the coach card, the teacher's report", OBSERVE2_SEALED);
   nb('OBS154', 'The brief carries every note I typed, by part', OBSERVE2_SEALED);
   nb('OBS155', 'My notes come with the "Record sealed" message, before I talk with the teacher', OBSERVE2_FLOW);
-  nb('OBS156', 'With no notes typed, the "Record sealed" message is unchanged', OBSERVE2_FLOW);
   nb('OBS157', 'The check\'s "Work on first" screen shows my notes, read-only, above the picks', OBSERVE2_FLOW);
   nb('OBS158', "The teacher's report names the thing I picked to work on first", OBSERVE2_SEALED);
   nb('OBS159', 'Choosing someone else after the report preview shows a new preview for that teacher', 'tapping "Someone else" and picking Ayesha generates a second report preview in HER language (Urdu); that preview\'s model calls have no recorded cassette and the lane makes no live paid calls. The confirm\'s three buttons are checked by OBS99.');
   nb('OBS160', 'When WhatsApp refuses the list of my teachers, I am asked to type the details instead', 'needs Meta to refuse an interactive list twice (500 #131000): the mock Graph API refuses only an unreachable media link, and stack-control.faults scripts vendor (model) answers, not Graph API sends.');
+
+  // ── bd-kbo9h0.31.13: the field form and its check, driven on their stored Flow JSON (../niete_observe2_form.cjs). The ids are
+  //    literal first arguments here so check-scenario-coverage.py binds them to this driver. ──
+  const o2Id = (id) => id;
+  await require('../niete_observe2_form.cjs')({ api, want, rec, toBrief, collect, isFlow, brief, stackEnv,
+    ids: [o2Id('OBS111'), o2Id('OBS112'), o2Id('OBS113'), o2Id('OBS114'), o2Id('OBS115'), o2Id('OBS116'), o2Id('OBS117'), o2Id('OBS118'), o2Id('OBS120'),
+      o2Id('OBS121'), o2Id('OBS124'), o2Id('OBS128'), o2Id('OBS132'), o2Id('OBS134'), o2Id('OBS135'), o2Id('OBS149'), o2Id('OBS156')] });
 
   // ── BLOCKED, each with the evidence that says why ──
   rec('OBS22', '/observe before an account exists reports no account', 'BLOCKED', { reason:

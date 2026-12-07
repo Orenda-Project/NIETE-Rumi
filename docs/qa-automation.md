@@ -160,6 +160,7 @@ Nothing server-side enforces either verdict.
 | Gherkin specs (nine features) + suite notes | `tests/features/whatsapp/niete/*.feature` · `_suite.md` |
 | Per-feature executor agents · fixtures · targets · ledgers | `.claude/qa/agents/` · `.claude/qa/fixtures/` · `.claude/qa/config/whatsapp-targets.yaml` · `.claude/qa/ledgers/` |
 | Runner | `.claude/qa/engine/bin/feature-runner.cjs` (+ `features/*.cjs`, `wa-drive.js`, `flow-lib.cjs`) |
+| Mock-lane Flows (played, not rendered) · picked photos and files | `bot/scripts/e2e/flow-emulator.js` (stored FLOW_JSON, encrypted data_exchange, If expressions, back, PhotoPicker/DocumentPicker) · `bot/scripts/e2e/flow-media-host.js` (the https CDN the bot fetches picked media from, trusted by NODE_EXTRA_CA_CERTS) |
 | Git hooks + installer | `.githooks/post-commit` · `.githooks/pre-push` (shims into the engine) · `scripts/qa/link-engine.sh` |
 | Claude Code hooks | `.claude/hooks/e2e-autorun.sh` · `e2e-autorun-stop.sh` · `e2e-pending-banner.sh` · `lib/git-push-match.sh` |
 | Commands / skills | `/niete-e2e` (chrome, paused) · `niete-mock-e2e` (mock lane) · `/sync-specs` · `/testcases` · `/apply-discoveries` · `gherkin-spec-sync` · `gherkin-test-cases` · `chrome-mcp-whatsapp-e2e` |
