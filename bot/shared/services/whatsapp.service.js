@@ -67,6 +67,8 @@ const GRAPH_API_VERSION = process.env.GRAPH_API_VERSION || 'v21.0';
 // which serves the same /<version>/<phone_number_id>/messages paths. Nothing else may change here.
 const GRAPH_API_HOST = (process.env.WHATSAPP_API_BASE || 'https://graph.facebook.com').replace(/\/+$/, '');
 const GRAPH_API_BASE = `${GRAPH_API_HOST}/${GRAPH_API_VERSION}`;
+// A media GET that failed with one of these never reached the host, so a second try over IPv4 is safe (bd-ehz254.33).
+const MEDIA_TRANSPORT_ERRORS = new Set(['ENETUNREACH', 'EHOSTUNREACH', 'ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'ECONNREFUSED']);
 
 // ─── Paced transports ───────────────────────────────────────────────────────
 // `fetch` and `axios` in THIS FILE are not the raw clients. Every Cloud API
@@ -676,12 +678,22 @@ class WhatsAppService {
       const mediaUrl = mediaInfo.url;
 
       // Download media file
-      const mediaResponse = await axios.get(mediaUrl, {
+      const fileConfig = {
         headers: {
           'Authorization': `Bearer ${WHATSAPP_TOKEN}`,
         },
         responseType: 'arraybuffer',
-      });
+      };
+      let mediaResponse;
+      try {
+        mediaResponse = await axios.get(mediaUrl, fileConfig);
+      } catch (error) {
+        // The media host could not be reached at all (prod 7 Dec: ENETUNREACH on its IPv6 address, bd-ehz254.33):
+        // try once more over IPv4. An HTTP answer means the host was reached, so it is not retried.
+        if (error.response || !MEDIA_TRANSPORT_ERRORS.has(error.code)) throw error;
+        logToFile('⚠️ WhatsApp media GET could not connect — retrying once over IPv4', { code: error.code }, 'warn');
+        mediaResponse = await axios.get(mediaUrl, { ...fileConfig, family: 4 });
+      }
 
       return Buffer.from(mediaResponse.data);
     } catch (error) {
