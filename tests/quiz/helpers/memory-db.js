@@ -61,6 +61,13 @@ function makeDb(seed = {}, { failTables = [], clockStart = Date.now() - 60000 } 
       return Number.isNaN(x) ? v : x;
     };
     const matches = (r) => filters.every((f) => f(r));
+    // `meta->>key` reads one key of a json column, as PostgREST's filter does (text, or null when absent).
+    const val = (r, f) => {
+      const m = /^(\w+)->>(\w+)$/.exec(f);
+      if (!m) return r[f];
+      const v = r[m[1]] && r[m[1]][m[2]];
+      return v === undefined || v === null ? null : String(v);
+    };
     const chain = {
       select: (cols, opts) => {
         if (opts && opts.head) head = true;
@@ -70,9 +77,9 @@ function makeDb(seed = {}, { failTables = [], clockStart = Date.now() - 60000 } 
           .map((m) => ({ alias: m[1], column: m[2], path: m[3].split(/->>?/).filter(Boolean) }));
         return chain;
       },
-      eq: (f, v) => { filters.push((r) => r[f] === v); return chain; },
+      eq: (f, v) => { filters.push((r) => val(r, f) === v); return chain; },
       neq: (f, v) => { filters.push((r) => r[f] !== v); return chain; },
-      is: (f, v) => { filters.push((r) => (v === null ? r[f] === null || r[f] === undefined : r[f] === v)); return chain; },
+      is: (f, v) => { filters.push((r) => (v === null ? val(r, f) === null || val(r, f) === undefined : val(r, f) === v)); return chain; },
       in: (f, vs) => { filters.push((r) => vs.includes(r[f])); return chain; },
       gte: (f, v) => { filters.push((r) => time(r[f]) >= time(v)); return chain; },
       gt: (f, v) => { filters.push((r) => time(r[f]) > time(v)); return chain; },
