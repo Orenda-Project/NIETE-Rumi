@@ -256,7 +256,9 @@ const JOBS = {
   'coaching.inferTopic': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
   // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
   'coaching.inferSubject': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
-  'coaching.priorFeedback': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
+  // bd-lk7e3f.32.2 (v88): OpenAI retires gpt-4o-mini on 14 Jan 2027; gpt-5.4-mini delivered 25 of 25 summaries, gpt-6-luna was cut
+  // off on 12 of 25 at the call's 500-token limit. The job's own model, and the one a Claude Haiku 5.5 row would keep behind it.
+  'coaching.priorFeedback': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.voiceDebrief': { env: null, default: 'gpt-4o', site: 'shared/services/gpt5-mini.service.js' },
   // gpt-6-luna, NOT CHECKED. In the week looked at (19-26 Nov 2026) this ran once on gpt-5-mini, a hand-back with no
   // correlation or user id, so no input could be shown to be this site's own request and nothing was run on it. Chosen

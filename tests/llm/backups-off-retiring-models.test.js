@@ -1,5 +1,6 @@
 /**
- * bd-lk7e3f.32.1 — five backups behind NIETE's Claude moves leave the models OpenAI retires on 14 Jan 2027.
+ * bd-lk7e3f.32.1 — five backups behind NIETE's Claude moves leave the models OpenAI retires on 14 Jan 2027;
+ * bd-lk7e3f.32.2 — and so does coaching.priorFeedback's own model.
  *
  * Each of these jobs runs on Claude through the `llm_per_job` settings row; when Claude fails, the job's own registry
  * model answers instead (the hand-back), and the kill switch puts every job back on it. Those models were gpt-4.1-mini
@@ -13,9 +14,13 @@
  *   coaching.inferSubject  gpt-5.4-mini   gpt-6-luna empty on 11 of 15 (10 tokens)
  *   coaching.classCheck    gpt-6-luna     passes with its 300-token JSON reply
  *
+ * coaching.priorFeedback (v88, 7 Dec 2026) runs on its own model today, no row moves it: gpt-5.4-mini delivered 25 of 25
+ * summaries; gpt-6-luna was cut off on 12 of 25 at the call's 500-token limit. It is also the model a Claude Haiku 5.5
+ * row would keep behind the job, if one is approved later.
+ *
  * Not moved: chat.respond (gpt-5.4-mini cut off one voice reply more than the check allowed), vision.analyse (not
  * checked: its inputs are photos), and the moved jobs that made no call in two weeks (chat.topic, chat.completion,
- * lp.editIntent, helper.*). coaching.priorFeedback is its own check (v88).
+ * lp.editIntent, helper.*).
  *
  * Everything below the network is real: the call sites, the client and the switch. Only OpenRouter's SDK and the
  * settings table are stubbed. Pinned: each job's request reaches OpenRouter as `openai/<new model>` and differs from
@@ -31,6 +36,7 @@ const MOVED = {
   'coaching.inferTopic': { model: MINI54, was: 'gpt-4o-mini' },
   'coaching.inferSubject': { model: MINI54, was: 'gpt-4o-mini' },
   'coaching.classCheck': { model: LUNA, was: 'gpt-4.1-mini' },
+  'coaching.priorFeedback': { model: MINI54, was: 'gpt-4o-mini' }, // bd-lk7e3f.32.2
 };
 // Left where they are on purpose (above).
 const UNMOVED = {
@@ -39,7 +45,6 @@ const UNMOVED = {
   'chat.topic': 'gpt-4.1-mini',
   'chat.completion': 'gpt-4o-mini',
   'lp.editIntent': 'openai/gpt-4.1-mini',
-  'coaching.priorFeedback': 'gpt-4o-mini',
 };
 const REGISTRY = '../../bot/shared/config/model-registry';
 const CLAUDE = 'anthropic/claude-haiku-4-5';
@@ -144,6 +149,14 @@ const SITES = {
     job: 'coaching.classCheck', mark: 'You check audio transcripts', keys: ['max_completion_tokens', 'messages', 'model', 'response_format'],
     drive: () => require('../../bot/shared/services/coaching/portal-class-check')
       .judgeRecording('[00:00] Teacher: Open your books to page ten.', { llm: gpt5() }),
+  },
+  // gpt5-mini.service.js summarizePriorFeedback, as the report generator calls it for a teacher's 4+ earlier sessions
+  priorFeedback: {
+    job: 'coaching.priorFeedback', mark: 'Summarize the key growth areas', keys: ['max_completion_tokens', 'messages', 'model', 'temperature'],
+    drive: () => gpt5().summarizePriorFeedback([1, 2, 3, 4].map((i) => ({
+      created_at: `2026-11-0${i}T08:00:00Z`,
+      analysis_data: { growth_opportunities: [{ area: `Wait time ${i}` }], recommendations: [`Pause after each question (${i})`] },
+    }))),
   },
 };
 /* eslint-enable global-require */
