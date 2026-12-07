@@ -233,8 +233,9 @@ Feature: Teacher lesson plans
     When demo teacher 03000000911 opens the same grade 1–5 plan
     Then one niete_lp_opens row and one survey request are recorded, as before
 
-  @LDR05 @draft @config-gated
+  @LDR05 @config-gated
   Scenario: A leader's way back from an FLN page is their Lesson Plans tab
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given portal_fln_lessons is true
     And the coach app v2 is on
     And demo coach 03000000901 is signed in
@@ -246,8 +247,9 @@ Feature: Teacher lesson plans
     And they tap the link under "This lesson isn't available"
     Then they land on /portal/teacher/lessons
 
-  @LDR06 @draft @config-gated
+  @LDR06 @config-gated
   Scenario: Send a lesson plan: each row has View, which opens that plan's page
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given portal_fln_lessons and portal_fln_share are true
     And demo coach 03000000901 is signed in
     When they open /portal/fln/send and pick Grade 3 and Numeracy
@@ -390,8 +392,9 @@ Feature: Teacher lesson plans
 
   # bd-snkn32.11, queue #134 C (18 Nov) — her rating of her own plan. Component proof: RateCard.test.tsx,
   # OwnSections.test.tsx; server: tests/lp612/own-rating.test.js, tests/portal/lp612-own-rating-route.test.js.
-  @RATE01 @draft @config-gated
+  @RATE01 @config-gated
   Scenario: Her own plan asks how good it was and saves her rating
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given the teacher app v2 and "portal_lp_make_own" are on for her
     And her own plan has just opened from its waiting screen
     Then under the plan she sees "How good was this plan?" with five choices, 1 to 5, and "What was confusing?" marked optional
@@ -507,8 +510,9 @@ Feature: Teacher lesson plans
     Then step 1 has no "Start from a learning goal or topic"
     And a goal address sends her back to the book pages, and the server answers 404 to the goal reads
 
-  @GOAL04 @draft @config-gated
+  @GOAL04 @config-gated
   Scenario: A listed teacher starts a Grades 1–5 plan from an official learning outcome
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she opens Make my own on a Grades 1–5 Urdu, English or Maths chapter
     Then step 1 offers "Start from a learning goal or topic"
@@ -529,8 +533,9 @@ Feature: Teacher lesson plans
     When she taps "From a learning goal" and selects Grade 3 Maths
     Then the learning goal step opens for Grade 3 Maths with no chapter screen in between
 
-  @GOAL06 @draft @config-gated
+  @GOAL06 @config-gated
   Scenario: Grades 1–5 learning goals are skill-sized and grouped by skill
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she reaches the learning goal step for Grade 3 Maths
     Then she sees skill groups such as "Multiplying and dividing", each with its number of goals
@@ -558,14 +563,16 @@ Feature: Teacher lesson plans
     When she types "jama 2 hindsay" and taps Find
     Then the first suggestion is about adding numbers
 
-  @GOAL09 @draft @config-gated
+  @GOAL09 @config-gated
   Scenario: A goal of another grade is named
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she reaches the learning goal step for Grade 3 Maths, types "add unlike fractions" and taps Find
     Then she sees "This is a Grade 4 goal" with "Use it anyway" and "See my grade’s goals"
 
-  @GOAL10 @draft @config-gated @negative
+  @GOAL10 @config-gated @negative
   Scenario: A topic off the curriculum, or with a blocked word, is refused
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she reaches the learning goal step for Grade 3 Maths, types "cricket world cup" and taps Find
     Then she sees "Not found in your grade’s lessons. Try other words, or select a learning goal." and nothing is picked
@@ -600,8 +607,9 @@ Feature: Teacher lesson plans
   # bd-snkn32.58.9 (queue #365): live 24-26 Nov, 15 of 35 goal plans refused. A formal-letter goal was written over the
   # Survival Haiku day and stayed a haiku lesson; the check also refused on the book day's labels and on lines it called
   # "not an error". Pinned by tests/lp612/own-goal-refusals.test.js.
-  @GOAL17 @draft @config-gated
+  @GOAL17 @config-gated
   Scenario: A Grade 5 English writing goal gets a plan about that goal, not the book day beside it
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she makes a plan from the Grade 5 English goal "Draft and write a formal letter/email, application, complaint."
     Then the plan opens with her goal at the top and teaches writing a formal letter
@@ -611,8 +619,9 @@ Feature: Teacher lesson plans
   # bd-snkn32.58.17 (queue #381): a goal over a book day teaching another skill (G3 English vowels over a dictionary
   # day) kept the book day's skill, and the checker refused an accurate subtraction plan over one tip. Pinned by
   # tests/lp612/own-goal-still-refused.test.js; phone runs in the bd-snkn32.58.9 work folder (outputs/q381-phone).
-  @GOAL18 @draft @config-gated
+  @GOAL18 @config-gated
   Scenario: A Grade 3 English vowel-sounds goal gets a plan about vowel sounds, not the dictionary day it sits on
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she makes a plan from the Grade 3 English goal about the five major vowels
     Then the plan opens with her goal at the top and teaches vowel sounds and their letters
@@ -730,8 +739,9 @@ Feature: Teacher lesson plans
     Then there is no "A whole unit" card
     And opening a unit address takes her back, and the unit calls answer 404
 
-  @OWN10 @draft @config-gated
+  @OWN10 @config-gated
   Scenario: A whole unit from learning goals has no textbook: her goals become days, review and check days included
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given portal_lp_make_own, portal_lp_own_unit and portal_lp_own_goal_start are on for demo teacher 03000000911
     And she is signed in
     When she opens Make my own, taps "A whole unit", picks Grade 3 Math and taps "Learning goals"
@@ -744,8 +754,9 @@ Feature: Teacher lesson plans
     When she opens the check day after picking her class
     Then one plan is made from her three goals alone, with no book page in it
 
-  @OWN11 @draft @config-gated @negative
+  @OWN11 @config-gated @negative
   Scenario: A goal with a blocked word is refused and a unit needs at least two goals
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given demo teacher 03000000911 is on the "Learning goals" screen of a new unit
     When she adds her own goal with a word that is not a school topic
     Then she is told it is not a school topic and nothing is added
@@ -794,8 +805,9 @@ Feature: Teacher lesson plans
   # bd-dp9ipc: an own or shelf grades 1-5 plan is opened through the 6-12 status/file routes, which recorded it as a
   # 6-12 open with the grades 1-5 lesson id; reopened from Recent it asked the 6-12 catalogue and got 404 "That lesson
   # is not in the catalogue" (live 16-22 Nov 2026). Unit (real SQL, rolled back): tests/portal/bd-dp9ipc-k5-open-band.db.test.js.
-  @RLP01 @draft
+  @RLP01
   Scenario: A grades 1-5 plan of her own, opened in the app, reopens from Recent Lesson Plans as a grades 1-5 plan
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given the teacher app v2 is on and the coach app v2 is off
     And the demo teacher is signed in
     And she has opened her own grades 1-5 plan made from a catalogue lesson
@@ -804,8 +816,9 @@ Feature: Teacher lesson plans
     When she taps it
     Then the grades 1-5 plan opens and no "not in the catalogue" message shows
 
-  @OWN13 @draft @config-gated @negative
+  @OWN13 @config-gated @negative
   Scenario: A Grades 1-5 change keeps You Do alone, and a note asking to skip a part or to cram is not used
+    # Verified on web (2026-12-07, run 20261207-165132-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given portal_lp_make_own is on for demo teacher 03000000911
     And she has made her own plan for a Grade 3 Math day with no board and a class over 70
     When she asks "Change this plan" for You Do with "Let children do You Do in pairs"
