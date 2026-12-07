@@ -57,8 +57,11 @@ function page(res, status, kind, lang) {
 function authorise(req, res) {
   const v = Token.verifyTeacherReport(req.params.token);
   if (v) return v;
-  const reason = Token.explain(req.params.token) === 'expired' ? 'expired' : 'bad';
-  logEvent('teacher_report.denied', { reason, route: req.path.split('/')[1] || '' });
+  // teacherId only on 'expired': inspect() reads it after the signature checks, never from a 'bad' token (bd-nl0r6p).
+  const seen = Token.inspect(req.params.token);
+  const reason = seen.reason === 'expired' ? 'expired' : 'bad';
+  const route = req.path.split('/')[1] || '';
+  logEvent('teacher_report.denied', reason === 'expired' ? { reason, teacherId: seen.teacherId, route } : { reason, route });
   // An expired link and a cut-off / tampered one are different states (Rule 24d).
   page(res, reason === 'expired' ? 410 : 401, reason === 'expired' ? 'expired' : 'incomplete', queryLang(req));
   return null;
@@ -316,8 +319,9 @@ router.post('/jnew/:token', handle(async (req, res) => {
 router.get('/data/:token', handle(async (req, res) => {
   const v = Token.verifyTeacherReport(req.params.token);
   if (!v) {
-    const reason = Token.explain(req.params.token) === 'expired' ? 'expired' : 'bad';
-    logEvent('teacher_report.denied', { reason, route: 'data' });
+    const seen = Token.inspect(req.params.token);
+    const reason = seen.reason === 'expired' ? 'expired' : 'bad';
+    logEvent('teacher_report.denied', reason === 'expired' ? { reason, teacherId: seen.teacherId, route: 'data' } : { reason, route: 'data' });
     noStore(res);
     res.status(reason === 'expired' ? 410 : 401).json({ error: reason });
     return;
