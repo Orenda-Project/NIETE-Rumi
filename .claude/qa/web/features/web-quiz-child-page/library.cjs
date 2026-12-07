@@ -59,6 +59,10 @@ async function pickLesson(page, vid) {
     if (ok) break;
     const seen = await L.showing(page);
     if (tries === 0 && /slow_down/.test(seen.body || '')) { await sleep(61000); await page.reload({ waitUntil: 'domcontentloaded' }); continue; }
+    // "The quiz is not open right now" is the edge's answer when its call to the bot timed out (10 s, web_quiz.bot_call
+    // outcome timeout): on a loaded lane the bot was still drawing the finish's share pictures (run 20261207-215700, the
+    // lesson's own quiz read took 185 ms once served). Opened again once; a second refusal fails the scenario.
+    if (tries === 0 && /not open right now/.test(seen.body || '')) { await sleep(3000); await page.reload({ waitUntil: 'domcontentloaded' }); continue; }
     throw new Error('the lesson ' + vid + ' did not draw: ' + JSON.stringify(seen));
   }
   await sleep(800);

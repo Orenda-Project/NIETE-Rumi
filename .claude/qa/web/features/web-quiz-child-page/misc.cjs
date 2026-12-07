@@ -109,7 +109,9 @@ on('WQ184', 'off', async (page, ctx) => {
   const f2 = await page.request.get(ctx.baseUrl + '/q/' + CODES.OPEN + '/art/card.jpg?a=' + encodeURIComponent(me.result.art.card));
   expect(f1.status() === 200 && f2.status() === 200, 'the card picture answered ' + f1.status() + ' / ' + f2.status());
   let evs = [];
-  for (let i = 0; i < 20 && evs.length < 2; i++) { await sleep(1000); evs = L.portalEvents(ctx, 'web_quiz.art_edge').slice(before); }
+  // only the card fetches made here: a finish also warms the class picture in the background (kind class)
+  const mine = () => L.portalEvents(ctx, 'web_quiz.art_edge').slice(before).filter((e) => e.kind === 'card');
+  for (let i = 0; i < 20 && evs.length < 2; i++) { await sleep(1000); evs = mine(); }
   expect(evs.length >= 2, 'the portal logged ' + evs.length + ' web_quiz.art_edge events for two fetches (capture file: portal-telemetry.ndjson)');
   const secret = [CODES.OPEN, 'Trace184', String(me.result.art.card)];
   for (const e of evs) {
