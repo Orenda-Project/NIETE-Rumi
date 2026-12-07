@@ -8436,7 +8436,7 @@ piecesRoutes('/coaching-upload/pieces', [requirePortalAuth, requireSelfObservati
 function libraryPlanPick(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const out = {};
-  for (const k of ['assetId', 'lessonId', 'segmentId', 'lang', 'ownId']) {
+  for (const k of ['assetId', 'lessonId', 'segmentId', 'lang', 'ownId', 'flnId']) {
     if (raw[k] !== undefined) out[k] = raw[k];
   }
   return out;
@@ -8462,14 +8462,22 @@ function teacherClassPick(raw) {
  *   saveForLater (bd-bmc9a0.2): "Save recording" — the same start, marked saved to come back to (only `true` passes)
  *   liveMoves (bd-v0toag.31): what the live screen saw; the bot validates it and drops a bad one
  *   teacherClass (bd-fmf24g.9): { grade, subject, subjectKey? } — the class she picked; the bot stores it
- *   lessonPlan: a library pick — { assetId } | { lessonId } | { segmentId, lang }
+ *   lessonPlan: a library pick — { assetId } | { lessonId } | { segmentId, lang } | { flnId } (an FLN plan)
  * → 200 { coachingSessionId }   409 { status:'in_progress', coachingSessionId }
  *   400 { reason: 'plan_not_found' | 'plan_not_ready' | … }
  */
-router.post('/coaching-upload/start', requirePortalAuth, requireSelfObservation, (req, res) => {
+router.post('/coaching-upload/start', requirePortalAuth, requireSelfObservation, async (req, res) => {
   const { key, lessonPlanKey, photoKeys, lessonPlan, teacherClass, liveMoves, saveForLater } = req.body || {};
+  let pick = libraryPlanPick(lessonPlan);
+  // bd-4b0l9b.1 — an FLN plan: the bot has no FLN corpus, so the server resolves it to its text here (switch, hidden
+  // and id checks inside) and the bot grades against that text. The browser never supplies the text.
+  if (pick && pick.flnId !== undefined) {
+    const out = await require('../services/fln-coaching-plan').resolveFlnPick({ userId: req.session.portalUserId, flnId: pick.flnId });
+    if (!out.text) return res.status(400).json({ success: false, status: 'invalid', reason: out.reason });
+    pick = { flnId: pick.flnId, text: out.text };
+  }
   return relayToBot(res, 'start', () => PortalCoachingClient.startSession({
-    userId: req.session.portalUserId, key, lessonPlanKey, photoKeys, lessonPlan: libraryPlanPick(lessonPlan),
+    userId: req.session.portalUserId, key, lessonPlanKey, photoKeys, lessonPlan: pick,
     teacherClass: teacherClassPick(teacherClass), liveMoves,
     // bd-bmc9a0.2 — "Save recording" (ICT IAB row 31): a real boolean true, or nothing.
     ...(saveForLater === true ? { saveForLater: true } : {}),
