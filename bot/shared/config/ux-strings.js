@@ -3754,7 +3754,7 @@ const UX_STRINGS = {
   // Read aloud under the read guard (web_quiz_challenge_read_guard): the local microphone check, the one way out
   // of a timed reading, Home's question, and how a reading ended. Page copy, no WhatsApp field. Gender-neutral.
   wqChMicSay: { en: 'Say "Jugnu!" so I can hear you.', ur: '"جگنو!" کہیں تاکہ میں آپ کو سن سکوں۔' },
-  wqChMicHeard: { en: 'I can hear you! Nothing is saved.', ur: 'آپ کی آواز آ رہی ہے! کچھ محفوظ نہیں ہوتا۔' },
+  wqChMicHeard: { en: 'I can hear you!', ur: 'آپ کی آواز آ رہی ہے!' },   // bd-i7b04v: no saving claim (the voice goes to Soniox)
   wqChMicSilent: { en: "Jugnu can't hear you yet.", ur: 'جگنو کو ابھی آپ کی آواز نہیں آ رہی۔' },
   wqChStuck: { en: 'The rest is too hard', ur: 'آگے بہت مشکل ہے' },
   wqChStopAsk: { en: 'Stop reading?', ur: 'پڑھنا روکیں؟' },
