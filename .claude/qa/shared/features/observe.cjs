@@ -1048,6 +1048,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
     OBS110: 'The period button sends the live form with the steps before the lesson',
     OBS161: "A teacher's /observe2 is refused",
   };
+  const tokenOf = (m) => String((((m && m.raw && m.raw.interactive && m.raw.interactive.action) || {}).parameters || {}).flow_token || '');
   if (want('OBS162')) {
     // The lane names both /observe2 Flows since bd-kbo9h0.31.13 (local-lane.env), so "not configured" is made here: the bot
     // restarted with the two ids empty (dotenv keeps a key already in the environment), and put back after.
@@ -1062,8 +1063,11 @@ exports.run = async ({ api, rec, want = () => true }) => {
         const items = await api.fresh();
         const txt = items.map((m) => m.txt || '').join('\n') || (r.txt || '');
         rec('OBS162', '/observe2 is plain text where its Flows are not configured',
-            ...V(!!r.ok && !!txt.trim() && !items.some(isFlow) && !/plan the \/observe2 visit|for coaches and school leaders|How long is this period/i.test(txt),
-              { reply: txt.slice(0, 240), flows: items.filter(isFlow).length, lane: 'the bot restarted with OBSERVE2_FIELD_FORM_FLOW_ID / OBSERVE2_CHECK_FLOW_ID empty' }), Date.now() - s);
+            // "no /observe2 Flow" (the spec): a Flow whose token carries an /observe2 marker (observe2-visit / -form / -check).
+            // As any other text the message may be read by the intent classifier and open /observe's own planner: that is
+            // not an /observe2 Flow, and it is named in the evidence.
+            ...V(!!r.ok && !!txt.trim() && !items.some((m) => isFlow(m) && /:observe2-/.test(tokenOf(m))) && !/plan the \/observe2 visit|for coaches and school leaders|How long is this period/i.test(txt),
+              { reply: txt.slice(0, 240), flows: items.filter(isFlow).map(tokenOf).map((t) => t.replace(/^[^:]*:/, '<user>:')), lane: 'the bot restarted with OBSERVE2_FIELD_FORM_FLOW_ID / OBSERVE2_CHECK_FLOW_ID empty' }), Date.now() - s);
       }
     } finally { if (off && off.ok) await sc162.restart('bot', {}); }
   }

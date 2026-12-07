@@ -165,9 +165,9 @@ module.exports = async function observe2Form(ctx) {
     const Bf = await newForm('Bilal Ahmed');
     if (Bf.err) throw Object.assign(new Error('form B: ' + Bf.err), { stage: 'form B' });
     o = await openForm(Bf.card);
-    fillPart1({ ...PART1, materials: 'Only the teacher', used: [] });
+    fillPart1({ ...PART1, materials: 'Nobody, though they would help', used: [] });
     await tap('Part 1 done');
-    if (probe().screen !== 'PART_TWO') throw Object.assign(new Error('form B Part 1 not saved: ' + short(JSON.stringify(probe().errors))), { stage: 'form B' });
+    if (probe().screen !== 'PART_TWO') throw Object.assign(new Error('form B Part 1 not saved: on ' + probe().screen + ', missing ' + JSON.stringify(em().missing()) + ', errors ' + short(JSON.stringify(probe().errors))), { stage: 'form B' });
     // OBS114
     const fB = fillPart2({ task: 'Every child had a task', think: ['Repeated or copied it'] });
     const teacherOpts = opts('p2_teacher'); const stuckOpts = opts('p2_stuck');
@@ -215,7 +215,7 @@ module.exports = async function observe2Form(ctx) {
     const Cf = await newForm('Bilal Ahmed');
     if (Cf.err) throw Object.assign(new Error('form C: ' + Cf.err), { stage: 'form C' });
     o = await openForm(Cf.card);
-    fillPart1({ ...PART1, materials: 'Only the teacher', used: [] });
+    fillPart1({ ...PART1, materials: 'Nobody, though they would help', used: [] });
     await tap('Part 1 done');
     fillPart2({ task: 'Only some children', teacher: ['Went round the room'], stuck: 'Tried only when sure', think: ['Solved a new problem', 'Their own example or link'], change: 'No', notes: '30 min: three groups finished early' });
     const t2c = await tap('Part 2 done');

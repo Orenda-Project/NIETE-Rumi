@@ -817,13 +817,22 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
       }
 
       // Marks + check Flow: need real marks and the stored Flow fixture.
-      const flowFixture = path.join(repo, '.claude', 'qa', 'fixtures', 'flows', 'CHILD_TEST_CHECK_FLOW_ID.json');
+      // `repo` is .claude here (three levels up from features/), so the fixture is named from this file (bd-kbo9h0.31.13):
+      // the old path never existed and every run printed "no stored check Flow" with the Flow stored.
+      const flowFixture = path.join(__dirname, '..', '..', 'fixtures', 'flows', 'CHILD_TEST_CHECK_FLOW_ID.json');
       const scored = sess1 ? (await get(`child_test_blocks?select=ai_status&session_id=eq.${sess1.id}`)).filter((b) => b.ai_status === 'scored' || b.ai_status === 'partial').length : 0;
       if (!fs.existsSync(flowFixture)) {
         const noFlow = B('no stored check Flow: register CHILD_TEST_CHECK_FLOW_ID on the sandbox WABA (L6/L0), then bot/scripts/e2e/flow-inventory.js fetch');
         record('CT07', ...noFlow); record('CT08', ...noFlow); record('CT17', ...noFlow); record('CT18', ...noFlow); record('CT01', ...noFlow);
       }
-      if (scored < 3) record('CT27', ...B(usingStandIn ? MARKS : `child 1 has ${scored}/3 blocks scored on this lane — the vendor answers are not recorded (commit-e2e.sh --features child-test --record, sandbox only)`));
+      if (scored < 3) {
+        const noMarks = B(usingStandIn ? MARKS : `child 1 has ${scored}/3 blocks scored on this lane — the vendor answers are not recorded (commit-e2e.sh --features child-test --record, sandbox only)`);
+        record('CT27', ...noMarks);
+        // The check Flow is stored and the emulator plays it, but its message is sent only once the scorer has marked the
+        // child's three blocks, and here the scorer is what stops: nothing opens it.
+        const noCheck = B('the check Flow is stored (fixtures/flows/CHILD_TEST_CHECK_FLOW_ID.json) and the emulator plays it, but the check message that opens it is sent only after the scorer has marked all three blocks, and on this lane child 1 has ' + scored + '/3 scored: ' + (usingStandIn ? MARKS : 'the vendor answers are not recorded'));
+        record('CT07', ...noCheck); record('CT08', ...noCheck); record('CT17', ...noCheck); record('CT18', ...noCheck); record('CT01', ...noCheck);
+      }
       if (fs.existsSync(flowFixture) && scored === 3) {
         s = t();
         const op = await api.openFlow('جانچ کریں|Check');
@@ -1197,16 +1206,16 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     record('CT44', ...B('needs the observe2 Flows stored for the emulator (as CT02) to drive the brief end'));
     record('CT50', ...B(env.CT_DEEP === '1' ? 'CT_DEEP drive not written yet' : 'consumes an alternate per run; set CT_DEEP=1'));
     // L21 (bd-s1oo0.27/.28): proven by tests/child-test/L21 (check-message, teacher-offer).
-    record('CT61', ...B('needs recorded vendor answers and the stored check Flow fixture, as CT07'));
+    record('CT61', ...B('the check message and the Flow\'s heading come only once a child\'s three blocks are scored, and the lane has no marks: child speech is never recorded into a cassette, so the stand-in\'s scoring is a scripted failure (as CT07). The check Flow itself is stored (fixtures/flows/CHILD_TEST_CHECK_FLOW_ID.json)'));
     // bd-s1oo0.43: proven by tests/child-test/L0/check-count-inputs.test.js; the client-side check needs a real WhatsApp client.
     record('CT63', ...B('client-side Flow validation only runs in a real WhatsApp client (Chrome lane); the endpoint half is jest-proven'));
     // L28 (bd-s1oo0.46.4): proven by tests/child-test/L28 (review.test.js). The drive needs L26's end-of-visit
     // call to sendReview and the review Flow PUBLISHED on sandbox (CHILD_TEST_REVIEW_FLOW_ID); its submit is an nfm_reply.
-    record('CT90', ...B('needs real marks — which answers are doubtful comes from the scorer, and child speech is never recorded into a cassette — and the review Flow stored for the emulator (no fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json); the v2 visit end is driven in CT86; jest-proven in tests/child-test/L28'));
-    record('CT91', ...B('needs real marks — which answers are doubtful comes from the scorer, and child speech is never recorded into a cassette — and the review Flow stored for the emulator (no fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json); the v2 visit end is driven in CT86; jest-proven in tests/child-test/L28'));
-    record('CT92', ...B('needs real marks — which answers are doubtful comes from the scorer, and child speech is never recorded into a cassette — and the review Flow stored for the emulator (no fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json); the v2 visit end is driven in CT86; jest-proven in tests/child-test/L28'));
+    record('CT90', ...B('needs real marks — which answers are doubtful comes from the scorer, and child speech is never recorded into a cassette; the review Flow is stored (fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json) and the emulator plays it, so the scorer alone stops it; the v2 visit end is driven in CT86; jest-proven in tests/child-test/L28'));
+    record('CT91', ...B('needs real marks — which answers are doubtful comes from the scorer, and child speech is never recorded into a cassette; the review Flow is stored (fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json) and the emulator plays it, so the scorer alone stops it; the v2 visit end is driven in CT86; jest-proven in tests/child-test/L28'));
+    record('CT92', ...B('needs real marks — which answers are doubtful comes from the scorer, and child speech is never recorded into a cassette; the review Flow is stored (fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json) and the emulator plays it, so the scorer alone stops it; the v2 visit end is driven in CT86; jest-proven in tests/child-test/L28'));
     record('CT93', ...B('needs real marks above every confidence bar; on this lane the stand-in\'s scoring is a scripted failure, so its parts read "not scored" (CT86 evidence); jest-proven in tests/child-test/L28'));
-    record('CT94', ...B('needs real marks — which answers are doubtful comes from the scorer, and child speech is never recorded into a cassette — and the review Flow stored for the emulator (no fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json); the v2 visit end is driven in CT86; jest-proven in tests/child-test/L28'));
+    record('CT94', ...B('needs real marks — which answers are doubtful comes from the scorer, and child speech is never recorded into a cassette; the review Flow is stored (fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json) and the emulator plays it, so the scorer alone stops it; the v2 visit end is driven in CT86; jest-proven in tests/child-test/L28'));
     // L34 (bd-s1oo0.47, CONTRACT §20): proven by tests/child-test/L34 (reach, comprehension-reach, step-reach,
     // coach-card-reach, review-reach). The drive needs fixtures of a child stopping before a question's line.
     record('CT95', ...B('needs real marks — reach and the comprehension answers are read off the transcript, and child speech is never recorded into a cassette — plus a reader stopping before a question\'s line; jest-proven in tests/child-test/L34'));
@@ -1214,7 +1223,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     record('CT97', ...B('needs real marks — reach and the comprehension answers are read off the transcript, and child speech is never recorded into a cassette — plus a reader stopping before a question\'s line; jest-proven in tests/child-test/L34'));
     // L36/L39 (bd-s1oo0.50.2, .50.5): the v3 visit is driven above (CT51–CT56); the results and the review need marks.
     record('CT57', ...B('needs real marks for every task (rates, ≈ provisional, answers asked); on this lane the stand-in\'s scoring is a scripted failure; the v3 visit itself is driven in CT51–CT56; jest-proven in tests/child-test/L39 + tests/e2e-mock/child-test-v3-visit'));
-    record('CT58', ...B('needs real marks (the unsettled items come from the scorer) and the review Flow stored for the emulator (no fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json); jest-proven in tests/child-test/L39 + tests/e2e-mock/child-test-v3-visit'));
+    record('CT58', ...B('needs real marks (the unsettled items come from the scorer); the review Flow is stored (fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json) and the emulator plays it, so the scorer alone stops it; jest-proven in tests/child-test/L39 + tests/e2e-mock/child-test-v3-visit'));
 } finally {
     await unassignSim();
     for (const c of clones) await write('DELETE', `leader_schools?school_ext_id=eq.${c.ext}`);
