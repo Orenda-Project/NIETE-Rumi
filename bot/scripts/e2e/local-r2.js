@@ -102,29 +102,57 @@ function parse(req) {
   return { u, bucket, key };
 }
 
-async function serveObject(res, bucket, key, head) {
+// A presigned GET may name the response's own headers (S3/R2 response-content-disposition / -type): the bot's video
+// Download link asks for `attachment` so the phone SAVES the file (web-quiz-media presignDownload). Answered as R2 does.
+function overrides(u, h) {
+  const out = { ...h };
+  const cd = u && u.searchParams.get('response-content-disposition');
+  const ct = u && u.searchParams.get('response-content-type');
+  if (cd) out['content-disposition'] = cd;
+  if (ct) out['content-type'] = ct;
+  return out;
+}
+
+// `Range: bytes=a-b` (or `a-`, `-n`) against a size: {start, end} inclusive, or null (whole file).
+function byteRange(header, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(header || '').trim());
+  if (!m || (!m[1] && !m[2]) || !size) return null;
+  let start, end;
+  if (!m[1]) { start = Math.max(0, size - Number(m[2])); end = size - 1; }
+  else { start = Number(m[1]); end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1; }
+  return start <= end && start < size ? { start, end } : null;
+}
+// A file on disk, whole (200) or the asked range (206), as R2 answers a ranged GET.
+function sendFile(res, file, size, h, head, range) {
+  const r = head ? null : byteRange(range, size);
+  if (!r) { res.writeHead(200, h); return head ? res.end() : fs.createReadStream(file).pipe(res); }
+  res.writeHead(206, { ...h, 'content-length': r.end - r.start + 1, 'content-range': `bytes ${r.start}-${r.end}/${size}`, 'accept-ranges': 'bytes' });
+  return fs.createReadStream(file, { start: r.start, end: r.end }).pipe(res);
+}
+
+async function serveObject(res, bucket, key, head, u, range) {
   const f = objPath(bucket, key);
   if (fs.existsSync(f)) {
     const m = JSON.parse(fs.readFileSync(metaPath(bucket, key), 'utf8'));
-    res.writeHead(200, { 'content-type': m.contentType, 'content-length': m.size, etag: m.etag, 'last-modified': new Date(m.lastModified).toUTCString() });
-    return head ? res.end() : fs.createReadStream(f).pipe(res);
+    return sendFile(res, f, m.size, overrides(u, { 'content-type': m.contentType, 'content-length': m.size, etag: m.etag, 'last-modified': new Date(m.lastModified).toUTCString() }), head, range);
   }
   if (fs.existsSync(gonePath(bucket, key))) return noSuchKey(res, key, head);
   const bf = basePath(bucket, key);
   if (bf && fs.existsSync(bf) && fs.statSync(bf).isFile()) {
     const st = fs.statSync(bf);
-    res.writeHead(200, { 'content-type': guessType(key), 'content-length': st.size, 'last-modified': st.mtime.toUTCString() });
-    return head ? res.end() : fs.createReadStream(bf).pipe(res);
+    return sendFile(res, bf, st.size, overrides(u, { 'content-type': guessType(key), 'content-length': st.size, 'last-modified': st.mtime.toUTCString() }), head, range);
   }
   if (!upstream()) return noSuchKey(res, key, head);
   try {
     const { GetObjectCommand, HeadObjectCommand } = require('@aws-sdk/client-s3');
-    const r = await upstream().send(new (head ? HeadObjectCommand : GetObjectCommand)({ Bucket: UP.bucket || bucket, Key: key }));
+    const ranged = !head && /^bytes=\d*-\d*$/.test(String(range || '').trim());
+    const r = await upstream().send(new (head ? HeadObjectCommand : GetObjectCommand)({ Bucket: UP.bucket || bucket, Key: key, ...(ranged ? { Range: String(range).trim() } : {}) }));
     const h = { 'content-type': r.ContentType || 'application/octet-stream' };
     if (r.ContentLength != null) h['content-length'] = r.ContentLength;
     if (r.ETag) h.etag = r.ETag;
     if (r.LastModified) h['last-modified'] = new Date(r.LastModified).toUTCString();
-    res.writeHead(200, h);
+    if (ranged && r.ContentRange) { h['content-range'] = r.ContentRange; h['accept-ranges'] = 'bytes'; }
+    res.writeHead(ranged && r.ContentRange ? 206 : 200, overrides(u, h));
     logRead(head ? 'HEAD' : 'GET', key, r.ContentLength);
     if (head) return res.end();
     r.Body.pipe(res);
@@ -215,7 +243,7 @@ http.createServer(async (req, res) => {
       const g = gonePath(bucket, key); ensureDir(g); fs.writeFileSync(g, '');
       res.writeHead(204); return res.end();
     }
-    if (req.method === 'GET' || req.method === 'HEAD') return serveObject(res, bucket, key, req.method === 'HEAD');
+    if (req.method === 'GET' || req.method === 'HEAD') return serveObject(res, bucket, key, req.method === 'HEAD', u, req.headers.range);
     res.writeHead(405); res.end();
   } catch (e) {
     console.error('[local-r2] ' + (e.stack || e.message));

@@ -45,6 +45,6 @@ on('WQ285', 'off', async (page, ctx) => {
   return { off: '/j/<code>?ex=missing is the unknown-code page', on: V2 };
 });
 
-for (const id of ['WQ249', 'WQ250', 'WQ252', 'WQ253', 'WQ254', 'WQ255', 'WQ257']) on(id, 'off', async () => ({ blocked: V2 }));
+// WQ249, WQ250, WQ252-WQ255, WQ257 turn the switches on for their own run: trailv2.cjs.
 
 module.exports = { runs, modes };

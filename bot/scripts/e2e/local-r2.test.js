@@ -142,8 +142,45 @@ const t = async (name, fn) => { await fn(); n++; console.log('  ok  ' + name); }
       assert.strictEqual(await get.text(), 'WEBM');
       assert.strictEqual(get.headers.get('access-control-allow-origin'), origin);
     });
+    await t('a presigned GET\'s response-content-disposition / -type are answered as R2 does (a Download saves, bd-kbo9h0.31.15)', async () => {
+      // the bot's video Download link: GetObject with ResponseContentDisposition: attachment (web-quiz-media presignDownload)
+      await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: 'student-videos/4/Science/Clip.mp4', Body: 'MP4', ContentType: 'video/mp4' }));
+      const own = await getSignedUrl(s3, new GetObjectCommand({ Bucket: BUCKET, Key: 'student-videos/4/Science/Clip.mp4', ResponseContentDisposition: 'attachment; filename="The Food Pyramid.mp4"' }), { expiresIn: 60 });
+      const r1 = await fetch(own);
+      assert.strictEqual(await r1.text(), 'MP4');
+      assert.strictEqual(r1.headers.get('content-disposition'), 'attachment; filename="The Food Pyramid.mp4"');
+      // read through from upstream, with the type overridden too
+      const thru = await getSignedUrl(s3, new GetObjectCommand({ Bucket: BUCKET, Key: 'lp/grade4/shared.pdf', ResponseContentDisposition: 'attachment; filename="x.pdf"', ResponseContentType: 'application/octet-stream' }), { expiresIn: 60 });
+      const r2 = await fetch(thru);
+      assert.strictEqual(r2.headers.get('content-disposition'), 'attachment; filename="x.pdf"');
+      assert.strictEqual(r2.headers.get('content-type'), 'application/octet-stream');
+      // no override: no disposition, as before
+      const r3 = await fetch(`http://127.0.0.1:${LOCAL_PORT}/${BUCKET}/student-videos/4/Science/Clip.mp4`);
+      assert.strictEqual(r3.headers.get('content-disposition'), null);
+      assert.strictEqual(r3.headers.get('content-type'), 'video/mp4');
+    });
+    await t('a ranged GET is answered 206 with just those bytes, as R2 does (the library reads a video\'s header only)', async () => {
+      await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: 'student-videos/range.mp4', Body: '0123456789', ContentType: 'video/mp4' }));
+      const r1 = await fetch(`http://127.0.0.1:${LOCAL_PORT}/${BUCKET}/student-videos/range.mp4`, { headers: { range: 'bytes=2-5' } });
+      assert.strictEqual(r1.status, 206);
+      assert.strictEqual(await r1.text(), '2345');
+      assert.strictEqual(r1.headers.get('content-range'), 'bytes 2-5/10');
+      const r2 = await fetch(`http://127.0.0.1:${LOCAL_PORT}/${BUCKET}/student-videos/range.mp4`, { headers: { range: 'bytes=0-99' } });
+      assert.strictEqual(r2.status, 206);
+      assert.strictEqual(await r2.text(), '0123456789');
+      assert.strictEqual(r2.headers.get('content-range'), 'bytes 0-9/10');
+      // read through from upstream
+      await upS3.send(new PutObjectCommand({ Bucket: BUCKET, Key: 'lp/grade4/ranged.pdf', Body: 'UPSTREAM-RANGED', ContentType: 'application/pdf' }));
+      const r3 = await fetch(`http://127.0.0.1:${LOCAL_PORT}/${BUCKET}/lp/grade4/ranged.pdf`, { headers: { range: 'bytes=0-7' } });
+      assert.strictEqual(r3.status, 206);
+      assert.strictEqual(await r3.text(), 'UPSTREAM');
+      // no range: the whole file, 200, as before
+      const r4 = await fetch(`http://127.0.0.1:${LOCAL_PORT}/${BUCKET}/student-videos/range.mp4`);
+      assert.strictEqual(r4.status, 200);
+      assert.strictEqual(await r4.text(), '0123456789');
+    });
     await t('NOTHING the run did reached upstream', async () => {
-      assert.deepStrictEqual(listFiles(upDir), upBefore);
+      assert.deepStrictEqual(listFiles(upDir).filter((f) => !/ranged\.pdf/.test(f)), upBefore);
     });
   } finally {
     local.kill(); up.kill();
