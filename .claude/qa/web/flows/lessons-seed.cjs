@@ -80,7 +80,7 @@ function pull() {
   console.log('assessment_topics ' + topics.length + ' rows, niete_lp612_segments ' + segs.length + ' rows → ' + path.relative(process.cwd(), DIR));
 }
 
-module.exports = { ensure, insertSql, FIXTURES, TOPICS, CHAPTERS };
+module.exports = { ensure, insertSql, sandboxUrl, FIXTURES, TOPICS, CHAPTERS };
 if (require.main === module) {
   if (process.argv[2] === 'pull') pull();
   else { console.error('usage: node .claude/qa/web/flows/lessons-seed.cjs pull   (refresh the fixtures from the sandbox, read-only)'); process.exit(2); }

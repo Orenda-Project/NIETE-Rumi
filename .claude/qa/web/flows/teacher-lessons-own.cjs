@@ -128,6 +128,9 @@ async function asGb(ctx, body) {
 
 async function apiStatus(page, ctx, p) { return (await page.request.get(ctx.baseUrl + '/api/portal' + p)).status(); }
 
+// The grades 1–5 learning-goal scenarios' steps (lessons-goal.cjs), built on this file's own walk (bd-kbo9h0.31.14).
+const GOAL = require('./lessons-goal.cjs')({ L, OWN, okBtn, walkToCheck, makePlan, outcomesOr });
+
 const scenarios = [
   { id: 'OWN01', title: 'Make my own for grades 1–5: she sees the day\'s book pages and can add the next day\'s',
     run: asTeacher({}, async (page, ctx) => {
@@ -192,11 +195,7 @@ const scenarios = [
     }) },
 
   { id: 'OWN05', title: 'The learning-goal start shows skills only, never a chapter name, and lets her add her own goal',
-    run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => {
-      await L.go(page, ctx, '/portal/teacher/lessons/new?pick=own');
-      await L.seeText(page, /From a learning goal/, 'Make my own');
-      return (await outcomesOr(page, ctx, 3, 'math', '"From a learning goal" is offered')) || { goals: true };
-    }) },
+    run: asTeacher({ portal_lp_own_goal_start: 'me' }, GOAL.OWN05) },
 
   { id: 'OWN06', title: 'A Grades 6–12 learning-goal list is one list with no chapter headings',
     run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => (await subjectOr(page, ctx, 7, 'General Science')) || { subject: true }) },
@@ -240,8 +239,10 @@ const scenarios = [
       L.expect(/Teach at each child.s level|Things → pictures → numbers|Sounds first|Games and movement|Story and talk/.test(check), 'the teaching way is not a grades 1–5 way');
       const made = await makePlan(page);
       L.expect(made.body && made.body.answers && made.body.answers.purpose === 'reteach', 'POST /lp612/own carries purpose ' + JSON.stringify(made.body && made.body.answers && made.body.answers.purpose));
-      return (await outcomesOr(page, ctx, 3, 'math', 'the book-day path: Teach new/Revise/Re-teach, Teach new picked, no exam practice and no outcomes step, "Lesson for Re-teach", grades 1–5 ways, POST purpose reteach'))
-        || { made };
+      const gate = await outcomesOr(page, ctx, 3, 'math', 'the book-day path: Teach new/Revise/Re-teach, Teach new picked, no exam practice and no outcomes step, "Lesson for Re-teach", grades 1–5 ways, POST purpose reteach');
+      if (gate) return gate;
+      await GOAL.MKO04goal(page, ctx); // then from a learning goal on Grade 3 Math: the same three choices
+      return { made: { status: made.status, at: made.at } };
     }) },
 
   { id: 'OWN15', title: 'Make my own offers the next lesson\'s pages, and the plan she asks for covers both lessons',
@@ -352,11 +353,7 @@ const scenarios = [
     }) },
 
   { id: 'GOAL04', title: 'A listed teacher starts a Grades 1–5 plan from an official learning outcome',
-    run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => {
-      await L.go(page, ctx, OWN + '?grade=4&subject=math&chapter=1');
-      await L.seeText(page, /Start from a learning goal or topic/, 'step 1 on a grades 1–5 chapter');
-      return (await outcomesOr(page, ctx, 4, 'math', 'step 1 offers "Start from a learning goal or topic"')) || { goals: true };
-    }) },
+    run: asTeacher({ portal_lp_own_goal_start: 'me' }, GOAL.GOAL04) },
 
   { id: 'GOAL05', title: 'Make my own opens on two equal starts, and the goal start needs no chapter',
     run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => {
@@ -378,18 +375,17 @@ const scenarios = [
       return { cards: [a && Math.round(a.x), b && Math.round(b.x)], at: L.pathOf(page) };
     }) },
 
-  ...[{ id: 'GOAL06', a: ['Grades 1–5 learning goals are skill-sized and grouped by skill'] },
-    { id: 'GOAL08', a: ['A misspelt or Roman Urdu topic offers "Did you mean" goals, and nothing is picked until she taps one'] },
-    { id: 'GOAL09', a: ['A goal of another grade is named'] },
-    { id: 'GOAL11', a: ['A goal plan says it is being checked, and opens with her goal at the top'] },
-    { id: 'GOAL13', a: ['A grades 1-5 goal plan the check asks to fix gets its one fix, and ends ready or with the calm refusal'] },
-    { id: 'GOAL17', a: ['A Grade 5 English writing goal gets a plan about that goal, not the book day beside it', 5, 'english'] },
-    { id: 'GOAL18', a: ['A Grade 3 English vowel-sounds goal gets a plan about vowel sounds, not the dictionary day it sits on', 3, 'english'] },
-    { id: 'GOAL19', a: ['A Grade 3 Maths subtraction goal is not refused over a small tip'] },
-    { id: 'GOAL20', a: ['A Grade 4 Urdu goal plan that says the board is not there is not refused for using a board', 4, 'urdu'] },
-    { id: 'GOAL14', a: ['Make my own\'s check screen names the subject, not its key'] },
-  ].map(({ id, a: [title, g, s] }) => ({ id, title, run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) =>
-    (await outcomesOr(page, ctx, g || 3, s || 'math', '')) || { blocked: 'outcomes are listed on this stack, but ' + id + ' has no further driver code yet' }) })),
+  ...[['GOAL06', 'Grades 1–5 learning goals are skill-sized and grouped by skill'],
+    ['GOAL08', 'A misspelt or Roman Urdu topic offers "Did you mean" goals, and nothing is picked until she taps one'],
+    ['GOAL09', 'A goal of another grade is named'],
+    ['GOAL11', 'A goal plan says it is being checked, and opens with her goal at the top'],
+    ['GOAL13', 'A grades 1-5 goal plan the check asks to fix gets its one fix, and ends ready or with the calm refusal'],
+    ['GOAL17', 'A Grade 5 English writing goal gets a plan about that goal, not the book day beside it'],
+    ['GOAL18', 'A Grade 3 English vowel-sounds goal gets a plan about vowel sounds, not the dictionary day it sits on'],
+    ['GOAL19', 'A Grade 3 Maths subtraction goal is not refused over a small tip'],
+    ['GOAL20', 'A Grade 4 Urdu goal plan that says the board is not there is not refused for using a board'],
+    ['GOAL14', 'Make my own\'s check screen names the subject, not its key'],
+  ].map(([id, title]) => ({ id, title, run: asTeacher({ portal_lp_own_goal_start: 'me' }, GOAL[id]) })),
 
   { id: 'GOAL07', title: 'With the goal switch off, Make my own\'s first screen is unchanged',
     run: asTeacher({}, async (page, ctx) => {
@@ -402,17 +398,10 @@ const scenarios = [
     }) },
 
   { id: 'GOAL10', title: 'A topic off the curriculum, or with a blocked word, is refused',
-    run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => {
-      const ask = async (q) => (await page.request.get(ctx.baseUrl + '/api/portal/lp612/own/goals/match?grade=3&subject=math&q=' + encodeURIComponent(q))).json();
-      const off = await ask('cricket world cup');
-      L.expect(off.status === 'none' && !off.match, '"cricket world cup" is answered ' + JSON.stringify(off).slice(0, 200));
-      const bad = await ask('gun');
-      L.expect(bad.status === 'blocked' && !bad.match, 'a blocked word is answered ' + JSON.stringify(bad).slice(0, 200));
-      return (await outcomesOr(page, ctx, 3, 'math', 'the server refuses "cricket world cup" (none) and a blocked word (blocked), with nothing picked; the screen\'s two messages are shown on the goal step, which lists no goals here')) || { off, bad };
-    }) },
+    run: asTeacher({ portal_lp_own_goal_start: 'me' }, GOAL.GOAL10) },
 
   { id: 'GOAL12', title: 'A goal plan the check refuses shows a calm refusal, not Try again',
-    run: asTeacher({ portal_lp_own_goal_start: 'me' }, async (page, ctx) => (await outcomesOr(page, ctx, 3, 'math', '')) || { blocked: 'needs a goal plan the worker refused with OWN_GOAL_UNSURE, which needs the model' }) },
+    run: asTeacher({ portal_lp_own_goal_start: 'me' }, GOAL.GOAL12) },
 
   { id: 'GOAL15', title: 'Try again after her own plan failed takes her back to her own answers',
     run: asTeacher({}, async (page, ctx) => {
@@ -570,10 +559,10 @@ const scenarios = [
     }) },
 
   { id: 'OWN10', title: 'A whole unit from learning goals has no textbook: her goals become days, review and check days included',
-    run: asTeacher({ portal_lp_own_unit: 'me', portal_lp_own_goal_start: 'me' }, async (page, ctx) => (await outcomesOr(page, ctx, 3, 'math', '')) || { blocked: 'outcomes listed, but OWN10 has no further driver code yet' }) },
+    run: asTeacher({ portal_lp_own_unit: 'me', portal_lp_own_goal_start: 'me' }, GOAL.OWN10) },
 
   { id: 'OWN11', title: 'A goal with a blocked word is refused and a unit needs at least two goals',
-    run: asTeacher({ portal_lp_own_unit: 'me', portal_lp_own_goal_start: 'me' }, async (page, ctx) => (await outcomesOr(page, ctx, 3, 'math', '')) || { blocked: 'outcomes listed, but OWN11 has no further driver code yet' }) },
+    run: asTeacher({ portal_lp_own_unit: 'me', portal_lp_own_goal_start: 'me' }, GOAL.OWN11) },
 
   { id: 'OWN12', title: 'A book-path note with an everyday lesson word is kept; only a goal start drops a blocked-word note',
     run: asTeacher({}, async (page, ctx) => (await subjectOr(page, ctx, 8, 'General Science')) || { subject: true }) },
