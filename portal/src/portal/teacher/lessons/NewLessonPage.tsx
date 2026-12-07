@@ -65,7 +65,7 @@ export function NewLessonPage() {
     ? Object.fromEntries(Object.entries(catalogue.byGrade).map(([g, list]) => [g, list.map((s) => s.name)]))
     : NO_SUBJECTS), [catalogue]);
   const busy = useRef(false);
-  // bd-4b0l9b (TASK-398) — portal_lp_fln_picker on: the FLN subjects sit in this one picker (Grades 1–5, New until
+  // bd-4b0l9b — portal_lp_fln_picker on: the FLN subjects sit in this one picker (Grades 1–5, New until
   // she has opened an FLN plan) and the separate band goes. Off or still reading: today's band under the picker.
   const flnOne = useFlnOnePicker();
   const flnTag = useLpNewTags().fln;

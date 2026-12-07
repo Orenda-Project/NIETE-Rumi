@@ -49,7 +49,7 @@ export function LessonsHomePage() {
     <TeacherPage feature="lessons" crumb={leader ? undefined : C.home} title={C.title} backTo={leader ? undefined : teacherPath('home')} help="lessons">
       {/* bd-snkn32.39 — ready-made or Make my own, two separate choices (today's single card when own is off). */}
       <StartChoice />
-      {/* bd-4b0l9b (TASK-398) — portal_lp_fln_picker on: a Reading Hour & Numeracy card into the one picker, for a
+      {/* bd-4b0l9b — portal_lp_fln_picker on: a Reading Hour & Numeracy card into the one picker, for a
           leader instead of the band. Off: a leader's band, as before. */}
       <FlnHomeCard />
       {leader && flnOne === false ? <FlnBand /> : null}

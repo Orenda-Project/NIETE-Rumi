@@ -3,7 +3,7 @@ import { render, screen, fireEvent, within, waitFor, cleanup } from "@testing-li
 import { MemoryRouter } from "react-router-dom";
 
 /**
- * TASK-398 part 1 (bd-4b0l9b; Qurat-ul-ain, 7 Dec: "There's still a separate FLN box below the New Lesson Plan card")
+ * bd-4b0l9b (ICT review, 7 Dec: "There's still a separate FLN box below the New Lesson Plan card")
  * — FLN is not a second picker. With portal_lp_fln_picker on (GET /config features.lpFlnPicker) and FLN lessons on
  * for her (GET /fln/me):
  *

@@ -11,7 +11,7 @@ import { useFlnOnePicker } from './onePicker';
 export const FLN_PICKER_URL = `${LESSONS_NEW}?open=1`;
 
 /**
- * TASK-398 part 1 (bd-4b0l9b) — the Reading Hour & Numeracy card on Lessons home, with portal_lp_fln_picker on and
+ * bd-4b0l9b — the Reading Hour & Numeracy card on Lessons home, with portal_lp_fln_picker on and
  * FLN lessons on for her: it opens the one Grade and subject picker, where the FLN subjects sit beside the usual ones.
  * Green edge + New on every visit until she has opened an FLN plan (portal_lp_new_tags 'used'), plain after; it
  * never disappears. Off, still reading, or FLN off for her: nothing (today's page).
