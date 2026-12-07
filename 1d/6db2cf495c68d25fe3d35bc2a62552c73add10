@@ -1,0 +1,1 @@
+{"ts":"2026-12-07T17:31:58Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-login,teacher-home,teacher-lessons,teacher-coaching,teacher-training,teacher-classes,teacher-assessment,fde-board-pattern,web-quiz-child-page,coach-portal,leader-portal,portal-account,portal-smoke spec_sync=true","sha":"1d6db2cf495c","branch":"HEAD","user":"Mah Noor"}
