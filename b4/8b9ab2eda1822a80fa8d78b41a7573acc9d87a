@@ -1,1 +1,4 @@
 {"ts":"2026-12-07T21:41:37Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current engine=2.11.0","sha":"b48b9ab2eda1","branch":"bd-ehz254.35-78659","user":""}
+{"ts":"2026-12-07T21:41:58Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe spec_sync=true","sha":"b48b9ab2eda1","branch":"bd-ehz254.35-78659","user":""}
+{"ts":"2026-12-07T21:42:33Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe spec_sync=true","sha":"b48b9ab2eda1","branch":"bd-ehz254.35-78659","user":""}
+{"ts":"2026-12-07T21:43:06Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=registration,menu,training,lesson-plan,coaching,language,status,observe spec_sync=true","sha":"b48b9ab2eda1","branch":"bd-ehz254.35-78659","user":""}
