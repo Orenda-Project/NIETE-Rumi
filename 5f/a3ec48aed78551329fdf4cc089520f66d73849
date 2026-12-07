@@ -2,3 +2,4 @@
 {"ts":"2026-12-07T19:01:12Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"5fa3ec48aed7","branch":"bd-snkn32.58.18-live","user":""}
 {"ts":"2026-12-07T19:01:13Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=ci-copy engine=2.11.0","sha":"5fa3ec48aed7","branch":"bd-snkn32.58.18-live","user":""}
 {"ts":"2026-12-07T19:01:14Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=ci-copy engine=2.11.0","sha":"5fa3ec48aed7","branch":"bd-snkn32.58.18-live","user":""}
+{"ts":"2026-12-07T19:01:25Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.11.0 in: impact.py hook_notes.py select_e2e.py spec_sync.py spec_quality.py stale_text.py data_writes.py validate_specs.py tenants_lite.py check-scena","sha":"5fa3ec48aed7","branch":"bd-snkn32.58.18-live","user":""}
