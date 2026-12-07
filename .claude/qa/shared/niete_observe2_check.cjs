@@ -21,6 +21,11 @@ module.exports = async function observe2Check(ctx) {
   const IDS = ['OBS115', 'OBS116', 'OBS118', 'OBS135', 'OBS149'];
   const blockAll = (reason, ev) => { for (const id of IDS) B(id, reason, ev); };
 
+  // The plan is graded in the worker only with LP_FIDELITY_ENABLED (off in local-lane.env): switched on for this visit
+  // (OBS149 needs a graded plan), put back in the finally below.
+  let sc = null; try { sc = require(path.join(__dirname, '..', 'engine', 'bin', 'stack-control.cjs')); } catch (_) { /* below */ }
+  const fid = sc ? await sc.restart('worker', { LP_FIDELITY_ENABLED: 'true' }) : null;
+  try {
   // ── the recording, as a Document ──
   await api.freshReset();
   const up = await api.upload(path.join(MEDIA, AUDIO), 'Document', 180000);
@@ -73,13 +78,17 @@ module.exports = async function observe2Check(ctx) {
   }
   api.closeFlow();
   const chat = await collect(240000, (m) => (m.btns || []).includes('Debrief now'));
-  const later = await collect(20000, () => false);
-  const msgs = [...chat.seen, ...later.seen];
+  // since bd-ra8xu.33 the check hands the visit to /observe's debrief: the brief comes with "Debrief now"
+  let debriefTap = null;
+  if (chat.hit) { await api.freshReset(); debriefTap = await api.tapAndWait('Debrief now', 180000); }
+  const later = await collect(60000, () => false);
+  const msgs = [...chat.seen, ...(debriefTap ? [{ txt: debriefTap.txt }] : []), ...later.seen];
   const allChat = msgs.map((m) => m.txt || '').join('\n\n');
   const row = await formRow(formA.formId);
   const T = (id) => (screens.find((x) => x.screen === id) || {}).text || '';
   const allText = screens.map((x) => x.text || '').join('\n');
-  const ev = (extra) => ({ via: 'flow-emulator', screens: screens.map((x) => ({ screen: x.screen, sel: x.sel, filled: x.filled, text: short(x.text, 2500), refused: x.refused, missing: x.missing })), rubric: row && row.rubric_version, ...extra });
+  const v6 = row && row.rubric_version === 'fico17_v6';
+  const ev = (extra) => ({ ...(v6 ? { note: 'the visit was stamped fico17_v6 when it was made (the lane\'s rubric switch), so the check is v6\'s: the room levels (C3 C5 C7 D3 D4 D2) are set by the coach from blank, Rumi\'s other levels follow with v6 titles; the scenario describes the v5 check' } : {}), via: 'flow-emulator', screens: screens.map((x) => ({ screen: x.screen, sel: x.sel, filled: x.filled, text: short(x.text, 2500), refused: x.refused, missing: x.missing })), rubric: row && row.rubric_version, ...extra });
   const reached = screens.some((x) => x.screen === 'DONE' || x.screen === 'PRIORITY');
   if (!reached) return blockAll('the check walk stopped before "Work on first": ' + JSON.stringify(screens[screens.length - 1]).slice(0, 300), ev({}));
 
@@ -99,7 +108,7 @@ module.exports = async function observe2Check(ctx) {
   // OBS118 — the "Thinking:" rows, the own-questions pre-fill and its line, the brief's "Children's thinking:" block
   const heads = ["Thinking: The teacher's questions", "Thinking: Children's reasoning", 'Thinking: Trying when unsure', "Thinking: Children's own questions", 'Thinking: Explaining why', 'Thinking: Links to real life'];
   const d5 = level('D5'), d5l = lineOf("Thinking: Children's own questions");
-  P('OBS118', heads.every((h) => allText.includes(h)) && d5 === 'A question about the content' && /ask/i.test(d5l) && /Children's thinking:/.test(allChat),
+  P('OBS118', heads.every((h) => allText.includes(h)) && d5 === 'A question about the content' && /ask/i.test(d5l) && /Children's thinking:/.test(allChat.replace(/[*_]/g, '')),
     ev({ headsMissing: heads.filter((h) => !allText.includes(h)), D5: d5, d5Line: d5l, brief: short(allChat, 1500) }));
   // OBS149 — the plan's steps, pre-rated; changed and re-scored
   const fid = T('FIDELITY');
@@ -114,7 +123,12 @@ module.exports = async function observe2Check(ctx) {
   }
   // OBS135 — the picks through the check and the brief; the teacher's report is after the debrief
   const pri = T('PRIORITY');
-  const briefOk = /Work on first: Classroom management/.test(allChat) && /Also work on: Wait time after a question/.test(allChat);
-  if (!(/Classroom management/.test(pri) && /Wait time after a question/.test(pri) && briefOk)) P('OBS135', false, ev({ priority: short(pri, 600), brief: short(allChat, 1500) }));
-  else B('OBS135', 'the check and the brief carry the picks (driven and right); the teacher\'s report that must name "Classroom management" comes after the debrief recording and "Send report", which this walk does not reach', ev({ priority: short(pri, 600), brief: short(allChat, 1500) }));
+  const plainChat = allChat.replace(/[*_\u2066-\u2069]/g, '');
+  const priSel = (screens.find((x) => x.screen === 'PRIORITY') || {}).sel || {};
+  const briefOk = /Work on first: Classroom management/.test(plainChat) && /Also work on: Wait time after a question/.test(plainChat);
+  if (!(priSel.priority_final === 'Classroom management' && priSel.also_final_1 === 'Wait time after a question' && briefOk)) P('OBS135', false, ev({ priority: priSel, debriefTap: debriefTap && { ok: debriefTap.ok }, brief: short(plainChat, 2500) }));
+  else B('OBS135', 'the check and the brief carry the picks (driven and right); the teacher\'s report that must name "Classroom management" comes after the debrief recording and "Send report", which this walk does not reach', ev({ priority: priSel, debriefTap: debriefTap && { ok: debriefTap.ok }, brief: short(plainChat, 2500) }));
+  } finally {
+    if (fid && fid.ok) await sc.restart('worker', {});
+  }
 };
