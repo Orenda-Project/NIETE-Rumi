@@ -99,6 +99,7 @@ module.exports = async function observe2Form(ctx) {
   const tick = (label) => api.flowClick(label, { settleMs: 300 });   // the OptIn
 
   let schoolName = null;
+  await api.setRole('coach');   // the walk is a coach's, whatever ran before it
   const seed = await api.setRoster({ langs: ['ur', 'en'] });
   if (!seed || !seed.ok) { await host.close(); await sc.restart('bot', {}); return blockRest('the fixture roster could not be seeded: ' + short(JSON.stringify(seed), 160)); }
   schoolName = seed.schoolName;
@@ -106,9 +107,10 @@ module.exports = async function observe2Form(ctx) {
   // A new /observe2 visit of `teacher`, through to the live form card: planner → Start → 40 minutes (→ Grade 1-5).
   const newForm = async (teacher) => {
     api.closeFlow(); await api.resetFlow(); await api.resetObserve(); await api.freshReset();
-    await api.sendWait('/observe2', 120000);
-    const card0 = (await api.fresh()).find(isFlow);
-    if (!card0) return { err: 'no planner card after /observe2' };
+    const r0 = await api.sendWait('/observe2', 120000);
+    const got0 = await api.fresh();
+    const card0 = got0.find(isFlow);
+    if (!card0) return { err: 'no planner card after /observe2: ' + short(got0.map((m) => m.txt || '').join(' | ') || r0.txt, 200) };
     const op = await api.openFlow('.', { from: card0 });
     if (!op.ok) return { err: 'planner did not open: ' + op.err };
     const b = await toBrief(schoolName, teacher);
