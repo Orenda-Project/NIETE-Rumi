@@ -9,7 +9,7 @@
  *
  *   · it does NOT render pixels, so a "pass" here is `via: flow-emulator`, never a rendering pass;
  *   · a component it does not model (ImageCarousel …) is REFUSED at open, never faked;
- *   · PhotoPicker / DocumentPicker are modelled as the client does them (bd-kbo9h0.31.13): an optional picker
+ *   · PhotoPicker / DocumentPicker are modelled as the client does them: an optional picker
  *     can be left empty; `attach()` sends a REAL file the way WhatsApp's data_exchange delivers media — encrypted
  *     with its media scheme (AES-256-CBC + a 10-byte HMAC-SHA256, both hashes), uploaded to a CDN the caller
  *     hosts (https), and posted as {media_id, file_name, cdn_url, encryption_metadata}. With no host it is

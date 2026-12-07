@@ -1,6 +1,6 @@
 'use strict';
 /**
- * flow-media-host — the mock lane's stand-in for WhatsApp's media CDN (bd-kbo9h0.31.13).
+ * flow-media-host — the mock lane's stand-in for WhatsApp's media CDN.
  *
  * When a coach picks a photo or a file in a Flow, WhatsApp uploads it ENCRYPTED to its CDN and the endpoint gets
  * {media_id, file_name, cdn_url, encryption_metadata}; the bot fetches cdn_url, verifies and decrypts
