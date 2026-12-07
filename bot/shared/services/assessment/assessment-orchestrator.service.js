@@ -79,6 +79,8 @@ const TEACHER_MESSAGE = {
   NO_QUESTIONS: "Sorry — we couldn't write questions from that chapter. Please try another.",
   RENDER_FAILED: "Sorry — we couldn't make the file. Please try again.",
   UPLOAD_FAILED: "Sorry — we couldn't save your paper. Please try again.",
+  // bd-g2fsng: written by the stalled-paper sweep (paper-stall-sweep.js), never sent by it.
+  STALLED: 'Sorry — making your paper stopped before it finished. Please try again.',
   SEND_FAILED: "Your paper is made but we couldn't send it here. "
     + 'Please send /assessment to try again.',
 };
@@ -505,10 +507,38 @@ async function _onDuplicate(requestId) {
     return { result: { status: 'skipped', duplicate: true, paperId: existing.id } };
   }
 
+  // Written now, so a further delivery sees a run in progress and skips it — and only if the row is still
+  // exactly what was read (bd-g2fsng): two deliveries that read the same stale row would otherwise both build it.
+  if (!(await _claimForTakeover(existing))) {
+    skipped({ silentMs, reason: 'taken over by another run' });
+    return { result: { status: 'skipped', duplicate: true, paperId: existing.id } };
+  }
   logToFile('[assessment] taking over a stale paper', { requestId, paperId: existing.id, silentMs, status: existing.status });
-  // Written now, so a further delivery sees a run in progress and skips it.
-  await _patchPaper(existing.id, { status: 'generating' });
   return { paperId: existing.id };
+}
+
+/**
+ * `generating`, written only while the row still reads the status and updated_at this delivery saw.
+ * False when another run changed it first. A write the database refuses is logged and the delivery
+ * builds anyway, as it did before this check: never worse than before.
+ */
+async function _claimForTakeover(existing) {
+  try {
+    let q = supabase.from('assessment_papers')
+      .update({ status: 'generating', updated_at: new Date().toISOString() })
+      .eq('id', existing.id)
+      .eq('status', existing.status);
+    if (existing.updated_at) q = q.eq('updated_at', existing.updated_at);
+    const { data, error } = await q.select('id');
+    if (error) {
+      logToFile('[assessment] could not claim the stale paper — building anyway', { paperId: existing.id, error: error.message || String(error) });
+      return true;
+    }
+    return Array.isArray(data) && data.length > 0;
+  } catch (err) {
+    logToFile('[assessment] could not claim the stale paper — building anyway', { paperId: existing.id, error: err.message });
+    return true;
+  }
 }
 
 /**
@@ -545,16 +575,25 @@ async function touchGeneratingPaper(requestId) {
 async function releasePaperForTakeover(requestId) {
   if (!requestId) return false;
   try {
-    const { error } = await supabase.from('assessment_papers')
+    const { data, error } = await supabase.from('assessment_papers')
       .update({ status: 'queued', updated_at: new Date().toISOString() })
       .eq('request_id', requestId)
       .is('edited_from', null)
-      .eq('status', 'generating');
+      .eq('status', 'generating')
+      .select('id');
     if (error) {
       logToFile('[assessment] could not hand paper back', { requestId, error: error.message });
       return false;
     }
-    return true;
+    if (Array.isArray(data) && data.length > 0) return true;
+    // Nothing changed (bd-g2fsng). Fine when the row is finished or does not exist yet. A row still
+    // `queued` is one this worker is mid-takeover on: its own `generating` write may land after this,
+    // so it is not reported handed back and its message waits out the visibility window.
+    // An unreadable row is not reported handed back either.
+    const { data: rows, error: readErr } = await supabase.from('assessment_papers')
+      .select('status').eq('request_id', requestId).is('edited_from', null);
+    if (readErr) return false;
+    return (rows || []).every((r) => r.status === 'ready' || r.status === 'failed');
   } catch (err) {
     logToFile('[assessment] could not hand paper back', { requestId, error: err.message });
     return false;
