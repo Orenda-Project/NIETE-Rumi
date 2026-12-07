@@ -54,11 +54,20 @@ slot_ports() { local n=$1
 # (parallel-20261130-100850-web-quiz-child-page-3of4; bd-q8wt5e.21). A claim is a directory holding the claimant's
 # pid; a dead pid, or no pid after 60 s, is stale.
 SLOT_LOCKS="${E2E_SLOT_LOCK_DIR:-${TMPDIR:-/tmp}/e2e-mock-slots}"; SLOT_LOCKS="${SLOT_LOCKS%/}"
+# A path's mtime in epoch seconds, from either dialect of stat (bd-heepj1; the engine's hooks/lib/mtime.sh, bd-e0bdtk.2).
+# GNU stat (Linux) reads -f as --file-system: `stat -f %m d` prints a block about the file system and then fails, so the
+# old `stat -f %m d || stat -c %Y d` appended the fallback's number to that block, and a claim with no pid ended the run
+# under set -u ("File: unbound variable"). Ask the GNU form first (BSD stat fails -c with nothing on stdout), then the
+# BSD form, each on its own, and believe only a bare number.
+file_mtime() { local m
+  m=$(stat -c %Y "$1" 2>/dev/null) && case "$m" in ''|*[!0-9]*) ;; *) echo "$m"; return 0 ;; esac
+  m=$(stat -f %m "$1" 2>/dev/null) && case "$m" in ''|*[!0-9]*) ;; *) echo "$m"; return 0 ;; esac
+  return 1; }
 slot_held() { local d="$SLOT_LOCKS/slot-$1" p age
   [ -d "$d" ] || return 1
   p=$(cat "$d/pid" 2>/dev/null)
   if [ -n "$p" ]; then kill -0 "$p" 2>/dev/null; return $?; fi
-  age=$(( $(date +%s) - $(stat -f %m "$d" 2>/dev/null || stat -c %Y "$d" 2>/dev/null || echo 0) )); [ "$age" -lt 60 ]; }
+  age=$(( $(date +%s) - $(file_mtime "$d" || echo 0) )); [ "$age" -lt 60 ]; }
 slot_claim() {   # $1 slot [$2 pid, default this shell; "" = claim with no pid yet (held 60 s)]
   slot_held "$1" && return 1; rm -rf "$SLOT_LOCKS/slot-$1" 2>/dev/null; mkdir -p "$SLOT_LOCKS" 2>/dev/null
   mkdir "$SLOT_LOCKS/slot-$1" 2>/dev/null || return 1

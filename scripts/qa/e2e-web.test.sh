@@ -312,6 +312,54 @@ grep -qE 'slot_claim "\$SLOT"' "$SH" && ok "W24e a single run claims its slot be
 grep -qE 'slot_claim "\$n"' "$SH" && grep -qE 'echo "\$!" > "\$SLOT_LOCKS/slot-\$s/pid"' "$SH" \
   && ok "W24f the parallel parent claims each child's slot, then hands it the child's pid" || no "W24f parallel parent claims child slots"
 
+# W28 — a claim with no pid yet is held for its first 60 s and stale after, whichever stat the machine has (bd-heepj1).
+#       slot_held read the claim's age as $(stat -f %m d || stat -c %Y d || echo 0). GNU stat (Linux) reads -f as
+#       --file-system: it prints a block about the file system and then fails, so the fallback's number was appended to
+#       that block and the run died under set -u ("File: unbound variable") at any claim with no pid: a parallel
+#       parent's before its child's pid is written, or one left by a parent that died. The engine's copies of the line
+#       died the same way (bd-e0bdtk.2). The two stand-ins answer only the forms the old and new code ask, as the
+#       engine's tests/stat-dialects.sh does (written here because a linked engine older than 2.11.1 lacks it), so a
+#       Mac catches the old form too. "machine" is this machine's own stat.
+SD=$(mktemp -d); mkdir -p "$SD/gnu" "$SD/bsd"
+cat > "$SD/gnu/stat" <<'GNU'
+#!/bin/sh
+# GNU coreutils: -c FORMAT; -f is --file-system and takes no format, so '%m' is read as a file that does not exist
+case "$1" in
+  -c) [ "$2" = %Y ] || exit 2; [ -e "$3" ] || { echo "stat: cannot statx '$3': No such file or directory" >&2; exit 1; }
+      exec python3 -c 'import os, sys; print(int(os.lstat(sys.argv[1]).st_mtime))' "$3" ;;
+  -f) shift; rc=0
+      for f in "$@"; do
+        if [ -e "$f" ]; then printf '  File: "%s"\n    ID: 0        Namelen: 255     Type: ext2/ext3\n' "$f"
+        else echo "stat: cannot read file system information for '$f': No such file or directory" >&2; rc=1; fi
+      done; exit "$rc" ;;
+  *) exit 2 ;;
+esac
+GNU
+cat > "$SD/bsd/stat" <<'BSD'
+#!/bin/sh
+# BSD/macOS: -f FORMAT; there is no -c
+case "$1" in
+  -f) [ "$2" = %m ] || exit 2; [ -e "$3" ] || { echo "stat: $3: stat: No such file or directory" >&2; exit 1; }
+      exec python3 -c 'import os, sys; print(int(os.lstat(sys.argv[1]).st_mtime))' "$3" ;;
+  -c) echo "stat: illegal option -- c" >&2
+      echo "usage: stat [-FLnq] [-f format | -l | -r | -s | -x] [-t timefmt] [file ...]" >&2; exit 1 ;;
+  *) exit 2 ;;
+esac
+BSD
+chmod +x "$SD/gnu/stat" "$SD/bsd/stat"
+for dialect in machine gnu bsd; do
+  P="$PATH"; [ "$dialect" = machine ] || P="$SD/$dialect:$PATH"
+  SL=$(mktemp -d); mkdir -p "$SL/slot-5" "$SL/slot-6"; touch -t 202001010000 "$SL/slot-6"
+  out=$(PATH="$P" E2E_SLOT_LOCK_DIR="$SL" bash "$SH" portal-login --slot 5 --print-plan 2>&1); rc=$?
+  chk "W28 $dialect stat: a claim with no pid, just made, is refused" "$rc" "2"
+  case "$out" in *"slot 5 is claimed"*) ok "W28b $dialect stat: the refusal says the slot is claimed";;
+    *) no "W28b $dialect stat: the refusal says the slot is claimed" "$(printf '%s' "$out" | tail -2)";; esac
+  chk "W28c $dialect stat: a claim with no pid from 2020 does not block" \
+      "$(PATH="$P" E2E_SLOT_LOCK_DIR="$SL" bash "$SH" portal-login --slot 6 --print-plan 2>&1 | sed -nE 's/^PORTAL_PORT=//p')" "4106"
+  rm -rf "$SL"
+done
+rm -rf "$SD"
+
 # W25 — a clone or worktree whose engine is not linked yet still records its run (bd-q8wt5e.21): the row step imports
 #       the engine's ledger.py from .claude/qa/engine, and a fresh worktree has no link until link-engine.sh runs —
 #       "ModuleNotFoundError: No module named 'ledger'" / "could not append the run row". The lane links it first.
