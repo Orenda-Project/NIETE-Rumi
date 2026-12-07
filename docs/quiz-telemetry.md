@@ -417,10 +417,10 @@ again in 15 min. Switch off: no new call on delivered/read/sent; a failed status
 ### The watcher that reads it
 
 `bot/shared/services/monitoring/quiz-funnel-watch.service.js`, on the sqs-worker every 15 minutes (plus a
-boot run), is the one monitor that messages the operator. It posts a summary of both streams at the
-even local hours 08–22 and, at any hour, an alert only when something is wrong — generation failures
+boot run), is the one monitor that messages the operator. It posts a summary of both streams twice a
+day, 08:00 and 16:00 PKT (08:00 covers 16:00 yesterday to 08:00, 16:00 the school day), and, at any hour, an alert only when something is wrong — generation failures
 above a threshold, a quiz accepted and not made within an hour, made and not sent, a link that did not
-reach the teacher, a finished child with no scorecard, a class report owed 22 h after the first join,
+reach the teacher (a send that failed only because her 24 h WhatsApp window was shut, `window_closed`, is counted in the summary but does not alert), a finished child with no scorecard, a class report owed 22 h after the first join,
 Meta rate limits (`whatsapp.rate_limited`: any message the send pacer gave up on, or 30+ retried refusals in an hour), coaching running with no quiz offered, the afternoon
 lesson-plan offer not going out, and spikes in the non-quiz families (6-12 lesson plans, coaching,
 observations, child media). Each incident is sent at most once per 2 h (a stuck quiz, once a day), and
