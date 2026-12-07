@@ -138,8 +138,15 @@ Review the new files under `.claude/qa/fixtures/cassettes/`, then commit them.
   from a clean detached worktree at `commit_sha`.
 - **Flows are emulated, never rendered.** The emulator plays the client from the stored published
   `FLOW_JSON` (`.claude/qa/fixtures/flows/`) with real encrypted `data_exchange`; results carry
-  `via: flow-emulator`. A component it does not model (PhotoPicker) is refused, not faked. Layout,
+  `via: flow-emulator`. A component it does not model is refused, not faked. Layout,
   truncation and RTL are **not** tested here — that is what the chrome lane is for.
+- **Photo and document pickers send real files.** An optional picker can stay empty; `attach()` checks a
+  fixture against the picker (count, size, type), encrypts it with WhatsApp's media scheme and serves it from
+  `bot/scripts/e2e/flow-media-host.js` (https, a certificate minted per run). The bot must be restarted with
+  `NODE_EXTRA_CA_CERTS=<host.caFile>` to fetch it, and then decrypts it with its own `roster-media.decryptMedia`.
+  A picker value in a `complete` payload is refused (WhatsApp delivers that media another way). `If` conditions
+  (`==`, `!=`, `&&`, `||`, `!`) are evaluated; `back()` is the client's back arrow. The /observe2 field form and
+  its check are walked this way in `.claude/qa/shared/niete_observe2_form.cjs`.
 - **Sandbox DB only.** `provision-local-keys.sh` and the DB tooling assert the sandbox project ref
   and refuse anything else (exit 3). Never "fix" that by pointing the file at staging or prod.
 - **One synthetic driver per machine.** The driver number is derived from `hostname|user`
