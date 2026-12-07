@@ -2,3 +2,4 @@
 {"ts":"2026-12-07T07:20:33Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.11.0, newer than this machine's engine 2.7.0","sha":"73d4a25106ee","branch":"bd-nl0r6p-27652","user":"Haroon Yasin"}
 {"ts":"2026-12-07T07:20:57Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training spec_sync=true","sha":"73d4a25106ee","branch":"bd-nl0r6p-27652","user":"Haroon Yasin"}
 {"ts":"2026-12-07T07:21:27Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"0ccf0390-dce2-4cc5-b94e-0756c6a1679a","sha":"73d4a25106ee","branch":"bd-nl0r6p-27652","user":"Haroon Yasin"}
+{"ts":"2026-12-07T07:56:01Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"73d4a25106ee","branch":"bd-nl0r6p-27652","user":"Haroon Yasin"}
