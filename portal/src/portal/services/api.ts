@@ -817,6 +817,8 @@ export type PortalConfig = {
     helpVideos?: boolean;
     /** The survey bar at the end of a grades 1-5 plan (portal_lp_feedback_bar, with the teacher app on; fail-closed). */
     lpFeedbackBar?: boolean;
+    /** TASK-398 (bd-4b0l9b) — FLN subjects inside the one Grade and subject picker, no separate band (portal_lp_fln_picker; fail-closed). */
+    lpFlnPicker?: boolean;
   };
   /** bd-tacnwy — the profile types the switch offers (teacher, coach, principal); empty unless features.roleSwitch. */
   roleSwitchRoles?: string[];

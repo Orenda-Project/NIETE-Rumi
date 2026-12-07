@@ -22,7 +22,7 @@ export function num(n: number | string, lang: FlnLang): string {
   return lang === 'ur' ? s.replace(/[0-9]/g, (d) => UR_DIGITS[Number(d)]) : s;
 }
 
-interface FlnStrings {
+export interface FlnStrings {
   /** The chrome separator between two parts of one line. */
   sep: string;
   subject: Record<FlnSubjectKey, string>;

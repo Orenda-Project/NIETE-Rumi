@@ -378,6 +378,7 @@
           "loginIntlNumbers": "boolean",
           "lp612UrduOpen": "boolean",
           "lpFeedbackBar": "boolean",
+          "lpFlnPicker": "boolean",
           "lpMakeOwn": "boolean",
           "lpOwnGoalStart": "boolean",
           "lpOwnReviewer": "boolean",
