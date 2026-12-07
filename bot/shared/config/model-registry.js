@@ -180,11 +180,13 @@ const JOBS = {
   // the `llm_per_job` settings row (or LLM_JOB_MODELS) moves it with no deploy, with this model
   // behind it, and `llm_kill_switch` puts it back.
   'chat.respond': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/openai.service.js' },
-  'chat.intent': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/openai.service.js' },
+  // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
+  'chat.intent': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/openai.service.js' },
   'chat.topic': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/openai.service.js' },
   // createChatCompletion's default: video slides and the two video topic prompts.
   'chat.completion': { env: null, default: 'gpt-4o-mini', site: 'shared/services/openai.service.js' },
-  'lang.detect': { env: null, default: 'gpt-4o-mini', site: 'shared/services/language-detector.service.js' },
+  // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
+  'lang.detect': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/language-detector.service.js' },
   'lp.editIntent': {
     env: 'LP612_EDIT_INTENT_MODEL', default: 'openai/gpt-4.1-mini',
     site: 'shared/services/lp612-edit-intent.service.js',
@@ -236,7 +238,8 @@ const JOBS = {
   'observe2.moments': { env: null, default: 'gpt-6-luna', site: 'shared/services/observe/observe2/moments.js' }, // NOT CHECKED (31.9)
   // bd-aqotzx: "does this portal recording sound like a class being taught?" — one small call after transcription,
   // through completeJson's `job` option. gpt-4.1-mini is the model the 4,760-session dry run measured.
-  'coaching.classCheck': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/coaching/portal-class-check.js' },
+  // bd-lk7e3f.32.1 (v87): OpenAI retires gpt-4.1-mini on 14 Jan 2027; gpt-6-luna answered all 14 checks as gpt-4.1-mini did.
+  'coaching.classCheck': { env: null, default: 'gpt-6-luna', site: 'shared/services/coaching/portal-class-check.js' },
   // bd-gzfdu9: the training-video picker (one call per coaching report, behind VIDEO_RECO_ENABLED), through
   // completeJson's `job` option under its own name, so it can be moved or priced apart from the other consumers.
   // `reasoning`: a 6-way choice with a fixed quote needs no long hidden reasoning (evals 18:47Z: 2,000–2,800 tokens, 22–33 s at the default).
@@ -249,8 +252,10 @@ const JOBS = {
   // gpt-6-luna: as good as gpt-5-mini on every count; gpt-6.1-terra left two debrief criteria null on every lesson.
   'coaching.enhance': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.reflectiveQuestion': { env: null, default: 'gpt-4o', site: 'shared/services/gpt5-mini.service.js' },
-  'coaching.inferTopic': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
-  'coaching.inferSubject': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
+  // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
+  'coaching.inferTopic': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
+  // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
+  'coaching.inferSubject': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.priorFeedback': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.voiceDebrief': { env: null, default: 'gpt-4o', site: 'shared/services/gpt5-mini.service.js' },
   // gpt-6-luna, NOT CHECKED. In the week looked at (19-26 Nov 2026) this ran once on gpt-5-mini, a hand-back with no

@@ -131,10 +131,11 @@ describe('one place holds every in-scope model', () => {
  */
 const TODAY = {
   'chat.respond': () => 'gpt-4.1-mini',
-  'chat.intent': () => 'gpt-4.1-mini',
+  // bd-lk7e3f.32.1: off gpt-4.1-mini / gpt-4o-mini before their 14 Jan 2027 retirement (tests/llm/backups-off-retiring-models.test.js).
+  'chat.intent': () => 'gpt-5.4-mini',
   'chat.topic': () => 'gpt-4.1-mini',
   'chat.completion': () => 'gpt-4o-mini',
-  'lang.detect': () => 'gpt-4o-mini',
+  'lang.detect': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
   'lp.editIntent': () => process.env.LP612_EDIT_INTENT_MODEL || 'openai/gpt-4.1-mini',
   'lp.extractText': () => 'gpt-4o-mini',
   'attendance.voiceExtract': () => process.env.LLM_MODEL || 'openai/gpt-4o',
@@ -155,8 +156,8 @@ const TODAY = {
   'coaching.fidelityFallback': () => 'gpt-4o-mini',
   'coaching.enhance': () => 'gpt-6-luna',
   'coaching.reflectiveQuestion': () => 'gpt-4o',
-  'coaching.inferTopic': () => 'gpt-4o-mini',
-  'coaching.inferSubject': () => 'gpt-4o-mini',
+  'coaching.inferTopic': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
+  'coaching.inferSubject': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
   'coaching.priorFeedback': () => 'gpt-4o-mini',
   'coaching.voiceDebrief': () => 'gpt-4o',
   'coaching.acknowledgement': () => 'gpt-6-luna',
