@@ -322,6 +322,23 @@ describe('teacher report token (kind tr)', () => {
     expect(Token.explain('garbage')).toBe('bad');
   });
 
+  // bd-nl0r6p: inspect() gives the teacher only after the signature checks; explain() keeps its strings.
+  test('inspect: an expired genuine token names its teacher; tampered, garbage and wrong-kind tokens name nobody', () => {
+    const old = Token.signTeacherReport({ teacherId: TEACHER, quizId: QUIZ, now: Date.now() - 8 * 86400000 });
+    expect(Token.inspect(old)).toEqual({ reason: 'expired', teacherId: TEACHER });
+    const [body, sig] = old.split('.');
+    const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body, 'base64url')), t: OTHER })).toString('base64url');
+    expect(Token.inspect(`${forged}.${sig}`)).toEqual({ reason: 'bad' });
+    expect(Token.inspect('garbage')).toEqual({ reason: 'bad' });
+    const WQT = require('../../../shared/services/quiz/web-quiz-token');
+    expect(Token.inspect(WQT.signPreview({ shareCodeId: SC, teacherUserId: TEACHER }))).toEqual({ reason: 'bad' });
+    const live = Token.signTeacherReport({ teacherId: TEACHER, quizId: QUIZ });
+    expect(Token.inspect(live)).toEqual({ reason: 'ok', teacherId: TEACHER });
+    expect(Token.explain(old)).toBe('expired');
+    expect(Token.explain(`${forged}.${sig}`)).toBe('bad');
+    expect(Token.explain(live)).toBe('ok');
+  });
+
   test('a report token lives 7 days (COS privacy ruling), and a caller can never ask for longer', () => {
     const now = Date.now();
     const day = 86400 * 1000;

@@ -103,6 +103,25 @@ describe('auth', () => {
     expect(events('teacher_report.denied')).toEqual([expect.objectContaining({ reason: 'bad' })]);
   });
 
+  // bd-nl0r6p: the expired branch names the teacher, but only from a token whose signature checked out.
+  test('an expired genuine token logs its teacherId on /page and /data; a tampered expired one logs bad with no teacherId', async () => {
+    const tok = quizTok(TEACHER, QUIZ, Date.now() - 31 * 86400000);
+    expect((await get(`/page/${tok}`)).status).toBe(410);
+    expect((await get(`/data/${tok}`)).status).toBe(410);
+    expect(events('teacher_report.denied')).toEqual([
+      expect.objectContaining({ reason: 'expired', teacherId: TEACHER, route: 'page' }),
+      expect.objectContaining({ reason: 'expired', teacherId: TEACHER, route: 'data' }),
+    ]);
+    logEvent.mockClear();
+    const [body, sig] = tok.split('.');
+    const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body, 'base64url')), t: OTHER })).toString('base64url');
+    expect((await get(`/page/${forged}.${sig}`)).status).toBe(401);
+    expect((await get(`/data/${forged}.${sig}`)).status).toBe(401);
+    const denied = events('teacher_report.denied');
+    expect(denied.map((e) => e.reason)).toEqual(['bad', 'bad']);
+    denied.forEach((e) => expect(e).not.toHaveProperty('teacherId'));
+  });
+
   test('a genuine token for a quiz that is not the teacher\'s: 404, nothing about the quiz', async () => {
     const res = await get(`/page/${quizTok(TEACHER, QUIZ_OTHER)}`);
     expect(res.status).toBe(404);

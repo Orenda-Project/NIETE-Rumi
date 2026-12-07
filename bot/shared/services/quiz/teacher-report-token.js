@@ -41,27 +41,35 @@ function verifyTeacherReport(token) {
 
 /**
  * Why a token was refused, for the page's message and the denied event:
- * 'expired' when it is genuine and of this kind but past its date, else 'bad'.
- * Only the expiry is read from an unverified body after the signature is
- * checked with the expiry ignored — never anything that grants access.
+ * { reason: 'expired', teacherId } when it is genuine and of this kind but past its date, else { reason: 'bad' }.
+ * The body is read only after the signature is checked with the expiry ignored, so the teacherId is the one
+ * we signed — never a value the caller typed. Nothing here grants access. A live token: { reason: 'ok', teacherId }.
  */
-function explain(token) {
-  if (verifyTeacherReport(token)) return 'ok';
+function inspect(token) {
+  const v = verifyTeacherReport(token);
+  if (v) return { reason: 'ok', teacherId: v.teacherId };
   try {
     const dot = String(token || '').indexOf('.');
-    if (dot < 1) return 'bad';
+    if (dot < 1) return { reason: 'bad' };
     const body = token.slice(0, dot);
     const key = WQT.secret();
-    if (!key) return 'bad';
+    if (!key) return { reason: 'bad' };
     const crypto = require('crypto');
     const want = crypto.createHmac('sha256', key).update(body).digest('base64url').slice(0, 22);
     const sig = token.slice(dot + 1);
-    if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return 'bad';
+    if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return { reason: 'bad' };
     const p = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    return p && p.k === KIND && p.exp && p.exp < Math.floor(Date.now() / 1000) ? 'expired' : 'bad';
+    return p && p.k === KIND && p.t && p.exp && p.exp < Math.floor(Date.now() / 1000)
+      ? { reason: 'expired', teacherId: String(p.t) }
+      : { reason: 'bad' };
   } catch {
-    return 'bad';
+    return { reason: 'bad' };
   }
 }
 
-module.exports = { signTeacherReport, verifyTeacherReport, explain, KIND, TTL_S };
+/** 'ok' | 'expired' | 'bad' — inspect() without the teacher. */
+function explain(token) {
+  return inspect(token).reason;
+}
+
+module.exports = { signTeacherReport, verifyTeacherReport, explain, inspect, KIND, TTL_S };
