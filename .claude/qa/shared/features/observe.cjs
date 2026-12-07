@@ -1385,7 +1385,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
   nb('OBS141', 'A recording sent before the seal waits for it, and the plan attached afterwards is checked', OBSERVE2_SEALED);
   nb('OBS142', 'Record first: a lesson recording sent with no form open is saved as its own visit', 'needs "my latest observation was an /observe2 visit": ' + OBSERVE2_SEALED);
   nb('OBS143', 'The teacher is not on "Which teacher did you observe?": the coach types the name', 'the "Which teacher did you observe?" list is record-first\'s (OBS142): ' + OBSERVE2_SEALED);
-  nb('OBS144', 'A typed name that fits more than one teacher, or none', 'the "Someone else" typed-name wait follows record-first\'s list (OBS142): ' + OBSERVE2_SEALED + ' It also needs two fixture teachers sharing a first name.');
+  nb('OBS144', 'A typed name that fits more than one teacher, or none', 'not driven by the field-form walk (../niete_observe2_form.cjs): it needs record-first — a lesson recording sent with no form open after an /observe2 visit, held as its own visit (observe2/hold.js), its own transcript and moments cassettes — and two teachers in the coach\'s schools sharing a first name, which the fixture roster (Ayesha Khan, Bilal Ahmed) does not have. The form, the seal and the check it would follow are driven there.');
   nb('OBS145', 'A command typed while the bot waits for a name is not taken as a name', 'the typed-name wait follows record-first\'s "Someone else" (OBS142): ' + OBSERVE2_SEALED);
   nb('OBS146', 'Record first: two lessons back to back, each saved and named on its own', 'needs "my latest observation was an /observe2 visit": ' + OBSERVE2_SEALED);
   nb('OBS147', 'Record first: the form is filled later, from the saved message or "Complete the form"', OBSERVE2_SEALED);

@@ -1190,20 +1190,20 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     record('CT75', ...B(NOT_REACHED));
     record('CT76', ...B(NOT_REACHED));
 
-    record('CT02', ...B('needs the observe2 field-form + check Flows walked to the brief; their fixtures are not stored for the emulator'));
+    record('CT02', ...B('needs the /observe2 field form and check walked to the brief inside THIS driver, with the stack on CHILD_TEST_OBSERVE_LINK=true: the Flows are stored and the walk exists (../niete_observe2_form.cjs, run by observe.cjs, which reaches "Debrief now" and the brief), but it is not wired into the child-test run'));
     record('CT13', ...B('needs a child_test_sessions row ≥ 42 days old for the SIM school (no seed helper yet)'));
     record('CT24', ...B('needs a forged WhatsApp timestamp earlier than the English prompt; the mock stamps inbound messages now'));
     record('CT25', ...B('needs a failing media send; the mock has no fault injection on POST /media'));
     record('CT26', ...B('needs a failing Supabase write; the harness has no DB fault injection'));
     record('CT31', ...B(env.CT_DEEP === '1' ? 'CT_DEEP drive not written yet' : 'consumes 3 extra SIM children per run; set CT_DEEP=1'));
-    record('CT33', ...B('needs an observe2 visit of the drawn class\'s teacher with CHILD_TEST_OBSERVE_LINK=true; the observe2 field-form and check Flows are not stored for the emulator (as CT02). The no-observation send is CT62'));
+    record('CT33', ...B('needs an observe2 visit of the drawn class\'s teacher with CHILD_TEST_OBSERVE_LINK=true; the field-form walk that makes one runs in observe.cjs, not here (as CT02). The no-observation send is CT62'));
     record('CT39', ...B('needs a failing R2 upload; the harness has no fault injection on the media store'));
     // Restart recovery and pre-fill modes (L17, L16): proven by tests/child-test/L17 + L16 and the L17 kill/restart mock run.
     record('CT41', ...B('needs the bot killed between audio_saved and scoring; done outside this driver by lanes/L17/killproof.sh'));
     record('CT42', ...B('needs a scorer that keeps failing; the harness has no fault injection on the scorer'));
     record('CT43', ...B('needs the local stack restarted with CHILD_TEST_PREFILL_MODE=assist'));
     // Separation (bd-s1oo0.25): proven by tests/child-test/L3b/machine-visit-key + L4 offer suites.
-    record('CT44', ...B('needs the observe2 Flows stored for the emulator (as CT02) to drive the brief end'));
+    record('CT44', ...B('needs the /observe2 visit walked to the brief end inside this driver (as CT02): the Flows are stored and the walk runs in observe.cjs, not wired here'));
     record('CT50', ...B(env.CT_DEEP === '1' ? 'CT_DEEP drive not written yet' : 'consumes an alternate per run; set CT_DEEP=1'));
     // L21 (bd-s1oo0.27/.28): proven by tests/child-test/L21 (check-message, teacher-offer).
     record('CT61', ...B('the check message and the Flow\'s heading come only once a child\'s three blocks are scored, and the lane has no marks: child speech is never recorded into a cassette, so the stand-in\'s scoring is a scripted failure (as CT07). The check Flow itself is stored (fixtures/flows/CHILD_TEST_CHECK_FLOW_ID.json)'));
