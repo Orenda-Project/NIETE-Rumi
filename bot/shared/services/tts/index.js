@@ -32,6 +32,9 @@ const { DEFAULT_LANGUAGE } = require('../../config/languages');
 // worth more than a perfect one that is not.
 const SONIOX_USD_PER_AUDIO_SECOND = 0.722 / 3600;
 
+// "[… سے]" (with …), "[… ہوئے]" (while …), "[… انداز میں]" (in a … way), "[قدم بہ قدم]" (step by step).
+const URDU_TONE_HINT_RE = /^\[[^\]]*(?:\sسے|\sہوئے|انداز میں|قدم بہ قدم)\s*\]$/u;
+
 class TtsUnavailableError extends Error {
   constructor(message, failures) {
     super(message);
@@ -176,7 +179,9 @@ function createTtsGateway({
       // way. A template placeholder ("[Greeting]", a slot written in Urdu) means
       // something the teacher should have heard is missing — an error, fixed at
       // its source. An unknown lower-case stage direction only loses a tone.
-      const placeholders = result.dropped.filter((d) => /[^\x20-\x7E]|\[\s*[A-Z]/.test(d));
+      // An Urdu tone hint ("[گرمجوشی سے]" warmly, "[سوچتے ہوئے]" thinking) is a direction too
+      // (bd-ehz254.10.1: prod 30 Nov-7 Dec, all but two error-level drops were these).
+      const placeholders = result.dropped.filter((d) => !URDU_TONE_HINT_RE.test(d) && /[^\x20-\x7E]|\[\s*[A-Z]/.test(d));
       const data = { event: 'tts.text.dropped', job, useCase, site, dropped: (placeholders.length ? placeholders : result.dropped).slice(0, 5) };
       if (placeholders.length) logError('tts.text.dropped', data);
       else logWarn('tts.text.dropped', data);
