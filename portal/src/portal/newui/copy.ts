@@ -304,6 +304,7 @@ export const ASSESSMENT_COPY = {
     NO_QUESTIONS: 'No questions written',
     RENDER_FAILED: 'File not made',
     UPLOAD_FAILED: 'Not saved',
+    STALLED: 'Stopped before finishing',
   },
   failureFallback: 'Something went wrong',
   /**

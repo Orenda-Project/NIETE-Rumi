@@ -270,7 +270,7 @@ describe("polling, then Ready", () => {
 describe("Failed", () => {
   it.each([
     "BOOK_NOT_FOUND", "CHAPTER_NOT_FOUND", "NO_CONTENT", "PAGE_OUT_OF_RANGE", "INVALID_PAGE_RANGE", "TRUNCATED",
-    "MODEL_UNAVAILABLE", "BAD_JSON", "NO_QUESTIONS", "RENDER_FAILED", "UPLOAD_FAILED",
+    "MODEL_UNAVAILABLE", "BAD_JSON", "NO_QUESTIONS", "RENDER_FAILED", "UPLOAD_FAILED", "STALLED",
   ] as const)("%s: 'Not made', its short label as a red chip, Try again and Change choices", async (code) => {
     vi.mocked(portal.getAssessmentStatus).mockResolvedValue({ success: true, status: "failed", errorCode: code });
     renderRequest();
