@@ -7,6 +7,8 @@
  *   flnPickerExtras   the three FLN subjects for a Grade 1–5 tray of the Grade and subject picker, each opening
  *                     that subject's levels and lessons (the FLN list page) for the grade; a New tag while `isNew`.
  *
+ *   useFlnPickerSwitch the switch alone, for a page that already holds /fln/me.
+ *
  * /fln/me is read on every mount, never cached (shared phones change hands).
  */
 import { useEffect, useState } from 'react';
@@ -16,14 +18,25 @@ import { FLN_SUBJECTS, listUrl } from './listShared';
 import type { FlnStrings } from './strings';
 import type { PickerExtra } from '../teacher/ui/ClassPicker';
 
+const readSwitch = () => readConfigShared().then((c) => c?.features?.lpFlnPicker === true, () => false);
+
 export function useFlnOnePicker(): boolean | null {
   const [on, setOn] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
-    Promise.all([
-      readConfigShared().then((c) => c?.features?.lpFlnPicker === true, () => false),
-      flnApi.me().then((m) => !!m?.lessons, () => false),
-    ]).then(([sw, lessons]) => { if (live) setOn(sw && lessons); });
+    Promise.all([readSwitch(), flnApi.me().then((m) => !!m?.lessons, () => false)])
+      .then(([sw, lessons]) => { if (live) setOn(sw && lessons); });
+    return () => { live = false; };
+  }, []);
+  return on;
+}
+
+/** The switch alone, for a page that already holds /fln/me (the plan page). Same null / true / false. */
+export function useFlnPickerSwitch(): boolean | null {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    readSwitch().then((sw) => { if (live) setOn(sw); });
     return () => { live = false; };
   }, []);
   return on;
