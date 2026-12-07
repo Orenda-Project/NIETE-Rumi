@@ -13,6 +13,9 @@ import { gradeColoursFor } from './gradeColours';
 import { gradeSubjectLabel, subjectShort } from './subjects';
 import { SubjectTile } from './SubjectTile';
 import { Tray } from './Tray';
+import { PickerExtraCell, type PickerExtra } from './PickerExtraCell';
+
+export type { PickerExtra };
 
 /**
  * bd-fmf24g.14 — ClassPicker (COMPONENTS.md §11, option A — the operator's pick on 9 Oct): ONE control for "one of
@@ -79,6 +82,10 @@ export interface ClassPickerProps {
    * the tray was reverted by the operator, 16 Oct).
    */
   gradeColours?: boolean;
+  /** bd-4b0l9b — extra choices listed after a grade's subjects (any grade and subject only). */
+  extras?: (grade: number) => readonly PickerExtra[];
+  /** bd-4b0l9b — open the tray on arrival (a card elsewhere that says "pick here"). */
+  defaultOpen?: boolean;
   copy?: Partial<Pick<TeacherUiCopy, 'grade' | 'gradeShort' | 'gradeField' | 'selectGrade' | 'gradeSubjects' | 'yourClass' | 'gradeAndSubject' | 'change' | 'close' | 'selected'>>;
   className?: string;
 }
@@ -112,7 +119,7 @@ interface Choice {
 
 export function ClassPicker({
   label, combos, allowOther = true, value, defaultValue = null, onChange, to, feature = 'lessons', subjectsByGrade,
-  grades = ALL_GRADES, gradeColours = false, copy, className,
+  grades = ALL_GRADES, gradeColours = false, extras, defaultOpen = false, copy, className,
 }: ClassPickerProps) {
   const lang = useLang();
   const words = { ...useKitCopy(), ...copy };
@@ -138,7 +145,7 @@ export function ClassPicker({
     );
   };
   const [inner, setInner] = useState<GradeSubjectPair | null>(defaultValue);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [tg, setTg] = useState<number | null>(null);
   const current = value !== undefined ? value : inner;
 
@@ -381,6 +388,7 @@ export function ClassPicker({
                 </h3>
                 <div className={cn(GRID, 'grid-cols-2 gap-2')}>
                   {choicesIn((tg ?? myGrades[0]) as number).map(cell)}
+                  {allowOther && extras ? extras((tg ?? myGrades[0]) as number).map((x) => <PickerExtraCell key={x.key} extra={x} onPick={() => setOpen(false)} />) : null}
                 </div>
               </section>
             ) : null}

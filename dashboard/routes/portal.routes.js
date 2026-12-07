@@ -9741,6 +9741,7 @@ router.get('/config', async (req, res) => {
       observeLpFirstRaw,
       recordingRepairRaw,
       lp612UrduOpenRaw,
+      lpFlnPickerRaw,
     ] = await Promise.all([
       isAssessmentGeneratorEnabled(supabase),
       isPortalAssessmentEditingEnabled(supabase),
@@ -9826,6 +9827,8 @@ router.get('/config', async (req, res) => {
       isFlagEnabled(supabase, RECORDING_REPAIR_KEY),
       // bd-zrdvmi.108 — the Grade 6-12 lesson page's "In Urdu" button; per user, fail-closed.
       isFlagEnabledForUser(supabase, 'portal_lp612_urdu_open', userId),
+      // bd-4b0l9b (TASK-398) — FLN subjects inside the one Grade and subject picker, no separate band; per user, fail-closed.
+      isFlagEnabledForUser(supabase, 'portal_lp_fln_picker', userId),
     ]);
     // bd-w0zbbe (production 16 Nov): a principal saw "Record your Teacher's Lesson" (portal_coach_observation and
     // portal_coach_v2 are true for everyone) while the API admits a principal only on the principal app, so every
@@ -9906,6 +9909,8 @@ router.get('/config', async (req, res) => {
         uploadPieces,
         // bd-zrdvmi.108 — a Grade 6-12 plan can be opened in Urdu from its lesson page (portal_lp612_urdu_open).
         lp612UrduOpen: lp612UrduOpenRaw === true,
+        // bd-4b0l9b (TASK-398) — Reading Hour & Numeracy in the one lesson-plan picker (portal_lp_fln_picker).
+        lpFlnPicker: lpFlnPickerRaw === true,
       },
     });
   } catch (error) {
@@ -9959,6 +9964,7 @@ router.get('/config', async (req, res) => {
         observeLpFirst: false,
         uploadPieces: false,
         lp612UrduOpen: false,
+        lpFlnPicker: false,
         assessmentPageFit: false,
       },
       roleSwitchRoles: [],
