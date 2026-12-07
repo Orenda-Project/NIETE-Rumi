@@ -377,12 +377,7 @@ for (const [id, why] of [
   ['WQ121', CLIP], ['WQ124', 'the live read streams to the speech vendor over a WebSocket with a minted key (SONIOX_API_KEY): no vendor on this lane'], ['WQ125', 'live read: ' + MIC], ['WQ126', 'live read fallback: ' + MIC], ['WQ127', 'live keys are minted by the speech vendor: no vendor on this lane'],
   ['WQ128', 'questions after Read aloud need a scored reading: ' + MIC], ['WQ129', 'the taps follow a scored reading: ' + MIC], ['WQ130', 'the taps follow a scored reading: ' + MIC], ['WQ131', 'the questions switch is reached only after a scored reading: ' + MIC],
   ['WQ132', CLIP], ['WQ133', CLIP], ['WQ134', CLIP + '; the reviewed-question pool is data of the story bank'],
-  ['WQ243', 'the mic notice is under web_quiz_challenge_v2 + audio_consent + keep_audio, all off on this lane, and leads to the microphone: ' + MIC],
-  ['WQ244', 'Trail v2 (web_quiz_challenge_v2) is off on this lane; the v1 help question is proved in WQ119'],
-  ['WQ245', 'Trail v2 (web_quiz_challenge_v2) is off on this lane; whose_turn / on_its_way are v2 serves'],
-  ['WQ246', 'Trail v2 end cards need a scored reading: ' + MIC],
-  ['WQ247', 'the grade-1 "numbers" exercise is under web_quiz_challenge_v2 + web_quiz_challenge_g1, off on this lane'],
-  ['WQ248', 'Story Time needs web_quiz_challenge_v2 + web_quiz_challenge_story and story rows with recorded clips: ' + CLIP],
+  // WQ243-WQ248 turn Trail v2 on for their own run: trailv2.cjs.
 ]) on(id, 'off', async () => ({ blocked: why }));
 
 module.exports = { runs, modes, ensureProvenance };

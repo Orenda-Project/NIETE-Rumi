@@ -596,8 +596,7 @@ on('WQ241', 'roster', async (page, ctx) => {
 });
 
 for (const [id, why] of [
-  ['WQ154', 'the recommendations are video quizzes from the lesson bank (student_videos), absent from the demo seed'],
-  ['WQ170', 'WEB_QUIZ_BASE_URL is not set on this lane\'s portal, so the canonical redirect (createCanonicalRedirect) is inert; the quiz\'s own address IS the default address here'],
 ]) on(id, 'off', async () => ({ blocked: why }));
 
-module.exports = { runs, modes };
+// bind.cjs (keep my place, WQ220-WQ222) walks the same family phone and /quiz reply.
+module.exports = { runs, modes, family, chipFinish, whatsapp, hubUrlOf, phonesFor, freshKid };

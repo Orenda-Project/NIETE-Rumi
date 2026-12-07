@@ -161,6 +161,13 @@ function rawLog(ctx, name) { try { return require('fs').readFileSync(path.join(c
 function botLog(ctx) { return flatLog(rawLog(ctx, 'bot.log')); }
 function workerLog(ctx) { return flatLog(rawLog(ctx, 'worker.log')); }
 function portalLog(ctx) { return flatLog(rawLog(ctx, 'portal.log')); }
+// The portal's semantic events (telemetry.service logEvent → Axiom), captured on the lane by telemetry-capture.cjs into
+// <run>/portal-telemetry.ndjson (scripts/qa/e2e-web.sh). One parsed object per event; [] when the run has none.
+function portalEvents(ctx, name) {
+  return rawLog(ctx, 'portal-telemetry.ndjson').split('\n').filter(Boolean)
+    .map((l) => { try { return JSON.parse(l); } catch (_) { return null; } })
+    .filter((e) => e && (!name || e.event === name));
+}
 
 // What a page is showing, for a failure message when a wait misses (the screen marker, the address, the first words).
 const showing = (page) => page.evaluate(() => { const r = document.getElementById('wq'); return { m: r ? r.getAttribute('data-m') : null, url: location.pathname + location.search, body: document.body.innerText.replace(/\s+/g, ' ').slice(0, 200) }; }).catch((e) => ({ err: String(e.message || e).slice(0, 80) }));
@@ -385,6 +392,6 @@ function events(page) {
   };
 }
 
-module.exports = { ownCode, showing, waitOr, idSwitches, idSwitchesOn, urPolish, reachPlan, reachGo, reachFast, finishFast, local, tap, flatLog, answerRight, nextQ, unesc, og, setFlag, botLog, workerLog, portalLog, expect, watch, WAIT, CODES, TOPIC, text, inner, count, boot, onScreen, screen, sleep, healthy,
+module.exports = { portalEvents, ownCode, showing, waitOr, idSwitches, idSwitchesOn, urPolish, reachPlan, reachGo, reachFast, finishFast, local, tap, flatLog, answerRight, nextQ, unesc, og, setFlag, botLog, workerLog, portalLog, expect, watch, WAIT, CODES, TOPIC, text, inner, count, boot, onScreen, screen, sleep, healthy,
   q, one, rows, codeRow, teacherOf, studentNamed, tokens, bot, setMode, openQuiz, startAsNew, current, wrongSlot,
   tapAndNext, play, toResults, finishAsNew, newPhone, stored, remember, chipFor, events, base };

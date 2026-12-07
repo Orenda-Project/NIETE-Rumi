@@ -318,10 +318,19 @@ export DB_POOL_SIZE="${DB_POOL_SIZE:-5}" DB_POOL_MIN="${DB_POOL_MIN:-1}"
 #     a driver sets a switch by SQL and acts at once, so a cached portal served the switch's previous value.
 #   WHATSAPP_BOT_NUMBER — "Register on WhatsApp" on the login needs this deployment's bot number (app-login.routes.js
 #     botNumber, 10+ digits); a test stack has none, so it gets a fictional 555-01xx one that opens nothing real.
-export PORTAL_ENV_OVERRIDES="FLAG_CACHE_TTL_MS=0 WHATSAPP_BOT_NUMBER=15550100000"
+#   WEB_QUIZ_BASE_URL — the quiz's own address (web-quiz-canonical.js): this portal as a person opens it, so the same
+#     server asked as 127.0.0.1 is "the platform's default domain" and its child pages answer 301 here (WQ170).
+export PORTAL_ENV_OVERRIDES="FLAG_CACHE_TTL_MS=0 WHATSAPP_BOT_NUMBER=15550100000 WEB_QUIZ_BASE_URL=http://localhost:$((4100+SLOT))"
 RUN_ID="${RUN_ID:-$(date +%Y%m%d-%H%M%S)-$FEATURE}"   # a parallel parent passes <its id>-<feature>
 RUN_DIR="$HOME/.cache/niete-e2e-web/$RUN_ID"
 EVIDENCE_REL=".claude/qa/results/web/niete/$RUN_ID"
+# The portal's semantic events (telemetry.service logEvent: web_quiz.art_edge, the funnel) go to Axiom only and print
+# nothing, so a scenario could not read them (WQ184, bd-kbo9h0.31.15). The test portal preloads telemetry-capture.cjs:
+# the Axiom ingest is answered locally and written to <run>/portal-telemetry.ndjson — nothing leaves the laptop. The
+# shim is copied into the run dir (a path without the spaces a checkout path may have: the overrides are space-split).
+TELEMETRY_SHIM="$RUN_DIR/telemetry-capture.cjs"
+case "$RUN_DIR" in *' '*) ;; *) PORTAL_ENV_OVERRIDES="$PORTAL_ENV_OVERRIDES NODE_OPTIONS=--require=$TELEMETRY_SHIM AXIOM_DATASET=lane-local AXIOM_TOKEN=lane-local TELEMETRY_CAPTURE_FILE=$RUN_DIR/portal-telemetry.ndjson";; esac
+export PORTAL_ENV_OVERRIDES
 BASE_URL="http://localhost:$((4100+SLOT))"   # the address a person opens (and dev-portal.sh prints) — not 127.0.0.1,
                                              # which the browser treats as a different site with its own cookies
 
@@ -370,6 +379,9 @@ if [ -z "${E2E_SLOT_CLAIMED:-}" ]; then
 fi
 log "run $RUN_ID · slot $SLOT · portal :$PORTAL_PORT · data $DATA"
 mkdir -p "$RUN_DIR"
+cp "$REPO/.claude/qa/web/telemetry-capture.cjs" "$TELEMETRY_SHIM" 2>/dev/null || {
+  log "could not copy the telemetry shim — portal events stay unreadable this run"   # never preload a missing file
+  export PORTAL_ENV_OVERRIDES="${PORTAL_ENV_OVERRIDES%% NODE_OPTIONS=*}"; }
 bash "$REPO/scripts/dev-portal.sh" up "$RUN_DIR" >"$RUN_DIR/up.log" 2>&1
 up_rc=$?
 if [ "$up_rc" -ne 0 ]; then

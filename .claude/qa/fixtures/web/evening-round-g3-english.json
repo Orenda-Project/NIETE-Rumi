@@ -1,0 +1,405 @@
+{
+ "_provenance": {
+  "source": "NIETE sandbox (read-only REST GET), quizzes + quiz_questions of one evening round",
+  "sandbox_quiz_id": "73220282-f69f-5ea8-9a6a-46747197d933",
+  "round_day": "2026-11-23",
+  "pulled_at": "2026-12-06",
+  "note": "the sandbox round was written by the class-link fixture worker: lesson items copied from a production lp_v8 quiz of grade_3_english_ch5_seg4, recall items hand-written stand-ins for the rewrite call (sandbox meta.fixture). Teacher id, class id, link and share codes, recall kids/chips and audio paths are dropped; the driver recomputes them for its own class."
+ },
+ "quiz": {
+  "quiz_source": "lp_v8",
+  "topic": "Identifying the main purpose of a text",
+  "grade": "3",
+  "subject": "english",
+  "language": "en"
+ },
+ "questions": [
+  {
+   "question_text": "What is the most important thing to look for when deciding the main purpose of a report?",
+   "option_a": "The first option you read",
+   "option_b": "The option that 'sounds nice'",
+   "option_c": "Evidence from the text",
+   "option_d": null,
+   "correct_option": "C",
+   "explanation": "To find the main purpose of a report, you must always look for evidence from the text to support your choice.",
+   "difficulty_level": 3,
+   "sort_order": 0,
+   "option_feedback": {
+    "wrong": {
+     "0": "Reading the first option can be a quick way to choose, but the lesson showed us that we must search the whole text for evidence before deciding.",
+     "1": "It's easy to pick an option that 'sounds nice', but the lesson taught us that we must always find evidence in the text to support our choice."
+    },
+    "correct": "That's right! You need to find evidence in the text to prove your answer."
+   },
+   "render_pattern": "P1",
+   "external_tail": "S1:1",
+   "media": {
+    "round": "lesson",
+    "language": "en",
+    "display_order": [
+     2,
+     1,
+     0
+    ],
+    "selected_because": "The key fact the lesson turns on: An option with NO evidence anywhere in the text can be crossed out, however tempting."
+   }
+  },
+  {
+   "question_text": "Sir Riaz's class discussed 'summer vacation tales' as an option for the report's purpose. Why was this option eliminated?",
+   "option_a": "There was no evidence of holidays or vacations mentioned in any section.",
+   "option_b": "It was the first option the children read.",
+   "option_c": "It 'sounded nice' but was not the main purpose.",
+   "option_d": null,
+   "correct_option": "A",
+   "explanation": "The lesson showed that 'summer vacation tales' was eliminated because there was no mention of holidays or vacations in any of the report's three sections.",
+   "difficulty_level": 3,
+   "sort_order": 1,
+   "option_feedback": {
+    "wrong": {
+     "1": "The lesson specifically taught that an option is eliminated if there is zero evidence, not just because it was read first. We must search all sections for proof.",
+     "2": "While an option might 'sound nice', the lesson emphasized that we eliminate options when there is no evidence in the text to support them, like with 'summer vacation tales'."
+    },
+    "correct": "Exactly! The lesson showed us that if there's no evidence, an option must be eliminated."
+   },
+   "render_pattern": "P1",
+   "external_tail": "S1:2",
+   "media": {
+    "round": "lesson",
+    "language": "en",
+    "display_order": [
+     0,
+     1,
+     2
+    ],
+    "selected_because": "Worked example: Rule out option d: 'summer vacation tales' — any evidence? Search all 3 sections. No holiday/vacation mentioned anywhere. Zero evidence -> d eliminated."
+   }
+  },
+  {
+   "question_text": "The lesson taught that you must search all three sections of a report. What is the purpose of searching all sections?",
+   "option_a": "To pick the option that 'sounds nice'.",
+   "option_b": "To find evidence for or against each option.",
+   "option_c": "To make sure you read every word.",
+   "option_d": null,
+   "correct_option": "B",
+   "explanation": "Searching all sections of a report ensures that you find all possible evidence to support or eliminate each option for the main purpose.",
+   "difficulty_level": 3,
+   "sort_order": 2,
+   "option_feedback": {
+    "wrong": {
+     "0": "The lesson taught us to search all sections to find evidence, not to pick an option that 'sounds nice'. Evidence should always guide your choice.",
+     "2": "While reading every word is part of it, the main purpose of searching all sections is to find specific evidence that either supports or eliminates an option, as the lesson showed with 'summer vacation tales'."
+    },
+    "correct": "That's right! Searching all sections helps you gather all the evidence needed to make the best choice."
+   },
+   "render_pattern": "P1",
+   "external_tail": "S1:3",
+   "media": {
+    "round": "held",
+    "key_held": {
+     "picks": [
+      "To pick the option that 'sounds nice'."
+     ],
+     "reason": "blind_solve",
+     "verdict": "disagree"
+    },
+    "language": "en",
+    "display_order": [
+     2,
+     0,
+     1
+    ],
+    "selected_because": "Worked example: Search all 3 sections. The lesson ended on: Search the WHOLE text before deciding — evidence beats a first impression every time."
+   }
+  },
+  {
+   "question_text": "If an option for the main purpose of a report has 'zero evidence' in the text, what should you do?",
+   "option_a": "Keep it as a possible answer.",
+   "option_b": "Eliminate it, even if it seems tempting.",
+   "option_c": "Ask the teacher if it's correct.",
+   "option_d": null,
+   "correct_option": "B",
+   "explanation": "The lesson clearly stated that an option with 'zero evidence' anywhere in the text must be eliminated, no matter how tempting it might seem.",
+   "difficulty_level": 3,
+   "sort_order": 3,
+   "option_feedback": {
+    "wrong": {
+     "0": "The lesson specifically taught that if an option has 'zero evidence', it must be eliminated. You should not keep it as a possible answer.",
+     "2": "The lesson gave you a rule for what to do when an option has 'zero evidence'. You should apply that rule first, which is to eliminate it."
+    },
+    "correct": "Correct! The lesson taught us that 'zero evidence' means the option must be eliminated."
+   },
+   "render_pattern": "P1",
+   "external_tail": "S1:4",
+   "media": {
+    "round": "lesson",
+    "language": "en",
+    "display_order": [
+     2,
+     1,
+     0
+    ],
+    "selected_because": "Worked example: Zero evidence -> d eliminated. The lesson ended on: An option with NO evidence anywhere in the text can be crossed out, however tempting."
+   }
+  },
+  {
+   "question_text": "The lesson showed that choosing an option by 'feel' can be a 'safer shortcut'. Why did the lesson warn against this?",
+   "option_a": "It might lead to the correct answer sometimes.",
+   "option_b": "It is faster than re-reading the whole text.",
+   "option_c": "It means you are not using evidence from the text.",
+   "option_d": null,
+   "correct_option": "C",
+   "explanation": "The lesson warned against choosing by 'feel' because it means you are not using evidence from the text, which is crucial for identifying the main purpose.",
+   "difficulty_level": 3,
+   "sort_order": 4,
+   "option_feedback": {
+    "wrong": {
+     "0": "The lesson emphasized that even if choosing by 'feel' sometimes leads to the correct answer, it's not the right way to find the main purpose because it doesn't use evidence from the text.",
+     "1": "While choosing by 'feel' might seem faster, the lesson warned against it because it means you are not using evidence from the text, which is necessary for a correct answer."
+    },
+    "correct": "That's right! The lesson taught us that relying on 'feel' means you are not using evidence, which is the most important part of finding the main purpose."
+   },
+   "render_pattern": "P1",
+   "external_tail": "S1:5",
+   "media": {
+    "round": "lesson",
+    "language": "en",
+    "display_order": [
+     0,
+     2,
+     1
+    ],
+    "selected_because": "Misconceptions surfaced: Choosing by feel is faster than re-reading the whole text, so it feels like the safer shortcut."
+   }
+  },
+  {
+   "question_text": "Which of these actions would help you find the main purpose of a text, according to the lesson?",
+   "option_a": "Picking the option that has the most interesting words.",
+   "option_b": "Choosing the option that you think sounds best.",
+   "option_c": "Looking for specific details to support each option.",
+   "option_d": null,
+   "correct_option": "C",
+   "explanation": "The lesson taught that finding specific details (evidence) to support each option is the correct way to determine the main purpose of a text.",
+   "difficulty_level": 3,
+   "sort_order": 5,
+   "option_feedback": {
+    "wrong": {
+     "0": "The lesson warned against picking options based on how they 'sound' or if they have 'interesting words'. You must always look for evidence in the text.",
+     "1": "Choosing an option because it 'sounds best' is like choosing by 'feel', which the lesson taught us to avoid. Always look for evidence."
+    },
+    "correct": "Excellent! The lesson showed us that looking for specific details (evidence) is how you find the main purpose."
+   },
+   "render_pattern": "P1",
+   "external_tail": "S1:6",
+   "media": {
+    "round": "lesson",
+    "language": "en",
+    "display_order": [
+     0,
+     2,
+     1
+    ],
+    "selected_because": "What fixes it: Model the RULE-OUT search out loud on one option every time, showing there is no shortcut around the text."
+   }
+  },
+  {
+   "question_text": "When trying to find the main purpose of a report, what is the most important thing to look for?",
+   "option_a": "Your first impression after reading the introduction",
+   "option_b": "Evidence in all three sections of the report",
+   "option_c": "What the report's title suggests it is about",
+   "option_d": null,
+   "correct_option": "B",
+   "explanation": "The lesson emphasized that the main purpose of a report must be supported by evidence found across all three sections of the text, not just one part or a general idea.",
+   "difficulty_level": 3,
+   "sort_order": 6,
+   "option_feedback": {
+    "wrong": {
+     "0": "A first impression can be misleading, as the lesson warned against choosing by 'feel'. You need concrete evidence from the report, not just an initial thought.",
+     "2": "The title can give a clue, but it's not enough to decide the main purpose. Remember, you need to search all three sections for evidence, as the lesson showed."
+    },
+    "correct": "That's right! The lesson with Sir Riaz taught that strong evidence from all three sections of the report is essential to confirm its main purpose."
+   },
+   "render_pattern": "P1",
+   "external_tail": "S1:7",
+   "media": {
+    "round": "lesson",
+    "language": "en",
+    "display_order": [
+     0,
+     1,
+     2
+    ],
+    "selected_because": "The lesson stressed the importance of evidence from all sections for the main purpose."
+   }
+  },
+  {
+   "question_text": "Someone wants to grow mangroves in a sandy desert with no river or sea nearby. What will happen?",
+   "option_a": "They will grow tall very quickly.",
+   "option_b": "They will not grow well, because mangroves need the place where a river meets the sea.",
+   "option_c": "They will turn into palm trees.",
+   "option_d": null,
+   "correct_option": "B",
+   "explanation": "Mangroves need the place where a river meets the sea, and a desert has neither.",
+   "difficulty_level": 3,
+   "sort_order": 101,
+   "option_feedback": null,
+   "render_pattern": null,
+   "external_tail": "recall:rc1-e39facb4",
+   "media": {
+    "web": {
+     "v": 2,
+     "wa": {
+      "from": "same"
+     },
+     "key": "B",
+     "why": "Mangroves need the place where a river meets the sea, and a desert has neither.",
+     "read": {
+      "opts": [
+       "They will grow tall very quickly.",
+       "They will not grow well, because mangroves need the place where a river meets the sea.",
+       "They will turn into palm trees."
+      ],
+      "stem": "Someone wants to grow mangroves in a sandy desert with no river or sea nearby. What will happen?"
+     },
+     "stem": "Someone wants to grow mangroves in a sandy desert with no river or sea nearby. What will happen?",
+     "type": "single",
+     "options": [
+      {
+       "name": "They will grow tall very quickly.",
+       "slot": "A",
+       "text": "They will grow tall very quickly."
+      },
+      {
+       "name": "They will not grow well, because mangroves need the place where a river meets the sea.",
+       "slot": "B",
+       "text": "They will not grow well, because mangroves need the place where a river meets the sea."
+      },
+      {
+       "name": "They will turn into palm trees.",
+       "slot": "C",
+       "text": "They will turn into palm trees."
+      }
+     ],
+     "fb_right": null
+    },
+    "round": "recall",
+    "recall": {
+     "rank": 1
+    }
+   }
+  },
+  {
+   "question_text": "Which word fits the gap? 'A helmet will ___ your head if you fall off your bicycle.'",
+   "option_a": "protect",
+   "option_b": "special",
+   "option_c": "report",
+   "option_d": null,
+   "correct_option": "A",
+   "explanation": "A helmet keeps your head safe from harm, so it protects your head.",
+   "difficulty_level": 3,
+   "sort_order": 102,
+   "option_feedback": null,
+   "render_pattern": null,
+   "external_tail": "recall:rc2-70e2cada",
+   "media": {
+    "web": {
+     "v": 2,
+     "wa": {
+      "from": "same"
+     },
+     "key": "A",
+     "why": "A helmet keeps your head safe from harm, so it protects your head.",
+     "read": {
+      "opts": [
+       "protect",
+       "special",
+       "report"
+      ],
+      "self": true,
+      "stem": "Which word fits the gap? 'A helmet will ___ your head if you fall off your bicycle.'"
+     },
+     "stem": "Which word fits the gap? 'A helmet will ___ your head if you fall off your bicycle.'",
+     "type": "single",
+     "options": [
+      {
+       "name": "protect",
+       "slot": "A",
+       "text": "protect"
+      },
+      {
+       "name": "special",
+       "slot": "B",
+       "text": "special"
+      },
+      {
+       "name": "report",
+       "slot": "C",
+       "text": "report"
+      }
+     ],
+     "fb_right": null
+    },
+    "round": "recall",
+    "recall": {
+     "rank": 2
+    },
+    "self_read": true
+   }
+  },
+  {
+   "question_text": "A story calls the old banyan tree 'the town's guardian'. What does this clue tell us about the tree?",
+   "option_a": "It sells fruit in the market.",
+   "option_b": "It keeps the town safe and cared for.",
+   "option_c": "It is the youngest tree in town.",
+   "option_d": null,
+   "correct_option": "B",
+   "explanation": "A guardian looks after others, so the clue tells us the tree keeps the town safe.",
+   "difficulty_level": 3,
+   "sort_order": 103,
+   "option_feedback": null,
+   "render_pattern": null,
+   "external_tail": "recall:rc3-56b4c915",
+   "media": {
+    "web": {
+     "v": 2,
+     "wa": {
+      "from": "same"
+     },
+     "key": "B",
+     "why": "A guardian looks after others, so the clue tells us the tree keeps the town safe.",
+     "read": {
+      "opts": [
+       "It sells fruit in the market.",
+       "It keeps the town safe and cared for.",
+       "It is the youngest tree in town."
+      ],
+      "stem": "A story calls the old banyan tree 'the town's guardian'. What does this clue tell us about the tree?"
+     },
+     "stem": "A story calls the old banyan tree 'the town's guardian'. What does this clue tell us about the tree?",
+     "type": "single",
+     "options": [
+      {
+       "name": "It sells fruit in the market.",
+       "slot": "A",
+       "text": "It sells fruit in the market."
+      },
+      {
+       "name": "It keeps the town safe and cared for.",
+       "slot": "B",
+       "text": "It keeps the town safe and cared for."
+      },
+      {
+       "name": "It is the youngest tree in town.",
+       "slot": "C",
+       "text": "It is the youngest tree in town."
+      }
+     ],
+     "fb_right": null
+    },
+    "round": "recall",
+    "recall": {
+     "rank": 3
+    }
+   }
+  }
+ ]
+}

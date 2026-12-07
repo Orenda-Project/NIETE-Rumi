@@ -10,11 +10,9 @@ const modes = {}, runs = {};
 const on = (id, mode, fn) => { modes[id] = mode; runs[id] = fn; };
 // The polished Urdu look: lib.cjs urPolish (WQ122 and WQ214 in other parts switch it too).
 const { urPolish } = L;
-const BIND = 'the family phone binding card and its confirm sheet are not driven yet: the lane now has the bind salt (WQ_TOMB_SALT in local-lane.env) and the hub scenarios bind phones directly, but the JUGNU- code round trip through WhatsApp that these three walk has no driver code';
 // The hub answers a request that names no phone with a locked hub (web-quiz-hub deviceTrusted: a link is bound to the
 // first phone that opens it). Server-side hub reads here name one phone, the first to open each fresh link.
 const HUB_DEVICE = 'e2eLaneDevice000000001';   // the bot's device_ref shape: exactly 22 of [A-Za-z0-9_-] (web-quiz-token DEVICE_REF_RX)
-const V2 = 'a Trail v2 feature (web_quiz_challenge_v2 and its children: book, story, lantern), off on this lane';
 
 on('WQ213', 'off', async (page, ctx) => {
   await L.setMode(ctx, page, 'off');
@@ -244,9 +242,8 @@ on('WQ225', 'roster', async (page, ctx) => {
 
 for (const [id, why] of [
   ['WQ216', 'the Urdu share pictures at preview size are pixels (headline 44 px, kicker 32 …): not readable headless; the renderer\'s cache key rule is server code'],
-  ['WQ220', BIND], ['WQ221', BIND], ['WQ222', BIND],
-  ['WQ232', V2 + '; the lantern names what the v2 draw chose'], ['WQ233', V2 + '; the Story Time shelf needs story rows'],
-  ['WQ236', V2 + ' (web_quiz_challenge_book)'], ['WQ237', V2 + ' (web_quiz_class_wall under the Book)'], ['WQ238', V2 + ' (the Book\'s week dots)'], ['WQ239', V2 + ' (the Book\'s lamps)'], ['WQ240', V2 + ' (the Book\'s Trail sticker)'],
+  // WQ220-WQ222 (keep my place) are driven in bind.cjs.
+  // WQ232, WQ233, WQ236-WQ240 turn Trail v2 on for their own run: trailv2.cjs.
 ]) on(id, 'off', async () => ({ blocked: why }));
 
 module.exports = { runs, modes };

@@ -101,27 +101,30 @@ on('WQ184', 'off', async (page, ctx) => {
   await L.setMode(ctx, page, 'off');
   const me = await apiFinish(page, ctx, CODES.OPEN, 'Trace184', -1);
   await sleep(1500);
-  const before = L.portalLog(ctx).split('\n').filter((l) => /web_quiz\.art_edge/.test(l)).length;
+  // The portal's logEvent (dashboard/services/telemetry.service.js) ships to Axiom only; on this lane the ingest is
+  // answered locally and kept in <run>/portal-telemetry.ndjson (scripts/qa/e2e-web.sh telemetry-capture.cjs). The
+  // service batches for 5 s, so the events of these two fetches are read after one flush period.
+  const before = L.portalEvents(ctx, 'web_quiz.art_edge').length;
   const f1 = await page.request.get(ctx.baseUrl + '/q/' + CODES.OPEN + '/art/card.jpg?a=' + encodeURIComponent(me.result.art.card), { headers: { 'user-agent': WA_UA } });
   const f2 = await page.request.get(ctx.baseUrl + '/q/' + CODES.OPEN + '/art/card.jpg?a=' + encodeURIComponent(me.result.art.card));
   expect(f1.status() === 200 && f2.status() === 200, 'the card picture answered ' + f1.status() + ' / ' + f2.status());
-  await sleep(800);
-  const lines = L.portalLog(ctx).split('\n').filter((l) => /web_quiz\.art_edge/.test(l)).slice(before);
-  // The portal's logEvent (dashboard/services/telemetry.service.js) ships to Axiom ONLY and prints no console line;
-  // this lane's portal runs without AXIOM_* on purpose (dev-portal.sh: nothing leaves the laptop), so art_edge can
-  // never reach portal.log here. The two fetches above are still made (and must answer); the trace itself is not
-  // provable on this lane.
-  if (!lines.length && !process.env.AXIOM_DATASET) return { blocked: 'web_quiz.art_edge is sent by the portal\'s telemetry.service to Axiom only (no console line), and this lane\'s portal has no AXIOM_DATASET/AXIOM_TOKEN (dev-portal.sh), so the trace cannot be read here; the edge code that writes it is dashboard/routes/web-quiz.routes.js artRoute' };
-  expect(lines.length >= 2, 'the portal logged ' + lines.length + ' art_edge lines for two fetches');
-  for (const l of lines) {
-    expect(/"kind":"card"/.test(l), 'no picture kind: ' + l.slice(0, 200));
-    expect(/"(held|hit|from|cached)"/.test(l), 'the line does not say whether the portal held it: ' + l.slice(0, 200));
-    expect(/"(ms|took|elapsed|duration_ms)"/.test(l), 'no time taken: ' + l.slice(0, 200));
-    expect(/"(fetcher|ua|agent|who)"/.test(l), 'no fetcher kind: ' + l.slice(0, 200));
-    expect(!new RegExp(CODES.OPEN).test(l) && !/Trace184/.test(l) && !new RegExp(me.result.art.card.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(l), 'the line carries the code, the picture id or the name: ' + l.slice(0, 200));
+  let evs = [];
+  for (let i = 0; i < 20 && evs.length < 2; i++) { await sleep(1000); evs = L.portalEvents(ctx, 'web_quiz.art_edge').slice(before); }
+  expect(evs.length >= 2, 'the portal logged ' + evs.length + ' web_quiz.art_edge events for two fetches (capture file: portal-telemetry.ndjson)');
+  const secret = [CODES.OPEN, 'Trace184', String(me.result.art.card)];
+  for (const e of evs) {
+    const line = JSON.stringify(e);
+    expect(e.kind === 'card', 'no picture kind: ' + line);
+    expect(['edge', 'bot', 'none'].includes(e.from), 'the event does not say whether the portal already held the picture: ' + line);
+    expect(typeof e.ms === 'number', 'no time taken: ' + line);
+    expect(typeof e.ua === 'string' && e.ua, 'no fetcher kind: ' + line);
+    expect(!secret.some((x) => line.includes(x)), 'the event carries the code, the picture id or the name: ' + line);
   }
-  return { lines: lines.length };
+  const uas = [...new Set(evs.map((e) => e.ua))];
+  expect(uas.length >= 2, 'the WhatsApp fetch and the browser fetch were not told apart: ' + uas.join(', '));
+  return { events: evs.map((e) => ({ kind: e.kind, from: e.from, ms: e.ms, ua: e.ua })) };
 });
+
 
 on('WQ188', 'off', async (page, ctx) => {
   await L.setMode(ctx, page, 'off');
@@ -191,7 +194,6 @@ on('WQ291', 'off', async (page, ctx) => {
 
 for (const [id, why] of [
   ['WQ174', 'the WhatsApp composer\'s own preview render cannot be driven from this lane (no WhatsApp); the og tags and the picture it would fetch are proved in WQ139/WQ141/WQ183'],
-  ['WQ161', BANK], ['WQ162', BANK], ['WQ163', BANK], ['WQ164', BANK], ['WQ165', BANK], ['WQ167', BANK], ['WQ168', BANK], ['WQ169', BANK],
 ]) on(id, 'off', async () => ({ blocked: why }));
 
 module.exports = { runs, modes };
