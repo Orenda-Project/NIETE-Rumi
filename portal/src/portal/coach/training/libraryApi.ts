@@ -24,7 +24,7 @@ export type Library = { vendors: LibraryVendor[] };
 
 export type LibraryModuleDetail = {
   id: Id; title: string; course_id: Id; level_id: Id; vendor_key: string;
-  body_html: string | null; video_url: string | null; audio_url: string | null; pdf_url: string | null;
+  body_html: string | null; video_url: string | null; video_hls?: string | null; video_360p?: string | null; audio_url: string | null; pdf_url: string | null;
   duration_seconds: number; has_questions: boolean;
 };
 

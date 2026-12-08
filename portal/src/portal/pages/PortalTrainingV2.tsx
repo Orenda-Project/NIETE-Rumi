@@ -77,6 +77,7 @@ import beaconhouseLogo from '@/assets/vendors/beaconhouse.png';
 import isapsLogo from '@/assets/vendors/isaps.png';
 import oxbridgeLogo from '@/assets/vendors/oxbridge.png';
 import { providerLabel, providerShort } from '../newui/training/trainingApi';
+import { TrainingVideo } from "../components/TrainingVideo";
 
 /**
  * Vendor identity — the real logo plus the accent the card is tinted with.
@@ -148,7 +149,7 @@ type Course = { id: string; title: string; course_type: string; order_index: num
 type ModuleSummary = { id: string; title: string; order_index: number; duration_seconds: number; has_video: boolean; has_audio: boolean; has_pdf: boolean; has_questions?: boolean; completed_at: string | null; lock?: UnitLock };
 type ModuleDetail = {
   id: string; title: string; content_html: string;
-  video_url: string | null; audio_url: string | null;
+  video_url: string | null; video_hls?: string | null; video_360p?: string | null; audio_url: string | null;
   pdf_url: string | null; has_questions: boolean;
   duration_seconds: number; order_index: number; completed_at: string | null;
   course: { id: string; title: string } | null;
@@ -1655,15 +1656,28 @@ const PortalTrainingV2 = () => {
                 <div className="p-6 space-y-4">
                   {moduleDetail.video_url && (
                     <div className="rounded-lg overflow-hidden bg-black">
-                      <video
-                        controls
-                        className="w-full max-h-[560px] mx-auto"
-                        preload="metadata"
-                        src={moduleDetail.video_url}
-                      >
-                        Your browser doesn't support inline video.{' '}
-                        <a href={moduleDetail.video_url} target="_blank" rel="noopener">Open the video in a new tab</a>.
-                      </video>
+                      {moduleDetail.video_hls ? (
+                        // bd-lbqlym: switched on for this module — adaptive stream, 360p first.
+                        <TrainingVideo
+                          className="w-full max-h-[560px] mx-auto"
+                          src={moduleDetail.video_url}
+                          hls={moduleDetail.video_hls}
+                          fallback360={moduleDetail.video_360p}
+                        >
+                          Your browser doesn't support inline video.{' '}
+                          <a href={moduleDetail.video_url} target="_blank" rel="noopener">Open the video in a new tab</a>.
+                        </TrainingVideo>
+                      ) : (
+                        <video
+                          controls
+                          className="w-full max-h-[560px] mx-auto"
+                          preload="metadata"
+                          src={moduleDetail.video_url}
+                        >
+                          Your browser doesn't support inline video.{' '}
+                          <a href={moduleDetail.video_url} target="_blank" rel="noopener">Open the video in a new tab</a>.
+                        </video>
+                      )}
                     </div>
                   )}
 
