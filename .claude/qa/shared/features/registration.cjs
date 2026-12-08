@@ -263,7 +263,7 @@ async function runChromeLane({ api, rec, sleep, want, home = null }) {
   }
   if (want('R19')) {
     rec('R19', 'After the first lesson plan, a person already offered the Flow is not asked her name in chat', 'DEFERRED',
-        { reason: 'needs a lesson plan generated and delivered by the worker on an unregistered account — minutes per run; the worker guard is covered by tests/registration/after-first-feature-invite.test.js' }, 0);
+        { reason: 'the guard lives in the lesson-plan WORKER\'s after-delivery trigger (feature-registration.service checkAndTriggerRegistration, called by lesson-plan-generation.worker for a grounded plan); a grounded plan renders through Gamma, which the lane\'s cassettes do not hold (lesson-plan L90), and the K-5 catalogue delivery the lane can make never calls that trigger (text-message.handler offerRegistrationAfterReply), so driving it would pass without reaching the guard. Unit: tests/registration/after-first-feature-invite.test.js' }, 0);
   }
 
   if (want('R20') && !home) {
