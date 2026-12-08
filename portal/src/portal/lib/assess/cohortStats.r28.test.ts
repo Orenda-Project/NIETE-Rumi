@@ -42,7 +42,8 @@ describe('round 28 task specs', () => {
     const cohort = exampleCohort(50);
     for (const s of cohort) expect(s.results.tasks.map((x) => x.taskId)).toEqual(TODAY_IDS);
     expect(TASKS.filter((x) => x.example !== false).map((x) => x.taskId)).toEqual(TODAY_IDS);
-    expect(TASKS.filter((x) => x.example === false).map((x) => x.taskId).sort()).toEqual([...NEW_IDS].sort());
+    // the version-1 letter-name lists (sa_letter_lists_v1) are live-only too (cohortStats.letterLists.test.ts)
+    expect(TASKS.filter((x) => x.example === false).map((x) => x.taskId).sort()).toEqual([...NEW_IDS, 'ur.letter_names38', 'en.letter_names26'].sort());
   });
 
   it('labels: the new ids carry the distinguishing title (EN and UR); the old titles are unchanged', () => {

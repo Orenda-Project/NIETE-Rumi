@@ -102,6 +102,17 @@
  * session's coach (the sweep reads it), the recording gives the last word there too and the child's tap is the check.
  * RDF auto with no last-word step (round 7, the phone's sa_auto_no_last_word): the result says last_word_skipped and
  * the recording gives the last word whatever sa_coach_last_word says.
+ *
+ * The version-1 letter-name lists (the route's sa_letter_lists_v1; sa/letter-lists.js): en.letter_names26 and
+ * ur.letter_names38 are built from the battery file's <lang>.letter_names5 (the file never holds them). The phone
+ * shows every card once and, only when the child finishes the list with time left, goes on from the first card again
+ * (cells with pass 2, 3 …). Each letter is scored ONCE, at its first showing: the repeats are never marked. The model
+ * hears the recording cut at the end of the first pass (first_pass_ms, counted from the recorder's start rec_start_ms,
+ * plus REPEAT_TAIL_MS), is prompted with the list once, attempted / correct are of the first pass, and the rate is
+ * taken over the first pass's time (EGRA's rule for a child who finishes early). A list not finished in the minute is
+ * scored as any one-at-a-time task. detail.repeat says what was done; detail.list_version which list it was.
+ * Plain waw / ye (the route's sa_letters_plain_hamza): a result that says hamza_plain was shown plain waw / ye for
+ * waw-hamza / ye-hamza, so its card is marked with the letters shown (letter-lists.js plainRecord).
  */
 
 const { logToFile, logError } = require('../../../utils/logger');
@@ -121,6 +132,7 @@ const wordsPromptSwitch = require('../app/words-prompt-switch');
 const storyMinuteSwitch = require('../app/story-minute-switch');
 const { ensureNoDevanagari } = require('../../../utils/devanagari-guard');
 const { isSetAside } = require('./set-aside');
+const { letterTaskFor, plainRecord } = require('./letter-lists');
 
 const PARKED = 'final:sa_score_later';
 const SCORING = 'final:sa_scoring';
@@ -149,6 +161,7 @@ const SKIP_LOG_MS = 60 * 1000;
 const TASK_RE = /^[a-z]{2}\.[a-z0-9_]{1,40}$/;
 const SECTION_LEAD_MS = 1000;   // a section stretch starts this long before the item's answer window opens
 const SECTION_TAIL_MS = 2500;   // the last stretch ends this long after its screen moved on
+const REPEAT_TAIL_MS = 500;     // a repeat task's recording is cut this long after the first pass's last card closed
 
 const isOn = () => process.env.CHILD_TEST_SA_SCORER === 'on';
 // this process's id; each sweep claims with its own token (PROC + the sweep's number); MINE is the token of a direct
@@ -355,7 +368,8 @@ function phoneSpecFor(session, row, load = phoneBattery, shown = null) {
   const lang = rowLang(row);
   const b = load(session.grade, session.form, lang) || load(session.grade, 'A', lang);
   const tasks = (b && Array.isArray(b.tasks)) ? b.tasks : [];
-  let t = tasks.find((x) => x && x.id === row.block);
+  // the version-1 letter-name lists are not in the file: built from its <lang>.letter_names5, as the route serves them
+  let t = tasks.find((x) => x && x.id === row.block) || letterTaskFor(b, row.block);
   if (!t) return null;
   // the counts form (sa_r8_counts) first: a run of exactly its N cells is that form, not the extension
   const asRun = ranCounts(b, t, row);
@@ -391,6 +405,9 @@ function phoneSpecFor(session, row, load = phoneBattery, shown = null) {
     // sa_r28_ceiling: a run past today's N items is scored on the extended list (base_n marks today's N)
     ...(extended ? { base_n: Number(t.base_n) } : {}),
     ...(Array.isArray(t.ext_items) || extended ? { extends: true } : {}),
+    // the version-1 letter-name lists: each letter scored once, at its first showing (firstPassOf)
+    ...(t.repeat ? { repeat: t.repeat } : {}),
+    ...(t.list_version != null ? { list_version: t.list_version } : {}),
   };
   return { spec: { task: t.id, kind: t.kind, subtask: t.subtask, lang: t.lang || row.lang || lang, present: t.present || null, record }, variant };
 }
@@ -753,14 +770,45 @@ function ceilingDetail(rec, rows, numbers, { stopped, pending, res }) {
   };
 }
 
-async function scoreGrid(task, rec, row, res, deps, calls, grade, { letterGate = false, wordsC = false } = {}) {
+/**
+ * A repeat task (rec.repeat: the version-1 letter-name lists): the result as its first pass ran. The cells of later
+ * passes are dropped, the time used is the first pass's when the list was finished, and `cut` (seconds into the
+ * recording) is where the first pass ended, set only when cards were shown after it. Any other task: as it is.
+ */
+function firstPassOf(rec, res) {
+  if (!rec || !rec.repeat || !res) return { res, cut: null, detail: null };
+  const cells = Array.isArray(res.cells) ? res.cells : null;
+  const later = (c) => Boolean(c) && Number(c.pass) > 1;
+  const repeats = (cells ? cells.filter(later).length : 0) || (Number(res.repeat_cells) > 0 ? Number(res.repeat_cells) : 0);
+  const fp = Number(res.first_pass_ms);
+  const done = res.first_pass_ms != null && Number.isFinite(fp) && fp > 0;
+  const start = Number(res.rec_start_ms) > 0 ? Number(res.rec_start_ms) : 0;
+  const cut = done && repeats > 0 && fp > start ? Math.round((fp - start + REPEAT_TAIL_MS) / 100) / 10 : null;
+  return {
+    res: { ...res, ...(cells ? { cells: cells.filter((c) => !later(c)) } : {}), ...(done ? { time_used_ms: fp } : {}) },
+    cut,
+    detail: { first_pass_s: done ? round1(fp / 1000) : null, repeat_cells: repeats, clip_to_s: cut },
+  };
+}
+
+/** The task's clip; a repeat task with cards after its first pass: the recording up to the first pass's end only. */
+async function gridClip(deps, row, cut) {
+  if (cut == null || typeof deps.sliceOf !== 'function') return clipOf(deps, row.audio_r2_key);
+  const clips = await bounded('r2', 2 * limitOf(deps, 'r2'), (signal) => deps.sliceOf(row.audio_r2_key, [{ from_s: 0, to_s: cut }], signal));
+  return clips && clips[0] ? clips[0] : clipOf(deps, row.audio_r2_key);
+}
+
+async function scoreGrid(task, rec, row, resIn, deps, calls, grade, { letterGate = false, wordsC = false } = {}) {
+  // a repeat task is scored on its first pass (each letter once); any other task on its result as it is
+  const pass1 = firstPassOf(rec, resIn);
+  const res = pass1.res;
   const grid = (rec.grid || []).map(String);
   const reached = reachedOf(task, res, grid.length);
   const items = shownOf(rec, grid, reached);
   // sa_r28_ceiling ON, an extended grid: the cells presented (the 500 ms final-cell rule already applied by reachedOf)
   const presented = deps.ceiling === true && Number(rec.base_n) > 0 && reached != null ? Math.min(reached, items.length) : null;
   const perRow = Number(rec.per_row) || 10;
-  const clip = await clipOf(deps, row.audio_r2_key);
+  const clip = await gridClip(deps, row, pass1.cut);
   const letters = /letter/.test(task.subtask || task.task);
   const LV = { c: 'correct', w: 'wrong', s: 'not_reached', n: 'not_reached' };
   let rows;
@@ -797,7 +845,7 @@ async function scoreGrid(task, rec, row, res, deps, calls, grade, { letterGate =
   const stopped = (rec.stop || {}).type === 'first_row' && firstRowStopped(rows, Number(rec.stop.n) || perRow);
   const pending = clockPending(deps, res);
   const numbers = timedNumbers(rows, res, { stopped, attemptedTo: reached == null ? null : Math.min(reached, items.length), pending });
-  return { numbers, rows, stopped, durationSec: clip.durationSec, ceiling: ceilingDetail(rec, rows, numbers, { stopped, pending, res }), ...(r28 ? { letterGate: true } : {}) };
+  return { numbers, rows, stopped, durationSec: clip.durationSec, ceiling: ceilingDetail(rec, rows, numbers, { stopped, pending, res }), ...(r28 ? { letterGate: true } : {}), ...(pass1.detail ? { repeat: pass1.detail } : {}) };
 }
 
 // sa_r28_ceiling (C-7, red team C9): a final cell on show for less than this at time up was presented, not attempted
@@ -1296,7 +1344,9 @@ async function scoreRow(row, session, deps = {}) {
   const byBank = specFor(d.bank, session, row, shown);
   const found = (byBank && !isW3(d.bank, session, row) ? byBank : null) || phoneSpecFor(session, row, d.phoneBattery, shown) || byBank;
   if (!found) return { ok: false, reason: 'task_not_in_bank', retry: true };
-  const { spec: task, variant } = found;
+  const { spec: found0, variant } = found;
+  // sa_letters_plain_hamza: the phone showed plain waw / ye; the card is marked with the letters shown
+  const task = res && res.hamza_plain === true && found0.record ? { ...found0, record: plainRecord(found0.record) } : found0;
   const stops = d.stopRules === true;
   const rec = stops ? withFirstRow(task, task.record || {}) : (task.record || {});
   const passage = stops && Array.isArray(rec.questions) && session.passages ? session.passages.get(passageOf(row.block)) : null;
@@ -1392,6 +1442,8 @@ async function scoreRow(row, session, deps = {}) {
           ...(out.section ? { section: true } : {}),
           ...(out.letterGate ? { letter_gate: 'r28' } : {}),
           ...(out.ceiling || {}),
+          ...(out.repeat ? { repeat: out.repeat } : {}),
+          ...(rec.list_version != null ? { list_version: rec.list_version } : {}),
           confidence,
           ...(heard ? { second_voice: heard.some((v) => v.heard === true), second_voice_clips: heard.filter((v) => v.heard === true).length, second_voice_checked: heard.filter((v) => v.heard !== null).length } : {}),
           ...(heard && help ? helpDetail(heard) : {}),
@@ -1700,5 +1752,5 @@ function stop() { if (timer) clearInterval(timer); timer = null; }
 
 module.exports = {
   isOn, scoreRow, sweepOnce, kick, start, stop, specFor, phoneSpecFor, ready, hash,
-  __internals: { askedOf, askedByOf, shownVariant, sectionWindows, echoed, within, PARKED, SCORING, RETRY, FAILED, resetBoot: () => { PROC = bootId(); sweepNo = 0; MINE = `${SCORING}:${PROC}0`; LIVE = new Set(); INFLIGHT = new Set(); swept = false; running = null; skipLogged = 0; }, maxInflight, candidates, claim, finish, finishPatch, bankBackoffMs, timedNumbers, firstRowStopped, usedSeconds, lettersPrompt, LETTER_SOUNDS_BARE, LETTER_SOUNDS_NO_CHILD, silent, questionsPrompt, voiceOf, voiceHelpOf, corroborated, keysOf, defaultDeps, NO_ECHO_UR, oralPrompt, CHILD_ONLY, reachedOf, shownOf, extendedOf, passageOf, passagesOf, mcqMarks, wordsPrompt, WORDS_ACCENT, lastLineStart, minuteOf },
+  __internals: { askedOf, askedByOf, shownVariant, sectionWindows, echoed, within, PARKED, SCORING, RETRY, FAILED, resetBoot: () => { PROC = bootId(); sweepNo = 0; MINE = `${SCORING}:${PROC}0`; LIVE = new Set(); INFLIGHT = new Set(); swept = false; running = null; skipLogged = 0; }, maxInflight, candidates, claim, finish, finishPatch, bankBackoffMs, timedNumbers, firstRowStopped, usedSeconds, lettersPrompt, LETTER_SOUNDS_BARE, LETTER_SOUNDS_NO_CHILD, silent, questionsPrompt, voiceOf, voiceHelpOf, corroborated, keysOf, defaultDeps, NO_ECHO_UR, oralPrompt, CHILD_ONLY, reachedOf, shownOf, extendedOf, firstPassOf, REPEAT_TAIL_MS, passageOf, passagesOf, mcqMarks, wordsPrompt, WORDS_ACCENT, lastLineStart, minuteOf },
 };
