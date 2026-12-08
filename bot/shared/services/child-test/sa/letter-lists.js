@@ -15,13 +15,16 @@
  *                              first card again. Each letter is scored once, at its first showing (sa/score.js). The old
  *                              task stays in the battery file exactly as it is; with the switch OFF nothing here runs.
  *   letterTaskFor(battery, id) the scorer's way to the same task: the new id built from the committed battery file.
- *   withPlainHamza(battery)    switch sa_letters_plain_hamza. In the other Urdu letter activities (not the letter-name
- *                              task, whose lists stay as they are), a single letter waw-hamza (U+0624) is shown as plain
- *                              waw (U+0648) and ye-hamza (U+0626) as plain ye (U+06CC): in the card grid, a tap item's
- *                              options and target, and the target's spoken prompt (the plain letter's own clip, taken from
- *                              an item of the same task that already asks for it). A changed task carries hamza_plain:
- *                              true, which the runner copies onto the result, so the scorer marks the letters shown.
- *   plainRecord(record)        the scorer's card for such a result: the same swap.
+ *   withPlainHamza(battery)    switch sa_letters_plain_hamza. In the Urdu letter activities (ur.letters,
+ *                              ur.letter_sounds_rec, and today's letter-name task ur.letter_names5, the first part of RDF
+ *                              auto / manual; never the version-1 lists, which hold no hamza form), a single letter
+ *                              waw-hamza (U+0624) is shown as plain waw (U+0648) and ye-hamza (U+0626) as plain ye
+ *                              (U+06CC): in the card grid, a card's show and target, a tap item's options, and the plain
+ *                              letter's own name and spoken prompt, taken from an item of the same task that already asks
+ *                              for it (a letter-name card has no clip; its expected name is that item's answer). A changed
+ *                              task carries hamza_plain: true, which the runner copies onto the result, so the scorer marks
+ *                              the letters shown.
+ *   plainRecord(record)        the scorer's card for such a result: the same swap, the expected names included.
  *   titleFor(id)               the new tasks' title on Results: the letter-name title the battery already uses.
  */
 
@@ -110,8 +113,9 @@ function titleFor(id) {
 const PLAIN = Object.freeze({ 'ؤ': 'و', 'ئ': 'ی' });
 const plain = (x) => (typeof x === 'string' && Object.prototype.hasOwnProperty.call(PLAIN, x) ? PLAIN[x] : x);
 const hasHamza = (x) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(PLAIN, x);
-/** The letter-name task (today's five and the new lists) keeps its own list: never swapped here. */
-const isLetterNames = (id) => /^ur\.letter_names\d+$/.test(String(id || ''));
+/** The version-1 lists (ur.letter_names38, en.letter_names26) keep their own cards: never swapped here (they hold no
+ *  hamza form). Today's five-letter task, ur.letter_names5, is swapped like the other Urdu letter activities. */
+const isLetterNames = (id) => Object.prototype.hasOwnProperty.call(LANG_OF, String(id || ''));
 /** An Urdu letter activity: an ur. task on letter names or letter sounds. */
 const isUrduLetters = (t) => Boolean(t) && /^ur\./.test(String(t.id || '')) && /^letter_(name|sound)_identification$/.test(String(t.subtask || ''));
 
@@ -133,7 +137,8 @@ function plainItem(it, donors) {
     // the target is said aloud: without the plain letter's own clip in this task, the item stays as it was
     if ((it.prompt_audio || it.say) && !donor) return it;
     out.target = to;
-    if (hasHamza(it.answer) || it.answer === UR_LETTER_NAMES[it.target]) out.answer = donor && donor.say ? donor.say : UR_LETTER_NAMES[to] || to;
+    // the plain letter's name as this task says it: its spoken prompt (a tap item), else its answer (a letter-name card)
+    if (hasHamza(it.answer) || it.answer === UR_LETTER_NAMES[it.target]) out.answer = (donor && (donor.say || donor.answer)) || UR_LETTER_NAMES[to] || to;
     if (donor) {
       if ('say' in it) out.say = donor.say;
       if ('prompt_audio' in it) out.prompt_audio = donor.prompt_audio;
@@ -148,7 +153,7 @@ function plainTask(t) {
   if (!isUrduLetters(t) || isLetterNames(t.id)) return t;
   // the plain letter's own spoken prompt, from an item of this task that already asks for it
   const donors = new Map();
-  for (const it of [].concat(t.items || [], t.practice || [])) {
+  for (const it of [].concat(t.items || [], t.ext_items || [], t.practice || [])) {
     if (it && (it.target === PLAIN['ؤ'] || it.target === PLAIN['ئ']) && !donors.has(it.target)) donors.set(it.target, it);
   }
   const out = { ...t };
@@ -164,7 +169,7 @@ function plainTask(t) {
   return out;
 }
 
-/** Switch sa_letters_plain_hamza ON: the other Urdu letter activities with plain waw and ye. */
+/** Switch sa_letters_plain_hamza ON: the Urdu letter activities, today's letter-name task included, with plain waw and ye. */
 function withPlainHamza(battery) {
   if (!battery || !Array.isArray(battery.tasks)) return battery;
   const tasks = battery.tasks.map(plainTask);
@@ -177,7 +182,9 @@ function plainRecord(rec) {
   const out = { ...rec };
   if (Array.isArray(rec.grid)) out.grid = rec.grid.map(plain);
   if (Array.isArray(rec.answers)) out.answers = rec.answers.map((a, i) => (Array.isArray(rec.grid) && hasHamza(rec.grid[i]) && (a === UR_LETTER_NAMES[rec.grid[i]] || hasHamza(a)) ? UR_LETTER_NAMES[plain(rec.grid[i])] || a : a));
-  if (Array.isArray(rec.items)) out.items = rec.items.map((it) => (it && typeof it === 'object' ? { ...it, ...(hasHamza(it.show) ? { show: plain(it.show) } : {}), ...(hasHamza(it.target) ? { target: plain(it.target) } : {}) } : it));
+  // each item's own letters and, on a letter-name card, its own expected name (the hamza letter's name becomes the plain one's)
+  const named = (it) => hasHamza(it.show || it.target) && (hasHamza(it.answer) || it.answer === UR_LETTER_NAMES[it.show || it.target]);
+  if (Array.isArray(rec.items)) out.items = rec.items.map((it) => (it && typeof it === 'object' ? { ...it, ...(hasHamza(it.show) ? { show: plain(it.show) } : {}), ...(hasHamza(it.target) ? { target: plain(it.target) } : {}), ...(named(it) ? { answer: UR_LETTER_NAMES[plain(it.show || it.target)] || it.answer } : {}) } : it));
   return out;
 }
 

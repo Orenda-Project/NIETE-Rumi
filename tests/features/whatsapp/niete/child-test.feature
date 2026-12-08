@@ -1344,10 +1344,11 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # parked: the marks come from the scoring sweep against a model on a child's recording, and child speech is never recorded into a cassette, so no E2E lane can drive it; unit-tested
   # Unit only (no E2E lane can drive it): the marks are the scoring sweep's, on a recording already uploaded. Asserted in
   # bot/tests/child-test/sa-letter-lists-score.test.js (the real scoring path, the clip and the model stand-ins).
-  Scenario: With sa_letters_plain_hamza on, the Urdu letter-sounds card is marked against the plain waw and ye the child was shown
-    Given sa_letters_plain_hamza is on, so the Urdu letter-sounds card showed plain waw (و) and ye (ی) and the child's result says so
-    When the letter-sounds recording is scored
+  Scenario: With sa_letters_plain_hamza on, the Urdu letter-sounds and letter-name cards are marked against the plain waw and ye the child was shown
+    Given sa_letters_plain_hamza is on, so the Urdu letter-sounds card, and cards 31 and 32 of the Urdu letter-name part, showed plain waw (و) and ye (ی) and the child's result says so
+    When the recording is scored
     Then the card the model marks the recording against shows plain waw and ye, and no waw-hamza or ye-hamza
+    And on the letter-name card the name expected at cards 31 and 32 is the plain letter's, «واؤ» and «چھوٹی یے»
     And a result that does not say so, as from every phone today, is marked against waw-hamza (ؤ) and ye-hamza (ئ) as before
 
 

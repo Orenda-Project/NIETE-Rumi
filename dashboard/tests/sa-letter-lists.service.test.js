@@ -189,16 +189,73 @@ describe('sa_letters_plain_hamza ON: plain waw and ye in the other Urdu letter a
     expect(strings(t).some((s) => s === WAW_HAMZA || s === YE_HAMZA)).toBe(false);
   });
 
-  test.each(COACH)('%s: ur.letter_sounds_rec\'s card shows plain waw and ye; the letter-name task and every English task are untouched', async (name) => {
+  test.each(COACH)('%s: ur.letter_sounds_rec\'s card shows plain waw and ye; every English task is untouched', async (name) => {
     for (const on of [EARLIER_ON, EVERY_ON]) {
       const before = applySwitches(read(name), on);
       const b = await serve(name, { on, plainHamza: true });
       const t = task(b, 'ur.letter_sounds_rec');
       expect(t.hamza_plain).toBe(true);
       expect(t.grid).toEqual(task(before, 'ur.letter_sounds_rec').grid.map((x) => (x === WAW_HAMZA ? WAW : x === YE_HAMZA ? YE : x)));
-      expect(task(b, 'ur.letter_names5')).toEqual(task(before, 'ur.letter_names5'));
       for (const x of b.tasks.filter((y) => !/^ur\./.test(y.id))) expect(x).toEqual(task(before, x.id));
     }
+  });
+
+  // The letter-name task (the first part of RDF auto and RDF manual): the content owner's 8 Dec ask. Its cards 31 and 32
+  // are waw-hamza and ye-hamza in the extension (ext_items), which the route serves in the list only with sa_r28_ceiling
+  // ON (as on staging and production); with it OFF the task is today's five letters, which hold neither.
+  const LN = 'ur.letter_names5';
+  const SERVES_LN = [...COACH, ...GAME].filter((n) => task(read(n), LN));
+  const cardsOf = (t) => (t.items || []).concat(t.ext_items || []);
+  test('every battery file that holds ur.letter_names5 is a coach battery; its cards 31 and 32 are waw-hamza and ye-hamza', () => {
+    expect(SERVES_LN.sort()).toEqual([...COACH].sort());
+    for (const n of SERVES_LN) {
+      const c = cardsOf(task(read(n), LN));
+      expect([c[30].show, c[31].show]).toEqual([WAW_HAMZA, YE_HAMZA]);
+    }
+  });
+  test.each(COACH)('%s: sa_r28_ceiling OFF: the five letters served hold no hamza form, so the task is served as it is, unmarked', async (name) => {
+    const before = task(applySwitches(read(name), EARLIER_ON), LN);
+    const t = task(await serve(name, { on: EARLIER_ON, plainHamza: true }), LN);
+    expect(before.items).toHaveLength(5);
+    expect(t).toEqual(before);
+  });
+  test.each(COACH)('%s: ur.letter_names5 shows plain waw and ye at cards 31 and 32, with the plain letter\'s name, marked hamza_plain', async (name) => {
+    for (const on of [EVERY_ON, { ...EARLIER_ON, r28Ceiling: true }]) {
+      const before = task(applySwitches(read(name), on), LN);
+      expect(cardsOf(before).length).toBeGreaterThan(32);
+      const t = task(await serve(name, { on, plainHamza: true }), LN);
+      expect(t.hamza_plain).toBe(true);
+      const was = cardsOf(before);
+      const now = cardsOf(t);
+      expect(now.map((it) => it.id)).toEqual(was.map((it) => it.id));
+      // the plain letter's own name, as this task already gives it for its other waw / ye cards
+      const nameOf = (x) => was.find((it) => it.target === x).answer;
+      expect(nameOf(WAW)).toBe('\u0648\u0627\u0624');
+      expect(nameOf(YE)).toBe('\u0686\u06BE\u0648\u0679\u06CC \u06CC\u06D2');
+      expect([now[30].show, now[30].target, now[30].answer]).toEqual([WAW, WAW, nameOf(WAW)]);
+      expect([now[31].show, now[31].target, now[31].answer]).toEqual([YE, YE, nameOf(YE)]);
+      // every other card exactly as before
+      now.forEach((it, k) => { if (k !== 30 && k !== 31) expect(it).toEqual(was[k]); });
+      if (Array.isArray(before.grid)) expect(t.grid).toEqual(before.grid.map((x) => (x === WAW_HAMZA ? WAW : x === YE_HAMZA ? YE : x)));
+      expect(strings(t).some((s) => s === WAW_HAMZA || s === YE_HAMZA)).toBe(false);
+      // nothing else about the task changes: same keys, same practice, timing and words
+      const rest = (x) => { const { items: _i, ext_items: _e, grid: _g, hamza_plain: _h, ...r } = x; return r; };
+      expect(rest(t)).toEqual(rest(before));
+    }
+  });
+  test.each(COACH)('%s: with sa_letters_plain_hamza OFF, ur.letter_names5 (and the whole battery) is served exactly as today', async (name) => {
+    for (const on of [ALL_OFF, EARLIER_ON, EVERY_ON]) {
+      const b = await serve(name, { on, plainHamza: false });
+      expect(JSON.stringify(b)).toBe(JSON.stringify(applySwitches(read(name), on)));
+      // the five-letter task is served only with sa_rdf_w3_forms on (every switch OFF serves no letter-name task)
+      if (on !== ALL_OFF) expect(task(b, LN)).toBeDefined();
+      if (task(b, LN)) expect(task(b, LN)).not.toHaveProperty('hamza_plain');
+    }
+  });
+  test('the RDF lists still start with ur.letter_names5, now plain; the served battery still runs', async () => {
+    const b = await serve('sa.coach.G3.A.ur.json', { on: EVERY_ON, plainHamza: true });
+    for (const k of ['rdf_auto', 'rdf_manual']) if (Array.isArray(b[k])) expect(b[k][0]).toBe(LN);
+    expect(core.validate(b)).toBe(true);
   });
 
   test('every clip the plain items name is on disk in each voice set the route can serve', async () => {
