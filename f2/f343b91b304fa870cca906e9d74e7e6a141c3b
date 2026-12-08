@@ -1,1 +1,3 @@
 {"ts":"2026-12-08T07:52:29Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.12.1","sha":"f2f343b91b30","branch":"bd-kbo9h0.31.18-16285","user":"Mah Noor"}
+{"ts":"2026-12-08T07:52:44Z","hook":"post-commit","event":"armed","switch":"","detail":"features=attendance spec_sync=true","sha":"f2f343b91b30","branch":"bd-kbo9h0.31.18-16285","user":"Mah Noor"}
+{"ts":"2026-12-08T07:53:04Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=attendance spec_sync=true","sha":"f2f343b91b30","branch":"bd-kbo9h0.31.18-16285","user":"Mah Noor"}
