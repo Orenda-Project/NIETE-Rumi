@@ -12,7 +12,10 @@ const HAMZA = 'sa_letters_plain_hamza';
 const FORMS = [1, 2, 3, 4, 5].flatMap((g) => ['ur', 'en'].map((l) => `sa.coach.G${g}.A.${l}`));
 const NEW = { en: 'en.letter_names26', ur: 'ur.letter_names38' };
 const OLD = { en: 'en.letter_names5', ur: 'ur.letter_names5' };
-const PLAIN_PARTS = ['ur.letters', 'ur.letter_sounds_rec'];
+// the Urdu letter activities the switch swaps; ur.letter_names5 holds waw- / ye-hamza only in its extension (cards 31-32),
+// served with sa_r28_ceiling ON, so it is checked only when the battery served OFF shows one
+const PLAIN_PARTS = ['ur.letters', 'ur.letter_sounds_rec', 'ur.letter_names5'];
+const cardsOf = (t) => [].concat(t.items || [], t.ext_items || [], t.practice || []);
 const WAW_H = 'ؤ', YE_H = 'ئ', WAW = 'و', YE = 'ی';
 const NOT_IN_UR38 = ['ؤ', 'ئ', 'آ', 'ء']; // ؤ ئ آ ء
 const IN_UR38 = ['ں', 'ھ']; // ں ھ
@@ -69,15 +72,19 @@ const check = {
     }
     return bad;
   },
-  // plain waw / ye ON: the two Urdu letter activities plain and marked; every other task as `before` (the same form, OFF)
+  // plain waw / ye ON: the Urdu letter activities that showed waw- / ye-hamza plain and marked; every other task as
+  // `before` (the same form, OFF)
   hamzaOn(form, b, before) {
     const bad = [];
     for (const id of PLAIN_PARTS) {
       const t = T(b, id);
       if (!t) continue;
+      const was = T(before, id);
+      const had = was && (hamzaIn(was.grid) || cardsOf(was).some((it) => it && (hamzaIn(it.options) || hamzaIn([it.target, it.show]))));
+      if (!had) { if (!was || sha(was) !== sha(t)) bad.push(id + ' changed though it showed no waw- or ye-hamza'); continue; }
       if (t.hamza_plain !== true) bad.push(id + ' not marked hamza_plain');
       if (hamzaIn(t.grid)) bad.push(id + ' grid still has waw- or ye-hamza');
-      for (const it of [].concat(t.items || [], t.practice || [])) {
+      for (const it of cardsOf(t)) {
         if (!it) continue;
         if (hamzaIn(it.options) || hamzaIn([it.target, it.show])) bad.push(id + ' ' + it.id + ' still has waw- or ye-hamza');
         if (Array.isArray(it.options) && new Set(it.options).size !== it.options.length) bad.push(id + ' ' + it.id + ' has two identical options');

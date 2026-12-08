@@ -142,6 +142,43 @@ describe('plain waw / ye on the recorded Urdu letter sounds', () => {
   });
 });
 
+describe('plain waw / ye on the Urdu letter-name card (ur.letter_names5, the first RDF part)', () => {
+  const LN = 'ur.letter_names5';
+  const { plainRecord } = require('../../shared/services/child-test/sa/letter-lists');
+  // a child who reached card 40 on the extended list (sa_r28_ceiling ON), as the phone records it
+  const run = async (res) => {
+    const d = deps(() => 'c');
+    const got = await score.scoreRow(row(LN, 'ur', { time_used_ms: 60000, stop_reason: 'time_up', base_n: 5, cells: cells(LN, 40), last_item_index: 39, ...res }), session(), d);
+    return { got, prompt: d.seen.prompts[0] || '', card: card(d.seen.prompts[0] || '') };
+  };
+  test('hamza_plain on the result: cards 31 and 32 are marked as plain waw and ye, each with its own name', async () => {
+    const { got, prompt, card: c } = await run({ hamza_plain: true });
+    expect(got.ok).toBe(true);
+    expect([c[30], c[31]]).toEqual([WAW, YE]);
+    expect(c).not.toContain(WAW_HAMZA);
+    expect(c).not.toContain(YE_HAMZA);
+    expect(prompt).toContain(`31: ${WAW} (\u0648\u0627\u0624)`);
+    expect(prompt).toContain(`32: ${YE} (\u0686\u06BE\u0648\u0679\u06CC \u06CC\u06D2)`);
+  });
+  test('without it (every phone today): cards 31 and 32 as before, waw-hamza and ye-hamza with their names', async () => {
+    const { prompt, card: c } = await run({});
+    expect([c[30], c[31]]).toEqual([WAW_HAMZA, YE_HAMZA]);
+    expect(prompt).toContain(`31: ${WAW_HAMZA} (\u0648\u0627\u0624 \u06C1\u0645\u0632\u06C1)`);
+    expect(prompt).toContain(`32: ${YE_HAMZA} (\u06C1\u0645\u0632\u06C1)`);
+  });
+  test('the scorer\'s card for such a result carries the plain letter\'s name on its items too, not only its answers', () => {
+    const items = [{ id: 'x.31', show: WAW_HAMZA, target: WAW_HAMZA, answer: '\u0648\u0627\u0624 \u06C1\u0645\u0632\u06C1' },
+      { id: 'x.32', show: YE_HAMZA, target: YE_HAMZA, answer: '\u06C1\u0645\u0632\u06C1' },
+      { id: 'x.33', show: WAW, target: WAW, answer: '\u0648\u0627\u0624' }];
+    const rec = { grid: items.map((x) => x.show), answers: items.map((x) => x.answer), items };
+    const got = plainRecord(rec);
+    expect(got.grid).toEqual([WAW, YE, WAW]);
+    expect(got.answers).toEqual(['\u0648\u0627\u0624', '\u0686\u06BE\u0648\u0679\u06CC \u06CC\u06D2', '\u0648\u0627\u0624']);
+    expect(got.items.map((x) => [x.show, x.target, x.answer])).toEqual([[WAW, WAW, '\u0648\u0627\u0624'], [YE, YE, '\u0686\u06BE\u0648\u0679\u06CC \u06CC\u06D2'], [WAW, WAW, '\u0648\u0627\u0624']]);
+    expect(rec.items[0].show).toBe(WAW_HAMZA); // never changed in place
+  });
+});
+
 describe('the coach\'s Results names the new tasks with the letter-name title it already uses', () => {
   const sa = require('../../shared/services/child-test/app/sa-api.service');
   const COACH = 'aaaaaaaa-0000-4000-8000-000000000001';
