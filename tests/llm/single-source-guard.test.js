@@ -134,16 +134,16 @@ const TODAY = {
   'chat.respond': () => 'gpt-5.4-mini',
   // bd-lk7e3f.32.1: off gpt-4.1-mini / gpt-4o-mini before their 14 Jan 2027 retirement (tests/llm/backups-off-retiring-models.test.js).
   'chat.intent': () => 'gpt-5.4-mini',
-  'chat.topic': () => 'gpt-4.1-mini',
+  'chat.topic': () => 'gpt-5.4-mini', // bd-lk7e3f.32.6 (v93), and the five below on gpt-6-luna
   'chat.completion': () => 'gpt-4o-mini',
   'lang.detect': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
-  'lp.editIntent': () => process.env.LP612_EDIT_INTENT_MODEL || 'openai/gpt-4.1-mini',
+  'lp.editIntent': () => process.env.LP612_EDIT_INTENT_MODEL || 'openai/gpt-6-luna',
   'lp.extractText': () => 'gpt-4o-mini',
   'attendance.voiceExtract': () => process.env.LLM_MODEL || 'openai/gpt-4o',
   'training.capstoneScore': () => process.env.LLM_MODEL || 'openai/gpt-4o',
-  'helper.capabilityDetect': () => 'gpt-4o-mini',
-  'helper.capabilityGuidance': () => 'gpt-4o-mini',
-  'helper.capabilityDefault': () => 'gpt-4o-mini',
+  'helper.capabilityDetect': () => 'gpt-6-luna',
+  'helper.capabilityGuidance': () => 'gpt-6-luna',
+  'helper.capabilityDefault': () => 'gpt-6-luna',
   'helper.guidance': () => 'gpt-4o',
   'helper.stuckRecovery': () => 'gpt-4o-mini',
   // bd-lk7e3f.31.7 (held for a product decision): off gpt-5-mini, at low reasoning effort (gpt5-mini-replacement.test.js).
@@ -180,7 +180,7 @@ const TODAY = {
   'quiz.session': () => 'gpt-4o-mini',
   'quiz.videoReport': () => 'gpt-5.4-mini',
   'lp.author': () => (process.env.LP_AUTHOR_MODEL || '').trim() || 'anthropic/claude-sonnet-5',
-  'vision.analyse': () => process.env.VISION_MODEL || 'gpt-4.1-mini',
+  'vision.analyse': () => process.env.VISION_MODEL || 'gpt-6-luna', // bd-lk7e3f.32.6
   'assessment.generate': () => process.env.ASSESSMENT_GEN_MODEL || 'google/gemini-3.1-pro-preview',
 };
 // The question router's own retry, after its primary model has failed twice.
