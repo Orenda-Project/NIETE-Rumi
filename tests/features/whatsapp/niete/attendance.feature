@@ -1,4 +1,4 @@
-@whatsapp @ict @profile:niete @feature:attendance @persona:teacher @draft
+@whatsapp @ict @profile:niete @feature:attendance @persona:teacher
 Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + principal teacher-marking)
   # Non-determinism: see .claude/qa/engine/bin/non-determinism-contract.md (assert contracts/shape; @content-driven answers resolved live).
   # ═══════════════════════════════════════════════════════════════════════════
@@ -45,8 +45,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
 
   # ═══════════════════════════ POSITIVE — student marking (teacher) ═══════════════════════════
 
-  @e2e @wip @role-fork @P1 @ATT01
+  @e2e @role-fork @P1 @ATT01
   Scenario: A teacher saying "attendance" enters the student-marking flow
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given the NIETE bot chat is open on a TEACHER account with a class
     When I send "attendance"
     Then the bot starts the student attendance flow (class / date / marking method)
@@ -54,30 +55,34 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # (text-message.handler.js:2097) → TEACHER_MARKS_STUDENTS →
     # attendance-conversation.service.js:344 startAttendanceSession.
 
-  @e2e @wip @flow @P2 @ATT02
+  @e2e @flow @P2 @ATT02
   Scenario: A teacher with no classes is sent the class-setup Flow
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given the NIETE bot chat is open on a TEACHER account with NO classes
     When I send "attendance"
     Then the bot sends the class-setup Flow ("Class Setup")
     # attendance-conversation.service.js — no classes → SEND_SETUP_FLOW (header
     # "Class Setup"), gated on ATTENDANCE_SETUP_FLOW_ID.
 
-  @e2e @wip @P2 @ATT03
+  @e2e @P2 @ATT03
   Scenario: A teacher with exactly one class goes straight to the marking method
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given the NIETE bot chat is open on a TEACHER account with one class
     When I send "attendance"
     Then the bot asks how I want to mark (voice / tap / everyone present)
     # attendance-conversation.service.js — one class → AWAITING_MARKING_METHOD.
 
-  @e2e @wip @content-driven @P2 @ATT04
+  @e2e @content-driven @P2 @ATT04
   Scenario: A teacher with several classes is asked which class
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given the NIETE bot chat is open on a TEACHER account with multiple classes
     When I send "attendance"
     Then the bot lists the classes (roster contents resolved live) and I can pick one by number or by name
     # AWAITING_CLASS_SELECTION; handleClassSelection:620 (numeric OR fuzzy name).
 
-  @e2e @wip @excel @destructive @content-driven @P1 @ATT05
+  @e2e @excel @destructive @content-driven @P1 @ATT05
   Scenario: "Everyone present" produces the monthly register
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a teacher is at the marking-method step for a class
     When I choose "everyone present"
     Then the bot marks all students present and a monthly attendance register document is delivered (not asserting exact cell values / counts / dates)
@@ -94,8 +99,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # message to parents; it carried counts only. attendance-register-delivery.service buildCaption +
     # attendance-caption-names.js; unit cover tests/attendance/register-caption-names.test.js.
 
-  @e2e @wip @flow @excel @destructive @content-driven @P1 @ATT06
+  @e2e @flow @excel @destructive @content-driven @P1 @ATT06
   Scenario: Tap-to-mark marks the absentees and delivers the register
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a teacher chose the tap marking method for a class
     When I mark the absent students in the Flow and submit
     Then the bot confirms and a monthly Excel register document is delivered (not asserting exact cell values / counts / dates)
@@ -110,8 +116,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # attendance-flow.handler.js:278 handleMarkingFlowSubmission (absent set vs all)
     # → processAndDeliver markingMethod:'tap'. Flow gated on ATTENDANCE_MARKING_FLOW_ID.
 
-  @e2e @wip @voice @destructive @content-driven @P1 @ATT07
+  @e2e @voice @destructive @content-driven @P1 @ATT07
   Scenario: A voice roll-call is transcribed into an attendance draft
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a teacher chose the voice marking method (AWAITING_VOICE_INPUT)
     When I send a voice note naming who is absent
     Then the bot produces an attendance draft to verify — a verification summary marking the named students absent (assert the draft's shape, not a fixed transcription)
@@ -120,23 +127,26 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # generateAttendanceRecords; unmentioned students default present) →
     # AWAITING_VERIFICATION.
 
-  @e2e @wip @destructive @content-driven @P2 @ATT08
+  @e2e @destructive @content-driven @P2 @ATT08
   Scenario: Confirming the verification delivers the register
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a teacher is at the attendance verification step
     When I reply "yes"
     Then the bot generates and a monthly register document is delivered (not asserting exact cell values / counts / dates)
     # handleVerificationResponse:963 — yes/confirm/ہاں → GENERATE_ATTENDANCE.
 
-  @e2e @wip @flow @P2 @ATT09
+  @e2e @flow @P2 @ATT09
   Scenario: /add-class opens the class-setup Flow even when classes exist
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given the NIETE bot chat is open on a TEACHER account with existing classes
     When I send "add class"
     Then the bot opens the "Add New Class" setup Flow
     # attendance-detector.service.js:171 detectAddClassIntent →
     # text-message.handler.js:2066 (header "Add New Class", always fires).
 
-  @e2e @wip @flow @P2 @ATT10
+  @e2e @flow @P2 @ATT10
   Scenario: Saving in the class manager (/class) is answered by its own screen, not the /menu catch-all
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a teacher opened the class manager with /class
     When I add a class and the Flow closes on its saved screen
     Then the chat gets no "Thanks for your response! Type /menu to see what I can help you with."
@@ -182,8 +192,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
 
   # ═══════════════════════ POSITIVE — teacher marking (PRINCIPAL, NEW) ═══════════════════════
 
-  @e2e @wip @new @role-fork @content-driven @P1 @ATT14
+  @e2e @new @role-fork @content-driven @P1 @ATT14
   Scenario: A principal without student classes marks teacher attendance
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given the NIETE bot chat is open on a PRINCIPAL account (no student classes) whose school has teachers
     When I send "attendance"
     Then the bot shows the school's numbered teacher roster to mark (roster contents resolved live; identify teachers by index/role, not by name)
@@ -192,15 +203,17 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # (generateMarkingMessage, numbered roster, EN/UR). Redis namespace
     # teacher-attendance:session:<uid> (never collides with the student flow).
 
-  @e2e @wip @new @P2 @ATT15
+  @e2e @new @P2 @ATT15
   Scenario: A principal marks everyone present
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a principal is at the teacher-marking step
     When I reply "all"
     Then all teachers are marked present and the bot asks me to verify
     # parseMarkingInput:103 — all/0/سب حاضر = everyone present → AWAITING_VERIFICATION.
 
-  @e2e @wip @new @P1 @ATT16
+  @e2e @new @P1 @ATT16
   Scenario: A principal marks specific teachers absent
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a principal is at the teacher-marking step with a numbered roster
     When I reply "2,5"
     Then teachers 2 and 5 are marked absent and the bot asks me to verify
@@ -218,8 +231,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # teacher-attendance.service.js:67 parseLeaveType. Leave requires a type
     # (re-validated in the repo — never silently dropped).
 
-  @e2e @wip @new @destructive @P1 @ATT18
+  @e2e @new @destructive @P1 @ATT18
   Scenario: Confirming persists teacher attendance (one upsert per teacher)
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a principal has marked the teacher roster and reached verification
     When I reply "yes"
     Then the bot persists the attendance and confirms
@@ -238,8 +252,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
 
   # ═══════════════════════════════ EDGE cases ══════════════════════════════════
 
-  @e2e @wip @role-fork @edge @P2 @ATT20
+  @e2e @role-fork @edge @P2 @ATT20
   Scenario: Roman-Urdu and Urdu attendance keywords all trigger
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given the NIETE bot chat is open on a TEACHER account
     When I send "hazri" (and, separately, "حاضری" / "roll call" / "/attendance")
     Then each opens the attendance flow
@@ -259,8 +274,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
   # people answer by typing ("voice"), and the register answer travels in the
   # second question's own button ids (att_register_<staff|class>_<tap|voice>).
 
-  @e2e @wip @new @role-fork @edge @P1 @ATT21
+  @e2e @new @role-fork @edge @P1 @ATT21
   Scenario: A principal who also owns a class is asked tap-or-voice WITHOUT a register named
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given the NIETE bot chat is open on a PRINCIPAL account that ALSO owns an active class
     When I send "attendance"
     Then the bot asks how I want to mark — by tapping or by voice note — and does NOT call it teacher attendance
@@ -268,16 +284,18 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # askMethod('either') → ASK_METHOD, copy key attendanceAskMethodEither.
     # A principal who owns NO class still gets attendanceAskMethodTeacher.
 
-  @e2e @wip @new @role-fork @edge @P1 @ATT22
+  @e2e @new @role-fork @edge @P1 @ATT22
   Scenario: Answering tap-or-voice then asks WHICH register
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a principal who owns a class was asked how to mark
     When I tap "Mark by tapping"
     Then the bot asks whose register it is, offering "My teachers" and "My class"
     # resolveMethodChoice → loadClasses() non-empty → askRegister('tap') →
     # ASK_REGISTER with att_register_staff_tap / att_register_class_tap.
 
-  @e2e @wip @new @role-fork @edge @P1 @ATT23
+  @e2e @new @role-fork @edge @P1 @ATT23
   Scenario: Choosing "My class" opens the student register for the principal
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a principal who owns a class was asked whose register it is
     When I tap "My class"
     Then the bot opens the attendance marking Flow on the class picker, exactly as a teacher gets it
@@ -309,8 +327,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # (unmentioned default present); parseAttendanceKeyword:308 checks absent
     # BEFORE present ("غیر حاضر" contains "حاضر").
 
-  @e2e @wip @excel @edge @P2 @ATT27
+  @e2e @excel @edge @P2 @ATT27
   Scenario: Recording the same class/date/session twice is caught
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a teacher already recorded attendance for a class on a date+session
     When the same session is submitted again
     Then the bot says it is already recorded rather than duplicating it
@@ -385,16 +404,18 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # attendance-flow.handler.js validates the listId still exists (class-deleted
     # guard) before delivery → session cleared, told loudly.
 
-  @e2e @wip @new @negative @P2 @ATT34
+  @e2e @new @negative @P2 @ATT34
   Scenario: A principal with no school on file is told setup is needed
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given the NIETE bot chat is open on a PRINCIPAL account with no school_id
     When I send "attendance"
     Then the bot reports that no school is set up for teacher attendance
     # teacher-attendance-conversation.service.js:126 startSession guards NO_SCHOOL
     # (no user.school_id).
 
-  @e2e @wip @new @negative @P2 @ATT35
+  @e2e @new @negative @P2 @ATT35
   Scenario: A principal whose school has no teachers is told there is nothing to mark
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a PRINCIPAL account whose school has no teachers on file
     When I send "attendance"
     Then the bot reports there are no teachers to mark
@@ -407,8 +428,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     Then the bot surfaces a parse/range error and re-asks
     # parseMarkingInput:103 — range/parse errors surfaced (not silently applied).
 
-  @e2e @wip @new @role-fork @negative @P1 @ATT37
+  @e2e @new @role-fork @negative @P1 @ATT37
   Scenario: A principal is never silently marked into the student flow
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given the NIETE bot chat is open on a PRINCIPAL account
     When I send "attendance"
     Then I am routed to teacher-marking or asked whose register it is — never straight into student marking
@@ -416,8 +438,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # a principal reaches MARK_TEACHERS / AWAIT_VOICE(teacher), or ASK_REGISTER
     # when they own a class. Never OPEN_REGISTER without having said "My class".
 
-  @e2e @wip @new @role-fork @negative @P2 @ATT38
+  @e2e @new @role-fork @negative @P2 @ATT38
   Scenario: A class-register button tapped after the class is gone falls back to staff
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by hand, bd-kbo9h0.31.18 (the feature was parked as a whole)
     Given a principal was offered "My class" and the class has since been handed to someone else
     When I tap "My class"
     Then the bot opens the staff register rather than a class register that is no longer mine
