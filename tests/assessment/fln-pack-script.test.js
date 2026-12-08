@@ -4,7 +4,7 @@
  * only on an FLN card. Fixtures only; the shipped files are walked by fln-shipped-render.test.js.
  */
 const Fixed = require('../../bot/shared/services/assessment/fln-fixed-set');
-const Oral = require('../../bot/shared/services/assessment/fde-oral-sheet');
+const Oral = require('../../bot/shared/services/assessment/fln-oral-sheet');
 const { litSet } = require('./helpers/fln-fixtures');
 
 const SCRIPT = 'Say: read to me.\nStop after {R1_STOP} misses; pass = {R1_PASS} of {R1_WORDS}.\nAsk {Q_N} questions, pass {Q_PASS}. Letters early stop {R4_EARLY}.';

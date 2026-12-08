@@ -5,7 +5,7 @@
  * the card only for such a part.
  */
 const crypto = require('crypto');
-const Oral = require('../../bot/shared/services/assessment/fde-oral-sheet');
+const Oral = require('../../bot/shared/services/assessment/fln-oral-sheet');
 const Renderer = require('../../bot/shared/services/assessment/assessment-paper.renderer');
 
 const text = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -80,5 +80,22 @@ describe('the plain answer key', () => {
     expect(html).not.toContain('.oral-card.fln-ur');
     expect(html).not.toContain('<section class="oral-card');
     expect(html).toContain(Oral.ORAL_CSS);
+  });
+});
+
+describe('the engine oral sheet is not edited for FLN', () => {
+  const Base = require('../../bot/shared/services/assessment/fde-oral-sheet');
+  test('fde-oral-sheet knows nothing about FLN; the FLN module wraps it', () => {
+    expect(Base.FLN_CSS).toBeUndefined();
+    expect(Base.childCard(oral({ cardClass: 'fln-ur', cardSize: 'lg' }), { medium: 'ur', text })).toMatch(/^<section class="oral-card">/);
+    expect(Oral.ORAL_CSS).toBe(Base.ORAL_CSS);
+  });
+  test('a teacher sheet with no note to anchor on is an error, never a silently missing script', () => {
+    jest.isolateModules(() => {
+      jest.doMock('../../bot/shared/services/assessment/fde-oral-sheet', () => ({ oralSheet: () => '<section class="oral"></section>', childCard: () => '', ORAL_CSS: '' }));
+      const Fln = require('../../bot/shared/services/assessment/fln-oral-sheet');
+      expect(() => Fln.oralSheet(oral({ cardClass: 'fln-en', teacher_script: 'Say this' }), { medium: 'en', text })).toThrow(/teacher script/);
+    });
+    jest.dontMock('../../bot/shared/services/assessment/fde-oral-sheet');
   });
 });

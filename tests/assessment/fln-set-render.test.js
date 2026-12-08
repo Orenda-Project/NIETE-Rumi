@@ -3,7 +3,7 @@
  * HTML strings only, no browser. Reading packs go through buildRoundPack, the plain answer key and the card;
  * the maths packs go through the plain paper renderer.
  */
-const Oral = require('../../bot/shared/services/assessment/fde-oral-sheet');
+const Oral = require('../../bot/shared/services/assessment/fln-oral-sheet');
 const Renderer = require('../../bot/shared/services/assessment/assessment-paper.renderer');
 const Fixed = require('../../bot/shared/services/assessment/fln-fixed-set');
 const Practice = require('../../bot/shared/services/assessment/fln-practice-pack');

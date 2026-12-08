@@ -45,7 +45,9 @@ function r4GridProblems(letters) {
 function practiceR4Problems(piece, { lang, formR4Rows = [] } = {}) {
   if (!piece || piece.rung !== 'R4') return [];
   const text = String(piece.child_text || '');
-  const out = lang === 'ur' ? [...new Set(text.split('\n').flatMap((line) => r4PairProblems(U.tokens(line))))] : [];
+  // The reading-order pair rules are Urdu rules; an English piece starts with none.
+  const out = [];
+  if (lang === 'ur') out.push(...new Set(text.split('\n').flatMap((line) => r4PairProblems(U.tokens(line)))));
   const mine = [...new Set(U.tokens(text))];
   formR4Rows.forEach((row, i) => {
     const shared = mine.filter((l) => row.includes(l));

@@ -507,7 +507,7 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
   const byTopic = Array.isArray(topics) && topics.length > 0;
   // bd-6clakk.11: an English or Urdu topic paper ends with FDE's oral teacher sheet.
   const oral = examJson && examJson._oral;
-  const Oral = oral ? require('./fde-oral-sheet') : null;
+  const Oral = oral ? require(oral.cardClass ? './fln-oral-sheet' : './fde-oral-sheet') : null;
 
   const rows = [];
   let number = 1;
