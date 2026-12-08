@@ -768,15 +768,17 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pilot sheet R2 (12 Oct): shared to WhatsApp as audio, a recorder-app lesson is refused on the
     # phone at 16 MB and never reaches the bot. A document can be up to 100 MB.
 
-  @e2e @flow @config-gated @wip @draft @negative @P1 @OBS111
+  @e2e @flow @config-gated @negative @P1 @OBS111
   Scenario: Part 1 refuses a number that cannot be right
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 1
     When I type 32 children present and 40 children who spoke, and tap "Part 1 done"
     Then the form stays on Part 1 with "Can't be more than the 32 children present." under "Children who spoke"
     And nothing is saved
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS112
+  @e2e @flow @config-gated @P1 @OBS112
   Scenario: A form reopened after Part 1 continues with Part 2
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 1 of the live form and closed it
     When I tap "Open the form" again
     Then the form opens on Part 2
@@ -784,8 +786,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # the sandbox E2E, 30 Sep). A form WhatsApp starts afresh opens on "Part 1 is saved" with "Carry on
     # with Part 2: independent practice and the wrap-up, to minute 40." and "Continue" opens Part 2.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS113
+  @e2e @flow @config-gated @P1 @OBS113
   Scenario: Part 1 is up to and including guided practice, and Part 2 is independent practice and the wrap-up
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 1
     Then it says "Up to and including guided practice. When the children start independent practice, tap "Part 1 done""
     When I fill Part 1 and tap "Part 1 done"
@@ -796,8 +799,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # FICO pilot sheet R4 (a coach) and R10 (the ICT lead), 14 Oct: both parts asked about group practice; the
     # 5-step plan is warm-up, explanation, guided practice, independent practice, wrap-up. Form version 5.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS114
+  @e2e @flow @config-gated @P1 @OBS114
   Scenario: With work of their own, Part 2 asks what the teacher did and what children did when stuck
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 2
     When I choose "Every child had a task"
     Then it asks "While they worked, the teacher" with "Went round the room", "Looked at their work", "Asked children one by one", "Helped those who were stuck", "Re-explained a common mistake", "Gave more to early finishers" and "Stayed at the front"
@@ -874,8 +878,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # Pilot sheet R13 (Riffat, 14 Oct): typed evidence "disappears after the form is saved". A reopened
     # form cannot go back to Part 1, so CONTINUE lists the notes by part (every form, old Flow or new).
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS121
+  @e2e @flow @config-gated @P1 @OBS121
   Scenario: Going back to Part 1 does not empty Part 2
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 1 and Part 2 of the live form, with a note in Part 2's "Anything else"
     When I go back to Part 1 and tap "Part 1 done" again
     Then Part 2 opens with my choices, my ticks and my note already in it
@@ -922,8 +927,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # pinned at the form by tests/observe2/plan-list-app-plans.test.js (bd-eal7zn.2). The teacher is chosen
     # in the visit planner before the form, so the list is that teacher's own.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS124
+  @e2e @flow @config-gated @P1 @OBS124
   Scenario Outline: A plan the bot didn't give the teacher is added in the form as photos, a file, or typed text
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 2 of the live form
     When I choose "Followed a lesson plan", pick "Upload new" and choose "<how>" for "How will you add it?"
     And I tap "Next"
@@ -984,8 +990,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # provided" (debrief form, OBSERVE_FICO_FLOW_HAS_FIDELITY=editable). Both named the wrong state
     # (Rule 24d). observe2/brief.js plan_not_checked; observe-draft.service.js fidelityFallbackCopy.
 
-  @e2e @flow @config-gated @wip @draft @P2 @OBS128
+  @e2e @flow @config-gated @P2 @OBS128
   Scenario: No lesson plan goes on to the photos, then the seal
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 2 of the live form
     When I choose "No plan for this lesson" and tap "Next"
     Then the form asks "How will you add photos?"
@@ -1048,8 +1055,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # "Also work on" and "And also" are optional and include "Nothing else". The plan's steps are
     # Section B, not a C, D or F indicator (observe2/fico17.js PLAN_FOCUS).
 
-  @e2e @flow @config-gated @wip @draft @negative @P2 @OBS132
+  @e2e @flow @config-gated @negative @P2 @OBS132
   Scenario: The same thing cannot be picked twice
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on "Before you seal"
     When I choose "Real group work" under both "Work on first" and "Also work on", tick the seal box and tap "Seal and send"
     Then the form stays on "Before you seal" with "That is already your first pick. Choose another, or "Nothing else"." at the bottom
@@ -1072,8 +1080,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # the Flow published before this keeps its own screen. analysis.js focus_area for "plan" is Section B;
     # target-resolver.js resolves it for the report's one target.
 
-  @e2e @flow @config-gated @wip @draft @P1 @OBS134
+  @e2e @flow @config-gated @P1 @OBS134
   Scenario: "Work on first" offers the coaching focus areas coaches asked for, and says what each choice means
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on "Before you seal"
     When I open "Work on first"
     Then it lists "Wait time after a question" after "Children asking questions"
@@ -1282,8 +1291,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When I send a 30-minute lesson recording with nothing armed
     Then the bot asks "Whose observation is this?" with my scheduled teachers at the top, as before
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS149
+  @e2e @flow @config-gated @destructive @P1 @OBS149
   Scenario: With a picked plan, the check shows each step of the plan pre-rated from the recording
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I picked a lesson plan before sealing, and the "Check the moments" form is open
     When I answer the moments and tap "Next" on the last moments screen
     Then the form shows "Did the lesson follow the plan?" with how many steps the plan has, how many count toward the result, and how many were done, partly done and not done
@@ -1387,8 +1397,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # observe2-form-endpoint.js sendSealed; the brief's own section (observe2/brief.js notesSection), each
     # note clipped at 400 code points so it stays one message. "Why you changed" is typed later, at the check.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P2 @OBS156
+  @e2e @flow @config-gated @destructive @P2 @OBS156
   Scenario: With no notes typed, the "Record sealed" message is unchanged
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I left every notes box empty
     When I tick the seal box and tap "Seal and send"
     Then the bot's "Record sealed" message has the recording steps and no notes section
