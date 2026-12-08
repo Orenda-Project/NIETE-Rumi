@@ -629,43 +629,28 @@ async function runNew({ api, rec, sleep, want, openLP, waitFresh }) {
   // ── the 6-12 content gate (RELIGIOUS_MARKS, G5c review, overlay): each needs ONE segment authored through the LLM ──
   await contentGate({ api, rec, want, db, sleep, openLP, verdict, uid });
 
-  // ── @wip/@draft scenarios given ids (bd-q8wt5e.6.3) — not promoted; recorded so every run lists them ──
-  const W = '@wip @draft: not promoted to the lane (promotion is the spec owner\'s call, bd-q8wt5e)';
-  const QZ = W + '; the afternoon quiz offer is a scheduled nudge (send hour, school days, quiet hours) behind its config gate, with no trigger this lane calls';
-  if (want('L99')) rec('L99', 'The first lesson plan of the day is followed by one coaching ask, and only the first', 'BLOCKED', { reason: W + '; the ask runs on a daily clock' }, 0);
-  if (want('L100')) rec('L100', 'At the send hour a teacher who planned one lesson is offered a quiz', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L101')) rec('L101', 'A lesson plan read in the teacher app earns the same afternoon quiz offer as one received on WhatsApp', 'BLOCKED', { reason: QZ + '; and the teacher app' }, 0);
-  if (want('L102')) rec('L102', 'A plan handed from the teacher app to another app earns the afternoon quiz offer too', 'BLOCKED', { reason: QZ + '; and the teacher app' }, 0);
-  if (want('L103')) rec('L103', 'A lesson read in the teacher app shows the received tick on both lesson lists', 'BLOCKED', { reason: W + '; the lists are the portal\'s, not on this lane' }, 0);
-  if (want('L104')) rec('L104', 'A lesson with no quiz source is not offered', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L105')) rec('L105', 'An Islamiyat lesson plan, or an Urdu Hamd or Naat chapter, is never made into a quiz until its religious content is reviewed', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L106')) rec('L106', "A teacher in the A/B trial's August group is quizzed on the August plan the app showed them", 'BLOCKED', { reason: QZ }, 0);
-  if (want('L107')) rec('L107', 'A teacher who planned lessons for two classes gets a list to pick from', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L108')) rec('L108', "A teacher's first afternoon offer carries the intro film in their language", 'BLOCKED', { reason: QZ }, 0);
-  if (want('L109')) rec('L109', 'A two-class offer with the intro film is ONE message — the film above three buttons', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L110')) rec('L110', 'An offer for three or more classes sends the intro film first, then the list', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L111')) rec('L111', 'The Urdu afternoon offer writes its numbers in Western digits', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L112')) rec('L112', 'A teacher coached today is not offered the afternoon quiz', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L113')) rec('L113', 'A lesson planned after 14:00 is offered on the next school day', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L114')) rec('L114', 'An assessment day is not offered a quiz', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L115')) rec('L115', 'Make the quiz produces an lp_v8 quiz with a share link', 'BLOCKED', { reason: QZ + '; @slow quiz generation' }, 0);
-  if (want('L116')) rec('L116', 'The afternoon offer never makes a second quiz for a lesson already made into a quiz from /quiz', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L117')) rec('L117', 'Make the quiz on a maths lesson asks which language the quiz is written in', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L118')) rec('L118', "The quiz language question gives examples of English terms that fit the lesson's subject", 'BLOCKED', { reason: QZ }, 0);
-  if (want('L119')) rec('L119', 'Urdu and Islamiyat lessons are not asked the quiz language', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L120')) rec('L120', 'The quiz offer names the lesson the way its PDF caption does', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L121')) rec('L121', "An Urdu LP-born quiz is called by the lesson's own name, never a clipped sentence", 'BLOCKED', { reason: QZ + '; @slow quiz generation' }, 0);
-  if (want('L122')) rec('L122', 'The PDF of an LP-born quiz says planned, never taught', 'BLOCKED', { reason: QZ + '; @slow quiz generation' }, 0);
-  if (want('L123')) rec('L123', "The afternoon offer's WhatsApp message id is kept on its nudge row", 'BLOCKED', { reason: QZ }, 0);
-  if (want('L124')) rec('L124', 'No thanks is remembered', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L125')) rec('L125', "A quiz never keys the lesson's own misconception as correct", 'BLOCKED', { reason: QZ + '; @slow quiz generation' }, 0);
-  if (want('L126')) rec('L126', 'The afternoon quiz offer is never sent at night', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L127')) rec('L127', 'The afternoon quiz offer waits while a lesson-plan survey question is open', 'BLOCKED', { reason: QZ }, 0);
-  if (want('L128')) rec('L128', 'With NUDGE_OPEN_QUESTION_DEFER off the afternoon offer no longer waits for a survey question', 'BLOCKED', { reason: QZ + '; NUDGE_OPEN_QUESTION_DEFER is an environment variable' }, 0);
-  if (want('L141')) rec('L141', "A Grades 6-12 quiz can draw the lesson's own diagram", 'BLOCKED', { reason: W + '; quiz picture generation behind its config gate' }, 0);
-  if (want('L142')) rec('L142', 'Pictures a child cannot tell apart are never shipped', 'BLOCKED', { reason: W + '; quiz picture generation behind its config gate' }, 0);
-  if (want('L143')) rec('L143', 'A place-value picture does not print the answer, and a mark lesson shows its mark', 'BLOCKED', { reason: W + '; quiz picture generation behind its config gate' }, 0);
-  if (want('L149')) rec('L149', 'A Grades 1–5 lesson plan arrives with no voice note and no voice-note script lookup', 'BLOCKED', { reason: '@draft: not promoted; the lane\'s Grades 1-5 lesson still carries its voice note (lp-cache .ogg in the seed)' }, 0);
+  // ── the afternoon quiz offer (bd-kbo9h0.31.23): the worker's own sweep on the scenario's clock, each scenario its own
+  //    teacher on the run's database — ../lp-quiz-offer-case.cjs. Recorded through NAMES there: rec('L100' rec('L101'
+  //    rec('L102' rec('L104' rec('L105' rec('L107' rec('L108' rec('L109' rec('L110' rec('L111' rec('L112' rec('L113'
+  //    rec('L114' rec('L115' rec('L116' rec('L117' rec('L120' rec('L123' rec('L124' rec('L126' rec('L127' rec('L128'
+  await require('../lp-quiz-offer-case.cjs').run({ api, rec, sleep, want, ids: ['L100', 'L101', 'L102', 'L104', 'L105', 'L107', 'L108', 'L109', 'L110', 'L111', 'L112', 'L113', 'L114', 'L115', 'L116', 'L117', 'L120', 'L123', 'L124', 'L126', 'L127', 'L128'] });
+  // What the lane cannot give these, named (bd-kbo9h0.31.23): no "not promoted" — the promote step decides promotion.
+  const NOURDU = 'the lane seed holds K-5 slide scripts for maths lessons only (niete_lp_asset_sources: Grade 1, 3, 4 and 5 Maths) — no Urdu or Science script, so no Urdu or Science lesson can be made into a quiz here';
+  const AUTHOR = 'the LP-born quiz is written by the LLM quiz author on the worker (transcript-quiz-generate digest + author + key check); the lane\'s cassettes hold no recording for an lp_v8 quiz on these lessons, and recording one is a paid live call';
+  // L99: rec('L99' through ASK_NAMES in ../lp-quiz-offer-case.cjs (runAsk)
+  await require('../lp-quiz-offer-case.cjs').runAsk({ api, rec, sleep, want: (...x) => x.includes('L99') && want('L99') });
+  if (want('L103')) rec('L103', 'A lesson read in the teacher app shows the received tick on both lesson lists', 'BLOCKED', { reason: 'the second list is the teacher app\'s (the portal, React SPA), which the mock lane does not serve; the web lane (.claude/qa/web) drives the portal' }, 0);
+  if (want('L106')) rec('L106', "A teacher in the A/B trial's August group is quizzed on the August plan the app showed them", 'BLOCKED', { reason: 'needs the August (ch 3-8) lesson assets and their slide scripts for a Grade 1-5 chapter in the lane seed (lp-ab-ch310 pickAsset); the seed keeps scripts for ten maths lessons, none an August version' }, 0);
+  if (want('L118')) rec('L118', "The quiz language question gives examples of English terms that fit the lesson's subject", 'BLOCKED', { reason: NOURDU + ' (the Given is a Grade 5 Science lesson)' }, 0);
+  if (want('L119')) rec('L119', 'Urdu and Islamiyat lessons are not asked the quiz language', 'BLOCKED', { reason: NOURDU + ' (the Given is a Grade 4 Urdu lesson), and the quiz written in Urdu needs the LLM author: ' + AUTHOR }, 0);
+  if (want('L121')) rec('L121', "An Urdu LP-born quiz is called by the lesson's own name, never a clipped sentence", 'BLOCKED', { reason: NOURDU + ' (the Given is Grade 3 Urdu "واحد اور جمع"); ' + AUTHOR }, 0);
+  if (want('L122')) rec('L122', 'The PDF of an LP-born quiz says planned, never taught', 'BLOCKED', { reason: NOURDU + ' (the Given is a Grade 3 Urdu lesson); ' + AUTHOR }, 0);
+  if (want('L125')) rec('L125', "A quiz never keys the lesson's own misconception as correct", 'BLOCKED', { reason: NOURDU + ' (the Given is Grade 3 Urdu "واحد اور جمع"); ' + AUTHOR }, 0);
+  const PICS = 'quiz_author_gates_v2 picture questions are drawn by the LLM quiz author from a 6-12 lesson\'s diagram specs on the worker; the lane has no cassette for a 6-12 quiz author run and no 6-12 lesson with a diagram in its seed (seed-keep.json: Grade 6 and six single segments)';
+  if (want('L141')) rec('L141', "A Grades 6-12 quiz can draw the lesson's own diagram", 'BLOCKED', { reason: PICS }, 0);
+  if (want('L142')) rec('L142', 'Pictures a child cannot tell apart are never shipped', 'BLOCKED', { reason: PICS }, 0);
+  if (want('L143')) rec('L143', 'A place-value picture does not print the answer, and a mark lesson shows its mark', 'BLOCKED', { reason: PICS }, 0);
+  if (want('L149')) await l149({ api, rec, sleep });
 }
 
 /** L145–L147: the lesson screen of a 6-12 chapter with Make my own on / off / for a GB teacher. The switch is held
@@ -1020,4 +1005,48 @@ async function contentGate({ api, rec, want, db, sleep, openLP, verdict, uid }) 
   await parked('L88');
   await parked('L95');
   await parked('L98');
+}
+
+// ── L149 (bd-kbo9h0.31.23): a Grades 1–5 plan from the LP Flow arrives with no voice note, and a typed question about it
+//    reads no voice-note script. The K-5 voice note is off in code (config/lp-v8-voicenote.js); the delivery is read
+//    from the outbox, the script lookup from the run's local file store log (r2.log: a voice-note script is the
+//    lesson PDF's key with .txt). A new teacher on the run's own database, so no earlier plan of the driver's answers.
+async function l149({ api, rec, sleep }) {
+  const N = 'A Grades 1–5 lesson plan arrives with no voice note and no voice-note script lookup';
+  const path = require('path'); const fs = require('fs');
+  const SC = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs'));
+  const Seed = require(path.join(__dirname, '..', 'niete_lane_seed.cjs'));
+  const LS = Seed.laneClient();
+  if (LS.refused) return rec('L149', N, 'BLOCKED', { reason: LS.refused }, 0);
+  const s0 = Date.now();
+  const drv = process.env.E2E_DRIVER || '0';
+  const phone = '92392' + String(drv).replace(/\D+/g, '').slice(-5) + '99';
+  if (!(await LS.get(`users?select=id&phone_number=eq.${phone}`)).length) {
+    await LS.insert('users', [{ phone_number: phone, name: 'E2E Voice Note Teacher', role: 'teacher', registration_completed: true, registration_state: 'completed',
+      preferred_language: 'en', language_locked: true, school_id: ((await LS.get('schools?select=id&limit=1'))[0] || {}).id || null }]);
+  }
+  const me = api.as(phone);
+  const r2log = () => { try { return fs.readFileSync(path.join(SC.runDir(), 'r2.log'), 'utf8'); } catch (_) { return ''; } };
+  await me.resetFlow(); await me.freshReset();
+  await me.sendWait('/lp');
+  const op = await me.openFlow(CTA);
+  const picks = [];
+  if (op.ok) for (const p of ['Grade 1', 'English', 'Ch 1', 'Day 1']) { const c = await me.flowClick(p, { settleMs: 3000 }); picks.push([p, !!c.ok]); if (!c.ok) break; }
+  me.closeFlow();
+  const seen = []; const t0 = Date.now(); let pdf = null;
+  while (!pdf && Date.now() - t0 < 120000) { for (const m of await me.fresh()) { seen.push(m); if (m.pdf || m.doc) pdf = m; } if (!pdf) await sleep(1500); }
+  await sleep(12000); seen.push(...(await me.fresh()));   // a voice note would follow the PDF within seconds
+  if (!op.ok || !pdf) return rec('L149', N, op.ok ? 'FAIL' : 'BLOCKED', { opened: op.ok, err: op.err, picks, messages: seen.map((m) => String(m.txt || '').slice(0, 100)) }, Date.now() - s0);
+  const preparing = seen.some((m) => /Preparing your lesson plan|سبق کا منصوبہ تیار/.test(m.txt || ''));
+  const audio = seen.filter((m) => m.audio || m.voice || (m.raw && m.raw.type === 'audio'));
+  const before = r2log().length;
+  await me.freshReset();
+  const ans = await me.sendWait('What is the main activity in this lesson plan?', 120000);
+  await sleep(3000);
+  const after = r2log().slice(before);
+  const scriptReads = (after.match(/[^\s"]*lp[^\s"]*\.txt/gi) || []);
+  const answered = !!(ans && ans.ok && (ans.txt || '').trim());
+  rec('L149', N, ...V(preparing && audio.length === 0 && answered && scriptReads.length === 0,
+    { picks, file: pdf.media && pdf.media.filename, preparingLine: preparing, voiceNotes: audio.length, answer: String((ans && ans.txt) || '').slice(0, 160),
+      voicenoteScriptReads: scriptReads.slice(0, 3), r2LogRead: after.length > 0 || 'no file-store request after the question' }), Date.now() - s0);
 }
