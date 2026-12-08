@@ -417,13 +417,13 @@ const OX_SESSION_ORDER = 'row_number() OVER (ORDER BY c.order_index, m.order_ind
  * members read's masks — written with the same ordering as that read, so the two always agree.
  */
 const PARTNERS_SQL = `
-  SELECT 'oxbridge' AS partner, (${OX_SESSION_ORDER})::int AS bit, m.title AS name
+  SELECT 'oxbridge' AS partner, (${OX_SESSION_ORDER})::int AS bit, m.title AS name, NULL::bigint AS level_id
     FROM training_modules m
     JOIN training_courses c ON c.id = m.course_id
    WHERE m.is_active AND c.is_active
      AND c.level_id IN (${PARTNER_LEVEL_IDS(OXBRIDGE_KEY)})
   UNION ALL
-  SELECT 'beaconhouse' AS partner, l.order_index AS bit, l.name
+  SELECT 'beaconhouse' AS partner, l.order_index AS bit, l.name, NULL::bigint AS level_id
     FROM training_levels l
     JOIN training_vendors v ON v.id = l.vendor_id
    WHERE v.key = '${BEACONHOUSE_KEY}' AND l.is_active

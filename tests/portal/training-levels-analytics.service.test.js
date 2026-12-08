@@ -573,4 +573,51 @@ describe('the states read — Teacher Development Programme', () => {
     expect(catalogue).toMatch(/'isaps' AS partner, l\.order_index AS bit, l\.name, l\.id AS level_id/);
     expect(catalogue).toMatch(/v\.key = 'ISAPS'/);
   });
+
+  // Postgres rejects a UNION whose branches differ in column count at parse time, which no stubbed query catches:
+  // the whole Trainings tab then answered 500 for every viewer. Count each branch's select list here instead.
+  it('every branch of the partner catalogue selects the same columns, level_id included', async () => {
+    let catalogue = '';
+    await loadTrainingLevelRows(async (sql) => {
+      if (/'oxbridge' AS partner/.test(sql)) catalogue = sql;
+      return { rows: [] };
+    });
+    const sql = catalogue.replace(/--[^\n]*/g, '');
+    // Split on UNION ALL / find FROM / count commas, all at paren depth 0 only.
+    const topLevel = (text, onChar) => {
+      let depth = 0;
+      for (let i = 0; i < text.length; i += 1) {
+        if (text[i] === '(') depth += 1;
+        else if (text[i] === ')') depth -= 1;
+        else if (depth === 0 && onChar(i) === false) return;
+      }
+    };
+    const branches = [];
+    let start = 0;
+    topLevel(sql, (i) => {
+      if (/^UNION ALL\b/i.test(sql.slice(i))) { branches.push(sql.slice(start, i)); start = i + 'UNION ALL'.length; }
+    });
+    branches.push(sql.slice(start));
+    const selectList = (branch) => {
+      const from = branch.search(/\bSELECT\b/i) + 'SELECT'.length;
+      let end = branch.length;
+      topLevel(branch, (i) => {
+        if (i >= from && /^\bFROM\b/i.test(branch.slice(i)) && /\s/.test(branch[i - 1])) { end = i; return false; }
+        return true;
+      });
+      return branch.slice(from, end);
+    };
+    const columns = (list) => {
+      const out = [];
+      let s = 0;
+      topLevel(list, (i) => { if (list[i] === ',') { out.push(list.slice(s, i).trim()); s = i + 1; } });
+      out.push(list.slice(s).trim());
+      return out;
+    };
+    const lists = branches.map((b) => columns(selectList(b)));
+    expect(lists).toHaveLength(3);
+    const counts = lists.map((l) => l.length);
+    expect(counts).toEqual([counts[0], counts[0], counts[0]]);
+    for (const l of lists) expect(l.some((c) => /\blevel_id$/.test(c))).toBe(true);
+  });
 });
