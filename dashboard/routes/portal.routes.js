@@ -5520,6 +5520,8 @@ function _reportImageRawUrl(session) {
 
 // bd-s42dye.1 — defined in lib/media-url.js so the Training Library presigns the same way.
 const { resolveMediaUrl: _resolveMediaUrl, isPdfSourceUrl: _isPdfSourceUrl } = require('../lib/media-url');
+// bd-lbqlym (#425) — adaptive-bitrate (HLS) training videos, per-video switch app_settings.training_video_abr.
+const { abrFieldsFor: _abrFieldsFor, createFileHandler: _createAbrFileHandler } = require('../lib/training-abr');
 
 /**
  * bd-2480 — the level gate, answered by the bot.
@@ -5846,6 +5848,10 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
       _resolveMediaUrl(pdfSource, 3600),
     ]);
 
+    // bd-lbqlym — HLS + a 360p fallback, ONLY when app_settings.training_video_abr names this module; {} otherwise,
+    // so the response is exactly what it was. The original video_url stays as the player's last fallback.
+    const abrFields = await _abrFieldsFor(supabase, m);
+
     // Whether this module has an active quiz — the frontend uses this to
     // decide between "complete via quiz" (quiz submit marks progress) and
     // the explicit "Mark complete" control for quiz-less modules. Only a
@@ -5865,6 +5871,7 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
         title: m.title,
         content_html: m.content_html || '',
         video_url: videoUrl,
+        ...abrFields,
         audio_url: audioUrl,
         pdf_url: pdfUrl,
         has_questions: (activeQuestions || []).length > 0,
@@ -5880,6 +5887,19 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
     res.status(500).json({ success: false, error: 'Failed to load module' });
   }
 });
+
+/**
+ * GET /api/portal/training/abr/:token/:file — the adaptive-bitrate playlists and media (bd-lbqlym, #425).
+ * NO login: a <video>/hls.js request carries no auth header, so the HMAC token minted by GET /training/module/:id is
+ * the gate (it names one folder under training/abr/ and expires). See lib/training-abr.js.
+ */
+router.get('/training/abr/:token/:file', _createAbrFileHandler({
+  r2: {
+    presignKey: (...a) => require('../services/r2.service').presignKey(...a),
+    getText: (...a) => require('../services/r2.service').getObjectText(...a),
+    openRange: (...a) => require('../services/r2.service').openRange(...a),
+  },
+}));
 
 /**
  * GET /api/portal/training/module/:id/attempts
