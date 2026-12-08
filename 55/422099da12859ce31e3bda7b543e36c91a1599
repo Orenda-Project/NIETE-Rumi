@@ -1,0 +1,2 @@
+{"ts":"2026-12-08T12:12:12Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test,portal-smoke spec_sync=true","sha":"55422099da12","branch":"bd-xh8eu9-31208","user":"Haroon Yasin"}
+{"ts":"2026-12-08T12:12:16Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: portal-smoke owe their Gherkin","sha":"55422099da12","branch":"bd-xh8eu9-31208","user":"Haroon Yasin"}
