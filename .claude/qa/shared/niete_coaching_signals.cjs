@@ -422,7 +422,8 @@ async function runSignals({ api, sleep: _sleep, want }) {
       const ask = s.replies.find((r) => /What wasn.t accurate|could have been better|کیا درست نہیں تھا/.test(String(r.txt || '')));
       const s0 = await outSeq(); const g0 = await sigSeq();
       const j = await inj({ kind: 'text', text: REASON }); reasonAt = Date.now();
-      const a = judgeAck({ sigs: await sigsAfter(g0), messageId: j.messageId, emoji: '🙏', replies: await settle(s0, 5000, 25000) });
+      const reasonReplies = await settle(s0, 5000, 25000);   // first: the 🙏 lands after the write, so read the signals after
+      const a = judgeAck({ sigs: await sigsAfter(g0), messageId: j.messageId, emoji: '🙏', replies: reasonReplies });
       const m = await metrics(p3.sessionId);
       set('COA73', ...V(!!ask && a.ok && m && m.user_satisfaction_rating === 0 && m.user_feedback === REASON,
         { asked: ask ? short(ask.txt, 140) : null, tapReplies: s.replies.map((r) => short(r.txt, 100)), reasonAck: a, recorded: m }), t0);
