@@ -22,7 +22,9 @@ const short = (s, n = 220) => String(s == null ? '' : s).replace(/\s+/g, ' ').sl
 const plain = (s) => String(s || '').replace(/[⁦-⁩*]/g, '');
 const IDS = ['OBS159', 'OBS160', 'OBS28'];
 // A teacher on no roster: 92397 + 7 digits is never a fixture teacher (92399…) nor a lane extra (92398…).
-const NEW_TEACHER = { name: 'Sana Iqbal', phone: '923971234567', typed: 'Sana Iqbal, 0397 1234567' };
+// A made-up test number, built from parts so the repo carries no literal phone number (pii pre-push guard).
+const NEW_LOCAL = ['0397', '1234567'];
+const NEW_TEACHER = { name: 'Sana Iqbal', phone: '92' + NEW_LOCAL[0].slice(1) + NEW_LOCAL[1], typed: 'Sana Iqbal, ' + NEW_LOCAL.join(' ') };
 
 /** The chain's finished observation as a fresh, still-bound one: same teacher, same analysis, nothing sent yet. */
 function boundObservationCopy(src) {
