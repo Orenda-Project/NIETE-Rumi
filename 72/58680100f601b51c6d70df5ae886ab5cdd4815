@@ -1,1 +1,2 @@
 {"ts":"2026-12-08T12:12:38Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test,portal-smoke spec_sync=true","sha":"7258680100f6","branch":"bd-xh8eu9-31208","user":"Haroon Yasin"}
+{"ts":"2026-12-08T12:13:04Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.11.0, newer than this machine's engine 2.7.0","sha":"7258680100f6","branch":"bd-xh8eu9-31208","user":"Haroon Yasin"}
