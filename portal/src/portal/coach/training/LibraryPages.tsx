@@ -21,6 +21,7 @@ import { courseName, providerInitials, providerLabel, sortVendors, statusOf, typ
 import { COACH_LIBRARY } from "./copy";
 import { coachTrainingPaths as paths } from "./appReady";
 import FlnSendTile from "../../fln/FlnSendTile";
+import { TrainingVideo } from "../../components/TrainingVideo";
 import {
   useCourseReadings, useLibrary, useLibraryModule, usePreview,
   type LibraryLevel, type LibraryVendor, type PreviewQuestion,
@@ -222,7 +223,7 @@ export function LibraryModulePage() {
         <LoadState loading={detail.loading} failed={!detail.loading && !!detail.error} onRetry={detail.reload} />
         {d ? (
           <>
-            {d.video_url ? <video controls preload="metadata" src={d.video_url} aria-label={W.video} className="aspect-video w-full rounded-2xl bg-[#1d2025]" data-testid="library-video" /> : null}
+            {d.video_url ? <TrainingVideo src={d.video_url} hls={d.video_hls} fallback360={d.video_360p} ariaLabel={W.video} className="aspect-video w-full rounded-2xl bg-[#1d2025]" testId="library-video" /> : null}
             {d.audio_url ? <AudioPlayer src={d.audio_url} label={W.audio} testId="library-audio" /> : null}
             {d.pdf_url ? <V2Row icon={FileText} title={T.handout} chip={{ text: T.pdf, tone: "info" }} href={d.pdf_url} end="external" testId="library-handout" /> : null}
             {d.has_questions ? <V2Row icon={ClipboardCheck} title={C.previewQuestions} to={paths.previewModule(d.id)} testId="preview-module" /> : null}
