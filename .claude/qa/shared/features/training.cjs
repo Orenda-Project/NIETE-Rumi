@@ -1279,7 +1279,10 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     const assessTo = async (source, pick = {}) => {
       await api.resetFlow(); await api.freshReset();
       await api.sendWait('/assessment');
-      const op = await api.openFlow('Start|شروع');
+      // /assessment answers with the Flow card AND a "Topic paper" link after it, so the last reply is not the card:
+      // open the Flow from the card itself (bd-kbo9h0.31.20 — every assessment scenario was OPEN:NO_FRESH_CTA)
+      const card = (await api.fresh()).find((x) => x.flow && (x.btns || []).some((b) => /Start|شروع/.test(b)));
+      const op = await api.openFlow('Start|شروع', card ? { from: card } : undefined);
       if (!op.ok) return { ok: false, err: 'OPEN:' + op.err };
       let pr = await api.flowProbe();
       // the probe lists both dropdowns' options as plain option items — pick by text (run 1148 showed
@@ -1538,7 +1541,8 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
   }
 
   let t23run = null;
-  if (want('T04')) {
+  // T23 rides on this block, so it runs for T23 alone too (an unselected T04 row is dropped by the runner)
+  if (want('T04') || want('T23')) {
     s = t();
     // Beacon House / COMPUTER SCIENCE is the one band on this account whose FIRST module
     // ("What is AI") is PDF media — every other band opens on a video. That matters because the
@@ -1597,11 +1601,14 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
       if (om.ok) {
         const follow = (om.cta && /Take quiz/i.test(om.cta)) ? { ok: true, hit: om.card }
           : await waitFresh((x) => (x.btns || []).some(b => /Take quiz/i.test(b)), 30000);
-        const cta23 = follow.ok ? (follow.hit.btns || []).find(b => /Take quiz/i.test(b)) : null;
+        // the follow-up can land before waitFresh starts reading (another leg's late reply — the video survey — arriving
+        // in between): tapAndWait finds a button on any recent reply, so fall back to the label (bd-kbo9h0.31.20)
+        const cta23 = follow.ok ? (follow.hit.btns || []).find(b => /Take quiz/i.test(b)) : (want('T23') ? '📝 Take quiz' : null);
         const k23 = cta23 ? answerKey(title) : null;
         if (cta23 && k23 && k23.questions && k23.questions.length) {
-          await api.freshReset(); await api.tapAndWait(cta23, 60000);
-          t23run = await takeQuiz(k23);
+          await api.freshReset();
+          const tapped = await api.tapAndWait(cta23, 60000).then(() => true, () => false);
+          if (tapped) t23run = await takeQuiz(k23);
         }
       }
     }
@@ -1672,19 +1679,25 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     const OPTION_DESC_MAX = 72;
     const seenQs = renderedQuestions;
     const firstLine = (b) => String(b || '').split('\n').map(l => l.trim()).find(l => l && !/^Q\d+\/\d+$/.test(l)) || '';
-    const findEntry = (q) => { const w = norm(firstLine(q.body)); for (const k of allKeys) { const e = (k.questions || []).find(x => norm(x.q) === w || norm(x.q).startsWith(w.slice(0, 60)) || w.startsWith(norm(x.q).slice(0, 60))); if (e) return e; } return null; };
+    // the question's own line (questionLineOf), never the "Module check · Q1/2" header or the feedback merged above it —
+    // matching the header found no key entry, so T23 judged nothing and recorded BLOCKED every run (bd-kbo9h0.31.20)
+    const findEntry = (q) => { const w = norm(questionLineOf(q.body) || firstLine(q.body)); for (const k of allKeys) { const e = (k.questions || []).find(x => norm(x.q) === w || norm(x.q).startsWith(w.slice(0, 60)) || w.startsWith(norm(x.q).slice(0, 60))); if (e) return e; } return null; };
     const judged = [];
     for (const q of seenQs) {
       const e = findEntry(q); const longs = ((e && e.options) || []).filter(o => [...String(o)].length > OPTION_DESC_MAX);
       for (const o of longs) {
+        // "can still be chosen": the lettered line's letter is a row of the list (bd-kbo9h0.31.20)
+        const line = String(q.body || '').split('\n').map(l => l.trim()).find(l => l.includes(String(o).trim())) || '';
+        const letter = (/^([A-J])[.)]\s/.exec(line) || [])[1] || null;
         judged.push({ q: q.q, optionLen: [...String(o)].length, writtenOutInBody: String(q.body || '').includes(String(o).trim()),
-                      anyRowTruncated: (q.rows || []).some(r => /[\u2026]$|\.\.\.$/.test(r.desc || '')), option: String(o).slice(0, 70) });
+                      anyRowTruncated: (q.rows || []).some(r => /[\u2026]$|\.\.\.$/.test(r.desc || '')), option: String(o).slice(0, 70),
+                      letter, choosable: !!letter && (q.rows || []).some(r => r.title === letter) });
       }
     }
     const longestRow = seenQs.reduce((mx, q) => Math.max(mx, ...(q.rows || []).map(r => [...(r.desc || '')].length), 0), 0);
     rec('T23', 'A very long answer option is shown in full, not cut off',
         ...(judged.length
-            ? V(judged.every(x => x.writtenOutInBody && !x.anyRowTruncated), { questionsSeen: seenQs.length, longOptions: judged })
+            ? V(judged.every(x => x.writtenOutInBody && !x.anyRowTruncated && x.choosable), { questionsSeen: seenQs.length, longOptions: judged })
             : ['BLOCKED', { reason: 'none of the questions served this run has an option longer than ' + OPTION_DESC_MAX + ' code points, so the long-option path was never exercised',
                             questionsSeen: seenQs.length, keysLoaded: allKeys.length, longestRowDescription: longestRow }]), t() - s);
   }
@@ -2435,17 +2448,15 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     else rec('T999', N999, ...V(typed.length > 0 && (!stepBtns || replyBtns), ev), t() - s);
   }
 
-  // ── T758 / T703 — an unknown phone's /quiz (guest home) and STOP (family phone binding) ───────────────────
+  // ── T758 — an unknown phone's /quiz (guest home). T703 (STOP) is niete_family_phone.cjs's (bd-kbo9h0.31.20) ──
   // student-ingress guestVerdict → student-quiz open → web-quiz-guest-home offer: needs web_quiz_hub,
   // web_quiz_identity_canon, web_quiz_phone_bind, web_quiz_guest_home, WQ_TOMB_SALT and a portal base + token
   // secret, and the student door (STUDENT_MODE_ENABLED). quiz_first_door is held off (it answers an unknown phone's
   // /quiz before the guest verdict). Each run uses fresh random phones: the guest reply cap lives in Redis.
-  if (want('T758', 'T703')) {
+  if (want('T758')) {
     const N758 = 'With web_quiz_guest_home on, /quiz from a phone the bot does not know gets one guest reply';
-    const N703 = 'With web_quiz_phone_bind on, STOP removes every child\'s place from the phone and gets one reply';
     if (!canFlip6()) {
       if (want('T758')) rec('T758', N758, 'BLOCKED', { reason: 'GLOBAL_SWITCH: the web_quiz_* switches are flipped only on the run\'s own local database (E2E_LOCAL_DB=1)' }, 0);
-      if (want('T703')) rec('T703', N703, 'BLOCKED', { reason: 'GLOBAL_SWITCH: the web_quiz_* switches are flipped only on the run\'s own local database (E2E_LOCAL_DB=1)' }, 0);
     } else {
       const { url, key } = DBT6.dbCreds();
       const H = { apikey: key, Authorization: `Bearer ${key}` };
@@ -2500,19 +2511,6 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
           else if (lane.message_ledger === false || lane.child_phone_bindings === false) rec('T758', N758, 'BLOCKED', { reason: 'every WhatsApp Then step checked and right; "counted once on the send ledger as a guest reply" and "no saved place written" cannot be read: ' + LANE_GAP, ...ev }, t() - s);
           else rec('T758', N758, ...V(ledgerOk && binds0 === binds1, ev), t() - s);
         }
-        if (want('T703')) {
-          s = t();
-          if (lane.child_phone_bindings === false) { rec('T703', N703, 'BLOCKED', { reason: LANE_GAP + '; with no bindings table the binder cannot answer "stop" at all', lane }, 0); }
-          else {
-          const nothing = await ask6(api.as(randPhone6()), 'stop', 9000);
-          const nothingOk = nothing.length === 1 && /Nothing was saved for this phone/.test(String(nothing[0].txt || ''));
-          const ev = { unknownPhoneNothingSaved: brief6(nothing) };
-          if (harness) rec('T703', N703, 'BLOCKED', { ...harness, ...ev }, t() - s);
-          else if (!nothingOk) rec('T703', N703, 'FAIL', ev, t() - s);
-          else rec('T703', N703, 'BLOCKED', { reason: 'the "nothing saved" reply was checked and right; erasing a saved place needs a JUGNU- code minted by a child\'s '
-            + 'web page (the lane serves none), and the teacher-phone and mid-quiz cases need that saved state too; unit: web-quiz-bind.service tests', ...ev }, t() - s);
-          }
-        }
       } finally {
         await api.restoreAppSettings({ settleMs: 0 });
         if (restarted && restarted.ok) await restart6({});
@@ -2520,10 +2518,28 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     }
   }
 
+  // ── the family phone binding — T700–T707, T757 (bd-kbo9h0.31.20): the page's JUGNU- code seeded as the page writes it,
+  // the family's side driven through the bot (niete_family_phone.cjs). Its ids are its own; nothing else here records them.
+  // each id is named on its own so the coverage gate (check-scenario-coverage RECORDED_ID_RE) sees the driver that records it
+  if (want('T700') || want('T701') || want('T702') || want('T703') || want('T704') || want('T705') || want('T706') || want('T707') || want('T757')) await require('../niete_family_phone.cjs').run({ api, rec, want, sleep, t, lang, dbJson, canFlip: canFlip6, DBT: DBT6, SC: SC6,
+    restart: restart6, flipAll: flipAll6, brief: brief6, collect: collect6, GATE_SETTLE, LANE_BASE });
+
+  // ── a recording held for its subject (T966 list, T967 Flow) and a class quiz code sent again mid-quiz (T998) —
+  // the held row and the join lock seeded as the bot writes them (niete_quiz_held_reuse.cjs, bd-kbo9h0.31.20)
+  if (want('T966') || want('T967') || want('T998')) await require('../niete_quiz_held_reuse.cjs').run({ api, rec, want, sleep, t, dbJson,
+    canFlip: canFlip6, DBT: DBT6, SC: SC6, restart: restart6, flipAll: flipAll6, brief: brief6, collect: collect6 });
+
+  // ── the teacher's "same child?" join queue (T754 T755 T756 T939): the bot's own queue routes, which the portal only
+  // forwards, on a roster and chat children seeded into the run's database (niete_join_queue.cjs, bd-kbo9h0.31.20)
+  if (want('T754') || want('T755') || want('T756') || want('T939')) await require('../niete_join_queue.cjs').run({ api, rec, want, t,
+    canFlip: canFlip6, DBT: DBT6, SC: SC6, restart: restart6, flipAll: flipAll6, GATE_SETTLE });
+
   // ── recorded BLOCKED: what each needs that this lane cannot do ─────────────────────────────────────────
   {
     const PORTAL = 'its Then steps are on a portal page or a portal API route, and the mock lane runs only the bot and the worker (no dashboard/portal process)';
-    const CHILD_WEB = 'its Then steps are on the child\'s web quiz / hub page (web-quiz-internal.routes behind the portal), which the mock lane does not serve';
+    // The child's page is a view over the bot's /api/internal/wq routes, which the lane's bot DOES serve (T700–T707 and
+    // T754–T756 drive them, bd-kbo9h0.31.20); what these still lack is a driver that plays those calls and the seed each needs.
+    const CHILD_WEB = 'its Then steps are read off the child\'s web page, whose server half is the bot\'s /api/internal/wq routes (served by the lane\'s bot); no driver plays these calls yet';
     const JOB = (j) => 'it is decided by ' + j + ', which the mock lane has no lever to run or to move the clock for';
     const b6 = (id, name, reason) => { if (want(id)) rec(id, name, 'BLOCKED', { reason }, 0); };
     b6('T250', 'An expired or altered training link starts nothing and tells me how to get a new one', PORTAL + ' (/t/:token, portal-link.routes.js); unit: tests/training/web-training-portal-link.test.js');
@@ -2533,18 +2549,7 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     b6('T855', 'With web_quiz_challenge_story on, a story tapped on the Story Time shelf is the story the child plays', CHILD_WEB + '; unit: challenge-story-serve.test.js');
     b6('T698', 'With web_quiz_identity_canon on, a child merged into a class-list child is known by that child\'s id', 'it is a server-side id fold for hub links and sessions (canonicalStudentIds) with no WhatsApp message to observe; ' + CHILD_WEB);
     b6('T699', 'With web_quiz_identity_canon on, a new name typed again on the same phone for the same teacher is the same child', 'the name is typed on the child\'s web quiz page; ' + CHILD_WEB);
-    b6('T700', 'A family phone binding is erased, never kept, when it is undone, stopped or expires', 'a binding is made only from a JUGNU- code a child\'s web page mints, and "undone on the page" is a page action; ' + CHILD_WEB);
-    b6('T701', 'With web_quiz_phone_bind on, a family\'s "JUGNU-" message saves the child\'s place and gets one reply', 'the JUGNU- code is minted by the child\'s web page (child_bind_codes) less than an hour before; ' + CHILD_WEB);
-    b6('T702', 'With web_quiz_phone_bind on, a code is refused for a teacher\'s phone, a full phone, or a stale code', 'each case needs a JUGNU- code minted by the child\'s web page and phones already holding saved places; ' + CHILD_WEB);
-    b6('T704', 'With web_quiz_phone_bind on, /quiz opens the same children the door counts', 'needs a phone holding a saved place, made only from a page-minted JUGNU- code; ' + CHILD_WEB);
-    b6('T705', 'With web_quiz_phone_bind on, a family phone gets at most 8 service replies in one Pakistan day', 'needs 8 binder replies already counted today on one phone, i.e. eight page-minted codes or saved places; ' + CHILD_WEB);
-    b6('T706', 'With web_quiz_phone_bind on, the STOP reply says only that the phone was removed', 'needs a phone holding a saved place, made only from a page-minted JUGNU- code; ' + CHILD_WEB);
-    b6('T707', 'With web_quiz_phone_bind on, a JUGNU- code or STOP from an unknown phone keeps the phone key off the decision log', 'its Then step is a field of the bot\'s structured decision log (ingress.decision), which the lane\'s driver does not read');
-    b6('T754', 'With web_quiz_identity_canon on, my "same child?" queue pairs a chat child with one child on my class list', 'the "same child?" queue is a portal class-tab page; ' + PORTAL);
-    b6('T755', 'Only my tap joins a child, once, and I can undo it', 'the "Same child" / "Undo" taps are on the portal class tab; ' + PORTAL);
-    b6('T756', '"Link this class\'s quiz codes" binds only my unbound codes to my own class', 'the "Link this class\'s quiz codes" tap is on the portal; ' + PORTAL);
     b6('T938', 'A tap in my "same child?" queue answers from my kept queue, without working the queue out again', 'the queue and its taps are on the portal class tab; ' + PORTAL);
-    b6('T939', 'The automatic join never undoes my "Different", and a child I joined still holds back their look-alike', 'the queue taps are on the portal, and the automatic join is a server sweep the lane does not run; ' + PORTAL);
     b6('T940', 'While my "same child?" tab is open, my kept queue stays ready for my next tap, for up to an hour', 'portal tab timing over ten minutes to an hour; ' + PORTAL);
     b6('T941', 'My kept "same child?" queue waits half an hour for my tap, and a configured test teacher\'s taps never hold a tier', 'portal tab timing over 25 minutes; ' + PORTAL);
     b6('T964', 'The hub\'s lantern names the story of the tile under it', 'the lantern is on the child\'s hub page; ' + CHILD_WEB);
@@ -2553,7 +2558,6 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     b6('T852', 'With web_quiz_challenge_clip_warm on, released passages and next week\'s are ready before a child taps', JOB('the first sweep tick after boot (clip warm), with passages released on chosen days') + '; it also records TTS clips the lane\'s cassettes do not hold');
     b6('T853', 'With web_quiz_challenge_clip_warm on, a clip already in the store is not made again', JOB('the clip warm job run twice on one Pakistan day') + ' — no sweep() lever for it');
     b6('T854', 'With web_quiz_challenge_clip_warm on, the job never records more than a child\'s first taps could', JOB('the clip warm job against a per-process recording limit') + ' — no sweep() lever for it');
-    b6('T757', 'A saved place on a family phone ends on the 31 March that closes its school year', JOB('the daily binding-expiry job at 31 March 23:59:59 PKT') + ', and the saved place itself needs a page-minted JUGNU- code');
     b6('T839', 'A child called in the class round plays the tap games as themself, and the runs say so', 'the class round ("Hold to call the next child", the tap games, "Done ✓") is played on the teacher\'s portal page and the child\'s web games; ' + PORTAL);
     b6('T840', 'Outside an open round turn a round link or claim stores nothing, and my phone stays practice', 'round turn links and challenge tokens are redeemed by the child\'s web page; ' + CHILD_WEB);
     b6('T856', 'A paused class round\'s card on my class tab says where it stopped', 'the round card is on the portal class tab; ' + PORTAL);
@@ -2561,13 +2565,10 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     b6('T923', 'A run that comes by the class link inside my class\'s open week is stored in the class-week sample', 'the run is served to the child\'s web game from the class link; ' + CHILD_WEB);
     b6('T921', 'The term\'s class round draw is refused when the school break list is missing or a class week falls in a break', 'the draw is an operator script run with a term plan and window, not a chat step; no lever on this lane runs it');
     b6('T922', 'A drawn class\'s teacher invitation needs the operator\'s dated go for this term', 'needs a class drawn by the operator\'s term draw (not run on this lane) before any invitation can be sent');
-    b6('T937', 'With web_quiz_events_v2 on, my Undo of a child\'s saved place is counted like the family\'s own undo', 'the "Undo" beside "Saved on WhatsApp ✓" is on the portal class tab, and a saved place needs a page-minted JUGNU- code; ' + PORTAL);
+    b6('T937', 'With web_quiz_events_v2 on, my Undo of a child\'s saved place is counted like the family\'s own undo', 'the "Undo" is the Jugnu tab\'s POST /api/internal/tr/unbind/:token, which the lane\'s bot serves; not driven yet: it needs a signed teacher-report token and a child on my class list with a saved place (the saved place itself is now seedable, see niete_family_phone.cjs)');
     b6('T870', 'A child\'s round game ends with the phone handed back, and a resumed turn shows the game played done', 'the end card and the trail are on the child\'s web game inside the portal class round; ' + PORTAL);
     b6('T963', 'A read that was not a reading earns no sticker on my card and nothing in my Book', 'the read result card and the Book are on the child\'s web page; ' + CHILD_WEB);
-    b6('T966', 'A recording held for its subject is listed as under review and tapping it makes no quiz', 'needs a recorded lesson of a held subject (Islamiat) on the driver whose quiz the offer skipped; the lane seeds no recorded-lesson transcript, and making one needs the transcription and digest calls its cassettes do not hold. Unit: tests/quiz/transcript-quiz-subject-held.test.js');
-    b6('T967', 'In the /quiz Flow a recording held for its subject offers nothing to make', 'needs a recorded lesson of a held subject on the driver (as T966), which the lane does not seed');
     b6('T968', '/quiz lists a lesson plan I read in the teacher app', 'needs a lesson-plan open recorded by the teacher app (lp-app-opens.store), which is written by the portal\'s app route the lane does not run');
-    b6('T998', 'A child who sends the class quiz code again mid-quiz gets the same quiz back, not a new one', 'needs a class quiz share link minted for a quiz on the driver and a child more than a minute into it; the lane has no sent class quiz at this point and the minute wait is not clock-movable. Unit: tests/quiz/video-quiz-reuse-open-run.test.js');
     b6('T943', 'With the one-tap send on, the quiz I am handed carries one tap to my class group', 'needs a quiz PDF hand-out on the driver (a recorded lesson\'s quiz, a library quiz send, or the six-hour nudge), none of which this block can make without the recorded-lesson cassettes. Unit: bot/tests/qfix-forward/forward-messages.test.js');
     b6('T944', 'In Urdu, the message my class reads says کوئز, never a Latin word', 'needs an Urdu quiz hand-out on the driver (as T943). Unit: bot/tests/qfix-forward/forward-urdu-words.test.js');
     b6('T945', 'The quiz message I send again from my quiz home is in one language, the quiz\'s', 'the resend is from the portal quiz home or the one-tap link route (teacher-home.send.js); ' + PORTAL);

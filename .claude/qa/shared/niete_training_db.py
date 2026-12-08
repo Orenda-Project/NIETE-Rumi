@@ -540,8 +540,14 @@ def cmd_seed_class_quiz(creds, a):
     # video-quiz.service quizForVideo finds when a child picks that video from the library (training T96).
     vq_video = None
     if getattr(a, "video_quiz", False):
-        v = _get(creds, "student_videos", "migration_status=eq.done&r2_url=not.is.null&select=id,grade,subject,clean_title&order=id&limit=1") or []
-        if not v: sys.exit("--video-quiz: no migrated student_videos row on this database")
+        # --video-like: the video a driver picks in the /videos Flow by its title (T59/T60 pick "Renewable…"), else the first
+        # the /videos Flow lists only live videos (superseded_by NULL) of one grade and subject: match the same row
+        like = getattr(a, "video_like", None)
+        flt = "&clean_title=ilike.*%s*&superseded_by=is.null" % urllib.parse.quote(like, safe="") if like else ""
+        if like and getattr(a, "video_grade", None): flt += "&grade=eq.%s" % urllib.parse.quote(a.video_grade, safe="")
+        if like and getattr(a, "video_subject", None): flt += "&subject=ilike.%s" % urllib.parse.quote(a.video_subject, safe="")
+        v = _get(creds, "student_videos", "migration_status=eq.done&r2_url=not.is.null%s&select=id,grade,subject,clean_title&order=id&limit=1" % flt) or []
+        if not v: sys.exit("--video-quiz: no migrated student_videos row%s on this database" % (" titled like %r" % like if like else ""))
         vq_video = v[0]
         body["quiz_source"] = "video"; body["video_id"] = vq_video["id"]
     if not a.yes_write:
@@ -984,6 +990,9 @@ def main():
     scq.add_argument("--with-video", action="store_true", dest="with_video", help="the share code carries a lesson video that goes first (T96)")
     scq.add_argument("--report-sent", action="store_true", dest="report_sent", help="the class report is already out (T97's late finisher)")
     scq.add_argument("--video-quiz", action="store_true", dest="video_quiz", help="the quiz belongs to a library video (quiz_source video) — T96's library clause")
+    scq.add_argument("--video-like", dest="video_like", help="with --video-quiz: the library video whose title contains this (T59/T60 pick it in /videos)")
+    scq.add_argument("--video-grade", dest="video_grade", help="with --video-like: the video's grade as stored (e.g. 4)")
+    scq.add_argument("--video-subject", dest="video_subject", help="with --video-like: the video's subject (e.g. Science)")
     scq.add_argument("--media-language", action="store_true", dest="media_language", help="stamp media.language on every row, as a generated quiz has it (language LANG44)")
     # seed-lp-download: a lesson plan the driver "took today" (niete_lp_downloads status sent, the exact served
     # version that has a slide script) so /quiz lists it "From lesson plan" with no quiz yet (T64/T65/T67).
