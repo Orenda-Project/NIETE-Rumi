@@ -84,7 +84,7 @@ function Box({ kind, name, number, word, pill, line, to, wide = false }: {
  * The overview card. `ov` absent (an older server, or not loaded): every number is "—". `link(kind)` is the box's page,
  * carrying the period and the level.
  */
-export function OverviewCard({ ov, scores, period, link, countsOnly = false }: {
+export function OverviewCard({ ov, scores, period, link, countsOnly = false, principals = 0 }: {
   ov: Overview | null | undefined;
   scores: Partial<Record<"dc" | "coach", Pick<SchoolScores, "count" | "makers"> & Partial<SchoolScores>>> | null | undefined;
   period: PeriodKey;
@@ -92,6 +92,8 @@ export function OverviewCard({ ov, scores, period, link, countsOnly = false }: {
   link?: (kind: BoxKind) => string;
   /** bd-33wxxi.3 — a principal's My school (#55 Q1): the DC and Coach boxes show how many and by how many teachers, never an average. */
   countsOnly?: boolean;
+  /** bd-e6gbqj — how many of the teachers are principals (GB, where principals teach); 0 or absent says nothing. */
+  principals?: number;
 }) {
   const C = useCopy(SCHOOL_CARD);
   const n = ov?.teachers ?? null;
@@ -111,6 +113,7 @@ export function OverviewCard({ ov, scores, period, link, countsOnly = false }: {
       </b>
       <span className="text-[17px] font-semibold leading-[1.3] text-[#1d2025] rtl:leading-[1.8]">{C.usedNiete[period]}</span>
       {ov && n != null && <span className="text-[14px] font-semibold text-[#6b7280] rtl:leading-[1.8]">{C.usedBefore[period](ov.active.prev, n)}</span>}
+      {ov && n != null && principals > 0 && <span data-testid="incl-principals" className="text-[14px] font-semibold text-[#6b7280] rtl:leading-[1.8]">{C.inclPrincipals(principals)}</span>}
       {ov && ov.active.now === 0 && <span data-testid="no-use-yet" className="mt-1 text-[15px] leading-[1.4] text-[#1d2025] rtl:leading-[1.9]">{C.noUseYet[period]}</span>}
       {/* "· tap a box for details" only when the boxes open a page (not on a principal's My school, bd-33wxxi.3) */}
       {n != null && link && <span className="mt-2.5 text-[13px] font-semibold text-[#6b7280] rtl:leading-[1.8]">{C.acrossTap[period](n)}</span>}
@@ -160,7 +163,11 @@ function TableRow({ t, to, state, none }: { t: CardTeacher; to: string; state: u
       className={`${TABLE_COLS} min-h-[56px] border-t border-[#f0f1f3] ${ROW_TAP}`}>
       <span className="flex min-w-0 items-center gap-1">
         {!none && t.star ? <Star data-star="1" className="h-3 w-3 shrink-0 fill-[#33374a] text-[#33374a]" aria-hidden="true" /> : null}
-        <span dir="auto" className={`truncate text-[15px] leading-[1.3] ${none ? "font-medium text-[#9ca3af]" : "font-semibold text-[#1d2025]"}`}>{t.name}</span>
+        <span className="flex min-w-0 flex-col">
+          <span dir="auto" className={`truncate text-[15px] leading-[1.3] ${none ? "font-medium text-[#9ca3af]" : "font-semibold text-[#1d2025]"}`}>{t.name}</span>
+          {/* bd-e6gbqj — a principal who teaches (GB) is a row of the table, so the row says her role */}
+          {t.isPrincipal && <span data-testid="row-principal-tag" aria-hidden="true" className="truncate text-[12px] font-semibold leading-[1.3] text-[#6b7280] rtl:leading-[1.7]">{P.rolePrincipal}</span>}
+        </span>
         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#c4c8cf] rtl:rotate-180" aria-hidden="true" />
       </span>
       {CARD_FEATURES.map((f) => {
