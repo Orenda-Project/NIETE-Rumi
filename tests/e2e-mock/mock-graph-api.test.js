@@ -357,6 +357,13 @@ describe('mock-graph-api: a scripted send refusal (bd-kbo9h0.31.22)', () => {
     expect((await get('/signals')).items.map((s) => s.emoji)).toEqual(['🙏']);
     expect((await get('/refuse')).items).toEqual([]);
   });
+  test('a reaction refusal can name its emoji, so the receipt 👍 still goes and only the acknowledgement is refused', async () => {
+    await post('/refuse', { kind: 'reaction', emoji: '🙏', times: 1 });
+    expect((await post(`/v21.0/${PH}/messages`, reaction('923000000001', '👍'))).status).toBe(200);
+    expect((await post(`/v21.0/${PH}/messages`, reaction('923000000001', '🙏'))).status).toBe(500);
+    expect((await post(`/v21.0/${PH}/messages`, reaction('923000000001', '🙏'))).status).toBe(200);
+    expect((await get('/signals')).items.map((s) => s.emoji)).toEqual(['👍', '🙏']);
+  });
   test('a message refusal matches on type and interactive kind, and leaves other sends alone', async () => {
     await post('/refuse', { kind: 'message', type: 'interactive', interactive: 'list', times: 2, code: 131000, status: 500 });
     const t = await post(`/v21.0/${PH}/messages`, text('still fine'));

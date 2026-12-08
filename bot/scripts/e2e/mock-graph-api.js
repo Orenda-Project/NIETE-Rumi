@@ -161,13 +161,14 @@ function createMockGraphApi(opts = {}) {
   const phoneNumberId = opts.phoneNumberId || process.env.PHONE_NUMBER_ID || 'e2e-local';
   const botUrl = (opts.botUrl || process.env.MOCK_BOT_URL || 'http://127.0.0.1:3100').replace(/\/+$/, '');
   const state = { seq: 0, outbox: [], signals: 0, signalLog: [], media: new Map(), mediaSeq: 0, refusals: [], refused: 0 };
-  // Scripted send refusals (bd-kbo9h0.31.22): POST /refuse arms {kind: 'reaction'|'message', to?, type?, interactive?,
+  // Scripted send refusals (bd-kbo9h0.31.22): POST /refuse arms {kind: 'reaction'|'message', to?, type?, interactive?, emoji?,
   // times, code?, status?, message?}. A matching send is answered with Meta's error shape and goes nowhere — the
   // scenarios "when the 🙏 cannot be sent…" and "when WhatsApp refuses the list…" need a send that fails.
   const refusalFor = (p) => {
     const kind = p && p.type === 'reaction' ? 'reaction' : isSignal(p) ? 'signal' : 'message';   // read/typing are never refused
     const r = state.refusals.find((x) => x.times > 0 && (x.kind || 'message') === kind && (!x.to || x.to === (p && p.to))
-      && (!x.type || x.type === (p && p.type)) && (!x.interactive || x.interactive === (p && p.interactive && p.interactive.type)));
+      && (!x.type || x.type === (p && p.type)) && (!x.interactive || x.interactive === (p && p.interactive && p.interactive.type))
+      && (!x.emoji || x.emoji === (p && p.reaction && p.reaction.emoji)));
     if (!r) return null;
     r.times -= 1; state.refused += 1;
     state.refusals = state.refusals.filter((x) => x.times > 0);
@@ -283,7 +284,7 @@ function createMockGraphApi(opts = {}) {
       if (req.method === 'POST' && u.pathname === '/refuse') {
         const b = await readBody(req);
         if (b.clear) { state.refusals = []; return json(res, 200, { ok: true, items: [] }); }
-        const r = { kind: b.kind === 'reaction' ? 'reaction' : 'message', to: b.to || null, type: b.type || null, interactive: b.interactive || null,
+        const r = { kind: b.kind === 'reaction' ? 'reaction' : 'message', to: b.to || null, type: b.type || null, interactive: b.interactive || null, emoji: b.emoji || null,
           times: Math.max(1, Number(b.times) || 1), code: Number(b.code) || 131000, status: Number(b.status) || 500,
           message: b.message || '(#131000) Something went wrong' };
         state.refusals.push(r);
