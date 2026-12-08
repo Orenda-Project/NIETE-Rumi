@@ -40,3 +40,14 @@ Feature: Teacher digital coaching and coach visits
     And demo teacher 03000000911 is signed in
     When she opens /portal/teacher/coaching/new?recording=whatsapp
     Then the one screen opens on "Start DC observation"
+
+  # bd-o15qnr.55 (queue #363) — a teacher's Digital Coaching take recorded on a COACH's phone now starts tied to a
+  # Digital Coaching visit, so it is never listed as a recording with no teacher. Written by hand (@draft): the web
+  # driver cannot hold a recording on the phone yet.
+  @NYU04 @draft
+  Scenario: Coach phone: a teacher's Digital Coaching take is kept as a Digital Coaching recording, not as one with no teacher
+    Given the teacher app v2 is on and the coach app v2 is on for this phone's owner
+    And demo coach 03000000901 is signed in
+    When a teacher's Digital Coaching take is recorded on her phone and stopped before it is sent
+    Then the kept copy on the phone is tied to a Digital Coaching visit
+    And her Observe page does not list it as "Recording, no teacher"

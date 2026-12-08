@@ -187,7 +187,9 @@ describe("a coach copy kept with no visit (before 25 Nov): unlinked, never reope
     expect(row).toHaveTextContent("Unlinked");
     fireEvent.click(row);
     const tray = await screen.findByRole("dialog");
-    expect(within(tray).getByText(/Unlinked recording from/)).toBeInTheDocument();
+    // bd-o15qnr.55: the tray says whose and when, where the copy stands and when it leaves the phone
+    expect(within(tray).getByText(/Ayesha Bibi · /)).toBeInTheDocument();
+    expect(within(tray).getByText(/Not linked to a visit\. A copy goes to the Rumi team when there is internet\. It leaves this phone on /)).toBeInTheDocument();
     expect(await within(tray).findByTestId("unlinked-player")).toBeInTheDocument();
   });
 });
@@ -201,12 +203,12 @@ describe("copies kept by the old recorder (before 25 Nov 22:52)", () => {
   const oldCopy = (id: string, who: Parameters<typeof rememberRecording>[1] | null) => {
     if (who) rememberRecording(id, who);
     kept.list.push({
-      meta: { id, mimeType: "audio/webm;codecs=opus", startedAt: "2026-11-25T04:38:00Z", elapsedMs: 30 * MIN, ext: ".webm", finished: false },
+      meta: { id, mimeType: "audio/webm;codecs=opus", startedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(), elapsedMs: 30 * MIN, ext: ".webm", finished: false },
       blob: new Blob(["old"], { type: "audio/webm" }), nextSeq: 360, parts: 1, beats: [],
     });
   };
 
-  it("found and listed: 'Unlinked recording from 09:38', Save to phone and Send as the teacher's observation", async () => {
+  it("found and listed: 'Unlinked', its tray, Save to phone and Send as the teacher's observation", async () => {
     oldCopy("rec-aqila", { teacherExtId: AYESHA, schoolExtId: "niete:110", teacherName: "Aqila" });
     L.createSchedule.mockResolvedValue({ success: true, id: V3 });
     renderAt("/portal/coach/observe");
@@ -215,7 +217,7 @@ describe("copies kept by the old recorder (before 25 Nov 22:52)", () => {
     expect(row).toHaveTextContent("30 min");
     fireEvent.click(row);
     const tray = await screen.findByRole("dialog");
-    expect(within(tray).getByText("Unlinked recording from 09:38")).toBeInTheDocument();
+    expect(within(tray).getByText(/Aqila · /)).toBeInTheDocument();
     expect(await within(tray).findByRole("button", { name: "Save to phone" })).toBeInTheDocument();
     fireEvent.click(within(tray).getByRole("button", { name: "Send as Aqila’s observation" }));
     expect(await screen.findByText("check and send")).toBeInTheDocument();
@@ -227,6 +229,7 @@ describe("copies kept by the old recorder (before 25 Nov 22:52)", () => {
     oldCopy("rec-nobody", null);
     renderAt("/portal/coach/observe");
     const row = await within(await screen.findByTestId("needs-you")).findByRole("button", { name: /Unlinked/ });
+    expect(row).toHaveTextContent("Recording, no teacher"); // bd-o15qnr.55: never a bare dash
     fireEvent.click(row);
     const tray = await screen.findByRole("dialog");
     expect(await within(tray).findByRole("button", { name: "Save to phone" })).toBeInTheDocument();
