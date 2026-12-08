@@ -132,6 +132,434 @@ async function apiStatus(page, ctx, p) { return (await page.request.get(ctx.base
 const M = require('./lessons-own612.cjs')({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan, madeOr, stepOf, T });
 const GOAL = require('./lessons-goal.cjs')({ L, OWN, okBtn, walkToCheck, makePlan, outcomesOr });
 
+// ── her own finished plan, for the scenarios that start from one (bd-kbo9h0.31.24) ─────────────────────────────────────
+// A grades 1–5 plan of hers is made through the product on K5_DAYS[3] with the recorded answers RATE01 uses (the same
+// answers again open the plan she already has); a grades 6–12 one on the demo Grade 9 Biology lesson (OWN16's answers).
+// Each returns { made, row, blocked } as makeAndWait does, and leaves the page on the plan's viewer, opened from its
+// waiting screen. Change rows a scenario adds under it are taken back by dropChanges.
+const OWN_K5_DAY = K5_DAYS[3];
+async function k5Own(page, ctx, done) { return M.k5Plan(page, ctx, OWN_K5_DAY, {}, null, done); }
+async function g612Own(page, ctx, done) {
+  await L.go(page, ctx, G9_OWN);
+  await page.getByTestId('own-pg-from').waitFor({ timeout: 15000 }).catch(() => {});
+  await walkToCheck(page);
+  return M.makeAndWait(page, ctx, done);
+}
+const dropChanges = (ctx, rootId) => ctx.sql('delete from niete_lp612_own_plans where parent_own_id = ' + L.q(rootId));
+// her plan's change rows must be none for "2 left": a change another scenario left is taken back first
+async function freshOwn(page, ctx, make, done) {
+  const r = await make(page, ctx, done);
+  if (r.blocked || !r.row) return r;
+  const n = Number(await ctx.sql('select count(*) from niete_lp612_own_plans where parent_own_id = ' + L.q(r.row.id)));
+  if (n) { await dropChanges(ctx, r.row.id); await L.go(page, ctx, r.made.at); await L.waitText(page, /Download PDF/, 60000); }
+  return r;
+}
+const entry = (page) => page.getByTestId('own-change-entry');
+// the change page at 360 px: the parts, the words box and the button, each wholly inside the first screen
+async function onFirstScreen(page, sels) {
+  return page.evaluate((s) => s.map((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return { sel, missing: true };
+    const r = el.getBoundingClientRect();
+    return { sel, top: Math.round(r.top), bottom: Math.round(r.bottom), in: r.top >= 0 && r.bottom <= window.innerHeight };
+  }), sels);
+}
+const focusedIsBox = (page) => page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-testid') === 'own-change-text');
+
+const OWNCH = [
+  { id: 'OWNCH01', title: 'Her own plan shows "Change this plan" first, marked out, above the section cards',
+    run: asTeacher({}, async (page, ctx) => {
+      const r = await freshOwn(page, ctx, k5Own, 'her plan reaches Preparing');
+      if (r.blocked) return { blocked: r.blocked };
+      const e = entry(page);
+      await e.waitFor({ timeout: 20000 });
+      L.expect((await e.innerText()).trim() === 'Change this plan (2 left)', 'the entry reads ' + JSON.stringify(await e.innerText()) + ', not "Change this plan (2 left)"');
+      const bg = await e.evaluate((el) => getComputedStyle(el).backgroundColor);
+      L.expect(bg === 'rgb(238, 242, 255)', 'the entry is not marked out in indigo (background ' + bg + ')');
+      // the section cards: each follows the entry and offers "Change this section (2 left)"
+      await page.locator('[data-testid^="own-sec-change-"]').first().waitFor({ timeout: 20000 });
+      const secs = await page.$$eval('[data-testid^="own-sec-change-"]', (as) => as.map((a) => a.innerText.trim()));
+      L.expect(secs.length >= 3 && secs.every((s) => s === 'Change this section (2 left)'), 'the section cards do not each offer "Change this section (2 left)": ' + JSON.stringify(secs));
+      const order = await page.evaluate(() => {
+        const en = document.querySelector('[data-testid="own-change-entry"]');
+        const cards = [...document.querySelectorAll('[data-testid^="own-sec-"]')].filter((c) => /^own-sec-[a-z_]+$/.test(c.getAttribute('data-testid')));
+        const prev = en.previousElementSibling;
+        return { cardsAfter: cards.every((c) => en.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), cards: cards.length,
+          prev: prev ? prev.innerText.replace(/\s+/g, ' ').slice(0, 60) : null };
+      });
+      L.expect(order.cards && order.cardsAfter, 'a section card comes before "Change this plan": ' + JSON.stringify(order));
+      L.expect(order.prev === null || !/Change this|own-sec/.test(order.prev), 'something other than the action row is above "Change this plan": ' + JSON.stringify(order.prev));
+      return { own: r.row.id, background: bg, sections: secs.length, above: order.prev };
+    }) },
+
+  { id: 'OWNCH02', title: 'Her own plan reopened from Recent or a lesson row still offers "Change this plan"',
+    run: asTeacher({}, async (page, ctx) => {
+      const r = await freshOwn(page, ctx, k5Own, 'her plan reaches Preparing');
+      if (r.blocked) return { blocked: r.blocked };
+      const root = r.row.id;
+      // one change made: a change row under her plan, ready, its file the plan's own (what a made change leaves)
+      const child = await ctx.sql('insert into niete_lp612_own_plans (user_id, segment_id, lesson_id, lang, template_version, answers, status, r2_key, '
+        + 'parent_own_id, edit_round, edit_request, completed_at) select user_id, segment_id, lesson_id, lang, template_version, answers, \'ready\', r2_key, id, 1, '
+        + '\'{"part":"you_do","text":"Let children do You Do in pairs"}\'::jsonb, now() from niete_lp612_own_plans where id = ' + L.q(root) + ' returning id');
+      try {
+        const title = (await L.bodyText(page)).split('\n').map((x) => x.trim()).find((x) => x && !/^(Home|Lesson Plans|Digital Coaching|Training|More)$/.test(x));
+        const seen = {};
+        // from Recent Lesson Plans
+        await L.go(page, ctx, '/portal/teacher/lessons');
+        await L.seeText(page, /Recent Lesson Plans/, 'Lesson Plans');
+        const recent = page.locator('main a').filter({ hasText: title }).first();
+        L.expect(await recent.count(), 'Recent Lesson Plans does not list her plan "' + title + '"');
+        await recent.click();
+        await entry(page).waitFor({ timeout: 30000 }).catch(() => {});
+        seen.recent = (await entry(page).count()) ? (await entry(page).innerText()).trim() : null;
+        L.expect(seen.recent === 'Change this plan (1 left)', 'reopened from Recent, her plan shows ' + JSON.stringify(seen.recent) + ', not "Change this plan (1 left)"');
+        // from its lesson's row (the chapter's lesson list: her own plan's row)
+        const day = new URL(ctx.baseUrl + OWN_K5_DAY).searchParams;
+        await L.go(page, ctx, '/portal/teacher/lessons/lessons?grade=' + day.get('grade') + '&subject=' + day.get('subject') + '&chapter=' + day.get('chapter'));
+        const row = page.locator('main a[href*="render="]').first();
+        await row.waitFor({ timeout: 15000 });
+        await row.click();
+        await entry(page).waitFor({ timeout: 30000 }).catch(() => {});
+        seen.row = (await entry(page).count()) ? (await entry(page).innerText()).trim() : null;
+        L.expect(seen.row === 'Change this plan (1 left)', 'reopened from its lesson row, her plan shows ' + JSON.stringify(seen.row) + ', not "Change this plan (1 left)"');
+        // an ordinary ready-made plan opened the same way (from Recent): no "Change this plan"
+        await L.go(page, ctx, '/portal/teacher/lessons');
+        const ready = page.locator('main a[href*="plan=k5"], main a[href*="plan=g612"]').filter({ hasNotText: title }).first();
+        L.expect(await ready.count(), 'Recent Lesson Plans lists no ready-made plan of hers');
+        await ready.click();
+        await L.viewerWait(page);
+        await page.waitForTimeout(1500);
+        L.expect(!(await entry(page).count()) && !/Change this plan/.test(await L.bodyText(page)), 'a ready-made plan shows "Change this plan"');
+        return { own: root, ...seen };
+      } finally { await ctx.sql('delete from niete_lp612_own_plans where id = ' + L.q(child)); }
+    }) },
+
+  { id: 'OWNCH03', title: 'In Urdu, Make my own is named «اپنا لیسن پلان بنائیں»',
+    run: asTeacher({}, async (page, ctx) => {
+      const NAME = 'اپنا لیسن پلان بنائیں';
+      const p = L.q(L.e164(L.DEMO.teacher));
+      const prev = await ctx.sql("select coalesce(preferred_language, '') from users where phone_number = " + p);
+      try {
+        await ctx.sql("update users set preferred_language = 'ur' where phone_number = " + p);
+        await L.go(page, ctx, '/portal/teacher/lessons');
+        const t = await L.seeText(page, new RegExp(NAME), 'Lesson Plans in Urdu', 20000);
+        const card = page.locator('main a').filter({ hasText: NAME }).first();
+        L.expect(await card.count(), 'the Make my own card does not read «' + NAME + '»: ' + JSON.stringify(t.slice(0, 200)));
+        await card.click();
+        await page.waitForURL(/pick=own|\/lessons\/own/, { timeout: 15000 });
+        await page.waitForTimeout(1500);
+        // the screen's heading: its name above the title (TeacherPage's crumb) or its title
+        const heads = await page.$$eval('[data-testid="page-crumb"], h1, h2', (els) => els.map((e) => e.innerText.trim()).filter(Boolean));
+        L.expect(heads.some((h) => h.includes(NAME)), 'Make my own\'s first screen\'s heading is not «' + NAME + '»: ' + JSON.stringify(heads));
+        return { at: L.pathOf(page), headings: heads.slice(0, 3) };
+      } finally { await ctx.sql('update users set preferred_language = ' + (prev ? L.q(prev) : 'null') + ' where phone_number = ' + p); }
+    }) },
+
+  { id: 'OWNCH04', title: 'Opening a plan never gets a "not found" answer from the notices',
+    run: asTeacher({}, async (page, ctx) => {
+      // The app's "she opened it" call is POST /api/portal/me/notices/lesson:<plan>/opened (teacher/notices tracker.settle),
+      // made for a plan the app follows. Each kind of plan is opened in the app first, then that call is made for it under
+      // her own session, exactly as the tracker makes it; its answer is the Then. Any call the app makes by itself is kept too.
+      const calls = [];
+      page.on('response', (res) => { if (/\/api\/portal\/me\/notices\/[^/]+\/opened$/.test(new URL(res.url()).pathname)) calls.push({ by: 'app', id: decodeURIComponent(new URL(res.url()).pathname.split('/')[5]), status: res.status() }); });
+      const tell = async (what, ref) => {
+        const r = await page.request.post(ctx.baseUrl + '/api/portal/me/notices/' + encodeURIComponent('lesson:' + ref) + '/opened');
+        const j = await r.json().catch(() => null);
+        calls.push({ by: 'driver', what, id: 'lesson:' + ref, status: r.status(), body: j });
+      };
+      await L.servePlanFiles(page, ctx);
+      // her own plan, from its waiting screen
+      const r = await k5Own(page, ctx, 'her plan reaches Preparing');
+      if (r.blocked) return { blocked: r.blocked };
+      await page.waitForTimeout(1500);
+      await tell('her own plan', r.row.id);
+      // a ready-made plan the worker already wrote (the second open is served from its cache), and the same plan as one she
+      // got on WhatsApp (a WhatsApp delivery row of hers for it, taken back after)
+      const g9 = await require('./teacher-lessons-viewer.cjs').openG9(page, ctx);
+      const done = () => 'checked: ' + calls.map((c) => c.what || c.id).join(', ') + ' answered ' + JSON.stringify(calls.map((c) => c.status));
+      if (g9.blocked) return { blocked: done() + '. Not provable here: ' + g9.blocked };
+      await require('./teacher-lessons-viewer.cjs').openG9(page, ctx);
+      await tell('a cached ready-made plan', g9.render);
+      const id = await T(ctx);
+      const del = await ctx.sql("insert into niete_lp612_deliveries (user_id, render_id, segment_id, lang, template_version, surface) select "
+        + L.q(id) + ', id, segment_id, lang, template_version, \'whatsapp\' from niete_lp612_renders where id = ' + L.q(g9.render) + ' returning id');
+      try {
+        await L.go(page, ctx, '/portal/teacher/lessons/preparing?' + new URL(ctx.baseUrl + g9.at).searchParams.toString());
+        await L.viewerWait(page);
+        await tell('a plan she got on WhatsApp', g9.render);
+      } finally { if (del) await ctx.sql('delete from niete_lp612_deliveries where id = ' + L.q(del)); }
+      const bad = calls.filter((c) => c.status !== 200 || (c.body && c.body.success === false));
+      L.expect(!bad.length, 'the "she opened it" call was not answered yes: ' + JSON.stringify(bad));
+      return { calls };
+    }) },
+
+  { id: 'OWNCH05', title: 'Change this plan fits above the button and says what is missing',
+    run: asTeacher({}, async (page, ctx) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      const r = await freshOwn(page, ctx, k5Own, 'her plan reaches Preparing');
+      if (r.blocked) return { blocked: r.blocked };
+      await entry(page).click();
+      await page.getByTestId('own-change').waitFor({ timeout: 15000 });
+      await page.waitForTimeout(800);
+      const fit = await onFirstScreen(page, ['[data-testid^="own-part-"]', '[data-testid="own-change-text"]', '[data-testid="own-change-send"]']);
+      const parts = await page.$$eval('[data-testid^="own-part-"]', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }));
+      L.expect(fit.every((f) => f.in) && parts.length && parts.every(Boolean), 'not all on the first screen at 360 px: ' + JSON.stringify({ fit, parts }));
+      const sent = [];
+      page.on('request', (q) => { if (q.method() === 'POST' && /\/api\/portal\/lp612\/own\/[^/]+\/change|\/own\/change/.test(q.url())) sent.push(q.url()); });
+      await page.getByTestId('own-change-send').click();
+      const a = await page.getByRole('alert').innerText({ timeout: 5000 }).catch(() => '');
+      L.expect(a.trim() === 'First select the part to change.', 'tapping Change my plan with no part says ' + JSON.stringify(a));
+      L.expect(!sent.length, 'a change was sent with no part: ' + JSON.stringify(sent));
+      await page.getByTestId('own-part-we_do').click();
+      await page.waitForTimeout(500);
+      L.expect(await focusedIsBox(page), 'after selecting We do the cursor is not in the box for her words');
+      return { fit, own: r.row.id };
+    }) },
+
+  { id: 'OWNCH06', title: 'Change this plan with too few words asks for more and sends nothing',
+    run: asTeacher({}, async (page, ctx) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      const r = await freshOwn(page, ctx, k5Own, 'her plan reaches Preparing');
+      if (r.blocked) return { blocked: r.blocked };
+      const before = await ctx.sql('select count(*) from niete_lp612_own_plans where parent_own_id = ' + L.q(r.row.id));
+      await entry(page).click();
+      await page.getByTestId('own-change').waitFor({ timeout: 15000 });
+      await page.getByTestId('own-part-we_do').click();
+      const sent = [];
+      page.on('request', (q) => { if (q.method() === 'POST' && /\/api\/portal\/lp612\/own/.test(q.url())) sent.push(q.url()); });
+      await page.getByTestId('own-change-text').fill('more games');
+      await page.getByTestId('own-change-send').click();
+      const a = await page.getByRole('alert').innerText({ timeout: 5000 }).catch(() => '');
+      L.expect(a.trim() === 'Please say a little more about what should change.', 'two words say ' + JSON.stringify(a));
+      L.expect(await focusedIsBox(page), 'the cursor is not in the box for her words');
+      await page.waitForTimeout(1500);
+      L.expect(!sent.length, 'a change was sent: ' + JSON.stringify(sent));
+      const after = await ctx.sql('select count(*) from niete_lp612_own_plans where parent_own_id = ' + L.q(r.row.id));
+      L.expect(after === before, 'her changes went from ' + before + ' to ' + after);
+      // her changes left stay the same: the change page still says 2 left on her plan
+      await page.goBack();
+      await entry(page).waitFor({ timeout: 20000 });
+      L.expect((await entry(page).innerText()).trim() === 'Change this plan (2 left)', 'her plan now reads ' + JSON.stringify(await entry(page).innerText()));
+      return { alert: a.trim(), changes: after };
+    }) },
+
+  { id: 'OWNCH07', title: 'A grades 6-12 section card opens Change this plan with its part selected and the box on screen',
+    run: asTeacher({}, async (page, ctx) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      const r = await freshOwn(page, ctx, g612Own, 'her grade 9 plan reaches Preparing');
+      if (r.blocked) return { blocked: r.blocked };
+      const card = page.getByTestId('own-sec-change-activity');
+      await card.waitFor({ timeout: 20000 });
+      await card.click();
+      await page.getByTestId('own-change').waitFor({ timeout: 15000 });
+      await page.waitForTimeout(1000);
+      const picked = await page.$$eval('[data-testid^="own-part-"]', (els) => els.filter((e) => e.getAttribute('aria-checked') === 'true' || e.getAttribute('aria-pressed') === 'true').map((e) => e.getAttribute('data-testid')));
+      L.expect(JSON.stringify(picked) === '["own-part-activity"]', 'the selected part is ' + JSON.stringify(picked) + ', not Activity');
+      const fit = await onFirstScreen(page, ['[data-testid="own-change-text"]', '[data-testid="own-change-send"]']);
+      L.expect(fit.every((f) => f.in), 'the box or the button is not on the first screen at 360 px: ' + JSON.stringify(fit));
+      return { own: r.row.id, picked, fit };
+    }) },
+];
+
+// bd-ehz254.22 / .26 — the board gate on a model-written grades 1–5 plan: the plan's OWN words name a board (the book's
+// "ہدایتی بورڈ" sign board, a shop's price board) she did not tick, and the OWN_NEEDS_BOARD check must let it through,
+// while "write it on the board" is still refused. On this lane the plan's words are the cassette's recorded answer to the
+// lane's own request: the driver cannot choose them, and recording one gives whatever the model writes that day, so
+// neither the "names a board, still made" nor the "says write on the board, refused" outcome can be set up on purpose.
+const boardGate = (what) => asTeacher({}, async () => ({ blocked: 'needs a grades 1–5 own plan whose model-written text names '
+  + what + ' (and a second that says to write on the board), then the OWN_NEEDS_BOARD gate on those words. The plan\'s words here are the '
+  + 'lane\'s recorded model answer, which the driver cannot steer to either outcome. Unit proof: tests/lp612/bd-ehz254-22-urdu-sign-board.test.js, '
+  + 'tests/lp612/bd-ehz254-26-price-board.test.js' }));
+OWNCH.push(
+  { id: 'OWN18', title: 'A grades 1-5 own plan about road signs is not refused as a board use', run: boardGate('road signs ("ہدایتی بورڈ" from the book)') },
+  { id: 'OWN19', title: 'A grades 1-5 own plan that reads a price board in the book picture is not refused as a board use', run: boardGate('a shop\'s price board in the book picture') },
+);
+
+// RATE02 (moved here from teacher-lessons-viewer.cjs: its shelf plan is made with this file's walk).
+const K5 = { grade: 4, subject: 'Math', chapter: 1, lesson: 'Place value & reading 5-digit numbers', id: 'grade_4_math_ch1_seg1' };
+async function openK5(page, ctx) {
+  await L.go(page, ctx, '/portal/teacher/lessons/new');
+  await L.openReadyPlan(page, ctx, K5);
+  return L.viewerWait(page);
+}
+OWNCH.push({ id: 'RATE02', title: 'A shelf plan or a ready-made plan has no rating card',
+  run: asTeacher({}, async (page, ctx) => {
+    const served = await L.servePlanFiles(page, ctx);
+    await openK5(page, ctx);
+    await page.waitForTimeout(2500);
+    L.expect(served.length, 'the ready-made plan\'s file was never read');
+    L.expect(!(await page.getByTestId('own-rate').count()) && !/How good was this plan\?/.test(await L.bodyText(page)), 'a ready-made plan shows "How good was this plan?"');
+    // another teacher's plan from the shelf: the demo teacher's AI-passed plan, opened by the reviewer teacher
+    const plan = await M.passedPlan(page, ctx, M.SHF_DAY);
+    if (plan.blocked) return { blocked: 'checked: a ready-made plan has no rating card. ' + plan.blocked };
+    return L.withSettings(ctx, { portal_lp_own_shelf: true, lp_own_library_rule: null }, () => M.asOther(page, ctx, M.REVIEWER, async (p) => {
+      await L.servePlanFiles(p, ctx);
+      await L.go(p, ctx, M.SHF_CHAPTER);
+      const row = p.locator('[data-testid="own-shelf"] a[href*="render=' + plan.id + '"]');
+      await row.waitFor({ timeout: 15000 });
+      await row.click();
+      await L.waitText(p, /Download PDF/, 60000);
+      await p.waitForTimeout(2500);
+      L.expect(!(await p.getByTestId('own-rate').count()) && !/How good was this plan\?/.test(await L.bodyText(p)), 'a shelf plan shows "How good was this plan?"');
+      return { readyMade: K5.id, shelf: plan.id };
+    }));
+  }) });
+
+// ── "New" on the new lesson-plan kinds (portal_lp_new_tags, bd-zrdvmi) ─────────────────────────────────────────────────
+// Used = a niete_lp_opens row of hers with plan_kind fln; a niete_lp612_own_plans row of hers not failed
+// (dashboard/routes/portal-lp-new-tags.routes.js). Her rows of both are set aside for the scenario (her FLN opens deleted
+// and put back; her own plans lent to the demo coach and given back), so she starts as one who has used neither.
+async function asNewcomer(ctx, body) {
+  const id = await T(ctx);
+  const coach = await L.userId(ctx, L.DEMO.coach);
+  const opens = await ctx.sql("select coalesce(json_agg(t), '[]')::text from niete_lp_opens t where user_id = " + L.q(id) + " and plan_kind = 'fln'");
+  const own = (await ctx.sql('select id from niete_lp612_own_plans where user_id = ' + L.q(id))).split('\n').filter(Boolean);
+  await ctx.sql('delete from niete_lp_opens where user_id = ' + L.q(id) + " and plan_kind = 'fln'");
+  if (own.length) await ctx.sql('update niete_lp612_own_plans set user_id = ' + L.q(coach) + ' where id in (' + own.map(L.q).join(',') + ')');
+  const before = await ctx.sql('select now()::text');
+  try { return await body(id); } finally {
+    // what the scenario itself made is kept out of the next one too: her new FLN opens and own plans go
+    await ctx.sql('delete from niete_lp_opens where user_id = ' + L.q(id) + " and plan_kind = 'fln'");
+    await ctx.sql('insert into niete_lp_opens select * from json_populate_recordset(null::niete_lp_opens, ' + L.q(opens) + '::json)');
+    if (own.length) await ctx.sql('update niete_lp612_own_plans set user_id = ' + L.q(id) + ' where id in (' + own.map(L.q).join(',') + ')');
+    void before;
+  }
+}
+const NEW_TAGS = /^\/api\/portal\/lp\/new-tags$/;
+async function bandState(page) {
+  await page.waitForSelector('section.fln-band', { timeout: 20000 });
+  return page.$eval('section.fln-band', (s) => ({ cls: s.className, tag: !!s.querySelector('.fln-new-tag'), bg: getComputedStyle(s).backgroundColor, border: getComputedStyle(s).borderTopColor }));
+}
+async function ownCard(page) {
+  const card = page.locator('main a').filter({ hasText: /^Make my own/ }).first();
+  await card.waitFor({ timeout: 15000 });
+  return card.evaluate((a) => ({ isNew: a.getAttribute('data-new') === 'true', chip: /\bNew\b/.test(a.innerText), border: getComputedStyle(a).borderTopColor }));
+}
+OWNCH.push(
+  { id: 'LPN01', title: 'New lesson-plan kinds stay marked "New" until she has used them, then the highlight dims',
+    run: asTeacher({ portal_fln_lessons: true, portal_lp_new_tags: 'me', portal_lp_fln_picker: null }, async (page, ctx) => {
+      const why = await L.flnCorpus(page, ctx);
+      if (why) return { blocked: why };
+      return asNewcomer(ctx, async () => {
+        await L.goFor(page, ctx, '/portal/teacher/lessons/new', NEW_TAGS, 'the New lesson plan page');
+        const b1 = await bandState(page);
+        L.expect(/fln-band-new/.test(b1.cls) && b1.tag, 'the FLN band does not have the green "New" look with its "New" tag: ' + JSON.stringify(b1));
+        // the Make my own card lives on Lessons home (StartChoice → OwnHomeCard), beside the ready-made card
+        await L.goFor(page, ctx, '/portal/teacher/lessons', NEW_TAGS, 'Lessons home');
+        const c1 = await ownCard(page);
+        L.expect(c1.isNew && c1.chip, 'the Make my own card has no green "New" edge and chip: ' + JSON.stringify(c1));
+        // she opens an FLN lesson plan (the deep link, as FLN02)
+        await L.go(page, ctx, '/portal/teacher/lessons/open?plan=fln:11156');
+        await page.waitForSelector('button[data-fln-band], .fln-plan-msg', { timeout: 30000 });
+        await page.waitForTimeout(1500);
+        await L.goFor(page, ctx, '/portal/teacher/lessons/new', NEW_TAGS, 'the New lesson plan page again');
+        const b2 = await bandState(page);
+        L.expect(/fln-band-used/.test(b2.cls) && !b2.tag && b2.bg === 'rgb(255, 255, 255)', 'after an FLN plan the band is not plain white with no "New" tag: ' + JSON.stringify(b2));
+        // she makes her own plan and it does not fail
+        const r = await k5Own(page, ctx, 'her own plan reaches Preparing');
+        if (r.blocked) return { blocked: 'checked: the FLN band is New, then plain once she opened an FLN plan; the Make my own card is New. ' + r.blocked };
+        L.expect(r.row && r.row.status === 'ready', 'her own plan did not end ready: ' + JSON.stringify(r.row));
+        await L.goFor(page, ctx, '/portal/teacher/lessons', NEW_TAGS, 'Lessons home again');
+        const c2 = await ownCard(page);
+        L.expect(!c2.isNew && !c2.chip, 'after her own plan the Make my own card still has its "New" chip: ' + JSON.stringify(c2));
+        return { band: [b1.cls, b2.cls], ownCard: [c1, c2], own: r.row.id };
+      });
+    }) },
+
+  { id: 'LPN02', title: 'With portal_lp_new_tags off the lesson plan page looks exactly as before',
+    run: asTeacher({ portal_fln_lessons: true, portal_lp_new_tags: null, portal_lp_fln_picker: null }, async (page, ctx) => {
+      const why = await L.flnCorpus(page, ctx);
+      if (why) return { blocked: why };
+      return asNewcomer(ctx, async () => {
+        await L.go(page, ctx, '/portal/teacher/lessons/new');
+        const b = await bandState(page);
+        L.expect(!/fln-band-new|fln-band-used/.test(b.cls) && !b.tag, 'the FLN band shows a New look or tag with the switch off: ' + JSON.stringify(b));
+        await L.go(page, ctx, '/portal/teacher/lessons');
+        const c = await ownCard(page);
+        L.expect(!c.isNew && !c.chip, 'the Make my own card shows "New" with the switch off: ' + JSON.stringify(c));
+        const s = (await page.request.get(ctx.baseUrl + '/api/portal/lp/new-tags')).status();
+        L.expect(s === 404, 'GET /api/portal/lp/new-tags answers ' + s + ', not 404');
+        return { band: b.cls, ownCard: c, newTags: s };
+      });
+    }) },
+);
+
+// ── FLN in the one Grade and subject picker (portal_lp_fln_picker, bd-4b0l9b) ──────────────────────────────────────────
+const FLN_NAMES = ['Reading Hour · English', 'Reading Hour · Urdu', 'Numeracy'];
+const FLN_ME = /^\/api\/portal\/fln\/me$/;
+// the picker's FLN cells for the grade it shows: [{ name, href, isNew }] (teacher/ui/PickerExtraCell: a link with data-new)
+async function pickerFln(page) {
+  return page.$$eval('a[href^="/portal/fln/list/"]', (as) => as.map((a) => ({ name: (a.getAttribute('aria-label') || a.innerText).split(' · New')[0].trim(),
+    href: a.getAttribute('href'), isNew: a.getAttribute('data-new') === 'true' && /\bNew\b/.test(a.innerText) })));
+}
+OWNCH.push(
+  { id: 'LPF01', title: 'With portal_lp_fln_picker on, Reading Hour and Numeracy sit inside the one Grade and subject picker',
+    run: asTeacher({ portal_fln_lessons: true, portal_lp_fln_picker: 'me', portal_lp_new_tags: 'me' }, async (page, ctx) => {
+      const why = await L.flnCorpus(page, ctx);
+      if (why) return { blocked: why };
+      return asNewcomer(ctx, async () => {
+        await L.goFor(page, ctx, '/portal/teacher/lessons/new', FLN_ME, 'the New lesson plan page');
+        await L.seeText(page, /Select grade and subject/, 'the New lesson plan page');
+        await page.waitForTimeout(1500);
+        L.expect(!(await page.locator('section.fln-band').count()), 'a separate Reading Hour & Numeracy band is under the picker');
+        await page.getByText('Select grade and subject', { exact: true }).first().click();
+        await L.gradeTile(page, 2).click();
+        await page.waitForSelector('a[href^="/portal/fln/list/"]', { timeout: 15000 });
+        const cells = await pickerFln(page);
+        L.expect(JSON.stringify(cells.map((c) => c.name)) === JSON.stringify(FLN_NAMES), 'the picker\'s FLN subjects are ' + JSON.stringify(cells.map((c) => c.name)));
+        L.expect(cells.every((c) => c.isNew), 'not every FLN subject is tagged "New": ' + JSON.stringify(cells));
+        const usual = await page.$$eval('[role="dialog"] button[data-radio-key], [role="dialog"] button', (bs) => bs.map((b) => b.innerText.trim()).filter((t) => /^[A-Za-z]/.test(t)));
+        L.expect(usual.length >= 2, 'the usual Grade 2 subjects are not beside them: ' + JSON.stringify(usual));
+        await page.locator('a[href^="/portal/fln/list/num"]').first().click();
+        await page.waitForURL(/\/portal\/fln\/list\/num\?grade=2/, { timeout: 15000 });
+        const t = await L.seeText(page, /Level\s*\d/, 'the Numeracy list for Grade 2', 20000);
+        return { cells, at: L.pathOf(page), levels: (t.match(/Level\s*\d/g) || []).length };
+      });
+    }) },
+
+  // Make my own off: Lessons home then has today's single "New lesson plan" card the spec places the FLN card under
+  { id: 'LPF02', title: 'With portal_lp_fln_picker on, Lessons home has a Reading Hour & Numeracy card into the picker',
+    run: asTeacher({ portal_fln_lessons: true, portal_lp_fln_picker: 'me', portal_lp_new_tags: 'me', portal_lp_make_own: null }, async (page, ctx) => {
+      const why = await L.flnCorpus(page, ctx);
+      if (why) return { blocked: why };
+      return asNewcomer(ctx, async () => {
+        await L.go(page, ctx, '/portal/teacher/lessons');
+        const card = page.locator('main a').filter({ hasText: /^Reading Hour & Numeracy/ }).first();
+        await card.waitFor({ timeout: 20000 });
+        const c = await card.evaluate((a) => ({ isNew: a.getAttribute('data-new') === 'true', chip: /\bNew\b/.test(a.innerText) }));
+        L.expect(c.isNew && c.chip, 'the Reading Hour & Numeracy card has no "New" tag: ' + JSON.stringify(c));
+        const order = await page.evaluate(() => { const t = document.querySelector('main').innerText; return [t.indexOf('New lesson plan'), t.indexOf('Reading Hour & Numeracy')]; });
+        L.expect(order[0] >= 0 && order[1] > order[0], 'the card is not under New lesson plan: ' + JSON.stringify(order));
+        await card.click();
+        await page.waitForURL(/\/lessons\/new\?open=1/, { timeout: 15000 });
+        await page.waitForTimeout(1200);
+        const open = await page.locator('[role="dialog"]').count();
+        L.expect(open, 'New lesson plan did not open with the Grade and subject picker already open (' + L.pathOf(page) + ')');
+        return { card: c, at: L.pathOf(page) };
+      });
+    }) },
+
+  { id: 'LPF03', title: 'With portal_lp_fln_picker off the lesson plan pages look exactly as before',
+    run: asTeacher({ portal_fln_lessons: true, portal_lp_fln_picker: null }, async (page, ctx) => {
+      const why = await L.flnCorpus(page, ctx);
+      if (why) return { blocked: why };
+      await L.goFor(page, ctx, '/portal/teacher/lessons/new', FLN_ME, 'the New lesson plan page');
+      await L.seeText(page, /Reading Hour & Numeracy/, 'the New lesson plan page with the picker switch off');
+      L.expect(await page.locator('section.fln-band').count(), 'no Reading Hour & Numeracy band under the picker');
+      await page.getByText('Select grade and subject', { exact: true }).first().click();
+      await L.gradeTile(page, 2).click();
+      await page.waitForTimeout(1500);
+      const cells = await pickerFln(page);
+      const inDialog = await page.locator('[role="dialog"] a[href^="/portal/fln/list/"]').count();
+      L.expect(!inDialog, 'the picker has FLN subjects with the switch off: ' + JSON.stringify(cells));
+      await page.keyboard.press('Escape');
+      await L.go(page, ctx, '/portal/teacher/lessons');
+      await page.waitForTimeout(1500);
+      L.expect(!(await page.locator('main a').filter({ hasText: /^Reading Hour & Numeracy/ }).count()), 'Lessons home has a Reading Hour & Numeracy card with the switch off');
+      return { band: true, pickerFln: inDialog };
+    }) },
+);
+
 const scenarios = [
   { id: 'OWN01', title: 'Make my own for grades 1–5: she sees the day\'s book pages and can add the next day\'s',
     run: asTeacher({}, async (page, ctx) => {
@@ -641,4 +1069,8 @@ const scenarios = [
   { id: 'SHF02', title: 'A rejection needs a reason, and a rejected plan is never listed', run: asTeacher({}, M.SHF02) },
 ];
 
+scenarios.push(...OWNCH);
+
 module.exports = scenarios;
+// her own finished plan, for the plan-screen scenarios in teacher-lessons-viewer.cjs (TL10)
+module.exports.own = { k5Own, g612Own, dropChanges };
