@@ -22,8 +22,9 @@ Feature: Teacher training
   # module 'dotenv'") and the teacher could never finish a level. Marking now goes to the bot over the internal API
   # inside a 90 s deadline, under a 120 s route budget. Covers TrainingLevelExam.tsx, trainingApi.ts and the capstone
   # attempts route in portal.routes.js.
-  @TT03 @draft
+  @TT03
   Scenario: A teacher submits the written capstone exam: it is marked and recorded, and a marking outage records nothing
+    # Verified on web (2026-12-08, run 20261208-051329-ceda0e7-mock-web, commit ceda0e7) — promoted by promote-auto
     Given the teacher app v2 is on and the coach app v2 is off
     And demo teacher 03000000911 is signed in and has unlocked a level with a written capstone exam
     When they answer every question and submit the exam
