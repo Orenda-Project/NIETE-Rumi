@@ -266,8 +266,9 @@ Feature: Teacher lesson plans
 
   # bd-t7zk3t.36 — a filter chosen for one grade or subject is dropped when she picks another, so the new list is
   # not empty only because of the old filter. Component proof: fln/send/SendPage.test.tsx.
-  @LDR09 @draft @config-gated
+  @LDR09 @config-gated
   Scenario: Send a lesson plan: picking another grade or subject clears the filters
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given portal_fln_lessons and portal_fln_share are true
     And demo coach 03000000901 is signed in
     When they open /portal/fln/send, pick Grade 1 and Reading Hour English, and turn on "Has sounds"
@@ -280,8 +281,9 @@ Feature: Teacher lesson plans
 
   # bd-5rz1v.29 — classic Lesson Plans page (new UI off): a grade 1-5 answer key that is not there yet names the
   # answer key, not the lesson. Component proof: pages/PortalCurriculum.viewer.test.tsx.
-  @CUR01 @draft @config-gated
+  @CUR01 @config-gated
   Scenario: Classic portal: an answer key that is not ready says the answer key is not ready
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the teacher app v2 and the coach app v2 are off
     And demo teacher 03000000911 is signed in
     When she opens /portal/curriculum and picks a grade 1-5 lesson whose answer key is not there yet
@@ -324,8 +326,9 @@ Feature: Teacher lesson plans
     When she opens a grade 9 plan
     Then there is no Print button
 
-  @OWN01 @draft @config-gated
+  @OWN01 @config-gated
   Scenario: Make my own for grades 1–5: she sees the day's book pages and can add the next day's
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given Make my own is on for demo teacher 03000000911
     And she is signed in
     When she opens Make my own on a grade 1–5 chapter and picks a day whose list shows "p.3-4"
@@ -589,8 +592,9 @@ Feature: Teacher lesson plans
 
   # bd-snkn32.2 (q462, 30 Nov) — a tester asked how to change her plan from the plan itself: "Change this plan" existed but
   # went away once the section cards loaded. Component proof: OwnSections.test.tsx ("keeps Change this plan first").
-  @OWNCH01 @draft @config-gated
+  @OWNCH01 @config-gated
   Scenario: Her own plan shows "Change this plan" first, marked out, above the section cards
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the teacher app v2 and "portal_lp_make_own" are on for her
     And she has a finished plan of her own with 2 changes left
     When it opens from its waiting screen
@@ -610,8 +614,9 @@ Feature: Teacher lesson plans
 
   # bd-25gsco (q462) — the app's Urdu name for Make my own is the bot's «اپنا پلان بنائیں» in the app's vocabulary
   # (plan is «لیسن پلان» on every screen). Component proof: own/copy.test.ts.
-  @OWNCH03 @draft @config-gated
+  @OWNCH03 @config-gated
   Scenario: In Urdu, Make my own is named «اپنا لیسن پلان بنائیں»
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the teacher app v2 and "portal_lp_make_own" are on for her and her app is in Urdu
     When she opens Lesson Plans
     Then the Make my own card and its first screen's heading read «اپنا لیسن پلان بنائیں»
@@ -628,8 +633,9 @@ Feature: Teacher lesson plans
   # the box for her words sat under the grey button, and the button never said why it was grey. The parts are now
   # chips, the button always answers, and picking a part puts the cursor in the box.
   # Unit: portal/src/portal/teacher/lessons/own/ChangePage.test.tsx.
-  @OWNCH05 @draft @config-gated
+  @OWNCH05 @config-gated
   Scenario: Change this plan fits above the button and says what is missing
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the teacher app v2 is on and Make my own is on for her
     And she is on "Change this plan" for her own plan on a 360 px phone
     Then the parts, the box for her words and the Change my plan button are all on the first screen
@@ -639,8 +645,9 @@ Feature: Teacher lesson plans
     Then the cursor is in the box for her words
 
   # bd-snkn32.55 — the second silent stop: a part picked, too few words. Unit: ChangePage.test.tsx ("a part but no words").
-  @OWNCH06 @draft @config-gated
+  @OWNCH06 @config-gated
   Scenario: Change this plan with too few words asks for more and sends nothing
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the teacher app v2 is on and Make my own is on for her
     And she is on "Change this plan" for her own plan on a 360 px phone
     And she has selected We do
@@ -650,8 +657,9 @@ Feature: Teacher lesson plans
     And no change is sent and her changes left stay the same
 
   # bd-snkn32.55 — "Change this section" on a section card, grades 6-12 (six parts, the longest list).
-  @OWNCH07 @draft @config-gated
+  @OWNCH07 @config-gated
   Scenario: A grades 6-12 section card opens Change this plan with its part selected and the box on screen
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the teacher app v2 is on and Make my own is on for her
     And her own grades 6-12 plan is open in the viewer on a 360 px phone
     When she taps "Change this section" on the Activity card
@@ -870,8 +878,9 @@ Feature: Teacher lesson plans
   # tests/portal/lp-feedback-route.test.js, tests/feedback/lp-in-app-feedback*.test.js (one row per teacher per plan,
   # trigger_mode 'in_app', the grades 1-5 column). Checked by hand on sandbox with a test teacher.
   # @TL05 was @LPBAR01 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
-  @TL05 @draft @config-gated
+  @TL05 @config-gated
   Scenario: Teacher app v2: with the survey bar on, a grades 1-5 plan ends with "This plan · Useful · Not useful", and Useful asks In class
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the teacher app v2 is on and the survey bar is on for the demo teacher
     And she opens one of her grades 1-5 lesson plans in the viewer
     When she reaches the end of the plan and taps "Useful"
@@ -879,8 +888,9 @@ Feature: Teacher lesson plans
     And tapping "Taught it today" shows "Thanks" and saves one answer for her and this plan
 
   # @TL06 was @LPBAR02 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
-  @TL06 @draft @config-gated @negative
+  @TL06 @config-gated @negative
   Scenario: Teacher app v2: a plan she already answered, in the app or on WhatsApp, shows no survey bar
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the survey bar is on for the demo teacher and she has already answered this grades 1-5 plan
     When she opens the plan and reaches its end
     Then no survey bar is drawn
@@ -888,16 +898,18 @@ Feature: Teacher lesson plans
   # bd-m8zwt1.15 / bd-m8zwt1.16 (queue #164 testing), pinned by FeedbackBar.test.tsx and ViewerPage.feedback.test.tsx.
   # bd-96f69c.16 (21 Nov): grades 6-12 plans get the bar too, so the grades 7 line now expects it.
   # @TL07 was @LPBAR03 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
-  @TL07 @draft @config-gated
+  @TL07 @config-gated
   Scenario: Teacher app v2: a GB plan ends with the survey bar, grades 3 or grades 7
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the survey bar is on for a GB teacher
     When she opens a grades 3 plan and reaches its end
     Then "This plan · Useful · Not useful" is drawn
     And a grades 7 plan ends with the same survey bar
 
   # @TL08 was @LPBAR04 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
-  @TL08 @draft @config-gated @negative
+  @TL08 @config-gated @negative
   Scenario: Teacher app v2: the same plan open in two tabs follows the answer already saved
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given she answered "Useful" for a plan in one tab
     When she taps "Not useful" for the same plan in a second tab
     Then the second tab shows what is saved ("In class"), never the "What was wrong" box
@@ -914,8 +926,9 @@ Feature: Teacher lesson plans
     And her open is recorded as surveyed in the app, so the bot sends her no WhatsApp survey for it
 
   # @TL10 was @LPBAR06 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
-  @TL10 @draft @config-gated @negative
+  @TL10 @config-gated @negative
   Scenario: Teacher app v2: a grades 6-12 shelf plan or her own made plan shows no survey bar
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the survey bar is on for an ICT grades 9 teacher
     When she opens another teacher's plan from the shelf, or a plan she made herself
     Then no survey bar is drawn, and nothing is asked of the survey
@@ -924,8 +937,9 @@ Feature: Teacher lesson plans
   # 3,289); 66 of 69 'not found' plan-file answers in 48h were taps on a key that did not exist. The lesson list now
   # says which plans have a key. Pinned by teacher/lessons/ViewerPage.answerKey.test.tsx (portal) and
   # tests/lp-v8/bd-83qvad.1-answer-key-listed.test.js. @draft: the demo corpus has no answer key assets yet.
-  @TL11 @draft @negative
+  @TL11 @negative
   Scenario: Teacher app v2: a grades 1-5 plan with no answer key shows no Answer key button
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the teacher app v2 is on
     And demo teacher 03000000911 is signed in
     When she opens a grade 1-5 lesson that has no answer key from New lesson plan
@@ -1125,8 +1139,9 @@ Feature: Teacher lesson plans
     # for a day. She normally IS inside the window, because she asked for the link on WhatsApp.
 
   # parked: no web driver yet for the per-teacher used state; promote once sandbox is verified
-  @LPN01 @draft @config-gated
+  @LPN01 @config-gated
   Scenario: New lesson-plan kinds stay marked "New" until she has used them, then the highlight dims
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given the teacher app v2 is on and portal_fln_lessons is true
     And portal_lp_new_tags lists the demo teacher
     And the demo teacher has never opened an FLN lesson plan and has never made her own plan
@@ -1142,8 +1157,9 @@ Feature: Teacher lesson plans
     # Used = a niete_lp_opens row of hers with plan_kind fln; a niete_lp612_own_plans row of hers not failed.
 
   # parked: no web driver yet for the per-teacher used state; promote once sandbox is verified
-  @LPN02 @draft @config-gated @negative
+  @LPN02 @config-gated @negative
   Scenario: With portal_lp_new_tags off the lesson plan page looks exactly as before
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given portal_lp_new_tags does not list the demo teacher
     When they open /portal/teacher/lessons/new
     Then neither the FLN band nor the Make my own card shows a "New" tag
@@ -1151,8 +1167,9 @@ Feature: Teacher lesson plans
 
   # bd-zrdvmi.108 (ICT sheet, Lesson Plan row 1009): a Grade 9 English teacher asked for the plan in Urdu.
   # parked: the web driver has no Grade 6-12 render on the demo stack; covered by NewLessonPlans.test.tsx until then
-  @LPU01 @draft @config-gated
+  @LPU01 @config-gated
   Scenario: With portal_lp612_urdu_open on, a Grade 6-12 lesson page opens the same plan in Urdu
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given portal_lp612_urdu_open lists the demo teacher
     When they open a Grade 9 lesson's page under Lesson Plans
     Then beside Open there is a second button "اردو"
@@ -1160,8 +1177,9 @@ Feature: Teacher lesson plans
     Then the app asks POST /api/portal/lp612/request for that lesson with lang "ur"
     And the plan opens, or the Preparing page shows until the Urdu plan is ready
 
-  @LPU02 @draft @config-gated @negative
+  @LPU02 @config-gated @negative
   Scenario: Without portal_lp612_urdu_open, or on a Grade 1-5 lesson, there is no Urdu button
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given portal_lp612_urdu_open does not list the demo teacher
     When they open a Grade 9 lesson's page under Lesson Plans
     Then only Open is shown, and it asks for the plan with lang "en"
@@ -1171,8 +1189,9 @@ Feature: Teacher lesson plans
 
   # bd-4b0l9b (ICT review, 7 Dec): FLN is a subject in the one picker, not a second picker.
   # covered by portal/src/portal/fln/tests/onePicker.page.test.tsx until a web driver exists
-  @LPF01 @draft @config-gated
+  @LPF01 @config-gated
   Scenario: With portal_lp_fln_picker on, Reading Hour and Numeracy sit inside the one Grade and subject picker
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given portal_lp_fln_picker lists the demo teacher and FLN lessons are on for her
     When they open /portal/teacher/lessons/new
     Then there is no separate Reading Hour & Numeracy band under the picker
@@ -1181,8 +1200,9 @@ Feature: Teacher lesson plans
     When she taps Numeracy
     Then the Numeracy lesson list for Grade 2 opens with its levels
 
-  @LPF02 @draft @config-gated
+  @LPF02 @config-gated
   Scenario: With portal_lp_fln_picker on, Lessons home has a Reading Hour & Numeracy card into the picker
+    # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given portal_lp_fln_picker lists the demo teacher and FLN lessons are on for her
     When they open /portal/teacher/lessons
     Then a Reading Hour & Numeracy card with a "New" tag shows under New lesson plan
