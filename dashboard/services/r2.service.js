@@ -107,6 +107,50 @@ async function getObjectBytes(key, { bucket } = {}) {
 }
 
 /**
+ * bd-lbqlym — presign by KEY (the adaptive-bitrate files live under training/abr/ and are never stored as URLs).
+ * Inline Content-Type override as generatePresignedUrl does, so .mp4 plays and .m3u8 is not downloaded.
+ * @param {string} key
+ * @param {number} expiresIn seconds
+ * @returns {Promise<string|null>}
+ */
+async function presignKey(key, expiresIn = 3600) {
+  try {
+    const command = new GetObjectCommand({ Bucket: BUCKET_NAME, Key: key, ...buildResponseOverrides(key, {}) });
+    return await getSignedUrl(getR2Client(), command, { expiresIn });
+  } catch (error) {
+    console.error('❌ Error presigning key:', error.message);
+    return null;
+  }
+}
+
+/** A small text object (a playlist) as a string; null when it does not exist. */
+async function getObjectText(key) {
+  const got = await getObjectBytes(key);
+  return got ? got.bytes.toString('utf8') : null;
+}
+
+/**
+ * One byte range of an object as a stream, for the sandbox proxy where R2's CORS does not allow the portal origin.
+ * @param {string} key
+ * @param {string} [range] e.g. 'bytes=0-9'
+ * @returns {Promise<{status:number, headers:object, body:object}|null>} null when the object does not exist
+ */
+async function openRange(key, range) {
+  let r;
+  try {
+    r = await getR2Client().send(new GetObjectCommand({ Bucket: BUCKET_NAME, Key: key, ...(range ? { Range: range } : {}) }));
+  } catch (error) {
+    const status = error && error.$metadata && error.$metadata.httpStatusCode;
+    if (status === 404 || (error && (error.name === 'NoSuchKey' || error.name === 'NotFound'))) return null;
+    throw error;
+  }
+  const headers = { 'accept-ranges': 'bytes', 'content-type': r.ContentType || getContentTypeFromKey(key) };
+  if (r.ContentLength !== undefined) headers['content-length'] = String(r.ContentLength);
+  if (r.ContentRange) headers['content-range'] = r.ContentRange;
+  return { status: r.ContentRange ? 206 : 200, headers, body: r.Body };
+}
+
+/**
  * Extract R2 key from public URL
  * @param {string} url - R2 URL (e.g., "https://...r2.../bucket/key")
  * @returns {string} R2 key
@@ -355,6 +399,9 @@ async function generatePresignedUrls(urls, expiresIn = 3600, options = {}) {
 module.exports = {
   downloadFromR2,
   getObjectBytes,
+  getObjectText,
+  presignKey,
+  openRange,
   streamFromR2,
   extractKeyFromUrl,
   getContentTypeFromKey,
