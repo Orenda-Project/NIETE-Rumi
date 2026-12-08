@@ -41,11 +41,11 @@
  * BLOCKED with a stated reason even when the code is present:
  *  CT02 offer after observe2's brief — needs the observe2 field-form + check Flows walked first; their
  *       fixtures are not stored for the emulator yet.
- *  CT13 returning child — needs a child_test_sessions row ≥ 42 days old seeded for the SIM school.
  *  CT14 fallback cards — the mock cannot tell an album collage from separate images; counts only.
- *  CT24 early voice note — needs a forged WhatsApp timestamp earlier than the prompt.
  *  CT25 failed image send / CT26 DB save failure — needs fault injection on the media send / Supabase.
- *  CT31 no alternate left — consumes 3 extra SIM children per run; driven only with CT_DEEP=1.
+ *  (CT13 returning child, CT24 early voice note, CT31 no alternate left, CT39 a note that does not save, CT50 child
+ *  numbers, CT81 two rooms, and
+ *  CT27 CT42 CT18 CT63 — the child whose marks never come — are driven on their own schools by child-test-more.cjs.)
  *  CT32 is @no-mock-driver (real pixels, real phone) and is never recorded here.
  *
  * DATA. The driver coach is assigned (leader_schools, school_ext_id `E2E-CT-<driver>`) to the sandbox
@@ -271,7 +271,9 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
   }
   // The coach app's assessment page and results dashboard (any-school picker, Round 7b): browser pages the mock lane
   // never opens — it drives the bot over WhatsApp. Recorded BLOCKED by name so each stays visible in every run.
-  const APP_ONLY = 'the coach app\'s Learning assessment page / results dashboard, not WhatsApp: the mock lane never opens it — drive it in a browser on sandbox; unit-tested under dashboard/tests (sa-*)';
+  // The web lane drives these pages (child-assess-coach / child-assess-engine), but only for ids in tests/features/web/*.feature:
+  // these 16 still live in this WhatsApp spec, so they wait for the same move #6340 made (ids unchanged) — a spec edit.
+  const APP_ONLY = 'the coach app\'s Learning assessment page / results dashboard, not WhatsApp: the mock lane never opens it, and the web lane (child-assess-coach / child-assess-engine drivers) only runs ids in tests/features/web/*.feature — needs this scenario moved there, id unchanged, as #6340 did, plus its web-lane part; unit-tested under dashboard/tests (sa-*)';
   record('CT98', ...B(APP_ONLY)); record('CT99', ...B(APP_ONLY));
   record('CT100', ...B(APP_ONLY)); record('CT101', ...B(APP_ONLY)); record('CT102', ...B(APP_ONLY));
   record('CT103', ...B(APP_ONLY)); record('CT104', ...B(APP_ONLY)); record('CT105', ...B(APP_ONLY)); record('CT106', ...B(APP_ONLY));
@@ -823,15 +825,15 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
       const scored = sess1 ? (await get(`child_test_blocks?select=ai_status&session_id=eq.${sess1.id}`)).filter((b) => b.ai_status === 'scored' || b.ai_status === 'partial').length : 0;
       if (!fs.existsSync(flowFixture)) {
         const noFlow = B('no stored check Flow: register CHILD_TEST_CHECK_FLOW_ID on the sandbox WABA (L6/L0), then bot/scripts/e2e/flow-inventory.js fetch');
-        record('CT07', ...noFlow); record('CT08', ...noFlow); record('CT17', ...noFlow); record('CT18', ...noFlow); record('CT01', ...noFlow);
+        record('CT07', ...noFlow); record('CT08', ...noFlow); record('CT17', ...noFlow); record('CT01', ...noFlow);
       }
       if (scored < 3) {
         const noMarks = B(usingStandIn ? MARKS : `child 1 has ${scored}/3 blocks scored on this lane — the vendor answers are not recorded (commit-e2e.sh --features child-test --record, sandbox only)`);
-        record('CT27', ...noMarks);
         // The check Flow is stored and the emulator plays it, but its message is sent only once the scorer has marked the
         // child's three blocks, and here the scorer is what stops: nothing opens it.
         const noCheck = B('the check Flow is stored (fixtures/flows/CHILD_TEST_CHECK_FLOW_ID.json) and the emulator plays it, but the check message that opens it is sent only after the scorer has marked all three blocks, and on this lane child 1 has ' + scored + '/3 scored: ' + (usingStandIn ? MARKS : 'the vendor answers are not recorded'));
-        record('CT07', ...noCheck); record('CT08', ...noCheck); record('CT17', ...noCheck); record('CT18', ...noCheck); record('CT01', ...noCheck);
+        // CT27 and CT18 (pending marks, checks waiting) are driven on their own school by child-test-more.cjs (bd-kbo9h0.31.21).
+        record('CT07', ...noCheck); record('CT08', ...noCheck); record('CT17', ...noCheck); record('CT01', ...noCheck);
       }
       if (fs.existsSync(flowFixture) && scored === 3) {
         s = t();
@@ -839,7 +841,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
         const probe = op && op.ok ? await api.flowProbe() : { text: '' };
         record('CT07', ...V(!!(op && op.ok) && probe.screen === 'URDU', { open: op && (op.err || 'ok'), screen: probe.screen }), t() - s);
         const walk = B('check-Flow walk (untick a chip, edit a count, answer the empty fields, submit through DONE) is written once L6 publishes the field names to the stored fixture');
-        record('CT08', ...walk); record('CT17', ...walk); record('CT18', ...walk); record('CT27', ...walk); record('CT01', ...walk);
+        record('CT08', ...walk); record('CT17', ...walk); record('CT01', ...walk);
       }
     }
 
@@ -948,8 +950,10 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           for (const { tc, ta } of tApis) { const out = await ta.fresh(); if (out.length) got.push({ teacher: tc.id, lang: tc.preferred_language, messages: out.length, children: (out[0].txt.match(/^\s*[\d۰-۹]+[.۔)]\s*(.+)$/gm) || []).length, ur: /[؀-ۿ]/.test(out[0].txt) }); }
           const ev81 = { reply: st.txt.slice(0, 120), rooms: rooms.length, teachersMessaged: got };
           const ok81 = /^Sent to .+\.$/m.test(st.txt) && got.length === rooms.length && got.every((g) => g.messages === 1 && g.ur === (g.lang !== 'en'));
-          if (rooms.length < 2) record('CT81', 'BLOCKED', { reason: 'the SIM school seeds one classroom per grade (seed-sandbox.js), so the two-room Given is not met; the one-room send is in the evidence', oneRoomHeld: ok81, ...ev81 }, t() - s);
-          else record('CT81', ...V(ok81, ev81), t() - s);
+          // The SIM school seeds one classroom per grade: with one room the two-room Given is not met here, so CT81 is
+          // driven on its own two-room school by child-test-more.cjs (bd-kbo9h0.31.21); a run whose SIM list does span
+          // two rooms is still judged here.
+          if (rooms.length >= 2) record('CT81', ...V(ok81, ev81), t() - s);
 
           // CT82 — Start: the setup picture once, "Start with <first name>"
           s = t();
@@ -1161,7 +1165,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
 
     // ── own-school scenarios (bd-kbo9h0.31.2/.3/.10): rosters the SIM school does not have, and the v1 notes and strips
     // that need a fresh visit — each on a small school and a synthetic coach of its own, local database only.
-    const MORE = ['CT34', 'CT35', 'CT36', 'CT37', 'CT38', 'CT45', 'CT46', 'CT47', 'CT48', 'CT49', 'CT70', 'CT71', 'CT72', 'CT73', 'CT74', 'CT75', 'CT76'];
+    const MORE = ['CT34', 'CT35', 'CT36', 'CT37', 'CT38', 'CT45', 'CT46', 'CT47', 'CT48', 'CT49', 'CT70', 'CT71', 'CT72', 'CT73', 'CT74', 'CT75', 'CT76',
+      'CT81', 'CT13', 'CT31', 'CT50', 'CT24', 'CT39', 'CT27', 'CT42', 'CT18', 'CT63'];
     if (want(MORE)) {
       if (!isLocal) for (const id of MORE) record(id, ...B('builds its own school and coach (rosters the SIM school does not have); created only on the run\'s own local database, never on the shared sandbox'));
       else {
@@ -1189,26 +1194,28 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     record('CT74', ...B(NOT_REACHED));
     record('CT75', ...B(NOT_REACHED));
     record('CT76', ...B(NOT_REACHED));
+    record('CT81', ...B(NOT_REACHED));
+    record('CT13', ...B(NOT_REACHED));
+    record('CT31', ...B(NOT_REACHED));
+    record('CT50', ...B(NOT_REACHED));
+    record('CT24', ...B(NOT_REACHED));
+    record('CT39', ...B(NOT_REACHED));
+    record('CT27', ...B(NOT_REACHED));
+    record('CT42', ...B(NOT_REACHED));
+    record('CT18', ...B(NOT_REACHED));
+    record('CT63', ...B(NOT_REACHED));
 
     record('CT02', ...B('needs the /observe2 field form and check walked to the brief inside THIS driver, with the stack on CHILD_TEST_OBSERVE_LINK=true: the Flows are stored and the walk exists (../niete_observe2_form.cjs, run by observe.cjs, which reaches "Debrief now" and the brief), but it is not wired into the child-test run'));
-    record('CT13', ...B('needs a child_test_sessions row ≥ 42 days old for the SIM school (no seed helper yet)'));
-    record('CT24', ...B('needs a forged WhatsApp timestamp earlier than the English prompt; the mock stamps inbound messages now'));
     record('CT25', ...B('needs a failing media send; the mock has no fault injection on POST /media'));
     record('CT26', ...B('needs a failing Supabase write; the harness has no DB fault injection'));
-    record('CT31', ...B(env.CT_DEEP === '1' ? 'CT_DEEP drive not written yet' : 'consumes 3 extra SIM children per run; set CT_DEEP=1'));
     record('CT33', ...B('needs an observe2 visit of the drawn class\'s teacher with CHILD_TEST_OBSERVE_LINK=true; the field-form walk that makes one runs in observe.cjs, not here (as CT02). The no-observation send is CT62'));
-    record('CT39', ...B('needs a failing R2 upload; the harness has no fault injection on the media store'));
     // Restart recovery and pre-fill modes (L17, L16): proven by tests/child-test/L17 + L16 and the L17 kill/restart mock run.
-    record('CT41', ...B('needs the bot killed between audio_saved and scoring; done outside this driver by lanes/L17/killproof.sh'));
-    record('CT42', ...B('needs a scorer that keeps failing; the harness has no fault injection on the scorer'));
-    record('CT43', ...B('needs the local stack restarted with CHILD_TEST_PREFILL_MODE=assist'));
+    record('CT41', ...B('"is still marked" needs real marks — ' + MARKS + '; the restart half (the bot killed between audio_saved and scoring) is done outside this driver by lanes/L17/killproof.sh'));
+    record('CT43', ...B('the stack can be restarted with CHILD_TEST_PREFILL_MODE=assist (stack.restart), but "every field Rumi marked arrives filled" and "the unsure ones are named" need marks Rumi made — ' + MARKS));
     // Separation (bd-s1oo0.25): proven by tests/child-test/L3b/machine-visit-key + L4 offer suites.
     record('CT44', ...B('needs the /observe2 visit walked to the brief end inside this driver (as CT02): the Flows are stored and the walk runs in observe.cjs, not wired here'));
-    record('CT50', ...B(env.CT_DEEP === '1' ? 'CT_DEEP drive not written yet' : 'consumes an alternate per run; set CT_DEEP=1'));
     // L21 (bd-s1oo0.27/.28): proven by tests/child-test/L21 (check-message, teacher-offer).
     record('CT61', ...B('the check message and the Flow\'s heading come only once a child\'s three blocks are scored, and the lane has no marks: child speech is never recorded into a cassette, so the stand-in\'s scoring is a scripted failure (as CT07). The check Flow itself is stored (fixtures/flows/CHILD_TEST_CHECK_FLOW_ID.json)'));
-    // bd-s1oo0.43: proven by tests/child-test/L0/check-count-inputs.test.js; the client-side check needs a real WhatsApp client.
-    record('CT63', ...B('client-side Flow validation only runs in a real WhatsApp client (Chrome lane); the endpoint half is jest-proven'));
     // L28 (bd-s1oo0.46.4): proven by tests/child-test/L28 (review.test.js). The drive needs L26's end-of-visit
     // call to sendReview and the review Flow PUBLISHED on sandbox (CHILD_TEST_REVIEW_FLOW_ID); its submit is an nfm_reply.
     record('CT90', ...B('needs real marks — which answers are doubtful comes from the scorer, and child speech is never recorded into a cassette; the review Flow is stored (fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json) and the emulator plays it, so the scorer alone stops it; the v2 visit end is driven in CT86; jest-proven in tests/child-test/L28'));

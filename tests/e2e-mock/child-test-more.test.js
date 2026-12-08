@@ -162,3 +162,75 @@ describe('child-test-more: fixtures and the stand-in failure', () => {
     expect(DRIVER_SRC).toMatch(/child-test-more\.cjs'\)\)\.drive\(/);
   });
 });
+
+/**
+ * bd-kbo9h0.31.21 — the parked v1 scenarios that also need their own school: the returning child (CT13), no alternate
+ * left (CT31), the child number through an absence (CT50), two rooms in two languages (CT81), a re-delivered older
+ * note (CT24), and the child whose marks never come (CT27, CT42, CT18, CT63: the stand-in's scripted scoring failure
+ * runs to its last try, then the check opens with the fields empty).
+ */
+describe('child-test-more: the deeper own-school rosters (bd-kbo9h0.31.21)', () => {
+  test('CT13: one child tested >= 42 days ago in an earlier term (Form A then); the no-return school has nobody tested before', () => {
+    expect(P.returning.past).toHaveLength(1);
+    expect(P.returning.past[0]).toEqual(expect.objectContaining({ cycle: CY.prev, form: 'A' }));
+    expect(P.returning.past[0].daysAgo).toBeGreaterThanOrEqual(42);
+    expect(allKids(P.returning).length).toBeGreaterThanOrEqual(8);
+    // a seeded this-term row would become the class's frame (snapshotted at the cycle's first draw): no past at all
+    expect(P.noReturn.past || []).toHaveLength(0);
+    expect(allKids(P.noReturn).length).toBeGreaterThanOrEqual(8);
+  });
+
+  test('CT31: exactly seven children — five listed and two alternates, nobody left to top up', () => {
+    expect(allKids(P.absent7)).toHaveLength(7);
+  });
+
+  test('CT50: more children than the list (5 + 2 alternates), so the alternate who joins has a number of its own', () => {
+    expect(allKids(P.numbers).length).toBeGreaterThan(7);
+  });
+
+  test('CT81: two rooms, each with an active class teacher, one teacher reading English and one Urdu', () => {
+    const [a, b] = P.roomsLang.classes;
+    expect([a.section, b.section]).toEqual(['A', 'B']);
+    expect([a.teacher.lang || 'en', b.teacher.lang]).toEqual(['en', 'ur']);
+    expect(a.teacher.active !== false && b.teacher.active !== false).toBe(true);
+  });
+
+  test('CT24 / CT27 / CT42 / CT18 / CT63: a plain room each, at least three children on the list', () => {
+    for (const k of ['early', 'failing']) expect(allKids(P[k]).length).toBeGreaterThanOrEqual(8);
+  });
+
+  test('CT39: the English upload is made to fail by a directory standing where its file must go — under the run\'s own file store only', () => {
+    const at = MORE.blockedUploadPaths('/run/r2/objects', ['rumi-sandbox'], ['local'], 'school-1', 'sess-1', 'english');
+    expect(at).toEqual(['/run/r2/objects/rumi-sandbox/child-test/local/school-1/sess-1/english.ogg']);
+    expect(() => MORE.blockedUploadPaths('/run/r2/objects', ['b'], ['local'], 'school-1', '../x', 'english')).toThrow(/unsafe/);
+    expect(allKids(P.saveFail).length).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('child-test-more: a re-delivered older voice note (CT24)', () => {
+  const sim = require(path.join(ROOT, 'bot/scripts/simulate.js'));
+
+  test('the forged note carries the given WhatsApp timestamp, the bot\'s phone_number_id and the coach as sender', () => {
+    const p = MORE.forgedVoiceNote(sim, { mediaId: 'm123', mime: 'audio/ogg; codecs=opus', from: '923000000001', phoneNumberId: 'pn-1', sentAtSec: 1700000000 });
+    const v = p.entry[0].changes[0].value;
+    expect(v.metadata.phone_number_id).toBe('pn-1');
+    expect(v.messages[0]).toEqual(expect.objectContaining({ from: '923000000001', timestamp: '1700000000', type: 'audio' }));
+    expect(v.messages[0].audio).toEqual(expect.objectContaining({ id: 'm123', mime_type: 'audio/ogg; codecs=opus', voice: true }));
+  });
+
+  test('a timestamp that is not a whole number of seconds is refused, never sent as "now"', () => {
+    expect(() => MORE.forgedVoiceNote(sim, { mediaId: 'm', from: '1', phoneNumberId: 'p', sentAtSec: 'soon' })).toThrow(/sentAtSec/);
+  });
+});
+
+describe('child-test: no parked stub stands in for a drive (bd-kbo9h0.31.21)', () => {
+  test('the ids driven on their own schools are handed to the module, and no "not written yet" stub is left', () => {
+    const ids = ['CT13', 'CT18', 'CT24', 'CT27', 'CT31', 'CT39', 'CT42', 'CT50', 'CT63', 'CT81'];
+    const m = /const MORE = \[([^\]]+)\]/.exec(DRIVER_SRC);
+    expect(m).not.toBeNull();
+    for (const id of ids) expect(m[1]).toContain(`'${id}'`);
+    expect(DRIVER_SRC).not.toMatch(/drive not written yet/);
+    const more = fs.readFileSync(path.join(ROOT, '.claude/qa/shared/child-test-more.cjs'), 'utf8');
+    for (const id of ids) expect(more).toMatch(new RegExp(`record\\('${id}'`));
+  });
+});

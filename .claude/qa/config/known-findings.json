@@ -9,6 +9,7 @@
     "OBS64": "product defect bd-l74yze, found 2026-10-06 on the mock lane: re-saving a visit UNCHANGED through \"Change the date or time\" sends the teacher observation_visit_rescheduled. observe-schedule.service.js rescheduleById (:209-227) notifies unconditionally; saveSchedule (:105-107) guards on a real date/slot change and rescheduleById does not"
   },
   "child-test": {
+    "CT27": "a child whose three notes are in and whose marks are still pending (scoring or failed, not final) reads 'Done ✓' on the v1 list (machine.js rowDescription: a completed session is Done); the spec says 'in progress'. No check is sent until every block is done, as the spec says — spec-or-bot decision pending (bd-mbffpm)",
     "CT28": "/cancel with a child at presence/block answers 'Stopped the test for <child>' and keeps the list open (machine.js cancel(), two-stage since f962fbb42b); the spec expects 'Child test closed' — spec-or-bot decision pending (bd-q8wt5e.12)",
     "CT46": "v1 list rows put the namesake hint after class and teacher ('Grade 3 - A · Teacher: … · father: … · New'); the spec says the description starts with 'father: …' (machine.js sendList withHint → identity.js childRow) — spec-or-bot decision pending (bd-kbo9h0.31.12)"
   },
