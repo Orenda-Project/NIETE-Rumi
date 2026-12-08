@@ -1,0 +1,326 @@
+{
+  "version": "fln-v1",
+  "subject": "maths",
+  "grade": 1,
+  "band": "G1",
+  "sets": [
+    {
+      "id": "ma-g1-m1-ur",
+      "round": 1,
+      "form": "A",
+      "digits": "ur",
+      "lang": "ur",
+      "grade": 1,
+      "subject": "maths",
+      "slo": [
+        "NCP22-23 M-01-A-01 | NNCP G1 B1-04 p29",
+        "NCP22-23 M-01-A-01 | NNCP G1 B1-05 p29",
+        "NCP22-23 M-01-A-07 | NNCP G1 B3-02 p30",
+        "NCP22-23 M-01-A-08 | NNCP G1 B3-03 p31",
+        "NCP22-23 M-01-A-09/10 | NNCP G1 B3-01 p30",
+        "NCP22-23 M-01-A-11 | NNCP G1 B3-03 p31",
+        "NCP22-23 M-01-A-14/16 | NNCP none (moved to G3)",
+        "NCP22-23 M-01-A-15 | NNCP none",
+        "NCP22-23 M-01-A-18 | NNCP none",
+        "NCP22-23 M-01-A-19 | NNCP none"
+      ],
+      "examJson": {
+        "seen": {},
+        "unseen": {
+          "place_value": {
+            "picture_count": [
+              {
+                "question": "جو سوال نہ آئے، اسے چھوڑ دیں، کوئی بات نہیں۔\n⁦▮ = ۱۰   ● = ۱⁩\n▮ ●●●●●●\nکل کتنے ہیں؟ عدد لکھیں۔",
+                "marks": 1,
+                "answer": "⁦۱۶⁩",
+                "slo": "NCP22-23 M-01-A-01 | NNCP G1 B1-04 p29",
+                "item_no": 1
+              }
+            ],
+            "digit_place": [
+              {
+                "question": "⁦۷۳⁩ میں دہائی کا ہندسہ لکھیں۔",
+                "marks": 1,
+                "answer": "⁦۷⁩",
+                "slo": "NCP22-23 M-01-A-01 | NNCP G1 B1-05 p29",
+                "item_no": 2
+              }
+            ]
+          },
+          "addition_subtraction": {
+            "add_facts": [
+              {
+                "question": "⁦۳ + ۴ = ____⁩",
+                "marks": 1,
+                "answer": "⁦۷⁩",
+                "slo": "NCP22-23 M-01-A-07 | NNCP G1 B3-02 p30",
+                "item_no": 3
+              }
+            ],
+            "sub_facts": [
+              {
+                "question": "⁦۸ - ۳ = ____⁩",
+                "marks": 1,
+                "answer": "⁦۵⁩",
+                "slo": "NCP22-23 M-01-A-08 | NNCP G1 B3-03 p31",
+                "item_no": 4
+              }
+            ],
+            "picture_story_add": [
+              {
+                "question": "⁦★★★★★★★★  (۸)⁩\n⁦★★★★★  (۵)⁩\nکل کتنے ستارے ہیں؟",
+                "marks": 1,
+                "answer": "⁦۱۳⁩",
+                "slo": "NCP22-23 M-01-A-09/10 | NNCP G1 B3-01 p30",
+                "item_no": 5
+              }
+            ],
+            "number_line_back": [
+              {
+                "question": "⁦۱۰ ۱۱ ۱۲ ۱۳ ۱۴ ۱۵ ۱۶ ۱۷ ۱۸⁩\n⁦۱۷⁩ سے ⁦۵⁩ قدم پیچھے جائیں۔ کہاں پہنچے؟",
+                "marks": 1,
+                "answer": "⁦۱۲⁩",
+                "slo": "NCP22-23 M-01-A-11 | NNCP G1 B3-03 p31",
+                "item_no": 6
+              }
+            ]
+          },
+          "multiplication_division": {
+            "equal_groups_2": [
+              {
+                "question": "(●●) (●●) (●●) (●●) (●●) (●●)\nہر حصے میں ⁦۲⁩ ہیں۔ کل کتنے؟",
+                "marks": 1,
+                "answer": "⁦۱۲⁩",
+                "slo": "NCP22-23 M-01-A-14/16 | NNCP none (moved to G3)",
+                "item_no": 7
+              }
+            ],
+            "equal_groups_5": [
+              {
+                "question": "(★★★★★) (★★★★★) (★★★★★) (★★★★★) (★★★★★) (★★★★★)\nہر حصے میں ⁦۵⁩ ہیں۔ کل کتنے؟",
+                "marks": 1,
+                "answer": "⁦۳۰⁩",
+                "slo": "NCP22-23 M-01-A-15 | NNCP none",
+                "item_no": 8
+              }
+            ],
+            "share_into_2": [
+              {
+                "question": "●●●●●●●●●●\n⁦۱۰⁩ کے ⁦۲⁩ برابر حصے۔ ہر حصے میں کتنے؟",
+                "marks": 1,
+                "answer": "⁦۵⁩",
+                "slo": "NCP22-23 M-01-A-18 | NNCP none",
+                "item_no": 9
+              }
+            ],
+            "share_into_3": [
+              {
+                "question": "★★★★★★★★★★★★★★★★★★\n⁦۱۸⁩ کے ⁦۳⁩ برابر حصے۔ ہر حصے میں کتنے؟",
+                "marks": 1,
+                "answer": "⁦۶⁩",
+                "slo": "NCP22-23 M-01-A-19 | NNCP none",
+                "item_no": 10
+              }
+            ]
+          }
+        },
+        "_bands": [
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "_bandNames": [
+          "Beginner",
+          "Intermediate",
+          "Advance",
+          "Graduate"
+        ],
+        "_note": "Accept the answer in either digit script. Remainder written r or باقی both accepted. Layout hints: expressions with + - × on separate lines are vertical sums; a/b is a fraction (prints inline); ▮ ● ★ ■ □ ○ are picture symbols."
+      },
+      "questionCount": 10,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "No pedagogy red-team pass on the numeracy mock (item quality, MCQ use, materials, waiting-children task, teacher script) was done (finding 83); still open at the 2026-12-08 sign-off",
+          "Urdu digit runs sit in LTR isolates, but fractions and mixed numbers are still typed a/b: the plain paper renderer does not stack them, stacked rendering is open",
+          "No header field exists, so the skip-line is the first line of item 1",
+          "Maths pedagogy red-team pass (finding 83) still to do: item quality, materials, teacher script, above-grade items, and whether the 0-4/5-6/7-8/9-10 cut-offs place children correctly; needs field knowledge and calibration data",
+          "The FDE-N bands 0-4/5-6/7-8/9-10 are printed on the G4 paper only; they are assumed for this grade",
+          "Dialect check: کل in a stem (in all) can also read as yesterday/tomorrow; context disambiguates, recheck if the pilot shows misreads"
+        ]
+      }
+    },
+    {
+      "id": "ma-g1-m1-en",
+      "round": 1,
+      "form": "A",
+      "digits": "en",
+      "lang": "en",
+      "grade": 1,
+      "subject": "maths",
+      "slo": [
+        "NCP22-23 M-01-A-01 | NNCP G1 B1-04 p29",
+        "NCP22-23 M-01-A-01 | NNCP G1 B1-05 p29",
+        "NCP22-23 M-01-A-07 | NNCP G1 B3-02 p30",
+        "NCP22-23 M-01-A-08 | NNCP G1 B3-03 p31",
+        "NCP22-23 M-01-A-09/10 | NNCP G1 B3-01 p30",
+        "NCP22-23 M-01-A-11 | NNCP G1 B3-03 p31",
+        "NCP22-23 M-01-A-14/16 | NNCP none (moved to G3)",
+        "NCP22-23 M-01-A-15 | NNCP none",
+        "NCP22-23 M-01-A-18 | NNCP none",
+        "NCP22-23 M-01-A-19 | NNCP none"
+      ],
+      "examJson": {
+        "seen": {},
+        "unseen": {
+          "place_value": {
+            "picture_count": [
+              {
+                "question": "If a question is hard, skip it. That is okay.\n▮ = 10   ● = 1\n▮ ●●●●●●\nHow many in all? Write the number.",
+                "marks": 1,
+                "answer": "16",
+                "slo": "NCP22-23 M-01-A-01 | NNCP G1 B1-04 p29",
+                "item_no": 1
+              }
+            ],
+            "digit_place": [
+              {
+                "question": "Write the tens digit of 73.",
+                "marks": 1,
+                "answer": "7",
+                "slo": "NCP22-23 M-01-A-01 | NNCP G1 B1-05 p29",
+                "item_no": 2
+              }
+            ]
+          },
+          "addition_subtraction": {
+            "add_facts": [
+              {
+                "question": "3 + 4 = ____",
+                "marks": 1,
+                "answer": "7",
+                "slo": "NCP22-23 M-01-A-07 | NNCP G1 B3-02 p30",
+                "item_no": 3
+              }
+            ],
+            "sub_facts": [
+              {
+                "question": "8 - 3 = ____",
+                "marks": 1,
+                "answer": "5",
+                "slo": "NCP22-23 M-01-A-08 | NNCP G1 B3-03 p31",
+                "item_no": 4
+              }
+            ],
+            "picture_story_add": [
+              {
+                "question": "★★★★★★★★  (8)\n★★★★★  (5)\nHow many stars in all?",
+                "marks": 1,
+                "answer": "13",
+                "slo": "NCP22-23 M-01-A-09/10 | NNCP G1 B3-01 p30",
+                "item_no": 5
+              }
+            ],
+            "number_line_back": [
+              {
+                "question": "10 11 12 13 14 15 16 17 18\nStart at 17. Jump back 5.\nWhere do you land?",
+                "marks": 1,
+                "answer": "12",
+                "slo": "NCP22-23 M-01-A-11 | NNCP G1 B3-03 p31",
+                "item_no": 6
+              }
+            ]
+          },
+          "multiplication_division": {
+            "equal_groups_2": [
+              {
+                "question": "(●●) (●●) (●●) (●●) (●●) (●●)\nThere are 2 in each group.\nHow many in all?",
+                "marks": 1,
+                "answer": "12",
+                "slo": "NCP22-23 M-01-A-14/16 | NNCP none (moved to G3)",
+                "item_no": 7
+              }
+            ],
+            "equal_groups_5": [
+              {
+                "question": "(★★★★★) (★★★★★) (★★★★★) (★★★★★) (★★★★★) (★★★★★)\nThere are 5 in each group.\nHow many in all?",
+                "marks": 1,
+                "answer": "30",
+                "slo": "NCP22-23 M-01-A-15 | NNCP none",
+                "item_no": 8
+              }
+            ],
+            "share_into_2": [
+              {
+                "question": "●●●●●●●●●●\nShare 10 equally into 2 groups.\nHow many in each group?",
+                "marks": 1,
+                "answer": "5",
+                "slo": "NCP22-23 M-01-A-18 | NNCP none",
+                "item_no": 9
+              }
+            ],
+            "share_into_3": [
+              {
+                "question": "★★★★★★★★★★★★★★★★★★\nShare 18 equally into 3 groups.\nHow many in each group?",
+                "marks": 1,
+                "answer": "6",
+                "slo": "NCP22-23 M-01-A-19 | NNCP none",
+                "item_no": 10
+              }
+            ]
+          }
+        },
+        "_bands": [
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "_bandNames": [
+          "Beginner",
+          "Intermediate",
+          "Advance",
+          "Graduate"
+        ],
+        "_note": "Accept the answer in either digit script. Remainder written r or باقی both accepted. Layout hints: expressions with + - × on separate lines are vertical sums; a/b is a fraction (prints inline); ▮ ● ★ ■ □ ○ are picture symbols."
+      },
+      "questionCount": 10,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "No pedagogy red-team pass on the numeracy mock (item quality, MCQ use, materials, waiting-children task, teacher script) was done (finding 83); still open at the 2026-12-08 sign-off",
+          "No header field exists, so the skip-line is the first line of item 1",
+          "Maths pedagogy red-team pass (finding 83) still to do: item quality, materials, teacher script, above-grade items, and whether the 0-4/5-6/7-8/9-10 cut-offs place children correctly; needs field knowledge and calibration data",
+          "The FDE-N bands 0-4/5-6/7-8/9-10 are printed on the G4 paper only; they are assumed for this grade"
+        ]
+      }
+    }
+  ]
+}

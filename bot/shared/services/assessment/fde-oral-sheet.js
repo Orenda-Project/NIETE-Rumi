@@ -101,7 +101,13 @@ function oralSheet(oral, ctx) {
   const w = COPY[lang];
   const tasks = oral.tasks.map((task) => taskBlock(oral, task, lang, t, w)).join('');
   return `<section class="oral"><div class="oral-title">${t(oral[`title_${lang}`])}</div>`
-    + `<div class="oral-note">${t(oral[`note_${lang}`])}</div>${tasks}${gridBlock(oral, lang, t, w)}</section>`;
+    + `<div class="oral-note">${t(oral[`note_${lang}`])}</div>${teacherScript(oral, t)}${tasks}${gridBlock(oral, lang, t, w)}</section>`;
+}
+
+// TASK-399 ruling 9.1: an FLN part's filled teacher script, once, above the tasks; line breaks kept by FLN_CSS.
+function teacherScript(oral, t) {
+  if (!CARD_LANG[oral.cardClass] || typeof oral.teacher_script !== 'string' || !oral.teacher_script.trim()) return '';
+  return `<div class="fln-teacher-script">${t(oral.teacher_script)}</div>`;
 }
 
 /**
@@ -121,7 +127,14 @@ function childCard(oral, ctx) {
       : `<div class="card-words">${(c.items || []).filter((it) => it && it.ask).map((it) => `<span>${t(it.ask)}</span>`).join('')}</div>`;
     return `<div class="card-task" data-task="${task.id}"><div class="card-head">${t(task[`label_${lang}`])}</div>${body}</div>`;
   });
-  return `<section class="oral-card">${blocks.join('')}</section>`;
+  return `<section class="oral-card${flnClasses(oral)}"${CARD_LANG[oral.cardClass] ? ` lang="${CARD_LANG[oral.cardClass]}"` : ''}>${blocks.join('')}</section>`;
+}
+
+// TASK-399: an FLN part names its card style; anything else (or nothing) leaves the section as it always was.
+const CARD_LANG = { 'fln-ur': 'ur', 'fln-en': 'en' };
+function flnClasses(oral) {
+  if (!CARD_LANG[oral.cardClass]) return '';
+  return ` ${oral.cardClass}${oral.cardSize === 'lg' || oral.cardSize === 'md' ? ` ${oral.cardSize}` : ''}`;
 }
 
 const ORAL_CSS = `
@@ -148,4 +161,15 @@ const ORAL_CSS = `
   .oral-grid tr.child td { height: 7mm; }
 `;
 
-module.exports = { oralSheet, childCard, ORAL_CSS };
+// The FLN child card (SPEC-urdu-text U7), added to a page only for a part with a cardClass.
+const FLN_CSS = `
+  .oral-card.fln-ur { font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif; line-height: 2.4; word-spacing: 0.4em; white-space: pre-line; direction: rtl; }
+  .oral-card.fln-ur.lg { font-size: 28pt; }
+  .oral-card.fln-ur.md { font-size: 26pt; }
+  .oral-card.fln-en { line-height: 1.8; word-spacing: 0.3em; white-space: pre-line; }
+  .oral-card.fln-en.lg { font-size: 24pt; }
+  .oral-card.fln-en.md { font-size: 22pt; }
+  .fln-teacher-script { white-space: pre-line; border: 1px solid #000; padding: 4px 8px; margin-bottom: 8px; font-size: 0.95em; }
+`;
+
+module.exports = { oralSheet, childCard, ORAL_CSS, FLN_CSS };

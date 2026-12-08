@@ -1,0 +1,332 @@
+{
+  "version": "fln-v1",
+  "subject": "maths",
+  "grade": 3,
+  "band": "G3",
+  "sets": [
+    {
+      "id": "ma-g3-m1-ur",
+      "round": 1,
+      "form": "A",
+      "digits": "ur",
+      "lang": "ur",
+      "grade": 3,
+      "subject": "maths",
+      "slo": [
+        "NCP22-23 M-03-A-01 | NNCP G3 B1-03 p38",
+        "NCP22-23 TBC | NNCP G3 B1-06 p38",
+        "NCP22-23 TBC | NNCP G3 B3-01 p39",
+        "NCP22-23 TBC | NNCP G3 B3-01 p39",
+        "NCP22-23 TBC | NNCP G3 B3-02 p39",
+        "NCP22-23 TBC | NNCP G3 B3-02 p39",
+        "NCP22-23 M-03-A-13 | NNCP G4 B4-02 p46",
+        "NCP22-23 M-03-A-11 | NNCP G4 B4-05 p46",
+        "NCP22-23 M-03-A-20 | NNCP G3 B6-03 p41",
+        "NCP22-23 M-03-A-24 | NNCP G4 B6-05 p48"
+      ],
+      "examJson": {
+        "seen": {},
+        "unseen": {
+          "place_value": {
+            "expanded_to_number": [
+              {
+                "question": "⁦۵۰۰ + ۶۰ + ۸ = ____⁩",
+                "marks": 1,
+                "answer": "⁦۵۶۸⁩",
+                "slo": "NCP22-23 M-03-A-01 | NNCP G3 B1-03 p38",
+                "item_no": 1
+              }
+            ],
+            "round_to_10": [
+              {
+                "question": "⁦۴۸۷⁩ کو قریب ترین دہائی تک گول کریں۔",
+                "marks": 1,
+                "answer": "⁦۴۹۰⁩",
+                "slo": "NCP22-23 TBC | NNCP G3 B1-06 p38",
+                "item_no": 2
+              }
+            ]
+          },
+          "addition_subtraction": {
+            "add_3d_2d": [
+              {
+                "question": "⁦۳۲۴⁩\n⁦+ ۵۵⁩\n⁦____⁩",
+                "marks": 1,
+                "answer": "⁦۳۷۹⁩",
+                "slo": "NCP22-23 TBC | NNCP G3 B3-01 p39",
+                "item_no": 3
+              }
+            ],
+            "add_3d_3d_carry_word": [
+              {
+                "question": "ثنا کی دکان نے مئی میں ⁦۲۴۶⁩ اور جون میں ⁦۳۲۸⁩ قلم بیچے۔\nکل کتنے قلم بکے؟",
+                "marks": 1,
+                "answer": "⁦۵۷۴⁩",
+                "slo": "NCP22-23 TBC | NNCP G3 B3-01 p39",
+                "item_no": 4
+              }
+            ],
+            "sub_3d_2d_borrow": [
+              {
+                "question": "⁦۳۵۲⁩\n⁦- ۲۷⁩\n⁦____⁩",
+                "marks": 1,
+                "answer": "⁦۳۲۵⁩",
+                "slo": "NCP22-23 TBC | NNCP G3 B3-02 p39",
+                "item_no": 5
+              }
+            ],
+            "sub_3d_3d_borrow": [
+              {
+                "question": "⁦۷۴۸⁩\n⁦- ۳۱۹⁩\n⁦____⁩",
+                "marks": 1,
+                "answer": "⁦۴۲۹⁩",
+                "slo": "NCP22-23 TBC | NNCP G3 B3-02 p39",
+                "item_no": 6
+              }
+            ]
+          },
+          "multiplication_division": {
+            "mult_2d_1d": [
+              {
+                "question": "⁦۴۳⁩\n⁦× ۲⁩\n⁦____⁩",
+                "marks": 1,
+                "answer": "⁦۸۶⁩",
+                "slo": "NCP22-23 M-03-A-13 | NNCP G4 B4-02 p46",
+                "item_no": 7
+              }
+            ],
+            "division_fact": [
+              {
+                "question": "⁦۴۸ ÷ ۶ = ____⁩",
+                "marks": 1,
+                "answer": "⁦۸⁩",
+                "slo": "NCP22-23 M-03-A-11 | NNCP G4 B4-05 p46",
+                "item_no": 8
+              }
+            ]
+          },
+          "fractions": {
+            "improper_from_shapes": [
+              {
+                "question": "ہر شکل کے ⁦۴⁩ برابر حصے ہیں۔\n■■■■   ■■■□\nرنگے ہوئے تمام حصوں کی کسر لکھیں۔",
+                "marks": 1,
+                "answer": "⁦۷/۴⁩",
+                "slo": "NCP22-23 M-03-A-20 | NNCP G3 B6-03 p41",
+                "item_no": 9
+              }
+            ],
+            "add_like_fractions": [
+              {
+                "question": "⁦۲/۹ + ۵/۹ = ____⁩",
+                "marks": 1,
+                "answer": "⁦۷/۹⁩",
+                "slo": "NCP22-23 M-03-A-24 | NNCP G4 B6-05 p48",
+                "item_no": 10
+              }
+            ]
+          }
+        },
+        "_bands": [
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "_bandNames": [
+          "Beginner",
+          "Intermediate",
+          "Advance",
+          "Graduate"
+        ],
+        "_note": "Accept the answer in either digit script. Remainder written r or باقی both accepted. Layout hints: expressions with + - × on separate lines are vertical sums; a/b is a fraction (prints inline); ▮ ● ★ ■ □ ○ are picture symbols."
+      },
+      "questionCount": 10,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "No pedagogy red-team pass on the numeracy mock (item quality, MCQ use, materials, waiting-children task, teacher script) was done (finding 83); still open at the 2026-12-08 sign-off",
+          "Urdu digit runs sit in LTR isolates, but fractions and mixed numbers are still typed a/b: the plain paper renderer does not stack them, stacked rendering is open",
+          "fractions print inline, not stacked",
+          "Maths pedagogy red-team pass (finding 83) still to do: item quality, materials, teacher script, above-grade items, and whether the 0-4/5-6/7-8/9-10 cut-offs place children correctly; needs field knowledge and calibration data",
+          "The FDE-N bands 0-4/5-6/7-8/9-10 are printed on the G4 paper only; they are assumed for this grade",
+          "Some NCP codes are still marked TBC and need confirming",
+          "Dialect check: کل in a stem (in all) can also read as yesterday/tomorrow; context disambiguates, recheck if the pilot shows misreads"
+        ]
+      }
+    },
+    {
+      "id": "ma-g3-m1-en",
+      "round": 1,
+      "form": "A",
+      "digits": "en",
+      "lang": "en",
+      "grade": 3,
+      "subject": "maths",
+      "slo": [
+        "NCP22-23 M-03-A-01 | NNCP G3 B1-03 p38",
+        "NCP22-23 TBC | NNCP G3 B1-06 p38",
+        "NCP22-23 TBC | NNCP G3 B3-01 p39",
+        "NCP22-23 TBC | NNCP G3 B3-01 p39",
+        "NCP22-23 TBC | NNCP G3 B3-02 p39",
+        "NCP22-23 TBC | NNCP G3 B3-02 p39",
+        "NCP22-23 M-03-A-13 | NNCP G4 B4-02 p46",
+        "NCP22-23 M-03-A-11 | NNCP G4 B4-05 p46",
+        "NCP22-23 M-03-A-20 | NNCP G3 B6-03 p41",
+        "NCP22-23 M-03-A-24 | NNCP G4 B6-05 p48"
+      ],
+      "examJson": {
+        "seen": {},
+        "unseen": {
+          "place_value": {
+            "expanded_to_number": [
+              {
+                "question": "500 + 60 + 8 = ____",
+                "marks": 1,
+                "answer": "568",
+                "slo": "NCP22-23 M-03-A-01 | NNCP G3 B1-03 p38",
+                "item_no": 1
+              }
+            ],
+            "round_to_10": [
+              {
+                "question": "Round 487 to the nearest 10.",
+                "marks": 1,
+                "answer": "490",
+                "slo": "NCP22-23 TBC | NNCP G3 B1-06 p38",
+                "item_no": 2
+              }
+            ]
+          },
+          "addition_subtraction": {
+            "add_3d_2d": [
+              {
+                "question": "324\n+ 55\n____",
+                "marks": 1,
+                "answer": "379",
+                "slo": "NCP22-23 TBC | NNCP G3 B3-01 p39",
+                "item_no": 3
+              }
+            ],
+            "add_3d_3d_carry_word": [
+              {
+                "question": "Sana's shop sold 246 pens in May and 328 pens in June.\nHow many pens in all?",
+                "marks": 1,
+                "answer": "574",
+                "slo": "NCP22-23 TBC | NNCP G3 B3-01 p39",
+                "item_no": 4
+              }
+            ],
+            "sub_3d_2d_borrow": [
+              {
+                "question": "352\n- 27\n____",
+                "marks": 1,
+                "answer": "325",
+                "slo": "NCP22-23 TBC | NNCP G3 B3-02 p39",
+                "item_no": 5
+              }
+            ],
+            "sub_3d_3d_borrow": [
+              {
+                "question": "748\n- 319\n____",
+                "marks": 1,
+                "answer": "429",
+                "slo": "NCP22-23 TBC | NNCP G3 B3-02 p39",
+                "item_no": 6
+              }
+            ]
+          },
+          "multiplication_division": {
+            "mult_2d_1d": [
+              {
+                "question": "43\n× 2\n____",
+                "marks": 1,
+                "answer": "86",
+                "slo": "NCP22-23 M-03-A-13 | NNCP G4 B4-02 p46",
+                "item_no": 7
+              }
+            ],
+            "division_fact": [
+              {
+                "question": "48 ÷ 6 = ____",
+                "marks": 1,
+                "answer": "8",
+                "slo": "NCP22-23 M-03-A-11 | NNCP G4 B4-05 p46",
+                "item_no": 8
+              }
+            ]
+          },
+          "fractions": {
+            "improper_from_shapes": [
+              {
+                "question": "Each shape has 4 equal parts.\n■■■■   ■■■□\nWrite the fraction for all the shaded parts.",
+                "marks": 1,
+                "answer": "7/4",
+                "slo": "NCP22-23 M-03-A-20 | NNCP G3 B6-03 p41",
+                "item_no": 9
+              }
+            ],
+            "add_like_fractions": [
+              {
+                "question": "2/9 + 5/9 = ____",
+                "marks": 1,
+                "answer": "7/9",
+                "slo": "NCP22-23 M-03-A-24 | NNCP G4 B6-05 p48",
+                "item_no": 10
+              }
+            ]
+          }
+        },
+        "_bands": [
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "_bandNames": [
+          "Beginner",
+          "Intermediate",
+          "Advance",
+          "Graduate"
+        ],
+        "_note": "Accept the answer in either digit script. Remainder written r or باقی both accepted. Layout hints: expressions with + - × on separate lines are vertical sums; a/b is a fraction (prints inline); ▮ ● ★ ■ □ ○ are picture symbols."
+      },
+      "questionCount": 10,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "No pedagogy red-team pass on the numeracy mock (item quality, MCQ use, materials, waiting-children task, teacher script) was done (finding 83); still open at the 2026-12-08 sign-off",
+          "fractions print inline, not stacked",
+          "Maths pedagogy red-team pass (finding 83) still to do: item quality, materials, teacher script, above-grade items, and whether the 0-4/5-6/7-8/9-10 cut-offs place children correctly; needs field knowledge and calibration data",
+          "The FDE-N bands 0-4/5-6/7-8/9-10 are printed on the G4 paper only; they are assumed for this grade",
+          "Some NCP codes are still marked TBC and need confirming"
+        ]
+      }
+    }
+  ]
+}

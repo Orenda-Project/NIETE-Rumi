@@ -585,7 +585,7 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
 ${byTopic ? `  .topic-summary { border: 1px solid #999; padding: 6px 10px; margin-bottom: 12px; font-size: 10.5pt; }
   .ts-line { direction: ltr; unicode-bidi: isolate; text-align: left; }
   table.key td.ans .slo { font-weight: 400; font-size: 9.5pt; color: #444; direction: ltr; unicode-bidi: isolate; }
-` : ''}${oral ? Oral.ORAL_CSS : ''}</style></head>
+` : ''}${oral ? Oral.ORAL_CSS : ''}${oral && oral.cardClass ? Oral.FLN_CSS : ''}</style></head>
 <body>
 ${schoolName ? `<div class="school">${esc(schoolName)}</div>` : ''}
 <div class="class-line">${heading}</div>
@@ -596,7 +596,7 @@ ${require('./topic-key.renderer').renderTopicSummary({ questions, topics })}` : 
 <table class="key">
 ${rows.join('\n')}
 </table>${oral ? `
-${Oral.oralSheet(oral, { medium: rtl ? 'ur' : 'en', text: esc })}` : ''}
+${Oral.oralSheet(oral, { medium: rtl ? 'ur' : 'en', text: esc })}${oral.cardClass ? Oral.childCard(oral, { medium: rtl ? 'ur' : 'en', text: esc }) : ''}` : ''}
 </body></html>`;
 }
 
