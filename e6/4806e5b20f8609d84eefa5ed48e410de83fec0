@@ -1,2 +1,3 @@
 {"ts":"2026-12-08T11:52:46Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"e64806e5b20f","branch":"bd-3gsw2z-30329","user":"Haroon Yasin"}
 {"ts":"2026-12-08T11:56:34Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.7.0 in: impact.py hook_notes.py select_e2e.py spec_sync.py stale_text.py data_writes.py tenants_lite.py check-scenario-coverage.py","sha":"e64806e5b20f","branch":"bd-3gsw2z-30329","user":"Haroon Yasin"}
+{"ts":"2026-12-08T12:02:33Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,session-hooks,ci-copy engine=2.7.0","sha":"e64806e5b20f","branch":"bd-3gsw2z-30329","user":"Haroon Yasin"}
