@@ -69,70 +69,13 @@ function inOrder(have, want) {
   return true;
 }
 
-// Go to `path` and wait until it SETTLES (lib.settledPath's rule, with the query: the app has drawn and its /config
-// and /me have answered, bd-q8wt5e.33).
+// Go to `path` and wait until it SETTLES (lib.settledPath's rule, with the query).
 async function go(page, ctx, path) {
-  const { settledPath, track } = require('../lib.cjs');
-  track(page);
   await page.goto(ctx.baseUrl + path, { waitUntil: 'domcontentloaded' });
+  const { settledPath } = require('../lib.cjs');
   return settledPath(page, '__never__', true);
 }
-
-// Do `act` and wait for the API answer the page's content is drawn from (bd-q8wt5e.33): an API path + ?query matching
-// `re` (and `method`, default GET), up to lib.BOOT_MAX_MS. Content that waits on a read is judged after that read, not after
-// a short fixed wait that a loaded machine outruns. Returns { status, ms }.
-async function afterRead(page, re, act, what, method = 'GET') {
-  const { BOOT_MAX_MS } = require('../lib.cjs');
-  const t0 = Date.now();
-  const got = page.waitForResponse((r) => r.request().method() === method && re.test(new URL(r.url()).pathname + new URL(r.url()).search), { timeout: BOOT_MAX_MS })
-    .catch(() => null);
-  await act();
-  const r = await got;
-  expect(r, (what || 'the page') + ': no answer to ' + method + ' ' + re + ' within ' + BOOT_MAX_MS / 1000 + ' s');
-  return { status: r.status(), ms: Date.now() - t0 };
-}
-// go() to `path`, then wait for the read its content is drawn from.
-async function goFor(page, ctx, path, re, what) {
-  let at;
-  const read = await afterRead(page, re, async () => { at = await go(page, ctx, path); }, what || path);
-  return { at, ...read };
-}
 const pathOf = (page) => { const u = new URL(page.url()); return u.pathname + u.search; };
-
-// Go to a switch-gated `path` and return where it settles ONLY once the page has had its switches (bd-q8wt5e.32).
-// A gated page (own step=goal, unit/new) draws first and leaves for its fallback only when its /config answer says
-// "off"; while /config is slow the address does not move, so go()'s settle (1.5 s unchanged) can return the gated
-// address before the gate has decided. That made GOAL03/OWN09 FAIL in a loaded full run and PASS alone. Here: wait
-// until the page has drawn `drawn` (a selector) AND every /api/portal/config read this load started has answered
-// (a page hook may read it again after the app's gate did), then settle.
-// Returns { at, configMs, config } (configMs = when the last read answered; config = its features, for `keys`).
-async function goGated(page, ctx, path, drawn, keys = []) {
-  const t0 = Date.now();
-  const isCfg = (r) => new URL(r.url()).pathname === '/api/portal/config';
-  let open = 0, done = 0, last = null;
-  const onReq = (r) => { if (isCfg(r)) open++; };
-  const onEnd = async (r) => {
-    if (!isCfg(r)) return;
-    const res = await r.response().catch(() => null);
-    const j = res ? await res.json().catch(() => null) : null;
-    last = { ms: Date.now() - t0, f: (j && j.features) || {} };
-    open--; done++;
-  };
-  const onFail = (r) => { if (isCfg(r)) { open--; done++; } };
-  page.on('request', onReq); page.on('requestfinished', onEnd); page.on('requestfailed', onFail);
-  try {
-    await page.goto(ctx.baseUrl + path, { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector(drawn, { timeout: 30000 });
-    const deadline = Date.now() + 30000;
-    while ((open > 0 || !done || !last) && Date.now() < deadline) await page.waitForTimeout(100);
-    expect(done && open <= 0 && last, path + ': its /api/portal/config read had not answered after 30 s, so its switches cannot be judged');
-    const { settledPath } = require('../lib.cjs');
-    const at = await settledPath(page, '__never__', true);
-    return { at, configMs: last.ms, config: Object.fromEntries(keys.map((k) => [k, last.f[k]])) };
-  } finally {
-    page.off('request', onReq); page.off('requestfinished', onEnd); page.off('requestfailed', onFail);
-  }
-}
 
 // Health: no uncaught page error and no 5xx while the scenario ran, apart from `allow` (paths whose 5xx is the
 // scenario's own subject, e.g. the plan file the demo store does not hold).
@@ -199,4 +142,4 @@ async function flnCorpus(page, ctx) {
 async function viewerWait(page) { return seeText(page, /Download PDF/, 'the viewer', 30000); }
 
 module.exports = { flnCorpus, viewerWait, logMark, logSince, cassetteMiss, DEMO, MODES, expect, asRole, watch, e164, q, userId, withSettings, modeSettings, bodyText, waitText, seeText,
-  noText, menu, inOrder, go, afterRead, goFor, goGated, pathOf, healthy, gradeTile, pickGradeSubject, openReadyPlan };
+  noText, menu, inOrder, go, pathOf, healthy, pickGradeSubject, openReadyPlan };

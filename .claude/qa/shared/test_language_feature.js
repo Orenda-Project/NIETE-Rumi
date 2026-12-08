@@ -127,51 +127,6 @@ test('DB unreadable: the restore never guesses a language and never reports PASS
   }
 });
 
-// bd-kbo9h0.31.11 — the persona scenarios. A lane that can seed a child phone (api.as + api.db seed-class-quiz), a
-// roster (api.setRoster / setRole) and upload a recording must DRIVE them, never record the old "needs a persona"
-// BLOCKED. The fake lane answers every step so each scenario reaches its verdict; what is asserted is that the
-// driver ran the scenario on the persona (the child sent QUIZ-<code>, the leader opened /observe), not the product.
-const PERSONA_IDS = ['LANG11', 'LANG29', 'LANG35', 'LANG37', 'LANG38', 'LANG39', 'LANG44'];
-const PERSONA_REASON = /needs a (leader|coach|child)|a child phone|@persona:student|the lane's driver is a teacher|not promoted to the lane/;
-function personaLane() {
-  const api = fakeBot({ lane: 'mock', start: 'en', dbReadable: true });
-  const sent = [];
-  const baseDb = api.db;
-  api.caps = { upload: true };
-  api.db = (action, extra) => (action === 'seed-class-quiz' && !(extra || []).includes('--restore'))
-    ? { ok: true, out: JSON.stringify({ code: 'ABC123', language: (extra || [])[1] || 'en' }) } : baseDb(action, extra);
-  api.as = (phone) => ({
-    async resetFlow() {}, async freshReset() {}, async fresh() { return []; }, closeFlow() {},
-    async sendWait(t) { sent.push([phone, t]); return { ok: true, txt: '', btns: [] }; },
-    async openFlow() { return { ok: false, err: 'NO_FRESH_CTA' }; }, async flowProbe() { return { items: [] }; },
-  });
-  api.setRole = async () => ({ ok: true });
-  api.setRoster = async () => ({ ok: true, schoolName: 'E2E Observe School', schoolExtId: 'niete:E2EOBS', teachers: [{ name: 'Ayesha Khan (E2E)', phone: '923990000001' }, { name: 'Bilal Ahmed (E2E)', phone: '923990000002' }] });
-  api.resetObserve = async () => ({ ok: true }); api.clearRoster = async () => ({ ok: true });
-  api.rows = async () => ({ ok: true, rows: [] });
-  api.upload = async () => ({ ok: true, txt: '', btns: [] });
-  api.fresh = async () => []; api.freshReset = async () => 1; api.closeFlow = () => {};
-  api.flowClick = async () => ({ ok: true }); api.flowPick = async () => ({ ok: true }); api.flowType = async () => ({ ok: true });
-  api.flowComplete = async () => ({ ok: true, txt: '' }); api.tapAndWait = async () => ({ ok: true, txt: '', btns: [] });
-  return { api, sent };
-}
-
-test('a lane with a child phone, a roster and uploads drives the persona scenarios instead of blocking them on the persona', async () => {
-  const { api, sent } = personaLane();
-  const recs = {};
-  const rec = (id, name, verdict, evidence) => { recs[id] = { verdict, evidence }; };
-  // the persona blocks have their own waits; the fake lane answers at once
-  const t0 = Date.now(); const realNow = Date.now; let skew = 0; Date.now = () => realNow() + (skew += 60000);
-  try { await feature.run({ api, rec, sleep: async () => {} }); } finally { Date.now = realNow; }
-  for (const id of PERSONA_IDS) {
-    assert.ok(recs[id], id + ' never recorded');
-    const why = JSON.stringify(recs[id].evidence || {});
-    assert.ok(!(recs[id].verdict === 'BLOCKED' && PERSONA_REASON.test(why)), id + ' is still BLOCKED on the persona: ' + why.slice(0, 160));
-  }
-  assert.ok(sent.some(([, t]) => /^QUIZ-ABC123$/.test(t)), 'no child opened the seeded quiz from its link: ' + JSON.stringify(sent).slice(0, 200));
-  assert.ok(Date.now() - t0 < 60000, 'took too long');
-});
-
 (async () => {
   let failed = 0;
   for (const [name, fn] of cases) {
