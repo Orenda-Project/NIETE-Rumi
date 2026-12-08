@@ -130,7 +130,8 @@ describe('one place holds every in-scope model', () => {
  * runs bot/tests in CI, so the in-scope jobs are pinned here, where the gate runs.)
  */
 const TODAY = {
-  'chat.respond': () => 'gpt-4.1-mini',
+  // bd-lk7e3f.32.5: the user's decision, 8 Dec 2026, with v87's bar missed (tests/llm/backups-off-retiring-models.test.js).
+  'chat.respond': () => 'gpt-5.4-mini',
   // bd-lk7e3f.32.1: off gpt-4.1-mini / gpt-4o-mini before their 14 Jan 2027 retirement (tests/llm/backups-off-retiring-models.test.js).
   'chat.intent': () => 'gpt-5.4-mini',
   'chat.topic': () => 'gpt-4.1-mini',
