@@ -86,6 +86,9 @@
  *      own: it rides the portal's switches, so it follows the coach app's rollout. Every ask gets both. Asked FIRST.
  *      Anyone the rule does not cover, or a failed read, goes on exactly as before; old code never sends the button, so
  *      a rollback is today's flow (a button already in a chat then does nothing).
+ *      Queue #343: app_settings `coach_observe_app_only` (true, "true" or a list of users.id) drops the WhatsApp button for
+ *      a coach it names who has activated the portal (users.portal_activated); the app's button still goes. The tap of a
+ *      button already in a chat is untouched. Flip the row off to bring the button back (no deploy).
  *   3. QUIET HOUR, per teacher, shared by every switch. A second redirect
  *      inside 60 minutes sends NOTHING — and still reports "handled", so the
  *      caller does not fall through to the feature or to AI chat. After the
@@ -280,6 +283,12 @@ const COACH_WA_BUTTON = Object.freeze({
 const FLOW_V2_KEY = 'portal_coach_flow_v2';
 const COACH_FULL_APP_KEY = 'portal_coach_full_app';
 
+/**
+ * Queue #343 — the 2h button's own switch (app_settings; true, "true" or a list of users.id). It names the coaches who get
+ * the app's button ONLY, once the operator has the coaches' word that the portal's /observe works for them. Off by default.
+ */
+const COACH_OBSERVE_APP_ONLY_KEY = 'coach_observe_app_only';
+
 const LEADER_LINKS = Object.freeze({ lesson_plan: 'leader_lessons', assessment_generator: 'leader_assessment' });
 const LEADER_LP_KEY = 'leader_app_lesson_plan';
 /**
@@ -364,7 +373,7 @@ async function settingValues(now) {
       .select('key,value')
       .in('key', [...Object.values(APP_REDIRECT_FLAGS), TEACHER_APP_KEY, COACH_LINK_KEY, COACH_TRAINING_KEY, COACH_APP_KEY,
         LEADER_LP_KEY, LEADER_PAPER_KEY, UNREGISTERED_PAPER_KEY, ANALYTICS_ONLY_KEY, COACH_SCHOOL_CARD_KEY, PRINCIPAL_APP_KEY,
-        COACH_FULL_APP_KEY, FLOW_V2_KEY]);
+        COACH_FULL_APP_KEY, FLOW_V2_KEY, COACH_OBSERVE_APP_ONLY_KEY]);
     if (error) throw new Error(error.message || 'app_settings read failed');
     for (const row of data || []) values.set(row.key, row.value);
   } catch (err) {
@@ -387,7 +396,7 @@ async function isRedirectEnabled(feature, { now = Date.now() } = {}) {
 async function loadAccount(userId) {
   const { data, error } = await supabase
     .from('users')
-    .select('id, role, name, registration_completed, registration_state')
+    .select('id, role, name, registration_completed, registration_state, portal_activated')
     .eq('id', userId)
     .maybeSingle();
   if (error) throw new Error(error.message || 'users read failed');
@@ -526,6 +535,23 @@ async function coachWaButtonCovers(feature, userId, now) {
     return flowV6OnFor(values, a);
   } catch (err) {
     logToFile('⚠️ Coach observe WhatsApp button: the account could not be read — the next path decides', { tk: CoachObserveContinue.tkOf(userId), feature, error: err?.message }, 'warn');
+    return false;
+  }
+}
+
+/**
+ * Queue #343 — is this coach to get the app's button ONLY (no "Continue on WhatsApp")? Yes when coach_observe_app_only names
+ * her AND she has activated the portal (users.portal_activated true: a coach who never has, e.g. in Gilgit-Baltistan, has no
+ * portal to go to, so she keeps the WhatsApp button). No row, off, or a failed read is false: today's two messages.
+ */
+async function coachAppOnly(userId, now) {
+  try {
+    const values = await settingValues(now);
+    if (!namesUser(values.get(COACH_OBSERVE_APP_ONLY_KEY), userId)) return false;
+    const a = await loadAccount(userId);
+    return Boolean(a) && a.portal_activated === true;
+  } catch (err) {
+    logToFile('⚠️ Coach observe app-only: the account could not be read — the WhatsApp button stays', { tk: CoachObserveContinue.tkOf(userId), error: err?.message }, 'warn');
     return false;
   }
 }
@@ -739,7 +765,7 @@ async function redirectIfFlagged(feature, { userId, from, language, reason = 'un
       const spec = COACH_WA_BUTTON[feature];
       const journey = startJourney({ userId, feature, door: reason, verdict: 'link', audience: 'coach', offer: 'wa_button' });
       const sent = await sendAppLink(spec.landing, { userId, from, language, reason, journey, copy: spec.copy });
-      if (sent) await sendWhatsappButton(feature, { userId, from, language, journey });
+      if (sent && !(await coachAppOnly(userId, now))) await sendWhatsappButton(feature, { userId, from, language, journey });
       return sent;
     }
     // One users read for every question below (bd-zcgpkx): the principal, leader and teacher links share it.
