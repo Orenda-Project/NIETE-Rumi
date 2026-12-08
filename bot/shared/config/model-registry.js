@@ -179,7 +179,9 @@ const JOBS = {
   // model is written. `env: null` = the job never had a variable of its own, and none is invented:
   // the `llm_per_job` settings row (or LLM_JOB_MODELS) moves it with no deploy, with this model
   // behind it, and `llm_kill_switch` puts it back.
-  'chat.respond': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/openai.service.js' },
+  // bd-lk7e3f.32.5 (v87, the user's decision 8 Dec 2026): OpenAI retires the old model on 14 Jan 2027. gpt-5.4-mini missed
+  // v87's bar by one (it cut off 5 of 15 long voice replies, gpt-4.1-mini 3, the rule allowed 4); moved anyway, written down.
+  'chat.respond': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/openai.service.js' },
   // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
   'chat.intent': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/openai.service.js' },
   'chat.topic': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/openai.service.js' },
