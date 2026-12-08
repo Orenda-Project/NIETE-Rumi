@@ -64,7 +64,8 @@ A=$(git -C "$R" rev-parse HEAD)
 printf '{"commit_sha": "%s"}\n' "$A" > "$RUN/stack.json"
 (cd "$R" && pwd -P) > "$RUN/owner"
 printf 'k3y\n' > "$RUN/internal-key"
-echo "4011 3111 6411 3211" > "$RUN/ports"
+echo "4011 3111 6411 3211 54611" > "$RUN/ports"
+mkdir -p "$RUN/src"; printf 'R2_BUCKET_NAME=lane-bucket\n' > "$RUN/src/.env"
 printf 'PORT=%s\n' "$PP" > "$RUN/portal/.env"
 ( cd "$RUN/portal" && exec node "$R/dashboard/index.js" ) >/dev/null 2>&1 & echo $! > "$RUN/portal.pid"
 for i in $(seq 1 20); do curl -sf -m 1 "http://127.0.0.1:$PP/health" >/dev/null 2>&1 && break; sleep 0.2; done
@@ -94,6 +95,9 @@ calls=$(cat "$CALLS")
 has "R3 the stack's code moves to HEAD" "$calls" "retarget $B $RUN"
 has "R4 the bot restarts with the run's internal key" "$calls" "restart bot $RUN INTERNAL_API_KEY=k3y"
 has "R4b …and with this portal as its PORTAL_URL" "$calls" "PORTAL_URL=http://localhost:$PP"
+# the FLN corpus is read through the run's own file store (local-r2.js: seed snapshot, then the upstream bucket),
+# by the bot and the portal alike (bd-kbo9h0.31.14)
+has "R4c …and with the run's file store as its FLN corpus base" "$calls" "FLN_CORPUS_BASE=http://127.0.0.1:54611/lane-bucket/fln/corpus"
 has "R5 the worker restarts" "$calls" "restart worker $RUN"
 has "R6 the running commit is verified" "$calls" "verify $RUN"
 newpid=$(cat "$RUN/portal.pid" 2>/dev/null)

@@ -77,10 +77,11 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     And a row of fewer than 5 children shows "–" in those columns
     And with sa_r20_level off the table has no level columns
 
-  @CT251 @e2e @wip @draft @config-gated @P1
+  @CT251 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("every rotated variant …"),
   # bot/tests/child-test/sa-r28-mcq-of-all.test.js, portal cohortStats.r28.test.ts and LeaderAssessResults.r28.test.tsx.
   Scenario: With sa_r28_mcq on, a child served a 5-question story is read out of 5, never 6
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and the phone rotated the child to a story variant with 5 questions
     When the child answers 4 of the 5 questions right
     Then the result records of_all 5, the questions of the served variant before any lost clip
@@ -126,11 +127,12 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     And a cohort with only one form shows that one number in today's tile
     And a tapped task the child heard too few items of counts in neither number
 
-  @CT244 @e2e @wip @draft @config-gated @P1
+  @CT244 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT243. Asserted in portal/src/portal/lib/assess/guessFloor.test.ts,
   # portal/src/portal/pages/LeaderAssessDashboard.r28.test.tsx, portal/src/portal/pages/LeaderAssessResults.r28.test.tsx
   # and bot/tests/child-test/sa-r28-results-detail.test.js.
   Scenario: every tapped score says how many children reach it by guessing alone, and the picker says how often children tapped before the sound
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_r28_letter_pick and sa_r28_mcq are on and at least 5 children in view took the tapped tasks
     When a coach opens the results dashboard or a child's Results
     Then the story-questions card says "By guessing alone, 3.8% of children reach 4 of 6."

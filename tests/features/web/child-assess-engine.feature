@@ -44,8 +44,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
 
   # From child-test.feature, where it was @no-mock-driver: the events come from the child's page (a browser, not the WhatsApp bot the mock lane drives).
   # Covered at unit level by bot/tests/child-test/sa-device-events.test.js and on the browser lane by the throttle runs.
-  @CT120 @e2e @wip @draft @P1
+  @CT120 @e2e @P1
   Scenario: The phone's readiness is kept on the session
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given a child's test page has prepared its clips
     When it logs device_ready (ready, voice, clips_total, clips_cached, persisted), and any voice_not_ready or voice_retry
     Then those events are kept on the session's events with their values, for reading a slow or refused start afterwards
@@ -112,10 +113,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then Jugnu says the instruction
     And a clip the browser still refuses is kept on the session as voice_held "refused"
 
-  @CT172 @e2e @wip @draft @config-gated @P1
+  @CT172 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: preloading and the browser's start delay are not visible to the mock. Asserted in
   # dashboard/tests/sa-r10-audio.service.test.js; smoothness to the ear needs a real phone.
   Scenario: With sa_r10_practice_gap on, the practice answer follows "The answer is:" without a break
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_r10_practice_gap is on and a practice item models its answer as "The answer is:" then the answer
     When Jugnu says "The answer is:"
     Then the answer clip is already loaded and starts as soon as "The answer is:" ends
@@ -156,8 +158,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And a recording with no voice in it is still offered the reminder at 12 seconds and stopped at 20 seconds, as before
     And the story's reading position and the one-at-a-time pacing hear a voice exactly as before
 
-  @CT181 @e2e @wip @draft @config-gated @P1
+  @CT181 @e2e @config-gated @P1
   Scenario: The coach ends a section in RDF auto
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_end_section and sa_r20_auto_end_section are on and a child is taking RDF auto
     When the coach taps "End this section" and confirms
     Then the part on show ends as end_section, the rest of its subject is skipped (skipped_end_section), and the test goes on at the next subject
@@ -196,10 +199,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And its grid lists every item in order, and the task says how many of them are today's
     And with the switch off those items are sliced away and the task is exactly today's
 
-  @CT199 @e2e @wip @draft @config-gated @P1
+  @CT199 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the extension is the phone's battery engine and the scoring sweep, not the chat.
   # Asserted in dashboard/tests/sa-r28-ceiling-core.service.test.js.
   Scenario: With sa_r28_ceiling on, a fast child keeps getting new words until the minute ends
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_r28_ceiling is on
     And a child has read all of today's words before the minute is over
     When the child moves on from the last of today's words
@@ -207,20 +211,22 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the task ends only when the minute ends, or when the whole list has been read
     And with sa_r28_ceiling off the task has today's words only
 
-  @CT200 @e2e @wip @draft @config-gated @P1
+  @CT200 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT199. Asserted in dashboard/tests/sa-r28-ceiling-core.service.test.js and
   # bot/tests/child-test/sa-r28-ceiling.test.js.
   Scenario: With sa_r28_ceiling on, an item shown for under half a second at the end of the minute is not counted as tried
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_r28_ceiling is on
     When the minute ends less than half a second after an item came up
     Then that item is still listed as shown, with how long it was on show
     And it is not counted among the items the child tried
     And an item on show for longer than half a second is marked from the recording as today
 
-  @CT189 @e2e @wip @draft @config-gated @P1
+  @CT189 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the picker runs on the child's phone screen (the battery engine), not in the chat.
   # Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js.
   Scenario: With sa_r28_letter_pick on, the letter-sound picker plays a sound and is scored on the phone by the letter tapped
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_letter_pick is on and a child's battery has the letter-sound picker
     When an item shows five letter cards and Jugnu plays its sound
     And the child taps a card, during the sound or after it
@@ -229,9 +235,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And no right or wrong is shown on a scored item
     And with sa_r28_letter_pick off the battery runs exactly as before
 
-  @CT190 @e2e @wip @draft @config-gated @P1
+  @CT190 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js.
   Scenario: With sa_r28_letter_pick on, the big speaker plays the sound again and a child who never taps is not stuck
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_letter_pick is on and an item of the letter-sound picker is on show
     When the child taps the big speaker under the cards
     Then only the item's sound plays again, never the instruction, and the replay is recorded
@@ -249,9 +256,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     When the child gets the second practice item wrong twice
     Then the child is asked to try again once, and then the right card is shown
 
-  @CT192 @e2e @wip @draft @config-gated @P1
+  @CT192 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js.
   Scenario: With sa_r28_letter_pick on, a sound that cannot play leaves out that item only and is never said by the phone's voice
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_letter_pick is on and the sound of one letter-sound item cannot play, even after one more try
     When that item shows
     Then that item is left out: not attempted, not wrong, and the next item shows
@@ -279,10 +287,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the next tap after the sound has started is the answer, with the early taps counted beside it
     And in practice the early tap gets no feedback; without the sound's timing every tap answers as before
 
-  @CT248 @e2e @wip @draft @config-gated @P1
+  @CT248 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js and
   # dashboard/tests/sa-r28-mcq.service.test.js ("Next per mode …", "r9 ON, coach-led …", "r9 ON, RDF auto …").
   Scenario: With sa_r28_letter_pick or sa_r28_mcq on, Next comes after 15 s coach-led and 30 s on the child's own
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given the picker or the story questions are on, with longer question time on
     When an item waits for the child's tap
     Then coach-led Next is offered 15 s after the sound ends, and on the child's own 30 s after
@@ -395,18 +404,20 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And Jugnu, the practice label and the Skip button all sit whole on the screen and can each be tapped
     And the cards, the replay button, the Next button and the fold are where they are without the Skip button
 
-  @CT272 @e2e @wip @draft @config-gated @P1
+  @CT272 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("… (A8): …").
   Scenario: With sa_r28_letter_pick and the coach's Skip instructions on, coach-led, the try-again line takes the label's place
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_r28_letter_pick and sa_r9_skip_instructions are on, the battery is coach-led and the phone is 360 by 640
     When the child taps a wrong card on the practice item and Jugnu asks them to try again
     Then the feedback line shows whole beside Jugnu in place of the practice label, and the Skip button is not drawn
     And when the item is shown again the practice label and the Skip button come back in the same place
     And on a tablet the same moment keeps all five cards on screen with nothing scrolling
 
-  @CT255 @e2e @wip @draft @config-gated @P1
+  @CT255 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("modal fold …").
   Scenario: With sa_r28_mcq on, coach-led, the open coach fold is modal and every opening has its close
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on, the run is coach-led and the coach has opened the fold on a story question
     When the child taps a card, the replay, Jugnu, the Next or anywhere else on the screen
     Then that first tap only closes the fold and the four cards show at once; no answer, no replay, no skip
@@ -415,9 +426,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the screen logs fold_open and fold_close with the task and question, the close saying whether the summary, a tap (and on which card) or the question changing closed it
     And RDF auto never shows the fold, and a card tap there answers at once
 
-  @CT256 @e2e @wip @draft @config-gated @P1
+  @CT256 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js (the round 5 browser rows).
   Scenario: With sa_r28_mcq on, coach-led on a 360x640 phone, the coach's Urdu answer list keeps every line whole
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and a coach-led phone shows any served Urdu story question
     When the coach opens the fold
     Then no line of the answer list touches the next, at least 2 px of clear space between their ink on every served set
@@ -432,26 +444,29 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the coach's line ends above the fold's box
     And the four answer cards stay 56 px tall and on the screen, nothing scrolls
 
-  @CT258 @e2e @wip @draft @config-gated @P1
+  @CT258 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("the coach's Next is in the coach's register …").
   Scenario: With sa_r28_mcq on, coach-led, the coach's Next looks like the coach's and stands away from the child's replay
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on, the run is coach-led and the Next is offered
     Then the Next is a dashed box with no fill, never a pill like the child's replay
     And it stands at least 48 px from the replay on a 360 px phone
 
-  @CT259 @e2e @wip @draft @config-gated @P1
+  @CT259 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("?probe=1 …", "chosen_at_option 0 …").
   Scenario: With sa_r28_mcq on, the question itself counts as option 0
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and the debug probe is on
     When Jugnu reads the question
     Then the probe logs hl 0 when the question's clip starts and ends, and no card lights for it
     And a choice made while a replayed question is read, or before the first answer lights, records chosen_at_option 0
     And a tap during the first reading of the question is still ignored
 
-  @CT266 @e2e @wip @draft @config-gated @P1
+  @CT266 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("sa_r28_mcq round 6: the task title …",
   # "ur: every served question and answer set …", "… listening, speaking, chosen, Next offered, fold open …", "modal fold: a double tap …").
   Scenario: With sa_r28_mcq on, the coach-led phone question screen has no task title and every Urdu question is whole
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and a coach runs the battery on a 360x640 phone
     When any story question is on screen
     Then the task title is not shown (the coach's line names the task and Jugnu says it)
@@ -471,10 +486,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the coach's line keeps its 13 px size, and the lowest answer card's ring still ends at least 8 px above the bottom of the screen
     And the English coach's line is as it was
 
-  @CT273 @e2e @wip @draft @config-gated @P1
+  @CT273 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("ur: every practice state — the head row whole on the phone with the Skip on one line …",
   # "en: every practice state — the head row whole on the phone with the Skip on one line …").
   Scenario: With sa_r28_mcq on, the coach's Skip instructions sits whole in the practice question's top row on a phone
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq and the coach's Skip instructions are on and a coach runs the practice story question on a 360x640 phone
     When the practice question is on screen, in any practice state (the question read, an answer lit, the answers over, an answer chosen, the feedback shown, the coach's fold open or closed)
     Then Jugnu, the replay button and the Skip instructions button sit in one row inside the screen, each whole and tappable at its centre
@@ -485,10 +501,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And with the coach's fold open, a tap on Skip instructions only closes the fold
     And with the fold closed, a tap on Skip instructions goes to the part's Ready screen and nothing more is read or lit
 
-  @CT274 @e2e @wip @draft @config-gated @P1
+  @CT274 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("row 31 (coach-led): the passage step …",
   # "row 31 (RDF auto): the passage step …", "row 31: the child's replay in the passage step …", "row 31 (coach-led, no Skip drawn): the coach's Next …").
   Scenario: With sa_r28_mcq on, the practice story is its own step before the practice question
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and the practice question has a practice story with its recording
     When the practice question begins, coach-led or on the child's own run
     Then Jugnu reads the practice story with the story on screen and no answer cards
@@ -555,10 +572,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And a stuck child on the child's own run reads 30 seconds or more, a coach's quick Next a few seconds
     And every other tapped task records a skipped item exactly as today
 
-  @CT194 @e2e @wip @draft @config-gated @P1
+  @CT194 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the story's questions run on the child's assessment page, not in the chat.
   # Asserted in dashboard/tests/sa-r28-mcq.service.test.js.
   Scenario: With sa_r28_mcq on, Jugnu reads the question and then each of the four answers with its card lit
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and a child has read the story
     When a story question shows
     Then Jugnu reads the question while the four answer cards are dimmed and taps do nothing
@@ -566,9 +584,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And after the last answer every card is ready, no card is lit and the replay button works
     And with sa_r28_mcq off the story's questions are asked aloud and answered aloud as before
 
-  @CT195 @e2e @wip @draft @config-gated @P1
+  @CT195 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js.
   Scenario: With sa_r28_mcq on, a tap while the answers are read is held and the reading goes on
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and a story question is being read
     When the child taps an answer card while Jugnu is reading the answers
     Then that card stays chosen and Jugnu still reads every remaining answer
@@ -577,9 +596,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the choice stands 600 ms after the last answer has been read, and only then is it scored
     And a child who has not tapped by then can tap a card, which stands 600 ms later
 
-  @CT196 @e2e @wip @draft @config-gated @P1
+  @CT196 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js.
   Scenario: With sa_r28_mcq on, the replay reads the question and all four answers again and keeps the choice
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and Jugnu has finished reading a question and its answers
     When the child presses the replay button or taps Jugnu
     Then Jugnu reads the question and the four answers again, each card lit in turn
@@ -601,18 +621,20 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And a question whose recording cannot be played is left out: not asked, not wrong, and the next question shows
     And when fewer than 4 questions could be played the part is kept but not rated
 
-  @CT198 @e2e @wip @draft @config-gated @P2
+  @CT198 @e2e @config-gated @P2
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js.
   Scenario: With sa_r28_mcq on, a coach-led test still has Jugnu read the questions and answers
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and the test is coach-led
     When a story question shows
     Then Jugnu reads the question and the four answers from the phone
     And the coach's screen shows the question and the answers folded away, without marking the right one
 
-  @CT253 @e2e @wip @draft @config-gated @P1
+  @CT253 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js (the coach-led phone fit runs in a
   # real browser when playwright-core is present).
   Scenario: With sa_r28_mcq on, a coach-led story question fits a 360x640 phone in every coach state
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on, the test is coach-led on a 360x640 phone and the question is the bank's longest
     When Jugnu reads the question, then each answer, the child holds an answer, the Next is offered, and the coach opens the fold
     Then the four answer cards and the replay are whole on the screen and stay in the same place in every one of those states, with nothing to scroll
@@ -628,10 +650,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then the story's result and the questions' result both name the version this phone showed, the same one
     And with no rotation both results say no version (null), never leave it out
 
-  @CT279 @e2e @wip @draft @config-gated @P1
+  @CT279 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the coach's fold and the picker run on the phone screen (the battery engine), not in the chat.
   # Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("since_fold_ms: ...").
   Scenario: With sa_r28_letter_pick on, each scored letter answer says how long after the coach's fold closed it came
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_letter_pick is on and the test is coach-led
     When the coach opens and closes the fold on an item and the child taps a letter 400 ms later
     Then that answer keeps since_fold_ms 400
@@ -648,9 +671,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And an answer on a question where no fold closed keeps since_fold_ms null
     And with sa_r28_mcq off the answer has no since_fold_ms
 
-  @CT281 @e2e @wip @draft @config-gated @P1
+  @CT281 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: needs real pixels on a 360x640 phone. Asserted in dashboard/tests/sa-r28-pick-back.service.test.js.
   Scenario: With sa_r28_letter_pick or sa_r28_mcq on, their item screens have no Back, so a phone keeps every card and the replay in reach
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_back_button is on, with every switch the tier serves
     And sa_r28_letter_pick and sa_r28_mcq are on
     When a child on a 360x640 phone reaches the second letter-sound item, or the second story question, coach-led or RDF auto
@@ -678,18 +702,20 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then nothing scrolls on any practice screen, all five letter cards are whole and can be tapped, and the replay and Next are in reach
     And no scroll cue is drawn, and the tablet reads the same
 
-  @CT284 @e2e @wip @draft @config-gated @P1
+  @CT284 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: needs real pixels on a 360x640 phone. Asserted in dashboard/tests/sa-r28-pick-auto-offer.service.test.js and sa-r28-mcq-auto-phone.service.test.js.
   Scenario: With sa_r28_letter_pick or sa_r28_mcq on, a child alone (RDF auto) sees Next in the head row, and nothing on the screen moves when it is offered
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_letter_pick and sa_r28_mcq are on, with every switch the tier serves
     When a child alone on a 360x640 phone leaves a letter-sound item, or a story question, unanswered until Next is offered
     Then Next is drawn in the head row beside Jugnu, in a place held for it since the item opened, never at the foot
     And every letter card, every option, the replay and Next can be tapped without scrolling, and no scroll cue is drawn
     And nothing else on the screen changes its place when Next appears, in Urdu and in English
 
-  @CT291 @e2e @wip @draft @config-gated @P1
+  @CT291 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: needs real pixels on a 360x640 phone. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("RDF auto on a 360x640 Urdu phone").
   Scenario: With sa_r28_mcq on, the Urdu story question's card holds both lines of a two-line question in RDF auto on a phone
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on, with every switch the tier serves
     When a child alone (RDF auto) on a 360x640 phone reaches an Urdu story question that runs to two lines
     Then both lines of the question are drawn inside the question's card, while Jugnu reads it, after the read-out and once Next is offered
@@ -697,10 +723,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the four answer cards are whole and can be tapped without scrolling while the question is read and answered
     And coach-led, English and the tablet are unchanged, and with sa_r28_mcq off the screen is as today
 
-  @CT287 @e2e @wip @draft @config-gated @P1
+  @CT287 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the practice runs on the child's phone screen (the battery engine), not in the chat.
   # Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js and sa-r28-mcq.service.test.js.
   Scenario: With sa_r28_letter_pick on, Jugnu says the practice feedback in coach-led as in RDF auto
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_letter_pick is on and a coach-led child is on the letter-sound picker's practice
     When the child taps a wrong card
     Then Jugnu says "try again" and the line also shows on the screen
@@ -722,10 +749,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And when the index cannot be read, no v4 word-timing file is asked for and prompt_timings.json still is
     And no screen and no score changes
 
-  @CT289 @e2e @wip @draft @config-gated @P1
+  @CT289 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the instruction is said on the child's phone screen (the battery engine), not in the chat.
   # Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js and sa-r28-mcq.service.test.js.
   Scenario: With sa_r28_letter_pick on, Jugnu says the picker's instruction in coach-led as in RDF auto
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_letter_pick is on and a coach-led child reaches the letter-sound picker
     When the coach's screen for the picker shows
     Then Jugnu says the picker's instruction with its example sound, instead of saying that the coach will instruct
@@ -735,10 +763,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And every other task's instruction in coach-led stays the coach's to read, Jugnu saying only that the coach will instruct
     And with sa_r28_letter_pick and sa_r28_mcq off the battery runs exactly as before
 
-  @CT290 @e2e @wip @draft @config-gated @P1
+  @CT290 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the practice runs on the child's phone screen (the battery engine), not in the chat.
   # Asserted in bot/tests/child-test/sa-r28-bank.test.js and dashboard/tests/sa-r28-letter-pick.service.test.js.
   Scenario: With sa_r28_letter_pick on, the picker's practice names the sound after a second wrong tap
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_letter_pick is on and a child is on the letter-sound picker's practice, coach-led or alone
     When the child taps a wrong card twice
     Then Jugnu says "The sound of this letter is:" and then the same sound the child just heard, and the right card is shown
@@ -759,10 +788,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And in English the button reads "End this task", with the switch on or off
     And with sa_r28_end_task_copy off, or its row holding anything but true, the Urdu button reads «یہ حصہ ختم کریں» as before
 
-  @CT295 @e2e @wip @draft @config-gated @P2
+  @CT295 @e2e @config-gated @P2
   # From child-test.feature, where it was @no-mock-driver: the spoken MCQ screen inside the engine page. Asserted in
   # dashboard/tests/sa-r28-mcq-nowrap.service.test.js.
   Scenario: With sa_r28_mcq on, a name or paired phrase in an Urdu story question or answer never splits across two lines
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and a child takes the Urdu story questions on a phone
     When the question «بلال کس کے ساتھ دریائے جہلم گیا؟» is shown and Jugnu reads it
     Then «دریائے جہلم» sits on one line, before Jugnu starts and after he has said «جہلم»
@@ -773,10 +803,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the story passage the child reads is unchanged
     And with sa_r28_mcq off the battery runs exactly as before
 
-  @CT296 @e2e @wip @draft @config-gated @P2
+  @CT296 @e2e @config-gated @P2
   # From child-test.feature, where it was @no-mock-driver: the engine page's layout on a phone. Asserted in dashboard/tests/sa-r28-mcq.service.test.js
   # (real Chromium, 360×640 at DPR 3 and 2, the coach page's frame, both tiers' switches).
   Scenario: With sa_r28_mcq on, a two-line Urdu story question in RDF auto keeps its two lines apart on a phone
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and a child answers the Urdu story questions alone (RDF auto) on a 360×640 phone
     When a question that takes two lines is on the screen, such as «بلال کس کے ساتھ دریائے جہلم گیا؟»
     Then the second line's letters start below the first line's and never run into them
@@ -797,11 +828,12 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And a stall on a replay the child asked for only ends that replay: the item stays open and the next tap scores
     And a line not marked clip-only still waits up to 60 seconds as before
 
-  @CT299 @e2e @wip @draft @config-gated @P1
+  @CT299 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the engine page's layout on a phone. Asserted in
   # dashboard/tests/sa-r28-mcq-auto-practice.service.test.js (real Chromium, 360×640 at DPR 3 and 2, the coach page's
   # frame, both tiers' switches; the tablet as the control).
   Scenario: With sa_r28_mcq on, the Urdu story questions' practice in RDF auto fits a phone like the scored questions
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and a child answers the Urdu story questions alone (RDF auto) on a 360×640 phone
     When the practice question is read out, waits for a tap, takes the child's answer and gives its feedback
     Then all four answers are whole on the screen and tappable, with nothing to scroll and no scroll cue

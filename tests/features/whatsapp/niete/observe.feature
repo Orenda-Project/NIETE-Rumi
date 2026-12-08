@@ -303,6 +303,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @wip @edge @config-gated @P3
   Scenario: A leader with no saved roster is asked for the teacher's name and number
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given a leader is sending a report and has an empty teacher roster
     When the bot asks for the teacher's details
     And I reply with a name and a Pakistani phone number as free text
@@ -621,6 +622,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @observe @wip @draft @P1
   Scenario: Picking the teacher's lesson plan from the list asks me to confirm before it is used
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open as a coach
     And an observation I started is waiting at the lesson-plan step with the teacher's recent lesson plans listed
     When I tap one of the recent lesson plans in the list
@@ -638,6 +640,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @observe @wip @draft @P1
   Scenario: Changing the lesson plan links nothing and returns to the lesson-plan list
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given the NIETE bot chat is open as a coach
     And I tapped a recent lesson plan on an observation and was asked to confirm it
     When I tap "Change lesson plan"
@@ -876,6 +879,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @wip @draft @negative @P1
   Scenario: Part 1 refuses a number that cannot be right
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 1
     When I type 32 children present and 40 children who spoke, and tap "Part 1 done"
     Then the form stays on Part 1 with "Can't be more than the 32 children present." under "Children who spoke"
@@ -883,6 +887,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @wip @draft @P1
   Scenario: A form reopened after Part 1 continues with Part 2
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 1 of the live form and closed it
     When I tap "Open the form" again
     Then the form opens on Part 2
@@ -892,6 +897,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @wip @draft @P1
   Scenario: Part 1 is up to and including guided practice, and Part 2 is independent practice and the wrap-up
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 1
     Then it says "Up to and including guided practice. When the children start independent practice, tap "Part 1 done""
     When I fill Part 1 and tap "Part 1 done"
@@ -904,6 +910,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @wip @draft @P1
   Scenario: With work of their own, Part 2 asks what the teacher did and what children did when stuck
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on Part 2
     When I choose "Every child had a task"
     Then it asks "While they worked, the teacher" with "Went round the room", "Looked at their work", "Asked children one by one", "Helped those who were stuck", "Re-explained a common mistake", "Gave more to early finishers" and "Stayed at the front"
@@ -982,6 +989,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @wip @draft @P1
   Scenario: Going back to Part 1 does not empty Part 2
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 1 and Part 2 of the live form, with a note in Part 2's "Anything else"
     When I go back to Part 1 and tap "Part 1 done" again
     Then Part 2 opens with my choices, my ticks and my note already in it
@@ -1030,6 +1038,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @wip @draft @P1
   Scenario Outline: A plan the bot didn't give the teacher is added in the form as photos, a file, or typed text
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 2 of the live form
     When I choose "Followed a lesson plan", pick "Upload new" and choose "<how>" for "How will you add it?"
     And I tap "Next"
@@ -1092,6 +1101,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @wip @draft @P2
   Scenario: No lesson plan goes on to the photos, then the seal
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I saved Part 2 of the live form
     When I choose "No plan for this lesson" and tap "Next"
     Then the form asks "How will you add photos?"
@@ -1156,6 +1166,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @wip @draft @negative @P2
   Scenario: The same thing cannot be picked twice
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on "Before you seal"
     When I choose "Real group work" under both "Work on first" and "Also work on", tick the seal box and tap "Seal and send"
     Then the form stays on "Before you seal" with "That is already your first pick. Choose another, or "Nothing else"." at the bottom
@@ -1180,6 +1191,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @wip @draft @P1
   Scenario: "Work on first" offers the coaching focus areas coaches asked for, and says what each choice means
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given the live form is open on "Before you seal"
     When I open "Work on first"
     Then it lists "Wait time after a question" after "Children asking questions"
@@ -1390,6 +1402,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @destructive @wip @draft @P1
   Scenario: With a picked plan, the check shows each step of the plan pre-rated from the recording
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I picked a lesson plan before sealing, and the "Check the moments" form is open
     When I answer the moments and tap "Next" on the last moments screen
     Then the form shows "Did the lesson follow the plan?" with how many steps the plan has, how many count toward the result, and how many were done, partly done and not done
@@ -1495,6 +1508,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   @e2e @flow @config-gated @destructive @wip @draft @P2
   Scenario: With no notes typed, the "Record sealed" message is unchanged
+    # Verified on mock (2026-12-08, run 20261208-051329-ceda0e7-mock, commit ceda0e7) — promoted by promote-auto
     Given I left every notes box empty
     When I tick the seal box and tap "Seal and send"
     Then the bot's "Record sealed" message has the recording steps and no notes section
@@ -1652,8 +1666,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the teacher gets one "watch this" message after the report image
     And the coach's preview never includes a clip message
 
-  @e2e @wip @draft @config-gated @negative @P2 @OBS72
+  @e2e @config-gated @negative @P2 @OBS72
   Scenario: No clip when the report went only as an invite or to the review number
+    # Verified on mock (2026-12-04, run 20261204-065628-dfc52bc-mock, commit dfc52bc) — promoted by promote-auto
     Given VIDEO_RECO_ENABLED is on for the NIETE sandbox bot
     When the teacher's window was closed and only the invite template went out, or review mode sent it to the operator
     Then no clip message is sent to anyone

@@ -1,0 +1,1164 @@
+{
+ "_comment": "The sandbox's niete_lp_asset_sources rows (every version) of grade_5_english_ch13_seg7, grade_3_english_ch3_seg1, grade_4_urdu_ch6_seg1: the book days under the goals GOAL17, GOAL18 and GOAL20 make a plan from (v9 versions only where the content bucket holds their source document). Read 2026-12-07 by .claude/qa/web/flows/lessons-goal.cjs pull. Guard: tests/setup/web-lane-goal-day-scripts.test.js.",
+ "rows": [
+  {
+   "asset_id": "a97237e2-b62a-42a0-a4f7-a5a785334086",
+   "lesson_id": "grade_3_english_ch3_seg1",
+   "version_stamp": "book_full_q423_29Nov",
+   "content_hash": "d3f7b50e532e",
+   "slide_script": {
+    "iDo": {
+     "worked": null,
+     "keyFact": "Step 1, First Letter Fun: 'aid' starts with the letter A. Step 2, Word Hunt: I skim under the A section until I find 'aid'. Step 3, Treasure Unlocked: beside it, I read the meaning — to help or assist someone. Three steps, and I found it myself, without asking anyone!",
+     "misconception": null
+    },
+    "goal": "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own.",
+    "meta": {
+     "grade": 3,
+     "topic": "Memory Lane + New Words: my magical dictionary (find spelling & meaning)",
+     "source": "v9_html",
+     "minutes": 40,
+     "subject": "english",
+     "adapterV": 2,
+     "language": "en",
+     "lessonId": "grade_3_english_ch3_seg1",
+     "htmlSha256": "ee6d60c0f2ee5553cc7a8051d2ffd9bc108521f431e5d8304dff647c72c29455",
+     "chapterTitle": "Ch.3 · Fun with Flags!",
+     "sloDescriptions": [
+      "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own."
+     ]
+    },
+    "wrap": {
+     "keyFacts": [
+      "aid — to help or assist someone who needs it.",
+      "invite — to ask someone to join you or come somewhere.",
+      "tidy — to make a place neat and orderly, with everything in its place.",
+      "The 3 steps: 1. First Letter Fun · 2. Word Hunt · 3. Treasure Unlocked",
+      "Today's words: aid · invite · tidy"
+     ],
+     "exitOptions": [
+      {
+       "answer": "Names all 3 steps in the right order AND says the vowel sound in 'glow' is a long O.",
+       "prompt": "Before you write: thumbs up if you think you will get it right, thumbs down if you are not sure. A new word: 'glow'. Tell me the 3 steps you would use to find its meaning, in order. Then say which vowel sound you hear in 'glow'. Before collecting, read the success criteria aloud: “You are right if you name First Letter Fun, Word Hunt and Treasure Unlocked in order AND say the vowel sound in 'glow' is a long O.”"
+      }
+     ]
+    },
+    "bloom": "",
+    "youDo": {
+     "problems": [
+      {
+       "n": 1,
+       "answer": "Step 1: starts with I. Step 2: skim under the I section. Step 3: meaning = 'asking someone to join or come' (from p.27's own vocabulary box).",
+       "prompt": "Use the 3-step method (First Letter Fun, Word Hunt, Treasure Unlocked) to find the meaning of 'invite'. Write what each step finds."
+      },
+      {
+       "n": 2,
+       "answer": "A long I sound, as in 'kite'.",
+       "prompt": "Sound out 'tidy' syllable by syllable (ti-dy). Which vowel sound do you hear in 'ti'?"
+      },
+      {
+       "n": 3,
+       "answer": "Open answer, any word the pupil chooses. Correct if the copy shows Step 1 (the word's first letter), Step 2 (where in the dictionary the pupil looked) and Step 3 (the meaning read beside the word).",
+       "prompt": "Pick any word you don't know from home or school. Use the 3-step method to find its meaning, and write what you found."
+      }
+     ]
+    },
+    "sloCode": "E-03-VO-06",
+    "sloFull": "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own."
+   },
+   "source_url": "lp/v9/html/grade_3_english_ch3_seg1/9be810f51071.html",
+   "verified": "v9_html",
+   "ingested_at": "2026-11-28T20:11:17.696655+00:00"
+  },
+  {
+   "asset_id": "d33be81f-cbf4-4bf7-8762-51c7c7478c0d",
+   "lesson_id": "grade_3_english_ch3_seg1",
+   "version_stamp": "ch37_2Oct",
+   "content_hash": "4a6aa6de79c3",
+   "slide_script": {
+    "iDo": {
+     "worked": null,
+     "keyFact": "Step 1, First Letter Fun: 'aid' starts with the letter A. Step 2, Word Hunt: I skim under the A section until I find 'aid'. Step 3, Treasure Unlocked: beside it, I read the meaning — to help or assist someone. Three steps, and I found it myself, without asking anyone!",
+     "misconception": null
+    },
+    "goal": "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own.",
+    "meta": {
+     "grade": 3,
+     "topic": "Memory Lane + New Words: my magical dictionary (find spelling & meaning)",
+     "source": "v9_html",
+     "minutes": 40,
+     "subject": "english",
+     "adapterV": 2,
+     "language": "en",
+     "lessonId": "grade_3_english_ch3_seg1",
+     "htmlSha256": "faf0b6cdfdf349b83dea79940e2be507eeaba9ffc65c7bbd1121af75bac4c0e2",
+     "chapterTitle": "Ch.3 · Fun with Flags!",
+     "sloDescriptions": [
+      "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own."
+     ]
+    },
+    "wrap": {
+     "keyFacts": [
+      "aid — to help or assist someone who needs it.",
+      "invite — to ask someone to join you or come somewhere.",
+      "tidy — to make a place neat and orderly, with everything in its place.",
+      "The 3 steps: 1. First Letter Fun · 2. Word Hunt · 3. Treasure Unlocked",
+      "Today's words: aid · invite · tidy"
+     ],
+     "exitOptions": [
+      {
+       "answer": "Names all 3 steps in the right order AND says the vowel sound in 'glow' is a long O.",
+       "prompt": "Before you write: thumbs up if you think you will get it right, thumbs down if you are not sure. A new word: 'glow'. Tell me the 3 steps you would use to find its meaning, in order. Then say which vowel sound you hear in 'glow'. Before collecting, read the success criteria aloud: “You are right if you name First Letter Fun, Word Hunt and Treasure Unlocked in order AND say the vowel sound in 'glow' is a long O.”"
+      }
+     ]
+    },
+    "bloom": "",
+    "youDo": {
+     "problems": [
+      {
+       "n": 1,
+       "answer": "Step 1: starts with I. Step 2: skim under the I section. Step 3: meaning = 'asking someone to join or come' (from p.27's own vocabulary box).",
+       "prompt": "Use the 3-step method (First Letter Fun, Word Hunt, Treasure Unlocked) to find the meaning of 'invite'. Write what each step finds."
+      },
+      {
+       "n": 2,
+       "answer": "A long I sound, as in 'kite'.",
+       "prompt": "Sound out 'tidy' syllable by syllable (ti-dy). Which vowel sound do you hear in 'ti'?"
+      },
+      {
+       "n": 3,
+       "answer": "Open answer, any word the pupil chooses. Correct if the copy shows Step 1 (the word's first letter), Step 2 (where in the dictionary the pupil looked) and Step 3 (the meaning read beside the word).",
+       "prompt": "Pick any word you don't know from home or school. Use the 3-step method to find its meaning, and write what you found."
+      }
+     ]
+    },
+    "sloCode": "E-03-VO-06",
+    "sloFull": "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own."
+   },
+   "source_url": "lp/v9/html/grade_3_english_ch3_seg1/4a6aa6de79c3.html",
+   "verified": "v9_html",
+   "ingested_at": "2026-10-06T16:04:21.465954+00:00"
+  },
+  {
+   "asset_id": "d14475b5-41b5-440c-a5e9-948bf4909bc8",
+   "lesson_id": "grade_3_english_ch3_seg1",
+   "version_stamp": "light_print_q222",
+   "content_hash": "9fcf89de923f",
+   "slide_script": {
+    "iDo": {
+     "worked": null,
+     "keyFact": "Step 1, First Letter Fun: 'aid' starts with the letter A. Step 2, Word Hunt: I skim under the A section until I find 'aid'. Step 3, Treasure Unlocked: beside it, I read the meaning — to help or assist someone. Three steps, and I found it myself, without asking anyone!",
+     "misconception": null
+    },
+    "goal": "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own.",
+    "meta": {
+     "grade": 3,
+     "topic": "Memory Lane + New Words: my magical dictionary (find spelling & meaning)",
+     "source": "v9_html",
+     "minutes": 40,
+     "subject": "english",
+     "adapterV": 2,
+     "language": "en",
+     "lessonId": "grade_3_english_ch3_seg1",
+     "htmlSha256": "ee6d60c0f2ee5553cc7a8051d2ffd9bc108521f431e5d8304dff647c72c29455",
+     "chapterTitle": "Ch.3 · Fun with Flags!",
+     "sloDescriptions": [
+      "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own."
+     ]
+    },
+    "wrap": {
+     "keyFacts": [
+      "aid — to help or assist someone who needs it.",
+      "invite — to ask someone to join you or come somewhere.",
+      "tidy — to make a place neat and orderly, with everything in its place.",
+      "The 3 steps: 1. First Letter Fun · 2. Word Hunt · 3. Treasure Unlocked",
+      "Today's words: aid · invite · tidy"
+     ],
+     "exitOptions": [
+      {
+       "answer": "Names all 3 steps in the right order AND says the vowel sound in 'glow' is a long O.",
+       "prompt": "Before you write: thumbs up if you think you will get it right, thumbs down if you are not sure. A new word: 'glow'. Tell me the 3 steps you would use to find its meaning, in order. Then say which vowel sound you hear in 'glow'. Before collecting, read the success criteria aloud: “You are right if you name First Letter Fun, Word Hunt and Treasure Unlocked in order AND say the vowel sound in 'glow' is a long O.”"
+      }
+     ]
+    },
+    "bloom": "",
+    "youDo": {
+     "problems": [
+      {
+       "n": 1,
+       "answer": "Step 1: starts with I. Step 2: skim under the I section. Step 3: meaning = 'asking someone to join or come' (from p.27's own vocabulary box).",
+       "prompt": "Use the 3-step method (First Letter Fun, Word Hunt, Treasure Unlocked) to find the meaning of 'invite'. Write what each step finds."
+      },
+      {
+       "n": 2,
+       "answer": "A long I sound, as in 'kite'.",
+       "prompt": "Sound out 'tidy' syllable by syllable (ti-dy). Which vowel sound do you hear in 'ti'?"
+      },
+      {
+       "n": 3,
+       "answer": "Open answer, any word the pupil chooses. Correct if the copy shows Step 1 (the word's first letter), Step 2 (where in the dictionary the pupil looked) and Step 3 (the meaning read beside the word).",
+       "prompt": "Pick any word you don't know from home or school. Use the 3-step method to find its meaning, and write what you found."
+      }
+     ]
+    },
+    "sloCode": "E-03-VO-06",
+    "sloFull": "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own."
+   },
+   "source_url": "lp/v9/html/grade_3_english_ch3_seg1/9be810f51071.html",
+   "verified": "v9_html",
+   "ingested_at": "2026-11-23T15:58:08.12549+00:00"
+  },
+  {
+   "asset_id": "e4407e9d-7dfd-4030-8530-9c3c92874a69",
+   "lesson_id": "grade_3_english_ch3_seg1",
+   "version_stamp": "phonics_full_q383_27Nov",
+   "content_hash": "34b48046fee6",
+   "slide_script": {
+    "iDo": {
+     "worked": null,
+     "keyFact": "Step 1, First Letter Fun: 'aid' starts with the letter A. Step 2, Word Hunt: I skim under the A section until I find 'aid'. Step 3, Treasure Unlocked: beside it, I read the meaning — to help or assist someone. Three steps, and I found it myself, without asking anyone!",
+     "misconception": null
+    },
+    "goal": "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own.",
+    "meta": {
+     "grade": 3,
+     "topic": "Memory Lane + New Words: my magical dictionary (find spelling & meaning)",
+     "source": "v9_html",
+     "minutes": 40,
+     "subject": "english",
+     "adapterV": 2,
+     "language": "en",
+     "lessonId": "grade_3_english_ch3_seg1",
+     "htmlSha256": "ee6d60c0f2ee5553cc7a8051d2ffd9bc108521f431e5d8304dff647c72c29455",
+     "chapterTitle": "Ch.3 · Fun with Flags!",
+     "sloDescriptions": [
+      "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own."
+     ]
+    },
+    "wrap": {
+     "keyFacts": [
+      "aid — to help or assist someone who needs it.",
+      "invite — to ask someone to join you or come somewhere.",
+      "tidy — to make a place neat and orderly, with everything in its place.",
+      "The 3 steps: 1. First Letter Fun · 2. Word Hunt · 3. Treasure Unlocked",
+      "Today's words: aid · invite · tidy"
+     ],
+     "exitOptions": [
+      {
+       "answer": "Names all 3 steps in the right order AND says the vowel sound in 'glow' is a long O.",
+       "prompt": "Before you write: thumbs up if you think you will get it right, thumbs down if you are not sure. A new word: 'glow'. Tell me the 3 steps you would use to find its meaning, in order. Then say which vowel sound you hear in 'glow'. Before collecting, read the success criteria aloud: “You are right if you name First Letter Fun, Word Hunt and Treasure Unlocked in order AND say the vowel sound in 'glow' is a long O.”"
+      }
+     ]
+    },
+    "bloom": "",
+    "youDo": {
+     "problems": [
+      {
+       "n": 1,
+       "answer": "Step 1: starts with I. Step 2: skim under the I section. Step 3: meaning = 'asking someone to join or come' (from p.27's own vocabulary box).",
+       "prompt": "Use the 3-step method (First Letter Fun, Word Hunt, Treasure Unlocked) to find the meaning of 'invite'. Write what each step finds."
+      },
+      {
+       "n": 2,
+       "answer": "A long I sound, as in 'kite'.",
+       "prompt": "Sound out 'tidy' syllable by syllable (ti-dy). Which vowel sound do you hear in 'ti'?"
+      },
+      {
+       "n": 3,
+       "answer": "Open answer, any word the pupil chooses. Correct if the copy shows Step 1 (the word's first letter), Step 2 (where in the dictionary the pupil looked) and Step 3 (the meaning read beside the word).",
+       "prompt": "Pick any word you don't know from home or school. Use the 3-step method to find its meaning, and write what you found."
+      }
+     ]
+    },
+    "sloCode": "E-03-VO-06",
+    "sloFull": "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own."
+   },
+   "source_url": "lp/v9/html/grade_3_english_ch3_seg1/9be810f51071.html",
+   "verified": "v9_html",
+   "ingested_at": "2026-11-27T14:55:08.05331+00:00"
+  },
+  {
+   "asset_id": "bca8782c-11dd-4c62-ba3d-e77e2f02054e",
+   "lesson_id": "grade_3_english_ch3_seg1",
+   "version_stamp": "title_9Oct",
+   "content_hash": "9be810f51071",
+   "slide_script": {
+    "iDo": {
+     "worked": null,
+     "keyFact": "Step 1, First Letter Fun: 'aid' starts with the letter A. Step 2, Word Hunt: I skim under the A section until I find 'aid'. Step 3, Treasure Unlocked: beside it, I read the meaning — to help or assist someone. Three steps, and I found it myself, without asking anyone!",
+     "misconception": null
+    },
+    "goal": "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own.",
+    "meta": {
+     "grade": 3,
+     "topic": "Memory Lane + New Words: my magical dictionary (find spelling & meaning)",
+     "source": "v9_html",
+     "minutes": 40,
+     "subject": "english",
+     "adapterV": 2,
+     "language": "en",
+     "lessonId": "grade_3_english_ch3_seg1",
+     "htmlSha256": "ee6d60c0f2ee5553cc7a8051d2ffd9bc108521f431e5d8304dff647c72c29455",
+     "chapterTitle": "Ch.3 · Fun with Flags!",
+     "sloDescriptions": [
+      "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own."
+     ]
+    },
+    "wrap": {
+     "keyFacts": [
+      "aid — to help or assist someone who needs it.",
+      "invite — to ask someone to join you or come somewhere.",
+      "tidy — to make a place neat and orderly, with everything in its place.",
+      "The 3 steps: 1. First Letter Fun · 2. Word Hunt · 3. Treasure Unlocked",
+      "Today's words: aid · invite · tidy"
+     ],
+     "exitOptions": [
+      {
+       "answer": "Names all 3 steps in the right order AND says the vowel sound in 'glow' is a long O.",
+       "prompt": "Before you write: thumbs up if you think you will get it right, thumbs down if you are not sure. A new word: 'glow'. Tell me the 3 steps you would use to find its meaning, in order. Then say which vowel sound you hear in 'glow'. Before collecting, read the success criteria aloud: “You are right if you name First Letter Fun, Word Hunt and Treasure Unlocked in order AND say the vowel sound in 'glow' is a long O.”"
+      }
+     ]
+    },
+    "bloom": "",
+    "youDo": {
+     "problems": [
+      {
+       "n": 1,
+       "answer": "Step 1: starts with I. Step 2: skim under the I section. Step 3: meaning = 'asking someone to join or come' (from p.27's own vocabulary box).",
+       "prompt": "Use the 3-step method (First Letter Fun, Word Hunt, Treasure Unlocked) to find the meaning of 'invite'. Write what each step finds."
+      },
+      {
+       "n": 2,
+       "answer": "A long I sound, as in 'kite'.",
+       "prompt": "Sound out 'tidy' syllable by syllable (ti-dy). Which vowel sound do you hear in 'ti'?"
+      },
+      {
+       "n": 3,
+       "answer": "Open answer, any word the pupil chooses. Correct if the copy shows Step 1 (the word's first letter), Step 2 (where in the dictionary the pupil looked) and Step 3 (the meaning read beside the word).",
+       "prompt": "Pick any word you don't know from home or school. Use the 3-step method to find its meaning, and write what you found."
+      }
+     ]
+    },
+    "sloCode": "E-03-VO-06",
+    "sloFull": "The 3-step method — First Letter Fun, Word Hunt, Treasure Unlocked — helps you find any word's meaning on your own."
+   },
+   "source_url": "lp/v9/html/grade_3_english_ch3_seg1/9be810f51071.html",
+   "verified": "v9_html",
+   "ingested_at": "2026-10-12T13:56:28.801+00:00"
+  },
+  {
+   "asset_id": "60475dce-f220-49ae-99d2-ce18840c3e79",
+   "lesson_id": "grade_3_english_ch3_seg1",
+   "version_stamp": "v8-20260817T0131",
+   "content_hash": "87d11418fbe4",
+   "slide_script": {
+    "iDo": {
+     "cfu": "What are the three steps we just used to find a word's meaning, in order?",
+     "steps": [
+      {
+       "n": 1,
+       "say": "Step 1: 'aid' starts with A. Step 2: I skim under A until I find it. Step 3: the meaning beside it -- to help or assist someone.",
+       "action": "Model looking up 'aid' using the 3-step method, thinking aloud at each step.",
+       "sayLocal": "Step 1: 'aid' 'A' se shuru hota hai. Step 2: A section mein dhoondta/dhoondti hoon. Step 3: iska matlab -- madad karna."
+      }
+     ],
+     "worked": {
+      "work": [
+       "Step 1: starts with I",
+       "Step 2: skim under I",
+       "Step 3: meaning found beside it"
+      ],
+      "answer": "invite = to ask someone to join you or come somewhere.",
+      "diagram": "",
+      "problem": "Look up a DIFFERENT word, 'invite'"
+     },
+     "keyFact": "The 3-step method -- First Letter Fun, Word Hunt, Treasure Unlocked -- finds any word's meaning.",
+     "minutes": 7,
+     "ifStruggle": "Point to the board's numbered list one line at a time and re-say each step as you point.",
+     "teacherSays": "Three steps, and I found the meaning myself, without asking anyone!",
+     "cfuPassSignal": "Names all three steps in order: find the first letter, hunt for the word, read the meaning.",
+     "misconception": {
+      "fix": "Show that skipping Word Hunt gives a wrong guess for 'aid' -- then re-do it correctly with all 3 steps.",
+      "why": "Guessing feels faster, so they skip Step 2 (Word Hunt) and jump straight to a guess.",
+      "slip": "Children try to guess a word's meaning from its shape instead of using the 3 steps in order."
+     },
+     "teacherSaysLocal": "Teen steps se, maine khud lafz ka matlab dhoond liya, kisi se poochhe baghair!"
+    },
+    "cost": 0,
+    "goal": "Use a 3-step method to find a word's meaning, and hear vowel sounds in new words.",
+    "hook": {
+     "board": {
+      "content": "1. First Letter Fun\n2. Word Hunt\n3. Treasure Unlocked\naid / invite / tidy\nWORDS: tidy = صاف ستھرا کرنا | invite = دعوت دینا | aid = مدد کرنا",
+      "instruction": "Before the lesson, write the 3-step method as a numbered list, plus the word 'aid' beside it."
+     },
+     "story": "Here are three new words: tidy, aid, invite. If you didn't know one, how could YOU find out, all on your own? Turn to your partner: which way would you try first?",
+     "warmUp": {
+      "recallOf": "General prior knowledge: looking up a word before (Day 1)",
+      "teacherAsks": "Have you ever looked up a word before, at home or in class? Tell your partner what word it was and how you found it.",
+      "expectedAnswer": "e.g. 'I asked my sister what a word meant' or 'my teacher showed me in a book'"
+     },
+     "objects": [],
+     "keyWords": [
+      {
+       "def": "to help or assist someone who needs it.",
+       "term": "aid",
+       "urdu": "مدد کرنا",
+       "syllables": "aid"
+      },
+      {
+       "def": "to ask someone to join you or come somewhere.",
+       "term": "invite",
+       "urdu": "دعوت دینا",
+       "syllables": "in-vite"
+      },
+      {
+       "def": "to make a place neat and orderly, with everything in its place.",
+       "term": "tidy",
+       "urdu": "صاف ستھرا کرنا",
+       "syllables": "ti-dy"
+      }
+     ],
+     "conversation": [
+      {
+       "listenFor": "any real strategy, e.g. 'ask someone' or 'look in a book'",
+       "teacherAsks": "Which way would you try first to find out what a new word means?"
+      }
+     ]
+    },
+    "meta": {
+     "day": 1,
+     "grade": 3,
+     "topic": "Use a dictionary (or its 3-step method)",
+     "total": 11,
+     "isUrdu": true,
+     "minutes": 30,
+     "subject": "english",
+     "comingUp": [
+      {
+       "day": 2,
+       "pages": "27",
+       "topic": "Read with fluency and expression"
+      },
+      {
+       "day": 3,
+       "pages": "28-29",
+       "topic": "Identify the main idea or theme conveyed"
+      },
+      {
+       "day": 4,
+       "pages": "29",
+       "topic": "Take turns to speak and recognise"
+      },
+      {
+       "day": 5,
+       "pages": "30",
+       "topic": "Change the regular nouns into irregular nouns"
+      },
+      {
+       "day": 6,
+       "pages": "31",
+       "topic": "Identify and recognize the rules for the use"
+      },
+      {
+       "day": 7,
+       "pages": "32",
+       "topic": "Recognise and add commas for a series of items"
+      },
+      {
+       "day": 8,
+       "pages": "34",
+       "topic": "Use strategies for segmenting unfamiliar words"
+      },
+      {
+       "day": 9,
+       "pages": "35",
+       "topic": "Write a simple acrostic poem"
+      },
+      {
+       "day": 10,
+       "pages": "26-35",
+       "topic": "Chapter assessment (worksheet)"
+      },
+      {
+       "day": 11,
+       "pages": "26-35",
+       "topic": "Chapter revision day"
+      }
+     ],
+     "cpaPhase": "",
+     "lessonId": "grade_3_english_ch3_seg1",
+     "materials": [
+      "chalk",
+      "board",
+      "textbook (Chapter 3, pp.26-27)",
+      "one dictionary if available (or the textbook's own New Words box as a stand-in)",
+      "notebook/copy for each student"
+     ],
+     "skillType": "pre_reading",
+     "sourceFile": "/Users/haroonyasin/Documents/Projects/April 2026/Rumi 10 April 2026/06_Logs & Misc/Reports/Active/Simulation Week - July 2026/ICT/Curriculum Ingestion (Taleemabad K-5)/03_enrichment/grade_3_english/grade_3_english_ch3_seg1.json",
+     "urduMedium": false,
+     "designNotes": "Use a dictionary to find spelling/meaning; associate the five major vowel sounds with common spellings (graphemes). | [enrich: retrieval-warmup(2-6min cumulative spaced); preteach-vocab-to-95-98%-known; activate-background]",
+     "durationMin": 30,
+     "chapterTitle": "Use a dictionary (or its 3-step method)",
+     "journeySoFar": [],
+     "pagesPrinted": [
+      26,
+      27
+     ],
+     "teacherGender": "man",
+     "sloDescriptions": [
+      "Use a dictionary or electronic means to find the spelling and meaning of words.",
+      "Demonstrate an understanding of spoken words, syllables, and sounds (phonemes) and associate sounds with common spellings (graphemes) for the five major vowels."
+     ]
+    },
+    "weDo": {
+     "cfu": "Which part of 'partying' has the vowel sound that sounds like the letter name 'i' (as in 'kite')?",
+     "action": "Whole class sounds out the poem word 'partying' together, syllable by syllable, naming the vowel sound in each part.",
+     "minutes": 10,
+     "partner": {
+      "a": "This word starts with ___, so I'd look under ___.",
+      "b": "And it means ___.",
+      "instruction": "Partners take turns naming a word's first letter and where they'd look for it, then its meaning.",
+      "teacherRole": "Circulate, listening for the CORRECT starting letter and a meaning close to the book's own definition."
+     },
+     "modelled": {
+      "work": [
+       "par -- vowel sound a",
+       "ty -- long i sound",
+       "ing -- vowel sound i"
+      ],
+      "answer": "three syllables, three vowel sounds: a, long-i, i",
+      "diagram": "",
+      "problem": "p.27 poem word: sound out 'partying' syllable by syllable"
+     },
+     "strategy": "Clap the three syllables (par-ty-ing), then isolate each one and ask which vowel sound is heard."
+    },
+    "wrap": {
+     "homework": [
+      "p.27 poem: 3-step method on 'joy' and 'spreading'"
+     ],
+     "keyFacts": [
+      "The 3-step method -- First Letter Fun, Word Hunt",
+      "Sounding out a word slowly reveals its vowel sounds, one syllable at a time."
+     ],
+     "reflection": "Did most students use all 3 steps in order, or skip to guessing the meaning?",
+     "exitOptions": [
+      {
+       "form": "do",
+       "answer": "3 steps in order; vowel sound = long O.",
+       "prompt": "A new word: 'glow'. Tell me the 3 steps you'd use to find its meaning, in order. Then say its vowel sound.",
+       "diagram": "",
+       "howToRun": "Ask one child at a time; whole class listens and thumbs if they agree.",
+       "promptLocal": "Naya lafz: 'glow'. 3 steps bataao iska matlab dhoondne ke liye, phir iska vowel sound bataao."
+      },
+      {
+       "form": "mcq",
+       "answer": "A — tidy",
+       "prompt": "Which word would you look up under the letter T?",
+       "choices": [
+        "tidy",
+        "aid",
+        "invite",
+        "joy"
+       ],
+       "correct": "A",
+       "diagram": "",
+       "howToRun": "Read all four choices aloud; children circle one in their copy.",
+       "promptLocal": "'T' letter ke neeche kaunsa lafz dhoondo ge?"
+      },
+      {
+       "form": "short",
+       "answer": "A long U sound, like in 'blue'.",
+       "prompt": "Say 'true' slowly. Which vowel sound do you hear?",
+       "diagram": "",
+       "howToRun": "Say the word aloud once; children write the sound in their copy.",
+       "promptLocal": "'True' ko aahista bolo. Konsa vowel sound sunte ho?"
+      }
+     ],
+     "revisionPanels": null
+    },
+    "bloom": "understand",
+    "youDo": {
+     "ahead": {
+      "coach": "Push for BOTH the full 3-step lookup AND the vowel sound for each word.",
+      "answer": "e.g. celebrate = long e sound; neighbourhood = long a sound (neigh-).",
+      "prompt": "Zainab and Ahmed each look up one more poem word ('celebrate', 'neighbourhood') and name its vowel sound."
+     },
+     "action": "Students look up 'tidy' independently using the 3-step method, writing what each step finds, then name tidy's vowel sound.",
+     "behind": {
+      "coach": "Point at the printed meaning and have him read just that one line.",
+      "answer": "aid -- to help or assist someone",
+      "prompt": "With the dictionary page already open, read the meaning of 'aid' aloud.",
+      "diagram": ""
+     },
+     "minutes": 9,
+     "problems": [
+      {
+       "n": 1,
+       "ref": "p.27 New words to know",
+       "answer": "Step 1: I; Step 2: under I; Step 3: 'asking someone to join or come'.",
+       "prompt": "Use the 3-step method to find the meaning of 'invite'. Write what each step finds.",
+       "source": "p.27 New words to know",
+       "diagram": ""
+      },
+      {
+       "n": 2,
+       "ref": "p.27 New words to know",
+       "answer": "A long I sound, as in 'kite'.",
+       "prompt": "Sound out 'tidy' syllable by syllable (ti-dy). Which vowel sound do you hear in 'ti'?",
+       "source": "p.27 New words to know",
+       "diagram": ""
+      },
+      {
+       "n": 3,
+       "ref": "board",
+       "answer": "e.g. Rabia picks 'brave': B section, meaning 'showing no fear'.",
+       "prompt": "Pick any word you don't know. Use the 3-step method to find its meaning, and write what you found.",
+       "source": "board",
+       "diagram": ""
+      }
+     ]
+    },
+    "sloCode": "E-03-VO-06, E-03-PH-04",
+    "sloFull": "By the end of this lesson, students will use a dictionary (or its 3-step method) to find the spelling and meaning of a word, and will sound out spoken words and associate their sounds with common vowel spellings.",
+    "navLocal": null,
+    "totalMinutes": 30,
+    "warmUpPeerMove": "Partner A shares a word they once looked up, Partner B listens, then they swap.",
+    "exitSelfPredict": "Thumbs up if confident on all three, sideways if unsure of one.",
+    "exitSuccessCriteria": "You have it if you named the 3 steps in order, picked the right letter-section word, and named each vowel sound."
+   },
+   "source_url": "https://pub-fc96aa1a29fe42c2a7ebeadf13ec8ec3.r2.dev/ict-k5/renders/317b3add/v8/grade_3_english_ch3_seg1/_slide_script.json",
+   "verified": "backfill:link",
+   "ingested_at": "2026-09-22T20:21:52.225+00:00"
+  },
+  {
+   "asset_id": "71de1902-ede4-4b71-bc39-786ef8f30de8",
+   "lesson_id": "grade_4_urdu_ch6_seg1",
+   "version_stamp": "ch37_2Oct",
+   "content_hash": "5193c909ed3c",
+   "slide_script": {
+    "iDo": {
+     "worked": null,
+     "keyFact": "پہلا قدم: لفظ دیکھیں، ’خامیوں‘ لفظ ’خامی‘ سے بنا؛ ’وں‘ کا مطلب کئی خامیاں۔ دوسرا قدم: معنی، یعنی خرابیاں، کمیاں۔ تیسرا قدم، سب سے اہم: اپنا جملہ۔ ہماری جماعت کی دیوار میں دراڑیں ہیں، تو جملہ بنے گا: ’اِس دیوار میں کئی خامیاں ہیں، اسے دوبارہ بنانا پڑے گا۔‘ اب لُغت: ’خ‘ کے صفحے پر ’خامی‘ کے ساتھ ’کمی‘ اور ’نقص‘ بھی لکھا ہے۔ ایک لفظ کے ایک سے زیادہ ملتے جلتے معنی ہو سکتے ہیں؛ یہی سرگرمی ۱ میں کرنا ہے۔",
+     "misconception": null
+    },
+    "goal": "ہر مشکل لفظ کے تین قدم ہوتے ہیں: لفظ پہچانو، پھر اس کا آسان مطلب سمجھو، پھر اپنا جملہ بنا کر استعمال کرو۔",
+    "meta": {
+     "grade": 4,
+     "topic": "نئے الفاظ — مشکل الفاظ کی پہچان",
+     "source": "v9_html",
+     "minutes": 40,
+     "subject": "urdu",
+     "adapterV": 2,
+     "language": "ur",
+     "lessonId": "grade_4_urdu_ch6_seg1",
+     "htmlSha256": "6d662df086ad76c4b31eb5bb9038402ab79f97059939c9b2a898a0ac6bb21c80",
+     "chapterTitle": "باب ۶ · چینی لوک داستان",
+     "sloDescriptions": [
+      "ہر مشکل لفظ کے تین قدم ہوتے ہیں: لفظ پہچانو، پھر اس کا آسان مطلب سمجھو، پھر اپنا جملہ بنا کر استعمال کرو۔",
+      "جب تک لفظ اپنے جملے میں استعمال نہ ہو، وہ ہمارا اپنا لفظ نہیں بنتا؛ اور لُغت ہمیں ایک ہی لفظ کے ایک سے زیادہ ملتے جلتے معنی دکھا سکتی ہے۔"
+     ]
+    },
+    "wrap": {
+     "keyFacts": [
+      "خامیوں — خرابیوں",
+      "اکارت — ضائع",
+      "مشکیزہ — پانی جمع کرنے والا تھیلا",
+      "سیراب — سیر ہونا",
+      "تین قدم: ۱۔ لفظ پہچانیں · ۲۔ اس کا آسان معنی سمجھیں · ۳۔ اپنا جملہ بنائیں",
+      "مثال: اِس دیوار میں کئی خامیاں ہیں۔",
+      "سرگرمی ۳ (مل کر بھریں): خامیوں = ___ + ___ + ___"
+     ],
+     "exitOptions": [
+      {
+       "answer": "← درست جواب: (۱) ’اکارت‘ کا مطلب ضائع یا بےکار؛ (۲) زینب کی محنت ضائع ہو گئی، پودے نہ بچ سکے۔ دوسرا حصہ خالی ہو تو ’ابھی نہیں‘۔",
+       "prompt": "۱. لکھنے سے پہلے انگوٹھا اوپر یا نیچے کر کے بتائیں: کیا آپ صحیح لکھ لیں گے؟ استاد ایک بالکل نیا جملہ بولیں جو نہ استاد کی مثال میں آیا، نہ مل کر کرنے میں: 'زینب نے سارا دن باغیچے میں پودے لگائے، مگر پانی نہ ملنے سے اس کی ساری محنت اکارت گئی۔' ہر طالب علم اپنی کاپی پر دو چیزیں لکھے: (۱) اس جملے میں 'اکارت' کا مطلب کیا ہے، (۲) زینب کی محنت کا کیا بنا؟ جمع کرنے سے پہلے معیار پڑھیں: “صحیح ہے اگر 'اکارت' کا مطلب ضائع لکھیں اور زینب کی محنت ضائع ہو۔”"
+      }
+     ]
+    },
+    "bloom": "",
+    "youDo": {
+     "problems": [
+      {
+       "n": 1,
+       "answer": "طالب علم بارہ میں سے کوئی بھی دو الفاظ چن سکتا ہے۔ نمونہ: (۱) مشکیزہ — لُغت سے متبادل: ’مشک، چمڑے کا پانی والا تھیلا‘۔ (۲) فَخر — لُغت سے متبادل: ’عزت، شان‘۔ متبادل معنی صفحے کے معنی سے ہم آہنگ ہو تو جواب درست ہے۔",
+       "prompt": "سرگرمی ۱ (۱): 'نیچے دیے گئے الفاظ کے معانی پڑھیں، سمجھیں اور لُغت کی مدد سے اپنی مرضی کے کوئی دو الفاظ کے معانی ڈھونڈیں اور تحریر کریں۔'"
+      },
+      {
+       "n": 2,
+       "answer": "طالب علم بارہ میں سے کوئی پانچ الفاظ چن سکتا ہے۔ نمونہ: (۱) مشکیزہ — ’زینب نے صحن میں رکھے مشکیزے سے پانی نکالا۔‘ (۲) سالم — ’بلال کا کھلونا آج بھی سالم ہے، ٹوٹا نہیں۔‘ (۳) فَخر — ’اسکول کی اسمبلی میں انعام ملنے پر احمد کے والدین کو فخر ہوا۔‘ (۴) سیراب — ’بارش سے سارا کھیت سیراب ہو گیا۔‘ (۵) مجموعہ — ’بچوں کا ایک مجموعہ باغ کی صفائی کے لیے اکٹھا ہوا۔‘ جملہ تب درست ہے جب لفظ اپنے معنی کے مطابق آئے۔",
+       "prompt": "سرگرمی ۱ (۲): 'دیے گئے پانچ الفاظ کے جملے بنائیں۔'"
+      },
+      {
+       "n": 3,
+       "answer": "خامیوں = خا + می + وں۔ ('ا' آگے نہیں جڑتا، اس لیے 'خا' کے بعد قلم رکتا ہے؛ 'و' بھی آگے نہیں جڑتا، اس لیے 'ں' الگ ہے؛ می اور وں آواز کے الگ ٹکڑے ہیں۔)",
+       "prompt": "سرگرمی ۱ (۳): 'نیچے دیے گئے الفاظ کو ارکان میں توڑ کر دکھائیں۔ الف۔ خامیوں = ___ + ___ + ___'"
+      }
+     ]
+    },
+    "sloCode": "U-04-VO-06",
+    "sloFull": "ہر مشکل لفظ کے تین قدم ہوتے ہیں: لفظ پہچانو، پھر اس کا آسان مطلب سمجھو، پھر اپنا جملہ بنا کر استعمال کرو۔ جب تک لفظ اپنے جملے میں استعمال نہ ہو، وہ ہمارا اپنا لفظ نہیں بنتا؛ اور لُغت ہمیں ایک ہی لفظ کے ایک سے زیادہ ملتے جلتے معنی دکھا سکتی ہے۔"
+   },
+   "source_url": "lp/v9/html/grade_4_urdu_ch6_seg1/5193c909ed3c.html",
+   "verified": "v9_html",
+   "ingested_at": "2026-10-06T16:27:19.276324+00:00"
+  },
+  {
+   "asset_id": "2531bcaf-4bcd-4c57-a995-cbc735b06a1d",
+   "lesson_id": "grade_4_urdu_ch6_seg1",
+   "version_stamp": "title_9Oct",
+   "content_hash": "dd03835c6611",
+   "slide_script": {
+    "iDo": {
+     "worked": null,
+     "keyFact": "پہلا قدم: لفظ دیکھیں، ’خامیوں‘ لفظ ’خامی‘ سے بنا؛ ’وں‘ کا مطلب کئی خامیاں۔ دوسرا قدم: معنی، یعنی خرابیاں، کمیاں۔ تیسرا قدم، سب سے اہم: اپنا جملہ۔ ہماری جماعت کی دیوار میں دراڑیں ہیں، تو جملہ بنے گا: ’اِس دیوار میں کئی خامیاں ہیں، اسے دوبارہ بنانا پڑے گا۔‘ اب لُغت: ’خ‘ کے صفحے پر ’خامی‘ کے ساتھ ’کمی‘ اور ’نقص‘ بھی لکھا ہے۔ ایک لفظ کے ایک سے زیادہ ملتے جلتے معنی ہو سکتے ہیں؛ یہی سرگرمی ۱ میں کرنا ہے۔",
+     "misconception": null
+    },
+    "goal": "ہر مشکل لفظ کے تین قدم ہوتے ہیں: لفظ پہچانو، پھر اس کا آسان مطلب سمجھو، پھر اپنا جملہ بنا کر استعمال کرو۔",
+    "meta": {
+     "grade": 4,
+     "topic": "نئے الفاظ — مشکل الفاظ کی پہچان",
+     "source": "v9_html",
+     "minutes": 40,
+     "subject": "urdu",
+     "adapterV": 2,
+     "language": "ur",
+     "lessonId": "grade_4_urdu_ch6_seg1",
+     "htmlSha256": "7898260c6ae9761e0368094cb97cfe2cc9b635bb319f74aad96da3ccc54c0d59",
+     "chapterTitle": "باب ۶ · چینی لوک داستان",
+     "sloDescriptions": [
+      "ہر مشکل لفظ کے تین قدم ہوتے ہیں: لفظ پہچانو، پھر اس کا آسان مطلب سمجھو، پھر اپنا جملہ بنا کر استعمال کرو۔",
+      "جب تک لفظ اپنے جملے میں استعمال نہ ہو، وہ ہمارا اپنا لفظ نہیں بنتا؛ اور لُغت ہمیں ایک ہی لفظ کے ایک سے زیادہ ملتے جلتے معنی دکھا سکتی ہے۔"
+     ]
+    },
+    "wrap": {
+     "keyFacts": [
+      "خامیوں — خرابیوں",
+      "اکارت — ضائع",
+      "مشکیزہ — پانی جمع کرنے والا تھیلا",
+      "سیراب — سیر ہونا",
+      "تین قدم: ۱۔ لفظ پہچانیں · ۲۔ اس کا آسان معنی سمجھیں · ۳۔ اپنا جملہ بنائیں",
+      "مثال: اِس دیوار میں کئی خامیاں ہیں۔",
+      "سرگرمی ۳ (مل کر بھریں): خامیوں = ___ + ___ + ___"
+     ],
+     "exitOptions": [
+      {
+       "answer": "← درست جواب: (۱) ’اکارت‘ کا مطلب ضائع یا بےکار؛ (۲) زینب کی محنت ضائع ہو گئی، پودے نہ بچ سکے۔ دوسرا حصہ خالی ہو تو ’ابھی نہیں‘۔",
+       "prompt": "۱. لکھنے سے پہلے انگوٹھا اوپر یا نیچے کر کے بتائیں: کیا آپ صحیح لکھ لیں گے؟ استاد ایک بالکل نیا جملہ بولیں جو نہ استاد کی مثال میں آیا، نہ مل کر کرنے میں: 'زینب نے سارا دن باغیچے میں پودے لگائے، مگر پانی نہ ملنے سے اس کی ساری محنت اکارت گئی۔' ہر طالب علم اپنی کاپی پر دو چیزیں لکھے: (۱) اس جملے میں 'اکارت' کا مطلب کیا ہے، (۲) زینب کی محنت کا کیا بنا؟ جمع کرنے سے پہلے معیار پڑھیں: “صحیح ہے اگر 'اکارت' کا مطلب ضائع لکھیں اور زینب کی محنت ضائع ہو۔”"
+      }
+     ]
+    },
+    "bloom": "",
+    "youDo": {
+     "problems": [
+      {
+       "n": 1,
+       "answer": "طالب علم بارہ میں سے کوئی بھی دو الفاظ چن سکتا ہے۔ نمونہ: (۱) مشکیزہ — لُغت سے متبادل: ’مشک، چمڑے کا پانی والا تھیلا‘۔ (۲) فَخر — لُغت سے متبادل: ’عزت، شان‘۔ متبادل معنی صفحے کے معنی سے ہم آہنگ ہو تو جواب درست ہے۔",
+       "prompt": "سرگرمی ۱ (۱): 'نیچے دیے گئے الفاظ کے معانی پڑھیں، سمجھیں اور لُغت کی مدد سے اپنی مرضی کے کوئی دو الفاظ کے معانی ڈھونڈیں اور تحریر کریں۔'"
+      },
+      {
+       "n": 2,
+       "answer": "طالب علم بارہ میں سے کوئی پانچ الفاظ چن سکتا ہے۔ نمونہ: (۱) مشکیزہ — ’زینب نے صحن میں رکھے مشکیزے سے پانی نکالا۔‘ (۲) سالم — ’بلال کا کھلونا آج بھی سالم ہے، ٹوٹا نہیں۔‘ (۳) فَخر — ’اسکول کی اسمبلی میں انعام ملنے پر احمد کے والدین کو فخر ہوا۔‘ (۴) سیراب — ’بارش سے سارا کھیت سیراب ہو گیا۔‘ (۵) مجموعہ — ’بچوں کا ایک مجموعہ باغ کی صفائی کے لیے اکٹھا ہوا۔‘ جملہ تب درست ہے جب لفظ اپنے معنی کے مطابق آئے۔",
+       "prompt": "سرگرمی ۱ (۲): 'دیے گئے پانچ الفاظ کے جملے بنائیں۔'"
+      },
+      {
+       "n": 3,
+       "answer": "خامیوں = خا + می + وں۔ ('ا' آگے نہیں جڑتا، اس لیے 'خا' کے بعد قلم رکتا ہے؛ 'و' بھی آگے نہیں جڑتا، اس لیے 'ں' الگ ہے؛ می اور وں آواز کے الگ ٹکڑے ہیں۔)",
+       "prompt": "سرگرمی ۱ (۳): 'نیچے دیے گئے الفاظ کو ارکان میں توڑ کر دکھائیں۔ الف۔ خامیوں = ___ + ___ + ___'"
+      }
+     ]
+    },
+    "sloCode": "U-04-VO-06",
+    "sloFull": "ہر مشکل لفظ کے تین قدم ہوتے ہیں: لفظ پہچانو، پھر اس کا آسان مطلب سمجھو، پھر اپنا جملہ بنا کر استعمال کرو۔ جب تک لفظ اپنے جملے میں استعمال نہ ہو، وہ ہمارا اپنا لفظ نہیں بنتا؛ اور لُغت ہمیں ایک ہی لفظ کے ایک سے زیادہ ملتے جلتے معنی دکھا سکتی ہے۔"
+   },
+   "source_url": "lp/v9/html/grade_4_urdu_ch6_seg1/dd03835c6611.html",
+   "verified": "v9_html",
+   "ingested_at": "2026-10-12T14:08:57.305+00:00"
+  },
+  {
+   "asset_id": "f4866f7a-0ba9-418b-9ff1-cca2bad30019",
+   "lesson_id": "grade_4_urdu_ch6_seg1",
+   "version_stamp": "v8-20260817T0335-u",
+   "content_hash": "24fc6aa8d891",
+   "slide_script": {
+    "iDo": {
+     "cfu": "میں نے 'خامیوں' کے ساتھ تین قدم اٹھائے۔ ساتھی کو اپنے الفاظ میں بتائیں: وہ تین قدم کون سے تھے؟",
+     "steps": [
+      {
+       "n": 1,
+       "say": "سبز باکس کا پہلا لفظ خامیوں ہے، معنی: خرابیوں۔ یہ 'خامی' سے بنا، 'وں' یعنی کئی۔ اپنا جملہ: 'اِس دیوار میں کئی خامیاں ہیں، اسے دوبارہ بنانا پڑے گا۔'",
+       "action": "استاد بورڈ کے چارٹ سے 'خامیوں' لے کر تین قدم (لفظ⟵معنی⟵جملہ) بلند آواز سوچتے ہوئے مکمل کریں، پھر لُغت میں متبادل معنی ڈھونڈ کر دکھائیں۔",
+       "sayLocal": "دیکھو بچو، لفظ خامیوں — پہلے لفظ پڑھا، پھر معنی سوچا (خرابیاں)، پھر اپنا جملہ بنایا۔ اب لُغت میں دیکھتے ہیں کوئی اور مطلب بھی ملتا ہے۔"
+      }
+     ],
+     "worked": {
+      "work": [
+       "لفظ پڑھا: طنزیّہ",
+       "معنی: حقارت سے (کسی کو چھوٹا سمجھ کر بات کرنا)",
+       "اپنا جملہ: 'اس نے ساتھی کی بات طنزیّہ انداز…"
+      ],
+      "answer": "طنزیّہ = حقارت سے؛ جملہ: 'اس نے ساتھی کی بات طنزیّہ انداز میں سنی۔'",
+      "diagram": "",
+      "problem": "لفظ 'طنزیّہ' کے تین قدم مکمل کریں — پہچان، معنی، اپنا جملہ۔"
+     },
+     "keyFact": "جب تک لفظ اپنے جملے میں استعمال نہ ہو، وہ اپنا نہیں بنتا۔",
+     "minutes": 5,
+     "ifStruggle": "استاد بورڈ کے چارٹ کی طرف اشارہ کر کے تینوں قدم دوبارہ ساتھ دہرائیں۔",
+     "teacherSays": "لفظ کے تین قدم: پہچانو، معنی سمجھو، اپنے جملے میں استعمال کرو۔",
+     "cfuPassSignal": "طالب علم تینوں قدم اپنے الفاظ میں بتائے اور 'خامیوں' کا مطلب 'خرابیاں/کمیاں' کہے۔",
+     "misconception": {
+      "fix": "استاد ہر جملے کے بعد پوچھیں: 'کیا یہ لفظ یہاں ٹھیک معنی میں استعمال ہوا؟' — غلط سیاق پر فوراً درست کروائیں۔",
+      "why": "معنی یاد کرنا آسان لگتا ہے، جبکہ صحیح سیاق میں استعمال کے لیے سوچنا پڑتا ہے۔",
+      "slip": "طلبہ لفظ کا کتابی معنی رٹ لیتے ہیں مگر اپنے جملے میں غلط سیاق میں استعمال کر دیتے ہیں۔"
+     },
+     "teacherSaysLocal": "چلو بچو، ہر لفظ کے تین قدم یاد رکھو: پہچانو، سمجھو، جملہ بناؤ۔"
+    },
+    "cost": 0,
+    "goal": "طلبہ صفحہ ۴۴ کے بارہ مشکل الفاظ پہچان کر اپنے جملوں میں استعمال کر سکیں",
+    "hook": {
+     "board": {
+      "content": "دائیں حصہ — لفظ چارٹ (بالکل صفحہ ۴۴ کے سبز باکس کی ترتیب میں، دائیں سے بائیں):\nقطار ۱: خامیوں (خرابیوں) | طنزیّہ (حقارت سے) | اکارت (ضائع) | مجموعہ (گروہ)\nقطار ۲: دِل شِکَستہ (دکھا ہوا دل) | سالم (پورا) | مشکیزہ (پانی جمع کرنے والا تھیلا) |…\nقطار ۳: سیراب (سیر ہونا) | فَخر (ناز) | دَم قَدَم سے (کی وجہ سے\nبائیں حصہ — تین قدموں کا سیدھا خاکہ (I-Do میں تیر کے ساتھ بھرا جائے گا):\n[لفظ] ⟵ [معنی] ⟵ [میرا اپنا جملہ]\nخامیوں ⟵ خرابیوں ⟵ 'اِس دیوار میں کئی خامیاں ہیں۔'\nبائیں حصے کے نیچے — صفحہ ۴۴ کی سرگرمی ۳ والا خاکہ، تین خالی گول خانے اور جمع کے نشان:\n⬭ + ⬭ + ⬭ = خامیوں\n(We-Do میں یہ بھر کر: خا + می + وں = خامیوں؛ 'ا' اور 'و' پر رنگین چاک سے دائرہ لگائیں اور…",
+      "instruction": "سبق سے پہلے بورڈ کو دو حصوں میں بانٹیں؛ دائیں طرف صفحہ ۴۴ جیسا ۴×۳ لفظ چارٹ بنائیں۔"
+     },
+     "story": "کیا آپ نے کبھی پانی کا مشکیزہ دیکھا ہے؟ ہماری آج کی کہانی میں ایک بوڑھی عورت اور دو مشکیزے ہیں — چلیں دیکھتے ہیں یہ کہانی ہمیں کیا سکھاتی ہے۔",
+     "warmUp": {
+      "recallOf": "سبق ۵ (اپنی مدد آپ کرنا): مترادف الفاظ 'اتحاد' اور 'اتفاق'",
+      "teacherAsks": "پچھلا سبق یاد کریں۔ سب مل کر بلند آواز سے بتائیں — باغ کا مترادف لفظ کون سا تھا؟ اور گل کا؟",
+      "expectedAnswer": "جماعت مل کر: 'گلستان' اور 'پھول'؛ پھر ساتھی کو اتحاد/اتفاق کا مطلب بتائے۔"
+     },
+     "objects": [
+      "صفحہ ۴۴ کی اوپر کی گول تصویریں (لڑکا اور غالب صاحب)"
+     ],
+     "keyWords": [
+      {
+       "def": "کسی چیز یا کام میں جو کمی یا خرابی ہو اسے 'خامی' کہتے ہیں؛ 'خامیوں' اس کی جمع ہے۔",
+       "term": "خامیوں",
+       "urdu": "خرابیوں",
+       "syllables": "خا + می + وں"
+      },
+      {
+       "def": "جب کوئی بات کسی کو چھوٹا سمجھتے ہوئے، چڑھا کر یا حقارت سے کہی جائے۔",
+       "term": "طنزیّہ",
+       "urdu": "حقارت سے",
+       "syllables": "طَن + زِ + یہ"
+      },
+      {
+       "def": "جب محنت یا کوئی چیز بےکار چلی جائے اور کسی کام نہ آئے۔",
+       "term": "اکارت",
+       "urdu": "ضائع",
+       "syllables": "ا + کا + رت"
+      },
+      {
+       "def": "بہت سی چیزوں یا بہت سے لوگوں کا اکٹھ، یعنی گروہ۔",
+       "term": "مجموعہ",
+       "urdu": "گروہ",
+       "syllables": "مج + مو + عہ"
+      },
+      {
+       "def": "جس کا دل کسی بات سے دکھ گیا ہو، وہ دل شکستہ ہوتا ہے۔",
+       "term": "دِل شِکَستہ",
+       "urdu": "دکھا ہوا دل",
+       "syllables": "دِل + شِ + کَس + تہ"
+      },
+      {
+       "def": "جو چیز پوری اور مکمل ہو، ٹوٹی یا کم نہ ہو۔",
+       "term": "سالم",
+       "urdu": "پورا",
+       "syllables": "سا + لم"
+      },
+      {
+       "def": "چمڑے یا موٹے کپڑے کا وہ تھیلا جس میں پانی بھر کر لے جایا جاتا ہے۔",
+       "term": "مشکیزہ",
+       "urdu": "پانی جمع کرنے والا تھیلا",
+       "syllables": "مش + کی + زہ"
+      },
+      {
+       "def": "وہ چیز جس میں کوئی نقص یا خرابی موجود ہو۔",
+       "term": "عَیب زَدَہ",
+       "urdu": "خرابی والا",
+       "syllables": "عَیب + زَ + دَہ"
+      }
+     ],
+     "conversation": [
+      {
+       "listenFor": "بچہ بتائے: 'میں نے دیہات میں دیکھا تھا' یا گھر/بازار میں دیکھنے کی بات کرے۔",
+       "teacherAsks": "جس نے مشکیزہ دیکھا ہو، ہاتھ اٹھائے۔ کہاں دیکھا تھا؟"
+      }
+     ]
+    },
+    "meta": {
+     "day": 1,
+     "grade": 4,
+     "topic": "عام استعمال میں شامل مشکل الفاظ",
+     "total": 8,
+     "isUrdu": true,
+     "minutes": 25,
+     "subject": "urdu",
+     "comingUp": [
+      {
+       "day": 2,
+       "pages": "45-47",
+       "topic": "Read the Chinese folk tale"
+      },
+      {
+       "day": 3,
+       "pages": "48-49",
+       "topic": "Read the story and derive its title"
+      },
+      {
+       "day": 4,
+       "pages": "50",
+       "topic": "طالب علم کہانی کا کوئی حصہ درست تلفظ"
+      },
+      {
+       "day": 5,
+       "pages": "51-52",
+       "topic": "گروہی (متلازم) الفاظ کا تصور سمجھ سکیں گے"
+      },
+      {
+       "day": 6,
+       "pages": "52-53",
+       "topic": "طالب علم خاکے اور عنوان کی مدد سے ۱۰"
+      },
+      {
+       "day": 7,
+       "pages": "44-53",
+       "topic": "باب کا امتحان (ورک شیٹ)"
+      },
+      {
+       "day": 8,
+       "pages": "44-53",
+       "topic": "باب کا دہرائی سبق"
+      }
+     ],
+     "cpaPhase": "",
+     "lessonId": "grade_4_urdu_ch6_seg1",
+     "materials": [
+      "بلیک بورڈ اور چاک",
+      "رنگین (یا دوسرا) چاک — نان جوائنر حروف پر نشان لگانے کے لیے",
+      "درسی کتاب اردو جماعت چہارم، صفحہ ۴۴ (سبز 'نئے الفاظ' باکس اور سرگرمی ۱)",
+      "طلبہ کی کاپی/سلیٹ اور پنسل",
+      "ایک اردو لُغت (استاد کی میز پر؛ اگر ایک سے زیادہ دستیاب ہوں تو ہر قطار کو ایک دیں)",
+      "بارہ چھوٹے کاغذی پرچے (لفظ اور معنی الگ الگ لکھے ہوئے) — کمزور طلبہ کی مدد کے لیے، ہاتھ سے پہلے تیار کر لیں"
+     ],
+     "skillType": "alfaaz_maani",
+     "sourceFile": "/Users/haroonyasin/Documents/Projects/April 2026/Rumi 10 April 2026/06_Logs & Misc/Reports/Active/Simulation Week - July 2026/ICT/Curriculum Ingestion (Taleemabad K-5)/03_enrichment/grade_4_urdu/grade_4_urdu_ch6_seg1.json",
+     "urduMedium": true,
+     "designNotes": "نئے الفاظ + سرگرمی ۱ (p۴۴): recognise/understand common difficult words and use in sentences. Oral-first vocab for the folk tale. [enrichment ELEMENTS for Stage C: retrieval warm-up (cumulative) · oral-first vocab to 95% known + Urdu gloss]",
+     "durationMin": 25,
+     "chapterTitle": "عام استعمال میں شامل مشکل الفاظ",
+     "journeySoFar": [],
+     "pagesPrinted": [
+      44
+     ],
+     "teacherGender": "woman",
+     "sloDescriptions": [
+      "عام استعمال میں شامل مشکل الفاظ پہچان/سمجھ کر جملوں میں استعمال کر سکیں۔"
+     ]
+    },
+    "weDo": {
+     "cfu": "کیا 'احمد نے بازار سے ایک نیا مشکیزہ خریدا' جملے میں 'مشکیزہ' اپنے صحیح مطلب میں استعمال ہوا ہے؟ آپ کیسے جانتے ہیں؟",
+     "action": "جماعت مل کر بورڈ کے چارٹ سے باقی الفاظ پڑھتی اور معنی دہراتی ہے، پھر دو الفاظ پر مشترکہ جملے بناتی ہے۔",
+     "minutes": 8,
+     "partner": {
+      "a": "میرا لفظ ہے ___۔ اس کا مطلب کیا ہے؟",
+      "b": "___ کا مطلب ___ ہے، اور جملہ: ___۔",
+      "instruction": "جوڑی باری باری: پارٹنر الف چارٹ سے ایک لفظ بولے؛ پارٹنر ب معنی اور جملہ بنائے؛ کم از کم چار الفاظ پر یہ چکر مکمل ہو۔",
+      "teacherRole": "ہر جوڑی کے پاس دس پندرہ سیکنڈ رکیں؛ غلط معنی پر چارٹ کی طرف اشارہ کریں؛ اچھے جملے جماعت کے سامنے دہروائیں۔"
+     },
+     "modelled": {
+      "work": [
+       "بازار کا منظر سوچیں: احمد اپنی امی کے ساتھ…",
+       "نیا مشکیزہ خریدا"
+      ],
+      "answer": "احمد نے بازار سے ایک نیا مشکیزہ خریدا۔",
+      "diagram": "",
+      "problem": "لفظ 'مشکیزہ' کا اپنا جملہ مل کر بنائیں (p.44)"
+     },
+     "strategy": "ہر قطار ایک گروہ الفاظ بلند آواز پڑھے، جماعت معنی دہرائے؛ پھر استاد مشکیزہ/سیراب پر مل کر جملے بنوائیں اور بورڈ پر لکھیں۔"
+    },
+    "wrap": {
+     "homework": [
+      "p.44 سرگرمی۱: باقی الفاظ کے جملے/متبادل معنی مکمل کریں",
+      "p.44 'مشکیزہ' پر گھر سے پوچھ کر ایک نیا جملہ لکھیں"
+     ],
+     "keyFacts": [
+      "ہر لفظ کے تین قدم: پہچانو، معنی سمجھو، جملے میں استعمال کرو۔",
+      "لُغت ایک ہی لفظ کے کئی ملتے جلتے معنی دکھا سکتی ہے۔"
+     ],
+     "reflection": "کیا طلبہ نے لفظ کا مطلب اپنے الفاظ میں بیان کیا، یا صرف کتابی جملہ دہرایا؟",
+     "exitOptions": [
+      {
+       "form": "short",
+       "answer": "اکارت = ضائع/بےکار؛ زینب کی محنت ضائع ہو گئی، پودے نہ بچ سکے۔",
+       "prompt": "زینب کی ساری محنت 'اکارت' گئی — 'اکارت' کا مطلب کیا ہے، اور زینب کی محنت کا کیا بنا؟",
+       "diagram": "",
+       "howToRun": "ہر طالب علم کاپی پر دو سطریں لکھے: مطلب اور نتیجہ؛ استاد تیزی سے چیک کریں۔",
+       "promptLocal": "بتاؤ، 'اکارت' کا مطلب کیا ہے، اور زینب کی محنت کا کیا بنا؟"
+      },
+      {
+       "form": "mcq",
+       "answer": "A — دکھا ہوا دل",
+       "prompt": "'دِل شِکَستہ' کا صحیح معنی کیا ہے؟",
+       "choices": [
+        "دکھا ہوا دل",
+        "خوش دل",
+        "بہادر دل",
+        "پورا دل"
+       ],
+       "correct": "A",
+       "diagram": "",
+       "howToRun": "جماعت سے زبانی پوچھیں یا کاپی پر صحیح حرف لکھوائیں۔",
+       "promptLocal": "بچو، بتاؤ 'دِل شِکَستہ' کا صحیح معنی کیا ہے؟"
+      },
+      {
+       "form": "do",
+       "answer": "طالب علم بتائے: 'کسی کی وجہ سے کوئی کام ممکن ہونا' — اپنے الفاظ میں۔",
+       "prompt": "'دَم قَدَم سے' کا مطلب اپنے الفاظ میں بتائیں (کتابی معنی: کی وجہ سے)۔",
+       "diagram": "",
+       "howToRun": "زبانی پوچھیں؛ دو تین طلبہ سے جواب سنیں۔",
+       "promptLocal": "بچو، 'دَم قَدَم سے' کا مطلب اپنے الفاظ میں بتاؤ۔"
+      }
+     ],
+     "revisionPanels": null
+    },
+    "bloom": "understand",
+    "youDo": {
+     "ahead": {
+      "coach": "پہلے 'ا' اور 'و' جیسے نان جوائنر حروف کی نشاندہی کروائیں، پھر جملے کی صداقت جانچیں۔",
+      "answer": "سالم = سا + لم؛ مجموعہ = مج + مو + عہ؛ عیب جوئی پر جملہ کتابی معنی سے ہم آہنگ",
+      "prompt": "'سالم' اور 'مجموعہ' کو ارکان میں توڑیں، پھر 'عَیب جُوئی' پر ایک جملہ لکھیں جو دکھائے یہ اچھی عادت نہیں۔"
+     },
+     "action": "طلبہ جوڑیوں میں کاپی پر سرگرمی ۱: لُغت سے متبادل معنی، اور اپنے جملے لکھتے ہیں۔",
+     "behind": {
+      "coach": "پہلے چار پرچے جوڑ لگوائیں (ہاتھ سے ملانا)، ہر درست جوڑے پر لفظ دہروائیں، پھر تین جملے لیں — پانچ نہیں۔",
+      "answer": "نمونہ جملہ کتابی معنی سے ہم آہنگ، تین منتخب الفاظ کے لیے۔",
+      "prompt": "لفظ-معنی پرچے ملا کر ان چار جوڑوں میں سے کسی تین کا اپنا جملہ بنائیں (مشکیزہ، سالم، فَخر، سیراب)۔",
+      "diagram": ""
+     },
+     "minutes": 8,
+     "problems": [
+      {
+       "n": 1,
+       "ref": "p.44 سرگرمی۱(۱)",
+       "answer": "قبول: صفحے کے معنی 'خرابی والا' سے ہم آہنگ کوئی بھی متبادل لفظ",
+       "prompt": "لُغت کی مدد سے 'عَیب زَدَہ' کا ایک متبادل (ملتا جلتا) معنی ڈھونڈ کر لکھیں۔",
+       "source": "p.44 سرگرمی۱(۱)",
+       "diagram": ""
+      },
+      {
+       "n": 2,
+       "ref": "p.44 سرگرمی۱(۲)",
+       "answer": "نمونہ: 'بلال کا کھلونا آج بھی سالم ہے، ٹوٹا نہیں۔'",
+       "prompt": "'سالم' لفظ کا اپنا جملہ لکھیں (کتاب کا معنی: پورا)۔",
+       "source": "p.44 سرگرمی۱(۲)",
+       "diagram": ""
+      },
+      {
+       "n": 3,
+       "ref": "p.44 سرگرمی۱(۲)",
+       "answer": "نمونہ: 'اسکول کی اسمبلی میں انعام ملنے پر احمد کے والدین کو فخر ہوا۔'",
+       "prompt": "'فَخر' لفظ کا اپنا جملہ لکھیں (کتاب کا معنی: ناز)۔",
+       "source": "p.44 سرگرمی۱(۲)",
+       "diagram": ""
+      }
+     ]
+    },
+    "sloCode": "U-04-VO-06",
+    "sloFull": "سبق کے اختتام پر طلبہ عام استعمال میں شامل مشکل الفاظ (صفحہ ۴۴ کے سبز 'نئے الفاظ' باکس کے بارہ الفاظ) پہچان اور سمجھ کر اپنے جملوں میں استعمال کر سکیں گے۔",
+    "navLocal": {
+     "journey": [],
+     "comingUp": [
+      "چینی لوک کہانی پڑھنا",
+      "کہانی پڑھ کر عنوان اخذ کرنا",
+      "کہانی کا حصہ درست تلفظ سے پڑھنا",
+      "گروہی (متلازم) الفاظ کا تصور",
+      "خاکے اور عنوان کی مدد سے سمجھنا",
+      "باب کا امتحان (ورک شیٹ)",
+      "باب کا دہرائی سبق"
+     ],
+     "chapterTitle": "عام استعمال میں شامل مشکل الفاظ"
+    },
+    "totalMinutes": 25,
+    "warmUpPeerMove": "پہلے پوری جماعت مل کر بلند آواز جواب دے، پھر جوڑی میں ساتھی سے اتحاد/اتفاق کا مطلب پوچھیں۔",
+    "exitSelfPredict": "انگوٹھا اوپر، برابر یا نیچے — کیا تمہیں لفظ کا مطلب اور سیاق دونوں معلوم ہیں؟",
+    "exitSuccessCriteria": "جواب درست ہے اگر 'اکارت' کا مطلب 'ضائع/بےکار' لکھا ہو اور زینب کی محنت ضائع ہونے کی بات بھی ہو۔"
+   },
+   "source_url": "https://pub-fc96aa1a29fe42c2a7ebeadf13ec8ec3.r2.dev/ict-k5/renders/ddf8697b/v8u/grade_4_urdu_ch6_seg1/_slide_script.json",
+   "verified": "backfill:link",
+   "ingested_at": "2026-09-22T20:25:20.613+00:00"
+  },
+  {
+   "asset_id": "f9319a0a-da46-4e47-9d8a-b7b6e2c432b3",
+   "lesson_id": "grade_5_english_ch13_seg7",
+   "version_stamp": "ch1118_8Oct",
+   "content_hash": "a732c226a8e3",
+   "slide_script": {
+    "iDo": {
+     "worked": null,
+     "keyFact": "A formal letter is for serious purposes. It uses polite language, a clear structure, and no slang. ‘Hey Sir, we need stuff’ is casual. ‘I am writing to request better safety equipment’ is formal. Watch me write the four parts. Heading: my address and the date. Salutation: ‘Dear Principal,’ then a new line. Body: ‘I am writing to explain why our school needs better disaster preparedness plans.’ Closing: ‘Sincerely,’ then my name. Some of you may think the body is just a list of wishes. It is not: p.174 says the body has an Introduction (why I write), Suggestions (drills, safety equipment, educational sessions) and a Conclusion (hope for positive changes).",
+     "misconception": {
+      "fix": "✗ What pupils say or write Hey Principal, ✓ You ask Is that polite? A formal letter starts: Dear Principal,",
+      "why": "",
+      "slip": ""
+     }
+    },
+    "goal": "I can write a formal letter with a heading, salutation, body and closing.",
+    "meta": {
+     "grade": 5,
+     "topic": "Connect and Create: Formal Letter on Survival Preparedness + Recalling Riddles",
+     "source": "v9_html",
+     "minutes": 40,
+     "subject": "english",
+     "adapterV": 2,
+     "language": "en",
+     "lessonId": "grade_5_english_ch13_seg7",
+     "htmlSha256": "d1f00c6fe1a38d57117bcc58600033b9252b41152a5fc37772321d72b2c1df52",
+     "chapterTitle": "Ch.13 · Ready, Set, Survive!",
+     "sloDescriptions": [
+      "I can write a formal letter with a heading, salutation, body and closing.",
+      "I can use polite language to make a request."
+     ]
+    },
+    "wrap": {
+     "keyFacts": [
+      "formal letter — a letter for serious purposes, with polite language and no slang",
+      "salutation — the greeting: Dear Principal,",
+      "closing — the polite end: Sincerely, and your name",
+      "Introduction to Formal Letters · p.173: Written for official or serious purposes. · Polite language, clear structure, no slang or casual phrases.",
+      "Structure of a Formal Letter · p.173: Heading: your address and the date. · Salutation: Dear (Recipient's Name or Title), · Body: state your purpose; details in the next paragraphs. · Closing: Sincerely, followed by your name.",
+      "Project · p.173: Write a formal letter to the school principal on disaster preparedness.",
+      "Guidelines · p.174: Introduction: why you are writing. · Suggestions: drills, safety equipment, educational sessions. · Conclusion: summarise, hope for positive changes.",
+      "Recalling Riddles · p.174: Quick Recap · Skill Check · Action Plan"
+     ],
+     "exitOptions": [
+      {
+       "answer": "Model: Dear Madam Nasreen, I am writing to request an EXIT sign by our classroom door. Sincerely, [name]. If missed, ask: “Which part comes first? How do you end politely?”",
+       "prompt": "Success criteria (read aloud): “You have done it if you use Dear, a polite purpose sentence AND Sincerely.” Self-predict: thumbs up, sideways or down. Write to Madam Nasreen, the principal, asking for an EXIT sign by our classroom door: the salutation, one purpose sentence and the closing."
+      }
+     ]
+    },
+    "bloom": "",
+    "youDo": {
+     "problems": [
+      {
+       "n": 1,
+       "answer": "Model: I am writing to request more fire safety equipment for our school.",
+       "prompt": "Change Bilal's message to formal language: “Hey, give us more fire stuff, OK?”"
+      },
+      {
+       "n": 2,
+       "answer": "Model: House 12, Street 4, I-8/2, Islamabad. 8 October 2026. Dear Principal, I am writing because our school needs better disaster preparedness plans. Being prepared keeps us safe. I suggest a fire drill every month, a first-aid kit in every class and a session on earthquake safety. I hope these changes will keep our school safe. Sincerely, Sana Malik. Correct when it has heading, salutation, purpose, a suggestion, a conclusion and the closing.",
+       "prompt": "p.173 Project: Write a formal letter to the school principal explaining why disaster preparedness is important and suggesting improvements. You may instead choose your own real need from school or your street."
+      }
+     ]
+    },
+    "sloCode": "E-05-WR-30",
+    "sloFull": "I can write a formal letter with a heading, salutation, body and closing. I can use polite language to make a request."
+   },
+   "source_url": "lp/v9/html/grade_5_english_ch13_seg7/a732c226a8e3.html",
+   "verified": "v9_html",
+   "ingested_at": "2026-10-09T19:56:44.8+00:00"
+  }
+ ]
+}

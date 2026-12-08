@@ -88,9 +88,12 @@ function healthy(page, allow = []) {
 
 // The ready-made walk from /portal/teacher/lessons/new: open the picker, pick the grade and subject, then the
 // chapter (its number) and the lesson (text). Leaves the page on the viewer.
+// The grade is the PICKER's radio (teacher/ui/ClassPicker data-radio-key), never "Grade n" text: the FLN band under the
+// picker has its own "Grade n" chips (.fln-chip), and the first match was the band's (bd-kbo9h0.31.14).
+const gradeTile = (page, grade) => page.locator('button[role="radio"][data-radio-key="' + grade + '"]').first();
 async function pickGradeSubject(page, grade, subject) {
   await page.getByText('Select grade and subject', { exact: true }).first().click();
-  await page.getByText('Grade ' + grade, { exact: true }).first().click();
+  await gradeTile(page, grade).click();
   await page.getByText(subject, { exact: true }).first().click();
 }
 async function openReadyPlan(page, ctx, { grade, subject, chapter = 1, lesson }) {
@@ -129,8 +132,11 @@ function cassetteMiss(ctx, mark) {
 async function flnCorpus(page, ctx) {
   const r = await page.request.get(ctx.baseUrl + '/api/portal/fln/catalogue?grade=1&subject=rh-en');
   if (r.status() === 200) return null;
+  // dev-portal.sh points FLN_CORPUS_BASE at the run's file store, which reads the bundle through to the upstream content
+  // bucket only when this machine has a keys file (keys/niete-local.env): without one the catalogue still answers 503
   return 'the test portal has no FLN corpus: GET /api/portal/fln/catalogue answers ' + r.status()
-    + " (no FLN_CORPUS_BASE or CONTENT_R2_PUBLIC_URL in the web lane's portal env), so no FLN list or plan can open here";
+    + " (the run's file store could not serve the fln_corpus_version bundle: it reads it through to the content bucket"
+    + ' only with keys/niete-local.env on this machine — see <run>/r2.log), so no FLN list or plan can open here';
 }
 // The viewer has drawn its buttons (Download PDF is on every plan screen, whether or not the file itself shows).
 async function viewerWait(page) { return seeText(page, /Download PDF/, 'the viewer', 30000); }

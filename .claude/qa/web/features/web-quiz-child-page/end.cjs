@@ -551,7 +551,5 @@ on('WQ145', 'off', async (page, ctx) => {
   return { link: url.replace(/^.*\/q\//, '/q/'), picture: pic, added: board.json.added, note: PIXELS };
 });
 
-on('WQ143', 'off', async () => ({ blocked: 'a video quiz needs a quizzes.video_id → student_videos row with a lesson video the stack can serve (presigned from the run\'s file store); the demo seed carries no lesson videos' }));
-on('WQ144', 'off', async () => ({ blocked: 'the "Next in this chapter" card needs the video library (student_videos of one chapter, web_quiz_library) — no lesson videos in the demo seed' }));
 
 module.exports = { runs, modes };

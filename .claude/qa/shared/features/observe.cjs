@@ -154,10 +154,67 @@ exports.run = async ({ api, rec }) => {
   rec('OBS51', 'Moving or cancelling a visit tells the teacher', ...NOTICE, 0);
   rec('OBS52', "Re-saving a visit unchanged, or a teacher with no number, sends nothing", ...NOTICE, 0);
 
-  // bd-qmahx1: placeholders for #3317's video-recommendation scenarios (bd-gzfdu9), so the coverage gate sees them.
-  rec('OBS71', 'The observed teacher gets the clip after the report the coach sent', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('OBS72', 'No clip when the report went only as an invite or to the review number', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-
   // bd-apnnh2.11: placeholder so the coverage gate sees the merged-account scenario. It is not coverage.
   rec('OBS76', 'A teacher whose old account was merged appears once in my teacher list', 'BLOCKED', { reason: 'no driver yet: needs a merged-account fixture in the mock seed (two users rows for one teacher at a coach\'s school, one retired by a fold: deleted_at set, phone merged:<id>). The mock lane could not run on the machine that wrote this, so an implementation could not be verified. Unit-pinned by tests/observe/bd-apnnh2.11-patch-skips-retired.test.js' }, 0);
 };
+
+/** OBS72 + OBS71 (bd-kbo9h0.31.1) — the recommended clip after a report the coach sent (observe-send.service hook B2:
+ *  recommendForReport + caption-link + sendAfterReport). The chain's Send now ran with VIDEO_RECO_ENABLED on the worker.
+ *  OBS72: the fixture teacher's window is closed, so only the invite template went out — no clip reaches her or the coach.
+ *  OBS71: she taps the invite (its quick-reply payload observe_report_<session>), the report is delivered to her, and one
+ *  "watch this" message must follow the report image; the coach's preview never carries one. The review-number branch of
+ *  OBS72 (OBSERVE review mode) is not driven here: the invite branch is. The worker is put back without the switch. */
+async function clipAfterObserveSend({ api, tB, teacherPhone, preview, previewBatch, outcome, delivered, vrWorker, SC, rr, rb, brief }) {
+  const V_LINK = /\/v\/[A-Za-z0-9_\-.]+/;
+  const hasClip = (m) => !!m && (V_LINK.test(m.txt || '') || !!(m.cta && V_LINK.test(String(m.cta.url || ''))));
+  try {
+    if (!vrWorker || !vrWorker.ok) {
+      const why = 'the worker could not be restarted with VIDEO_RECO_ENABLED (stack-control.restart): ' + JSON.stringify(vrWorker).slice(0, 160);
+      rb('OBS71', why); rb('OBS72', why); return;
+    }
+    if (!preview || !delivered) { rb('OBS71', 'no report was sent to the teacher in this chain (no preview / no delivery)'); rb('OBS72', 'no report was sent to the teacher in this chain'); return; }
+    const coachRows = [...(previewBatch || []), ...((outcome && outcome.seen) || [])];
+    const tmpl = delivered.find((x) => x.template);
+    const comps = (tmpl && tmpl.raw && tmpl.raw.template && tmpl.raw.template.components) || [];
+    const payload = ((comps.find((c) => c.type === 'button') || {}).parameters || []).map((p) => p.payload).find(Boolean) || null;
+    const sessionId = payload ? String(payload).replace(/^observe_report_/, '') : null;
+    // OBS72 — the invite only: nothing about a clip to the teacher or the coach
+    const coachAfterInvite = await api.fresh();
+    rr('OBS72', !!tmpl && !delivered.some(hasClip) && !coachRows.concat(coachAfterInvite).some(hasClip),
+      { teacherGot: delivered.map(brief), inviteTemplate: tmpl && tmpl.template, coachClip: coachRows.concat(coachAfterInvite).filter(hasClip).map(brief),
+        notDriven: 'the review-number branch (OBSERVE review mode sends the report to the operator instead): this chain drives the invite branch' });
+    // OBS71 — she taps the invite; her report comes; one "watch this" message must follow the image
+    if (!payload) { rb('OBS71', 'the invite template carried no observe_report_<session> quick-reply payload to tap', { template: tmpl && tmpl.template }); return; }
+    await tB.fresh();
+    // A template's quick reply reaches the webhook as a type "button" message ({ button: { payload, text } }), not as the
+    // interactive button_reply the mock's tap forges (that one is "Unknown button ID"). The mock forges every inbound the
+    // same way — an unsigned POST to the bot's /webhook — so this posts the quick-reply shape there, from her number.
+    const tapped = await (async () => {
+      const ports = SC && SC.ports && SC.ports();
+      if (!ports || !ports.bot) return { ok: false, err: 'no bot port' };
+      const sim = require(require('path').join(__dirname, '..', '..', '..', '..', 'bot', 'scripts', 'simulate.js'));
+      // the bot skips a webhook for another number ("Cross-WABA"): carry the stack's own PHONE_NUMBER_ID, as the mock does
+      try { const envTxt = require('fs').readFileSync(require('path').join(SC.runDir(), 'src', '.env'), 'utf8'); const m = envTxt.match(/^PHONE_NUMBER_ID=(.*)$/m); if (m) process.env.PHONE_NUMBER_ID = m[1].trim().replace(/^["']|["']$/g, ''); } catch (_) {}
+      const body = sim.wrapInWebhook({ type: 'button', button: { payload, text: 'View report' } }, { from: String(tB.driver || teacherPhone) });
+      try { const r = await fetch(`http://127.0.0.1:${ports.bot}/webhook`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { ok: r.ok, status: r.status }; }
+      catch (e) { return { ok: false, err: String(e.message).slice(0, 120) }; }
+    })();
+    if (!tapped.ok) { rb('OBS71', 'the invite\'s quick-reply tap could not be posted to the bot: ' + JSON.stringify(tapped)); return; }
+    const got = []; const t0 = Date.now(); let imgAt = 0;
+    while (Date.now() - t0 < 150000 && (!imgAt || Date.now() - imgAt < 20000)) {
+      const batch = await tB.fresh();
+      for (const m of batch) { got.push(m); if (m.img && !imgAt) imgAt = Date.now(); }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    const imgIdx = got.findIndex((m) => m.img);
+    if (imgIdx < 0) { rb('OBS71', 'no report image reached the teacher after she tapped the invite (payload ' + payload + ')', { teacherGot: got.map(brief) }); return; }
+    const clipMsgs = got.filter((m) => m.cta && V_LINK.test(String(m.cta.url || '')));
+    const afterImage = clipMsgs.length === 1 && got.indexOf(clipMsgs[0]) > imgIdx;
+    const coachNever = !coachRows.some(hasClip) && !(await api.fresh()).some(hasClip);
+    rr('OBS71', afterImage && coachNever, { sessionId, teacherGot: got.map(brief), clipMessages: clipMsgs.length, captionLink: got.some((m) => V_LINK.test(m.txt || '')),
+      coachPreviewHasClip: !coachNever,
+      ...(!clipMsgs.length ? { why: 'no clip message: observe-send asks the engine with observationType leader_observation, and recommendForReport returns null for a coach visit ("queue #186: a HITL visit\'s report carries no training clip", video-reco/engine.js)' } : {}) });
+  } finally {
+    try { await SC.restart('worker', {}); } catch (_) { /* the next restart or the run's end puts it back */ }
+  }
+}

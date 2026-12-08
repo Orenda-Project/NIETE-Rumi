@@ -536,6 +536,14 @@ def cmd_seed_class_quiz(creds, a):
             "topic": topic, "grade": "3", "subject": "maths", "language": lang, "status": "sent",
             "total_students_sent": 0, "total_students_completed": 0,
             "meta": {"step": "done", "source": "lp_offer", "lesson_date": datetime.date.today().isoformat(), "qa_seed": "class"}}
+    # --video-quiz: a quiz that BELONGS to a library video (quiz_source 'video', video_id) — what
+    # video-quiz.service quizForVideo finds when a child picks that video from the library (training T96).
+    vq_video = None
+    if getattr(a, "video_quiz", False):
+        v = _get(creds, "student_videos", "migration_status=eq.done&r2_url=not.is.null&select=id,grade,subject,clean_title&order=id&limit=1") or []
+        if not v: sys.exit("--video-quiz: no migrated student_videos row on this database")
+        vq_video = v[0]
+        body["quiz_source"] = "video"; body["video_id"] = vq_video["id"]
     if not a.yes_write:
         print(json.dumps({"dry_run": True, "would_insert": body}, ensure_ascii=False)); return
     created, _ = _req("POST", "/rest/v1/quizzes", creds, body=[body], prefer="return=representation")
@@ -550,22 +558,24 @@ def cmd_seed_class_quiz(creds, a):
               ("\u06a9\u0633 \u0646\u0645\u0628\u0631 \u0645\u06cc\u06ba \u062f\u06c1\u0627\u0626\u06cc \u06a9\u06cc \u062c\u06af\u06c1 \u067e\u0631 5 \u06c1\u06d2\u061f", "15", "51", "5", "105", "B"),
               ("42 \u0645\u06cc\u06ba \u06a9\u062a\u0646\u06cc \u0627\u06a9\u0627\u0626\u06cc\u0627\u06ba \u06c1\u06cc\u06ba\u061f", "4", "42", "2", "24", "C"),
               ("\u0633\u0628 \u0633\u06d2 \u0628\u0691\u0627 \u0646\u0645\u0628\u0631 \u06a9\u0648\u0646 \u0633\u0627 \u06c1\u06d2\u061f", "29", "92", "19", "91", "B")]
-    rows = []
-    for i, (q, oa, ob, oc, od, corr) in enumerate(qs, 1):
-        r = {"quiz_id": qid, "sort_order": i, "external_id": "tq:%s:S1:%d" % (qid, i), "question_text": q,
-             "option_a": oa, "option_b": ob, "option_c": oc, "option_d": od, "correct_option": corr,
-             "explanation": "QA seed", "difficulty_level": 1, "media": None}   # integer column (run 1458: 22P02 on "easy")
-        if a.broken_q and i == 3:
-            r["media"] = {"question_card": "https://example.invalid/qa-missing-card.png"}
-        rows.append(r)
+    rows = _class_quiz_rows(qid, qs, broken_q=a.broken_q, card_qs=_card_qs(a), card_url=getattr(a, "card_url", None) or QA_CARD_URL,
+                           media_language=lang if getattr(a, "media_language", False) else None)
     _req("POST", "/rest/v1/quiz_questions", creds, body=rows, prefer="return=minimal")
     import random, string
     code = "".join(random.choice(string.ascii_uppercase + string.digits) for _ in range(6))
+    # --with-video: the lesson goes first (video-quiz-share sendLessonFirst) — any migrated student video will do
+    video_id = None
+    if getattr(a, "with_video", False):
+        v = _get(creds, "student_videos", "migration_status=eq.done&r2_url=not.is.null&select=id&order=id&limit=1") or []
+        if not v: sys.exit("--with-video: no migrated student_videos row on this database")
+        video_id = v[0]["id"]
     tn = _get(creds, "users", "id=eq.%s&select=name" % uid)   # NIETE users carry `name`
     teacher_name = (tn and tn[0].get("name")) or "Teacher"
     sc, _ = _req("POST", "/rest/v1/quiz_share_codes", creds, body=[{
-        "code": code, "quiz_id": qid, "teacher_user_id": uid, "video_id": None, "teacher_name": teacher_name,
+        "code": code, "quiz_id": qid, "teacher_user_id": uid, "video_id": video_id, "teacher_name": teacher_name,
         "topic": topic, "language": lang, "active": True,
+        # --report-sent: the teacher's class report is already out, so a child finishing now is a late finisher
+        "report_sent_at": (datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z") if getattr(a, "report_sent", False) else None,
         "expires_at": (datetime.datetime.utcnow() + datetime.timedelta(days=30)).replace(microsecond=0).isoformat() + "Z"}],
         prefer="return=representation")
     scid = sc[0]["id"]
@@ -574,33 +584,124 @@ def cmd_seed_class_quiz(creds, a):
     body["meta"]["student_message"] = "%s has sent you a quiz on %s. Send QUIZ-%s to start." % (teacher_name, topic, code)
     _req("PATCH", "/rest/v1/quizzes?id=eq.%s" % qid, creds, body={"meta": body["meta"]}, prefer="return=minimal")
     print(json.dumps({"quizId": qid, "code": code, "shareCodeId": scid, "topic": topic, "language": lang,
-                      "questions": len(rows), "key": [r["correct_option"] for r in rows]}, ensure_ascii=False))
+                      "questions": len(rows), "key": [r["correct_option"] for r in rows],
+                      "cards": [r["sort_order"] for r in rows if (r.get("media") or {}).get("question_card")],
+                      "videoId": video_id, "reportSent": bool(getattr(a, "report_sent", False)), "libraryVideo": vq_video}, ensure_ascii=False))
+
+
+# The default card link. The bot DOWNLOADS a card before it sends it (r2.downloadMedia: from our bucket when the
+# link is a bucket URL, else from the public web), so a driver that needs the card to arrive passes --card-url with
+# a bucket URL of a file it put in the run's own file store (training-fewer-bubbles.cjs). A question with a card
+# opens with a PICTURE: the training T94/T96 variants where the verdict / greeting may not ride on it (bd-kbo9h0.31.5).
+QA_CARD_URL = "https://example.com/qa-seed-question-card.png"
+
+def _card_qs(a):
+    """--card-q 1,3 → {1, 3}: the 1-based questions that carry a picture card."""
+    raw = getattr(a, "card_q", None) or ""
+    return {int(x) for x in str(raw).split(",") if x.strip().isdigit()}
+
+def _class_quiz_rows(qid, qs, broken_q=False, card_qs=(), card_url=None, media_language=None):
+    """The quiz_questions rows of a seeded class quiz. Pure (no I/O) so a guard test can read them."""
+    rows = []
+    for i, (q, oa, ob, oc, od, corr) in enumerate(qs, 1):
+        r = {"quiz_id": qid, "sort_order": i, "external_id": "tq:%s:S1:%d" % (qid, i), "question_text": q,
+             "option_a": oa, "option_b": ob, "option_c": oc, "option_d": od, "correct_option": corr,
+             "explanation": "QA seed", "difficulty_level": 1, "media": None}   # integer column (run 1458: 22P02 on "easy")
+        if media_language:
+            r["media"] = {"language": media_language}   # as a generated quiz's rows carry it (applyMedia); the child's feedback reads it
+        if broken_q and i == 3:
+            r["media"] = {"question_card": "https://example.invalid/qa-missing-card.png"}
+        elif i in set(card_qs or ()):
+            r["media"] = {"question_card": card_url or QA_CARD_URL}
+        rows.append(r)
+    return rows
 
 
 QA_LP_DOWNLOAD_CID = "qa-seed-lp-download"          # niete_lp_downloads.correlation_id — the restore key
 QA_COACHING_MARK = "QA_SEED_COACHING_SESSION"       # coaching_sessions.lesson_plan_excerpt — the restore key
+# The "other teacher" a lesson-plan quiz cache donor belongs to (T66). Not a phone anyone holds: it is never
+# messaged, and --restore deletes the user, which cascades to its quizzes and share codes.
+QA_DONOR_PHONE = "100000000466"
+QA_DONOR_NAME = "QA donor teacher"
+# The cache's own donor rules (bot/shared/services/quiz/lp-quiz-cache.js eligibleDonor), so a hand-off that
+# cannot donate says why instead of leaving the driver to find no donor.
+DONOR_KEY_VERIFY = ("clean", "fixed", "dropped")
+DONOR_FAILED_CHECK = ("failed", "error")
+
+
+def _donor_problems(q):
+    """Why this quiz cannot be the lp quiz cache's donor (empty = it can) — lp-quiz-cache.eligibleDonor."""
+    m = q.get("meta") or {}
+    out = []
+    if q.get("status") not in ("sent", "report_sent"): out.append("status %s, not sent" % q.get("status"))
+    if m.get("cache_donor"): out.append("itself a cache copy")
+    if m.get("teacher_edited"): out.append("teacher-edited")
+    if m.get("soft_faults"): out.append("shipped soft faults %s" % m.get("soft_faults"))
+    kv = (m.get("key_verify") or {}).get("status")
+    if kv not in DONOR_KEY_VERIFY: out.append("key_verify %s" % kv)
+    kc = (m.get("key_check") or {}).get("status")
+    if not m.get("key_check") or kc in DONOR_FAILED_CHECK: out.append("key_check %s" % kc)
+    if not m.get("digest"): out.append("no digest")
+    if not m.get("question_count"): out.append("no question_count")
+    return out
+
+
+def _restore_donor(creds):
+    donor = _get(creds, "users", "phone_number=eq.%s&select=id" % QA_DONOR_PHONE) or []
+    for d in donor:
+        _req("DELETE", "/rest/v1/niete_lp_downloads?user_id=eq.%s" % d["id"], creds, prefer="return=minimal")
+        _req("DELETE", "/rest/v1/users?id=eq.%s" % d["id"], creds, prefer="return=minimal")   # cascades: quizzes, share codes
+    return len(donor)
+
+
+def _hand_to_donor(creds, uid, lesson_id):
+    """The driver's newest SENT lp_v8 quiz on lesson_id, and the download it was made from, become a QA
+    teacher's: the 'another teacher already made this quiz' of T66, made by the real product on this lane
+    (authored, keyed, pictures in this run's bucket) instead of a row typed by hand."""
+    qs = _get(creds, "quizzes", "teacher_id=eq.%s&quiz_source=eq.lp_v8&select=id,status,language,meta,created_at&order=created_at.desc&limit=30" % uid) or []
+    qs = [q for q in qs if ((q.get("meta") or {}).get("lessons") or [{}])[0].get("lesson_id") == lesson_id]
+    if not qs:
+        print(json.dumps({"handed": False, "lesson_id": lesson_id, "why": "the driver has no lp_v8 quiz on this lesson to hand over"})); return
+    q = qs[0]
+    problems = _donor_problems(q)
+    _restore_donor(creds)
+    created, _ = _req("POST", "/rest/v1/users", creds, body=[{"phone_number": QA_DONOR_PHONE, "name": QA_DONOR_NAME}], prefer="return=representation")
+    did = (created or [{}])[0].get("id")
+    _req("PATCH", "/rest/v1/quizzes?id=eq.%s" % q["id"], creds, body={"teacher_id": did}, prefer="return=minimal")
+    _req("PATCH", "/rest/v1/quiz_share_codes?quiz_id=eq.%s" % q["id"], creds, body={"teacher_user_id": did, "teacher_name": QA_DONOR_NAME}, prefer="return=minimal")
+    _req("PATCH", "/rest/v1/niete_lp_downloads?user_id=eq.%s&lesson_id=eq.%s&correlation_id=eq.%s" % (uid, lesson_id, QA_LP_DOWNLOAD_CID), creds, body={"user_id": did}, prefer="return=minimal")
+    m = q.get("meta") or {}
+    print(json.dumps({"handed": True, "quiz_id": q["id"], "donor_user_id": did, "lesson_id": lesson_id, "status": q.get("status"), "language": q.get("language"),
+                      "key_verify": (m.get("key_verify") or {}).get("status"), "key_check": (m.get("key_check") or {}).get("status"),
+                      "question_count": m.get("question_count"), "can_donate": not problems, "why_not": problems}, ensure_ascii=False))
 
 
 def cmd_seed_lp_download(creds, a):
     """A lesson plan the driver took TODAY: one niete_lp_downloads row (status sent) on the newest served
     version of --lesson-id that has a slide script, so lp-v8-lesson-provider lists it in /quiz as
-    "From lesson plan" with no quiz yet. Tagged by correlation_id so --restore deletes exactly ours."""
+    "From lesson plan" with no quiz yet. Tagged by correlation_id so --restore deletes exactly ours.
+    --hand-to-donor moves the driver's sent quiz on --lesson-id (and its download) to a QA teacher, so a
+    later --donor-version finds another teacher's quiz to donate; --restore deletes that teacher too."""
     uid = _uid(creds, a.phone)
     if a.restore:
         if not a.yes_write: print(json.dumps({"dry_run": True})); return
         _req("DELETE", "/rest/v1/niete_lp_downloads?user_id=eq.%s&correlation_id=eq.%s" % (uid, QA_LP_DOWNLOAD_CID), creds, prefer="return=minimal")
-        print(json.dumps({"restored": True})); return
+        print(json.dumps({"restored": True, "donors": _restore_donor(creds)})); return
     lesson_id = a.lesson_id or "grade_1_maths_ch2_seg3"
+    if getattr(a, "hand_to_donor", False):
+        if not a.yes_write: print(json.dumps({"dry_run": True})); return
+        _hand_to_donor(creds, uid, lesson_id); return
     src = _get(creds, "niete_lp_asset_sources", "lesson_id=eq.%s&select=asset_id,lesson_id,version_stamp,content_hash,t:slide_script->meta->>topic,g:slide_script->meta->>grade,s:slide_script->meta->>subject&order=ingested_at.desc&limit=40" % lesson_id) or []
     if not src: sys.exit("no slide script for lesson %s" % lesson_id)
     r = src[0]
     donor = None
     if getattr(a, "donor_version", False):
         # the version ANOTHER teacher's sent quiz was written from, whose checks all passed — a cache donor
-        for q in _get(creds, "quizzes", "quiz_source=eq.lp_v8&status=in.(sent,report_sent)&teacher_id=neq.%s&meta->>key_verify=not.is.null&select=id,teacher_id,language,meta,created_at&order=created_at.desc&limit=60" % uid) or []:
+        for q in _get(creds, "quizzes", "quiz_source=eq.lp_v8&status=in.(sent,report_sent)&teacher_id=neq.%s&meta->>key_verify=not.is.null&select=id,teacher_id,status,language,meta,created_at&order=created_at.desc&limit=60" % uid) or []:
             m = q.get("meta") or {}; l = (m.get("lessons") or [{}])[0]
             kv = (m.get("key_verify") or {}).get("status"); kc = (m.get("key_check") or {}).get("status")
-            if l.get("lesson_id") != lesson_id or m.get("cache_donor") or (m.get("soft_faults") or []) or kv not in ("clean", "passed", "ok") or not m.get("digest") or not m.get("question_count"): continue
+            # the cache's own rules (_donor_problems = lp-quiz-cache.eligibleDonor): a "fixed" blind solve donates too
+            if l.get("lesson_id") != lesson_id or _donor_problems(q): continue
             match = [x for x in src if x["version_stamp"] == l.get("version_stamp") and x["content_hash"] == l.get("content_hash")]
             if match: r = match[0]; donor = {"quiz_id": q["id"], "language": q["language"], "key_verify": kv, "key_check": kc}; break
         if not donor: sys.exit("no cache donor for %s: no other teacher's SENT quiz with a clean key_verify on a version that has a slide script" % lesson_id)
@@ -650,25 +751,55 @@ def cmd_seed_coaching_session(creds, a):
     print(json.dumps({"id": row.get("id"), "chars": len(text), "language": a.language, "topic": a.topic}, ensure_ascii=False))
 
 
+QA_LP612_SEGMENT_MARK = "QA_SEED_LP612_SEGMENT"    # niete_lp612_segments.notes — the restore key
+LP612_SEGMENTS_FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures", "whatsapp", "niete", "quiz", "lp612-segments.json")
+
+
+def _lp612_segment_for(creds, like):
+    """The segment a seeded delivery points at, when the database holds no real delivery to copy (the mock
+    lane: its seed keeps no teacher's deliveries, and only Grade 6 plus single segments of the 6-12 corpus).
+    A current content segment the database already has, else the fixture's row for that book, inserted
+    under QA_LP612_SEGMENT_MARK so --restore takes it out again. None when neither has one."""
+    have = _get(creds, "niete_lp612_segments", "segment_id=like.%s&is_current=eq.true&lp_type=eq.content&is_religious=eq.false&select=segment_id,language&order=segment_id&limit=1" % like) or []
+    if have: return have[0]["segment_id"], have[0].get("language") or "en", False
+    import fnmatch
+    rows = json.load(open(LP612_SEGMENTS_FIXTURE, encoding="utf-8"))["segments"]
+    row = next((r for r in rows if fnmatch.fnmatchcase(r["segment_id"], like)), None)
+    if not row: return None, None, False
+    _req("POST", "/rest/v1/niete_lp612_segments", creds, body=[dict(row, notes=QA_LP612_SEGMENT_MARK)], prefer="return=minimal")
+    return row["segment_id"], row.get("language") or "en", True
+
+
 def cmd_seed_lp612_delivery(creds, a):
     """A Grades 6-12 lesson plan the driver received: one niete_lp612_deliveries row copying a REAL
-    delivery's render_id/segment_id/lang (so the worker's lp612-quiz-source finds the stored lp_doc).
-    Every lp612 delivery on the QA driver is ours, so --restore deletes them all."""
+    delivery's render_id/segment_id/lang (so the worker's lp612-quiz-source finds the stored lp_doc), or,
+    where no teacher's delivery exists to copy (the mock lane), one on a segment of that book with no render:
+    the driver puts the document itself under --template-version (bot/scripts/e2e/lp612-doc.js).
+    Every lp612 delivery on the QA driver is ours, so --restore deletes them all, and the segments it added."""
     uid = _uid(creds, a.phone)
     if a.restore:
         if not a.yes_write: print(json.dumps({"dry_run": True})); return
         _req("DELETE", "/rest/v1/niete_lp612_deliveries?user_id=eq.%s" % uid, creds, prefer="return=minimal")   # the QA driver holds no real 6-12 deliveries
+        _req("DELETE", "/rest/v1/niete_lp612_segments?notes=eq.%s" % QA_LP612_SEGMENT_MARK, creds, prefer="return=minimal")
         print(json.dumps({"restored": True})); return
     src = _get(creds, "niete_lp612_deliveries", "segment_id=like.%s&select=render_id,segment_id,lang,template_version&order=delivered_at.desc&limit=1" % a.segment_like) or []
-    if not src: sys.exit("no lp612 delivery matching %s to copy" % a.segment_like)
-    r = src[0]
+    added = False
+    if src:
+        r = src[0]
+    else:
+        if not a.yes_write: print(json.dumps({"dry_run": True, "would_seed_segment_like": a.segment_like})); return
+        if not getattr(a, "template_version", None): sys.exit("no lp612 delivery matching %s to copy: --template-version names where the driver puts the document" % a.segment_like)
+        seg_id, lang, added = _lp612_segment_for(creds, a.segment_like)
+        if not seg_id: sys.exit("no lp612 delivery or segment matching %s (and none in %s)" % (a.segment_like, LP612_SEGMENTS_FIXTURE))
+        r = {"render_id": None, "segment_id": seg_id, "lang": lang, "template_version": None}
     seg = (_get(creds, "niete_lp612_segments", "segment_id=eq.%s&select=grade,subject,menu_title,subtopic_title" % r["segment_id"]) or [{}])[0]
     now = datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
     body = {"user_id": uid, "render_id": r["render_id"], "segment_id": r["segment_id"], "lang": r["lang"], "template_version": getattr(a, "template_version", None) or r.get("template_version"), "surface": "backfill", "delivered_at": now}   # surface is CHECK-constrained; the driver's rows are all ours
     if not a.yes_write: print(json.dumps({"dry_run": True, "would_insert": body})); return
     created, _ = _req("POST", "/rest/v1/niete_lp612_deliveries", creds, body=[body], prefer="return=representation")
     row = (created or [{}])[0]
-    print(json.dumps({"id": row.get("id"), "segment_id": r["segment_id"], "lang": r["lang"], "template_version": body["template_version"], "grade": seg.get("grade"), "subject": seg.get("subject"), "title": seg.get("menu_title") or seg.get("subtopic_title")}, ensure_ascii=False))
+    print(json.dumps({"id": row.get("id"), "segment_id": r["segment_id"], "lang": r["lang"], "template_version": body["template_version"], "grade": seg.get("grade"), "subject": seg.get("subject"),
+                      "title": seg.get("subtopic_title") or seg.get("menu_title"), "segment_added": added}, ensure_ascii=False))   # the title the /quiz row shows (lp612.provider toItem)
 
 
 def cmd_module_answer_key(creds, a):
@@ -848,11 +979,18 @@ def main():
     scq = sub.add_parser("seed-class-quiz", parents=[common]); scq.add_argument("--phone", required=True); scq.add_argument("--language", choices=["en","ur"])
     scq.add_argument("--broken-q", action="store_true", dest="broken_q"); scq.add_argument("--restore", action="store_true"); scq.add_argument("--child-prefix", dest="child_prefix"); scq.add_argument("--yes-write", action="store_true")
     scq.add_argument("--topic", help="the quiz title verbatim (T61 seeds Urdu-only titles)")
+    scq.add_argument("--card-q", dest="card_q", help="1-based questions (comma list) that open with a picture card (T94/T96)")
+    scq.add_argument("--card-url", dest="card_url", help="the card link for --card-q (default: QA_CARD_URL)")
+    scq.add_argument("--with-video", action="store_true", dest="with_video", help="the share code carries a lesson video that goes first (T96)")
+    scq.add_argument("--report-sent", action="store_true", dest="report_sent", help="the class report is already out (T97's late finisher)")
+    scq.add_argument("--video-quiz", action="store_true", dest="video_quiz", help="the quiz belongs to a library video (quiz_source video) — T96's library clause")
+    scq.add_argument("--media-language", action="store_true", dest="media_language", help="stamp media.language on every row, as a generated quiz has it (language LANG44)")
     # seed-lp-download: a lesson plan the driver "took today" (niete_lp_downloads status sent, the exact served
     # version that has a slide script) so /quiz lists it "From lesson plan" with no quiz yet (T64/T65/T67).
     sld = sub.add_parser("seed-lp-download", parents=[common]); sld.add_argument("--phone", required=True); sld.add_argument("--lesson-id", dest="lesson_id")
     sld.add_argument("--restore", action="store_true"); sld.add_argument("--yes-write", action="store_true"); sld.add_argument("--created-at", dest="created_at", help="ISO timestamp the download was taken (lp-quiz-offer cohorts are built per PKT day)")
     sld.add_argument("--donor-version", action="store_true", dest="donor_version", help="serve the version another teacher's clean SENT quiz was written from, so the lp quiz cache can donate (T66)")
+    sld.add_argument("--hand-to-donor", action="store_true", dest="hand_to_donor", help="move the driver's sent quiz on --lesson-id, and its download, to a QA teacher: the donor --donor-version then finds (T66)")
     # seed-coaching-session: a COMPLETED coaching session with a transcript the driver can make a quiz from
     # (T47/T79–T83). --transcript-file holds the text (>= 1500 chars); analysis_data carries topic/subject.
     scs = sub.add_parser("seed-coaching-session", parents=[common]); scs.add_argument("--phone", required=True); scs.add_argument("--transcript-file", dest="transcript_file")

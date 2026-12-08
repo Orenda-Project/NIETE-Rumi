@@ -300,7 +300,38 @@ const runs = {
       return { reached: 'question 2', item: x.item.id, back: await P.T(ph).locator('.sae-back-item').count() };
     });
     L.expect(!(mcq.reached === 'question 2' && mcq.back), 'a Back is drawn on the second story question: ' + JSON.stringify(mcq));
-    return { blocked: 'checked: under the tier\'s served switch set (dashboard/tests/fixtures/sa-served-ui.sandbox.json, sa_back_button and both r28 switches on), embed, 360×640: no Back on any of the 10 letter-sound items, coach-led and RDF auto; all five cards and the replay pill whole and hit-testable at their centre with no scroll on every item; the maths tap task keeps its Back on its second item. ' + (mcq.reached === 'question 2' && !mcq.back ? 'The second story question (the spoken MCQ alone) has no Back. ' : '') + 'Not driven: ' + (mcq.reached === 'question 2' && !mcq.back ? '' : 'the second story question (reached: ' + JSON.stringify(mcq) + '; the MCQ follows the read-aloud story, which needs a voice reading the passage) and ') + ' "with both switches off the Back is drawn as before" (the task in that place, the read-aloud letter sounds, needs the child\'s voice past its practice for a second cell)', evidence: { coach_led: coach, rdf_auto: auto, maths: other, mcq } };
+    // both switches off: the task in the picker's place is the read-aloud letter sounds; its second cell keeps the Back.
+    // The child's voice is the phone's fake microphone (lib.cjs speech.wav, a voiced tone at speaking level): the page
+    // only has to hear a voice to move on (nothing is scored on the phone).
+    const offRows = Object.assign({}, rows, { sa_r28_letter_pick: null, sa_r28_mcq: null });
+    const offPred = (b) => b.ui.back_button === true && !b.ui.r28_letter_pick && !b.ui.r28_mcq && b.tasks.some((t) => t.id === 'ur.letter_sounds5');
+    const off = await L.withSwitches(ctx, offRows, offPred, async () => {
+      const one = (manual) => P.phone(page, ctx, { micOk: true }, async (ph) => {
+        await ph.open({ only: ['ur.letter_sounds5'], block: manual ? 'rdf_manual' : 'rdf_auto', embed: true });
+        // its practice (the example, then the child's try, heard through the fake microphone) goes on with the screen's Next
+        for (const end = Date.now() + 150000; ;) {
+          const v0 = await ph.view();
+          if (v0.phase === 'running') break;
+          if (Date.now() > end) throw new Error('the read-aloud letter sounds did not start: phase ' + v0.phase + (v0.practice ? ' ' + v0.practice.id : ''));
+          if (v0.phase === 'practice') { await P.T(ph).locator('.sae-screen button.sa-next:enabled').first().click({ timeout: 1000 }).catch(() => {}); await L.sleep(800); continue; }
+          await P.advance(ph, (x) => x.phase !== v0.phase, 'the read-aloud letter sounds', 20000).catch(() => {});
+        }
+        const first = { cell: (await ph.view()).cell_index, back: await P.T(ph).locator('.sae-back-item:visible').count() };
+        let v = null;
+        for (const end = Date.now() + 90000; Date.now() < end; await L.sleep(700)) {
+          v = await ph.view();
+          if (v.phase !== 'running' || v.cell_index > 0) break;
+          await P.T(ph).locator('.sae-screen .sae-foot button:enabled, .sae-screen button.sa-next:enabled').last().click({ timeout: 500 }).catch(() => {});
+        }
+        await L.sleep(800);
+        return { first, second: { phase: v.phase, cell: v.cell_index, back: await P.T(ph).locator('.sae-back-item:visible').count() } };
+      });
+      return { coach_led: await one(true), rdf_auto: await one(false) };
+    }, { ms: 200000 });
+    L.expect(['coach_led', 'rdf_auto'].every((k) => off[k].second.cell > 0), 'with both switches off the read-aloud letter sounds did not reach a second cell: ' + JSON.stringify(off));
+    L.expect(['coach_led', 'rdf_auto'].every((k) => off[k].second.back === 1 && off[k].first.back === 0), 'with both switches off the Back is not drawn as before (none on the first cell, one from the second): ' + JSON.stringify(off));
+    if (mcq.reached === 'question 2' && !mcq.back) return { coach_led: coach, rdf_auto: auto, maths: other, mcq, switches_off: off };
+    return { blocked: 'checked: under the tier\'s served switch set (dashboard/tests/fixtures/sa-served-ui.sandbox.json, sa_back_button and both r28 switches on), embed, 360×640: no Back on any of the 10 letter-sound items, coach-led and RDF auto; all five cards and the replay pill whole and hit-testable at their centre with no scroll on every item; the maths tap task keeps its Back on its second item. ' + (mcq.reached === 'question 2' && !mcq.back ? 'The second story question (the spoken MCQ alone) has no Back. ' : '') + 'Not driven: ' + (mcq.reached === 'question 2' && !mcq.back ? '' : 'the second story question (reached: ' + JSON.stringify(mcq) + '; the MCQ follows the read-aloud story, which needs a voice reading the passage) and ') + ' (with both switches off the Back is drawn as before on the read-aloud letter sounds\' second cell, coach-led and RDF auto: driven)', evidence: { coach_led: coach, rdf_auto: auto, maths: other, mcq, switches_off: off } };
   },
 
   // the tier's whole switch set + sa_r28_check_fit: the Urdu sound check in the coach page's frame on a 360×640 phone — both

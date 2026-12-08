@@ -302,12 +302,18 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true }) => {
   // modules and ZERO PDFs — the whole reason T04 could never find one. This account is scoped to
   // four vendors; Beacon House's English level is 43 PDFs to 12 videos. These helpers let a
   // scenario drive ANY band without disturbing the NIETE state the module-check cluster needs.
+  // The vendor picker's rows are titled with training_vendors.name, which the 13 Oct rename
+  // (scripts/migrations/2026-10-13-rename-training-vendors.sql) turned into the programme names
+  // ("AI-Powered Subject Pedagogy, 6-10" …) once the lane's seed took sandbox's reference data.
+  // The row id is the vendor KEY, which the rename left alone, so the partner bands are picked by
+  // key: a title click found no "Beacon House" / "Oxbridge" / "I-SAPS" row (VENDOR:NO_ITEM, T07/T08/T26).
+  const VENDOR_KEY = { 'Beacon House': 'BEACONHOUSE', 'Oxbridge': 'OXBRIDGE', 'I-SAPS': 'ISAPS' };
   const openBandLevel = async ({ vendor = 'NIETE', level = 'Level 0' } = {}) => {
     await api.resetFlow(); await api.freshReset();
     await api.sendWait('/training');
     const o = await openTraining();
     if (!o.ok) return { ok: false, err: 'FLOW:' + o.err };
-    const v = await api.flowClick(vendor, { settleMs: 2500 });
+    const v = await api.flowClick(vendor, { settleMs: 2500, ...(VENDOR_KEY[vendor] ? { id: VENDOR_KEY[vendor] } : {}) });
     if (!v.ok) { const vp = await api.flowProbe(); return { ok: false, err: 'VENDOR:' + v.err, vendor, offered: ((vp && vp.items) || []).map(i => String(i.text || '').slice(0, 50)).slice(0, 10) }; }
     await api.flowClick('Open program', { settleMs: 3500 });
     // Resolve the level row by PROBE, never by a guessed "Level N" label: each vendor numbers its
@@ -720,14 +726,9 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true }) => {
   if (want('T26', 'T27')) {
     s = t();
     const ISAPS_LEVEL = 26, LIVE_COURSE = 58;
-    const CRQ_ANSWER = 'My philosophy of teaching rests on the belief that every child can learn when the classroom is '
-      + 'safe, inclusive and purposeful. I see the teacher as a facilitator rather than a lecturer: I plan lessons around '
-      + 'clear learning objectives, connect new ideas to what pupils already know, and use questioning and group work so '
-      + 'that pupils construct understanding for themselves. I treat assessment as information for the next lesson, not '
-      + 'a verdict on the child, and I reflect after each lesson on what worked and what I would change. Ethically I model '
-      + 'fairness, respect for every family and honesty, because pupils learn as much from how I act as from what I say. '
-      + 'This links to the philosophical foundations of education: Dewey\'s learning by doing, constructivism, and the '
-      + 'view that schooling should prepare children to think for themselves and to contribute to their community.';
+    // The written answer is picked for the CRQ actually drawn (one of the module's four, seeded on the attempt
+    // id), from the rubric-written answers training-isaps.cjs keeps: this scenario must PASS the module.
+    const { crqAnswerFor } = require('../training-isaps.cjs');
     let seeded26 = null, crashed26 = null, doc = null; const ev = {}; const seen = [];
     const collect = async (ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { for (const r of await api.fresh()) seen.push(r); if (seen.some(x => x.doc || x.pdf)) return; await sleep(1500); } };
     try {
@@ -738,6 +739,15 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true }) => {
       seeded26 = dbJson('seed-isaps-exams', ['--skip-course', String(LIVE_COURSE)]);
       ev.seeded = seeded26 && { exams: seeded26.exams, units: seeded26.units, unitAnswers: seeded26.unitAnswers, live: seeded26.liveCourse && seeded26.liveCourse.title };
       if (!seeded26) throw new Error('SEED_FAILED (api.db returned nothing — see runner.log)');
+      // "every session of the remaining module is passed" (the Given): since bd-vej4h a module exam opens only
+      // once its sessions are passed, and seed-isaps-exams passes their checks without the progress rows that
+      // say so. seed-module-pass writes both, for the live module's sessions only.
+      const liveUnits = (dbJson('level-modules', ['--level', String(ISAPS_LEVEL)]) || []).filter(u => u.course === (seeded26.liveCourse && seeded26.liveCourse.title));
+      ev.liveSessionsPassed = liveUnits.map(u => !!(api.db('seed-module-pass', ['--module', String(u.id), '--program-key', 'niete_isaps_pilot']) || {}).ok).filter(Boolean).length + '/' + liveUnits.length;
+      // "pass it" and the certificate exist only once written-answer results are RELEASED (bd-hxm7a: while
+      // held, an exam with the MCQs cleared is pending review and no certificate is issued — T88/T90 drive
+      // that state). Released for this scenario's run; held again below.
+      ev.resultsReleased = !!(await api.setAppSetting('isaps_crq_results_released', true)).ok;
       // api.db is execFileSync: a seed this size blocks the loop long enough for the mock's keep-alive
       // socket to drop ("fetch failed", run 1138). Breathe, then warm the connection with retries.
       await sleep(2000);
@@ -759,14 +769,19 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true }) => {
       await api.flowClick(ev.examRow, { settleMs: 3000, exact: true });
       await api.flowClick('Close', { settleMs: 2000 }); api.closeFlow();
       const rawK = seeded26 && seeded26.liveExam ? (dbJson('answer-key', ['--grand-quiz', String(seeded26.liveExam)]) || []) : [];
-      const key26 = { questions: rawK.map(r => ({ q: r.q, correct: [r.correct].filter(Boolean), correct_index: [r.correct_index].filter(Boolean), multi: false })) };
-      const mcq = await takeQuiz(key26, { stopAfter: 2 });
-      ev.mcq = { answered: mcq.trail.length, first: mcq.first, refusedBeforeStart: !mcq.first ? (mcq.last || {}).err : null };
-      const crq = await waitFresh((x) => /\*Q3\/3\*/.test(x.txt || '') && !x.list, 60000);
+      const key26 = { questions: rawK.filter(r => r.correct).map(r => ({ q: r.q, correct: [r.correct], correct_index: [r.correct_index].filter(Boolean), multi: false })) };
+      // The paper is min(4, bank) MCQs then ONE written answer (isaps-crq-paper.rules, bd-vej4h) — read off
+      // the bank, never pinned: it was two MCQs ("Q1/3") until the go-live gates.
+      const nMcq = Math.min(4, key26.questions.length);
+      const mcq = await takeQuiz(key26, { stopAfter: nMcq });
+      ev.mcq = { answered: mcq.trail.length, first: mcq.first, served: nMcq, refusedBeforeStart: !mcq.first ? (mcq.last || {}).err : null };
+      // The header carries the previous answer's verdict since the bill cut ("*✅ Correct · Q5/5*"), so match the
+      // counter alone, not "*Q5/5*" (bd-kbo9h0.31.4: that wait timed out with the prompt on screen).
+      const crq = await waitFresh((x) => new RegExp('(^|[\\s*])Q' + (nMcq + 1) + '\\/' + (nMcq + 1) + '\\b').test(x.txt || '') && !x.list, 60000);
       ev.crqPrompt = crq.ok ? (crq.hit.txt || '').slice(0, 220) : crq.last;
       if (!crq.ok) throw new Error('NO_CRQ_PROMPT');
       await api.freshReset();
-      await api.sendWait(CRQ_ANSWER);
+      await api.sendWait(crqAnswerFor(crq.hit.txt));
       await collect(180000);
       const txt = seen.map(x => x.txt || '').join('\n');
       ev.afterAnswer = seen.map(x => (x.txt || '').slice(0, 120)).filter(Boolean).slice(0, 8);
@@ -778,7 +793,7 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true }) => {
     } catch (e) { crashed26 = String((e && e.message) || e); }
     rec('T26', 'For an I-SAPS programme passing the ninth module exam certifies the level',
         ...(crashed26 ? ['BLOCKED', { reason: 'threw: ' + crashed26, ...ev }]
-            : V(ev.completedEveryModule && !!ev.code && ev.pdfDocument && ev.mcq && ev.mcq.first === 'Q1/3', ev)), t() - s);
+            : V(ev.completedEveryModule && !!ev.code && ev.pdfDocument && ev.mcq && ev.mcq.first === 'Q1/' + (ev.mcq.served + 1), ev)), t() - s);
 
     // T27 — read the certificate's text off the mock's media store
     s = t();
@@ -797,6 +812,7 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true }) => {
     rec('T27', 'An I-SAPS certificate on production carries no "not a real certificate" watermark',
         ...(wm.watermark === undefined ? ['BLOCKED', wm] : V(wm.watermark === true, wm)), t() - s);
     if (seeded26) { try { api.db('revert-level', ['--level', String(ISAPS_LEVEL)]); } catch (e) {} }
+    try { await api.setAppSetting('isaps_crq_results_released', false); } catch (e) {}   // held again (absent or false = held)
     try { api.db('activate-program', ['--program-key', 'niete_isaps_pilot', '--deactivate']); } catch (e) {}
   }
 
@@ -1765,19 +1781,18 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true }) => {
   if (!seenIds.has('T84')) rec('T84', 'A quiz with many questions to fix gets the worst ones fixed first, not none', 'BLOCKED', { reason: 'the generation cluster (training-quiz-gen.cjs) did not reach it' }, 0);
 
 
-  // T85-T89 — I-SAPS go-live gates (bd-vej4h). Recorded with the reason, not left absent: the mock lane
-  // provisions no I-SAPS level. Each rule is covered by tests/training/isaps-golive-gates.test.js.
-  {
-    const why = 'needs a driver on the I-SAPS programme; the mock lane provisions no I-SAPS level. '
-      + 'Covered by tests/training/isaps-golive-gates.test.js (pure rules + gradeAttempt against a stubbed DB).';
-    rec('T85', 'In I-SAPS, any module can be opened, but its sessions open one at a time', 'BLOCKED', { reason: why }, 0);
-    rec('T86', "An I-SAPS session's quick check needs 70% before the next session opens", 'BLOCKED', { reason: why }, 0);
-    rec('T87', "An I-SAPS module exam opens only once that module's sessions are passed", 'BLOCKED', { reason: why }, 0);
-    rec('T88', 'An I-SAPS module exam is 4 multiple-choice questions and 1 written answer, with two separate pass bars', 'BLOCKED', { reason: why }, 0);
-    rec('T89', 'A failed I-SAPS module exam can be retaken straight away', 'BLOCKED', { reason: why }, 0);
-    rec('T90', 'An I-SAPS written answer is graded but its mark is not shown while results are held', 'BLOCKED',
-      { reason: why.replace('isaps-golive-gates.test.js', 'isaps-crq-hold.test.js') }, 0);
-  }
+  // T85–T90 — I-SAPS go-live gates (bd-vej4h) and held written answers (bd-hxm7a): driven inside the
+  // I-SAPS level the lane's seed carries (training-isaps.cjs, bd-kbo9h0.31.4). It records a BLOCKED with
+  // its reason for any id it does not reach. Unit cover: tests/training/isaps-golive-gates.test.js,
+  // isaps-crq-hold.test.js.
+  await require('../training-isaps.cjs').run({ api, rec, want, sleep, dbJson, waitFresh, openBandLevel, takeQuiz, deliverPicked, seenIds, questionLineOf });
+  // fallbacks, one per id, so the coverage check (check-scenario-coverage.py) sees every id this file records
+  if (want('T85') && !seenIds.has('T85')) rec('T85', 'In I-SAPS, any module can be opened, but its sessions open one at a time', 'BLOCKED', { reason: 'training-isaps.cjs did not reach it' }, 0);
+  if (want('T86') && !seenIds.has('T86')) rec('T86', 'An I-SAPS session\'s quick check needs 70% before the next session opens', 'BLOCKED', { reason: 'training-isaps.cjs did not reach it' }, 0);
+  if (want('T87') && !seenIds.has('T87')) rec('T87', 'An I-SAPS module exam opens only once that module\'s sessions are passed', 'BLOCKED', { reason: 'training-isaps.cjs did not reach it' }, 0);
+  if (want('T88') && !seenIds.has('T88')) rec('T88', 'An I-SAPS module exam is 4 multiple-choice questions and 1 written answer, with two separate pass bars', 'BLOCKED', { reason: 'training-isaps.cjs did not reach it' }, 0);
+  if (want('T89') && !seenIds.has('T89')) rec('T89', 'A failed I-SAPS module exam can be retaken straight away', 'BLOCKED', { reason: 'training-isaps.cjs did not reach it' }, 0);
+  if (want('T90') && !seenIds.has('T90')) rec('T90', 'An I-SAPS written answer is graded but its mark is not shown while results are held', 'BLOCKED', { reason: 'training-isaps.cjs did not reach it' }, 0);
 
   // bd-onxyu — app redirect. Recorded with the reason, not left absent.
   const T92 = 'With Teacher Training moved to the app, /training sends me to the Play Store instead';
@@ -1802,20 +1817,18 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true }) => {
     rec('T93', T93, 'BLOCKED', { reason: APP_REDIRECT_WHY, setAppSetting: r9x.reason }, 0);
   }
 
-  // bd-w2daa.7 — fewer bubbles, same words (the Meta bill cut). Recorded with the reason, not left
-  // absent: no driver yet reads reactions or counts a child's bubbles on this lane. Each rule is
-  // covered red-first by the suites named in the spec's section header.
-  {
-    const why = 'no driver yet counts a child\'s bubbles or reads reactions on this lane; covered by '
-      + 'tests/quiz/child-quiz-fewer-bubbles.test.js, child-refusals-once-a-day.test.js and '
-      + 'teacher-quiz-handoff-fewer-bubbles.test.js';
-    rec('T94', 'A child\'s answer gets a ✅ or ❌ on the tap, and the verdict rides on the next question when that one starts with words', 'BLOCKED', { reason: why }, 0);
-    rec('T95', 'A double tap does not bring the same question twice', 'BLOCKED', { reason: why }, 0);
-    rec('T96', 'A class quiz opens in one message when its first question starts with words', 'BLOCKED', { reason: why }, 0);
-    rec('T97', 'The score card is the picture on the "invite a friend" message', 'BLOCKED', { reason: why }, 0);
-    rec('T98', 'A child who keeps sending voice notes hears the "please type" line once a day', 'BLOCKED', { reason: why }, 0);
-    rec('T99', '"Not now" on the quiz offer is answered with a 👍', 'BLOCKED', { reason: why }, 0);
-  }
+  // T94–T99 — fewer bubbles, same words (bd-w2daa.7, the Meta bill cut): bubbles counted off the mock's
+  // outbox and reactions read off its signal log (training-fewer-bubbles.cjs, bd-kbo9h0.31.5). It records a
+  // BLOCKED with its reason for any id it does not reach. Unit cover: tests/quiz/child-quiz-fewer-bubbles.test.js,
+  // child-refusals-once-a-day.test.js, teacher-quiz-handoff-fewer-bubbles.test.js.
+  await require('../training-fewer-bubbles.cjs').run({ api, rec, want, dbJson, seenIds });
+  // fallbacks, one per id, so the coverage check (check-scenario-coverage.py) sees every id this file records
+  if (want('T94') && !seenIds.has('T94')) rec('T94', 'A child\'s answer gets a ✅ or ❌ on the tap, and the verdict rides on the next question when that one starts with words', 'BLOCKED', { reason: 'training-fewer-bubbles.cjs did not reach it' }, 0);
+  if (want('T95') && !seenIds.has('T95')) rec('T95', 'A double tap does not bring the same question twice', 'BLOCKED', { reason: 'training-fewer-bubbles.cjs did not reach it' }, 0);
+  if (want('T96') && !seenIds.has('T96')) rec('T96', 'A class quiz opens in one message when its first question starts with words', 'BLOCKED', { reason: 'training-fewer-bubbles.cjs did not reach it' }, 0);
+  if (want('T97') && !seenIds.has('T97')) rec('T97', 'The score card is the picture on the "invite a friend" message', 'BLOCKED', { reason: 'training-fewer-bubbles.cjs did not reach it' }, 0);
+  if (want('T98') && !seenIds.has('T98')) rec('T98', 'A child who keeps sending voice notes hears the "please type" line once a day', 'BLOCKED', { reason: 'training-fewer-bubbles.cjs did not reach it' }, 0);
+  if (want('T99') && !seenIds.has('T99')) rec('T99', '"Not now" on the quiz offer is answered with a 👌', 'BLOCKED', { reason: 'training-fewer-bubbles.cjs did not reach it' }, 0);
 
 
   // ── appended by scaffold-driver.py --sync: these scenarios exist in the .feature
