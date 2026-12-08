@@ -1,1 +1,2 @@
 {"ts":"2026-12-08T08:09:49Z","hook":"post-commit","event":"switch-off","switch":"QA_HOOKS_OFF","detail":"","sha":"f945c7b551da","branch":"bd-kbo9h0.31.20-16499","user":"Mah Noor"}
+{"ts":"2026-12-08T08:10:02Z","hook":"commit-e2e","event":"driver-missing","switch":"","detail":"not driven: a new scenario has no driver (training)","sha":"f945c7b551da","branch":"bd-kbo9h0.31.20-16499","user":"Mah Noor"}
