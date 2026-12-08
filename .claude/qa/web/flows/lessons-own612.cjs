@@ -86,7 +86,9 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     return fs.readFileSync(f);
   }
   async function pdfText(ctx, key) {
-    const pp = require(path.join(__dirname, '..', '..', '..', '..', 'bot', 'node_modules', 'pdf-parse'));
+    // pdf-parse is a bot dependency: this checkout's bot/node_modules, else the run's own bot (<run>/src/bot) — a worktree
+    // that never ran `npm ci` in bot/ has none of its own (bd-kbo9h0.31.24)
+    const pp = require(require.resolve('pdf-parse', { paths: [path.join(__dirname, '..', '..', '..', '..', 'bot'), path.join(ctx.runDir, 'src', 'bot')] }));
     const buf = storedFile(ctx, key);
     if (typeof pp === 'function') return (await pp(buf)).text;
     if (pp.PDFParse) return (await new pp.PDFParse({ data: buf }).getText()).text;
