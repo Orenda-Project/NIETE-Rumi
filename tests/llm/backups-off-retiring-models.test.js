@@ -1,6 +1,7 @@
 /**
  * bd-lk7e3f.32.1 — five backups behind NIETE's Claude moves leave the models OpenAI retires on 14 Jan 2027;
- * bd-lk7e3f.32.2 — and so does coaching.priorFeedback's own model.
+ * bd-lk7e3f.32.2 — and so does coaching.priorFeedback's own model;
+ * bd-lk7e3f.32.5 — and so does chat.respond's backup, by the user's decision on 8 Dec 2026, with its bar missed.
  *
  * Each of these jobs runs on Claude through the `llm_per_job` settings row; when Claude fails, the job's own registry
  * model answers instead (the hand-back), and the kill switch puts every job back on it. Those models were gpt-4.1-mini
@@ -18,9 +19,12 @@
  * summaries; gpt-6-luna was cut off on 12 of 25 at the call's 500-token limit. It is also the model a Claude Haiku 5.5
  * row would keep behind the job, if one is approved later.
  *
- * Not moved: chat.respond (gpt-5.4-mini cut off one voice reply more than the check allowed), vision.analyse (not
- * checked: its inputs are photos), and the moved jobs that made no call in two weeks (chat.topic, chat.completion,
- * lp.editIntent, helper.*).
+ * chat.respond (bd-lk7e3f.32.5) moves to gpt-5.4-mini although it missed v87's bar: on 15 of the longest voice replies
+ * it cut off 5, gpt-4.1-mini 3, and the rule allowed 4. The user's decision, 8 Dec 2026: a cut-off voice reply still
+ * reaches the teacher, and once gpt-4.1-mini is gone a hand-back with nothing behind it ends in the bot's apology.
+ *
+ * Not moved: vision.analyse (not checked: its inputs are photos), and the moved jobs that made no call in two weeks
+ * (chat.topic, chat.completion, lp.editIntent, helper.*).
  *
  * Everything below the network is real: the call sites, the client and the switch. Only OpenRouter's SDK and the
  * settings table are stubbed. Pinned: each job's request reaches OpenRouter as `openai/<new model>` and differs from
@@ -37,10 +41,10 @@ const MOVED = {
   'coaching.inferSubject': { model: MINI54, was: 'gpt-4o-mini' },
   'coaching.classCheck': { model: LUNA, was: 'gpt-4.1-mini' },
   'coaching.priorFeedback': { model: MINI54, was: 'gpt-4o-mini' }, // bd-lk7e3f.32.2
+  'chat.respond': { model: MINI54, was: 'gpt-4.1-mini' }, // bd-lk7e3f.32.5: the user's decision, v87's bar missed by one
 };
 // Left where they are on purpose (above).
 const UNMOVED = {
-  'chat.respond': 'gpt-4.1-mini',
   'vision.analyse': 'gpt-4.1-mini',
   'chat.topic': 'gpt-4.1-mini',
   'chat.completion': 'gpt-4o-mini',
@@ -158,6 +162,13 @@ const SITES = {
       analysis_data: { growth_opportunities: [{ area: `Wait time ${i}` }], recommendations: [`Pause after each question (${i})`] },
     }))),
   },
+  // openai.service.js getResponseWithFormat, as the voice-note handler calls it for an Urdu teacher (its 400-token cap,
+  // where v87's cut-offs were)
+  respond: {
+    job: 'chat.respond', mark: 'NIETE Teaching Assistant', keys: ['max_tokens', 'messages', 'model', 'temperature'],
+    drive: () => require('../../bot/shared/services/openai.service')
+      .getResponseWithFormat('آج کے سبق کے لیے ایک سرگرمی بتائیں', 'backups-test-teacher', 'voice', 'ur'),
+  },
 };
 /* eslint-enable global-require */
 
@@ -220,8 +231,8 @@ describe('the switch', () => {
     expect(moved[1]).toEqual(unmoved[0]);
   });
 
-  test('the kill switch puts a moved job back on its new registry model, never on a retiring one', async () => {
-    const rows = [{ key: 'llm_per_job', value: { 'chat.intent': CLAUDE } }, { key: 'llm_kill_switch', value: true }];
-    expect((await sent('intent', { rows })).map((p) => p.model)).toEqual([`openai/${MINI54}`]);
+  test.each([['intent', 'chat.intent'], ['respond', 'chat.respond']])('the kill switch puts %s (%s) back on its new registry model, never on a retiring one', async (site, job) => {
+    const rows = [{ key: 'llm_per_job', value: { [job]: CLAUDE } }, { key: 'llm_kill_switch', value: true }];
+    expect((await sent(site, { rows })).map((p) => p.model)).toEqual([`openai/${MINI54}`]);
   });
 });
