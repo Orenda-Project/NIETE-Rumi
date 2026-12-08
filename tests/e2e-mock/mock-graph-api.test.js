@@ -337,3 +337,56 @@ describe('mock-graph-api: an example.invalid media link in an interactive HEADER
     expect((await get('/outbox')).items).toHaveLength(1);
   });
 });
+
+describe('mock-graph-api: a scripted send refusal (bd-kbo9h0.31.22)', () => {
+  // Scenarios are about what the bot does when WhatsApp REFUSES a send: "when the 🙏 cannot be sent, the bot sends
+  // the thanks as text" (COA72/73/76), "when WhatsApp refuses the list twice" (OBS160), "a failed report send"
+  // (OBS28). The lane could not make a send fail except through an example.invalid media link. POST /refuse arms N
+  // refusals for sends matching {kind, to, type, interactive}; each is answered with Meta's error shape and never
+  // reaches the outbox or the signal log.
+  const reaction = (to = '923000000001', emoji = '🙏') => ({ messaging_product: 'whatsapp', to, type: 'reaction', reaction: { message_id: 'wamid.in.1', emoji } });
+  test('an armed reaction refusal fails exactly `times` reactions, then reactions succeed again', async () => {
+    const arm = await post('/refuse', { kind: 'reaction', times: 1 });
+    expect(arm.status).toBe(200);
+    const r1 = await post(`/v21.0/${PH}/messages`, reaction());
+    expect(r1.status).toBe(500);
+    expect((await r1.json()).error.code).toBe(131000);
+    expect((await get('/signals')).items).toEqual([]);
+    const r2 = await post(`/v21.0/${PH}/messages`, reaction());
+    expect(r2.status).toBe(200);
+    expect((await get('/signals')).items.map((s) => s.emoji)).toEqual(['🙏']);
+    expect((await get('/refuse')).items).toEqual([]);
+  });
+  test('a reaction refusal can name its emoji, so the receipt 👍 still goes and only the acknowledgement is refused', async () => {
+    await post('/refuse', { kind: 'reaction', emoji: '🙏', times: 1 });
+    expect((await post(`/v21.0/${PH}/messages`, reaction('923000000001', '👍'))).status).toBe(200);
+    expect((await post(`/v21.0/${PH}/messages`, reaction('923000000001', '🙏'))).status).toBe(500);
+    expect((await post(`/v21.0/${PH}/messages`, reaction('923000000001', '🙏'))).status).toBe(200);
+    expect((await get('/signals')).items.map((s) => s.emoji)).toEqual(['👍', '🙏']);
+  });
+  test('a message refusal matches on type and interactive kind, and leaves other sends alone', async () => {
+    await post('/refuse', { kind: 'message', type: 'interactive', interactive: 'list', times: 2, code: 131000, status: 500 });
+    const t = await post(`/v21.0/${PH}/messages`, text('still fine'));
+    expect(t.status).toBe(200);
+    const b = await post(`/v21.0/${PH}/messages`, buttons('Pick', ['A']));
+    expect(b.status).toBe(200);
+    for (let i = 0; i < 2; i++) {
+      const l = await post(`/v21.0/${PH}/messages`, list('H', 'B', 'F', 'Open', ['x']));
+      expect(l.status).toBe(500);
+    }
+    expect((await post(`/v21.0/${PH}/messages`, list('H', 'B', 'F', 'Open', ['x']))).status).toBe(200);
+    const out = await get('/outbox');
+    expect(out.items.map((i) => i.type)).toEqual(['text', 'interactive.button', 'interactive.list']);
+    expect((await get('/refuse')).refused).toBe(2);
+  });
+  test('`to` scopes a refusal to one recipient; {clear:true} and /reset disarm it', async () => {
+    await post('/refuse', { kind: 'message', to: '923000000002', times: 5 });
+    expect((await post(`/v21.0/${PH}/messages`, text('to someone else'))).status).toBe(200);
+    expect((await post(`/v21.0/${PH}/messages`, text('to two', '923000000002'))).status).toBe(500);
+    await post('/refuse', { clear: true });
+    expect((await post(`/v21.0/${PH}/messages`, text('to two', '923000000002'))).status).toBe(200);
+    await post('/refuse', { kind: 'message', times: 1 });
+    await post('/reset', {});
+    expect((await post(`/v21.0/${PH}/messages`, text('after reset'))).status).toBe(200);
+  });
+});

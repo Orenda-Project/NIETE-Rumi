@@ -641,7 +641,11 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   E('COA60', 'The two coaching entry points quote different minimum audio lengths (@known-issue)');
   // bd-5lrgh — needs a mismatched recording + a live grader run + the rendered report; unit-tested in
   // tests/coaching/bd-5lrgh-lp-mismatch-reason.test.js until coaching-ext drives it.
-  E('COA61', 'A recording of a different lesson from the selected plan is explained as a mismatch, not with the plan');
+  if (want('COA61')) rec('COA61', 'A recording the grader reads as a different lesson keeps its score and adds one soft line', 'BLOCKED',
+      { reason: 'not driven: needs (1) a lesson plan of ANOTHER lesson linked to the fixture recording (a seeded lesson-plan download '
+              + 'for a non-fractions lesson, picked from the list with LP_FIDELITY_ENABLED) and a recorded grader answer that sets '
+              + 'moderators.note = lesson_mismatch, and (2) a coach visit flagged the same way through /observe (observe.feature\'s walk) '
+              + 'to show it has no such line. Unit: tests/coaching/bd-5lrgh-lp-mismatch-reason.test.js' }, 0);
   E('COA19', 'A report built without the reflection never claims a total of three questions');
   E('COA20', 'A lesson-plan move is credited from what a classroom photo shows');
   E('COA21', 'The same recording sent twice returns the report already made, not a second score');
@@ -683,9 +687,6 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   // bd-hr97y: needs a COMPLETED coaching report older than 7 days for the driver account. The mock lane starts
   // from a fresh session and cannot age one; the no-window lookup is covered by
   // tests/coaching/bd-hr97y-dc-dedupe-no-window.test.js, which runs the real call site.
-  rec('COA22', 'The same recording sent again weeks later still returns the report already made', 'BLOCKED',
-      { reason: 'needs a completed DC report older than 7 days on the driver account; the mock lane cannot age a '
-              + 'session. Covered by tests/coaching/bd-hr97y-dc-dedupe-no-window.test.js (real processTranscription).' }, 0);
   // The closer's voice arriving late (the gateway's 25 s deadline) is applied only with the cassette off
   // (bot/shared/services/tts/index.js), so this lane never exercises it; tests/tts/gateway.test.js covers the deadline.
   rec('COA17', 'The acknowledgement of my answer arrives as text when its voice is not ready in time, and the report still follows', 'BLOCKED',
@@ -710,62 +711,37 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   else rec('COA62', COA62, 'BLOCKED', { reason: APP_REDIRECT_WHY, setAppSetting: r62.reason }, 0);
 
 
-  // ── appended by scaffold-driver.py --sync: these scenarios exist in the .feature
-  //    but had no driver. Implement each one, then turn BLOCKED into V(...).
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA63', 'Photos sent seconds apart get ONE receipt prompt with the running count', 'BLOCKED',
-      { reason: 'not yet driven on the mock lane — needs two photo uploads inside COACHING_PHOTO_PROMPT_DEBOUNCE_MS; unit: tests/coaching/meta-bill-nc4-photo-step.test.js' }, 0);
-
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA64', 'The third photo\'s "maximum reached" line opens the lesson-plan question', 'BLOCKED',
-      { reason: 'not yet driven on the mock lane — needs three photo uploads on the photo step; unit: tests/coaching/meta-bill-nc4-photo-step.test.js' }, 0);
-
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA65', '"Add another" and a photo sent during the analysis are acknowledged with a 📸 reaction', 'BLOCKED',
-      { reason: 'the mock lane does not observe reactions (feature-runner filters them out) — verify on the sandbox handset; unit: tests/coaching/meta-bill-nc4-photo-step.test.js + meta-bill-wamid-wiring.test.js' }, 0);
-
+  // ── bd-kbo9h0.31.22: the photo step, the sweeps, the report job run twice, the first-use film, the survey and the
+  //    commitment card — each judged on what the mock Graph API saw (reactions, typing, button ids, refused sends):
+  //    niete_coaching_signals.cjs. Literal ids below, so the coverage gate sees every one.
+  const SIG_IDS = ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76'];
+  let sig = new Map(); let sigErr = null;
+  if (DEEP && want(SIG_IDS)) {
+    try { sig = await require('../niete_coaching_signals.cjs').run({ api, sleep, want }); }
+    catch (e) { sigErr = e; }
+  }
+  const SIG = (id, name) => { if (!want(id)) return; const r = sig.get(id);
+    rec(id, name, DEEP ? (r ? r[0] : 'BLOCKED') : 'SKIP',
+        DEEP ? (r ? r[1] : { reason: 'niete_coaching_signals did not record it' + (sigErr ? ' — it threw: ' + String(sigErr.message).slice(0, 200) : '') })
+             : { why: '@wip/@draft — run with DEEP=1' }, (r && r[2] && r[2].ms) || 0, r && r[2]); };
+  // bd-hr97y: the first report is aged 8 days on the run's own database (it used to need a real 7-day-old report).
+  SIG('COA22', 'The same recording sent again weeks later still returns the report already made');
+  SIG('COA63', 'Photos sent seconds apart get ONE receipt prompt with the running count');
+  SIG('COA64', 'The third photo\'s "maximum reached" line opens the lesson-plan question');
+  SIG('COA65', '"Add another" and a photo sent during the analysis are acknowledged with a 📸 reaction');
   // Meta bill cut (2026-10-01) — driven in coaching-ext (bd-kbo9h0.31.9): a seeded prior commitment, then a recording.
   E('COA66', 'Last time\'s commitment opens the photo question');
-
   // Meta bill cut (2026-10-01) — driven in coaching-ext (bd-kbo9h0.31.9): three seeded stale sessions, the stale sweep twice.
   E('COA67', 'Several stale sessions bring ONE reminder, about the newest');
-
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA68', 'An unconfirmed recording that the bot goes ahead with sends ONE notice, in my language', 'BLOCKED',
-      { reason: "not yet driven on the mock lane — needs an aged initiated session + SC.sweep('stale'); unit: tests/coaching/meta-bill-nc5-sweeper-repeats.test.js" }, 0);
-
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA69', 'A session auto-completed after 12 hours says so on the report, not in a separate message', 'BLOCKED',
-      { reason: "not yet driven on the mock lane — needs a 12h-idle session + SC.sweep('stale') and the report caption; unit: tests/coaching/meta-bill-nc2-report-caption.test.js" }, 0);
-
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA70', 'Each report piece arrives once even if the report job runs twice', 'BLOCKED',
-      { reason: 'not yet driven on the mock lane — needs a report job redelivered for one session; unit: tests/coaching/meta-bill-nc2-report-caption.test.js + meta-bill-nc5-sweeper-repeats.test.js' }, 0);
-
-  // Meta bill cut (2026-10-01, lane I5) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA71', 'The first AI-coaching request sends the intro film with its introducing line as the caption', 'BLOCKED',
-      { reason: 'first-use only: needs the driver account\'s ai_coaching first-use marker reset before the chip tap '
-          + '(a reversible seed not wired into this driver yet); the one-message shape is pinned by '
-          + 'tests/coaching/first-use-intro-one-message.test.js' }, 0);
-
-
-  // Meta bill cut FX4 (2026-10-02, bd-w2daa.26) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA72', '"👍 Yes" on the coaching-report survey is answered with a 🙏, not a message', 'BLOCKED',
-      { reason: 'needs a completed coaching session whose report survey is on screen (a full audio run on the mock lane); '
-          + 'pinned by tests/meta-bill-cut/fx4-round3.test.js (FX4-2, through the real /webhook, en + ur, refusal fallback)' }, 0);
-  rec('COA73', 'The reason I type after "👎 Not really" is answered with a 🙏', 'BLOCKED',
-      { reason: 'same precondition as COA72 plus the open reason window; pinned by tests/meta-bill-cut/fx4-round3.test.js (FX4-2)' }, 0);
-  rec('COA74', 'After I paste my lesson plan as text, "typing…" shows until Step 2/5 arrives', 'BLOCKED',
-      { reason: 'the mock lane records sends, not the typing indicator\'s timing on screen; '
-          + 'pinned by tests/meta-bill-cut/fx4-round3.test.js (FX4-1 "a PASTED plan")' }, 0);
-
-  // Meta bill cut FX6 (2026-10-02, bd-w2daa.28) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA75', 'After my 👎 reason, my next message is not taken as another reason', 'BLOCKED',
-      { reason: 'needs a completed coaching session with its report survey answered 👎 + a reason, then a new session (a full audio run twice on the mock lane); '
-          + 'pinned by tests/meta-bill-cut/fx6-round4.test.js (FX6-4, through the real /webhook) and tests/coaching/coaching-feedback.test.js' }, 0);
-  rec('COA76', 'Each commitment-card answer gets its own reaction', 'BLOCKED',
-      { reason: 'the mock lane does not observe reactions (feature-runner filters them out) — verify on the sandbox handset; '
-          + 'pinned by tests/meta-bill-cut/fx6-round4.test.js (FX6-1: ✅ / 👌 / 🙏, refusal → each answer\'s own text, en + ur)' }, 0);
+  SIG('COA68', 'An unconfirmed recording that the bot goes ahead with sends ONE notice, in my language');
+  SIG('COA69', 'A session auto-completed after 12 hours says so on the report, not in a separate message');
+  SIG('COA70', 'Each report piece arrives once even if the report job runs twice');
+  SIG('COA71', 'The first AI-coaching request sends the intro film with its introducing line as the caption');
+  SIG('COA72', '"👍 Yes" on the coaching-report survey is answered with a 🙏, not a message');
+  SIG('COA73', 'The reason I type after "👎 Not really" is answered with a 🙏');
+  SIG('COA74', 'After I paste my lesson plan as text, "typing…" shows until Step 2/5 arrives');
+  SIG('COA75', 'After my 👎 reason, my next message is not taken as another reason');
+  SIG('COA76', 'Each commitment-card answer gets its own reaction');
 
   // bd-x74wv (2026-10-05) — not drivable on any lane; replace BLOCKED with V(...) only if one can race two senders.
   rec('COA77', 'Two teachers\' voice notes arriving in the same moment are each heard from their own voice', 'BLOCKED',

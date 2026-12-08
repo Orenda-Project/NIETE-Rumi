@@ -160,12 +160,25 @@ function normalize(payload) {
 function createMockGraphApi(opts = {}) {
   const phoneNumberId = opts.phoneNumberId || process.env.PHONE_NUMBER_ID || 'e2e-local';
   const botUrl = (opts.botUrl || process.env.MOCK_BOT_URL || 'http://127.0.0.1:3100').replace(/\/+$/, '');
-  const state = { seq: 0, outbox: [], signals: 0, signalLog: [], media: new Map(), mediaSeq: 0 };
+  const state = { seq: 0, outbox: [], signals: 0, signalLog: [], media: new Map(), mediaSeq: 0, refusals: [], refused: 0 };
+  // Scripted send refusals (bd-kbo9h0.31.22): POST /refuse arms {kind: 'reaction'|'message', to?, type?, interactive?, emoji?,
+  // times, code?, status?, message?}. A matching send is answered with Meta's error shape and goes nowhere — the
+  // scenarios "when the 🙏 cannot be sent…" and "when WhatsApp refuses the list…" need a send that fails.
+  const refusalFor = (p) => {
+    const kind = p && p.type === 'reaction' ? 'reaction' : isSignal(p) ? 'signal' : 'message';   // read/typing are never refused
+    const r = state.refusals.find((x) => x.times > 0 && (x.kind || 'message') === kind && (!x.to || x.to === (p && p.to))
+      && (!x.type || x.type === (p && p.type)) && (!x.interactive || x.interactive === (p && p.interactive && p.interactive.type))
+      && (!x.emoji || x.emoji === (p && p.reaction && p.reaction.emoji)));
+    if (!r) return null;
+    r.times -= 1; state.refused += 1;
+    state.refusals = state.refusals.filter((x) => x.times > 0);
+    return r;
+  };
   // Long-poll waiters on /outbox?wait= (bd-aqi0ay): {to, after, resolve, timer}. Woken by the next send to `to`
   // (or any send when `to` is unset), or by the timer. A reset wakes them all with nothing.
   const waiters = new Set();
   const wake = (item) => { for (const w of [...waiters]) { if (!w.to || w.to === item.to) { waiters.delete(w); clearTimeout(w.timer); w.resolve(); } } };
-  const reset = () => { state.seq = 0; state.outbox = []; state.signals = 0; state.signalLog = []; state.media.clear(); state.mediaSeq = 0; for (const w of [...waiters]) { waiters.delete(w); clearTimeout(w.timer); w.resolve(); } };
+  const reset = () => { state.seq = 0; state.outbox = []; state.signals = 0; state.signalLog = []; state.media.clear(); state.mediaSeq = 0; state.refusals = []; state.refused = 0; for (const w of [...waiters]) { waiters.delete(w); clearTimeout(w.timer); w.resolve(); } };
   let selfBase = '';   // set on listen(); the URL getMediaInfo hands back must point at THIS server
   const storeMedia = (bytes, mime, filename) => {
     const id = `media.mock.${++state.mediaSeq}`;
@@ -267,6 +280,17 @@ function createMockGraphApi(opts = {}) {
         const to = u.searchParams.get('to');
         return json(res, 200, { items: state.signalLog.filter((s) => s.n > after && (!to || s.to === to)), last: state.signals });
       }
+      if (req.method === 'GET' && u.pathname === '/refuse') return json(res, 200, { items: state.refusals, refused: state.refused });
+      if (req.method === 'POST' && u.pathname === '/refuse') {
+        const b = await readBody(req);
+        if (b.clear) { state.refusals = []; return json(res, 200, { ok: true, items: [] }); }
+        const r = { kind: b.kind === 'reaction' ? 'reaction' : 'message', to: b.to || null, type: b.type || null, interactive: b.interactive || null, emoji: b.emoji || null,
+          times: Math.max(1, Number(b.times) || 1), code: Number(b.code) || 131000, status: Number(b.status) || 500,
+          message: b.message || '(#131000) Something went wrong' };
+        state.refusals.push(r);
+        say(`armed ${r.times} refusal(s) of ${r.kind}${r.type ? ' ' + r.type : ''}${r.interactive ? '.' + r.interactive : ''}${r.to ? ' → ' + r.to : ''}`);
+        return json(res, 200, { ok: true, items: state.refusals });
+      }
       if (req.method === 'POST' && u.pathname === '/reset') { reset(); return json(res, 200, { ok: true }); }
       if (req.method === 'POST' && u.pathname === '/inject') {
         const out = await inject(await readBody(req));
@@ -307,6 +331,11 @@ function createMockGraphApi(opts = {}) {
           return json(res, 400, { error: { message: `Unknown phone_number_id ${parts[1]} (mock serves ${phoneNumberId})`, code: 100 } });
         }
         const payload = await readBody(req);
+        const refusal = refusalFor(payload);
+        if (refusal) {
+          say(`REFUSE (scripted) ${payload.type || 'signal'} → ${payload.to || ''}`);
+          return json(res, refusal.status, { error: { message: refusal.message, type: 'OAuthException', code: refusal.code } });
+        }
         if (isSignal(payload)) {
           state.signals += 1;
           const kind = payload && payload.type === 'reaction' ? 'reaction' : payload && payload.typing_indicator ? 'typing' : 'read';
