@@ -1,1 +1,2 @@
 {"ts":"2026-12-08T06:57:40Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"0a25aeec026b","branch":"stg-cp-qa-1208","user":"Mah Noor"}
+{"ts":"2026-12-08T06:59:24Z","hook":"pre-push","event":"switch-soft","switch":"QA_HOOKS_SOFT","detail":"origin","sha":"0a25aeec026b","branch":"stg-cp-qa-1208","user":"Mah Noor"}
