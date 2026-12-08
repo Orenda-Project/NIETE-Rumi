@@ -198,5 +198,59 @@ async function flnCorpus(page, ctx) {
 // The viewer has drawn its buttons (Download PDF is on every plan screen, whether or not the file itself shows).
 async function viewerWait(page) { return seeText(page, /Download PDF/, 'the viewer', 30000); }
 
-module.exports = { flnCorpus, viewerWait, logMark, logSince, cassetteMiss, DEMO, MODES, expect, asRole, watch, e164, q, userId, withSettings, modeSettings, bodyText, waitText, seeText,
+// ── the plan's own file on this lane (bd-kbo9h0.31.24) ─────────────────────────────────────────────────────────────
+// The viewer reads a plan's PDF through the portal (GET /api/portal/curriculum/lp/<id>/file, /lp612/file/<render>),
+// which relays the link the bot minted ONLY when it is https to the configured bucket (dashboard/lib/lesson-plan-file.js
+// isLessonPlanStorageUrl). This lane's file store is plain http on 127.0.0.1, so the relay refuses it by design
+// ("refused a non-storage URL", 502) although the store holds the PDF (it reads it through to the content bucket:
+// <run>/r2-reads.log). servePlanFiles serves exactly that read with the bytes the run's store holds for the plan the
+// portal looked up — the object key the bot's own lookup names (niete_lp_assets / the render or own-plan row) — and
+// only when the portal answered 502. Every other answer (200, 404 not published, 409 not ready) is passed through.
+// What it cannot give: the open the portal records after a relayed file (niete_lp_opens source 'viewer'); a Then about
+// that row is not proved by a scenario that leans on this.
+function storeBase(ctx) {
+  const ports = fs.readFileSync(path.join(ctx.runDir, 'ports'), 'utf8').trim().split(/\s+/);
+  const env = fs.readFileSync(path.join(ctx.runDir, 'src', '.env'), 'utf8');
+  const bucket = ((env.match(/^R2_BUCKET_NAME=(.*)$/m) || [])[1] || '').replace(/["'\s]/g, '');
+  expect(ports[4] && bucket, 'the run has no file store port or bucket (' + ctx.runDir + '/ports, src/.env)');
+  return 'http://127.0.0.1:' + ports[4] + '/' + bucket + '/';
+}
+// The object key behind one plan-file read, as the bot's lookup names it; null when there is none.
+async function planFileKey(ctx, pathname, search) {
+  let m = pathname.match(/\/api\/portal\/curriculum\/lp\/([^/]+)\/file$/);
+  if (m) {
+    const kind = new URLSearchParams(search).get('kind') === 'answer_key' ? 'answer_key' : 'lesson';
+    return (await ctx.sql('select r2_key from niete_lp_assets where lesson_id = ' + q(decodeURIComponent(m[1])) + ' and asset_kind = '
+      + q(kind) + ' and is_current order by created_at desc limit 1')) || null;
+  }
+  m = pathname.match(/\/api\/portal\/lp612\/file\/([0-9a-f-]{36})$/);
+  if (m) {
+    for (const t of ['niete_lp612_own_plans', 'niete_lp612_renders', 'niete_gb_lp_renders']) {
+      const k = await ctx.sql('select coalesce(r2_key, \'\') from ' + t + ' where id = ' + q(m[1]));
+      if (k) return k;
+    }
+  }
+  return null;
+}
+// Install on `page` (before the plan opens). Returns the list of reads it served: [{ path, key, bytes }].
+async function servePlanFiles(page, ctx) {
+  const served = [];
+  const base = storeBase(ctx);
+  await page.route(/\/api\/portal\/(curriculum\/lp\/[^/]+\/file|lp612\/file\/[^/?]+)(\?|$)/, async (route) => {
+    const res = await route.fetch();
+    if (res.status() !== 502) return route.fulfill({ response: res });
+    const u = new URL(route.request().url());
+    const key = await planFileKey(ctx, u.pathname, u.search);
+    if (!key) return route.fulfill({ response: res });
+    const r = await fetch(base + key.split('/').map(encodeURIComponent).join('/'));
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (r.status !== 200 || buf.slice(0, 4).toString() !== '%PDF') return route.fulfill({ response: res });
+    served.push({ path: u.pathname, key, bytes: buf.length });
+    return route.fulfill({ status: 200, contentType: 'application/pdf', body: buf,
+      headers: { 'content-disposition': 'inline', 'cache-control': 'private, no-store' } });
+  });
+  return served;
+}
+
+module.exports = { servePlanFiles, planFileKey, storeBase, flnCorpus, viewerWait, logMark, logSince, cassetteMiss, DEMO, MODES, expect, asRole, watch, e164, q, userId, withSettings, modeSettings, bodyText, waitText, seeText,
   noText, menu, inOrder, go, afterRead, goFor, goGated, pathOf, healthy, gradeTile, pickGradeSubject, openReadyPlan };

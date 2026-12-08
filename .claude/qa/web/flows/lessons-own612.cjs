@@ -597,5 +597,7 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     } finally { await undecide(ctx, plan.id); }
   }
 
-  return { MKO01, MKO02, MKO03, OWN15, OWN04, OWN06, OWN12, OWN16, OWN13, RLP01, RATE01, SHF04, SHF01, SHF02, headerNames };
+  return { MKO01, MKO02, MKO03, OWN15, OWN04, OWN06, OWN12, OWN16, OWN13, RLP01, RATE01, SHF04, SHF01, SHF02, headerNames,
+    // the made-plan steps, for the scenarios that need one of her plans first (teacher-lessons-ownch.cjs, bd-kbo9h0.31.24)
+    k5Plan, makeAndWait, ownRow, docJson612, passedPlan, asOther, REVIEWER, SHF_DAY, SHF_CHAPTER };
 };

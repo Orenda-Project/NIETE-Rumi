@@ -570,6 +570,49 @@ const scenarios = [
     }) },
 ];
 
+// bd-t7zk3t.36 — the leaders' "Send a lesson plan" builder: a filter is dropped when another grade or subject is picked.
+// The list is GET /api/portal/fln/links?grade&subject[&has]: each pick is judged on the read it made and the rows it drew.
+async function sendState(page) {
+  const sounds = page.getByRole('button', { name: 'Has sounds', exact: true });
+  return { sounds: (await sounds.getAttribute('aria-pressed')) === 'true' };
+}
+async function afterLinks(page, act) {
+  const got = page.waitForResponse((r) => /\/api\/portal\/fln\/links\?/.test(r.url()), { timeout: 20000 }).catch(() => null);
+  await act();
+  const r = await got;
+  L.expect(r && r.status() === 200, 'the list was not read (' + (r ? r.status() : 'no read') + ')');
+  const q = new URL(r.url()).searchParams;
+  const j = await r.json().catch(() => ({}));
+  await page.waitForTimeout(600);
+  const shown = await page.locator('[data-testid^="fln-send-row-"]').count();
+  return { grade: q.get('grade'), subject: q.get('subject'), has: q.getAll('has').join(',') || q.get('has') || '', rows: (j.rows || []).length, shown };
+}
+scenarios.push({ id: 'LDR09', title: 'Send a lesson plan: picking another grade or subject clears the filters',
+  run: async (page, ctx) => L.withSettings(ctx, { ...L.modeSettings('coachV2'), ...SHARE_ON }, async () => {
+    await L.asRole(page, ctx, 'coach');
+    const why = await corpusOr(page, ctx, '');
+    if (why) return why;
+    await L.go(page, ctx, '/portal/fln/send');
+    await pickBuilder(page, 1, 'Reading Hour · English');
+    const steps = {};
+    steps.soundsOn = await afterLinks(page, () => page.getByRole('button', { name: 'Has sounds', exact: true }).click());
+    L.expect((await sendState(page)).sounds && steps.soundsOn.has, '"Has sounds" did not turn on: ' + JSON.stringify(steps.soundsOn));
+    steps.grade3 = await afterLinks(page, () => page.getByRole('group', { name: 'Grade', exact: true }).getByRole('button', { name: '3', exact: true }).click());
+    L.expect(!(await sendState(page)).sounds, '"Has sounds" is still on after picking Grade 3');
+    L.expect(steps.grade3.grade === '3' && !steps.grade3.has && steps.grade3.shown === steps.grade3.rows && steps.grade3.rows > 0,
+      'the list is not Grade 3\'s plans with no filter: ' + JSON.stringify(steps.grade3));
+    await afterLinks(page, () => page.getByRole('button', { name: 'Has sounds', exact: true }).click());
+    await page.getByRole('group', { name: 'Grade', exact: true }).getByRole('button', { name: '3', exact: true }).click();
+    await page.waitForTimeout(1200);
+    L.expect((await sendState(page)).sounds, '"Has sounds" went off after tapping Grade 3 again');
+    steps.numeracy = await afterLinks(page, () => page.getByRole('button', { name: 'Numeracy', exact: true }).click());
+    L.expect(!(await sendState(page)).sounds, '"Has sounds" is still on after picking Numeracy');
+    L.expect(steps.numeracy.grade === '3' && steps.numeracy.subject === 'num' && !steps.numeracy.has && steps.numeracy.rows > 0 && steps.numeracy.shown === steps.numeracy.rows,
+      'the list is not Grade 3 Numeracy\'s plans with no filter: ' + JSON.stringify(steps.numeracy));
+    L.healthy(page);
+    return steps;
+  }) });
+
 module.exports = scenarios;
 module.exports.pickBuilder = pickBuilder;
 module.exports.planDrawn = planDrawn;

@@ -154,9 +154,11 @@ const scenarios = [
       await ctx.sql('delete from niete_lp_opens where ' + where);
       await ctx.sql('insert into niete_lp_opens select * from json_populate_recordset(null::niete_lp_opens, ' + L.q(kept) + '::json)');
       L.expect(teacherAfter === teacherBefore + 1, 'the teacher\'s open wrote ' + (teacherAfter - teacherBefore) + ' niete_lp_opens rows, not 1');
-      return { blocked: 'checked: no open row for the coach, one for the teacher. Not provable here: lp.leader_open goes to Axiom only '
-        + '(dashboard/services/telemetry.service.js), the survey request and the PDF ask are bot-side calls the local stack does not record '
-        + 'per caller, and the FLN plan and the grade 6–12 plan cannot open on the demo stack (no FLN corpus; no model answer in the cassette)' };
+      // bd-kbo9h0.31.24: the reason below said "no FLN corpus" and "lp.leader_open goes to Axiom only"; the lane now serves
+      // the corpus and captures the portal's events (<run>/portal-telemetry.ndjson), so what is left is said as not driven
+      return { blocked: 'checked: no open row for the coach, one for the teacher. Not driven yet: the coach\'s FLN and grade 6–12 opens, '
+        + 'their lp.leader_open events (the lane captures them in <run>/portal-telemetry.ndjson), "no survey requested" and the PDF ask '
+        + 'without the coach\'s id (bot-side calls the local stack does not record per caller), and the grade 6–12 request marked opened' };
     }) },
 
   { id: 'LDR05', title: 'A leader\'s way back from an FLN page is their Lesson Plans tab',
