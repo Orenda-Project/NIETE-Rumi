@@ -390,8 +390,27 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
     await api.resetFlow();
   }
 
-  if (want('M39')) rec('M39', 'The coaching prompt says 20–45 minutes', 'BLOCKED',
-      { reason: '@wip @draft: not promoted to the lane — the 20–45 minute copy is not confirmed as shipped (promotion is the spec owner\'s call, bd-q8wt5e)' }, 0);
+  if (want('M39')) {
+    // M39 — the Classroom Coaching row's prompt (ux-strings menuCoachingPrompt): the WhatsApp-mic line, 20 to 45 minutes,
+    // never the old "at least 15 minutes" routing threshold. Driven as a teacher, in English (the copy the spec quotes).
+    s = t();
+    await api.setRole('teacher');
+    await api.resetFlow();
+    const m = await api.sendWait('/menu');
+    const opener = (m.btns || []).find((b) => /See what I do|فہرست دیکھیں/.test(b)) || 'See what I do';
+    const list = await api.openList(opener);
+    r = await api.pickRowAndWait('Classroom Coaching');
+    const more = await api.fresh();
+    const txts = [r, ...more].map((x) => (x && x.txt) || '').filter(Boolean);
+    const all = txts.join('\n');
+    const mic = /Record your lesson with the WhatsApp mic/.test(all);
+    const span = /20 (to|–|-) ?45 minutes/i.test(all);
+    const old15 = /at least 15 minutes/i.test(all);
+    rec('M39', 'The coaching prompt says 20–45 minutes', ...Object.values(V(mic && span && !old15,
+        { rowShown: (list.rows || []).includes('Classroom Coaching'), mic, asks20to45: span, saysAtLeast15: old15, replies: txts.map((x) => x.slice(0, 200)) })), t() - s);
+    await api.resetFlow();
+    try { await api.setUser({ conversation_state: null, conversation_state_expires_at: null }); } catch (_) {}   // the row left a recording wait
+  }
 
   if (want('M41')) {
     // M41 — a coach with leader_app_lesson_plan on taps the Lesson Plans row: ONE message, one "Lesson plans" button

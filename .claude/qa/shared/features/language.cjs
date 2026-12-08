@@ -343,7 +343,7 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   // One call per id, not a loop over an array: check-scenario-coverage reads `fn('ID'` call sites,
   // and an id hidden inside an array literal looks unrecorded to it.
   const blocked = (id, name, why) => rec(id, name, 'BLOCKED', { reason: why }, 0);
-  blocked('LANG20', 'LP keeps enqueue language across a mid-generation switch', '@wip @draft — needs a generation job long enough to switch language mid-flight; not deterministic on any lane');
+  blocked('LANG20', 'LP keeps enqueue language across a mid-generation switch', 'needs a lesson-plan generation job long enough to switch language mid-flight: the only queued LP job (the grounded plan, lesson-plan-generation.worker) renders through Gamma, which the lane\'s cassettes do not hold (lesson-plan L90), and the K-5 catalogue delivery is synchronous');
   blocked('LANG21', 'off-market language clamped and logged', '@defensive — the off-market code arrives from transcription language detection, which has no client-side path to forge');
 
   await runNewTeacher({ api, rec, sleep, want });
@@ -354,19 +354,17 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
     + 'call and needs an operator go (cassettes are replay-only on this lane)';
   if (want('LANG25')) blocked('LANG25', "A spoken question is answered with a voice message the teacher can speed up, in the teacher's language", NOVOICE.replace('%s', 'asking a teaching question'));
   if (want('LANG26')) blocked('LANG26', 'Saying "switch to Urdu" in a voice note switches the language, and the confirmation is itself an Urdu voice message', NOVOICE.replace('%s', 'saying "switch to Urdu"'));
-  const WIP = '@wip @draft: not promoted to the lane (promotion is the spec owner\'s call, bd-q8wt5e)';
-  if (want('LANG27')) blocked('LANG27', 'An Urdu line that opens with a name in English letters still reads right to left', WIP + '; an RTL mark is a rendering property the mock outbox carries as text only');
-  if (want('LANG28')) blocked('LANG28', 'The "try it yourself" line in my quiz caption is in my language', WIP + '; @config-gated quiz caption');
-  if (want('LANG30')) blocked('LANG30', 'A refusal for a cancelled session is worded in my language', WIP);
-  if (want('LANG32')) blocked('LANG32', 'The coaching ask after a lesson plan, and its recording instructions, arrive in my language', WIP + '; the ask follows a delivered plan on a daily clock');
-  if (want('LANG33')) blocked('LANG33', 'A lesson-plan-born quiz that cannot be written says so in the teacher\'s language', WIP + '; needs a quiz generation that fails, scripted');
-  if (want('LANG34')) blocked('LANG34', 'The afternoon quiz offer, and the list of classes it may show, arrive in my language', WIP + '; the offer is a scheduled nudge at the send hour');
+  const AUTHOR = 'the quiz is written by the LLM quiz author on the worker before any hand-off or caption exists; on this lane that generation misses its cassette (LANG36, run 20261203-093440: QUIZ_FLOW:NO_FRESH_CTA on every leg) and recording it is a paid live call';
+  if (want('LANG27')) blocked('LANG27', 'An Urdu line that opens with a name in English letters still reads right to left', AUTHOR + ' (the line is the forwarded message the hand-off writes)');
+  if (want('LANG28')) blocked('LANG28', 'The "try it yourself" line in my quiz caption is in my language', AUTHOR + ' (the caption rides the quiz PDF the hand-off sends)');
+  if (want('LANG30')) await lang30({ api, rec });
+  // LANG32 / LANG34 / LANG33: rec('LANG32' rec('LANG33' rec('LANG34' through ../lp-quiz-offer-case.cjs (ASK_NAMES, NAMES)
+  if (want('LANG32')) await require('../lp-quiz-offer-case.cjs').runAsk({ api, rec, sleep, want: (...x) => x.includes('LANG32') });
+  if (want('LANG33', 'LANG34')) await require('../lp-quiz-offer-case.cjs').run({ api, rec, sleep, want: (...x) => x.some((i) => ['LANG33', 'LANG34'].includes(i) && want(i)), ids: ['LANG33', 'LANG34'] });
   // bd-q8wt5e.6.7 — LANG36 (lang36 below): a quiz really generated from a lesson plan, with the web quiz on and off.
   if (want('LANG36')) await lang36({ api, rec, sleep });
-  if (want('LANG40')) blocked('LANG40', 'The "not sure" line before the menu is in my language', WIP);
-  if (want('LANG41')) blocked('LANG41', 'A brand-new person whose first message is plainly English is answered in English, with the switch on', WIP + '; behind a first-message language switch');
-  if (want('LANG42')) blocked('LANG42', "A brand-new person's first message without clear English evidence is answered in Urdu, as today", WIP + '; behind a first-message language switch');
-  if (want('LANG43')) blocked('LANG43', 'A person who has messaged before keeps their stored Urdu for an English sentence', WIP + '; behind a first-message language switch');
+  if (want('LANG40')) await lang40({ api, rec, langBefore });
+  if (want('LANG41', 'LANG42', 'LANG43')) await firstReplyEnglish({ api, rec, want });
   await runPersonas({ api, rec, sleep, want, langBefore, roleBefore: field(before.user, 'role') });
 };
 
@@ -565,4 +563,121 @@ async function runNewTeacher({ api, rec, sleep, want }) {
   } finally {
     await it.tearDown();
   }
+}
+
+// ── LANG40 (bd-kbo9h0.31.23): an Urdu account sends a command the bot does not know. The "not sure" line
+//    (ux-strings menuMatchUnsure) is in Urdu, and the menu follows it. The account is put back after.
+async function lang40({ api, rec, langBefore }) {
+  const N = 'The "not sure" line before the menu is in my language';
+  const s0 = Date.now();
+  if (typeof api.setUser !== 'function') return rec('LANG40', N, 'BLOCKED', { reason: 'this lane cannot set the driver\'s language directly (no api.setUser)' }, 0);
+  const set = await api.setUser({ preferred_language: 'ur' });
+  if (!set || !set.ok) return rec('LANG40', N, 'BLOCKED', { reason: 'could not set the driver to Urdu on this lane (api.setUser)', set }, 0);
+  try {
+    await api.resetFlow();
+    try { api.resetConversation(); } catch (_) {}
+    await api.freshReset();
+    const r = await api.sendWait('/xyzzy');
+    await new Promise((res) => setTimeout(res, 3000));
+    const items = await api.fresh();
+    const all = items.length ? items : [r];
+    const iUnsure = all.findIndex((m) => (m.txt || '').includes(UX.menuMatchUnsure.ur));
+    const enUnsure = all.some((m) => (m.txt || '').includes(UX.menuMatchUnsure.en));
+    const iMenu = all.findIndex((m) => (m.btns || []).some((b) => both('menuButton').includes(b)) || !!(m.cta && /\/go\//.test(String(m.cta.url || m.cta))));
+    rec('LANG40', N, ...V(iUnsure >= 0 && !enUnsure && iMenu > iUnsure,
+      { unsureInUrdu: iUnsure >= 0, unsureInEnglish: enUnsure, menuAfter: iMenu > iUnsure, messages: all.map((m) => ({ txt: String(m.txt || '').slice(0, 120), btns: m.btns, cta: !!m.cta })) }), Date.now() - s0);
+  } finally {
+    if (langBefore === 'en' || langBefore === 'ur') await api.setUser({ preferred_language: langBefore });
+    await api.resetFlow();
+  }
+}
+
+// ── LANG41–LANG43 (bd-kbo9h0.31.23): FIRST_REPLY_ENGLISH_EVIDENCE="true" on the bot (an env switch read per turn; the
+//    bot is restarted with it and put back after). A brand-new person is a number that has never messaged, on the run's
+//    own database: 92393 + the driver's last five digits + two digits, a prefix no other driver uses.
+function firstReplyPhone(driver, k) { return '92393' + String(driver).replace(/\D+/g, '').slice(-5) + String(k).padStart(2, '0'); }
+async function firstReplyEnglish({ api, rec, want }) {
+  const path = require('path');
+  const SC = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs'));
+  const Seed = require(path.join(__dirname, '..', 'niete_lane_seed.cjs'));
+  const LS = Seed.laneClient();
+  const N = {
+    LANG41: 'A brand-new person whose first message is plainly English is answered in English, with the switch on',
+    LANG42: "A brand-new person's first message without clear English evidence is answered in Urdu, as today",
+    LANG43: 'A person who has messaged before keeps their stored Urdu for an English sentence',
+  };
+  const ids = Object.keys(N).filter((id) => want(id));
+  const blockAll = (why) => ids.forEach((id) => rec(id, N[id], 'BLOCKED', { reason: why }, 0));
+  if (LS.refused) return blockAll(LS.refused);
+  if (!SC.runDir()) return blockAll('no RUN_DIR: the bot is restarted with FIRST_REPLY_ENGLISH_EVIDENCE=true by stack-control, which needs the mock stack');
+  const rb = await SC.restart('bot', { FIRST_REPLY_ENGLISH_EVIDENCE: 'true' });
+  if (!(rb && rb.ok)) return blockAll('could not restart the bot with FIRST_REPLY_ENGLISH_EVIDENCE=true: ' + JSON.stringify(rb).slice(0, 160));
+  const drv = process.env.E2E_DRIVER || (api.tenant && api.tenant.driver) || '0';
+  let k = 0;
+  const fresh = async () => { for (;;) { const p = firstReplyPhone(drv, ++k); if (!(await LS.get(`users?select=id&phone_number=eq.${p}`)).length) return p; } };
+  const userOf = async (p) => (await LS.get(`users?select=preferred_language,language_locked&phone_number=eq.${p}`))[0] || null;
+  const turn = async (who, text) => { await who.freshReset(); const f = await who.sendWait(text, 120000); await new Promise((r) => setTimeout(r, 6000)); const it = await who.fresh(); return it.length ? it : (f && f.ok ? [f] : []); };
+  const INVITE = (m) => !!m.flow && [UX.registrationInviteFollowupHeader, UX.registrationInviteNewHeader, UX.registrationInviteWelcomeHeader].some((h) => (m.txt || '').includes(h.en) || (m.txt || '').includes(h.ur));
+  const words = (m) => String(m.txt || '').replace(/https?:\/\/\S+/g, '').trim();
+  const isEn = (m) => !!words(m) && latinOnly(words(m));
+  const isUr = (m) => UR.test(words(m));
+  const brief = (all) => all.map((m) => ({ txt: String(m.txt || '').slice(0, 110), btns: m.btns, flow: !!m.flow }));
+  const SENT = 'I need a lesson plan on fractions for class 4';
+  try {
+    if (want('LANG41')) {
+      const s0 = Date.now(); const p = await fresh(); const me = api.as(p);
+      const a = await turn(me, SENT);
+      const replies = a.filter((m) => !INVITE(m) && words(m));
+      const invites = a.filter(INVITE);
+      const u = await userOf(p);
+      rec('LANG41', N.LANG41, ...V(replies.length > 0 && replies.every(isEn) && invites.length === 1 && isEn(invites[0]) && u && u.preferred_language === 'ur' && u.language_locked === false,
+        { phone: p, replies: brief(replies), invite: brief(invites), stored: u }), Date.now() - s0);
+    }
+    if (want('LANG42')) {
+      const s0 = Date.now(); const rows = {};
+      for (const msg of ['lesson plan chahiye', 'I need lesson plan chahiye', 'aoa sir', 'Hello']) {
+        const p = await fresh(); const a = await turn(api.as(p), msg);
+        const first = a.find((m) => words(m));
+        rows[msg] = { ok: !!first && isUr(first) && !a.some(isEn), first: first && String(first.txt || '').slice(0, 110), messages: brief(a) };
+      }
+      rec('LANG42', N.LANG42, ...V(Object.values(rows).every((r) => r.ok), rows), Date.now() - s0);
+    }
+    if (want('LANG43')) {
+      const s0 = Date.now(); const p = await fresh(); const me = api.as(p);
+      const before = await turn(me, '/menu');   // she has messaged the bot before: her row stores Urdu
+      const u0 = await userOf(p);
+      const a = await turn(me, SENT);
+      const replies = a.filter((m) => !INVITE(m) && words(m));
+      rec('LANG43', N.LANG43, ...V(!!u0 && u0.preferred_language === 'ur' && replies.length > 0 && replies.every(isUr),
+        { phone: p, storedBefore: u0, earlier: brief(before), replies: brief(replies) }), Date.now() - s0);
+    }
+  } finally {
+    await SC.restart('bot', {});
+  }
+}
+
+// ── LANG30 (bd-kbo9h0.31.23): an Urdu teacher taps "Yes" on the confirm prompt of a coaching session that has since been
+//    cancelled (coaching_confirm_<id> → coaching-session.service handleConfirmation, the terminal guard). A teacher of
+//    her own on the run's database: 92393 + the driver's last five digits + 9x.
+async function lang30({ api, rec }) {
+  const N = 'A refusal for a cancelled session is worded in my language';
+  const path = require('path');
+  const LS = require(path.join(__dirname, '..', 'niete_lane_seed.cjs')).laneClient();
+  if (LS.refused) return rec('LANG30', N, 'BLOCKED', { reason: LS.refused }, 0);
+  const s0 = Date.now();
+  const drv = process.env.E2E_DRIVER || (api.tenant && api.tenant.driver) || '0';
+  const phone = firstReplyPhone(drv, 90);
+  let [u] = await LS.get(`users?select=id&phone_number=eq.${phone}`);
+  if (!u) [u] = await LS.insert('users', [{ phone_number: phone, name: 'E2E Urdu Teacher', role: 'teacher', registration_completed: true, registration_state: 'completed', preferred_language: 'ur', language_locked: true }]);
+  const [cs] = await LS.insert('coaching_sessions', [{ user_id: u.id, status: 'cancelled', created_at: new Date(Date.now() - 3600000).toISOString(), completed_at: new Date().toISOString(), lesson_plan_excerpt: 'QA_E2E_LANE_SEED' }]);
+  try {
+    const me = api.as(phone);
+    await me.freshReset();
+    await me.tapId('button', 'coaching_confirm_' + cs.id, 'جی ہاں');
+    await new Promise((r) => setTimeout(r, 5000));
+    const got = await me.fresh();
+    const [after] = await LS.get(`coaching_sessions?id=eq.${cs.id}&select=status`);
+    rec('LANG30', N, ...V(got.some((m) => (m.txt || '') === UX.coachingSessionCancelled.ur) && !got.some((m) => (m.txt || '') === UX.coachingSessionCancelled.en) && after && after.status === 'cancelled',
+      { replies: got.map((m) => String(m.txt || '').slice(0, 140)), sessionStatusAfter: after && after.status }), Date.now() - s0);
+  } finally { await LS.del(`coaching_sessions?id=eq.${cs.id}`).catch(() => {}); }
 }
