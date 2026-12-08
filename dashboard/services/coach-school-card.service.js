@@ -114,7 +114,7 @@ const ROSTER = `u.role IN ${ROSTER_ROLES} AND u.is_test_user IS NOT TRUE AND u.d
 const SQL = Object.freeze({
   // The access check for a school: her leader_schools row for this EMIS, and the schools rows it covers.
   school: `/* sc:school */
-    SELECT DISTINCT sch.id, sch.name, sch.emis, lsch.school_name
+    SELECT DISTINCT sch.id, sch.name, sch.emis, sch.region, lsch.school_name
       FROM leader_schools lsch
       JOIN schools sch ON lsch.school_id = sch.id OR 'niete:' || sch.emis = lsch.school_ext_id
      WHERE lsch.leader_user_id = $1
@@ -732,13 +732,24 @@ function levelOf(raw) {
  * observations table or Who to coach first, and never in the level chips. They are `principals` instead, A to Z, at
  * every level (the card names them in its header). `roster` is everyone Manage acts on (Edit teacher and Remove
  * teachers reach a principal too). Access is unchanged: SQL.teacher still takes a principal, so their own page opens.
+ *
+ * bd-e6gbqj (queue #383) — THE ONE EXCEPTION. In a region on `principalRegions` (app_settings
+ * coach_card_principals_teach_regions, read by the route) the principals teach too (GB: staff shortages), so a principal
+ * whose school's region is listed stays in `teachers` and every count, tagged isPrincipal, and the card says how many
+ * (`principalsInStaff`). They are still named in `principals` (the header chip). Absent or empty = the rule above.
  */
-async function schoolContext(query, coachId, emis, rawLevel) {
+async function schoolContext(query, coachId, emis, rawLevel, { principalRegions } = {}) {
   if (!coachId || !emis) return null;
   const schools = rowsOf(await query(SQL.school, [coachId, String(emis)]));
   if (!schools.length) return null;
-  return contextOf(query, schools, String(emis), rawLevel);
+  return contextOf(query, schools, String(emis), rawLevel, { principalRegions });
 }
+
+/** A region name as it is compared: trimmed, lower case ('' for anything that is not a string). */
+const regionKey = (v) => (typeof v === 'string' ? v.trim().toLowerCase() : '');
+
+/** The listed regions as a Set of keys; anything but a list of names is no region (fail-closed). */
+const regionSetOf = (list) => new Set((Array.isArray(list) ? list : []).map(regionKey).filter(Boolean));
 
 /**
  * bd-33wxxi.2 — the same context for a PRINCIPAL: her own school (users.school_id), or null when she is not a principal
@@ -754,22 +765,28 @@ async function principalContext(query, principalId, rawLevel) {
 }
 
 /** The roster and the levels of these schools rows (schoolContext's and principalContext's shared half). */
-async function contextOf(query, schools, emis, rawLevel, { withTest = false } = {}) {
+async function contextOf(query, schools, emis, rawLevel, { withTest = false, principalRegions } = {}) {
   const ids = [...new Set(schools.map((s) => s.id))];
   const roster = rowsOf(await query(withTest ? SQL.rosterWithTest : SQL.roster, [ids]));
   const seen = new Set();
   const everyone = roster.filter((u) => !seen.has(u.id) && seen.add(u.id)).map((u) => ({
     id: u.id, teacherExtId: u.phone_number, name: displayNameOf(u), isPrincipal: isPrincipalRole(u.role),
-    levels: teacherLevelOf(u),
+    schoolId: u.school_id, levels: teacherLevelOf(u),
   }));
-  const staff = everyone.filter((t) => !t.isPrincipal);
+  // A principal teaches here when her school's region is switched on (bd-e6gbqj); no region on file is never on.
+  const on = regionSetOf(principalRegions);
+  const regionOfSchool = new Map(schools.map((s) => [s.id, regionKey(s.region)]));
+  const teaches = (t) => t.isPrincipal && on.size > 0 && on.has(regionOfSchool.get(t.schoolId));
+  const staff = everyone.filter((t) => !t.isPrincipal || teaches(t));
   const principals = everyone.filter((t) => t.isPrincipal).sort(byName);
+  const principalsInStaff = staff.filter((t) => t.isPrincipal).length;
   const level = levelOf(rawLevel);
   const levels = Object.fromEntries(VALID_LEVELS.map((l) => [l, staff.filter((t) => t.levels.includes(l)).length]));
   return {
     school: { emis, name: text(schools[0].school_name) || text(schools[0].name), ids },
     teachers: level ? staff.filter((t) => t.levels.includes(level)) : staff,
     principals,
+    principalsInStaff,
     roster: everyone.length,
     level,
     levels,
@@ -966,7 +983,7 @@ const withPrevious = (period, prev) => ({ from: prev.from, to: period.to });
 
 /** GET /school/:emis/card */
 async function getSchoolCard(query, coachId, emis, opts = {}) {
-  const ctx = await schoolContext(query, coachId, emis, opts.level);
+  const ctx = await schoolContext(query, coachId, emis, opts.level, { principalRegions: opts.principalRegions });
   return ctx ? cardOf(query, ctx, opts) : null;
 }
 
@@ -1032,6 +1049,8 @@ async function cardOf(query, ctx, opts) {
     school: {
       emis: ctx.school.emis, name: ctx.school.name, teachers: ctx.teachers.length, roster: ctx.roster,
       principals: principalsOut(ctx),
+      // bd-e6gbqj: only where principals teach (the region's switch is on); absent otherwise, so the answer is as it was.
+      ...(ctx.principalsInStaff > 0 ? { principalsInStaff: ctx.principalsInStaff } : {}),
       lastVisitDaysAgo: daysAgo(schoolLast, period.today),
     },
     period: P.publicPeriod(period),
@@ -1064,7 +1083,7 @@ async function cardOf(query, ctx, opts) {
  */
 async function getSchoolScores(query, coachId, emis, kind, opts = {}) {
   if (!SCORE_KINDS.includes(kind)) return null;
-  const ctx = await schoolContext(query, coachId, emis, opts.level);
+  const ctx = await schoolContext(query, coachId, emis, opts.level, { principalRegions: opts.principalRegions });
   if (!ctx) return null;
   const period = resolvePeriod(opts);
   // bd-17v39c.4.13 — the page's top is the box it was opened from: the average against the same days before, its line.
@@ -1098,7 +1117,7 @@ async function getSchoolScores(query, coachId, emis, kind, opts = {}) {
 /** GET /school/:emis/feature/:feature */
 async function getSchoolFeature(query, coachId, emis, feature, opts = {}) {
   if (!FEATURES.includes(feature)) return null;
-  const ctx = await schoolContext(query, coachId, emis, opts.level);
+  const ctx = await schoolContext(query, coachId, emis, opts.level, { principalRegions: opts.principalRegions });
   if (!ctx) return null;
   const ids = ctx.teachers.map((t) => t.id);
   const idSet = new Set(ids);

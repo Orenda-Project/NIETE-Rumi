@@ -48,11 +48,13 @@ function todayOf(req, now) {
 }
 
 /**
- * @param {{ guards?: Function[], query: Function, memo?: object, now?: () => Date, levelStates?: (userId: string) => Promise<Array> }} deps
+ * @param {{ guards?: Function[], query: Function, memo?: object, now?: () => Date, levelStates?: (userId: string) => Promise<Array>, principalRegions?: () => Promise<string[]> }} deps
  *   levelStates: the bot's training level states for a teacher (bd-hl4a4y: her Training page's "Level N of M").
+ *   principalRegions: the regions whose principals count as teachers (bd-e6gbqj, coach_card_principals_teach_regions);
+ *   a failed read or anything but a list is none, which is the card as it was.
  */
 function createCoachSchoolCardRouter(deps) {
-  const { guards = [], query, memo, now, levelStates, recordingRepairOn } = deps;
+  const { guards = [], query, memo, now, levelStates, recordingRepairOn, principalRegions } = deps;
   const router = express.Router();
 
   const optsOf = (req, res) => {
@@ -68,6 +70,12 @@ function createCoachSchoolCardRouter(deps) {
     return { period, today: todayOf(req, now), ...(level ? { level } : {}), ...(memo ? { memo } : {}) };
   };
   const coach = (req) => req.session.portalUserId;
+  // bd-e6gbqj: the school pages count the principals of a switched-on region as teachers. opts unchanged when none is on.
+  const withRegions = async (opts) => {
+    if (!principalRegions) return opts;
+    const list = await Promise.resolve(principalRegions()).then((v) => (Array.isArray(v) ? v.filter((r) => typeof r === 'string' && r.trim()) : []), () => []);
+    return list.length ? { ...opts, principalRegions: list } : opts;
+  };
   const answer = async (res, where, load) => {
     try {
       const out = await load();
@@ -83,7 +91,7 @@ function createCoachSchoolCardRouter(deps) {
     if (!EMIS_RX.test(emis)) return notFound(res);
     const opts = optsOf(req, res);
     if (!opts) return undefined;
-    return answer(res, 'school', () => Card.getSchoolCard(query, coach(req), emis, opts));
+    return answer(res, 'school', async () => Card.getSchoolCard(query, coach(req), emis, await withRegions(opts)));
   });
 
   router.get('/coach/school/:emis/feature/:feature', ...guards, async (req, res) => {
@@ -92,7 +100,7 @@ function createCoachSchoolCardRouter(deps) {
     if (!EMIS_RX.test(emis) || !Card.FEATURES.includes(feature)) return notFound(res);
     const opts = optsOf(req, res);
     if (!opts) return undefined;
-    return answer(res, 'feature', () => Card.getSchoolFeature(query, coach(req), emis, feature, opts));
+    return answer(res, 'feature', async () => Card.getSchoolFeature(query, coach(req), emis, feature, await withRegions(opts)));
   });
 
   router.get('/coach/school/:emis/scores/:kind', ...guards, async (req, res) => {
@@ -101,7 +109,7 @@ function createCoachSchoolCardRouter(deps) {
     if (!EMIS_RX.test(emis) || !Card.SCORE_KINDS.includes(kind)) return notFound(res);
     const opts = optsOf(req, res);
     if (!opts) return undefined;
-    return answer(res, 'school-scores', () => Card.getSchoolScores(query, coach(req), emis, kind, opts));
+    return answer(res, 'school-scores', async () => Card.getSchoolScores(query, coach(req), emis, kind, await withRegions(opts)));
   });
 
   router.get('/coach/teacher/:ext/scores/:kind', ...guards, async (req, res) => {
@@ -143,7 +151,7 @@ function createCoachSchoolCardRouter(deps) {
     if (!EXT_RX.test(ext)) return notFound(res);
     const opts = optsOf(monthFirst(req), res);
     if (!opts) return undefined;
-    return answer(res, 'where', () => Where.getWhereToCoach(query, coach(req), ext, opts));
+    return answer(res, 'where', async () => Where.getWhereToCoach(query, coach(req), ext, await withRegions(opts)));
   });
 
   router.get('/coach/school/:emis/first', ...guards, async (req, res) => {
@@ -151,7 +159,7 @@ function createCoachSchoolCardRouter(deps) {
     if (!EMIS_RX.test(emis)) return notFound(res);
     const opts = optsOf(monthFirst(req), res);
     if (!opts) return undefined;
-    return answer(res, 'first', () => Where.getCoachFirst(query, coach(req), emis, opts));
+    return answer(res, 'first', async () => Where.getCoachFirst(query, coach(req), emis, await withRegions(opts)));
   });
 
   router.get('/coach/session/:id', ...guards, async (req, res) => {
