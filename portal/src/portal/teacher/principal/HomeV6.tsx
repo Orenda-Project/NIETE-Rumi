@@ -27,6 +27,7 @@ import { SchoolHomeCard } from "./SchoolHomeCard";
 import { PRINCIPAL_MY_OBSERVATIONS, PRINCIPAL_OBSERVE_ROUTES, PRINCIPAL_PICK, principalObservationPath, principalBookedTo } from "./observe";
 import { useKeptItems } from "../../coach/observe/keptRecording";
 import { KeptRows } from "../../coach/observe/KeptRows";
+import { useKeepUnlinked } from "../../coach/observe/useKeepUnlinked";
 import { COACH_TRAINING } from "../../coach/coachTraining/copy";
 import { PRINCIPAL_TRAINING_PATH } from "../../coach/coachTraining/audience";
 
@@ -54,6 +55,8 @@ export function PrincipalFocus() {
   const big = cn("flex min-h-[56px] items-center justify-center gap-2.5 rounded-2xl bg-[#33374a] px-4 text-[16px] font-semibold leading-tight text-white rtl:leading-[1.8]", FOCUS);
   // bd-ma9jiy.3 (queue #262; the operator 26 Nov ~11:10) — her recordings kept on this phone and not sent: Needs you, first.
   const keptItems = useKeptItems() ?? [];
+  // bd-o15qnr.55 (queue #363): copies that belong to no visit go up to the server and leave the phone at 30 days.
+  useKeepUnlinked();
   const keptCard = keptItems.length > 0 ? (
     <section data-testid="home-kept" className="flex flex-col gap-2">
       <SectionLabel count={keptItems.length} countTone="warn">{S.needsYou}</SectionLabel>

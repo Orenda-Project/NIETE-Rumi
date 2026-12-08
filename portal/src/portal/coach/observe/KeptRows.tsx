@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useCopy } from "../../teacher/i18n";
-import { AudioCard, HistoryRow, Tray } from "../../teacher/ui";
+import { AudioCard, HistoryRow, StatusChip, Tray } from "../../teacher/ui";
 import { readKept, setLink } from "../../lib/recordingStore";
 import { useNavigate } from "react-router-dom";
-import { Send } from "lucide-react";
+import { ChevronDown, ChevronUp, Send, Smartphone } from "lucide-react";
 import { leader } from "../../services/api";
 import { karachiDay } from "../time";
 import { recordingFilename } from "../../lib/saveRecording";
-import { OBSERVE } from "./copy";
-import { lengthShort } from "./format";
+import { OBSERVE, type ObserveCopy } from "./copy";
+import { dayShort, lengthShort } from "./format";
+import { leavesOn } from "./unlinkedKeep";
 import { pkTime } from "../reports/data";
 import type { ObserveRoutes } from "./observeRoutes";
-import { useKeptItems, type KeptItem } from "./keptRecording";
+import { useKeptItems, useOnPhoneItems, type KeptItem } from "./keptRecording";
 import { SectionLabel } from "../ui";
 import { SCHEDULE } from "../schedule/copy";
 import { FOCUS, LIST_CARD } from "../../teacher/ui/styles";
@@ -35,6 +36,20 @@ export function keptHref(it: KeptItem, routes: ObserveRoutes): string | null {
   if (it.kind === "dbrf") return routes.observation(it.observationId || "", "debrief");
   if (!it.visitId) return null;
   return it.state === "paused" ? routes.record(it.visitId) : routes.visit(it.visitId);
+}
+
+/** The Pakistan day (YYYY-MM-DD) a recording started; "" when unreadable. */
+function startedDay(iso: string): string {
+  const at = new Date(iso);
+  return Number.isNaN(at.getTime()) ? "" : karachiDay(at);
+}
+
+/**
+ * bd-o15qnr.55 (queue #363) — a copy that belongs to no visit, in words: "Recording, no teacher" (or the teacher the phone
+ * knows) with the day it was recorded, never a bare dash.
+ */
+function unlinkedTitle(it: KeptItem, O: Pick<ObserveCopy, "noTeacher" | "dash">): string {
+  return it.teacherName || (it.state === "unlinked" ? O.noTeacher : O.dash);
 }
 
 /**
@@ -80,10 +95,14 @@ function UnlinkedTray({ item, routes, onClose }: { item: KeptItem; routes: Obser
   }, [item.id]);
   const time = pkTime(item.startedAt) || "";
   return (
-    <Tray open title={O.unlinkedFrom(time)} onClose={onClose} testId="unlinked-tray">
-      <p className="m-0 text-[15px] leading-snug text-[#4b5563]">{O.unlinkedLine}</p>
+    <Tray open title={[unlinkedTitle(item, O), dayShort(startedDay(item.startedAt), O)].filter(Boolean).join(" · ") || O.unlinkedFrom(time)} onClose={onClose} testId="unlinked-tray">
+      {/* bd-o15qnr.55: where the copy stands and when it leaves the phone (saved for the Rumi team; 30 days after recording) */}
+      <p className="m-0 text-[15px] leading-snug text-[#4b5563]">
+        {(item.uploadedAt ? O.trayLine : O.trayLineWaiting)(dayShort(leavesOn(item.startedAt), O))}
+      </p>
+      {item.teacherExtId && item.kind === "obs" ? <p className="m-0 text-[15px] leading-snug text-[#4b5563]">{O.unlinkedLine}</p> : null}
       {src && (
-        <AudioCard title={item.teacherName || O.dash} sub={lengthShort(item.elapsedMs, O) || undefined} src={src} controls testId="unlinked-player"
+        <AudioCard title={unlinkedTitle(item, O)} sub={lengthShort(item.elapsedMs, O) || undefined} src={src} controls testId="unlinked-player"
           save={{ kind: item.kind === "dbrf" ? "dbrf" : "obs", recordingId: item.id, filename: recordingFilename({ kind: item.kind === "dbrf" ? "dbrf" : "obs", at: item.startedAt, ext: ".webm" }) }} />
       )}
       {item.teacherExtId && item.kind === "obs" ? (
@@ -97,18 +116,23 @@ function UnlinkedTray({ item, routes, onClose }: { item: KeptItem; routes: Obser
   );
 }
 
-export function KeptRows({ items, routes, firstIndex = 0 }: { items: readonly KeptItem[]; routes: ObserveRoutes; firstIndex?: number }) {
+export function KeptRows({ items, routes, firstIndex = 0, onPhone = false }: { items: readonly KeptItem[]; routes: ObserveRoutes; firstIndex?: number; onPhone?: boolean }) {
   const O = useCopy(OBSERVE);
   const [open, setOpen] = useState<KeptItem | null>(null);
   return (
     <>
       {items.map((it, i) => {
-        const extra = [it.kind === "dbrf" ? O.lastStep.talk : null, lengthShort(it.elapsedMs, O) || null, pkTime(it.startedAt)]
-          .filter(Boolean).join(" · ");
-        const chip = { text: it.state === "paused" ? O.paused : it.state === "unlinked" ? O.unlinkedChip : O.notSentChip, tone: "waiting" as const };
+        const unlinkedNoTeacher = it.state === "unlinked" && !it.teacherName;
+        const extra = [it.kind === "dbrf" ? O.lastStep.talk : null, unlinkedNoTeacher ? dayShort(startedDay(it.startedAt), O) || null : null,
+          lengthShort(it.elapsedMs, O) || null, unlinkedNoTeacher ? null : pkTime(it.startedAt)].filter(Boolean).join(" · ");
+        // On this phone: where the copy stands (saved for the Rumi team and when it leaves, saving, or waiting for internet).
+        const online = typeof navigator === "undefined" || navigator.onLine !== false;
+        const chip = onPhone
+          ? { text: it.uploadedAt ? O.savedLeaves(dayShort(leavesOn(it.startedAt), O)) : online ? O.savingChip : O.waitingNet, tone: (it.uploadedAt ? "done" : "info") as "done" | "info" }
+          : { text: it.state === "paused" ? O.paused : it.state === "unlinked" ? O.unlinkedChip : O.notSentChip, tone: "waiting" as const };
         const to = keptHref(it, routes);
         const row = (
-          <HistoryRow key={it.id} lead="person" first={firstIndex + i === 0} title={it.teacherName || O.dash} extra={extra}
+          <HistoryRow key={it.id} lead="person" first={firstIndex + i === 0} title={unlinkedTitle(it, O)} extra={extra}
             chip={chip} to={to ?? undefined} action={to ? undefined : "none"} />
         );
         return to ? row : (
@@ -117,6 +141,40 @@ export function KeptRows({ items, routes, firstIndex = 0 }: { items: readonly Ke
       })}
       {open && <UnlinkedTray item={open} routes={routes} onClose={() => setOpen(null)} />}
     </>
+  );
+}
+
+/**
+ * bd-o15qnr.55 (queue #363; the operator 3 Dec: "keep those, hide them from the home page in 3 days") — "On this phone · N",
+ * under Booked on Observe: the unlinked copies 3+ days old, off Needs you and Home. Tap: the list opens in place, one row
+ * each with where it stands (saved for the Rumi team and when it leaves the phone, saving, waiting for internet). Nothing
+ * at all when there is none.
+ */
+export function OnPhoneSection({ routes }: { routes: ObserveRoutes }) {
+  const O = useCopy(OBSERVE);
+  const items = useOnPhoneItems() ?? [];
+  const [open, setOpen] = useState(false);
+  if (items.length === 0) return null;
+  return (
+    <section data-testid="on-this-phone" className="flex flex-col gap-2">
+      <div className={LIST_CARD}>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
+          className={cn("flex min-h-[64px] w-full items-center gap-3 px-4 text-start", FOCUS)}>
+          <Smartphone className="h-5 w-5 shrink-0 text-[#6b7280]" aria-hidden="true" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex items-center gap-2 text-[16px] font-semibold text-[#33374a]">{O.onPhone}<StatusChip text={String(items.length)} tone="info" /></span>
+            <span className="text-[14px] text-[#6b7280]">{O.onPhoneSub}</span>
+          </span>
+          {open ? <ChevronUp className="h-5 w-5 text-[#6b7280]" aria-hidden="true" /> : <ChevronDown className="h-5 w-5 text-[#6b7280]" aria-hidden="true" />}
+        </button>
+        {open && (
+          <div data-testid="on-this-phone-list" className="border-t border-[#e5e7eb]">
+            <p className="m-0 px-4 py-3 text-[14px] leading-snug text-[#4b5563]">{O.onPhoneLine}</p>
+            <KeptRows items={items} routes={routes} onPhone />
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 

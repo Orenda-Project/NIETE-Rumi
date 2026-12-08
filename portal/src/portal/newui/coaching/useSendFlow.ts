@@ -5,6 +5,7 @@ import { checkAudioFile, checkFile, MAX_PHOTOS, readAudioDuration } from '../../
 import { holdFile, isFileRefused, tellUnreadablePick } from '../../lib/pickedRead';
 import { sendLesson, SendError, type LibraryPick, type TeacherClass } from '../../lib/coachingSend';
 import { takeHandedOffRecording } from '../../lib/lessonHandoff';
+import { newAttemptId } from '../../lib/recordingLink';
 import { lessonFilename } from '../../lib/recordFlow';
 import { deleteRecording, latestUnsent, type StoredRecording } from '../../lib/recordingStore';
 import type { RecordingSession } from '../../lib/recordingSession';
@@ -115,7 +116,8 @@ export function useSendFlow(session: RecordingSession, paths: SendFlowPaths = TO
   );
 
   const startRecording = async () => {
-    const result = await session.start({ returnTo: paths.record });
+    // bd-o15qnr.55 (queue #363): a teacher's take says so, so a coach's phone never lists it as one of hers.
+    const result = await session.start({ returnTo: paths.record, beat: { kind: 'dc', attemptId: newAttemptId() } });
     setStage(result === 'recording' ? 'recording' : 'micBlocked');
   };
 
