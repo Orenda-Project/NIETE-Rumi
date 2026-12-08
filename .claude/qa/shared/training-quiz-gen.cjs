@@ -729,6 +729,10 @@ exports.run = async (ctx) => {
     // ════ T59 T60 — a video quiz in Urdu: offer taps, the solo run, the class message ═════════
     if (want('T59', 'T60')) try {
       s = t();
+      // the offer needs the video to HAVE a quiz (video-quiz quizForVideo: quiz_source 'video' on that video_id); the
+      // lane's seed holds none for "Renewable and Non-Renewable Energy", so every run ended NO_OFFER (bd-kbo9h0.31.20)
+      const vq = dbJson('seed-class-quiz', ['--language', 'ur', '--video-quiz', '--video-like', 'Renewable and Non-Renewable Energy', '--video-grade', '4', '--video-subject', 'Science']); seeds.classQuiz = true;
+      if (!vq || !vq.quizId) throw new Error('NO_VIDEO_QUIZ_SEED: ' + JSON.stringify(vq).slice(0, 120));
       seeds.lang = 'ur';
       await api.setUser({ preferred_language: 'ur' });
       const pickVideo = async () => {
@@ -790,7 +794,10 @@ exports.run = async (ctx) => {
       const all = [share, ...after.seen];
       const fwdMsg = all.find((x) => /QUIZ-[A-Z0-9]{6}/.test(x.txt || ''));
       const ev59 = { questionsAnswered: n, trail: trail.slice(0, 4), shareOfferInUrdu: shareOffer.ok && /اپنی کلاس کو بھیجیں/.test(shareOffer.hit.txt || ''), forwardThisInUrdu: all.some((x) => /یہی پیغام class group میں forward کریں/.test(x.txt || '')),
-        classMessage: fwdMsg && short(fwdMsg.txt, 240), classMessageInUrdu: !!fwdMsg && /Quiz کا وقت/.test(fwdMsg.txt), namesTeacher: !!fwdMsg && !!teacherName && fwdMsg.txt.includes(teacherName), namesTopic: !!fwdMsg && /Renewable/i.test(fwdMsg.txt), hasLink: !!fwdMsg && /QUIZ-[A-Z0-9]{6}/.test(fwdMsg.txt),
+        classMessage: fwdMsg && short(fwdMsg.txt, 240), classMessageInUrdu: !!fwdMsg && /کوئز کا وقت/.test(fwdMsg.txt), namesTeacher: !!fwdMsg && !!teacherName && fwdMsg.txt.includes(teacherName),
+        // the topic is the QUIZ's (the seeded video quiz's own title), and the Urdu class message opens «کوئز کا وقت!» since the
+        // Latin "Quiz" left it (training T944) — the old checks read the video title and «Quiz کا وقت» (bd-kbo9h0.31.20)
+        namesTopic: !!fwdMsg && !!(vq && vq.topic) && fwdMsg.txt.includes(vq.topic), hasLink: !!fwdMsg && /QUIZ-[A-Z0-9]{6}/.test(fwdMsg.txt),
         reportPromiseInUrdu: after.ok && /12 گھنٹے بعد کلاس کی رپورٹ/.test(after.hit.txt) };
       done('T59', ...V(ev59.shareOfferInUrdu && ev59.forwardThisInUrdu && ev59.classMessageInUrdu && ev59.namesTeacher && ev59.namesTopic && ev59.hasLink && ev59.reportPromiseInUrdu, ev59));
       // T60 (last clause): an answer on the finished quiz
