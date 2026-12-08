@@ -871,10 +871,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
   @CT320 @e2e @wip @draft @config-gated @P2
   # From child-test.feature: the battery route serves a JSON file to the child's page, not a chat. Asserted in
   # dashboard/tests/sa-letter-lists.service.test.js. Driven on the web lane over HTTP: child-assess-engine/page-letter-lists.cjs.
-  Scenario: With sa_letters_plain_hamza on, the other Urdu letter activities show plain waw and ye
+  Scenario: With sa_letters_plain_hamza on, the Urdu letter activities show plain waw and ye
     Given sa_letters_plain_hamza is on
     When a phone asks for an Urdu coach battery
     Then the Urdu Letters part (hear a letter, tap it) and the Urdu letter-sounds card show plain waw (و) for waw-hamza (ؤ) and plain ye (ی) for ye-hamza (ئ), in the card grid, the options and the letter asked for
+    And the Urdu letter-name part (the first part of RDF auto and RDF manual) shows plain waw and ye at its cards 31 and 32, each expecting the plain letter's name
     And Jugnu asks for the plain letter with that letter's own recording, and no item ends up with two identical options
     And each changed part carries the plain-letter marker, so its result says what the child was shown
-    And the letter-name part and every English part are unchanged
+    And every English part is unchanged
