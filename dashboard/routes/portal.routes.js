@@ -136,6 +136,7 @@ const {
   isRoleSwitchUser,
   ROLE_SWITCH_ROLES,
 } = require('../lib/feature-flags');
+const { readPrincipalRegions } = require('../lib/coach-card-principals'); // bd-e6gbqj
 // The lesson plan in the app and the activity Home (each off by default; see the file).
 const LpAppSwitches = require('../lib/lp-app-switches');
 // bd-2434 — Leader Portal (NIETE port of upstream bd-2385..2388):
@@ -2506,6 +2507,8 @@ router.use(require('./coach-school-card.routes').createCoachSchoolCardRouter({
   levelStates: (userId) => TrainingRules.getLevelStates(userId),
   // bd-8sr958 (queue #320): a lesson whose damaged file the team is recovering shows on her card (recording_repair).
   recordingRepairOn: () => isFlagEnabled(supabase, RECORDING_REPAIR_KEY),
+  // bd-e6gbqj (queue #383): the regions whose principals count as teachers on the card (GB). List-only, fail-closed to none.
+  principalRegions: () => readPrincipalRegions(supabase),
 }));
 // bd-33wxxi.2: the principal app's school API — her OWN school's card, counts only (portal_principal_app; off → 404).
 router.use(require('./portal-principal.routes').createPrincipalRouter({
