@@ -595,8 +595,71 @@ function createAppFunnelRouter({ limiter } = {}) {
     (err, _req, res, _next) => res.status(err && err.status === 413 ? 413 : 400).end(),
   );
 
+  /**
+   * bd-o15qnr.55 (queue #363) — what the phone did with a recording that belongs to no visit (portal coach/observe/
+   * unlinkedKeep.ts): uploaded to the server for later analysis → `recording.unlinked_uploaded`; removed from the phone
+   * 30+ days after recording, only once the upload was confirmed → `recording.unlinked_deleted`; and, once per Needs you
+   * load, how many copies the phone holds by state and age → `recording.kept_listed`. Ids, ages, sizes and the R2 key
+   * only (no audio, no names). The user is the SESSION's; the R2 key is believed only when it is that user's own portal
+   * key (classroom_audio/<user>/<yyyy-mm>/...), so one coach cannot log another's. No table: this log and the R2 key are
+   * the record (workspace Rule 15).
+   */
+  router.post(
+    '/funnel/recording-kept',
+    requireSession,
+    express.text({ type: 'text/*', limit: '2kb' }),
+    (req, res) => {
+      let body = req.body;
+      if (typeof body === 'string') { try { body = JSON.parse(body); } catch (_) { body = null; } }
+      if (!body || typeof body !== 'object' || Array.isArray(body) || !Object.prototype.hasOwnProperty.call(KEPT_EVENTS, body.k)) {
+        return res.status(400).end();
+      }
+      const now = Date.now();
+      if (!limits.take(appSessionId(req.session, req), 1, now)) return res.status(429).end();
+      const { journeyId, ...base } = who(req, now);
+      const props = { ...base, journeyId, feature: 'observe', browser: browserClass(req, body.b) };
+      if (body.k === 'listed') {
+        const n = (v) => clampInt(v, 100000);
+        const age = body.age && typeof body.age === 'object' ? body.age : {};
+        Object.assign(props, {
+          total: n(body.total), linked: n(body.linked), unlinked: n(body.unlinked), paused: n(body.paused), notSent: n(body.notSent),
+          onPhone: n(body.onPhone), unconfirmed: n(body.unconfirmed),
+          ageD0to3: n(age.d0_3), ageD3to7: n(age.d3_7), ageD7to30: n(age.d7_30), ageD30plus: n(age.d30p),
+        });
+      } else {
+        if (!REC_ID.test(String(body.rid || ''))) return res.status(400).end();
+        const key = typeof body.key === 'string' ? body.key : '';
+        const own = new RegExp(`^classroom_audio/${String(req.session.portalUserId).replace(/[^A-Za-z0-9_-]/g, '')}/\\d{4}-\\d{2}/[A-Za-z0-9_.-]{4,120}$`);
+        if (!own.test(key)) return res.status(400).end();
+        const link = body.link && typeof body.link === 'object' && !Array.isArray(body.link) ? body.link : {};
+        const idOr = (v, rx) => (typeof v === 'string' && rx.test(v) ? v : null);
+        Object.assign(props, {
+          recordingId: body.rid,
+          r2Key: key,
+          ageDays: clampInt(body.ageDays, 36500),
+          bytes: clampInt(body.bytes, 4 * 1024 * 1024 * 1024),
+          elapsedMs: clampInt(body.ms, 24 * 60 * 60 * 1000),
+          // `unknown`: a copy made before recordings said what they belong to (26 Nov), or by a teacher on a coach's phone.
+          source: KEPT_SOURCES.includes(body.src) ? body.src : 'unknown',
+          linkKind: REC_KINDS.includes(link.kind) ? link.kind : null,
+          visitId: idOr(link.visitId, REC_ID),
+          observationId: idOr(link.observationId, REC_ID),
+          attemptId: idOr(link.attemptId, REC_ID),
+          teacherExtId: idOr(link.teacherExtId, /^[A-Za-z0-9_.:-]{1,64}$/),
+        });
+      }
+      emit(KEPT_EVENTS[body.k], props);
+      return res.status(204).end();
+    },
+    (err, _req, res, _next) => res.status(err && err.status === 413 ? 413 : 400).end(),
+  );
+
   return router;
 }
+
+// bd-o15qnr.55 (queue #363) — the unlinked-copy events (POST /funnel/recording-kept).
+const KEPT_EVENTS = { uploaded: 'recording.unlinked_uploaded', deleted: 'recording.unlinked_deleted', listed: 'recording.kept_listed' };
+const KEPT_SOURCES = ['unknown', 'old_recorder', 'teacher_take'];
 
 // bd-ma9jiy — the recorder heartbeat's kinds, events and id shape.
 // bd-ma9jiy.5: the teacher's spoken reflection answer is on the shared recorder too.

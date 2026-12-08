@@ -25,7 +25,7 @@ import { FLOW_V6 } from "../flow/copy";
 import { BookedRow } from "../flow/BookedRow";
 import { groupBooked, oldestFirst, waitedDays } from "../flow/model";
 import { useKeptItems } from "../observe/keptRecording";
-import { KeptRows } from "../observe/KeptRows";
+import { KeptRows, OnPhoneSection } from "../observe/KeptRows";
 import { useObserveRoutes } from "../observe/observeRoutes";
 
 /**
@@ -230,6 +230,9 @@ const CoachObserveToday = () => {
         </section>
 
         {/* History */}
+        {/* bd-o15qnr.55 (queue #363): unlinked copies 3+ days old, off Needs you and Home, still on this phone */}
+        <OnPhoneSection routes={routes} />
+
         <nav aria-label={S.history} data-testid="observe-history" className={cn(LIST_CARD, "mt-1")}>
           <Link to="/portal/coach/reports" className={cn("flex min-h-[60px] items-center gap-3 px-4 text-[16px] font-semibold", FOCUS)}>
             <Clock className="h-5 w-5 shrink-0 text-[#6b7280]" aria-hidden="true" />

@@ -227,6 +227,18 @@ export const OBSERVE_COPY = {
   unlinkedLine: 'This recording is not linked to a visit. Send it as its own observation, or save it to your phone.',
   sendAsObservation: (name = '') => `Send as ${name}’s observation`,
   sendFailedShort: 'Not sent. Try again.',
+  /* bd-o15qnr.55 (queue #363, the operator 3 Dec) — a copy that belongs to no visit: off Needs you after 3 days, listed under
+   * "On this phone", saved for the Rumi team, and removed from the phone 30 days after recording. */
+  noTeacher: 'Recording, no teacher',
+  onPhone: 'On this phone',
+  onPhoneSub: 'Recordings kept on this phone',
+  onPhoneLine: 'Recordings with no visit are saved for the Rumi team, then removed from this phone 30 days after recording.',
+  onPhoneEmpty: 'Nothing is kept on this phone.',
+  savedLeaves: (day = '') => `Saved · leaves ${day}`,
+  savingChip: 'Saving…',
+  waitingNet: 'Waiting for internet',
+  trayLine: (day = '') => `Not linked to a visit. A copy is saved for the Rumi team. It leaves this phone on ${day}.`,
+  trayLineWaiting: (day = '') => `Not linked to a visit. A copy goes to the Rumi team when there is internet. It leaves this phone on ${day}, once saved.`,
 };
 
 export const OBSERVE_COPY_UR: Words<typeof OBSERVE_COPY> = {
@@ -414,6 +426,17 @@ export const OBSERVE_COPY_UR: Words<typeof OBSERVE_COPY> = {
   unlinkedLine: 'یہ ریکارڈنگ کسی وزٹ سے منسلک نہیں۔ اسے الگ مشاہدے کے طور پر بھیجیں، یا اپنے فون میں محفوظ کریں۔',
   sendAsObservation: (name = '') => `${name} کے مشاہدے کے طور پر بھیجیں`,
   sendFailedShort: 'نہیں بھیجی گئی۔ دوبارہ کوشش کریں۔',
+  // bd-o15qnr.55 — MACHINE-DRAFTED, awaiting a native check (NATIVE-CHECK). No digits in the sentences: "thirty days" in words.
+  noTeacher: 'ریکارڈنگ، کوئی ٹیچر نہیں',
+  onPhone: 'اس فون پر',
+  onPhoneSub: 'اس فون میں رکھی ریکارڈنگز',
+  onPhoneLine: 'جن ریکارڈنگز کا کوئی وزٹ نہیں، وہ رومی ٹیم کے لیے محفوظ ہوتی ہیں، پھر ریکارڈنگ کے تیس دن بعد اس فون سے ہٹ جاتی ہیں۔',
+  onPhoneEmpty: 'اس فون میں کچھ نہیں رکھا۔',
+  savedLeaves: (day = '') => `محفوظ · ${day} کو فون سے ہٹے گی`,
+  savingChip: 'محفوظ ہو رہی ہے…',
+  waitingNet: 'انٹرنیٹ کا انتظار',
+  trayLine: (day = '') => `کسی وزٹ سے منسلک نہیں۔ ایک کاپی رومی ٹیم کے لیے محفوظ ہے۔ یہ ${day} کو اس فون سے ہٹ جائے گی۔`,
+  trayLineWaiting: (day = '') => `کسی وزٹ سے منسلک نہیں۔ انٹرنیٹ ملنے پر ایک کاپی رومی ٹیم کو جائے گی۔ محفوظ ہونے کے بعد یہ ${day} کو اس فون سے ہٹ جائے گی۔`,
 };
 
 /** The Observe screens' words in both languages. */
@@ -438,6 +461,8 @@ export const SENTENCES = [
   'sendFailedShort',
   // and the button on it: four words in English, «<name> کے مشاہدے کے طور پر بھیجیں» in Urdu (the name plus six).
   'sendAsObservation',
+  // bd-o15qnr.55 (queue #363): the On this phone list's lines and an unlinked copy's tray.
+  'onPhoneSub', 'onPhoneLine', 'onPhoneEmpty', 'savedLeaves', 'trayLine',
 ] as const;
 /** Paths that are rightly the same in both languages. */
 export const SAME = ['dash', 'kindPdf'] as const;

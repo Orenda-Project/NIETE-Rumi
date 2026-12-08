@@ -4,6 +4,8 @@ import { useRecordingSession } from "../../lib/recordingSession";
 import { useSendingJobs } from "./sender";
 import { lastSavedAt, RESUME_WINDOW_MS, wasCut, type KeptSummary } from "../../lib/keptOffer";
 import { linkOf, sameObservation } from "../../lib/recordingLink";
+import { isOnPhoneOnly, keptCounts } from "./unlinkedKeep";
+import { tellKeptListed } from "./keptTell";
 
 /**
  * bd-ih6cej (queue #278) — a recording this phone keeps for THIS teacher: an in-app recording that was cut (the page or
@@ -81,6 +83,8 @@ export type KeptItem = {
   observationId: string | null;
   startedAt: string;
   elapsedMs: number;
+  /** bd-o15qnr.55 — when the server got this copy (an unlinked one), or null while it has not. */
+  uploadedAt: string | null;
 };
 
 /**
@@ -98,7 +102,7 @@ export async function listKeptItems(now = Date.now()): Promise<KeptItem[]> {
     if (link?.kind === "dc" || link?.kind === "reflection") continue; // a teacher's lesson or spoken answer
     if (!link) {
       out.push({ id: k.meta.id, kind: "obs", state: "unlinked", teacherName: "", teacherExtId: "", schoolExtId: null, visitId: null,
-        observationId: null, startedAt: k.meta.startedAt, elapsedMs: k.meta.elapsedMs || 0 });
+        observationId: null, startedAt: k.meta.startedAt, elapsedMs: k.meta.elapsedMs || 0, uploadedAt: k.meta.uploaded?.at ?? null });
       continue;
     }
     const kind = link.kind === "dbrf" ? "dbrf" : "obs";
@@ -107,20 +111,26 @@ export async function listKeptItems(now = Date.now()): Promise<KeptItem[]> {
       id: k.meta.id, kind, state: linked ? keptState(k, now) : "unlinked", teacherName: link.teacherName || "",
       teacherExtId: link.teacherExtId || "", schoolExtId: null, visitId: link.visitId ?? null,
       observationId: link.observationId ?? null, startedAt: k.meta.startedAt, elapsedMs: k.meta.elapsedMs || 0,
+      uploadedAt: k.meta.uploaded?.at ?? null,
     });
   }
   return out;
 }
 
 /**
- * The Needs you rows, read once on arrival: null while the phone is asked, then the list ([] with no phone storage). The
+ * Every kept row, read once on arrival: null while the phone is asked, then the list ([] with no phone storage). The
  * recording going on now (the session above the routes) and one being sent now (In progress shows it) are not rows.
+ * bd-o15qnr.55 (queue #363): also tells the server once per load how many copies the phone holds (counts only).
  */
-export function useKeptItems(): KeptItem[] | null {
+function useAllKept(): KeptItem[] | null {
   const [items, setItems] = useState<KeptItem[] | null>(null);
   useEffect(() => {
     let live = true;
-    Promise.resolve().then(() => listKeptItems()).then((list) => { if (live) setItems(list); }).catch(() => { if (live) setItems([]); });
+    Promise.resolve().then(() => listKeptItems()).then((list) => {
+      if (!live) return;
+      setItems(list);
+      tellKeptListed(keptCounts(list, Date.now()));
+    }).catch(() => { if (live) setItems([]); });
     return () => { live = false; };
   }, []);
   const session = useRecordingSession();
@@ -131,4 +141,19 @@ export function useKeptItems(): KeptItem[] | null {
     const busy = new Set(sending.map((j) => j.recordingId).filter(Boolean));
     return items.filter((it) => it.id !== recordingNow && !busy.has(it.id));
   }, [items, recordingNow, sending]);
+}
+
+/**
+ * The Needs you rows: every copy that waits on her, newest first. bd-o15qnr.55: an unlinked copy 3 days old leaves here
+ * and on the Home count; it stays listed under "On this phone" (useOnPhoneItems).
+ */
+export function useKeptItems(): KeptItem[] | null {
+  const all = useAllKept();
+  return useMemo(() => (all ? all.filter((it) => !isOnPhoneOnly(it, Date.now())) : null), [all]);
+}
+
+/** bd-o15qnr.55 — the unlinked copies 3+ days old: kept on this phone, off Needs you and Home, saved for the Rumi team. */
+export function useOnPhoneItems(): KeptItem[] | null {
+  const all = useAllKept();
+  return useMemo(() => (all ? all.filter((it) => isOnPhoneOnly(it, Date.now())) : null), [all]);
 }

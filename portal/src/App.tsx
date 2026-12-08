@@ -34,6 +34,7 @@ import { warmFirstScreen } from "./lib/firstScreen";
 import { primeRead, primeWhenCoachipOn } from "./lib/bootReads";
 import houseApi from "./portal/services/api";
 import { readConfigShared } from "./portal/lib/useNewUi";
+import OldObserveGate from "./portal/coach/OldObserveGate";
 /* Reading assessments + video library are not part of NIETE's launch scope. Routes + imports
  * removed so the URLs 404 rather than expose unfinished screens. Restore by re-adding both
  * imports and the /portal/reading-* + /portal/video* routes below. */
@@ -319,7 +320,7 @@ const App = () => {
                 nav + My Patch only render for the school-leader family. */}
             <Route path="/portal/leader" element={<LeaderHome />} />
             <Route path="/portal/leader/teachers" element={<LeaderTeachers />} />
-            <Route path="/portal/leader/observations" element={<LeaderObservations />} />
+            <Route path="/portal/leader/observations" element={<OldObserveGate><LeaderObservations /></OldObserveGate>} />
             {/* bd-s1oo0.7 — the child test in the coach app; the page and the
                 API both check the portal_child_test flag. */}
             <Route path="/portal/leader/child-test" element={<LeaderChildTest />} />
@@ -332,7 +333,7 @@ const App = () => {
             <Route path="/portal/leader/assess/review" element={<LeaderAssessReview />} />
             <Route path="/portal/leader/assess/review/:sessionId" element={<LeaderAssessReview />} />
             {/* bd-5rz1v.6 — a coach's /observe observation from the portal (dark behind portal_coach_observation). */}
-            <Route path="/portal/leader/observe/new" element={<LeaderObserveRecord />} />
+            <Route path="/portal/leader/observe/new" element={<OldObserveGate><LeaderObserveRecord /></OldObserveGate>} />
             <Route path="/portal/leader/observe/:id" element={<LeaderObservation />} />
             <Route path="/portal/leader/observe/:id/draft" element={<LeaderObserveDraft />} />
             <Route path="/portal/leader/observe/:id/talk" element={<LeaderObserveTalk />} />

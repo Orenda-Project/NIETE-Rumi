@@ -47,6 +47,12 @@ export type StoredRecording = {
   elapsedMs: number;
   finished: boolean;
   link?: RecordingLink;
+  /**
+   * bd-o15qnr.55 (queue #363) — a copy that belongs to no visit goes up to the server for later analysis. `key`: where it
+   * is in R2 (the server's join answered); `told`: the server's log has the upload. It leaves the phone 30 days after
+   * recording, only once it is uploaded and told.
+   */
+  uploaded?: { key: string; at: string; bytes: number; told?: boolean };
 };
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -126,6 +132,26 @@ export async function setLink(id: string, link: RecordingLink): Promise<void> {
   const recordings = tx.objectStore(RECORDINGS);
   const meta = await request<StoredRecording | undefined>(recordings.get(id));
   if (meta) recordings.put({ ...meta, link });
+  await done(tx);
+}
+
+/** bd-o15qnr.55 — the server has this copy (its R2 key); only the row's note changes, never its audio. */
+export async function markUploaded(id: string, key: string, at: string, bytes: number): Promise<void> {
+  const db = await open();
+  const tx = db.transaction(RECORDINGS, "readwrite");
+  const recordings = tx.objectStore(RECORDINGS);
+  const meta = await request<StoredRecording | undefined>(recordings.get(id));
+  if (meta) recordings.put({ ...meta, uploaded: { key, at, bytes } });
+  await done(tx);
+}
+
+/** bd-o15qnr.55 — the server's log has the upload of this copy (it may now leave the phone when 30 days old). */
+export async function markUploadTold(id: string): Promise<void> {
+  const db = await open();
+  const tx = db.transaction(RECORDINGS, "readwrite");
+  const recordings = tx.objectStore(RECORDINGS);
+  const meta = await request<StoredRecording | undefined>(recordings.get(id));
+  if (meta?.uploaded) recordings.put({ ...meta, uploaded: { ...meta.uploaded, told: true } });
   await done(tx);
 }
 

@@ -37,7 +37,7 @@ import { PRINCIPAL } from "./copy";
 import { PRINCIPAL_V6 } from "./copyV6";
 import { PRINCIPAL_MY_OBSERVATIONS, PRINCIPAL_OBSERVE_ROUTES, PRINCIPAL_PICK, principalBookedTo, principalObservationPath } from "./observe";
 import { useKeptItems } from "../../coach/observe/keptRecording";
-import { KeptRows } from "../../coach/observe/KeptRows";
+import { KeptRows, OnPhoneSection } from "../../coach/observe/KeptRows";
 // bd-3xf7vb.1 (queue #217): the "?" (how-to film + indicator guides) on her Observe screens, behind the v6 switch.
 import { ObserveHelpButton } from "../help/observe/ObserveHelp";
 
@@ -204,6 +204,9 @@ export function PrincipalObserveV6() {
             </div>
           )}
         </section>
+
+        {/* bd-o15qnr.55 (queue #363): unlinked copies 3+ days old, off Needs you and Home, still on this phone */}
+        <OnPhoneSection routes={PRINCIPAL_OBSERVE_ROUTES} />
 
         <nav aria-label={S.history} data-testid="observe-history" className={cn(LIST_CARD, "mt-1")}>
           <Link to={PRINCIPAL_MY_OBSERVATIONS} className={cn("flex min-h-[60px] items-center gap-3 px-4 text-[16px] font-semibold", FOCUS)}>
