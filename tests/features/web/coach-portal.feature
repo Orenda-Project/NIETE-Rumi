@@ -178,3 +178,40 @@ Feature: Coach app
     Then /portal/teacher/coaching settles on /portal/coach/training
     When they open /portal/teacher/lessons/all
     Then /portal/teacher/lessons/all does not open for them
+
+  # bd-o15qnr.55 (queue #363) — Needs you stops growing. Written by hand; the web driver has no code for the dated
+  # states yet (@draft). The rules: a Form leaves Needs you, the banner and the Home count 7 calendar days after the
+  # visit (History keeps it); a recording with no visit leaves them after 3 days but stays under "On this phone".
+  @NYU01 @draft
+  Scenario: Coach app v2: a Form left unfinished for more than 7 days after its visit leaves Needs you, the banner and the Home count; History keeps it
+    Given the teacher app v2 is off and the coach app v2 is on
+    And demo coach 03000000901 has a visit with a Form not sent, 8 days ago, and another 6 days ago
+    And demo coach 03000000901 is signed in
+    When she opens /portal/coach
+    Then the Home count and the Needs you banner count only the Form from 6 days ago
+    When she opens her Observe page
+    Then Needs you lists the Form from 6 days ago and not the Form from 8 days ago
+    When she opens her History
+    Then both Forms are listed
+    And no page error or 5xx happened
+
+  @NYU02 @draft
+  Scenario: Coach app v2: a recording with no teacher, 3 days old, leaves Needs you and Home but stays listed under On this phone
+    Given the teacher app v2 is off and the coach app v2 is on
+    And demo coach 03000000901 has two recordings kept on this phone that belong to no visit, one 4 days old and one 1 day old
+    And demo coach 03000000901 is signed in
+    When she opens her Observe page
+    Then Needs you lists the 1 day old "Recording, no teacher" and not the 4 days old one
+    And "On this phone" lists both, saying the older one is saved for the Rumi team
+    And the Home count does not include the 4 days old recording
+    And no page error or 5xx happened
+
+  @NYU03 @draft
+  Scenario: Coach app v2: the old Observations pages send her to her own Observe, so no new recording is made without a visit
+    Given the teacher app v2 is off and the coach app v2 is on
+    And demo coach 03000000901 is signed in
+    When she opens /portal/leader/observations
+    Then /portal/leader/observations settles on /portal/coach
+    When she opens /portal/leader/observe/new
+    Then /portal/leader/observe/new settles on /portal/coach
+    And no page error or 5xx happened
