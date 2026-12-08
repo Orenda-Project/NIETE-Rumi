@@ -1832,6 +1832,18 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
   if (want('T98') && !seenIds.has('T98')) rec('T98', 'A child who keeps sending voice notes hears the "please type" line once a day', 'BLOCKED', { reason: 'training-fewer-bubbles.cjs did not reach it' }, 0);
   if (want('T99') && !seenIds.has('T99')) rec('T99', '"Not now" on the quiz offer is answered with a 👌', 'BLOCKED', { reason: 'training-fewer-bubbles.cjs did not reach it' }, 0);
 
+  // The web child quiz (training.feature's web-quiz and portal sections, bd-kbo9h0.31.19): the scenarios whose Then
+  // steps are the bot's /api/internal/wq answers are driven over HTTP against the lane's own bot; the rest are recorded
+  // BLOCKED with what the lane lacks (a browser, a portal page, a class list, a recording job). training-webquiz-api.cjs.
+  await require('../training-webquiz-api.cjs').run({ api, rec, want, sleep, dbJson, seenIds });
+  // fallbacks, one literal per @e2e id, so the coverage check (check-scenario-coverage.py) sees them
+  {
+    const WN = require('../training-webquiz-api.cjs').NAMES;
+    const wf = (id) => { if (want(id) && !seenIds.has(id)) rec(id, WN[id], 'BLOCKED', { reason: 'training-webquiz-api.cjs did not reach it' }, 0); };
+    // only the @e2e ones: the coverage check counts @e2e scenarios, so a literal for an @api/@web id would read as a stale id
+    wf('T694'); wf('T113'); wf('T114'); wf('T115'); wf('T116'); wf('T117');
+  }
+
 
   // ── appended by scaffold-driver.py --sync: these scenarios exist in the .feature
   //    but had no driver. Implement each one, then turn BLOCKED into V(...).
