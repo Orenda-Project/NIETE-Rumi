@@ -33,16 +33,16 @@
  * LANE DATA (bd-kbo9h0.31.7, ../niete_observe_lane.cjs): OBS16 empty roster · OBS17 a 20-teacher school · OBS76 a merged
  *   twin · OBS95/OBS103/OBS104 Bilal's plans on the lesson-plan list — seeded on the run's own database, taken back after.
  * BLOCKED, each with its evidence in the row: OBS13 (no refresh_on_back in the FICO Flow),
- * OBS22 (an unknown number gets an account before the gate), OBS24, OBS26/28 (no DB or Graph API fault lever), OBS30,
+ * OBS22 (an unknown number gets an account before the gate), OBS24, OBS26 (no DB fault lever),
  * OBS64's second half.
  *
  * Copy grounded in observe-strings.js (en) + observe-command.handler.js; screens confirmed by live probe. */
 const V = (c, ev) => [c ? 'PASS' : 'FAIL', ev];
+const short31 = (t) => String(t || '').replace(/\s+/g, ' ').slice(0, 240);
 const B = (reason) => ['BLOCKED', { reason }];
 // bd-q8wt5e.6.7: the lane's one fault lever, stack-control.faults (E2E_CASSETTE_FAULTS), scripts MODEL answers (asr, llm, tts)
 // only — OBS65/OBS66 use it on the report narrative. A database write and a Graph API send are not model answers.
 const FAULT_DB   = B('needs the coaching_sessions insert in observe-capture.service startFromAudio to fail; the lane has no database fault lever (stack-control.faults scripts only model answers: asr, llm, tts), and the run\'s database refuses no insert the capture makes');
-const FAULT_SEND = B('needs the teacher\'s report send (the invite template, or the image package inside her window) to be refused by WhatsApp; stack-control.faults scripts only model answers (asr, llm, tts), and the mock Graph API refuses only a media link on example.invalid or a message over a WhatsApp cap — the report goes as a template with no media link, or as an image uploaded by id');
 
 const DENIED = /school leaders|field officers|I'm here for you/i;                                 // S.role_denied
 const ENTRY  = /plan your visit|Plan my visit|Welcome to \/observe|how it works|record the lesson|Ready!|send me the recording/i;
@@ -189,6 +189,10 @@ exports.run = async ({ api, rec, want = () => true }) => {
     OBS29: 'A cancelled observation stays cancelled whichever old button is tapped',
     OBS30: "Reopening a cancelled observation's form names the real reason, once",
     OBS31: 'The FICO report total reflects the real 148-point maximum',
+    OBS28: 'A failed report send is surfaced to the coach with a retry',
+    OBS98: 'Every Section B move on the form says why the grader rated it that way',
+    OBS159: 'Choosing someone else after the report preview shows a new preview for that teacher',
+    OBS160: 'When WhatsApp refuses the list of my teachers, I am asked to type the details instead',
     OBS37: 'A classroom recording the coach already had analysed is not analysed again',
     OBS38: "The already-analysed reply is in the coach's own language, not the teacher's",
     OBS39: 'A recording whose earlier observation was cancelled is analysed normally',
@@ -217,7 +221,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
   const SCHED = ['OBS03', 'OBS04', 'OBS05', 'OBS19', 'OBS62', 'OBS63', 'OBS64'];
   const CHAIN = ['OBS07', 'OBS08', 'OBS09', 'OBS10', 'OBS11', 'OBS12', 'OBS14', 'OBS15', 'OBS18', 'OBS27', 'OBS31',
     'OBS37', 'OBS38', 'OBS40', 'OBS41', 'OBS42', 'OBS84', 'OBS99', 'OBS65', 'OBS66', 'OBS71', 'OBS72'];
-  const CANCEL = ['OBS23', 'OBS29', 'OBS30', 'OBS39'];
+  const CANCEL = ['OBS23', 'OBS29', 'OBS39'];   // OBS30 (a form SENT, then cancelled) is ../niete_observe_lane.cjs's
   const isFlow = (m) => !!(m && m.raw && m.raw.interactive && m.raw.interactive.type === 'flow');
   const isForm = (m) => isFlow(m) && /FICO/i.test(m.txt || '');
   const brief = (m) => ({ txt: (m.txt || '').slice(0, 500), btns: m.btns, img: m.img || undefined, doc: m.doc || undefined,
@@ -669,7 +673,24 @@ exports.run = async ({ api, rec, want = () => true }) => {
               const previewText = ((preview && preview.txt) || '') + ' ' + JSON.stringify((sent && sent.outcome) || '');
               const max = (previewText.match(/\/\s*(148|104)\b/) || [])[1];
               if (max) rr('OBS31', max === '148', { found: '/' + max, preview: previewText.slice(0, 400) });
-              else rb('OBS31', 'the report total is rendered INTO the report image; the preview caption carries no "x / max" to read, and the mock lane does not OCR images', { preview: (preview && preview.txt || '').slice(0, 300) });
+              else if (want('OBS31')) {
+                // bd-kbo9h0.31.22: the total is drawn INTO the image, so read it from the same renderer on the same session
+                // (stack-control.heroText → hero-report.service generateHeroReport, the call the preview made, its HTML
+                // stripped). The Given — every one of the 37 indicators scored — is read from the session's own scores.
+                const sid31 = (btnIdOf(preview, /^Send now$/) || '').replace(/^observe_send_confirm_/, '') || null;
+                const h31 = sid31 && SC65 && SC65.runDir() ? await SC65.heroText(sid31) : null;
+                const tot = h31 && h31.ok ? require('../niete_observe_report.cjs').reportTotal(h31.text) : null;
+                const row31 = sid31 ? await api.rows('coaching_sessions', { id: sid31 }) : null;
+                const ad31 = (row31 && row31.ok && row31.rows && row31.rows[0] && row31.rows[0].analysis_data) || {};
+                const sc31 = ad31.scores || {};
+                const ev31 = { sessionId: sid31, total: tot, framework: ad31.framework || null, rubric: ad31.rubric_version || (ad31.fico17_v6 ? 'fico17_v6' : null), via: 'hero-text re-render (the preview\'s own renderer)', overall_max_marks: sc31.overall_max_marks,
+                  sectionMaxes: Object.fromEntries(Object.entries(sc31).filter(([, v]) => v && typeof v === 'object' && 'max_marks' in v).map(([k, v]) => [k, v.max_marks])),
+                  heroHead: h31 && short31(h31.text), heroErr: h31 && !h31.ok ? (h31.err || h31.out) : undefined };
+                if (!tot) rb('OBS31', h31 && h31.ok ? 'the re-rendered report draws no "marks / max" under its headline' : 'the report could not be re-rendered as text: ' + JSON.stringify(ev31.heroErr || 'no session id on the Send now button').slice(0, 200), ev31);
+                else if (tot.max === 104) rr('OBS31', false, ev31);
+                else if (tot.max === 148) rr('OBS31', true, ev31);
+                else rb('OBS31', 'the Given is not met: the report draws ' + tot.marks + '/' + tot.max + ' — its maximum is the marks of the indicators this observation scored (analysis_data.scores.overall_max_marks ' + ev31.overall_max_marks + ', framework ' + ev31.framework + '); the lane\'s fixture lesson leaves most of the 37 indicators unscored (Section B unmeasured, the rest not evidenced), so a report of all 37 (max 148) is not made here. Neither the stale 104 nor 148 is drawn', ev31);
+              }
             }
             notReached(['OBS11', 'OBS12', 'OBS18', 'OBS31'], 'no "Send report" button after the debrief feedback: ' + JSON.stringify(after10.map(brief)).slice(0, 300));
 
@@ -744,8 +765,6 @@ exports.run = async ({ api, rec, want = () => true }) => {
           const flowAfter = (await collect(20000, isForm)).hit;
           rr('OBS29', taps.length > 0 && taps.every((t) => t.reply && /cancel/i.test(t.reply)) && !flowAfter,
             { cancel: cxTxt.slice(0, 300), taps, formAfterCancel: !!flowAfter });
-          rb('OBS30', 'needs a FICO form that was SENT before the cancel; the cancel here lands while the gate prompts are open, before any form exists. A form-then-cancel needs the cancel button on a message after the form, which the flow does not offer (the only cancel is on the capture ack).',
-            { cancel: cxTxt.slice(0, 200) });
           // ── OBS39 · the same recording after a cancel is analysed normally ──
           await api.freshReset();
           const again = await observeAndAnalyse(seed.schoolName, 'Ayesha Khan', 'hameeda_11min.m4a');
@@ -806,7 +825,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
   // the ids are literal first arguments here so check-scenario-coverage.py binds them to this driver
   const laneId = (id) => id;
   await require('../niete_observe_lane.cjs')({ api, want, rr, rb, visitMenu, toBrief, uploadAll, collect, isGate, isForm, brief, stackEnv,
-    ids: [laneId('OBS16'), laneId('OBS17'), laneId('OBS76'), laneId('OBS95'), laneId('OBS103'), laneId('OBS104')] });
+    ids: [laneId('OBS16'), laneId('OBS17'), laneId('OBS76'), laneId('OBS95'), laneId('OBS103'), laneId('OBS104'), laneId('OBS98'), laneId('OBS30')] });
 
   // ── unbound captures: each starts from a clean slate (resetObserve), so the duplicate guard never
   //    mistakes one scenario's fixture upload for another's ──
@@ -1349,7 +1368,6 @@ exports.run = async ({ api, rec, want = () => true }) => {
   const CALENDAR = 'the coach\'s invite is a Google Calendar event (observe-calendar.service: OBSERVE_CALENDAR_ENABLED + her coach_directory work_email). The lane sets neither and has no Calendar mock, so "one invite / moved / removed" cannot be observed; and the booking is made on the portal, which the lane does not run.';
   const OBSERVE2_FLOW = 'needs a step of the /observe2 field form or its check that ../niete_observe2_form.cjs does not drive yet: the form and the check are stored (fixtures/flows) and the emulator plays them (pickers included), so this scenario is unblocked by adding its walk there.';
   const OBSERVE2_SEALED = 'needs an /observe2 visit sealed and recorded into, then a step after it that ../niete_observe2_form.cjs does not drive: its form A is sealed and recorded (the check walked to the brief), so this scenario is unblocked by adding its step there, with the cassettes its model calls need.';
-  const LP_LIST = 'needs the lesson-plan step with plans listed for the observed teacher: the fixture teachers have no lesson plans and no Make my own plan, and the lane has no seed for one (the coaching_db/training_db tools seed the DRIVER\'s own rows only), so the capture gates are answered "No" and no plan list is ever sent.';
   // the id is a literal first argument on purpose: check-scenario-coverage.py reads recorded ids from the source
   const nb = (id, name, reason) => { if (want(id)) rec(id, name, 'BLOCKED', { reason }, 0); };
   nb('OBS77', 'A visit booked on the portal sends the coach the same invite and the teacher the same message as one booked in WhatsApp', CALENDAR + ' The teacher half is the same announce WhatsApp uses, driven by OBS62.');
@@ -1365,8 +1383,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
   nb('OBS93', 'The plan picker refuses what the reader cannot open', PORTAL + ' The refusal is the coach app\'s file picker.');
   nb('OBS94', 'A coach sends the observation with a plan the teacher made herself', PORTAL);
   nb('OBS96', 'A plan that finishes being read while the analysis runs still scores the lesson-plan part', PORTAL + ' It also needs the plan reader and the analysis to finish in a set order, which the lane cannot hold.');
-  nb('OBS98', 'Every Section B move on the form says why the grader rated it that way', 'Section B\'s per-move lines exist only when a lesson plan was graded (observe-draft.service composeEditableFidelity returns null without lesson_plan status ok), and the chain answers the lesson-plan gate "No": ' + LP_LIST);
-  nb('OBS102', "In Urdu, the observe messages never guess the coach's or the teacher's gender", 'needs the whole chain with the COACH in Urdu (register, start, debrief, send). The analysis, debrief-guide and coach-feedback prompts carry the coach\'s language, and the lane has cassettes only for the English coach\'s calls; an Urdu run would miss them and the lane makes no live paid calls. The Urdu strings are unit-pinned (tests/language/urdu-gender-neutral-copy.test.js).');
+  nb('OBS102', "In Urdu, the observe messages never guess the coach's or the teacher's gender", 'needs the whole chain driven a second time with the COACH in Urdu (register, start, debrief, send) — a walk this driver does not have — and its model answers recorded: the analysis, debrief-guide, coach-feedback and report-narrative prompts carry the coach\'s language, so none of the English chain\'s cassettes replay. The analysis alone is a ~62k-token Sonnet call (~$0.30 a recording, from the recorded English ones), over this lane\'s per-task recording budget. The Urdu strings are unit-pinned (tests/language/urdu-gender-neutral-copy.test.js).');
   nb('OBS119', 'A form opened before the parts changed keeps its own Part 2', OBSERVE2_FLOW);
   nb('OBS122', "After Part 2 the coach picks the lesson plan from the teacher's own plans", OBSERVE2_FLOW);
   nb('OBS123', 'A plan the teacher read in the app yesterday is in "Which plan?"', OBSERVE2_FLOW);
@@ -1397,8 +1414,6 @@ exports.run = async ({ api, rec, want = () => true }) => {
   nb('OBS155', 'My notes come with the "Record sealed" message, before I talk with the teacher', OBSERVE2_FLOW);
   nb('OBS157', 'The check\'s "Work on first" screen shows my notes, read-only, above the picks', OBSERVE2_FLOW);
   nb('OBS158', "The teacher's report names the thing I picked to work on first", OBSERVE2_SEALED);
-  nb('OBS159', 'Choosing someone else after the report preview shows a new preview for that teacher', 'tapping "Someone else" and picking Ayesha generates a second report preview in HER language (Urdu); that preview\'s model calls have no recorded cassette and the lane makes no live paid calls. The confirm\'s three buttons are checked by OBS99.');
-  nb('OBS160', 'When WhatsApp refuses the list of my teachers, I am asked to type the details instead', 'needs Meta to refuse an interactive list twice (500 #131000): the mock Graph API refuses only an unreachable media link, and stack-control.faults scripts vendor (model) answers, not Graph API sends.');
 
   // ── bd-kbo9h0.31.13: the field form and its check, driven on their stored Flow JSON (../niete_observe2_form.cjs). The ids are
   //    literal first arguments here so check-scenario-coverage.py binds them to this driver. ──
@@ -1411,7 +1426,11 @@ exports.run = async ({ api, rec, want = () => true }) => {
   rec('OBS22', '/observe before an account exists reports no account', 'BLOCKED', { reason:
     'unreachable from any client: text-message.handler.js:494-509 calls getOrCreateUser before the observe gate, which CREATES the account for an unknown number, so the gate sees user=null only when that lookup throws (a database outage). deny_no_user is an outage path, and the harness has no DB fault injection.' }, 0);
   rec('OBS26', 'A capture whose DB write fails reports a capture failure, not "no account"', ...FAULT_DB, 0);
-  rec('OBS28', 'A failed report send is surfaced to the coach with a retry', ...FAULT_SEND, 0);
+  // ── bd-kbo9h0.31.22: the report-send walks that need WhatsApp to refuse a send (the mock Graph API's /refuse lever), each on a
+  //    copy of the chain's finished observation (../niete_observe_send_levers.cjs). Literal ids for check-scenario-coverage.py. ──
+  const slId = (id) => id;
+  await require('../niete_observe_send_levers.cjs')({ api, want, rr, rb, collect, brief,
+    ids: [slId('OBS159'), slId('OBS160'), slId('OBS28')] });
   // OBS65/OBS66 are driven inside the chain (Send report with the narrative faulted twice, then Regenerate);
   // notReached above records them BLOCKED when the chain stops before Send report.
 

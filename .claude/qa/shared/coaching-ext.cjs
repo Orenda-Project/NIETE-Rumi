@@ -54,7 +54,9 @@ const RX = {
   notLessonPlan: /doesn'?t look like a lesson plan|not a lesson plan|isn'?t a lesson plan|منصوبے جیسا نہیں لگتا/i,
   noPlanAck    : /without the lesson plan|بغیر.*منصوبہ|منصوبے کے بغیر/i,
   reportReady  : /Observation Report is ready|رپورٹ تیار/i,
-  survey       : /Was this coaching report useful|کوچنگ رپورٹ .*مفید|مفید/i,
+  // the report survey: "Was this coaching report useful to you?" until bd-v0toag.79 (16 Oct), "What do you think of this
+  // report?" (Accurate / Not accurate) since — the walker must see either, or COA31 reads "no survey arrived"
+  survey       : /Was this coaching report useful|What do you think of this report|کوچنگ رپورٹ .*مفید|مفید|اس رپورٹ کے بارے میں آپ کی کیا رائے/i,
   complete     : /coaching session is complete|کوچنگ سیشن یہاں مکمل/i,
   commit       : /Will you commit|عہد کریں/i,
   quizOffer    : /quiz for your (class|students)|make a quiz|کوئز/i,
@@ -337,8 +339,14 @@ module.exports.run = async function runExt(ctx) {
     const iSurvey = idx(RX.survey, Math.max(iReport, 0)); const nSurvey = rows.filter((r) => RX.survey.test(r.txt || '')).length;
     const iComplete = idx(RX.complete, Math.max(iReport, 0));
     const iQuiz = idx(RX.quizOffer, Math.max(iReport, 0));
-    set('COA31', ...(iSurvey >= 0 ? V(iDebrief >= 0 && iSurvey > iDebrief && (iComplete < 0 || iSurvey < iComplete) && nSurvey === 1,
-        { reportIdx: iReport, debriefAudioIdx: iDebrief, surveyIdx: iSurvey, completeIdx: iComplete, surveyCount: nSurvey, survey: short(rows[iSurvey].txt, 120), btns: rows[iSurvey].btns })
+    // The Then quotes the survey ("Was this coaching report useful to you?" with a yes and a no button): judged as written,
+    // so the copy bd-v0toag.79 brought in (Accurate / Not accurate) is a FAIL with the drift named, for the spec owner.
+    const SPEC_SURVEY = 'Was this coaching report useful to you?';
+    const surveyCopy = iSurvey >= 0 && String(rows[iSurvey].txt || '').trim() === SPEC_SURVEY;
+    set('COA31', ...(iSurvey >= 0 ? V(iDebrief >= 0 && iSurvey > iDebrief && (iComplete < 0 || iSurvey < iComplete) && nSurvey === 1 && surveyCopy,
+        { reportIdx: iReport, debriefAudioIdx: iDebrief, surveyIdx: iSurvey, completeIdx: iComplete, surveyCount: nSurvey, survey: short(rows[iSurvey].txt, 120), btns: rows[iSurvey].btns,
+          orderOk: iDebrief >= 0 && iSurvey > iDebrief && (iComplete < 0 || iSurvey < iComplete) && nSurvey === 1, surveyCopyAsSpec: surveyCopy,
+          drift: surveyCopy ? undefined : 'the survey reads "' + short(rows[iSurvey].txt, 60) + '" (bd-v0toag.79, 16 Oct), not the spec\'s "' + SPEC_SURVEY + '"' })
       : B('no "was this useful?" survey arrived in run 1', { rowsAfterReport: rows.slice(iReport).map((r) => short(r.txt, 60)) })));
     const comp = iComplete >= 0 ? rows[iComplete] : null;
     const separateComplete = rows.filter((r) => RX.complete.test(r.txt || '') && !RX.commit.test(r.txt || '')).length;
