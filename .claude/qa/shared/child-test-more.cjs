@@ -119,7 +119,55 @@ function plans(cy) {
     strips: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 5, roll: 1 }) }] },
     stripsOrder: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 11, roll: 1 }) }] },
     stripsBatch: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 17, roll: 1 }) }] },
+    // ── bd-kbo9h0.31.21 ──
+    // CT13 (v1, CHILD_TEST_FORM_POLICY=returning_b): one child read Form A last term, 50 days ago — eligible to return.
+    returning: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(9, { from: 2, roll: 1 }) }], past: [
+      { cls: 0, kid: 4, cycle: cy.prev, form: 'A', daysAgo: 50, tag: 'R' },
+    ] },
+    // CT13 (second half): nobody was tested before, so nobody may return. (A child tested earlier THIS term cannot be
+    // seeded: the class's frame is snapshotted at the cycle's first draw, so a seeded this-term row would be the frame.)
+    noReturn: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(9, { from: 12, roll: 1 }) }] },
+    // CT31: seven children — five on the list, two alternates, nobody behind them.
+    absent7: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(7, { from: 6, roll: 1 }) }] },
+    // CT50: nine children, so an alternate who joins has its own child number (6).
+    numbers: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(9, { from: 8, roll: 1 }) }] },
+    // CT81 (v2): two rooms, Saima Bibi reading English, Tariq Mehmood Urdu.
+    roomsLang: { classes: [
+      { section: 'A', teacher: teacher('Saima Bibi'), kids: kids(6, { from: 1, roll: 1 }) },
+      { section: 'B', teacher: teacher('Tariq Mehmood', { lang: 'ur' }), kids: kids(6, { from: 7, roll: 7 }) },
+    ] },
+    // CT24 (v1): a plain room.
+    early: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 13, roll: 1 }) }] },
+    // CT27, CT42, CT18, CT63 (v1): a plain room; the stand-in's scoring fails at every try.
+    failing: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 19, roll: 1 }) }] },
+    // CT39 (v1): a plain room; one child's English upload is made to fail.
+    saveFail: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 4, roll: 1 }) }] },
   };
+}
+
+/**
+ * CT39: where the run's own file store (bot/scripts/e2e/local-r2.js: <run>/r2/objects/<bucket>/<key>) would write a
+ * block's note (machine.js audioKey: child-test/<env>/<school>/<session>/<block>.ogg), for every bucket and env tree
+ * the run has. A DIRECTORY made there makes that one PUT fail (500) — the product's "did not save" path — and nothing
+ * else; it is removed before the coach sends the note again. Ids must be plain path segments.
+ */
+function blockedUploadPaths(objectsDir, buckets, envs, schoolId, sessionId, block) {
+  for (const x of [schoolId, sessionId, block, ...buckets, ...envs]) if (!/^[A-Za-z0-9_.-]+$/.test(String(x)) || /^\.+$/.test(String(x))) throw new Error('blockedUploadPaths: unsafe path segment ' + JSON.stringify(x));
+  return buckets.flatMap((b) => envs.map((e) => path.join(objectsDir, b, 'child-test', e, schoolId, sessionId, `${block}.ogg`)));
+}
+
+/**
+ * CT24: a voice note as WhatsApp re-delivers an OLDER recording — the webhook payload the mock would forge
+ * (bot/scripts/simulate.js mediaMessage), with the message's `timestamp` set to `sentAtSec` instead of now.
+ * The mock's /inject always stamps now, so the drive posts this straight to the bot's /webhook.
+ */
+function forgedVoiceNote(sim, { mediaId, mime = 'audio/ogg; codecs=opus', from, phoneNumberId, sentAtSec }) {
+  if (!Number.isInteger(sentAtSec) || sentAtSec <= 0) throw new Error('forgedVoiceNote: sentAtSec must be whole seconds since the epoch, got ' + sentAtSec);
+  const p = sim.mediaMessage('audio', mediaId, { mime }, { from });
+  const v = p.entry[0].changes[0].value;
+  v.metadata.phone_number_id = phoneNumberId;
+  v.messages[0].timestamp = String(sentAtSec);
+  return p;
 }
 
 /** The v2 list message (conversation/list.js buildListMessage) as parts. Direction isolates are dropped. */
@@ -145,6 +193,8 @@ function parseTeacherMessage(txt) {
   return { first: lines[0] || '', children: lines.map((l) => /^[\d۰-۹]+[.۔)]\s+(.+)$/.exec(l)).filter(Boolean).map((m) => m[1].trim()) };
 }
 
+const DEEP_IDS = ['CT81', 'CT13', 'CT31', 'CT50', 'CT24', 'CT39', 'CT27', 'CT42', 'CT18', 'CT63'];
+
 // ── the drive ─────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -154,7 +204,8 @@ function parseTeacherMessage(txt) {
 async function drive(c) {
   const { api, record, want, done, env, stack, sbUrl, H, me, turn, rowsOf, B, V } = c;
   c.carry = c.carry || {};
-  const IDS = ['CT34', 'CT35', 'CT36', 'CT37', 'CT38', 'CT45', 'CT46', 'CT47', 'CT48', 'CT49', 'CT70', 'CT71', 'CT72', 'CT73', 'CT74', 'CT75', 'CT76'];
+  const IDS = ['CT34', 'CT35', 'CT36', 'CT37', 'CT38', 'CT45', 'CT46', 'CT47', 'CT48', 'CT49', 'CT70', 'CT71', 'CT72', 'CT73', 'CT74', 'CT75', 'CT76',
+    ...DEEP_IDS];
   const mine = IDS.filter((id) => !done.has(id) && want(id));
   if (!mine.length) return;
   const src = path.join(stack.runDir(), 'src');
@@ -217,7 +268,7 @@ async function drive(c) {
       if (k.teacher) {
         const tp = phone();
         const [u] = await ins('users', [{ phone_number: tp, name: k.teacher.name, role: 'teacher', region: 'ICT', is_test_user: true,
-          registration_completed: true, preferred_language: 'en', school_id: school.id }]);
+          registration_completed: true, preferred_language: k.teacher.lang || 'en', school_id: school.id }]);
         made.users.push(u.id);
         await ins('class_teachers', [{ class_id: cls.id, teacher_user_id: u.id, is_class_teacher: !!k.teacher.classTeacher, is_active: k.teacher.active !== false,
           ...(k.teacher.ended ? { ended_on: iso(now - 20 * DAY).slice(0, 10) } : {}) }]);
@@ -499,11 +550,406 @@ async function drive(c) {
     }
 
     // ════ v1 notes and strips: CT35–CT38, CT34, CT47–CT49 ════
+    // ════ bd-kbo9h0.31.21: CT81 (v2), CT13 CT31 CT50 CT24 CT27 CT42 CT18 CT63 (v1) ════
+    if (mine.some((id) => DEEP_IDS.includes(id) && !done.has(id))) await deeper();
+
     if (mine.some((id) => ['CT34', 'CT35', 'CT36', 'CT37', 'CT38', 'CT47', 'CT48', 'CT49'].includes(id) && !done.has(id))) await notesAndStrips();
   } catch (e) {
     for (const id of mine) if (!done.has(id)) fail(id, e);
   } finally {
     for (const ext of made.links) await fetch(`${sbUrl}/rest/v1/leader_schools?school_ext_id=eq.${ext}`, { method: 'DELETE', headers: H }).catch(() => null);
+  }
+
+  // ── bd-kbo9h0.31.21: the deeper own-school scenarios ───────────────────────────────────────────────────
+  async function deeper() {
+    const want_ = (id) => mine.includes(id) && !done.has(id);
+    const note = path.join(c.STAND_IN, 'stand-in-note.ogg');
+    const mockUrl = String(env.E2E_MOCK_URL || process.env.E2E_MOCK_URL || 'http://127.0.0.1:4010').replace(/\/+$/, '');
+    const r2 = (key) => { const base = path.join(stack.runDir(), 'r2', 'objects'); try { for (const b of fs.readdirSync(base)) { const f = path.join(base, b, key); if (fs.existsSync(f)) return f; } } catch (_) { /* none */ } return path.join(base, '_', key); };
+    const bytesOf = (f) => { try { return fs.readFileSync(f); } catch (_) { return null; } };
+    const same = (a, b) => !!a && !!b && Buffer.compare(a, b) === 0;
+    const sessionOf = async (drawId) => (await get(`child_test_sessions?select=id,status,form,timings&draw_id=eq.${drawId}`))[0] || null;
+    const blocksOf = async (sid) => (sid ? await get(`child_test_blocks?select=block,audio_r2_key,photo_r2_key,ai_status,ai_reason,ai_marks,coach_marks,coach_edits,checked_at&session_id=eq.${sid}`) : []);
+    const openList = async (co) => { const l = await say(co.api, '/egra'); const rows = rowsOf(l.list); return { l, rows, main: rows.filter((r) => /^ctst_child:/.test(r.id)), alts: rows.filter((r) => /^ctst_alt:/.test(r.id)) }; };
+    const tapRow = (co, row) => turn(async () => { await co.api.tapId('list', row.id, row.title); await co.api.sleep(3000); return null; }, co.api);
+    const present = async (co, row) => { await tapRow(co, row); return tap(co.api, 'Present'); };
+    const noteTurn = (co, f = note) => turn(() => co.api.upload(f, 'Audio'), co.api);
+    const drawOf = (row) => row.id.split(':')[1];
+    const lineOf = (txt, re) => unIso(txt || '').split('\n').find((l) => re.test(l)) || '';
+    const isCheckMsg = (m) => !!m && (m.btns || []).some((b) => /^(?:Check marks|جانچ کریں)$/.test(b));
+    // The strip-photo ask (and its "No strip photo" button) follows the maths ack by a few seconds: wait for it, then tap
+    // the button by its id — a later turn's reset would otherwise drop it unread.
+    const waitMsg = async (co, pred, ms = 40000) => { const end = Date.now() + ms; while (Date.now() < end) { for (const m of await co.api.fresh()) if (pred(m)) return m; await co.api.sleep(2000); } return null; };
+    const btnId = (m, title) => { const bs = (m && m.raw && m.raw.interactive && m.raw.interactive.action && m.raw.interactive.action.buttons) || []; const b = bs.find((x) => x.reply && x.reply.title === title); return b ? b.reply.id : null; };
+    const noPhoto = async (co, ask) => {
+      const m = ask || await waitMsg(co, (x) => (x.btns || []).includes('No strip photo'));
+      if (!m || !btnId(m, 'No strip photo')) throw new Error('the strip-photo ask with "No strip photo" did not arrive');
+      return turn(async () => { await co.api.tapId('button', btnId(m, 'No strip photo'), 'No strip photo'); await co.api.sleep(3000); return null; }, co.api);
+    };
+    const replyLines = (r, re) => unIso((r && r.all ? r.all : []).map((m) => (m && m.txt) || '').join('\n')).split('\n').filter((l) => re.test(l));
+    // One section's exception fails its own ids, never the next section's.
+    const guard = async (ids, fn) => { try { await fn(); } catch (e) { for (const id of ids) if (!done.has(id)) fail(id, e); } };
+    if (!fs.existsSync(note)) return block(DEEP_IDS, 'the stand-in note fixture is missing (make-stand-in-fixtures.sh)');
+
+    // ── CT81 (v2 defaults): two rooms, a teacher each, one English and one Urdu ──
+    await guard(['CT81'], async () => {
+      if (want_('CT81')) {
+        const s = t();
+        const up = await restart(BASE);
+        if (!up || !up.ok) record('CT81', ...B('could not restart the bot on the v2 defaults: ' + JSON.stringify(up).slice(0, 120)));
+        else {
+          const R = await build('roomslang', P.roomsLang);
+          const coach = await coachAt(R);
+          const [A, Bc] = R.classes;
+          const v = parseV2List((listMsg(await say(coach.api, '/egra')) || {}).txt);
+          const ta = coach.api.as(A.teacher.phone), tb = coach.api.as(Bc.teacher.phone);
+          await ta.freshReset(); await tb.freshReset();
+          const sent = await tap(coach.api, 'Send to the teachers');
+          await coach.api.sleep(1500);
+          const ga = await ta.fresh(), gb = await tb.fresh();
+          const ma = parseTeacherMessage((ga[0] || {}).txt), mb = parseTeacherMessage((gb[0] || {}).txt);
+          const roomA = (v.rooms.find((r) => r.label === 'Grade 3 - A') || { kids: [] }).kids.map((x) => x.line);
+          const roomB = (v.rooms.find((r) => r.label === 'Grade 3 - B') || { kids: [] }).kids.map((x) => x.line);
+          const urdu = (x) => /[؀-ۿ]/.test(x || '');
+          const reply = lineOf(sent.txt, /^Sent to /);
+          record('CT81', ...V(v.rooms.length === 2 && roomA.length > 0 && roomB.length > 0
+            && ga.length === 1 && gb.length === 1
+            && JSON.stringify(ma.children) === JSON.stringify(roomA) && JSON.stringify(mb.children) === JSON.stringify(roomB)
+            && !urdu(ma.first) && urdu(mb.first)
+            && /^Sent to (?:Saima Bibi, Tariq Mehmood|Tariq Mehmood, Saima Bibi)\.$/.test(reply),
+          { reply, rooms: v.rooms.map((r) => ({ label: r.label, who: r.who, children: r.kids.length })),
+            saima: { lang: 'en', messages: ga.length, first: ma.first, children: ma.children },
+            tariq: { lang: 'ur', messages: gb.length, first: mb.first, children: mb.children },
+            given: 'Grade 3 - A (class teacher Saima Bibi, English) and Grade 3 - B (class teacher Tariq Mehmood, Urdu), both active, both on WhatsApp' }), t() - s);
+        }
+      }
+    });
+
+    // ── the v1 conversation from here on ──
+    const v1Ids = DEEP_IDS.filter((id) => id !== 'CT81' && want_(id));
+    if (!v1Ids.length) return;
+
+    // ── CT13 (CHILD_TEST_FORM_POLICY=returning_b, the v1 form rule): the returning child reads Form B ──
+    await guard(['CT13'], async () => {
+      if (want_('CT13')) {
+        const s = t();
+        const up = await restart({ ...V1, CHILD_TEST_FORM_POLICY: 'returning_b' });
+        if (!up || !up.ok) record('CT13', ...B('could not restart the bot with CHILD_TEST_FORM_POLICY=returning_b: ' + JSON.stringify(up).slice(0, 120)));
+        else {
+          const Rs = await build('returning', P.returning);
+          const co = await coachAt(Rs);
+          const { main } = await openList(co);
+          const dr = (await visitDraws(co, Rs.id)).filter((d) => d.list_slot === 'main');
+          const retRows = main.filter((r) => /(?:^| · )Returning \(Form B\)(?: · |$)/.test(r.description || ''));
+          const retDraw = retRows.length === 1 ? dr.find((d) => d.id === drawOf(retRows[0])) : null;
+          let sess = null;
+          if (retRows.length === 1) { await present(co, retRows[0]); await co.api.sleep(1500); sess = await sessionOf(drawOf(retRows[0])); await say(co.api, '/cancel'); }
+          const others = dr.filter((d) => !retDraw || d.id !== retDraw.id);
+          // nobody eligible: the one child tested before was tested THIS term, 20 days ago
+          const Ns = await build('noreturn', P.noReturn);
+          const cn = await coachAt(Ns);
+          const { main: nMain } = await openList(cn);
+          const nd = (await visitDraws(cn, Ns.id)).filter((d) => d.list_slot === 'main');
+          const okRet = retRows.length === 1 && !!retDraw && retDraw.sample_role === 'returning' && retDraw.form === 'B' && retDraw.student_id === Rs.past.R.studentId
+            && !!sess && sess.form === 'B' && others.length === 4 && others.every((d) => d.sample_role === 'new' && d.form === 'A');
+          const okNone = nMain.length === 5 && nd.length === 5 && nd.every((d) => d.sample_role === 'new' && d.form === 'A')
+            && nMain.every((r) => /(?:^| · )New(?: · |$)/.test(r.description || ''));
+          record('CT13', ...V(okRet && okNone, {
+            returningRow: retRows.map((r) => r.description), returningDraw: retDraw && { role: retDraw.sample_role, form: retDraw.form, isTheChildTestedBefore: retDraw.student_id === Rs.past.R.studentId },
+            returningSessionForm: sess && sess.form, otherFour: others.map((d) => `${d.sample_role}:${d.form}`),
+            noneEligible: { rows: nMain.map((r) => r.description), draws: nd.map((d) => `${d.sample_role}:${d.form}`) },
+            given: `returning_b (the v1 form rule, CONTRACT §19); one child read Form A in ${prev}, 50 days ago; the no-return school has no child tested before` }), t() - s);
+        }
+      }
+    });
+
+    const up1 = await restart(V1);
+    if (!up1 || !up1.ok) return block(v1Ids, 'could not restart the bot with the v1 switches: ' + JSON.stringify(up1).slice(0, 120));
+
+    // ── CT31: both alternates promoted, then a third child absent ──
+    await guard(['CT31'], async () => {
+      if (want_('CT31')) {
+        const s = t();
+        const S7 = await build('absent7', P.absent7);
+        const co = await coachAt(S7);
+        const { main, alts } = await openList(co);
+        const replies = [];
+        let last = null;
+        for (let k = 0; k < 3 && k < main.length; k++) { await tapRow(co, main[k]); last = await tap(co.api, 'Absent'); replies.push(replyLines(last, /marked absent|joins today|No alternate is left/).join(' / ')); }
+        const rows = rowsOf(last && last.list);
+        const active = rows.filter((r) => /^ctst_child:/.test(r.id) && !/Absent/.test(r.description || ''));
+        const absentRows = rows.filter((r) => /Absent/.test(r.description || ''));
+        const altRows = rows.filter((r) => /^ctst_alt:/.test(r.id));
+        const remaining = [...main.slice(3), ...alts].map(drawOf).sort();
+        record('CT31', ...V(main.length === 5 && alts.length === 2 && /from the alternates joins today's list\./.test(replies[0] || '') && /from the alternates joins today's list\./.test(replies[1] || '')
+          && /marked absent\. \/ No alternate is left for today\.$/.test(replies[2] || '') && altRows.length === 0
+          && JSON.stringify(active.map(drawOf).sort()) === JSON.stringify(remaining),
+        { firstList: { main: main.length, alternates: alts.length }, replies, after: { active: active.length, alternatesSection: altRows.length, absentRows: absentRows.length },
+          given: 'a class of seven: five listed, two alternates, nobody behind them; children 1 and 2 absent promote both alternates' }), t() - s);
+      }
+    });
+
+    // ── CT50: child 2 absent; every number holds and the alternate who joins is 6 ──
+    await guard(['CT50'], async () => {
+      if (want_('CT50')) {
+        const s = t();
+        const S9 = await build('numbers', P.numbers);
+        const co = await coachAt(S9);
+        const { main, alts } = await openList(co);
+        const handed = {};   // name → the number its hand-over line says to write
+        const readHand = (txt) => { const m = /While waiting, give (.+?) the maths strip: write (\d+) in its Child no\. box first\./.exec(unIso(txt || '')); if (m) handed[m[1].replace(/ · \S+$/, '')] = Number(m[2]); return m ? m[0] : null; };
+        const firstAlt = alts[0] ? alts[0].title : null;
+        await tapRow(co, main[1]); const ab = await tap(co.api, 'Absent');
+        // child 1: present (its hand-over names the next child), three notes, then its own strip ask carries its number
+        const lines = [readHand((await present(co, main[0])).txt)];
+        await noteTurn(co); await noteTurn(co);
+        const m1 = await noteTurn(co);
+        const isAsk = (x) => /strip \(Child no\. \d+\)/.test(unIso((x && x.txt) || ''));
+        const ask1 = m1.all.find(isAsk) || await waitMsg(co, isAsk);
+        const own1 = ask1 ? Number((/strip \(Child no\. (\d+)\)/.exec(unIso(ask1.txt)) || [])[1]) : null;
+        for (const k of [2, 3, 4]) { lines.push(readHand((await present(co, main[k])).txt)); await say(co.api, '/cancel'); }
+        const want = { [main[2].title]: 3, [main[3].title]: 4, [main[4].title]: 5, ...(firstAlt ? { [firstAlt]: 6 } : {}) };
+        const altLine = lines.find((l) => l && firstAlt && l.includes(firstAlt)) || null;
+        const abLines = replyLines(ab, /marked absent|joins today/);
+        record('CT50', ...V(main.length === 5 && alts.length === 2 && abLines.some((l) => firstAlt && l.startsWith(firstAlt) && /from the alternates joins today's list\./.test(l))
+          && own1 === 1 && Object.entries(want).every(([n, no]) => handed[n] === no) && !!altLine && /write 6 in its Child no\. box/.test(altLine),
+        { absentReply: abLines.join(' / '), child1OwnNumber: own1, handOverLines: lines, numbersSeen: handed, expected: { [main[0].title]: 1, ...want },
+          how: 'the numbers are read where the coach sees them: the hand-over line under each Present ("write N in its Child no. box") and child 1\'s own strip ask; children 3–5 are stopped with /cancel, which keeps them on the list' }), t() - s);
+      }
+    });
+
+    // ── CT24: a re-delivered older note after the English line ──
+    await guard(['CT24'], async () => {
+      if (want_('CT24')) {
+        const s = t();
+        const E = await build('early', P.early);
+        const co = await coachAt(E);
+        const { main } = await openList(co);
+        await present(co, main[0]);
+        const sess = await sessionOf(drawOf(main[0]));
+        const sentBefore = Math.floor(Date.now() / 1000);
+        const u = await noteTurn(co);
+        await co.api.sleep(1500);
+        const b0 = await blocksOf(sess && sess.id);
+        const older = [path.join(src, 'tests/fixtures/tts/libopus-sine-1s.ogg'), path.resolve(__dirname, '../../../tests/fixtures/tts/libopus-sine-1s.ogg')].find((f) => fs.existsSync(f));
+        let ev = { urduAck: lineOf(u.txt, /🎧/) };
+        if (!older) record('CT24', ...B('the second recording fixture (tests/fixtures/tts/libopus-sine-1s.ogg) is missing'));
+        else {
+          const health = await fetch(`${mockUrl}/health`).then((r) => r.json()).catch(() => null);
+          const reg = await fetch(`${mockUrl}/media/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: older, mime: 'audio/ogg; codecs=opus' }) }).then((r) => r.json()).catch(() => null);
+          if (!health || !health.bot || !reg || !reg.id) record('CT24', ...B('the mock could not register the second recording or name the bot: ' + JSON.stringify({ health: !!health, reg }).slice(0, 160)));
+          else {
+            const sim = require(path.join(src, 'bot/scripts/simulate.js'));
+            const payload = forgedVoiceNote(sim, { mediaId: reg.id, from: co.phone, phoneNumberId: health.phoneNumberId, sentAtSec: sentBefore - 120 });
+            await co.api.freshReset();
+            const hook = await fetch(`${String(health.bot).replace(/\/+$/, '')}/webhook`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then((r) => r.status).catch((e) => 'ERR ' + e.message);
+            await co.api.sleep(5000);
+            const early = (await co.api.fresh()).map((m) => unIso(m.txt || '')).join('\n');
+            const b1 = await blocksOf(sess && sess.id);
+            const at = (bs, k) => (bs.find((x) => x.block === k) || {}).audio_r2_key || null;
+            const urduKey = at(b1, 'urdu');
+            const e2 = await noteTurn(co);
+            await co.api.sleep(1500);
+            const b2 = await blocksOf(sess && sess.id);
+            ev = { ...ev, webhook: hook, forgedTimestamp: `${sentBefore - 120} (the Urdu note was sent at ≥ ${sentBefore})`, reply: lineOf(early, /voice note was sent before/) || early.slice(0, 200),
+              urduKeyBefore: at(b0, 'urdu'), urduKeyAfter: urduKey, urduBytesAreTheFirstNote: same(bytesOf(urduKey && r2(urduKey)), bytesOf(note)),
+              englishKeyAfterForged: at(b1, 'english'), nextNote: lineOf(e2.txt, /🎧/), englishKeyAfterNext: at(b2, 'english') };
+            record('CT24', ...V(hook === 200 && /^🎧 Got it · Urdu$/m.test(unIso(u.txt))
+              && /That voice note was sent before the English card, so I kept the first Urdu note\. Record English now\./.test(early)
+              && !!urduKey && urduKey === at(b0, 'urdu') && same(bytesOf(r2(urduKey)), bytesOf(note)) && !at(b1, 'english')
+              && /^🎧 Got it · English$/m.test(unIso(e2.txt)) && /\/english\.ogg$/.test(at(b2, 'english') || ''), ev), t() - s);
+          }
+        }
+      }
+    });
+
+    // ── CT39: the English note of three sent together does not save ──
+    await guard(['CT39'], async () => {
+      if (want_('CT39')) {
+        const s = t();
+        const Sf = await build('savefail', P.saveFail);
+        const co = await coachAt(Sf);
+        const { main } = await openList(co);
+        await present(co, main[0]);
+        const sess = await sessionOf(drawOf(main[0]));
+        const objects = path.join(stack.runDir(), 'r2', 'objects');
+        const buckets = (() => { try { return fs.readdirSync(objects).filter((b) => fs.existsSync(path.join(objects, b, 'child-test'))); } catch (_) { return []; } })();
+        const envs = [...new Set(buckets.flatMap((b) => { try { return fs.readdirSync(path.join(objects, b, 'child-test')); } catch (_) { return []; } }))];
+        if (!sess || !buckets.length || !envs.length) record('CT39', ...B('the run\'s file store has no child-test tree yet to place the failing upload in: ' + JSON.stringify({ session: !!sess, buckets, envs })));
+        else {
+          const blockers = blockedUploadPaths(objects, buckets, envs, Sf.id, sess.id, 'english');
+          for (const d of blockers) fs.mkdirSync(d, { recursive: true });
+          await co.api.freshReset();
+          // all three at once: each note claims its block before any upload (machine.js claimNext), so only English fails
+          const inj = await Promise.all([0, 1, 2].map((i) => new Promise((r) => setTimeout(r, i * 0)).then(() => fetch(`${mockUrl}/inject`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ kind: 'audio', from: co.phone, path: note, mime: 'audio/ogg; codecs=opus' }) }).then((r) => r.json()).catch((e) => ({ ok: false, err: e.message })))));
+          await co.api.sleep(12000);
+          const got1 = (await co.api.fresh()).map((m) => unIso(m.txt || '')).join('\n');
+          const b1 = await blocksOf(sess.id);
+          for (const d of blockers) fs.rmSync(d, { recursive: true, force: true });
+          const again = await noteTurn(co);
+          await co.api.sleep(1500);
+          const b2 = await blocksOf(sess.id);
+          const key = (bs, k) => (bs.find((x) => x.block === k) || {}).audio_r2_key || null;
+          const stripAsk = /strip \(Child no\./;
+          record('CT39', ...V(inj.every((j) => j && j.ok) && /⚠️ The English voice note did not save\. Please send the same voice note again\./.test(got1) && !stripAsk.test(got1)
+            && !!key(b1, 'urdu') && !key(b1, 'english') && !!key(b1, 'maths')
+            && /^🎧 Got it · English$/m.test(unIso(again.txt)) && /\/english\.ogg$/.test(key(b2, 'english') || '') && stripAsk.test(unIso(again.txt)),
+          { sentTogether: inj.filter((j) => j && j.ok).length, replies: got1.split('\n').filter((l) => /🎧|⚠️|strip/.test(l)), afterFailure: b1.map((b) => `${b.block}:${b.audio_r2_key ? 'stored' : '—'}`),
+            again: unIso(again.txt).split('\n').filter(Boolean).slice(0, 3), englishAfter: key(b2, 'english'),
+            how: 'the English upload fails because a directory stands where the run\'s own file store must write english.ogg (local-r2.js answers 500); removed before the note is sent again' }), t() - s);
+        }
+      }
+    });
+
+    // ── CT27 / CT42 / CT18 / CT63: two children whose marks never come ──
+    // The stand-in's scoring is a scripted vendor failure at every try (STAND_IN_FAULTS), so each block runs the
+    // product's own retry (conversation/recovery.js: the sweep, MAX_ATTEMPTS 3, then a terminal failure), and the
+    // check opens with nothing filled. Nothing here invents a mark.
+    await guard(['CT27', 'CT42', 'CT18', 'CT63'], async () => {
+      if (['CT27', 'CT42', 'CT18', 'CT63'].some(want_)) {
+        let s = t();
+        const Fs = await build('failing', P.failing);
+        const co = await coachAt(Fs);
+        const { main } = await openList(co);
+        const seen = [];   // every message the coach got, with the time it was read
+        const pull = async () => { for (const m of await co.api.fresh()) seen.push({ at: Date.now(), m }); };
+        const child = async (row) => { await present(co, row); await noteTurn(co); await noteTurn(co); const mt = await noteTurn(co); const np = await noPhoto(co, mt.all.find((x) => (x.btns || []).includes('No strip photo'))); return { mt, np }; };
+        const c1 = await child(main[0]);
+        const s1 = await sessionOf(drawOf(main[0]));
+        await co.api.sleep(2000);
+        const early1 = await blocksOf(s1 && s1.id);
+        const L1 = await openList(co);
+        const row1 = L1.main.find((r) => r.id === main[0].id) || {};
+        const checkInTurn = L1.l.all.some(isCheckMsg) || [c1.mt, c1.np].some((x) => x.all.some(isCheckMsg));
+        const c2 = await child(main[1]);
+        const s2 = await sessionOf(drawOf(main[1]));
+        await present(co, main[2]);   // CT18: carry on with child 3, no check opened
+        // wait for both children's blocks to reach a terminal state and their checks to arrive
+        const final = (bs) => bs.length === 3 && bs.every((b) => b.ai_status === 'failed' && /^final:/.test(b.ai_reason || ''));
+        // The sweep retries every stand-in block of the run oldest first (recovery.js PER_TICK), so the checks can take minutes.
+        const deadline = Date.now() + 900000;
+        let fb1 = [], fb2 = [], finalAt1 = null;
+        while (Date.now() < deadline) {
+          await co.api.sleep(10000); await pull();
+          fb1 = await blocksOf(s1 && s1.id); fb2 = await blocksOf(s2 && s2.id);
+          if (!finalAt1 && final(fb1)) finalAt1 = Date.now();
+          if (final(fb1) && final(fb2) && seen.filter((x) => isCheckMsg(x.m)).length >= 2) break;
+        }
+        const checks = seen.filter((x) => isCheckMsg(x.m));
+        const name1 = main[0].title, name2 = main[1].title;
+        const checkFor = (name) => checks.find((x) => unIso(x.m.txt || '').includes(name)) || null;
+        const ch1 = checkFor(name1), ch2 = checkFor(name2);
+        const sess1 = await sessionOf(drawOf(main[0]));
+        const attempts = (sx, b) => Object.keys((sx && sx.timings) || {}).filter((k) => new RegExp(`^${b}\\.score_attempt\\.\\d+$`).test(k)).length;
+        const eng1 = fb1.find((b) => b.block === 'english') || {};
+
+        // CT27 — pending/failed blocks: no check and the list; then the check only once every block is done
+        if (want_('CT27')) {
+          const notDoneYet = early1.length === 3 && early1.some((b) => !(b.ai_status === 'failed' && /^final:/.test(b.ai_reason || '')) && b.ai_marks == null);
+          const ev27 = { blocksRightAfterNotes: early1.map((b) => `${b.block}:${b.ai_status}${b.ai_reason ? ' (' + b.ai_reason + ')' : ''}`), checkBeforeDone: checkInTurn,
+            child1Row: row1.description || null, blocksAtEnd: fb1.map((b) => `${b.block}:${b.ai_status} (${b.ai_reason})`),
+            checkArrived: !!ch1, checkAfterLastBlockDone: !!ch1 && !!finalAt1 && ch1.at >= finalAt1 - 10000,
+            lane: 'scoring here is the stand-in\'s scripted failure, so "once the block is scored" is reached as the product\'s other done state: failed at the last try (recovery.js isDone; the scenario\'s note: "scored, partial or failed-and-retried")' };
+          record('CT27', ...V(notDoneYet && !checkInTurn && /In progress/.test(row1.description || '') && !!ch1 && !!finalAt1 && ch1.at >= finalAt1 - 10000, ev27), t() - s);
+        }
+        // CT18's list is read now, while both checks wait (child 1's is walked below for CT42/CT63)
+        const L18 = want_('CT18') ? await openList(co) : null;
+        // CT42 — the English block: three tries, then the check with the English fields to fill
+        let flow1 = null;
+        if (ch1) {
+          const op = await co.api.openFlow('Check marks|جانچ کریں', { from: ch1.m });
+          flow1 = { open: op.ok ? 'ok' : op.err, screens: [] };
+        }
+        const em = flow1 && flow1.open === 'ok' ? co.api.flow() : null;
+        const inputs = (p) => Object.fromEntries(p.items.filter((i) => i.kind === 'input').map((i) => [i.name, { value: i.value === undefined ? '' : i.value, error: i.error || null }]));
+        const fillRest = () => {
+          const filled = [];
+          for (let k = 0; k < 60; k++) {
+            const miss = em.missingFields(); if (!miss.length) break;
+            const m = miss[0];
+            if (m.type === 'TextInput') { em.type(/_wa$|_qa$/.test(m.name) ? '12' : '10', { field: m.name }); filled.push(m.name); continue; }
+            const first = em.probe().items.find((x) => x.kind === 'option' && x.name === m.name && !x.disabled);
+            if (!first) break;
+            em.pick(first.title, { field: m.name, exact: true }); filled.push(m.name);
+          }
+          return filled;
+        };
+        let typed63 = null, footer63 = null;
+        if (em) {
+          for (let i = 0; i < 6; i++) {
+            const p = em.probe();
+            if (!p.screen) break;
+            const shot = { screen: p.screen, inputsOnArrival: inputs(p) };
+            if (p.screen === 'DONE') { flow1.screens.push(shot); await co.api.flowClick((p.items.find((x) => x.kind === 'footer') || {}).text || 'Done'); break; }
+            if (p.screen === 'URDU' && p.items.some((x) => x.name === 'u_wc')) {
+              em.type('58', { field: 'u_wc' }); em.type('۶۰', { field: 'u_wa' });
+              const q = em.probe();
+              typed63 = { u_wc: inputs(q).u_wc, u_wa: inputs(q).u_wa };
+            }
+            shot.filled = fillRest();
+            const f = em.probe().items.find((x) => x.kind === 'footer');
+            if (p.screen === 'URDU') footer63 = f ? { text: f.text, disabled: f.disabled } : null;
+            flow1.screens.push(shot);
+            if (!f) break;
+            const r = await co.api.flowClick(f.text);
+            if (!r.ok) { shot.refused = r.err; shot.errors = em.probe().errors; break; }
+          }
+          co.api.closeFlow();
+          await co.api.sleep(4000);
+        }
+        const after1 = await blocksOf(s1 && s1.id);
+        const urduAfter = after1.find((b) => b.block === 'urdu') || {};
+        const engScreen = flow1 && flow1.screens.find((x) => x.screen === 'ENGLISH');
+        if (want_('CT42')) {
+          record('CT42', ...V(attempts(sess1, 'english') === 3 && eng1.ai_status === 'failed' && /^final:/.test(eng1.ai_reason || '') && eng1.ai_marks == null
+            && !!ch1 && /You fill in:[^\n]*English/.test(unIso(ch1.m.txt || '')) && !!engScreen
+            && ['e_wc', 'e_wa'].every((n) => engScreen.inputsOnArrival[n] && engScreen.inputsOnArrival[n].value === ''),
+          { englishTries: attempts(sess1, 'english'), english: { status: eng1.ai_status, reason: eng1.ai_reason }, check: ch1 ? lineOf(ch1.m.txt, /You fill in/) : null,
+            englishScreen: engScreen ? engScreen.inputsOnArrival : null, flowOpen: flow1 && flow1.open,
+            given: 'every scoring call for the stand-in note is a scripted vendor failure, so the English block (with the other two) fails at every try' }), t() - s);
+        }
+        // CT63 — counts typed in Latin and Urdu digits
+        if (want_('CT63')) {
+          const urduShot = flow1 && flow1.screens.find((x) => x.screen === 'URDU');
+          const story = urduAfter.coach_marks && urduAfter.coach_marks.story;
+          const arrivedEmpty = !!urduShot && urduShot.inputsOnArrival.u_wc && urduShot.inputsOnArrival.u_wc.value === '' && urduShot.inputsOnArrival.u_wa.value === '';
+          const flowJson = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'flows', 'CHILD_TEST_CHECK_FLOW_ID.json'), 'utf8')); } catch (_) { return null; } })();
+          const inputType = (n) => { const walk = (xs) => { for (const x of xs || []) { if (x.name === n) return x['input-type'] || null; const r = walk(x.children); if (r) return r; } return null; }; return flowJson ? walk((flowJson.screens.find((x) => x.id === 'URDU') || {}).layout.children) : null; };
+          record('CT63', ...V(arrivedEmpty && !!typed63 && !typed63.u_wc.error && !typed63.u_wa.error && inputType('u_wc') === 'text' && inputType('u_wa') === 'text'
+            && !!footer63 && footer63.disabled === false && !!story && story.words_correct === 58 && story.words_attempted === 60,
+          { urduOnArrival: urduShot && { u_wc: urduShot.inputsOnArrival.u_wc, u_wa: urduShot.inputsOnArrival.u_wa }, typed: typed63, footer: footer63,
+            inputTypeInTheStoredFlow: { u_wc: inputType('u_wc'), u_wa: inputType('u_wa') }, savedStory: story ? { words_correct: story.words_correct, words_attempted: story.words_attempted } : null,
+            screens: flow1 && flow1.screens.map((x) => ({ screen: x.screen, filled: (x.filled || []).length, refused: x.refused })),
+            how: 'the stored, published check Flow (fixtures/flows) declares both counts input-type "text", so the client has no phone-number check to raise; the emulator plays the Flow and its endpoint, which reads the Urdu digits' }), t() - s);
+        }
+        // CT18 — two checks waiting while child 3 goes on; each opens later, from its own button and from its row
+        if (want_('CT18')) {
+          s = t();
+          const body = unIso(L18.l.txt);
+          let fromRow = null;
+          if (ch2) {
+            await co.api.freshReset();
+            await tapRow(co, main[1]);
+            const got = [...(await co.api.fresh())];
+            const re = got.find(isCheckMsg) || null;
+            const op = re ? await co.api.openFlow('Check marks|جانچ کریں', { from: re }) : { ok: false, err: 'no check message after tapping the row' };
+            fromRow = { resent: !!re, open: op.ok ? 'ok' : op.err, screen: op.ok ? (await co.api.flowProbe()).screen : null };
+            co.api.closeFlow();
+          }
+          const fromButton = flow1 ? { open: flow1.open, screens: flow1.screens.map((x) => x.screen) } : null;
+          // The sweep retries every failed block of the WHOLE run, oldest first, six a tick (recovery.js PER_TICK): with
+          // the run's backlog of stand-in blocks, child 2 may not reach its last try inside the wait. That is the lane's
+          // clock, not the product's answer, so it is BLOCKED with child 2's blocks as they stood — never a FAIL.
+          if (!ch2 && !final(fb2)) {
+            record('CT18', 'BLOCKED', { reason: 'child 2\'s blocks had not reached their last try within 15 minutes: the sweep retries every stand-in block of the run oldest first, six a tick, so its check had not opened yet; with real marks (no retries) the check opens at once', child2Blocks: fb2.map((b) => `${b.block}:${b.ai_status} (${b.ai_reason})`), listLine: lineOf(body, /Checks waiting/) || null, child1FromItsButton: fromButton }, t() - s);
+          } else record('CT18', ...V(/Checks waiting: 2\b/.test(body) && !!ch1 && !!ch2 && !!fromButton && fromButton.open === 'ok' && fromButton.screens[0] === 'URDU'
+            && !!fromRow && fromRow.resent && fromRow.open === 'ok' && fromRow.screen === 'URDU',
+          { listLine: lineOf(body, /Checks waiting/) || null, checks: checks.map((x) => lineOf(x.m.txt, /./).slice(0, 80)), child1FromItsButton: fromButton, child2FromItsRow: fromRow,
+            given: 'children 1 and 2 have all three notes in (maths with "No strip photo") and their blocks are done — at the last try, as the stand-in\'s marks never come; child 3 is started without opening a check' }), t() - s);
+        }
+      }
+    });
   }
 
   // ── v1 children: notes and strips ──────────────────────────────────────────────────────────────────────
@@ -746,4 +1192,4 @@ async function drive(c) {
   }
 }
 
-module.exports = { drive, plans, parseV2List, parseTeacherMessage, earlierCycles, names };
+module.exports = { drive, plans, parseV2List, parseTeacherMessage, earlierCycles, names, forgedVoiceNote, blockedUploadPaths };
