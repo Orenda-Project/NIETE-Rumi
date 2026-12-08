@@ -691,6 +691,8 @@ function freshRecordingPatch({ audioId, audioMime, guideSnapshot, recordedAt }) 
     // bd-zq0ea: the hash belongs to the recording, not the row — a new one
     // starts without it, or a stale hash could match against itself later.
     audio_hash: null,
+    // bd-75lkrv: a new recording has no archived copy yet (the portal sets its own key after this spread).
+    audio_r2_key: null,
     duplicate_of_session_id: null,
   };
 }
@@ -1112,14 +1114,37 @@ async function processDebriefRecording(sessionId, payload = {}) {
       let audioHash = null;
       try {
         if (!fs.existsSync(TEMP_DIR)) fs.mkdirSync(TEMP_DIR, { recursive: true });
-        const audioData = r2Key
-          ? await require('../../storage/r2').downloadFromR2(r2Key)
-          : await WhatsAppService.downloadMedia(audioId);
+        // bd-75lkrv: a WhatsApp debrief already archived (an earlier attempt) is read from R2: Meta drops the
+        // media id in about three weeks, and the retry sweep keeps trying for 28 days. R2 unreadable → Meta.
+        const r2Store = require('../../storage/r2');
+        const archivedKey = !r2Key && audioId ? observerDebrief.audio_r2_key : null;
+        let audioData = null;
+        if (archivedKey) {
+          try { audioData = await r2Store.downloadFromR2(archivedKey); } catch (e) {
+            logToFile('⚠️ observe debrief: archived audio unreadable, falling back to Meta', { sessionId, error: e && e.message }, 'warn');
+          }
+        }
+        const servedFromArchive = !!audioData;
+        if (!audioData) {
+          audioData = r2Key ? await r2Store.downloadFromR2(r2Key) : await WhatsAppService.downloadMedia(audioId);
+        }
         fs.writeFileSync(tempAudioPath, audioData);
         // bd-zq0ea (HITL row 185) — a debrief is analysed once. Checked on the
         // downloaded bytes, BEFORE transcription, so a repeat costs no ASR/LLM.
         audioHash = require('../coaching/audio-hash-cache').computeAudioHash(audioData);
         if (await _refuseIfAlreadyAnalysed(session, sessionId, from, audioHash, observerDebrief, S, { portal })) return;
+        // bd-75lkrv (q437): KEEP the WhatsApp recording. Before transcription, so a transcription failure cannot lose
+        // it; best-effort, so an R2 failure never costs the coach her feedback (archiveDebriefAudio never throws).
+        if (audioId && !r2Key && !servedFromArchive) {
+          const archiveKey = await require('./observe-debrief-audio-archive').archiveDebriefAudio({
+            sessionId, audioId, buffer: audioData, mime: observerDebrief.audio_mime, r2: r2Store,
+          });
+          if (archiveKey) {
+            try { await _mergeObserverDebrief(sessionId, { audio_r2_key: archiveKey }); } catch (e) {
+              logToFile('⚠️ observe debrief: archived but could not save the key on the row', { sessionId, archiveKey, error: e && e.message }, 'warn');
+            }
+          }
+        }
         transcription = await TranscriptionProcessorService.transcribeWithDiarization(
           tempAudioPath, { roles: DEBRIEF_ROLES });
       } catch (txErr) {
