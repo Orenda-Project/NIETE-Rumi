@@ -77,10 +77,11 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     And a row of fewer than 5 children shows "–" in those columns
     And with sa_r20_level off the table has no level columns
 
-  @CT251 @e2e @wip @draft @config-gated @P1
+  @CT251 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("every rotated variant …"),
   # bot/tests/child-test/sa-r28-mcq-of-all.test.js, portal cohortStats.r28.test.ts and LeaderAssessResults.r28.test.tsx.
   Scenario: With sa_r28_mcq on, a child served a 5-question story is read out of 5, never 6
+    # Verified on web (2026-12-08, run 20261207-172513-f2e46b1-mock-web, commit f2e46b1) — promoted by promote-auto
     Given sa_r28_mcq is on and the phone rotated the child to a story variant with 5 questions
     When the child answers 4 of the 5 questions right
     Then the result records of_all 5, the questions of the served variant before any lost clip
