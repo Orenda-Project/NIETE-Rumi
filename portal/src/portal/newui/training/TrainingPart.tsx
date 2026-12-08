@@ -10,6 +10,7 @@ import { Hero } from '../Hero';
 import { TRAINING_COPY } from '../copy';
 import { Loading, NotLoaded, TrainingActions, TrainingInner } from './frame';
 import { openInNewTab } from './certificateFile';
+import { TrainingVideo } from '../../components/TrainingVideo';
 import {
   courseName,
   bestAttempt, partAfter, statusOf, trainingBase, trainingPaths, useGet,
@@ -38,6 +39,9 @@ type Detail = {
   title: string;
   content_html: string;
   video_url: string | null;
+  /** bd-lbqlym: adaptive stream + progressive 360p, present only for modules switched on in app_settings.training_video_abr */
+  video_hls?: string | null;
+  video_360p?: string | null;
   audio_url: string | null;
   pdf_url: string | null;
   has_questions: boolean;
@@ -115,7 +119,7 @@ export default function TrainingPart() {
           </div>
 
           {d.video_url ? (
-            <video controls preload="metadata" src={d.video_url} className="aspect-video w-full rounded-2xl bg-nu-ink" data-testid="training-video" />
+            <TrainingVideo src={d.video_url} hls={d.video_hls} fallback360={d.video_360p} className="aspect-video w-full rounded-2xl bg-nu-ink" testId="training-video" />
           ) : null}
           {d.audio_url ? <audio controls preload="metadata" src={d.audio_url} className="w-full" data-testid="training-audio" /> : null}
 
