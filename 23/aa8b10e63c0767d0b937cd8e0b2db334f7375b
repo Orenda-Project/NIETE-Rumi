@@ -1,2 +1,4 @@
 {"ts":"2026-12-09T11:04:40Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test,leader-portal,portal-smoke spec_sync=true","sha":"23aa8b10e63c","branch":"bd-agcqq0-13647","user":"Haroon Yasin"}
 {"ts":"2026-12-09T11:04:47Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: child-test,leader-portal,portal-smoke owe their Gherkin","sha":"23aa8b10e63c","branch":"bd-agcqq0-13647","user":"Haroon Yasin"}
+{"ts":"2026-12-09T11:04:48Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=child-test,leader-portal,portal-smoke spec_sync=true","sha":"23aa8b10e63c","branch":"bd-agcqq0-13647","user":"Haroon Yasin"}
+{"ts":"2026-12-09T11:09:06Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"23aa8b10e63c","branch":"bd-agcqq0-13647","user":"Haroon Yasin"}
