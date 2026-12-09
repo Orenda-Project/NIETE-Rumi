@@ -156,7 +156,7 @@ describe("LeaderAssess", () => {
     expect(await screen.findByTestId("assess-no-alternates")).toHaveTextContent("اس جماعت میں اس مدت کے لیے مزید بچے نہیں۔");
   });
 
-  it("in Urdu, the grade line, the class on each row and the bar use Urdu digits; the section letter stays", async () => {
+  it("in Urdu, the grade line, the class on each row and the bar use Urdu digits (bar the visit clock); the section letter stays", async () => {
     window.localStorage.setItem("niete-assess-lang", "ur");
     api.getList.mockResolvedValue({ list: { ...LIST, grade: 5, children: LIST.children.map((c) => ({ ...c, grade: 5, classLabelUr: "جماعت 5 - B" })) } });
     renderPage();
@@ -165,7 +165,11 @@ describe("LeaderAssess", () => {
     expect(screen.getByTestId("assess-child-d1")).toHaveTextContent("جماعت ۵ - B");
     expect(screen.getByTestId("assess-child-d1")).not.toHaveTextContent("5");
     expect(screen.getByTestId("assess-visit-bar")).toHaveTextContent("۰/۵");
-    expect(screen.getByTestId("assess-visit-bar")).not.toHaveTextContent(/[0-9]/);
+    // the visit clock alone is in English digits («۰» reads as a dot on a clock); the rest of the bar stays Urdu
+    const clock = screen.getByTestId("assess-visit-clock").textContent ?? "";
+    expect(clock).toMatch(/00:00 \/ \d\d:00/);
+    const barNoClock = (screen.getByTestId("assess-visit-bar").textContent ?? "").replace(clock, "");
+    expect(barNoClock).not.toMatch(/[0-9]/);
   });
 
   it("alternates left: no such line", async () => {
