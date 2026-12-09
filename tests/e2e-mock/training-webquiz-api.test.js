@@ -12,14 +12,15 @@ const FEATURE = fs.readFileSync(path.join(REPO, 'tests', 'features', 'whatsapp',
 
 const W = require(MOD);
 
-// The 76 ids of the bead's list (g-training-nodriver.tsv): web quiz API, child page, portal, identity v2, practice door.
-const IDS = ('T1257 T694 T973 T974 T975 T976 T710 T113 T114 T115 T116 T117 T983 T101 T106 T102 T103 T984 T985 T986 T987 '
-  + 'T988 T104 T105 T107 T108 T109 T410 T411 T412 T497 T498 T413 T414 T415 T195 T196 T197 T198 T228 T199 T201 T202 '
-  + 'T240 T241 T242 T170 T171 T990 T178 T992 T161 T189 T163 T164 T190 T191 T192 T193 T194 T110 T111 T165 T212 T210 '
-  + 'T213 T211 T243 T996 T997 T950 T951 T952 T953 T954 T955').split(' ');
+// The ids of the bead's list (g-training-nodriver.tsv): web quiz API, child page, portal, identity v2, practice door —
+// less the 32 whose Then steps are on a portal page, moved with their ids to the web lane (tests/features/web/
+// training-portal.feature, bd-kbo9h0.31.26) and driven there.
+const IDS = ('T1257 T694 T710 T983 T101 T106 T102 T103 T984 T985 T986 T987 T104 T105 T107 T108 T109 T410 T411 T412 T497 '
+  + 'T498 T413 T414 T415 T170 T171 T189 T163 T164 T194 T110 T111 T165 T212 T210 T213 T243 T950 T951 T952 T953 T954 '
+  + 'T955').split(' ');
 
 describe('every parked id has a driver step: a real check or a BLOCKED with its reason', () => {
-  test('the module names all 76 ids, each with its scenario title verbatim', () => {
+  test('the module names every one of those ids, each with its scenario title verbatim', () => {
     expect(Object.keys(W.NAMES).sort()).toEqual([...IDS].sort());
     for (const id of IDS) {
       const line = FEATURE.split('\n').findIndex((l) => l.trim().startsWith('@') && new RegExp(`@${id}\\b`).test(l));
@@ -39,7 +40,9 @@ describe('every parked id has a driver step: a real check or a BLOCKED with its 
   test('training.cjs runs the module and keeps a literal fallback for the @e2e ids', () => {
     const src = fs.readFileSync(path.join(REPO, '.claude', 'qa', 'shared', 'features', 'training.cjs'), 'utf8');
     expect(src).toContain("await require('../training-webquiz-api.cjs').run({ api, rec, want, sleep, dbJson, seenIds });");
-    for (const id of ['T694', 'T113', 'T114', 'T115', 'T116', 'T117']) expect(src).toContain(`wf('${id}');`);
+    expect(src).toContain("wf('T694');");
+    // the moved ids are no longer recorded on the mock lane: the web lane drives them
+    for (const id of ['T113', 'T114', 'T115', 'T116', 'T117']) expect(src).not.toContain(`wf('${id}');`);
   });
 });
 
