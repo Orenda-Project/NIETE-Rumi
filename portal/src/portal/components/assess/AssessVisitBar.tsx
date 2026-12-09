@@ -30,7 +30,10 @@ export default function AssessVisitBar({ copy, done, total, kids, startedAt, lim
         <div className="min-w-0">
           <p id="assess-visit-time-label" data-testid="assess-visit-time-label" className="text-sm font-semibold text-slate-700">{copy.visitTime(kids)}</p>
           <p data-testid="assess-visit-clock" role="timer" aria-labelledby="assess-visit-time-label"
-            className={`text-3xl font-bold leading-tight tabular-nums ${over ? 'text-red-700' : 'text-slate-900'}`}>{copy.visitClock(mmss(used), mmss(limitMs))}</p>
+            className={`text-3xl font-bold leading-tight tabular-nums ${over ? 'text-red-700' : 'text-slate-900'}`}>
+            {/* English digits in both languages; an LTR isolate so "00:00 / 60:00" never reorders inside the Urdu page */}
+            <span dir="ltr">{copy.visitClock(mmss(used), mmss(limitMs))}</span>
+          </p>
         </div>
         <span className="pb-1 text-sm font-medium text-slate-900">{copy.childrenDone(done, total)}</span>
       </div>

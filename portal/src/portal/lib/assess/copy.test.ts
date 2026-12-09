@@ -17,6 +17,9 @@ function strings(o: Record<string, unknown>): string[] {
   });
 }
 
+// The Urdu copy bar the visit clock, which keeps English digits and no words (its own test below).
+const UR_NO_CLOCK = Object.fromEntries(Object.entries(COPY.ur).filter(([k]) => k !== "visitClock"));
+
 describe("assess copy", () => {
   it("Urdu and English carry the same keys, of the same kind", () => {
     expect(shape(COPY.ur).sort()).toEqual(shape(COPY.en).sort());
@@ -28,8 +31,8 @@ describe("assess copy", () => {
     expect(COPY.ur.title).toBe("تعلیمی جائزہ");
   });
 
-  it("Urdu strings are in Urdu script (bar the language switch)", () => {
-    const ur = strings(COPY.ur).filter((s) => s !== COPY.ur.lang);
+  it("Urdu strings are in Urdu script (bar the language switch and the visit clock, which is digits only)", () => {
+    const ur = strings(UR_NO_CLOCK).filter((s) => s !== COPY.ur.lang);
     for (const s of ur) expect(s).toMatch(/[؀-ۿ]/);
   });
 
@@ -45,7 +48,6 @@ describe("assess copy", () => {
   it("numbers in Urdu copy are Urdu digits (the bar, the list, the summary); English keeps ASCII", () => {
     expect(COPY.ur.grade(5)).toBe("جماعت ۵");
     expect(COPY.ur.childrenDone(0, 5)).toBe("مکمل بچے ⁦۰/۵⁩");
-    expect(COPY.ur.visitClock("02:13", "45:00")).toBe("⁦۰۲:۱۳ / ۴۵:۰۰⁩");
     expect(COPY.ur.visitTime(3)).toBe("پورے دورے کا وقت (⁦۳⁩ بچوں کے لیے)");
     expect(COPY.ur.visitTime(1)).toBe("پورے دورے کا وقت (ایک بچے کے لیے)");
     expect(COPY.en.visitClock("02:13", "45:00")).toBe("02:13 / 45:00");
@@ -55,10 +57,24 @@ describe("assess copy", () => {
     expect(COPY.ur.notSentYet(3)).toBe("بھیجنا باقی: ۳");
     expect(COPY.ur.holdHint).toContain("۳");
     expect(COPY.ur.screenTimeout).toContain("۱۰");
-    const ur = strings(COPY.ur).join("\n").replace(/⁨[^⁩]*⁩/g, "").replace(/X/g, "");
+    // the visit clock is the one exception (its own test below): its digits stay English in Urdu too
+    const ur = strings(UR_NO_CLOCK).join("\n").replace(/⁨[^⁩]*⁩/g, "").replace(/X/g, "");
     expect(ur).not.toMatch(/[0-9٠-٩]/);
     expect(COPY.en.grade(5)).toBe("Grade 5");
     expect(COPY.en.totalTime("02:13")).toBe("Total time 02:13");
+  });
+
+  // The ICT content owner, 9 Dec: the Urdu zero «۰» reads as a dot, so «۰۰:۰۰ / ۶۰:۰۰» on the visit clock is hard to
+  // read at a glance. The clock keeps English digits in both languages, isolated left to right inside the Urdu.
+  it("the visit clock keeps English digits in Urdu, isolated left to right (00:00 / 60:00)", () => {
+    const LRI = "⁦", PDI = "⁩";
+    expect(COPY.ur.visitClock("00:00", "60:00")).toBe(`${LRI}00:00 / 60:00${PDI}`);
+    expect(COPY.ur.visitClock("02:13", "45:00")).toBe(`${LRI}02:13 / 45:00${PDI}`);
+    expect(COPY.ur.visitClock("00:00", "60:00")).not.toMatch(/[۰-۹٠-٩]/);
+    expect(COPY.en.visitClock("00:00", "60:00")).toBe("00:00 / 60:00");
+    // only the clock: the count beside it and the summary's total time stay in Urdu digits
+    expect(COPY.ur.childrenDone(0, 3)).toBe(`مکمل بچے ${LRI}۰/۳${PDI}`);
+    expect(COPY.ur.totalTime("02:13")).toBe(`کل وقت ${LRI}۰۲:۱۳${PDI}`);
   });
 
   it("block names", () => {
