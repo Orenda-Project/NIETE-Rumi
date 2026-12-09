@@ -1,1 +1,4 @@
 {"ts":"2026-12-09T11:03:39Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=mock-lane,switches warn=engine-current engine=2.11.0","sha":"3604f89f849a","branch":"bd-zf49au.5-12731","user":""}
+{"ts":"2026-12-09T11:03:47Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-assessment,fde-board-pattern spec_sync=true","sha":"3604f89f849a","branch":"bd-zf49au.5-12731","user":""}
+{"ts":"2026-12-09T11:03:56Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-assessment,fde-board-pattern spec_sync=true","sha":"3604f89f849a","branch":"bd-zf49au.5-12731","user":""}
+{"ts":"2026-12-09T11:04:15Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-zf49au.5-12731: teacher-assessment web lane spec: NOT UPDATED e2e: missing;fde-board-pattern web lane spec: NOT UPDATED e2e: missing","sha":"3604f89f849a","branch":"bd-zf49au.5-12731","user":""}
