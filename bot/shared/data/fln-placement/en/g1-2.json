@@ -1,0 +1,1364 @@
+{
+  "version": "fln-v1",
+  "lang": "en",
+  "grade": "1-2",
+  "subject": "english",
+  "band": "g1-2",
+  "sets": [
+    {
+      "id": "en-g1-2-m1-A",
+      "round": 1,
+      "form": "A",
+      "lang": "en",
+      "grade": "1-2",
+      "subject": "english",
+      "slo": [
+        "Reads a short, decodable story aloud and answers questions about it",
+        "Reads simple sentences, CVC and blend words, and gives the sounds of single letters"
+      ],
+      "metrics": {
+        "tokens": 42,
+        "mean_sent_len": 6,
+        "max_word_len": 4
+      },
+      "examJson": {
+        "seen": {},
+        "unseen": {},
+        "_oral": {
+          "title": "FLN reading check, form A",
+          "note": "Round pack: odd roll numbers read the first form of the round, even roll numbers the second.",
+          "teacher_script": "FLN reading check: one child, 4-7 minutes\nHave ready: child's clean sheet, your marking sheet on a clipboard (out of the child's sight), pencil, class grid. Why: we find each child's rung so the practice matches it. Where: test at the back of the room or by the door, away from the class. Before you start, write two short lines on the board; the class copies them into their books and draws a picture of them (mock 1), or works on their colour group's practice page (after mock 1). Never the test sheet or a test word.\nSection 1. Welcome (0.5-1 min) Say: \"Hello. We will play a reading game. This is not a test. If you don't know a word, go on to the next one.\"\nSection 2. Story, Graduate (2-3 min) Say: \"Here is a short story. Put your finger on the first word and read it aloud. After you read, there will be some questions.\" Slash a miss; circle the slash if the child self-corrects. Stall: no attempt for 5 seconds: point and say \"go on\", a miss. A child sounding the word out is not stalling: wait about 5 more seconds.\nFirst line (the story's first sentence, marked on your sheet): if the child reads fewer than half of its words right: stop, ask no questions, go to section 4.\nAt miss number {R1_STOP}, stop the story, ask no questions, go to section 3. For example: passage 50 words, pass = 40, stop = 11. The 11th miss comes at word 30: stop, no questions, go to sentences.\nStory finished: remove it, then ask the questions. You may repeat a question once, in the same words. After that, \"I don't know\" or 10 seconds silent = incorrect. Accept a correct answer in any language you understand. Fingers held up for a number, or pointing to a real object that is the answer, counts; for any other gesture say once \"tell me in words\", then mark.\nCheck: at least {R1_PASS} of {R1_WORDS} words right AND {Q_PASS} of {Q_N} answers? Yes = Graduate, go to section 6. No = section 3.\nSection 3. Sentences, Advance (1-2 min) \"Now read these sentences.\" Practice sentence first: point to the practice item. Right: say \"Good.\" Wrong: say \"This is ___. Now you try.\" Do not mark it. Each sentence shows the misses it allows (1 if short, 2 if long); more than that = wrong. Stop at {R2_STOP} wrong sentences.\nCheck: {R2_PASS} of {R2_N}? Yes = Advance, go to section 6. No = section 4 (if section 4 is already done: Intermediate, go to section 6).\nSection 4. Words, Intermediate (1-2 min) \"Read these words.\" Practice word first: point to the practice item. Right: say \"Good.\" Wrong: say \"This is ___. Now you try.\" Do not mark it. Stop if the first 3 are missed or at {R3_STOP} misses. Check: {R3_PASS} of {R3_N}? Yes and the child came from the story's first line = give section 3. Yes otherwise = Intermediate, go to section 6. No = section 5.\nSection 5. Letters, Beginner (1 min) \"Tell me the SOUND of each letter.\" If the child says letter names, remind once: \"Tell me the sound\"; after that a name counts right, write \"names\" on the grid. A consonant said with a short \"uh\" (\"buh\") is right. The key gives an example word for each item. Give every item; stop early only if none of the first {R4_EARLY} is right. Check: {R4_PASS} of {R4_N}? Yes = Beginner. No = Beginner, \"not yet\" mark. Write the number right either way (e.g. 4/{R4_N}).\nThe letters rung uses different letters from the government paper, so it can be a little easier or harder.\nSection 6. Record (30 s) One tick on the grid. Write \"b\" if (a) the child passed the placed rung with exactly its pass number, or (b) finished every item of the rung above, was not stopped early, and scored one below its pass number. Re-check a \"b\" child on the other form in the first practice week. End on something the child can read, then say: \"Thank you, you worked hard.\"\nSelf-check: did I count self-corrections as correct? Did I start at section 2?\nTiming (optional, for you only): keep the stopwatch out of sight; time only a story read to the end.",
+          "tasks": [
+            {
+              "id": "t1",
+              "kind": "read_aloud",
+              "label_en": "Story",
+              "label_ur": "کہانی",
+              "instruction_en": "Read the story aloud, then answer the questions.",
+              "instruction_ur": "کہانی اونچی آواز میں پڑھیں اور سوالوں کے جواب دیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "kind": "read_aloud",
+              "label_en": "Sentences",
+              "label_ur": "جملے",
+              "instruction_en": "Read these sentences aloud.",
+              "instruction_ur": "یہ جملے اونچی آواز میں پڑھیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "kind": "read_aloud",
+              "label_en": "Words",
+              "label_ur": "الفاظ",
+              "instruction_en": "Read these words aloud.",
+              "instruction_ur": "یہ الفاظ اونچی آواز میں پڑھیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kind": "read_aloud",
+              "label_en": "Letters",
+              "label_ur": "حروف",
+              "instruction_en": "Tell the sound of each one.",
+              "instruction_ur": "ہر ایک کی آواز بتائیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            }
+          ],
+          "content": [
+            {
+              "id": "t1",
+              "rung": "R1",
+              "n": 42,
+              "pass": 34,
+              "stop": 9,
+              "q_n": 4,
+              "q_pass": 3,
+              "first_n": 7,
+              "script": "Sana had a big bag of nuts.\nShe ran to the pond with it.\nA duck sat in the mud.\nIt was sad and thin.\nSana fed it the nuts.\nThe duck got fit and was glad.\nSana had a big grin.",
+              "items": [
+                {
+                  "ask": "What did Sana have?",
+                  "answer": "a bag of nuts",
+                  "accept": [
+                    "a bag of nuts",
+                    "nuts",
+                    "a big bag"
+                  ],
+                  "reject": [
+                    "a duck",
+                    "seeds"
+                  ]
+                },
+                {
+                  "ask": "Where was the duck?",
+                  "answer": "in the mud",
+                  "accept": [
+                    "in the mud",
+                    "the mud",
+                    "at the pond"
+                  ],
+                  "reject": [
+                    "in a tin",
+                    "in a bed"
+                  ]
+                },
+                {
+                  "ask": "How did the duck look at first?",
+                  "answer": "sad and thin",
+                  "accept": [
+                    "sad",
+                    "thin",
+                    "sad and thin"
+                  ],
+                  "reject": [
+                    "glad",
+                    "fat"
+                  ]
+                },
+                {
+                  "ask": "Why did Sana feed the duck?",
+                  "answer": "it was thin and hungry",
+                  "accept": [
+                    "it was thin",
+                    "it was sad",
+                    "it was hungry",
+                    "to help it"
+                  ],
+                  "reject": [
+                    "she had a tin",
+                    "it sat in mud"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "rung": "R2",
+              "n": 5,
+              "pass": 4,
+              "stop": 2,
+              "practice": "A kid can hop.",
+              "items": [
+                {
+                  "ask": "A cat sat on the box.",
+                  "answer": "A cat sat on the box.",
+                  "tol": 1
+                },
+                {
+                  "ask": "Mum can fix the van.",
+                  "answer": "Mum can fix the van.",
+                  "tol": 1
+                },
+                {
+                  "ask": "The kid got a big hug.",
+                  "answer": "The kid got a big hug.",
+                  "tol": 1
+                },
+                {
+                  "ask": "Dad put the jam on a bun.",
+                  "answer": "Dad put the jam on a bun.",
+                  "tol": 1
+                },
+                {
+                  "ask": "A red ant ran up the log.",
+                  "answer": "A red ant ran up the log.",
+                  "tol": 1
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "rung": "R3",
+              "n": 10,
+              "pass": 8,
+              "stop": 3,
+              "practice": "bin",
+              "items": [
+                {
+                  "ask": "nest",
+                  "answer": "nest"
+                },
+                {
+                  "ask": "drum",
+                  "answer": "drum"
+                },
+                {
+                  "ask": "milk",
+                  "answer": "milk"
+                },
+                {
+                  "ask": "sun",
+                  "answer": "sun"
+                },
+                {
+                  "ask": "frog",
+                  "answer": "frog"
+                },
+                {
+                  "ask": "hen",
+                  "answer": "hen"
+                },
+                {
+                  "ask": "tent",
+                  "answer": "tent"
+                },
+                {
+                  "ask": "bat",
+                  "answer": "bat"
+                },
+                {
+                  "ask": "lamp",
+                  "answer": "lamp"
+                },
+                {
+                  "ask": "pig",
+                  "answer": "pig"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "rung": "R4",
+              "n": 12,
+              "pass": 10,
+              "early_stop": 5,
+              "practice": "v",
+              "items": [
+                {
+                  "ask": "u",
+                  "kind": "letter",
+                  "answer": "u in up or u in use",
+                  "anchor": "up"
+                },
+                {
+                  "ask": "l",
+                  "kind": "letter",
+                  "answer": "l in leg; a short \"uh\" after a consonant is fine",
+                  "anchor": "leg"
+                },
+                {
+                  "ask": "e",
+                  "kind": "letter",
+                  "answer": "e in egg or e in me",
+                  "anchor": "egg"
+                },
+                {
+                  "ask": "f",
+                  "kind": "letter",
+                  "answer": "f in fan; a short \"uh\" after a consonant is fine",
+                  "anchor": "fan"
+                },
+                {
+                  "ask": "r",
+                  "kind": "letter",
+                  "answer": "r in red; a short \"uh\" after a consonant is fine",
+                  "anchor": "red"
+                },
+                {
+                  "ask": "m",
+                  "kind": "letter",
+                  "answer": "m in map; a short \"uh\" after a consonant is fine",
+                  "anchor": "map"
+                },
+                {
+                  "ask": "h",
+                  "kind": "letter",
+                  "answer": "h in hat; a short \"uh\" after a consonant is fine",
+                  "anchor": "hat"
+                },
+                {
+                  "ask": "j",
+                  "kind": "letter",
+                  "answer": "j in jam; a short \"uh\" after a consonant is fine",
+                  "anchor": "jam"
+                },
+                {
+                  "ask": "b",
+                  "kind": "letter",
+                  "answer": "b in bed; a short \"uh\" after a consonant is fine",
+                  "anchor": "bed"
+                },
+                {
+                  "ask": "w",
+                  "kind": "letter",
+                  "answer": "w in web; a short \"uh\" after a consonant is fine",
+                  "anchor": "web"
+                },
+                {
+                  "ask": "y",
+                  "kind": "letter",
+                  "answer": "y in yes or y in my or y in happy",
+                  "anchor": "yes"
+                },
+                {
+                  "ask": "t",
+                  "kind": "letter",
+                  "answer": "t in top; a short \"uh\" after a consonant is fine",
+                  "anchor": "top"
+                }
+              ]
+            }
+          ],
+          "cardClass": "fln-en",
+          "cardSize": "lg"
+        }
+      },
+      "questionCount": 4,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "Equivalence metrics are computed by script only; a human equivalence read is pending",
+          "high-frequency word share not measured"
+        ]
+      }
+    },
+    {
+      "id": "en-g1-2-m1-B",
+      "round": 1,
+      "form": "B",
+      "lang": "en",
+      "grade": "1-2",
+      "subject": "english",
+      "slo": [
+        "Reads a short, decodable story aloud and answers questions about it",
+        "Reads simple sentences, CVC and blend words, and gives the sounds of single letters"
+      ],
+      "metrics": {
+        "tokens": 40,
+        "mean_sent_len": 5.71,
+        "max_word_len": 4
+      },
+      "examJson": {
+        "seen": {},
+        "unseen": {},
+        "_oral": {
+          "title": "FLN reading check, form B",
+          "note": "Round pack: odd roll numbers read the first form of the round, even roll numbers the second.",
+          "teacher_script": "FLN reading check: one child, 4-7 minutes\nHave ready: child's clean sheet, your marking sheet on a clipboard (out of the child's sight), pencil, class grid. Why: we find each child's rung so the practice matches it. Where: test at the back of the room or by the door, away from the class. Before you start, write two short lines on the board; the class copies them into their books and draws a picture of them (mock 1), or works on their colour group's practice page (after mock 1). Never the test sheet or a test word.\nSection 1. Welcome (0.5-1 min) Say: \"Hello. We will play a reading game. This is not a test. If you don't know a word, go on to the next one.\"\nSection 2. Story, Graduate (2-3 min) Say: \"Here is a short story. Put your finger on the first word and read it aloud. After you read, there will be some questions.\" Slash a miss; circle the slash if the child self-corrects. Stall: no attempt for 5 seconds: point and say \"go on\", a miss. A child sounding the word out is not stalling: wait about 5 more seconds.\nFirst line (the story's first sentence, marked on your sheet): if the child reads fewer than half of its words right: stop, ask no questions, go to section 4.\nAt miss number {R1_STOP}, stop the story, ask no questions, go to section 3. For example: passage 50 words, pass = 40, stop = 11. The 11th miss comes at word 30: stop, no questions, go to sentences.\nStory finished: remove it, then ask the questions. You may repeat a question once, in the same words. After that, \"I don't know\" or 10 seconds silent = incorrect. Accept a correct answer in any language you understand. Fingers held up for a number, or pointing to a real object that is the answer, counts; for any other gesture say once \"tell me in words\", then mark.\nCheck: at least {R1_PASS} of {R1_WORDS} words right AND {Q_PASS} of {Q_N} answers? Yes = Graduate, go to section 6. No = section 3.\nSection 3. Sentences, Advance (1-2 min) \"Now read these sentences.\" Practice sentence first: point to the practice item. Right: say \"Good.\" Wrong: say \"This is ___. Now you try.\" Do not mark it. Each sentence shows the misses it allows (1 if short, 2 if long); more than that = wrong. Stop at {R2_STOP} wrong sentences.\nCheck: {R2_PASS} of {R2_N}? Yes = Advance, go to section 6. No = section 4 (if section 4 is already done: Intermediate, go to section 6).\nSection 4. Words, Intermediate (1-2 min) \"Read these words.\" Practice word first: point to the practice item. Right: say \"Good.\" Wrong: say \"This is ___. Now you try.\" Do not mark it. Stop if the first 3 are missed or at {R3_STOP} misses. Check: {R3_PASS} of {R3_N}? Yes and the child came from the story's first line = give section 3. Yes otherwise = Intermediate, go to section 6. No = section 5.\nSection 5. Letters, Beginner (1 min) \"Tell me the SOUND of each letter.\" If the child says letter names, remind once: \"Tell me the sound\"; after that a name counts right, write \"names\" on the grid. A consonant said with a short \"uh\" (\"buh\") is right. The key gives an example word for each item. Give every item; stop early only if none of the first {R4_EARLY} is right. Check: {R4_PASS} of {R4_N}? Yes = Beginner. No = Beginner, \"not yet\" mark. Write the number right either way (e.g. 4/{R4_N}).\nThe letters rung uses different letters from the government paper, so it can be a little easier or harder.\nSection 6. Record (30 s) One tick on the grid. Write \"b\" if (a) the child passed the placed rung with exactly its pass number, or (b) finished every item of the rung above, was not stopped early, and scored one below its pass number. Re-check a \"b\" child on the other form in the first practice week. End on something the child can read, then say: \"Thank you, you worked hard.\"\nSelf-check: did I count self-corrections as correct? Did I start at section 2?\nTiming (optional, for you only): keep the stopwatch out of sight; time only a story read to the end.",
+          "tasks": [
+            {
+              "id": "t1",
+              "kind": "read_aloud",
+              "label_en": "Story",
+              "label_ur": "کہانی",
+              "instruction_en": "Read the story aloud, then answer the questions.",
+              "instruction_ur": "کہانی اونچی آواز میں پڑھیں اور سوالوں کے جواب دیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "kind": "read_aloud",
+              "label_en": "Sentences",
+              "label_ur": "جملے",
+              "instruction_en": "Read these sentences aloud.",
+              "instruction_ur": "یہ جملے اونچی آواز میں پڑھیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "kind": "read_aloud",
+              "label_en": "Words",
+              "label_ur": "الفاظ",
+              "instruction_en": "Read these words aloud.",
+              "instruction_ur": "یہ الفاظ اونچی آواز میں پڑھیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kind": "read_aloud",
+              "label_en": "Letters",
+              "label_ur": "حروف",
+              "instruction_en": "Tell the sound of each one.",
+              "instruction_ur": "ہر ایک کی آواز بتائیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            }
+          ],
+          "content": [
+            {
+              "id": "t1",
+              "rung": "R1",
+              "n": 40,
+              "pass": 32,
+              "stop": 9,
+              "q_n": 4,
+              "q_pass": 3,
+              "first_n": 5,
+              "script": "Zain had a pet dog.\nIt ran off and fell in a pit.\nThe pit was wet and dim.\nZain ran to get Mum.\nMum got the dog up.\nThe dog was not sad.\nZain gave it a big hug.",
+              "items": [
+                {
+                  "ask": "What pet did Zain have?",
+                  "answer": "a dog",
+                  "accept": [
+                    "a dog",
+                    "dog",
+                    "a pet dog"
+                  ],
+                  "reject": [
+                    "a cat",
+                    "a hen"
+                  ]
+                },
+                {
+                  "ask": "Where did the dog fall?",
+                  "answer": "in a pit",
+                  "accept": [
+                    "in a pit",
+                    "a pit",
+                    "the pit"
+                  ],
+                  "reject": [
+                    "in a bed",
+                    "in a tin"
+                  ]
+                },
+                {
+                  "ask": "Who got the dog up?",
+                  "answer": "Mum",
+                  "accept": [
+                    "Mum",
+                    "his mum",
+                    "Zain's mum"
+                  ],
+                  "reject": [
+                    "Zain",
+                    "Dad"
+                  ]
+                },
+                {
+                  "ask": "Why did Zain run to get Mum?",
+                  "answer": "the dog was stuck and needed help",
+                  "accept": [
+                    "to help the dog",
+                    "the dog was stuck",
+                    "he needed help",
+                    "Mum could get it up"
+                  ],
+                  "reject": [
+                    "to play",
+                    "he was sad"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "rung": "R2",
+              "n": 5,
+              "pass": 4,
+              "stop": 2,
+              "practice": "A kid can hop.",
+              "items": [
+                {
+                  "ask": "The dog dug in the mud.",
+                  "answer": "The pup dug in the mud.",
+                  "tol": 1
+                },
+                {
+                  "ask": "Ali had a fun run.",
+                  "answer": "Ali had a fun run.",
+                  "tol": 1
+                },
+                {
+                  "ask": "Mum can fix his bag.",
+                  "answer": "Mum can fix his bag.",
+                  "tol": 1
+                },
+                {
+                  "ask": "The kids sat on a big rug.",
+                  "answer": "The kids sat on a big rug.",
+                  "tol": 1
+                },
+                {
+                  "ask": "Dad got a bag of nuts.",
+                  "answer": "Dad got a bag of nuts.",
+                  "tol": 1
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "rung": "R3",
+              "n": 10,
+              "pass": 8,
+              "stop": 3,
+              "practice": "bin",
+              "items": [
+                {
+                  "ask": "bed",
+                  "answer": "bed"
+                },
+                {
+                  "ask": "fox",
+                  "answer": "fox"
+                },
+                {
+                  "ask": "desk",
+                  "answer": "desk"
+                },
+                {
+                  "ask": "cap",
+                  "answer": "cap"
+                },
+                {
+                  "ask": "hand",
+                  "answer": "hand"
+                },
+                {
+                  "ask": "bulb",
+                  "answer": "bulb"
+                },
+                {
+                  "ask": "clip",
+                  "answer": "clip"
+                },
+                {
+                  "ask": "sock",
+                  "answer": "sock"
+                },
+                {
+                  "ask": "bus",
+                  "answer": "bus"
+                },
+                {
+                  "ask": "flag",
+                  "answer": "flag"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "rung": "R4",
+              "n": 12,
+              "pass": 10,
+              "early_stop": 5,
+              "practice": "v",
+              "items": [
+                {
+                  "ask": "f",
+                  "kind": "letter",
+                  "answer": "f in fan; a short \"uh\" after a consonant is fine",
+                  "anchor": "fan"
+                },
+                {
+                  "ask": "w",
+                  "kind": "letter",
+                  "answer": "w in web; a short \"uh\" after a consonant is fine",
+                  "anchor": "web"
+                },
+                {
+                  "ask": "u",
+                  "kind": "letter",
+                  "answer": "u in up or u in use",
+                  "anchor": "up"
+                },
+                {
+                  "ask": "y",
+                  "kind": "letter",
+                  "answer": "y in yes or y in my or y in happy",
+                  "anchor": "yes"
+                },
+                {
+                  "ask": "m",
+                  "kind": "letter",
+                  "answer": "m in map; a short \"uh\" after a consonant is fine",
+                  "anchor": "map"
+                },
+                {
+                  "ask": "l",
+                  "kind": "letter",
+                  "answer": "l in leg; a short \"uh\" after a consonant is fine",
+                  "anchor": "leg"
+                },
+                {
+                  "ask": "e",
+                  "kind": "letter",
+                  "answer": "e in egg or e in me",
+                  "anchor": "egg"
+                },
+                {
+                  "ask": "j",
+                  "kind": "letter",
+                  "answer": "j in jam; a short \"uh\" after a consonant is fine",
+                  "anchor": "jam"
+                },
+                {
+                  "ask": "h",
+                  "kind": "letter",
+                  "answer": "h in hat; a short \"uh\" after a consonant is fine",
+                  "anchor": "hat"
+                },
+                {
+                  "ask": "r",
+                  "kind": "letter",
+                  "answer": "r in red; a short \"uh\" after a consonant is fine",
+                  "anchor": "red"
+                },
+                {
+                  "ask": "t",
+                  "kind": "letter",
+                  "answer": "t in top; a short \"uh\" after a consonant is fine",
+                  "anchor": "top"
+                },
+                {
+                  "ask": "b",
+                  "kind": "letter",
+                  "answer": "b in bed; a short \"uh\" after a consonant is fine",
+                  "anchor": "bed"
+                }
+              ]
+            }
+          ],
+          "cardClass": "fln-en",
+          "cardSize": "lg"
+        }
+      },
+      "questionCount": 4,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "Equivalence metrics are computed by script only; a human equivalence read is pending",
+          "high-frequency word share not measured"
+        ]
+      }
+    },
+    {
+      "id": "en-g1-2-m2-C",
+      "round": 2,
+      "form": "C",
+      "lang": "en",
+      "grade": "1-2",
+      "subject": "english",
+      "slo": [
+        "Reads a short, decodable story aloud and answers questions about it",
+        "Reads simple sentences, CVC and blend words, and gives the sounds of single letters"
+      ],
+      "metrics": {
+        "tokens": 46,
+        "mean_sent_len": 6.57,
+        "max_word_len": 5
+      },
+      "examJson": {
+        "seen": {},
+        "unseen": {},
+        "_oral": {
+          "title": "FLN reading check, form C",
+          "note": "Round pack: odd roll numbers read the first form of the round, even roll numbers the second.",
+          "teacher_script": "FLN reading check: one child, 4-7 minutes\nHave ready: child's clean sheet, your marking sheet on a clipboard (out of the child's sight), pencil, class grid. Why: we find each child's rung so the practice matches it. Where: test at the back of the room or by the door, away from the class. Before you start, write two short lines on the board; the class copies them into their books and draws a picture of them (mock 1), or works on their colour group's practice page (after mock 1). Never the test sheet or a test word.\nSection 1. Welcome (0.5-1 min) Say: \"Hello. We will play a reading game. This is not a test. If you don't know a word, go on to the next one.\"\nSection 2. Story, Graduate (2-3 min) Say: \"Here is a short story. Put your finger on the first word and read it aloud. After you read, there will be some questions.\" Slash a miss; circle the slash if the child self-corrects. Stall: no attempt for 5 seconds: point and say \"go on\", a miss. A child sounding the word out is not stalling: wait about 5 more seconds.\nFirst line (the story's first sentence, marked on your sheet): if the child reads fewer than half of its words right: stop, ask no questions, go to section 4.\nAt miss number {R1_STOP}, stop the story, ask no questions, go to section 3. For example: passage 50 words, pass = 40, stop = 11. The 11th miss comes at word 30: stop, no questions, go to sentences.\nStory finished: remove it, then ask the questions. You may repeat a question once, in the same words. After that, \"I don't know\" or 10 seconds silent = incorrect. Accept a correct answer in any language you understand. Fingers held up for a number, or pointing to a real object that is the answer, counts; for any other gesture say once \"tell me in words\", then mark.\nCheck: at least {R1_PASS} of {R1_WORDS} words right AND {Q_PASS} of {Q_N} answers? Yes = Graduate, go to section 6. No = section 3.\nSection 3. Sentences, Advance (1-2 min) \"Now read these sentences.\" Practice sentence first: point to the practice item. Right: say \"Good.\" Wrong: say \"This is ___. Now you try.\" Do not mark it. Each sentence shows the misses it allows (1 if short, 2 if long); more than that = wrong. Stop at {R2_STOP} wrong sentences.\nCheck: {R2_PASS} of {R2_N}? Yes = Advance, go to section 6. No = section 4 (if section 4 is already done: Intermediate, go to section 6).\nSection 4. Words, Intermediate (1-2 min) \"Read these words.\" Practice word first: point to the practice item. Right: say \"Good.\" Wrong: say \"This is ___. Now you try.\" Do not mark it. Stop if the first 3 are missed or at {R3_STOP} misses. Check: {R3_PASS} of {R3_N}? Yes and the child came from the story's first line = give section 3. Yes otherwise = Intermediate, go to section 6. No = section 5.\nSection 5. Letters, Beginner (1 min) \"Tell me the SOUND of each letter.\" If the child says letter names, remind once: \"Tell me the sound\"; after that a name counts right, write \"names\" on the grid. A consonant said with a short \"uh\" (\"buh\") is right. The key gives an example word for each item. Give every item; stop early only if none of the first {R4_EARLY} is right. Check: {R4_PASS} of {R4_N}? Yes = Beginner. No = Beginner, \"not yet\" mark. Write the number right either way (e.g. 4/{R4_N}).\nThe letters rung uses different letters from the government paper, so it can be a little easier or harder.\nSection 6. Record (30 s) One tick on the grid. Write \"b\" if (a) the child passed the placed rung with exactly its pass number, or (b) finished every item of the rung above, was not stopped early, and scored one below its pass number. Re-check a \"b\" child on the other form in the first practice week. End on something the child can read, then say: \"Thank you, you worked hard.\"\nSelf-check: did I count self-corrections as correct? Did I start at section 2?\nTiming (optional, for you only): keep the stopwatch out of sight; time only a story read to the end.",
+          "tasks": [
+            {
+              "id": "t1",
+              "kind": "read_aloud",
+              "label_en": "Story",
+              "label_ur": "کہانی",
+              "instruction_en": "Read the story aloud, then answer the questions.",
+              "instruction_ur": "کہانی اونچی آواز میں پڑھیں اور سوالوں کے جواب دیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "kind": "read_aloud",
+              "label_en": "Sentences",
+              "label_ur": "جملے",
+              "instruction_en": "Read these sentences aloud.",
+              "instruction_ur": "یہ جملے اونچی آواز میں پڑھیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "kind": "read_aloud",
+              "label_en": "Words",
+              "label_ur": "الفاظ",
+              "instruction_en": "Read these words aloud.",
+              "instruction_ur": "یہ الفاظ اونچی آواز میں پڑھیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kind": "read_aloud",
+              "label_en": "Letters",
+              "label_ur": "حروف",
+              "instruction_en": "Tell the sound of each one.",
+              "instruction_ur": "ہر ایک کی آواز بتائیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            }
+          ],
+          "content": [
+            {
+              "id": "t1",
+              "rung": "R1",
+              "n": 46,
+              "pass": 37,
+              "stop": 10,
+              "q_n": 4,
+              "q_pass": 3,
+              "first_n": 6,
+              "script": "Hina had a bun with jam.\nA boy next to her had left his bun at home.\nHe sat still and was sad.\nHina split her bun.\nShe let him have the big bit.\nThe boy had a grin.\nThey sat and had a fun chat.",
+              "items": [
+                {
+                  "ask": "What did Hina have?",
+                  "answer": "a bun with jam",
+                  "accept": [
+                    "a bun",
+                    "bun with jam",
+                    "a bun with jam"
+                  ],
+                  "reject": [
+                    "a bag",
+                    "a lunch box"
+                  ]
+                },
+                {
+                  "ask": "Who sat next to Hina?",
+                  "answer": "a boy",
+                  "accept": [
+                    "a boy",
+                    "a boy with no bun",
+                    "a kid"
+                  ],
+                  "reject": [
+                    "a girl",
+                    "her mum"
+                  ]
+                },
+                {
+                  "ask": "What did Hina split?",
+                  "answer": "her bun",
+                  "accept": [
+                    "her bun",
+                    "the bun",
+                    "a bun"
+                  ],
+                  "reject": [
+                    "a log",
+                    "the jam"
+                  ]
+                },
+                {
+                  "ask": "Why did Hina split her bun?",
+                  "answer": "the boy had no bun, so she shared",
+                  "accept": [
+                    "he had no bun",
+                    "to share",
+                    "she was kind",
+                    "so he could have some",
+                    "he left his at home"
+                  ],
+                  "reject": [
+                    "she was full",
+                    "it was big"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "rung": "R2",
+              "n": 5,
+              "pass": 4,
+              "stop": 2,
+              "practice": "A kid can hop.",
+              "items": [
+                {
+                  "ask": "Sara had a red tin.",
+                  "answer": "Sara had a red tin.",
+                  "tol": 1
+                },
+                {
+                  "ask": "The van is in the pit.",
+                  "answer": "The van is in the pit.",
+                  "tol": 1
+                },
+                {
+                  "ask": "He can lift the big sack.",
+                  "answer": "He can lift the big sack.",
+                  "tol": 1
+                },
+                {
+                  "ask": "She can pack six eggs.",
+                  "answer": "She can pack six eggs.",
+                  "tol": 1
+                },
+                {
+                  "ask": "A fat bug hid in the sack.",
+                  "answer": "A fat bug hid in the sack.",
+                  "tol": 1
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "rung": "R3",
+              "n": 10,
+              "pass": 8,
+              "stop": 3,
+              "practice": "bin",
+              "items": [
+                {
+                  "ask": "snap",
+                  "answer": "snap"
+                },
+                {
+                  "ask": "gift",
+                  "answer": "gift"
+                },
+                {
+                  "ask": "pink",
+                  "answer": "pink"
+                },
+                {
+                  "ask": "clap",
+                  "answer": "clap"
+                },
+                {
+                  "ask": "rat",
+                  "answer": "rat"
+                },
+                {
+                  "ask": "net",
+                  "answer": "net"
+                },
+                {
+                  "ask": "jump",
+                  "answer": "jump"
+                },
+                {
+                  "ask": "belt",
+                  "answer": "belt"
+                },
+                {
+                  "ask": "cup",
+                  "answer": "cup"
+                },
+                {
+                  "ask": "dog",
+                  "answer": "dog"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "rung": "R4",
+              "n": 12,
+              "pass": 10,
+              "early_stop": 5,
+              "practice": "h",
+              "items": [
+                {
+                  "ask": "x",
+                  "kind": "letter",
+                  "answer": "x in box; a short \"uh\" after a consonant is fine",
+                  "anchor": "box"
+                },
+                {
+                  "ask": "l",
+                  "kind": "letter",
+                  "answer": "l in leg; a short \"uh\" after a consonant is fine",
+                  "anchor": "leg"
+                },
+                {
+                  "ask": "u",
+                  "kind": "letter",
+                  "answer": "u in up or u in use",
+                  "anchor": "up"
+                },
+                {
+                  "ask": "e",
+                  "kind": "letter",
+                  "answer": "e in egg or e in me",
+                  "anchor": "egg"
+                },
+                {
+                  "ask": "b",
+                  "kind": "letter",
+                  "answer": "b in bed; a short \"uh\" after a consonant is fine",
+                  "anchor": "bed"
+                },
+                {
+                  "ask": "r",
+                  "kind": "letter",
+                  "answer": "r in red; a short \"uh\" after a consonant is fine",
+                  "anchor": "red"
+                },
+                {
+                  "ask": "f",
+                  "kind": "letter",
+                  "answer": "f in fan; a short \"uh\" after a consonant is fine",
+                  "anchor": "fan"
+                },
+                {
+                  "ask": "w",
+                  "kind": "letter",
+                  "answer": "w in web; a short \"uh\" after a consonant is fine",
+                  "anchor": "web"
+                },
+                {
+                  "ask": "j",
+                  "kind": "letter",
+                  "answer": "j in jam; a short \"uh\" after a consonant is fine",
+                  "anchor": "jam"
+                },
+                {
+                  "ask": "y",
+                  "kind": "letter",
+                  "answer": "y in yes or y in my or y in happy",
+                  "anchor": "yes"
+                },
+                {
+                  "ask": "v",
+                  "kind": "letter",
+                  "answer": "v in van; a short \"uh\" after a consonant is fine",
+                  "anchor": "van"
+                },
+                {
+                  "ask": "z",
+                  "kind": "letter",
+                  "answer": "z in zip; a short \"uh\" after a consonant is fine",
+                  "anchor": "zip"
+                }
+              ]
+            }
+          ],
+          "cardClass": "fln-en",
+          "cardSize": "lg"
+        }
+      },
+      "questionCount": 4,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "Equivalence metrics are computed by script only; a human equivalence read is pending",
+          "high-frequency word share not measured"
+        ]
+      }
+    },
+    {
+      "id": "en-g1-2-m2-D",
+      "round": 2,
+      "form": "D",
+      "lang": "en",
+      "grade": "1-2",
+      "subject": "english",
+      "slo": [
+        "Reads a short, decodable story aloud and answers questions about it",
+        "Reads simple sentences, CVC and blend words, and gives the sounds of single letters"
+      ],
+      "metrics": {
+        "tokens": 44,
+        "mean_sent_len": 6.29,
+        "max_word_len": 4
+      },
+      "examJson": {
+        "seen": {},
+        "unseen": {},
+        "_oral": {
+          "title": "FLN reading check, form D",
+          "note": "Round pack: odd roll numbers read the first form of the round, even roll numbers the second.",
+          "teacher_script": "FLN reading check: one child, 4-7 minutes\nHave ready: child's clean sheet, your marking sheet on a clipboard (out of the child's sight), pencil, class grid. Why: we find each child's rung so the practice matches it. Where: test at the back of the room or by the door, away from the class. Before you start, write two short lines on the board; the class copies them into their books and draws a picture of them (mock 1), or works on their colour group's practice page (after mock 1). Never the test sheet or a test word.\nSection 1. Welcome (0.5-1 min) Say: \"Hello. We will play a reading game. This is not a test. If you don't know a word, go on to the next one.\"\nSection 2. Story, Graduate (2-3 min) Say: \"Here is a short story. Put your finger on the first word and read it aloud. After you read, there will be some questions.\" Slash a miss; circle the slash if the child self-corrects. Stall: no attempt for 5 seconds: point and say \"go on\", a miss. A child sounding the word out is not stalling: wait about 5 more seconds.\nFirst line (the story's first sentence, marked on your sheet): if the child reads fewer than half of its words right: stop, ask no questions, go to section 4.\nAt miss number {R1_STOP}, stop the story, ask no questions, go to section 3. For example: passage 50 words, pass = 40, stop = 11. The 11th miss comes at word 30: stop, no questions, go to sentences.\nStory finished: remove it, then ask the questions. You may repeat a question once, in the same words. After that, \"I don't know\" or 10 seconds silent = incorrect. Accept a correct answer in any language you understand. Fingers held up for a number, or pointing to a real object that is the answer, counts; for any other gesture say once \"tell me in words\", then mark.\nCheck: at least {R1_PASS} of {R1_WORDS} words right AND {Q_PASS} of {Q_N} answers? Yes = Graduate, go to section 6. No = section 3.\nSection 3. Sentences, Advance (1-2 min) \"Now read these sentences.\" Practice sentence first: point to the practice item. Right: say \"Good.\" Wrong: say \"This is ___. Now you try.\" Do not mark it. Each sentence shows the misses it allows (1 if short, 2 if long); more than that = wrong. Stop at {R2_STOP} wrong sentences.\nCheck: {R2_PASS} of {R2_N}? Yes = Advance, go to section 6. No = section 4 (if section 4 is already done: Intermediate, go to section 6).\nSection 4. Words, Intermediate (1-2 min) \"Read these words.\" Practice word first: point to the practice item. Right: say \"Good.\" Wrong: say \"This is ___. Now you try.\" Do not mark it. Stop if the first 3 are missed or at {R3_STOP} misses. Check: {R3_PASS} of {R3_N}? Yes and the child came from the story's first line = give section 3. Yes otherwise = Intermediate, go to section 6. No = section 5.\nSection 5. Letters, Beginner (1 min) \"Tell me the SOUND of each letter.\" If the child says letter names, remind once: \"Tell me the sound\"; after that a name counts right, write \"names\" on the grid. A consonant said with a short \"uh\" (\"buh\") is right. The key gives an example word for each item. Give every item; stop early only if none of the first {R4_EARLY} is right. Check: {R4_PASS} of {R4_N}? Yes = Beginner. No = Beginner, \"not yet\" mark. Write the number right either way (e.g. 4/{R4_N}).\nThe letters rung uses different letters from the government paper, so it can be a little easier or harder.\nSection 6. Record (30 s) One tick on the grid. Write \"b\" if (a) the child passed the placed rung with exactly its pass number, or (b) finished every item of the rung above, was not stopped early, and scored one below its pass number. Re-check a \"b\" child on the other form in the first practice week. End on something the child can read, then say: \"Thank you, you worked hard.\"\nSelf-check: did I count self-corrections as correct? Did I start at section 2?\nTiming (optional, for you only): keep the stopwatch out of sight; time only a story read to the end.",
+          "tasks": [
+            {
+              "id": "t1",
+              "kind": "read_aloud",
+              "label_en": "Story",
+              "label_ur": "کہانی",
+              "instruction_en": "Read the story aloud, then answer the questions.",
+              "instruction_ur": "کہانی اونچی آواز میں پڑھیں اور سوالوں کے جواب دیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "kind": "read_aloud",
+              "label_en": "Sentences",
+              "label_ur": "جملے",
+              "instruction_en": "Read these sentences aloud.",
+              "instruction_ur": "یہ جملے اونچی آواز میں پڑھیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "kind": "read_aloud",
+              "label_en": "Words",
+              "label_ur": "الفاظ",
+              "instruction_en": "Read these words aloud.",
+              "instruction_ur": "یہ الفاظ اونچی آواز میں پڑھیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kind": "read_aloud",
+              "label_en": "Letters",
+              "label_ur": "حروف",
+              "instruction_en": "Tell the sound of each one.",
+              "instruction_ur": "ہر ایک کی آواز بتائیں۔",
+              "marks": 1,
+              "rubric": [
+                {
+                  "en": "Placed here when the pass count is met (see the script)",
+                  "ur": "نمبر پورے ہوں تو بچہ اسی سطح پر ہے (اسکرپٹ دیکھیں)",
+                  "marks": 1
+                }
+              ]
+            }
+          ],
+          "content": [
+            {
+              "id": "t1",
+              "rung": "R1",
+              "n": 44,
+              "pass": 36,
+              "stop": 9,
+              "q_n": 4,
+              "q_pass": 3,
+              "first_n": 5,
+              "script": "Omar felt a bit sick.\nMum felt his head and it was hot.\nShe got a wet rag.\nShe put it on his neck.\nThen Omar had to rest.\nMum sat with him till he felt well.\nHe felt fit and got up fast.",
+              "items": [
+                {
+                  "ask": "How did Omar feel at first?",
+                  "answer": "sick",
+                  "accept": [
+                    "sick",
+                    "a bit sick",
+                    "ill",
+                    "hot"
+                  ],
+                  "reject": [
+                    "fit",
+                    "glad"
+                  ]
+                },
+                {
+                  "ask": "What did Mum put on his neck?",
+                  "answer": "a wet rag",
+                  "accept": [
+                    "a rag",
+                    "a wet rag",
+                    "a wet cloth",
+                    "a cloth"
+                  ],
+                  "reject": [
+                    "a hat",
+                    "a cup"
+                  ]
+                },
+                {
+                  "ask": "Who sat with Omar?",
+                  "answer": "Mum",
+                  "accept": [
+                    "Mum",
+                    "his mum",
+                    "his mother"
+                  ],
+                  "reject": [
+                    "Dad",
+                    "a doctor"
+                  ]
+                },
+                {
+                  "ask": "Why did Mum put a wet rag on Omar?",
+                  "answer": "he was hot, to cool him",
+                  "accept": [
+                    "he was hot",
+                    "to make him cool",
+                    "to help him",
+                    "to make him well"
+                  ],
+                  "reject": [
+                    "he was sad",
+                    "it was dirty"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "rung": "R2",
+              "n": 5,
+              "pass": 4,
+              "stop": 2,
+              "practice": "A kid can hop.",
+              "items": [
+                {
+                  "ask": "The man had a red van.",
+                  "answer": "The man had a red van.",
+                  "tol": 1
+                },
+                {
+                  "ask": "Ali and Rida ran up the hill.",
+                  "answer": "Ali and Rida ran up the hill.",
+                  "tol": 1
+                },
+                {
+                  "ask": "Mum cut the fig.",
+                  "answer": "Mum cut the fig.",
+                  "tol": 1
+                },
+                {
+                  "ask": "Hamza got a big fish.",
+                  "answer": "Hamza got a big fish.",
+                  "tol": 1
+                },
+                {
+                  "ask": "The lid fell off the pan.",
+                  "answer": "The lid fell off the pan.",
+                  "tol": 1
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "rung": "R3",
+              "n": 10,
+              "pass": 8,
+              "stop": 3,
+              "practice": "bin",
+              "items": [
+                {
+                  "ask": "tank",
+                  "answer": "tank"
+                },
+                {
+                  "ask": "step",
+                  "answer": "step"
+                },
+                {
+                  "ask": "pot",
+                  "answer": "pot"
+                },
+                {
+                  "ask": "skip",
+                  "answer": "skip"
+                },
+                {
+                  "ask": "jug",
+                  "answer": "jug"
+                },
+                {
+                  "ask": "pen",
+                  "answer": "pen"
+                },
+                {
+                  "ask": "mat",
+                  "answer": "mat"
+                },
+                {
+                  "ask": "dust",
+                  "answer": "dust"
+                },
+                {
+                  "ask": "sand",
+                  "answer": "sand"
+                },
+                {
+                  "ask": "swim",
+                  "answer": "swim"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "rung": "R4",
+              "n": 12,
+              "pass": 10,
+              "early_stop": 5,
+              "practice": "h",
+              "items": [
+                {
+                  "ask": "e",
+                  "kind": "letter",
+                  "answer": "e in egg or e in me",
+                  "anchor": "egg"
+                },
+                {
+                  "ask": "y",
+                  "kind": "letter",
+                  "answer": "y in yes or y in my or y in happy",
+                  "anchor": "yes"
+                },
+                {
+                  "ask": "u",
+                  "kind": "letter",
+                  "answer": "u in up or u in use",
+                  "anchor": "up"
+                },
+                {
+                  "ask": "l",
+                  "kind": "letter",
+                  "answer": "l in leg; a short \"uh\" after a consonant is fine",
+                  "anchor": "leg"
+                },
+                {
+                  "ask": "b",
+                  "kind": "letter",
+                  "answer": "b in bed; a short \"uh\" after a consonant is fine",
+                  "anchor": "bed"
+                },
+                {
+                  "ask": "x",
+                  "kind": "letter",
+                  "answer": "x in box; a short \"uh\" after a consonant is fine",
+                  "anchor": "box"
+                },
+                {
+                  "ask": "w",
+                  "kind": "letter",
+                  "answer": "w in web; a short \"uh\" after a consonant is fine",
+                  "anchor": "web"
+                },
+                {
+                  "ask": "v",
+                  "kind": "letter",
+                  "answer": "v in van; a short \"uh\" after a consonant is fine",
+                  "anchor": "van"
+                },
+                {
+                  "ask": "z",
+                  "kind": "letter",
+                  "answer": "z in zip; a short \"uh\" after a consonant is fine",
+                  "anchor": "zip"
+                },
+                {
+                  "ask": "f",
+                  "kind": "letter",
+                  "answer": "f in fan; a short \"uh\" after a consonant is fine",
+                  "anchor": "fan"
+                },
+                {
+                  "ask": "j",
+                  "kind": "letter",
+                  "answer": "j in jam; a short \"uh\" after a consonant is fine",
+                  "anchor": "jam"
+                },
+                {
+                  "ask": "r",
+                  "kind": "letter",
+                  "answer": "r in red; a short \"uh\" after a consonant is fine",
+                  "anchor": "red"
+                }
+              ]
+            }
+          ],
+          "cardClass": "fln-en",
+          "cardSize": "lg"
+        }
+      },
+      "questionCount": 4,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "Equivalence metrics are computed by script only; a human equivalence read is pending",
+          "high-frequency word share not measured"
+        ]
+      }
+    }
+  ]
+}

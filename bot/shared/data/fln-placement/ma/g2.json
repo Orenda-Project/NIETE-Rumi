@@ -1,0 +1,334 @@
+{
+  "version": "fln-v1",
+  "subject": "maths",
+  "grade": 2,
+  "band": "G2",
+  "sets": [
+    {
+      "id": "ma-g2-m1-ur",
+      "round": 1,
+      "form": "A",
+      "digits": "ur",
+      "lang": "ur",
+      "grade": 2,
+      "subject": "maths",
+      "slo": [
+        "NCP22-23 M-02-A-01 | NNCP G2 B1-03 p33",
+        "NCP22-23 M-02-A-01 | NNCP none (G3 B1-03)",
+        "NCP22-23 TBC | NNCP G2 B3-01 p34",
+        "NCP22-23 TBC | NNCP G2 B3-01 p34",
+        "NCP22-23 TBC | NNCP G2 B3-02 p34",
+        "NCP22-23 M-02-A-16 to 29 | NNCP none",
+        "NCP22-23 M-02-A-16 to 29 | NNCP none",
+        "NCP22-23 M-02-A-24 to 28 | NNCP none",
+        "NCP22-23 M-02-A-30 to 32 | NNCP G3 B6-01 p41",
+        "NCP22-23 M-02-A-30 to 32 | NNCP G3 B6-01 p41"
+      ],
+      "examJson": {
+        "seen": {},
+        "unseen": {
+          "place_value": {
+            "expanded_form": [
+              {
+                "question": "جو سوال نہ آئے، اسے چھوڑ دیں، کوئی بات نہیں۔\nخالی جگہیں بھریں۔\n⁦۷۴ = ____ + ____⁩",
+                "marks": 1,
+                "answer": "⁦۷۰ + ۴⁩",
+                "slo": "NCP22-23 M-02-A-01 | NNCP G2 B1-03 p33",
+                "item_no": 1
+              }
+            ],
+            "digit_value": [
+              {
+                "question": "⁦۶۴۲⁩ میں ہندسہ ⁦۶⁩ کی قیمت کیا ہے؟",
+                "marks": 1,
+                "answer": "⁦۶۰۰⁩",
+                "slo": "NCP22-23 M-02-A-01 | NNCP none (G3 B1-03)",
+                "item_no": 2
+              }
+            ]
+          },
+          "addition_subtraction": {
+            "add_2d_1d": [
+              {
+                "question": "⁦۶۲ + ۵ = ____⁩",
+                "marks": 1,
+                "answer": "⁦۶۷⁩",
+                "slo": "NCP22-23 TBC | NNCP G2 B3-01 p34",
+                "item_no": 3
+              }
+            ],
+            "add_2d_2d_carry_word": [
+              {
+                "question": "حسن کے ⁦۴۶⁩ اسٹیکر تھے۔ ⁦۲۹⁩ اور ملے۔\nکل کتنے؟",
+                "marks": 1,
+                "answer": "⁦۷۵⁩",
+                "slo": "NCP22-23 TBC | NNCP G2 B3-01 p34",
+                "item_no": 4
+              }
+            ],
+            "sub_2d_2d_no_borrow": [
+              {
+                "question": "⁦۸۷⁩\n⁦- ۳۴⁩\n⁦____⁩",
+                "marks": 1,
+                "answer": "⁦۵۳⁩",
+                "slo": "NCP22-23 TBC | NNCP G2 B3-02 p34",
+                "item_no": 5
+              }
+            ]
+          },
+          "multiplication_division": {
+            "table_x3": [
+              {
+                "question": "⁦۳ × ۸ = ____⁩",
+                "marks": 1,
+                "answer": "⁦۲۴⁩",
+                "slo": "NCP22-23 M-02-A-16 to 29 | NNCP none",
+                "item_no": 6
+              }
+            ],
+            "table_x4": [
+              {
+                "question": "⁦۴ × ۷ = ____⁩",
+                "marks": 1,
+                "answer": "⁦۲۸⁩",
+                "slo": "NCP22-23 M-02-A-16 to 29 | NNCP none",
+                "item_no": 7
+              }
+            ],
+            "division_sharing": [
+              {
+                "question": "⁦۱۵⁩ کو ⁦۳⁩ میں برابر بانٹیں۔\n⁦۱۵ ÷ ۳ = ____⁩",
+                "marks": 1,
+                "answer": "⁦۵⁩",
+                "slo": "NCP22-23 M-02-A-24 to 28 | NNCP none",
+                "item_no": 8
+              }
+            ]
+          },
+          "fractions": {
+            "write_fraction_shaded": [
+              {
+                "question": "ہر خانہ پٹی کا ایک برابر حصہ ہے۔\n■ □ □\nرنگے ہوئے حصے کی کسر لکھیں۔",
+                "marks": 1,
+                "answer": "⁦۱/۳⁩",
+                "slo": "NCP22-23 M-02-A-30 to 32 | NNCP G3 B6-01 p41",
+                "item_no": 9
+              }
+            ],
+            "shade_fraction_of_set": [
+              {
+                "question": "○ ○ ○ ○ ○ ○ ○ ○\nدائروں کا ⁦۱/۴⁩ رنگ دیں۔ کتنے دائرے رنگے؟",
+                "marks": 1,
+                "answer": "⁦۲⁩",
+                "slo": "NCP22-23 M-02-A-30 to 32 | NNCP G3 B6-01 p41",
+                "item_no": 10
+              }
+            ]
+          }
+        },
+        "_bands": [
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "_bandNames": [
+          "Beginner",
+          "Intermediate",
+          "Advance",
+          "Graduate"
+        ],
+        "_note": "Accept the answer in either digit script. Remainder written r or باقی both accepted. Layout hints: expressions with + - × on separate lines are vertical sums; a/b is a fraction (prints inline); ▮ ● ★ ■ □ ○ are picture symbols."
+      },
+      "questionCount": 10,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "No pedagogy red-team pass on the numeracy mock (item quality, MCQ use, materials, waiting-children task, teacher script) was done (finding 83); still open at the 2026-12-08 sign-off",
+          "Urdu digit runs sit in LTR isolates, but fractions and mixed numbers are still typed a/b: the plain paper renderer does not stack them, stacked rendering is open",
+          "No header field exists, so the skip-line is the first line of item 1",
+          "fractions print inline, not stacked",
+          "Maths pedagogy red-team pass (finding 83) still to do: item quality, materials, teacher script, above-grade items, and whether the 0-4/5-6/7-8/9-10 cut-offs place children correctly; needs field knowledge and calibration data",
+          "The FDE-N bands 0-4/5-6/7-8/9-10 are printed on the G4 paper only; they are assumed for this grade",
+          "Some NCP codes are still marked TBC and need confirming",
+          "Dialect check: کل in a stem (in all) can also read as yesterday/tomorrow; context disambiguates, recheck if the pilot shows misreads"
+        ]
+      }
+    },
+    {
+      "id": "ma-g2-m1-en",
+      "round": 1,
+      "form": "A",
+      "digits": "en",
+      "lang": "en",
+      "grade": 2,
+      "subject": "maths",
+      "slo": [
+        "NCP22-23 M-02-A-01 | NNCP G2 B1-03 p33",
+        "NCP22-23 M-02-A-01 | NNCP none (G3 B1-03)",
+        "NCP22-23 TBC | NNCP G2 B3-01 p34",
+        "NCP22-23 TBC | NNCP G2 B3-01 p34",
+        "NCP22-23 TBC | NNCP G2 B3-02 p34",
+        "NCP22-23 M-02-A-16 to 29 | NNCP none",
+        "NCP22-23 M-02-A-16 to 29 | NNCP none",
+        "NCP22-23 M-02-A-24 to 28 | NNCP none",
+        "NCP22-23 M-02-A-30 to 32 | NNCP G3 B6-01 p41",
+        "NCP22-23 M-02-A-30 to 32 | NNCP G3 B6-01 p41"
+      ],
+      "examJson": {
+        "seen": {},
+        "unseen": {
+          "place_value": {
+            "expanded_form": [
+              {
+                "question": "If a question is hard, skip it. That is okay.\nFill the blanks: 74 = ____ + ____",
+                "marks": 1,
+                "answer": "70 + 4",
+                "slo": "NCP22-23 M-02-A-01 | NNCP G2 B1-03 p33",
+                "item_no": 1
+              }
+            ],
+            "digit_value": [
+              {
+                "question": "What is the value of the digit 6 in 642?",
+                "marks": 1,
+                "answer": "600",
+                "slo": "NCP22-23 M-02-A-01 | NNCP none (G3 B1-03)",
+                "item_no": 2
+              }
+            ]
+          },
+          "addition_subtraction": {
+            "add_2d_1d": [
+              {
+                "question": "62 + 5 = ____",
+                "marks": 1,
+                "answer": "67",
+                "slo": "NCP22-23 TBC | NNCP G2 B3-01 p34",
+                "item_no": 3
+              }
+            ],
+            "add_2d_2d_carry_word": [
+              {
+                "question": "Hasan has 46 stickers.\nHe gets 29 more.\nHow many stickers now?",
+                "marks": 1,
+                "answer": "75",
+                "slo": "NCP22-23 TBC | NNCP G2 B3-01 p34",
+                "item_no": 4
+              }
+            ],
+            "sub_2d_2d_no_borrow": [
+              {
+                "question": "87\n- 34\n____",
+                "marks": 1,
+                "answer": "53",
+                "slo": "NCP22-23 TBC | NNCP G2 B3-02 p34",
+                "item_no": 5
+              }
+            ]
+          },
+          "multiplication_division": {
+            "table_x3": [
+              {
+                "question": "3 × 8 = ____",
+                "marks": 1,
+                "answer": "24",
+                "slo": "NCP22-23 M-02-A-16 to 29 | NNCP none",
+                "item_no": 6
+              }
+            ],
+            "table_x4": [
+              {
+                "question": "4 × 7 = ____",
+                "marks": 1,
+                "answer": "28",
+                "slo": "NCP22-23 M-02-A-16 to 29 | NNCP none",
+                "item_no": 7
+              }
+            ],
+            "division_sharing": [
+              {
+                "question": "Share 15 equally among 3.\n15 ÷ 3 = ____",
+                "marks": 1,
+                "answer": "5",
+                "slo": "NCP22-23 M-02-A-24 to 28 | NNCP none",
+                "item_no": 8
+              }
+            ]
+          },
+          "fractions": {
+            "write_fraction_shaded": [
+              {
+                "question": "Each box is one equal part of a bar.\n■ □ □\nWrite the fraction that is shaded.",
+                "marks": 1,
+                "answer": "1/3",
+                "slo": "NCP22-23 M-02-A-30 to 32 | NNCP G3 B6-01 p41",
+                "item_no": 9
+              }
+            ],
+            "shade_fraction_of_set": [
+              {
+                "question": "○ ○ ○ ○ ○ ○ ○ ○\nShade 1/4 of the circles.\nHow many circles do you shade?",
+                "marks": 1,
+                "answer": "2",
+                "slo": "NCP22-23 M-02-A-30 to 32 | NNCP G3 B6-01 p41",
+                "item_no": 10
+              }
+            ]
+          }
+        },
+        "_bands": [
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "_bandNames": [
+          "Beginner",
+          "Intermediate",
+          "Advance",
+          "Graduate"
+        ],
+        "_note": "Accept the answer in either digit script. Remainder written r or باقی both accepted. Layout hints: expressions with + - × on separate lines are vertical sums; a/b is a fraction (prints inline); ▮ ● ★ ■ □ ○ are picture symbols."
+      },
+      "questionCount": 10,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "No pedagogy red-team pass on the numeracy mock (item quality, MCQ use, materials, waiting-children task, teacher script) was done (finding 83); still open at the 2026-12-08 sign-off",
+          "No header field exists, so the skip-line is the first line of item 1",
+          "fractions print inline, not stacked",
+          "Maths pedagogy red-team pass (finding 83) still to do: item quality, materials, teacher script, above-grade items, and whether the 0-4/5-6/7-8/9-10 cut-offs place children correctly; needs field knowledge and calibration data",
+          "The FDE-N bands 0-4/5-6/7-8/9-10 are printed on the G4 paper only; they are assumed for this grade",
+          "Some NCP codes are still marked TBC and need confirming"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "version": "fln-v1",
+  "lang": "en",
+  "grade": "3",
+  "band": "g3",
+  "pieces": [
+    {
+      "id": "en-g3-p-R1-1",
+      "rung": "R1",
+      "group": "Green",
+      "title": "The lost umbrella",
+      "teacher_note": "Goal: read a short story aloud and answer one question that needs thinking (next rung: sentences). I do (5 min): read the story aloud once, slowly, pointing under the words. We do (10 min): read it together; stop at each full stop and ask what happened. You do (10 min): each child reads one sentence to a partner, then answers the questions in a full sentence. Quick check (5 min): ask 3 children the last question; tick on your page. The rest of the class: draw the best part of the story and write one sentence under it.",
+      "child_text": "Maryam waited near the school gate on a rainy Monday.\nShe saw a red umbrella lying on the bench.\nNobody seemed to own it, so she carried it to the shop nearby.\nThe shopkeeper wrote a note and hung the umbrella by the door.\nBy evening an old man came in, smiling, and took it home.\nMaryam was glad that she had not just walked away.",
+      "questions": [
+        {
+          "ask": "What did Maryam see on the bench?",
+          "answer": "a red umbrella"
+        },
+        {
+          "ask": "Where did the shopkeeper hang the umbrella?",
+          "answer": "by the door"
+        },
+        {
+          "ask": "Who took the umbrella home?",
+          "answer": "an old man"
+        },
+        {
+          "ask": "Why was Maryam glad?",
+          "answer": "she helped return the lost umbrella"
+        },
+        {
+          "ask": "Tell the main idea of the passage in one sentence.",
+          "answer": "Maryam helps return a lost umbrella"
+        }
+      ],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g3-p-R1-2",
+      "rung": "R1",
+      "group": "Green",
+      "title": "Zain and the seeds",
+      "teacher_note": "Goal: read a short story aloud and answer one question that needs thinking (next rung: sentences). I do (5 min): read the story aloud once, slowly, pointing under the words. We do (10 min): read it together; stop at each full stop and ask what happened. You do (10 min): each child reads one sentence to a partner, then answers the questions in a full sentence. Quick check (5 min): ask 3 children the last question; tick on your page. The rest of the class: draw the best part of the story and write one sentence under it.",
+      "child_text": "Zain's grandfather gave him a packet of sunflower seeds.\nHe planted them in a long box near the kitchen window.\nEvery morning he watered the soil and checked for green shoots.\nAfter ten days, tiny leaves pushed up through the earth.\nZain measured the tallest one with a ruler and wrote down its height.\nHe could not wait to see the first yellow flower.",
+      "questions": [
+        {
+          "ask": "Who gave Zain the seeds?",
+          "answer": "his grandfather"
+        },
+        {
+          "ask": "Where did he plant them?",
+          "answer": "in a long box near the window"
+        },
+        {
+          "ask": "What did he do every morning?",
+          "answer": "watered the soil"
+        },
+        {
+          "ask": "Why did Zain measure the tallest leaf?",
+          "answer": "to see how tall it grew"
+        },
+        {
+          "ask": "Tell the main idea of the passage in one sentence.",
+          "answer": "Zain grows sunflowers from seeds"
+        }
+      ],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g3-p-R2-1",
+      "rung": "R2",
+      "group": "Blue",
+      "title": "The rising river",
+      "teacher_note": "Goal: read a 3-sentence mini-story and answer one question with a clue and one with a why (next rung: story). I do (5 min): read the mini-story aloud and think aloud about the why question. We do (10 min): the group reads it with you; ask the first question, then the why question. You do (10 min): each child reads the story to a partner and tells the why answer. Quick check (5 min): ask 3 children to read one sentence and answer one question; tick on your page. The rest of the class: copy the mini-story and underline the answer to the first question.",
+      "child_text": "The river rose after the heavy rain.\nThe farmers moved their cows to higher ground.\nSoon the water covered the empty field.",
+      "questions": [
+        {
+          "ask": "What did the farmers move?",
+          "answer": "their cows"
+        },
+        {
+          "ask": "Why did the farmers move the cows?",
+          "answer": "the river was rising"
+        }
+      ],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g3-p-R2-2",
+      "rung": "R2",
+      "group": "Blue",
+      "title": "The heavy parcel",
+      "teacher_note": "Goal: read a 3-sentence mini-story and answer one question with a clue and one with a why (next rung: story). I do (5 min): read the mini-story aloud and think aloud about the why question. We do (10 min): the group reads it with you; ask the first question, then the why question. You do (10 min): each child reads the story to a partner and tells the why answer. Quick check (5 min): ask 3 children to read one sentence and answer one question; tick on your page. The rest of the class: copy the mini-story and underline the answer to the first question.",
+      "child_text": "Ali brought a heavy parcel to school.\nHis friend saw that he looked tired.\nShe offered to carry the parcel for a while.",
+      "questions": [
+        {
+          "ask": "What did Ali bring to school?",
+          "answer": "a heavy parcel"
+        },
+        {
+          "ask": "Why did his friend offer to help?",
+          "answer": "he looked tired"
+        }
+      ],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g3-p-R3-1",
+      "rung": "R3",
+      "group": "Yellow",
+      "title": "Words in sentences 1",
+      "teacher_note": "Goal: read short sentences made of words you can sound out (next rung: sentences). I do (5 min): write the sentence on the board; sound out and blend each word under your finger. We do (10 min): the group blends each word with you, then reads the whole sentence smoothly. You do (10 min): each child reads one board sentence to a partner. Quick check (5 min): ask 3 children to read one sentence each; tick on your page. The rest of the class: copy one board sentence and draw it.",
+      "child_text": "The trainer was mending the old fence.\nThe rider handed him a rope.\nThe hunter was boiling water.\nThe butter melted on the warm bread.",
+      "questions": [],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g3-p-R3-2",
+      "rung": "R3",
+      "group": "Yellow",
+      "title": "Words in sentences 2",
+      "teacher_note": "Goal: read short sentences made of words you can sound out (next rung: sentences). I do (5 min): write the sentence on the board; sound out and blend each word under your finger. We do (10 min): the group blends each word with you, then reads the whole sentence smoothly. You do (10 min): each child reads one board sentence to a partner. Quick check (5 min): ask 3 children to read one sentence each; tick on your page. The rest of the class: copy one board sentence and draw it.",
+      "child_text": "The grocer was tidying the shelf.\nThe owner folded the cloth.\nThe banker tasted the tea.\nListening and cleaning took an hour.",
+      "questions": [],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g3-p-R4-1",
+      "rung": "R4",
+      "group": "Orange",
+      "title": "New letter groups 1",
+      "teacher_note": "Goal: say the sound of 8 new letter groups and blend them into words. (next rung: words). I do (5 min): write the letters on the board; point, say the sound and give one example word. We do (10 min): the group says each sound with you; blend the example words sound by sound, e.g. /f/ /l/ /a/ /g/, flag. You do (10 min): each child reads three letters or words from the board to a partner. Quick check (5 min): ask 3 children for one sound each; tick on your page. Answers (say the sounds, never the letter names): fl: fl as in flag; st: st as in stop; sh: sh as in ship; th: th as in thin; wh: wh as in when; dr: dr as in drum; pr: pr as in press; sl: sl as in slow. The rest of the class: copy the board letters in books and draw one example for each.",
+      "child_text": "fl  st  sh  th  wh  dr  pr  sl",
+      "questions": [],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g3-p-R4-2",
+      "rung": "R4",
+      "group": "Orange",
+      "title": "New letter groups 2",
+      "teacher_note": "Goal: say the sound of 8 new letter groups and blend them into words. (next rung: words). I do (5 min): write the letters on the board; point, say the sound and give one example word. We do (10 min): the group says each sound with you; blend the example words sound by sound, e.g. /f/ /l/ /a/ /g/, flag. You do (10 min): each child reads three letters or words from the board to a partner. Quick check (5 min): ask 3 children for one sound each; tick on your page. Answers (say the sounds, never the letter names): sh: sh as in ship; dr: dr as in drum; th: th as in thin; sl: sl as in slow; fl: fl as in flag; pr: pr as in press; wh: wh as in when; st: st as in stop. The rest of the class: copy the board letters in books and draw one example for each.",
+      "child_text": "sh  dr  th  sl  fl  pr  wh  st",
+      "questions": [],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    }
+  ]
+}

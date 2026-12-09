@@ -1,0 +1,180 @@
+{
+  "version": "fln-v1",
+  "lang": "en",
+  "grade": "4-5",
+  "band": "g4-5",
+  "pieces": [
+    {
+      "id": "en-g4-5-p-R1-1",
+      "rung": "R1",
+      "group": "Green",
+      "title": "The broken bridge",
+      "teacher_note": "Goal: read a short story aloud and answer one question that needs thinking (next rung: sentences). I do (5 min): read the story aloud once, slowly, pointing under the words. We do (10 min): read it together; stop at each full stop and ask what happened. You do (10 min): each child reads one sentence to a partner, then answers the questions in a full sentence. Quick check (5 min): ask 3 children the last question; tick on your page. The rest of the class: draw the best part of the story and write one sentence under it.",
+      "child_text": "A heavy flood had damaged the wooden bridge near Imran's village.\nChildren now had to walk a long way round to reach their school.\nImran asked his uncle, a carpenter, whether they could mend it together.\nOn weekends the villagers brought planks, nails and tools to the river.\nWithin a month the bridge was strong again, and the children cheered.\nImran learned that a small idea can bring people together.",
+      "questions": [
+        {
+          "ask": "What damaged the bridge?",
+          "answer": "a flood"
+        },
+        {
+          "ask": "Why did the children walk a long way round?",
+          "answer": "the bridge was broken"
+        },
+        {
+          "ask": "Who helped Imran mend the bridge?",
+          "answer": "his uncle, a carpenter, and the villagers"
+        },
+        {
+          "ask": "How did the children feel at the end?",
+          "answer": "happy, they cheered"
+        },
+        {
+          "ask": "Give the passage a short name that fits it.",
+          "answer": "a title about villagers mending the bridge"
+        }
+      ],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g4-5-p-R1-2",
+      "rung": "R1",
+      "group": "Green",
+      "title": "Sadia's experiment",
+      "teacher_note": "Goal: read a short story aloud and answer one question that needs thinking (next rung: sentences). I do (5 min): read the story aloud once, slowly, pointing under the words. We do (10 min): read it together; stop at each full stop and ask what happened. You do (10 min): each child reads one sentence to a partner, then answers the questions in a full sentence. Quick check (5 min): ask 3 children the last question; tick on your page. The rest of the class: draw the best part of the story and write one sentence under it.",
+      "child_text": "Sadia wanted to show a simple experiment at the science fair.\nShe filled a clear bottle with water and added a few drops of oil.\nWhen she shook it, the oil broke into tiny bubbles and slowly rose again.\nThe visitors asked many questions, and she explained that oil and water do not mix.\nThe judges gave her a certificate for clear explanations.\nSadia decided to try a harder experiment next year.",
+      "questions": [
+        {
+          "ask": "Where did Sadia show her experiment?",
+          "answer": "at the science fair"
+        },
+        {
+          "ask": "What did she add to the water?",
+          "answer": "oil"
+        },
+        {
+          "ask": "What happened when she shook the bottle?",
+          "answer": "the oil broke into bubbles, then rose again"
+        },
+        {
+          "ask": "Why did the judges give her a certificate?",
+          "answer": "she explained clearly"
+        },
+        {
+          "ask": "Give the passage a short name that fits it.",
+          "answer": "a title about Sadia explaining oil and water"
+        }
+      ],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g4-5-p-R2-1",
+      "rung": "R2",
+      "group": "Blue",
+      "title": "The blocked road",
+      "teacher_note": "Goal: read a 3-sentence mini-story and answer one question with a clue and one with a why (next rung: story). I do (5 min): read the mini-story aloud and think aloud about the why question. We do (10 min): the group reads it with you; ask the first question, then the why question. You do (10 min): each child reads the story to a partner and tells the why answer. Quick check (5 min): ask 3 children to read one sentence and answer one question; tick on your page. The rest of the class: copy the mini-story and underline the answer to the first question.",
+      "child_text": "The main road was blocked by a fallen tree.\nSo the driver took a narrow lane beside the market.\nThe children still reached school before the bell.",
+      "questions": [
+        {
+          "ask": "What blocked the main road?",
+          "answer": "a fallen tree"
+        },
+        {
+          "ask": "Why did the driver take the narrow lane?",
+          "answer": "the main road was blocked"
+        }
+      ],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g4-5-p-R2-2",
+      "rung": "R2",
+      "group": "Blue",
+      "title": "The candle",
+      "teacher_note": "Goal: read a 3-sentence mini-story and answer one question with a clue and one with a why (next rung: story). I do (5 min): read the mini-story aloud and think aloud about the why question. We do (10 min): the group reads it with you; ask the first question, then the why question. You do (10 min): each child reads the story to a partner and tells the why answer. Quick check (5 min): ask 3 children to read one sentence and answer one question; tick on your page. The rest of the class: copy the mini-story and underline the answer to the first question.",
+      "child_text": "When the lights went out, Hamza lit a candle.\nHe set it carefully on the table so nobody would knock it over.\nThen the family finished their homework together.",
+      "questions": [
+        {
+          "ask": "What did Hamza light?",
+          "answer": "a candle"
+        },
+        {
+          "ask": "Why did he set it carefully on the table?",
+          "answer": "so nobody would knock it over"
+        }
+      ],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g4-5-p-R3-1",
+      "rung": "R3",
+      "group": "Yellow",
+      "title": "Words in sentences 1",
+      "teacher_note": "Goal: read short sentences made of words you can sound out (next rung: sentences). I do (5 min): write the sentence on the board; sound out and blend each word under your finger. We do (10 min): the group blends each word with you, then reads the whole sentence smoothly. You do (10 min): each child reads one board sentence to a partner. Quick check (5 min): ask 3 children to read one sentence each; tick on your page. The rest of the class: copy one board sentence and draw it.",
+      "child_text": "The teacher made one correction on the page.\nThe announcement was about river pollution.\nHis achievement was meaningful to everyone.\nHer eagerness and resourceful ideas calmed his restlessness.",
+      "questions": [],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g4-5-p-R3-2",
+      "rung": "R3",
+      "group": "Yellow",
+      "title": "Words in sentences 2",
+      "teacher_note": "Goal: read short sentences made of words you can sound out (next rung: sentences). I do (5 min): write the sentence on the board; sound out and blend each word under your finger. We do (10 min): the group blends each word with you, then reads the whole sentence smoothly. You do (10 min): each child reads one board sentence to a partner. Quick check (5 min): ask 3 children to read one sentence each; tick on your page. The rest of the class: copy one board sentence and draw it.",
+      "child_text": "The doctor did the operation with purposeful care.\nThe arrangement needed one small adjustment.\nHer willingness made the eventful day easier.\nEach generation fought sleepiness in its own way.",
+      "questions": [],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g4-5-p-R4-1",
+      "rung": "R4",
+      "group": "Orange",
+      "title": "New letter groups 1",
+      "teacher_note": "Goal: say the sound of 8 new letter groups and read words that use them. (next rung: words). I do (5 min): write the letters on the board; point, say the sound and give one example word. We do (10 min): the group says each sound with you; blend the example words sound by sound, e.g. /f/ /l/ /a/ /g/, flag. You do (10 min): each child reads three letters or words from the board to a partner. Quick check (5 min): ask 3 children for one sound each; tick on your page. Answers (say the sounds, never the letter names): ou: ow as in cloud; ue: oo as in glue; ie: long e as in field, or long i as in pie; ew: oo as in new; au: aw as in August; ph: f as in phone; wr: r as in write; kn: n as in knee. The rest of the class: copy the board letters in books and draw one example for each.",
+      "child_text": "ou  ue  ie  ew  au  ph  wr  kn",
+      "questions": [],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    },
+    {
+      "id": "en-g4-5-p-R4-2",
+      "rung": "R4",
+      "group": "Orange",
+      "title": "New letter groups 2",
+      "teacher_note": "Goal: say the sound of 8 new letter groups and read words that use them. (next rung: words). I do (5 min): write the letters on the board; point, say the sound and give one example word. We do (10 min): the group says each sound with you; blend the example words sound by sound, e.g. /f/ /l/ /a/ /g/, flag. You do (10 min): each child reads three letters or words from the board to a partner. Quick check (5 min): ask 3 children for one sound each; tick on your page. Answers (say the sounds, never the letter names): kn: n as in knee; wr: r as in write; ph: f as in phone; au: aw as in August; ew: oo as in new; ie: long e as in field, or long i as in pie; ue: oo as in glue; ou: ow as in cloud. The rest of the class: copy the board letters in books and draw one example for each.",
+      "child_text": "kn  wr  ph  au  ew  ie  ue  ou",
+      "questions": [],
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": []
+      }
+    }
+  ]
+}
