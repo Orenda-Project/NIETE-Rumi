@@ -1,3 +1,5 @@
 {"ts":"2026-12-09T05:12:44Z","hook":"post-commit","event":"switch-off","switch":"E2E_SPEC_SYNC_OFF","detail":"","sha":"d8496ed8cf89","branch":"bd-kbo9h0.31.25-92782","user":"Mah Noor"}
 {"ts":"2026-12-09T05:12:44Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test,portal-smoke spec_sync=false","sha":"d8496ed8cf89","branch":"bd-kbo9h0.31.25-92782","user":"Mah Noor"}
 {"ts":"2026-12-09T05:12:44Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.12.1","sha":"d8496ed8cf89","branch":"bd-kbo9h0.31.25-92782","user":"Mah Noor"}
+{"ts":"2026-12-09T05:13:07Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=child-test,portal-smoke spec_sync=true","sha":"d8496ed8cf89","branch":"bd-kbo9h0.31.25-92782","user":"Mah Noor"}
+{"ts":"2026-12-09T05:45:00Z","hook":"e2e-autorun","event":"declare-refused","switch":"not-selected","detail":"child-test portal-smoke=none-needed (16 child-test scenarios moved to the web lane with ids and text unchanged; bd-kbo9h0.31.25 drives them) ","sha":"d8496ed8cf89","branch":"bd-kbo9h0.31.25-92782","user":"Mah Noor"}
