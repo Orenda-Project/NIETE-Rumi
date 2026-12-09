@@ -120,7 +120,10 @@
 //   unchanged: no clip or battery changed; no worker code changes.
 // sa-54: the English letter-sound picker's p and o prompts re-made under their keys as the content owner picked them
 //   (SESSION v37); no worker code changes.
-var VERSION = 'sa-54';
+// sa-55: sa-offline.js and sa-page.js (sa_voice_stream: a phone that keeps no clips, such as an iPhone in WhatsApp's browser
+//   with no service worker, plays them by their URL while online when one clip loads: the 'stream' verdict; device_ready
+//   says why). SESSION unchanged: no clip or battery changed; no worker code changes.
+var VERSION = 'sa-55';
 var CORE = 'sa-core-' + VERSION;
 // v2: v1 may hold the portal's page cached as a clip (a missing clip used to answer 200 HTML); it is dropped.
 // v3: letter-sound clips re-made under the same keys (one held "ssss", not "s s s"); a kept copy would play the old one.

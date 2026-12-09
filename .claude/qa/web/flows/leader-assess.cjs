@@ -23,6 +23,12 @@ const D = require('./leader-assess-dash.cjs');
 
 const MIGRATIONS = ['V1.6.20__child_test_self_admin', 'V1.6.21__child_test_response_mode', 'V1.7.3__child_test_all_grades', 'V1.7.4__child_test_sa_item_reviews'];
 const SCHOOL = 'Demo Model School G-6/2';
+// WhatsApp's own browser on an iPhone: Safari's tokens, then its tag in brackets (LP35, LP36)
+const IPHONE_WHATSAPP_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_3_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.3.1 Mobile/15E148 Safari/604.1 [WAiOS/2.26.47]';
+// …and what that browser lacks (LP37, LP38): a service worker (navigator.serviceWorker is undefined in it) and an Urdu
+// phone voice (none on an iPhone); the desktop browser's own voices are hidden so the run does not depend on the machine
+const IPHONE_WHATSAPP_INIT = `(() => { try { Object.defineProperty(Navigator.prototype, 'serviceWorker', { configurable: true, get: () => undefined }); } catch (e) {}
+  try { if (window.speechSynthesis) window.speechSynthesis.getVoices = () => []; } catch (e) {} })();`;
 let readyOnce = null;
 
 function sh(file, args, opts) {
@@ -342,6 +348,85 @@ const scenarios = [
     return { blocked: 'the day\'s list opens with sa_r8_offline_first on. ' + id + ' turns on how fast the battery reaches the phone against when Start is tapped '
       + '(a throttled or cut network mid-download); this driver has no network throttling yet, so its timing cannot be set up' };
   }) })),
+
+  // sa_voice_stream: on an iPhone inside WhatsApp (its user agent carries [WAiOS/…]) the Get ready card says the test runs
+  // online here and offers the kit's Copy link → "Link copied · Open in Safari". The page reads the user agent when it
+  // draws the card, so the iPhone WhatsApp one is set before a reload of the signed-in page.
+  ...[{ id: 'LP35', title: 'Learning assessment: on an iPhone in WhatsApp, Get ready says the test runs online and offers Copy link for Safari (sa_voice_stream)', on: true },
+    { id: 'LP36', title: 'Learning assessment: with sa_voice_stream off, Get ready on an iPhone in WhatsApp is as before', on: false },
+  ].map(({ id, title, on }) => ({ id, title, run: coach({ sa_r8_offline_prep: true, sa_voice_stream: on }, async (page, ctx) => {
+    await page.addInitScript((ua) => { Object.defineProperty(Navigator.prototype, 'userAgent', { get: () => ua, configurable: true }); }, IPHONE_WHATSAPP_UA);
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ctx.baseUrl }).catch(() => {});
+    await page.reload();
+    await page.getByText('English', { exact: true }).first().click().catch(() => {});
+    await L.seeText(page, /Get ready for offline/, 'the Learning assessment on an iPhone in WhatsApp');
+    const note = page.getByTestId('assess-offline-safari');
+    if (!on) {
+      L.expect(!(await note.count()), 'the WhatsApp/Safari note shows with sa_voice_stream off');
+      L.expect(!(await page.getByTestId('share-open').count()), '"Copy link" shows with sa_voice_stream off');
+      return { note: false };
+    }
+    const text = (await note.innerText()).replace(/\s+/g, ' ').trim();
+    L.expect(/WhatsApp's browser cannot keep the test for offline\. With internet, the test still runs here\. For a school with no signal, open this page in Safari\./.test(text), 'the note reads ' + JSON.stringify(text.slice(0, 200)));
+    const copy = page.getByTestId('share-open');
+    L.expect(/Copy link/.test(await copy.innerText()), 'the button reads ' + JSON.stringify(await copy.innerText()));
+    await copy.click();
+    await L.seeText(page, /Link copied/, 'after Copy link');
+    const after = (await copy.innerText()).replace(/\s+/g, ' ').trim();
+    L.expect(/Open in Safari/.test(after), 'after Copy link the button reads ' + JSON.stringify(after));
+    return { note: text.slice(0, 80), copied: after };
+  }) })),
+
+  // sa_voice_stream, the child's start: the coach's phone is WhatsApp's browser on an iPhone, as far as a desktop browser
+  // can be one: its user agent, no service worker (navigator.serviceWorker is undefined there, and registration is
+  // blocked), and no Urdu phone voice. So no clip can be kept on the phone and there is no voice to fall back on. ON: the
+  // engine checks one clip loads from the server and starts, the clips playing from their links. OFF: the start stops at
+  // "Voice not ready" (آواز ابھی تیار نہیں in an Urdu test), as before. The coach page opens the test in its own language,
+  // English here; with no phone voice that is the coach's Urdu case. ON runs first: an OFF reaches the served battery
+  // only after the server's hold.
+  ...[{ id: 'LP37', title: 'Learning assessment: on an iPhone in WhatsApp, a child\'s test starts with Jugnu\'s clips played from the internet (sa_voice_stream)', on: true },
+    { id: 'LP38', title: 'Learning assessment: with sa_voice_stream off, on an iPhone in WhatsApp the child\'s test still stops at "Voice not ready"', on: false },
+  ].map(({ id, title, on }) => ({ id, title, run: async (page, ctx) => {
+    const E = require('../features/child-assess-engine/lib.cjs');
+    const P = require('../features/child-assess-engine/_probe412.cjs');
+    const until = (b) => ((b.ui || {}).voice_stream === true) === on;
+    return P.withSwitches(ctx, { sa_voice_stream: on ? true : null }, until, () => E.phone(page, ctx, {
+      mic: 'speech', context: { userAgent: IPHONE_WHATSAPP_UA, serviceWorkers: 'block' }, init: P.probeInit() + IPHONE_WHATSAPP_INIT,
+    }, async (ph) => {
+      await ph.viaCoach();
+      const refused = ph.target.locator('.sae-refused');
+      const trail = [];
+      let v = null;
+      // the first task: a task named AND the welcome, the sound check and the handover behind it (the welcome already
+      // names the first task, and the voice's verdict lands a moment after Start, so a task id alone proves nothing)
+      const inTask = (x) => !!(x && x.task && !/^(battery_intro|audio_check|mic_check|handover|refused)$/.test(x.phase || ''));
+      for (const end = Date.now() + 90000; ;) {
+        v = await ph.view();
+        if (await refused.count() || inTask(v)) break;
+        if (Date.now() > end) throw new Error('90 s after Start: no first task and no refusal; phase ' + v.phase + '; trail ' + trail.slice(-12).join(' '));
+        const did = await P.step(ph);
+        if (did) trail.push(did);
+        await E.sleep(did ? 400 : 300);
+      }
+      let ready = null;
+      for (const end = Date.now() + 30000; !ready && Date.now() < end; await E.sleep(1000)) {
+        ready = (await ph.events()).concat(await ph.serverEvents()).find((e) => e.type === 'device_ready') || null;
+      }
+      const val = ready ? (ready.data || ready.value || {}) : null;
+      const refusal = (await refused.count()) ? (await refused.innerText()).replace(/\s+/g, ' ').trim() : null;
+      if (!on) {
+        L.expect(refusal && /Voice not ready|آواز ابھی تیار نہیں/.test(refusal), 'with sa_voice_stream off the child\'s screen did not stop at the voice refusal: ' + (inTask(v) ? 'task ' + v.task.id + ' started' : 'phase ' + v.phase));
+        L.expect(val && val.voice === 'none' && !('why' in val), 'device_ready with the switch off: ' + JSON.stringify(val));
+        return { refused: refusal, device_ready: val };
+      }
+      L.expect(!refusal, 'the child\'s screen refused the start: ' + JSON.stringify(refusal));
+      L.expect(val && val.voice === 'stream' && val.why === 'no_service_worker' && val.clips_cached === 0, 'device_ready: ' + JSON.stringify(val));
+      const log = await P.probeLog(ph.target);
+      const played = log.audio.filter((a) => a.ev === 'playing' && /^\/sa\/v\d+\//.test(a.src)).map((a) => a.src);
+      L.expect(played.length > 0, 'no clip of Jugnu\'s played from its link; audio: ' + JSON.stringify(log.audio.slice(-8)));
+      return { first_task: v.task.id, device_ready: val, clips_played: played.slice(0, 5), phone_voice_lines: log.tts.length, trail: trail.slice(-12) };
+    }));
+  } })),
 ];
 
 // the stack set-up and the list steps, for the child-assess-* drivers (bd-q8wt5e.41): an array keeps its extra keys

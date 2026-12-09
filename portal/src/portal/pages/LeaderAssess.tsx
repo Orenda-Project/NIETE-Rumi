@@ -772,7 +772,7 @@ export default function LeaderAssess() {
       : schools.length === 0 ? <p className="text-slate-700">{copy.noSchools}</p>
         : (
           <div className="space-y-3">
-            {r8.offlinePrep && <AssessOfflineCard schools={schools} lang={lang} allGrades={switches.allGrades === true} />}
+            {r8.offlinePrep && <AssessOfflineCard schools={schools} lang={lang} allGrades={switches.allGrades === true} safariHint={switches.voiceStream === true} />}
             {savedSchools && (
               <p data-testid="assess-saved-schools" className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                 <WifiOff className="h-4 w-4 shrink-0" aria-hidden /> {OFFLINE_COPY[lang].savedSchools}

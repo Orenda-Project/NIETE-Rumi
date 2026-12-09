@@ -21,6 +21,8 @@ export const OFFLINE_COPY = {
     gateFailed: 'Jugnu\'s voice is not on this phone yet. Connect to the internet, then tap Try again.',
     tryAgain: 'Try again',
     back: 'Back',
+    // sa_voice_stream, WhatsApp's browser on an iPhone (no service worker): the kit's Copy link / Open in Safari goes under it
+    iphoneSafari: 'On this phone, WhatsApp\'s browser cannot keep the test for offline. With internet, the test still runs here. For a school with no signal, open this page in Safari.',
   },
   ur: {
     prepTitle: 'آف لائن کے لیے تیاری',
@@ -43,5 +45,7 @@ export const OFFLINE_COPY = {
     gateFailed: 'جگنو کی آواز ابھی اس فون پر نہیں ہے۔ انٹرنیٹ سے جڑیں، پھر دوبارہ کوشش کریں دبائیں۔',
     tryAgain: 'دوبارہ کوشش کریں',
     back: 'واپس',
+    // machine-drafted, needs a human read
+    iphoneSafari: 'اس فون پر واٹس ایپ کا براؤزر ٹیسٹ کو آف لائن کے لیے نہیں رکھ سکتا۔ انٹرنیٹ ہو تو ٹیسٹ یہیں چلے گا۔ بغیر سگنل والے اسکول کے لیے یہ صفحہ سفاری میں کھولیں۔',
   },
 } as const;

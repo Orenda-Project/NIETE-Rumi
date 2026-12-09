@@ -84,6 +84,7 @@ export function getPortalOrigin(): string | null {
  *   android-iab  WhatsApp's in-app browser on Android: "WhatsApp" or "WA4A/" in the user agent, or a bare Android
  *                WebView ("; wv)") that is not our app.
  *   ios-iab      an iPhone/iPad web view that is not Safari or another browser: WKWebView leaves out the "Safari/" token.
+ *                WhatsApp's own browser on an iPhone keeps Safari's tokens and adds "[WAiOS/<version>]": that tag is ios-iab.
  *   browser      anything else (Chrome, Safari, Samsung Internet, a desktop).
  */
 export type BrowserEnv = 'native' | 'android-iab' | 'ios-iab' | 'browser';
@@ -94,7 +95,7 @@ export function classifyBrowser(userAgent: string | null | undefined, native: bo
   if (/Android/i.test(ua)) return /WhatsApp|WA4A\/|; wv\)/.test(ua) ? 'android-iab' : 'browser';
   if (/iPhone|iPad|iPod/i.test(ua)) {
     const otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
-    return !otherBrowser && (/WhatsApp/.test(ua) || !/Safari\//.test(ua)) ? 'ios-iab' : 'browser';
+    return !otherBrowser && (/WhatsApp|WAiOS\//.test(ua) || !/Safari\//.test(ua)) ? 'ios-iab' : 'browser';
   }
   return 'browser';
 }
