@@ -37,13 +37,22 @@ export function pickOf(plan: LessonPlanUsed): LibraryPick {
 
 /** The FLN subjects a class can use, by its subject's icon: Numeracy is Math, Reading Hour is English or Urdu. */
 const FLN_FAMILIES = new Set(['calc', 'en', 'ur']);
+const FLN_KEY_FAMILY: Record<string, string> = { num: 'calc', 'rh-en': 'en', 'rh-ur': 'ur' };
 
 /**
  * Her recent plans for one class, at most three. A class plan matches grade and subject; an FLN plan has no grade
  * (it is level-banded and opened by teachers of any grade), so it matches by subject alone.
+ * An FLN class (`flnKey`, picked as Reading Hour or Numeracy) gets only that subject's FLN plans.
  * bd-1p5nkt: names compared in any script; an Urdu class no longer matches every Urdu-named plan.
  */
-export function plansForClass(plans: LessonPlanUsed[], grade: number | null, subject: string): LessonPlanUsed[] {
+export function plansForClass(
+  plans: LessonPlanUsed[], grade: number | null, subject: string, flnKey?: string | null,
+): LessonPlanUsed[] {
+  if (flnKey) {
+    // A class picked as an FLN subject (its Urdu name may not say which): only that subject's FLN plans.
+    const fam = FLN_KEY_FAMILY[flnKey];
+    return plans.filter((p) => p.open.lane === 'fln' && subjectIcon(p.subject) === fam).slice(0, 3);
+  }
   const family = subjectIcon(subject);
   return plans.filter((p) => (p.open.lane === 'fln'
     ? FLN_FAMILIES.has(family) && subjectIcon(p.subject) === family
