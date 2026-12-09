@@ -3,7 +3,12 @@
   "data_api_version": "3.0",
   "routing_model": {
     "CLASS": [
-      "COVERAGE"
+      "COVERAGE",
+      "TEST_KIND"
+    ],
+    "TEST_KIND": [
+      "COVERAGE",
+      "FLN_READY"
     ],
     "COVERAGE": [
       "PAGES",
@@ -34,7 +39,8 @@
     "COUNTS": [
       "CONFIRM"
     ],
-    "CONFIRM": []
+    "CONFIRM": [],
+    "FLN_READY": []
   },
   "screens": [
     {
@@ -1306,6 +1312,165 @@
                     "answer_lines": "${form.answer_lines}",
                     "save_paper": "${form.save_paper}",
                     "page_limit": "${form.page_limit}",
+                    "extension_message_response": "${data.extension_message_response}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "terminal": true,
+      "success": true
+    },
+    {
+      "id": "TEST_KIND",
+      "title": "New assessment",
+      "data": {
+        "summary": {
+          "type": "string",
+          "__example__": "Grade 2 · Urdu"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "chapter",
+              "title": "Chapter test"
+            },
+            {
+              "id": "fln",
+              "title": "FLN reading check"
+            }
+          ]
+        },
+        "error": {
+          "type": "string",
+          "__example__": ""
+        },
+        "has_error": {
+          "type": "boolean",
+          "__example__": false
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "test_kind_form",
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "Which test?"
+              },
+              {
+                "type": "TextCaption",
+                "text": "${data.summary}"
+              },
+              {
+                "type": "TextBody",
+                "text": "${data.error}",
+                "visible": "${data.has_error}"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "test_kind",
+                "label": "Test",
+                "required": true,
+                "data-source": "${data.kinds}"
+              },
+              {
+                "type": "Footer",
+                "label": "Continue",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "test_kind": "${form.test_kind}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "FLN_READY",
+      "title": "New assessment",
+      "data": {
+        "recap": {
+          "type": "string",
+          "__example__": "Grade 2 · Urdu\nFLN reading check\nA ready check, not made from a chapter. Ask again to get the second set."
+        },
+        "error": {
+          "type": "string",
+          "__example__": ""
+        },
+        "has_error": {
+          "type": "boolean",
+          "__example__": false
+        },
+        "extension_message_response": {
+          "type": "object",
+          "properties": {
+            "params": {
+              "type": "object",
+              "properties": {
+                "assessment_action": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "__example__": {
+            "params": {
+              "assessment_action": "queued",
+              "summary": "Grade 2 · Urdu · FLN reading check"
+            }
+          }
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "fln_ready_form",
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "Ready?"
+              },
+              {
+                "type": "TextBody",
+                "text": "${data.recap}"
+              },
+              {
+                "type": "TextBody",
+                "text": "${data.error}",
+                "visible": "${data.has_error}"
+              },
+              {
+                "type": "Footer",
+                "label": "Make my paper",
+                "on-click-action": {
+                  "name": "complete",
+                  "payload": {
                     "extension_message_response": "${data.extension_message_response}"
                   }
                 }
