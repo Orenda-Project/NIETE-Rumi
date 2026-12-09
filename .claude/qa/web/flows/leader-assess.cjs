@@ -89,6 +89,51 @@ async function openList(page, school, grade) {
   await page.getByRole('button', { name: /^Ready/ }).click();
 }
 
+// LP39/LP40 (sa_rdf_auto_only): the switches the hand-over card's picker needs, and what one with every part shows
+const AUTO_ONLY = { sa_rdf_w3_forms: true, sa_coach_picks_block: true, sa_r12_rdf_mic_check: true };
+const everyPart = (x) => x.radios === 8 && /Which part\?/.test(x.text) && /Whole battery/.test(x.text) && /RDF auto/.test(x.text) && /RDF manual/.test(x.text);
+
+// The hand-over card for the first child of a school's grade, from a fresh page and a fresh visit memory on the phone;
+// `add` seats a child by first name first (sa_add_child, a school with nobody in the grade).
+async function cardAt(page, ctx, school, grade, { add } = {}) {
+  await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('assess:')) localStorage.removeItem(k); }).catch(() => {});
+  await L.go(page, ctx, '/portal/leader/assess');
+  await page.getByText('English', { exact: true }).first().click().catch(() => {});
+  await L.seeText(page, /Which school\?/, 'the Learning assessment');
+  await page.getByText(school, { exact: true }).last().click();
+  await page.getByText('Grade ' + grade, { exact: true }).first().click();
+  const ready = page.getByRole('button', { name: /^Ready/ });
+  const landed = page.getByText(/Test these children|This school has no class list|Every child in this grade has been tested/).first();
+  await ready.or(landed).first().waitFor({ timeout: 30000 });
+  if (await ready.isVisible().catch(() => false)) await ready.click();
+  if (add) {
+    await page.locator('[data-testid="assess-add-child"]').click({ timeout: 20000 });
+    const form = page.locator('[data-testid="assess-add-child-form"]');
+    await form.locator('input[type="text"]').first().fill(add);
+    await form.locator('button[type="submit"]').click();
+    await page.locator('[data-testid^="assess-child-"]').filter({ hasText: add }).first().waitFor({ timeout: 30000 });
+  }
+  await L.seeText(page, /Test these children/, 'the day\'s list');
+  await page.getByText('Present', { exact: true }).first().click();
+  const card = page.locator('[data-testid="assess-handover"]');
+  await card.waitFor({ timeout: 20000 });
+  return {
+    radios: await card.locator('input[type="radio"]').count(),
+    boxes: await card.locator('input[type="checkbox"]').count(),
+    chip: (await card.locator('[data-testid="assess-handover-block"]').innerText()).trim(),
+    text: await card.innerText(),
+    startDisabled: await page.getByRole('button', { name: /^Start$/ }).first().isDisabled(),
+  };
+}
+// cardAt until `want` holds (the bot's switch caches, ~46 s), or the last card when the wait is over
+async function cardUntil(page, ctx, school, grade, want, ms = 75000) {
+  for (const end = Date.now() + ms; ;) {
+    const c = await cardAt(page, ctx, school, grade);
+    if (want(c) || Date.now() > end) return c;
+    await page.waitForTimeout(5000);
+  }
+}
+
 // Tick a school on the Get ready card (the first, when none is) and, with every grade on, its Grade 3.
 async function tickForPrep(page) {
   if (!(await page.locator('input[type="checkbox"]:checked').count())) await page.locator('input[type="checkbox"]').first().check();
@@ -427,6 +472,37 @@ const scenarios = [
       return { first_task: v.task.id, device_ready: val, clips_played: played.slice(0, 5), phone_voice_lines: log.tts.length, trail: trail.slice(-12) };
     }));
   } })),
+
+  // LP39/LP40: sa_rdf_auto_only (bot child-test/app/rdf-auto-only-switch.js). The school list comes from the bot, which
+  // reads the row and sa_rdf_w3_forms through a 30 s cache behind the settings snapshot's 15 s, so the card is read
+  // again, from a fresh page and a fresh visit memory, until it follows. The headless phone has no microphone that
+  // passed the check, so Start waits at an RDF part; Start with one is asserted in LeaderAssess.test.tsx.
+  { id: 'LP39', title: 'Learning assessment: at an ICT school the hand-over card offers RDF auto only (sa_rdf_auto_only)',
+    run: coach({ ...AUTO_ONLY, sa_rdf_auto_only: ['ict'] }, async (page, ctx) => {
+      const c = await cardUntil(page, ctx, SCHOOL, 3, (x) => x.radios === 0);
+      L.expect(c.radios === 0 && c.boxes === 0 && !/Which part\?/.test(c.text), 'the card still offers a part to pick: ' + c.radios + ' radios, ' + c.boxes + ' boxes');
+      L.expect(c.chip === 'RDF auto', 'the card names ' + JSON.stringify(c.chip) + ', not RDF auto');
+      L.expect(/about 20 minutes per child/.test(c.text), 'the card does not say "about 20 minutes per child"');
+      L.expect(c.startDisabled, '"Start" does not wait for a working microphone');
+      L.expect(/RDF needs a working microphone/.test(c.text), 'the card has no microphone note');
+      return { chip: c.chip, radios: c.radios, boxes: c.boxes, startDisabled: c.startDisabled };
+    }) },
+  { id: 'LP40', title: 'Learning assessment: with sa_rdf_auto_only off, or at a Gilgit-Baltistan school, the hand-over card still offers every part',
+    run: coach({ ...AUTO_ONLY, sa_rdf_auto_only: null, sa_add_child: true }, async (page, ctx) => {
+      const off = await cardUntil(page, ctx, SCHOOL, 3, everyPart);
+      L.expect(everyPart(off), 'with the switch off the ICT card offers ' + off.radios + ' parts: ' + off.text.slice(0, 200));
+      const SEED = require(path.join(__dirname, '..', '..', 'shared', 'niete_sa_dashboard_seed.cjs'));
+      const gb = await SEED.seedGb(ctx, await L.userId(ctx, L.DEMO.coach));
+      try {
+        await ctx.sql("insert into app_settings (key, value) values ('sa_rdf_auto_only', '[\"ict\"]'::jsonb) on conflict (key) do update set value = excluded.value, updated_at = now()");
+        // the ICT card follows first, so the bot has read the row; then the GB school's card keeps every part
+        const ict = await cardUntil(page, ctx, SCHOOL, 3, (x) => x.radios === 0);
+        L.expect(ict.radios === 0, 'the ICT card did not follow the switch within the wait: ' + ict.radios + ' parts');
+        const g = await cardAt(page, ctx, gb.name, 4, { add: 'Zara' });
+        L.expect(everyPart(g), 'at the Gilgit-Baltistan school the card offers ' + g.radios + ' parts: ' + g.text.slice(0, 200));
+        return { off: off.radios, ict_on: ict.radios, gb_on: g.radios, gb_school: gb.emis };
+      } finally { await SEED.takeGb(ctx); }
+    }) },
 ];
 
 // the stack set-up and the list steps, for the child-assess-* drivers (bd-q8wt5e.41): an array keeps its extra keys
