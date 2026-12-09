@@ -32,13 +32,19 @@
  * sa_letters_plain_hamza (app_settings, OFF by default): ON, the other Urdu letter activities show plain waw / ye for
  * waw-hamza / ye-hamza. Both applied after the content switches (bot/shared/services/child-test/sa/letter-lists.js).
  * OFF, or a failed read, the battery is served exactly as before.
+ *
+ * Switch sa_voice_stream (app_settings, OFF by default): ON, the battery carries battery.ui.voice_stream = true, applied
+ * after the content switches (withVoiceStream): a phone that keeps no clips (WhatsApp's browser on an iPhone gives the page
+ * no service worker) or did not keep them all, while online, plays them by their URL when one clip really loads, so the
+ * child starts (sa-offline.js prepareSession's 'stream' verdict; device_ready says why). OFF, or a failed read, the battery
+ * is served exactly as before.
  */
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const { createBrotliFlag } = require('./web-quiz-brotli-flag');
 const { steady } = require('./sa-switch');
-const { SWITCHES, MATCH, applySwitches } = require('./sa-battery-switches');
+const { SWITCHES, MATCH, applySwitches, readOnSeconds } = require('./sa-battery-switches');
 const { withLetterLists, withPlainHamza } = require('../../bot/shared/services/child-test/sa/letter-lists');
 
 const KEY = 'sa_engine';
@@ -48,6 +54,7 @@ const VOICE_V4_KEY = 'sa_voice_v4';
 const LETTER_LISTS_KEY = 'sa_letter_lists_v1';
 const PLAIN_HAMZA_KEY = 'sa_letters_plain_hamza';
 const SWITCH_HOLD_KEY = 'sa_r8_switch_hold';
+const VOICE_STREAM_KEY = 'sa_voice_stream';
 const DIR = path.join(__dirname, '..', 'sa');
 // The content lane's battery files (sa.<form>.<lang>.json), served by name at /sa/batteries/<name>.
 const BATTERIES = path.join(__dirname, '..', '..', 'bot', 'shared', 'data', 'child-test', 'sa');
@@ -83,16 +90,39 @@ const R7B = ['backButton', 'endTestRestart', 'endSection', 'silenceRepeat', 'inc
   // round 28: the coach's hold menu's Urdu End this task
   'r28EndTaskCopy',
   // round 28, O-115: an unknown microphone in coach mode is tried
-  'r28MicUnknown'];
+  'r28MicUnknown',
+  // round 28: the story questions' practice example before the story
+  'r28McqPracticeFirst'];
 
 /** The tashdeed takes on disk (sa/v3/ur/<12 hex>.mp3), by file name; none when the folder is missing. */
 function tashdeedTakes(dir = path.join(DIR, 'v3', 'ur')) {
   try { return new Set(fs.readdirSync(dir).filter((n) => /^[0-9a-f]{12}\.mp3$/.test(n))); } catch (_) { return new Set(); }
 }
 
+/** sa_voice_stream ON: the battery with battery.ui.voice_stream = true (a new object; its input is never changed). */
+function withVoiceStream(battery) {
+  if (!battery || typeof battery !== 'object') return battery;
+  return { ...battery, ui: { ...(battery.ui || {}), voice_stream: true } };
+}
+
 /** The sandbox's dev tools: both variables, exactly 'sandbox'. Never on any other service. */
 function devToolsOn(env = process.env) {
   return Boolean(env) && env.SA_DEV_TOOLS === 'sandbox' && env.RAILWAY_ENVIRONMENT_NAME === 'sandbox';
+}
+
+/**
+ * A switch whose stored value is a setting, not just ON (round 29, sa_r29_story_read_on: the read-on total in seconds):
+ * the house reader with `match`, and value() the last stored value it read (null before any). OFF (no row, a value
+ * match refuses, a failed read) is the reader's; value() is read only while it answers ON.
+ */
+function valued(flag, key, match) {
+  let last = null;
+  const f = flag(key, (v) => { last = v; return match(v); });
+  const out = () => f();
+  if (typeof f.ready === 'function') out.ready = () => f.ready();
+  if (typeof f.state === 'function') out.state = () => f.state();
+  out.value = () => last;
+  return out;
 }
 
 /** A reader that throws (a failed read) answers OFF, so warming it never fails a request. */
@@ -127,6 +157,8 @@ function buildSaEngineRouter({ flag, on: reader = flag(KEY), practiceAllMaths: p
   voiceV4: v4Reader = flag(VOICE_V4_KEY),
   letterLists: letterListsReader = flag(LETTER_LISTS_KEY),
   plainHamza: plainHamzaReader = flag(PLAIN_HAMZA_KEY),
+  voiceStream: streamReader = flag(VOICE_STREAM_KEY),
+  r29StoryReadOn: readOnReader = valued(flag, SWITCHES.r29StoryReadOn, MATCH.r29StoryReadOn),
   holdMs, now, env, ...r7bReaders }, { holdOn, made }) {
   const router = express.Router();
   // The switch as routes/sa-switch.js reads it: the first request waits for the first read, and a failed read after an
@@ -155,13 +187,18 @@ function buildSaEngineRouter({ flag, on: reader = flag(KEY), practiceAllMaths: p
   const voiceV4 = steady(safe(v4Reader), hold);
   const letterLists = steady(safe(letterListsReader), hold);
   const plainHamza = steady(safe(plainHamzaReader), hold);
+  const voiceStream = steady(safe(streamReader), hold);
   const switchHold = steady(holdOn, hold);
+  // round 29: the story's read-on; its total (seconds) is the row's value, read only while the switch answers ON. A
+  // reader passed in without value() (tests) stands for true, the default total.
+  const storyReadOn = steady(safe(readOnReader), hold);
+  const readOnValue = () => { try { return typeof readOnReader.value === 'function' ? readOnReader.value() : true; } catch (_) { return null; } };
   const takes = tashdeedTakes();
   // Round 7b (sa-battery-switches.js): one switch per item, read the same way; a reader passed in wins (tests).
   const r7b = Object.fromEntries(R7B.map((k) => [k, steady(safe(r7bReaders[k] || flag(SWITCHES[k], MATCH[k])), hold)]));
   router.use('/sa', switchHold.warm(), on.warm(), practiceAllMaths.warm(), passageRotation.warm(), voiceV2.warm(), oneAtATime.warm(), passagePunct.warm(), rdfManual.warm(),
     rdfW3Forms.warm(), voiceGateV2.warm(), compAllQuestions.warm(), cellPace.warm(), sectionRecording.warm(), coachLastWord.warm(), cellNextOnly.warm(),
-    autoChildLastWord.warm(), appAsks.warm(), urFit.warm(), autoNoLastWord.warm(), voiceTashdeed.warm(), voiceV4.warm(), letterLists.warm(), plainHamza.warm(), ...R7B.map((k) => r7b[k].warm()));
+    autoChildLastWord.warm(), appAsks.warm(), urFit.warm(), autoNoLastWord.warm(), voiceTashdeed.warm(), voiceV4.warm(), letterLists.warm(), plainHamza.warm(), voiceStream.warm(), storyReadOn.warm(), ...R7B.map((k) => r7b[k].warm()));
   const files = express.static(DIR, {
     index: false,
     dotfiles: 'ignore',
@@ -209,10 +246,13 @@ function buildSaEngineRouter({ flag, on: reader = flag(KEY), practiceAllMaths: p
         urFit: urFit() === true,
         autoNoLastWord: autoNoLastWord() === true,
         ...Object.fromEntries(R7B.map((k) => [k, r7b[k]() === true])),
+        r29StoryReadOn: storyReadOn() === true ? readOnSeconds(readOnValue()) : null,
       });
       // the letter-name lists and plain waw / ye: each ON only on a real true; OFF, `out` is the battery above as it is
       if (letterLists() === true) out = withLetterLists(out);
       if (plainHamza() === true) out = withPlainHamza(out);
+      // sa_voice_stream: a phone with no clips kept may stream them (the 'stream' verdict); OFF, `out` as it is
+      if (voiceStream() === true) out = withVoiceStream(out);
       let v4 = false;
       try { v4 = voiceV4() === true; } catch (_) { v4 = false; }
       if (v4) return res.type('json').send(JSON.stringify(out).replace(/"sa\/v1\/(en|ur)\//g, '"sa/v4/$1/'));
@@ -257,4 +297,5 @@ function createSaEngineRouter(opts = {}) {
   return buildSaEngineRouter({ ...opts, flag }, { holdOn, made });
 }
 
-module.exports = { KEY, SWITCH_HOLD_KEY, VOICE_V2_KEY, VOICE_TASHDEED_KEY, VOICE_V4_KEY, LETTER_LISTS_KEY, PLAIN_HAMZA_KEY, createSaEngineRouter, devToolsOn };
+module.exports = { KEY, SWITCH_HOLD_KEY, VOICE_V2_KEY, VOICE_TASHDEED_KEY, VOICE_V4_KEY, LETTER_LISTS_KEY, PLAIN_HAMZA_KEY, VOICE_STREAM_KEY,
+  withVoiceStream, createSaEngineRouter, devToolsOn };

@@ -85,10 +85,12 @@ describe("LeaderAssess: the visit clock follows the list size", () => {
     expect(timeText().className).toContain("text-red-700");
   });
 
-  it("Urdu, a list of three: ۶۰:۰۰", async () => {
+  // the Urdu zero «۰» reads as a dot on a clock: the visit clock is in English digits in Urdu too
+  it("Urdu, a list of three: / 60:00 in English digits", async () => {
     setLang("ur");
     await open({ ...BASE, perVisit: 3, children: [1, 2, 3].map(child), alternates: [child(4), child(5)] });
-    expect(timeText()).toHaveTextContent("۶۰:۰۰");
+    expect(timeText()).toHaveTextContent(/\/ 60:00/);
+    expect(timeText().textContent).not.toMatch(/[۰-۹٠-٩]/);
   });
 
   it("a list of three: the label says the clock is the whole visit's, for its three children", async () => {

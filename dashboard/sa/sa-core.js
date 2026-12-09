@@ -158,6 +158,8 @@
     END_SECTION: 'end_section', SKIPPED_END_SECTION: 'skipped_end_section', SKIPPED_INCOMPLETE: 'skipped_incomplete',
     // round 8: the story's questions when the child read nothing aloud (RDF auto)
     SKIPPED_NO_VOICE: 'skipped_no_voice',
+    // round 28 (sa_r28_mcq_practice_first): the example before a story that will not run (never leaves the phone)
+    SKIPPED_NO_STORY: 'skipped_no_story',
   });
   var MODES = ['tap', 'keypad', 'keyboard', 'record', 'oral'];
   // The lead's ruling (design §2): the response mode per EGRA/EGMA subtask. A task's own `response` wins.
@@ -250,6 +252,8 @@
     if (t.chip) r.chip = t.chip;
     // Round 28 (r28_letter_pick): the letter-sound picker keeps its kind for the page (its own screen)
     if (t.kind === 'pick') r.kind = 'pick';
+    // Round 28 (sa_r28_mcq_practice_first): the story questions' example, run before the story it names (before)
+    if (t.howto === true) { r.howto = true; r.before = t.before || null; }
     // Round 28 (sa_r28_ceiling): the base the route served (base_n), recorded on the result for the scorer
     if (t.base_n != null) r.base_n = t.base_n;
     // The version-1 letter-name lists (repeat from the first card, list_version) and plain waw / ye (hamza_plain): only
@@ -289,7 +293,8 @@
       if (MODES.indexOf(t.mode) < 0) throw new Error(at + ' (' + t.id + '): no response mode (tap, keypad, record, oral)');
       if (t.time_limit_s != null && !(t.time_limit_s > 0)) throw new Error(at + ': bad time limit');
       if (t.mode === 'tap') {
-        if (!t.items.length) throw new Error(at + ': tap task with no items');
+        // round 28 (sa_r28_mcq_practice_first): the example task is its practice alone
+        if (!t.items.length && !(t.howto === true && t.practice.length)) throw new Error(at + ': tap task with no items');
         t.items.forEach(function (it, j) {
           if (it && str(it.id) && typeof it.target_index === 'number') return; // a tap on the passage's word
           if (!it || !str(it.id) || !Array.isArray(it.options) || it.options.length < 2 || it.options.indexOf(it.target) < 0) {
@@ -360,6 +365,11 @@
     // sa_r28_story_clock (opts.story_clock, from battery.ui.r28_story_clock): a record task's clock stops at Done (the
     // recorder stops there), not at the last-word tap; elapsed_ms stays the real elapsed
     var storyClock = opts.story_clock === true;
+    // Round 29 (opts.read_on_s, from battery.ui.r29_story_read_on; the coach's battery only): after the story's minute
+    // the child may read on, unrecorded (the recorder runs only while the story is `running`), until Done, the coach's
+    // End or read_on_s seconds in all; then the questions (coach-led: the last-word screen first). The minute's result
+    // is the one it is today, so the rate is the first minute's. One read_on event { ms, ended, limit_s }. null: OFF.
+    var readOnS = typeof opts.read_on_s === 'number' && isFinite(opts.read_on_s) && opts.read_on_s > 0 ? opts.read_on_s : null;
     // Round 7b: End this section (RDF manual), the move-on when a part is not finished and the silence repeat (RDF auto).
     var endSectionOn = !!opts.end_section && (manual || !!opts.auto_end_section);
     var incompleteOn = !!opts.incomplete && !manual;
@@ -520,6 +530,8 @@
         st.item_i = from.answers.length;
       }
       ev('task_intro', { task_id: t.id, value: resumed ? { resumed: true } : undefined });
+      // round 28 (sa_r28_mcq_practice_first): the example runs only when the story it comes before runs right after it
+      if (t.howto === true && !storyFollows(t)) { st.started = now(); finish(STOP.SKIPPED_NO_STORY); return; }
       // A task that records, on a phone with no working microphone, is mic_unavailable before any other reason.
       var noMic = (t.mode === 'record' || t.mode === 'oral') && !gates.mic_ok && mic() === 'no';
       if (g.skip && !noMic) {
@@ -527,6 +539,19 @@
         st.started = now(); finish(g.skip); return;
       }
       preGates();
+    }
+
+    /**
+     * Round 28 (sa_r28_mcq_practice_first): the story the example names is the next task, and it will run: its gate asks
+     * something, and a recording task has a microphone (or the mic check still to come). Read-only: no event, no state.
+     */
+    function storyFollows(t) {
+      var s = battery.tasks[taskIndex + 1];
+      if (!s || !t.before || s.id !== t.before) return false;
+      if (gate(s).skip) return false;
+      if (s.mode !== 'record' && s.mode !== 'oral') return true;
+      var m = gates.mic_ok ? 'ok' : mic();
+      return m === 'ok' || (!!opts.mic_check && m === 'unknown' && !gates.mic_check);
     }
 
     /** The session's once-only screens in front of the task, then its instruction. */
@@ -549,9 +574,50 @@
 
     function limitMs(t) { return t.time_limit_s ? t.time_limit_s * 1000 : null; }
 
+    // ---------- round 29: the read-on after the story's minute ----------
+    /** The first task after this one whose questions hang on it (depends_on.task), or null. */
+    function dependentOf(t) {
+      for (var k = taskIndex + 1; k < battery.tasks.length; k++) {
+        var d = battery.tasks[k].depends_on;
+        if (d && d.task === t.id) return battery.tasks[k];
+      }
+      return null;
+    }
+    /**
+     * The story may be read on: the switch's total is past its minute, something hangs on it (its questions), and its
+     * last word is the recording's (RDF auto) or the coach's (coach-led). A child tapping her own last word would tap
+     * past the minute, so that path has no read-on.
+     */
+    function readsOn(t) {
+      if (readOnS == null || !t || t.mode !== 'record' || !t.passage || !t.items.length || !(skipLW || manual)) return false;
+      var lim = limitMs(t);
+      return lim != null && readOnS * 1000 > lim && !!dependentOf(t);
+    }
+    /**
+     * Into the read-on; then: 'task_end' (the result is written) or 'last_word' (coach-led: the tap comes after). The
+     * total counts from the story's own start (`from`).
+     */
+    function startReadOn(then, from) {
+      var ro = { at: now(), end_at: (from != null ? from : now()) + readOnS * 1000, then: then };
+      st.phase = 'read_on';
+      st.read_on = ro;
+    }
+    /** The read-on ends ('done' | 'cap' | 'coach' | 'end_section'): one read_on event, then the screen it waited for. */
+    function endReadOn(how) {
+      if (st.phase !== 'read_on') return;
+      var ro = st.read_on;
+      ev('read_on', { task_id: st.task_id, value: { ms: Math.max(0, Math.round(Math.min(now(), ro.end_at) - ro.at)), ended: how, limit_s: readOnS } });
+      if (ro.then === 'last_word') { st.phase = 'last_word'; st.read_on_ended = how; delete st.read_on; return; }
+      st = { phase: 'task_end', task_id: st.task_id, result: st.result, read_on_ended: how };
+    }
+
     function finish(reason) {
       var t = task();
       if (silenceDue(t, reason)) { silenceReminder(t); return; }
+      // round 29: coach-led, the read-on came before this (the last-word tap); its end stays on the task-end screen
+      var readOnEnded = st.read_on_ended || null;
+      var wasReadOn = !!readOnEnded;
+      var startedAt = st.started;
       var closedByClock = !!st.cell && reason === STOP.TIME_UP;
       if (st.cell) closeCell(reason);
       if (ceilingOn && closedByClock) {
@@ -565,17 +631,20 @@
       var lim = limitMs(t);
       if (lim != null && used > lim) used = lim;
       var phone = t.mode === 'tap' || t.mode === 'keypad' || t.mode === 'keyboard';
+      // round 28 (sa_r28_mcq_practice_first): the example is never scored (sa-engine.js never stores its result)
+      if (t.howto === true) phone = false;
       var r = {
         task_id: t.id, legacy_block: t.legacy_block, mode: t.mode, attempted: st.attempted,
         correct: phone ? st.correct : null, incorrect: phone ? st.incorrect : null,
         last_item_index: t.mode === 'record' ? st.last_item_index : (st.attempted ? st.attempted - 1 : null),
         time_used_ms: used, time_left_ms: lim == null ? null : Math.max(0, lim - used),
-        stop_reason: reason, scored_on: phone ? 'phone' : 'later', resumed: st.resumed, per_minute: null,
+        stop_reason: reason, scored_on: t.howto === true ? 'none' : (phone ? 'phone' : 'later'), resumed: st.resumed, per_minute: null,
         options_n: t.mode === 'tap' && t.items[0] && t.items[0].options ? t.items[0].options.length : null,
         taps_per_s: warm ? warm.taps_per_s : null,
         elapsed_ms: elapsed,
         answers: st.answers.slice(),
       };
+      if (t.howto === true) r.howto = true;
       // the rotation variant this child saw (sa-page.js rotate): its id, null for the passage without rotation, so the
       // scorer marks the text the child read instead of guessing it from the session id
       // (round 28, O-19: the spoken comprehension's only under sa_r28_story_clock, so a switch-OFF phone stays byte-identical)
@@ -622,7 +691,7 @@
       // with the switch off the result is as before
       if (st.cells && countsOn) r.served_n = t.items.length;
       if (t.mode === 'oral') r.asked = st.items.map(function (q) { return q.id; });
-      if (mcqOn && t.kind === 'mcq') {
+      if (mcqOn && t.kind === 'mcq' && t.howto !== true) {
         // round 28 (B-17): a question whose clips were lost is not asked; presented = the questions whose clips all played
         var lostIds = st.answers.filter(function (a) { return a.unavailable; }).map(function (a) { return a.item_id; });
         r.asked = st.items.map(function (q) { return q.id; }).filter(function (id) { return lostIds.indexOf(id) < 0; });
@@ -646,11 +715,18 @@
       ev('stop', { task_id: t.id, value: reason });
       ev('task_end', { task_id: t.id, value: r });
       st = { phase: 'task_end', task_id: t.id, result: r };
+      if (readOnEnded) st.read_on_ended = readOnEnded;
       if (gap && restOfSection(t).length) {
         var mv = { by: 'app', section: sectionOf(t), reason: gap.reason, reached: gap.reached, of: gap.of };
         if (gap.in_a_row) mv.in_a_row = gap.in_a_row;
         ev('incomplete_move_on', { task_id: t.id, value: mv });
         skipRest(t, STOP.SKIPPED_INCOMPLETE);
+      }
+      // round 29 (RDF auto): the minute's result is written, exactly as OFF; the child reads on before the questions,
+      // unless they would not be asked (skipped by a rule above, or by their own gate)
+      if (reason === STOP.TIME_UP && !wasReadOn && skipTo == null && readsOn(t)) {
+        var dep = dependentOf(t);
+        if (!gate(dep).skip) startReadOn('task_end', startedAt);
       }
     }
 
@@ -675,6 +751,7 @@
           last_item_index: null, time_used_ms: 0, time_left_ms: null, stop_reason: reason, scored_on: 'none',
           resumed: false, per_minute: null, options_n: null, taps_per_s: null, elapsed_ms: 0, answers: [],
         };
+        if (x.howto === true) r.howto = true;
         results = results.filter(function (y) { return y.task_id !== x.id; }).concat([r]);
         ev('stop', { task_id: x.id, value: reason });
         ev('task_end', { task_id: x.id, value: r });
@@ -987,6 +1064,8 @@
       /** "Go!": the clock starts (timed tasks) and the first item shows. */
       begin: function () {
         if (st.phase !== 'ready') return;
+        // round 28 (sa_r28_mcq_practice_first): the example has nothing to run past its practice: it ends here
+        if (task().howto === true) { st.started = now(); finish(STOP.COMPLETE); return; }
         st.phase = 'running';
         st.started = now();
         st.item_started = st.started;
@@ -1085,6 +1164,7 @@
       holdsCell: function () { return holdsCell(task()); },
       /** The passage: "I'm done" (or time up) → the child taps the last word read. */
       done: function () {
+        if (st.phase === 'read_on') { endReadOn('done'); return; }
         if (st.phase !== 'running' || task().mode !== 'record') return;
         ev('reading_done', { task_id: st.task_id });
         if (storyClock) st.used_at_stop = now();
@@ -1101,6 +1181,8 @@
       },
       /** Call on every animation tick: the time limit, the replay and the per-item timeout. Returns 'replay' when due. */
       tick: function () {
+        // round 29: the read-on ends at its total
+        if (st.phase === 'read_on') { if (now() >= st.read_on.end_at) endReadOn('cap'); return null; }
         if (st.phase !== 'running') return null;
         var t = task();
         var lim = limitMs(t);
@@ -1110,7 +1192,8 @@
           if (t.mode === 'record') {
             st.time_up = true; st.used_at_stop = now(); ev('reading_done', { task_id: t.id, value: 'time_up' });
             if (t.items.length && skipLW) st.last_word_skipped = true;
-            if (t.items.length && !skipLW) st.phase = 'last_word'; else finish(STOP.TIME_UP);
+            // round 29, coach-led: the read-on first, the last-word screen after it (RDF auto reads on after finish)
+            if (t.items.length && !skipLW) { if (readsOn(t)) startReadOn('last_word', st.started); else st.phase = 'last_word'; } else finish(STOP.TIME_UP);
             return null;
           }
           finish(STOP.TIME_UP);
@@ -1155,6 +1238,8 @@
       },
       /** The coach's unlock ended the task (proctored). */
       coachEnd: function () {
+        // round 29: during the read-on the coach's End ends the read-on only (the minute is already the score)
+        if (st.phase === 'read_on') { endReadOn('coach'); return; }
         if (['running', 'instruction', 'practice', 'ready', 'last_word'].indexOf(st.phase) < 0) return;
         if (st.started == null) st.started = now();
         ev('coach_unlock', { task_id: st.task_id });
@@ -1223,10 +1308,11 @@
        * end screen: nothing to end), and the rest of its section is skipped. → true when it acted.
        */
       endSection: function () {
-        var ph = ['running', 'instruction', 'practice', 'ready', 'last_word', 'oral_practice', 'keypad_warmup', 'mic_check', 'task_end'];
+        var ph = ['running', 'instruction', 'practice', 'ready', 'last_word', 'oral_practice', 'keypad_warmup', 'mic_check', 'task_end', 'read_on'];
         if (!endSectionOn || ph.indexOf(st.phase) < 0 || !task()) return false;
         var t = task();
         ev('end_section', { task_id: t.id, value: { by: 'coach', section: sectionOf(t) } });
+        endReadOn('end_section'); // round 29: a read-on ends first (no-op otherwise)
         if (st.phase !== 'task_end') {
           if (st.started == null) st.started = now();
           finish(STOP.END_SECTION);
@@ -1267,14 +1353,19 @@
         }
         if (st.phase === 'task_end') v.result = st.result;
         if (st.phase === 'audio_check') v.tries = st.tries;
+        // round 29: the read-on's time left, and how it ended (on the screen that follows it)
+        if (st.phase === 'read_on') v.read_on_left_ms = Math.max(0, st.read_on.end_at - now());
+        if (st.read_on_ended) v.read_on_ended = st.read_on_ended;
         return v;
       },
       results: function () { return results.slice(); },
       /** What a reload needs: write it with every event. */
       snapshot: function () {
         var cur = st.phase === 'running' && task() && !task().time_limit_s ? { task_id: st.task_id, answers: st.answers.slice() } : null;
+        // round 29: an RDF-auto read-on comes after the story's result, so a reload goes on at the questions
+        var ended = st.phase === 'task_end' || (st.phase === 'read_on' && st.read_on.then === 'task_end');
         return {
-          task_index: st.phase === 'task_end' ? (skipTo != null ? skipTo : taskIndex) + 1 : taskIndex, results: results.slice(), seq: seq,
+          task_index: ended ? (skipTo != null ? skipTo : taskIndex) + 1 : taskIndex, results: results.slice(), seq: seq,
           t_ms: Math.round(now() - t0), ended: st.phase === 'battery_end', warmup: warm, current: cur, gates: gates,
         };
       },
@@ -1288,7 +1379,8 @@
       api.jumpTo = function (i) {
         if (typeof i !== 'number' || i % 1 !== 0 || i < 0 || i >= battery.tasks.length) return false;
         var from = taskIndex;
-        var under = st.phase !== 'task_end' && st.phase !== 'battery_end' && st.task_id ? task() : null;
+        var resulted = st.phase === 'task_end' || (st.phase === 'read_on' && st.read_on.then === 'task_end');
+        var under = !resulted && st.phase !== 'battery_end' && st.task_id ? task() : null;
         ev('dev_jump', { value: { from: from, to: i } });
         if (under && under.id !== battery.tasks[i].id) skipDev(under);
         for (var k = 0; k < i; k++) {

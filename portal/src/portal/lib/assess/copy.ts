@@ -5,8 +5,10 @@
  * Gender-neutral in both languages (the coach, the child; they/them). In Urdu,
  * a Latin name is isolated with U+2068..2069 and a number pair or a time with
  * U+2066..2069, so it keeps its order inside right-to-left text. Numbers in
- * Urdu are Urdu digits (۰–۹, the language protocol). Both languages must carry
- * every key (copy.test.ts).
+ * Urdu are Urdu digits (۰–۹, the language protocol), bar one: the visit clock
+ * (visitClock) keeps English digits in both languages, because the Urdu zero
+ * «۰» reads as a dot on a clock read at a glance (the ICT content owner's ask).
+ * Both languages must carry every key (copy.test.ts).
  */
 
 export type Lang = "ur" | "en";
@@ -210,6 +212,10 @@ const en = {
     // round 28: the extended timed task's first N items (today's scale) beside the rate; a tapped task heard too little
     firstN: (n: number) => `First ${n} correct`,
     ofN: (x: number, n: number) => `${x} of ${n}`,
+    // round 29 (sa_r29_story_read_on): the story's questions two ways, and what the EGRA score counts
+    compEgra: "Comprehension (EGRA, first minute)",
+    compAll: "Comprehension (all questions)",
+    egraNote: (x: string) => `EGRA counts only the questions about what was read in the first minute (${x} questions).`,
     unrated: "not rated (too few items heard)",
     // O-46 (SPEC v2.80, §F): a picker the coach ended before every item was presented
     unrated_ended: "not rated (ended early)",
@@ -333,7 +339,8 @@ const ur: Copy = {
   voiceNotReady: (name: string) => `⁨${name}⁩ کے لیے جگنو کی آواز تیار نہیں تھی۔ دوبارہ کوشش کے لیے «جاری رکھیں» دبائیں، یا اگلے بچے پر جائیں۔`,
   childrenDone: (n: number, total: number) => `مکمل بچے ⁦${urDigits(n)}/${urDigits(total)}⁩`,
   visitTime: (n: number) => `پورے دورے کا وقت (${n === 1 ? 'ایک بچے' : `⁦${urDigits(n)}⁩ بچوں`} کے لیے)`,
-  visitClock: (used: string, limit: string) => `⁦${urDigits(used)} / ${urDigits(limit)}⁩`,
+  // English digits, not urDigits: «۰۰:۰۰» reads as dots (see the header); isolated LTR so it stays "00:00 / 60:00"
+  visitClock: (used: string, limit: string) => `⁦${used} / ${limit}⁩`,
   onPhone: "فون میں",
   sending: "بھیجا جا رہا ہے",
   sent: "بھیج دیا",
@@ -442,6 +449,9 @@ const ur: Copy = {
     scoreKeys: { correct: "درست", attempted: "کوشش", per_minute: "فی منٹ درست", seconds_used: "لگے ہوئے سیکنڈ", of: "کل سوال" },
     firstN: (n: number) => `پہلے ⁦${urDigits(n)}⁩ درست`,
     ofN: (x: number, n: number) => `⁦${urDigits(n)}⁩ میں سے ⁦${urDigits(x)}⁩`,
+    compEgra: "کہانی کی سمجھ (⁨EGRA⁩، پہلا منٹ)",
+    compAll: "کہانی کی سمجھ (سب سوال)",
+    egraNote: (x: string) => `⁨EGRA⁩ میں صرف پہلے منٹ میں پڑھے گئے حصے کے بارے میں سوال گنے جاتے ہیں (${x} سوال)۔`,
     unrated: "درجہ نہیں (بہت کم سنے گئے)",
     unrated_ended: "درجہ نہیں (جلد ختم کر دیا گیا)",
     guessFloor: (f: { pct: string; k: string; n: string }[]) => (f.length > 1

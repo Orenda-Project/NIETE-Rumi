@@ -6,7 +6,8 @@
  * (headphones on). This service is the bot side of that page, next to app-api.service.js (the
  * coach-recorded test) and reusing its gate, identity checks and the same draw and store:
  *
- *   listSchools   the coach's schools, today's observe visit first (sa_r19_practice_first ON: the practice school above it)
+ *   listSchools   the coach's schools, today's observe visit first (sa_r19_practice_first ON: the practice school above it;
+ *                 sa_rdf_auto_only ON: each school marked rdfAutoOnly, rdf-auto-only-switch.js)
  *   dayList       draw.todaysList for one school — on today's observe visit when there is one, else
  *                 on the day key day:<coach>:<school>:<PKT date> (draw/visit-key.js)
  *   dayOutcome    present / absent / refused; present opens an app-channel session marked SA_MARK
@@ -69,10 +70,13 @@ const endTestRestart = require('./end-test-restart-switch');
 const dashFilters = require('./dash-filters-switch');
 const hidePractice = require('./hide-practice-switch');
 const practiceFirst = require('./practice-first-switch');
+const rdfAutoOnly = require('./rdf-auto-only-switch');
 const coachNameGuard = require('./coach-name-guard-switch');
 const levelSwitch = require('./level-switch');
 const mcqSwitch = require('./mcq-switch');
+const readOnSwitch = require('./story-read-on-switch');
 const { levelsOf } = require('../sa/level');
+const { egraOf } = require('../sa/egra-comp');
 const { lastWordIndex } = require('../sa/last-word-hint');
 const { isSetAside } = require('../sa/set-aside');
 const { MEDIA, envSegment, __internals: { guarded: gate, rows, ownVisit, ownSession, gradeOf } } = require('./app-api.service');
@@ -153,6 +157,8 @@ const listSchools = (args = {}, deps = {}) => guarded('sa_list_schools', async (
   // sa_r19_practice_first: the practice (is_probable_test) schools in the list (an any-school user's `named` is the
   // live list, which has none of them)
   const practiceIds = (await practiceFirst.enabled(deps)) && ids.length ? await practiceAmong(d, ids) : null;
+  // sa_rdf_auto_only: each school marked rdfAutoOnly (its programme on the row's list); null = off, no field
+  const autoOnlyAt = ids.length ? await rdfAutoOnly.marker(deps, d.supabase) : null;
   const schools = ids.map((id) => {
     const v = visitOf.get(id);
     const s = schoolOf.get(id);
@@ -165,6 +171,7 @@ const listSchools = (args = {}, deps = {}) => guarded('sa_list_schools', async (
       observedGrade: v ? v.observedGrade : null,
       visitToday: !!v,
       ...(practiceIds ? { practice: practiceIds.has(id) } : {}),
+      ...(autoOnlyAt ? { rdfAutoOnly: autoOnlyAt(s && s.region) } : {}),
     };
   });
   schools.sort((a, b) => (practiceIds ? b.practice - a.practice : 0) || (b.visitToday - a.visitToday)
@@ -534,7 +541,9 @@ const ONCE_TYPES = ['session_start', 'audio_check'];
 const LATEST_ONCE = 'audio_check';
 // record_stop { task_id, item_id?, value: { duration_ms, parts } }: round 28, the recorder's stop, logged only once the
 // recording's closing marker is on the phone. One per task, the last (sa-store.js keepEvents keeps it outside the cap).
-const LAST_PER_TASK = ['record_stop'];
+// read_on { task_id, value: { ms, ended, limit_s } }: round 29 (sa_r29_story_read_on), how long the child read on after
+// the story's minute, unrecorded, and what ended it ('done' | 'cap' | 'coach' | 'end_section'). One per task, the last.
+const LAST_PER_TASK = ['record_stop', 'read_on'];
 // mic_check { value: { ok, rms } }: round 28, the microphone check's answer (one "no" skips every speaking task, sa-core.js
 // micChecked). One per attempt, the last (sa-store.js keepEvents keeps it outside the cap).
 const LAST_PER_ATTEMPT = ['mic_check'];
@@ -997,10 +1006,47 @@ const byWhen = (a, b) => String(a.created_at || '').localeCompare(String(b.creat
  * Read only. The header (grade, form, block, status, times, language) and one entry per task, in the order the child
  * took them. Never the child's name, roll number, student id or draw, and never a recording's key.
  */
-async function resultsOf(sessionId, d, session, bank, stops = false, level = null, mcqFloor = false) {
+async function resultsOf(sessionId, d, session, bank, stops = false, level = null, mcqFloor = false, egra = null) {
   const got = await d.store.listBlocks(sessionId);
   if (!got || !got.ok) throw new Error((got && got.error) || 'listBlocks failed');
-  return shapeResults(session, got.blocks, bank, stops, level, mcqFloor);
+  return shapeResults(session, got.blocks, bank, stops, level, mcqFloor, egra);
+}
+
+/**
+ * sa_r29_story_read_on: the reader of the story's comprehension two ways when the switch is ON (else null): the phone
+ * battery file each session ran (its gates and line tables), read once per grade, form and language.
+ */
+async function egraReader(deps) {
+  if (!(await readOnSwitch.enabled(deps))) return null;
+  const load = deps.phoneBattery || phoneBatteryFile;
+  const cache = new Map();
+  return {
+    batteryOf: (session, lang) => {
+      const key = `${session.grade}|${session.form || 'A'}|${lang}`;
+      if (!cache.has(key)) cache.set(key, load(session.grade, session.form || 'A', lang));
+      return cache.get(key);
+    },
+  };
+}
+
+/**
+ * sa_r29_story_read_on: each story question task's two scores (sa/egra-comp.js), by block: the standard EGRA score (the
+ * questions about the text read in the first minute) beside today's. Only where both the questions and their story are
+ * scored; computed on read, nothing is written.
+ */
+function egraTasks(session, blocks, lang, egra) {
+  const out = new Map();
+  const battery = egra.batteryOf(session, lang === 'en' ? 'en' : 'ur');
+  if (!battery || !Array.isArray(battery.tasks)) return out;
+  const byBlock = new Map(blocks.map((r) => [r.block, r]));
+  for (const r of blocks) {
+    const t = battery.tasks.find((x) => x && x.id === r.block);
+    const story = t && t.depends_on && t.depends_on.task;
+    if (!story || !byBlock.has(story)) continue;
+    const e = egraOf({ comp: r, passage: byBlock.get(story), battery });
+    if (e) out.set(r.block, e);
+  }
+  return out;
 }
 
 /**
@@ -1025,10 +1071,11 @@ async function levelReader(deps) {
 }
 
 /** resultsOf on rows already read (the dashboard reads every session's rows at once). */
-function shapeResults(session, rowsIn, bank, stops = false, level = null, mcqFloor = false) {
+function shapeResults(session, rowsIn, bank, stops = false, level = null, mcqFloor = false, egra = null) {
   // round 7b: a restarted child's ended attempt (set aside on the session) is never on Results or the dashboard
   const blocks = (rowsIn || []).filter((r) => TASK_RE.test(String(r.block || '')) && !isSetAside(r.block)).sort(byWhen);
   const lang = (blocks.find((r) => LANGS.includes(r.lang)) || {}).lang || null;
+  const egras = egra ? egraTasks(session, blocks, lang, egra) : null;
   // each task's own name from the battery ({ en, ur }), so the page never heads a card with a code
   const f = formOf(bank, session);
   const titleOf = (taskId) => {
@@ -1048,13 +1095,18 @@ function shapeResults(session, rowsIn, bank, stops = false, level = null, mcqFlo
       endedAt: session.finished_at || session.client_finished_at || null,
       lang,
     },
-    tasks: blocks.map((r) => ({ ...shapeTask(r, stops, mcqFloor), title: titleOf(r.block) })),
+    tasks: blocks.map((r) => {
+      const t = { ...shapeTask(r, stops, mcqFloor), title: titleOf(r.block) };
+      // sa_r29_story_read_on (ON only): the story's questions scored two ways, last, so the rest of the row is as before
+      const e = egras && egras.get(r.block);
+      return e ? { ...t, egra: e } : t;
+    }),
     // sa_r20_level: per subject, where the child reached, the level and why it stopped (ON only)
     ...(level ? { levels: levelsOf(blocks, (session.device || {}).events, { itemsOf: level.itemsOf(session), titleOf, ...(mcqFloor ? { mcqFloor: true } : {}) }) } : {}),
   };
 }
 
-const ownResults = onSession('sa_results', async ({ sessionId }, d, session, sa) => resultsOf(sessionId, d, session, sa.bank, await stopRulesSwitch.enabled(sa.deps), await levelReader(sa.deps), await mcqSwitch.enabled(sa.deps)));
+const ownResults = onSession('sa_results', async ({ sessionId }, d, session, sa) => resultsOf(sessionId, d, session, sa.bank, await stopRulesSwitch.enabled(sa.deps), await levelReader(sa.deps), await mcqSwitch.enabled(sa.deps), await egraReader(sa.deps)));
 
 /**
  * An admin (sa_results_admins, checked by the portal for ITS session user and sent as asAdmin: true — never taken
@@ -1070,7 +1122,7 @@ function saResults(args = {}, deps = {}) {
     const session = got.session;
     if (!session || session.item_bank_version !== SA_MARK) return { status: 'not_found' };
     d.log('child_test.sa.results_admin', { userId, sessionId });
-    return resultsOf(session.id, d, session, deps.bank !== undefined ? deps.bank : loadBank(), await stopRulesSwitch.enabled(deps), await levelReader(deps), await mcqSwitch.enabled(deps));
+    return resultsOf(session.id, d, session, deps.bank !== undefined ? deps.bank : loadBank(), await stopRulesSwitch.enabled(deps), await levelReader(deps), await mcqSwitch.enabled(deps), await egraReader(deps));
   })(rest, deps);
 }
 
@@ -1146,6 +1198,8 @@ function saSessions(args = {}, deps = {}) {
     const level = await levelReader(deps);
     // sa_r28_mcq: the MCQ waits for its reading floor on Results and the level lines
     const mcqFloor = await mcqSwitch.enabled(deps);
+    // sa_r29_story_read_on: the story's comprehension two ways, read on each session's rows (ON only)
+    const egra = await egraReader(deps);
     // sa_dash_filters (round 7b): the coaches' names, read once for every session (staff; never a child's)
     const dash = await dashFilters.enabled(deps);
     let coachNames = null;
@@ -1163,7 +1217,7 @@ function saSessions(args = {}, deps = {}) {
     const out = [];
     const stopOnly = [];
     for (const s of sessions) {
-      const results = shapeResults(s, rowsOf.get(s.id), bank, stops, level, mcqFloor);
+      const results = shapeResults(s, rowsOf.get(s.id), bank, stops, level, mcqFloor, egra);
       const extra = dash ? dashFieldsOf(s, coachNames, draws) : null;
       if (!results.tasks.length && !(extra && extra.stops.length)) continue;
       const school = schoolOf.get(s.school_id) || {};

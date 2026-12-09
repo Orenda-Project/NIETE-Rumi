@@ -14,6 +14,8 @@ export type SaSchool = {
   grade?: number;
   /** sa_r19_practice_first: a practice (test) school, listed first; absent with the switch off */
   practice?: boolean;
+  /** sa_rdf_auto_only: the school's programme is on the switch's list (ICT): no part to pick, the child takes RDF auto; absent with it off */
+  rdfAutoOnly?: boolean;
 };
 
 export type SaOutcome = "present" | "absent" | "refused";
@@ -65,6 +67,8 @@ export type SaSwitches = {
   dashFilters?: boolean;
   /** sa_cwpm: every words-per-minute number is labelled CWPM (correct words per minute), with its formula */
   cwpm?: boolean;
+  /** sa_voice_stream: the engine streams clips a phone cannot keep; "Get ready for offline" on an iPhone in WhatsApp offers Safari */
+  voiceStream?: boolean;
 };
 
 /** One drawn child. Never a roll number or student id (operator: "Name · Grade 3 - A · Teacher: …"). */
@@ -154,6 +158,12 @@ export type SaTaskResult = {
   secondVoiceKind?: 'help' | 'other_child' | 'other_voice' | (string & {});
   /** round 28 (tap): answers tapped before the prompt's sound ended (n), of the answers the phone timed (of) */
   tapBeforeSound?: { n: number; of: number };
+  /**
+   * round 29 (server switch sa_r29_story_read_on): the story's questions scored two ways. correct of `of`: the standard
+   * EGRA score, only the questions about the text read in the first minute (`reached` of them; `words` read in that
+   * minute); all: today's score, every question. Absent when the switch is off or the story is not scored yet.
+   */
+  egra?: { correct: number; of: number; reached: number; words: number; all: { correct: number; of: number } };
 };
 
 /** Round 20 level vocabulary (as sent for review): reading and maths ladders, plus Beginner. */

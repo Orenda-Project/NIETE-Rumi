@@ -27,10 +27,12 @@
   var FORM_RX = /^sa\.(coach|game)\.[A-Za-z0-9]+(\.[A-Za-z0-9]+)?\.(en|ur)$/;
   var SESSION_RX = /^[A-Za-z0-9_-]{6,64}$/;
   // This build of the page, logged on device_ready (round 28): always sw.js VERSION in the same tree (a test pins the two).
-  var VERSION = 'sa-53';
+  var VERSION = 'sa-57';
 
   // the server's MAX_EVENT_DATA (sa-api.service.js): a longer value is not kept at all
   var MAX_VALUE = 300;
+  // sa_voice_stream: device_ready's why, at most this many characters (a browser's error message can be long)
+  var WHY_MAX = 48;
   /** A worker's word for device_ready / worker_swap: whole or null (never cut), so the event stays inside 300 characters. */
   function stamp(v) { return typeof v === 'string' && v && v.length <= 64 ? v : null; }
 
@@ -145,7 +147,8 @@
   function deferrable(t) { return !!(t && t.time_limit_s > 0) && !clipPrompted(t); }
 
   /**
-   * After the preparation: device_ready is logged; no clip and no phone voice → the screen refuses the start and the
+   * After the preparation: device_ready is logged (with sa_voice_stream, its why too: the preparation's reason, such as
+   * no_service_worker); no clip and no phone voice (a 'stream' verdict is a voice) → the screen refuses the start and the
    * coach page is told {type:'sa:refused', s, reason:'voice'}. With sa_voice_gate_v2 (battery.ui.voice_gate_v2) the
    * refusal offers Try again: ctx.again() prepares once more; a voice → the test starts, {type:'sa:unrefused', s}.
    *
@@ -167,8 +170,12 @@
         prep_gaveup_stage: o.prep_gaveup_stage || null, prep_missing: o.prep_missing != null ? o.prep_missing : null,
         page: VERSION, sw: stamp(o.sw), session: stamp(session),
       };
+      // sa_voice_stream: why the phone is not ready offline (no_service_worker: WhatsApp's browser on an iPhone …), cut short
+      var stream = !!(ctx.battery && ctx.battery.ui && ctx.battery.ui.voice_stream === true);
+      if (stream) v.why = typeof o.why === 'string' && o.why ? o.why.slice(0, WHY_MAX) : null;
       // the server drops a value over MAX_EVENT_DATA whole: long names give way first, so the preparation fields are kept
       if (JSON.stringify(v).length > MAX_VALUE) { v.sw = null; v.session = null; }
+      if (stream && JSON.stringify(v).length > MAX_VALUE) v.why = null;
       return v;
     }
     /** The timed task under way when the verdict lands, if the gate may wait for its end; else null. */
@@ -516,7 +523,8 @@
           : (SAE.sinks && SAE.sinks.coach ? SAE.sinks.coach() : null))
         : ((root.SAE.sinks && root.SAE.sinks.game) ? root.SAE.sinks.game({ session_id: p.session_id }) : null);
       // The device's readiness (RULING #14, #11, #51): the part's battery and clips on the phone, a voice for the
-      // language, storage kept. SAE.prepare (car 4b) answers voice 'clips' | 'tts' | 'none'.
+      // language, storage kept. SAE.prepare (car 4b) answers voice 'clips' | 'tts' | 'none', and with sa_voice_stream
+      // (battery.ui.voice_stream) 'stream': no clips kept, online, a clip loads, so they play by their URL.
       // RULING W3-18 (sa_voice_gate_v2): the opening lines' prefetch, which the engine waits for (capped) before
       // Jugnu's first words; the whole preparation ending counts too.
       var linesDone = null;

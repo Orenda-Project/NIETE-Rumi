@@ -156,7 +156,7 @@ describe("LeaderAssess", () => {
     expect(await screen.findByTestId("assess-no-alternates")).toHaveTextContent("اس جماعت میں اس مدت کے لیے مزید بچے نہیں۔");
   });
 
-  it("in Urdu, the grade line, the class on each row and the bar use Urdu digits; the section letter stays", async () => {
+  it("in Urdu, the grade line, the class on each row and the bar use Urdu digits (bar the visit clock); the section letter stays", async () => {
     window.localStorage.setItem("niete-assess-lang", "ur");
     api.getList.mockResolvedValue({ list: { ...LIST, grade: 5, children: LIST.children.map((c) => ({ ...c, grade: 5, classLabelUr: "جماعت 5 - B" })) } });
     renderPage();
@@ -165,7 +165,11 @@ describe("LeaderAssess", () => {
     expect(screen.getByTestId("assess-child-d1")).toHaveTextContent("جماعت ۵ - B");
     expect(screen.getByTestId("assess-child-d1")).not.toHaveTextContent("5");
     expect(screen.getByTestId("assess-visit-bar")).toHaveTextContent("۰/۵");
-    expect(screen.getByTestId("assess-visit-bar")).not.toHaveTextContent(/[0-9]/);
+    // the visit clock alone is in English digits («۰» reads as a dot on a clock); the rest of the bar stays Urdu
+    const clock = screen.getByTestId("assess-visit-clock").textContent ?? "";
+    expect(clock).toMatch(/00:00 \/ \d\d:00/);
+    const barNoClock = (screen.getByTestId("assess-visit-bar").textContent ?? "").replace(clock, "");
+    expect(barNoClock).not.toMatch(/[0-9]/);
   });
 
   it("alternates left: no such line", async () => {
@@ -1513,6 +1517,97 @@ describe("LeaderAssess", () => {
       expect(within(card).getByRole("radio", { name: /^RDF/ }).closest("label")).not.toHaveTextContent(/auto|manual/);
       expect(within(card).queryByRole("radio", { name: /RDF manual/ })).toBeNull();
     });
+    });
+
+    // sa_rdf_auto_only: the server marks each school rdfAutoOnly (its programme on the switch's list, e.g. ICT)
+    describe("RDF auto only at a marked school (sa_rdf_auto_only)", () => {
+      const marked = (mark: boolean | undefined) => api.getSchools.mockResolvedValue({
+        schools: SCHOOLS.map((s) => (s.schoolId === "s2" && mark !== undefined ? { ...s, rdfAutoOnly: mark } : s)),
+      });
+
+      it("ON: no part to pick; the card names RDF auto and its time, and RDF auto is sent and run", async () => {
+        picks({ rdfForm: true, rdfW3Forms: true, rdfMicCheck: true });
+        marked(true);
+        await openListWithMic();
+        const card = await present("d1");
+        expect(within(card).queryAllByRole("radio")).toHaveLength(0);
+        expect(within(card).queryAllByRole("checkbox")).toHaveLength(0);
+        expect(within(card).queryByText("Which part?")).toBeNull();
+        expect(within(card).queryByText(/Whole battery|RDF manual|Urdu reading/)).toBeNull();
+        expect(within(card).getByTestId("assess-handover-block")).toHaveTextContent("RDF auto");
+        expect(card).toHaveTextContent("about 20 minutes per child");
+        expect(within(card).queryByTestId("assess-rdf-mic")).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Start" }));
+        const frame = await screen.findByTestId("assess-engine-frame");
+        expect(new URL(frame.getAttribute("src") as string, "http://x").searchParams.get("block")).toBe("rdf_auto");
+        expect(api.markOutcome.mock.calls[0][0]).toMatchObject({ block: "rdf_auto", outcome: "present" });
+      });
+
+      it("ON for a coach without the picker: no Whole battery or RDF boxes either; RDF auto is run", async () => {
+        api.getSwitches.mockResolvedValue({ ...SWITCHES_OFF, rdfForm: true, rdfW3Forms: true });
+        marked(true);
+        await openListWithMic();
+        const card = await present("d1");
+        expect(within(card).queryAllByRole("checkbox")).toHaveLength(0);
+        expect(within(card).getByTestId("assess-handover-block")).toHaveTextContent("RDF auto");
+        fireEvent.click(screen.getByRole("button", { name: "Start" }));
+        const frame = await screen.findByTestId("assess-engine-frame");
+        expect(new URL(frame.getAttribute("src") as string, "http://x").searchParams.get("block")).toBe("rdf_auto");
+      });
+
+      it("ON without a working microphone: Start and Another phone wait; the note opens the microphone check", async () => {
+        picks({ rdfW3Forms: true, rdfMicCheck: true });
+        marked(true);
+        await openList();
+        const card = await present("d1");
+        expect(within(card).getByTestId("assess-handover-block")).toHaveTextContent("RDF auto");
+        expect(screen.getByRole("button", { name: "Start" })).toBeDisabled();
+        expect(screen.getByTestId("assess-other-d1")).toBeDisabled();
+        expect(within(card).getByTestId("assess-rdf-mic")).toHaveTextContent("RDF needs a working microphone");
+        fireEvent.click(within(card).getByTestId("assess-rdf-mic-check"));
+        expect(await screen.findByRole("button", { name: /Check the microphone/ })).toBeInTheDocument();
+        expect(api.markOutcome).not.toHaveBeenCalled();
+      });
+
+      it("Urdu: the card names RDF auto and its time, with no part to pick", async () => {
+        picks({ rdfW3Forms: true });
+        marked(true);
+        window.localStorage.setItem("niete-assess-lang", "ur");
+        renderPage();
+        fireEvent.click(await screen.findByTestId("assess-school-s2"));
+        fireEvent.click(await screen.findByTestId("assess-preflight-ready"));
+        fireEvent.click(within(await screen.findByTestId("assess-child-d1")).getByRole("button", { name: "حاضر" }));
+        const card = await screen.findByTestId("assess-handover");
+        expect(within(card).queryAllByRole("radio")).toHaveLength(0);
+        expect(within(card).getByTestId("assess-handover-block")).toHaveTextContent("آر ڈی ایف خودکار");
+        expect(card).toHaveTextContent("فی بچہ تقریباً ⁦۲۰⁩ منٹ");
+      });
+
+      it("OFF (a school the server did not mark, or marked false, e.g. Gilgit-Baltistan): today's picker and the rotation's part", async () => {
+        for (const mark of [undefined, false]) {
+          picks({ rdfForm: true, rdfW3Forms: true });
+          marked(mark);
+          const { unmount } = await openList();
+          const card = await present("d1");
+          for (const b of ["B1", "B2", "B3", "B4", "B5"]) expect(within(card).getByRole("radio", { name: new RegExp(BLOCK_EN[b]) })).toBeInTheDocument();
+          for (const name of [/Whole battery/, /^RDF auto/, /^RDF manual/]) expect(within(card).getByRole("radio", { name })).toBeInTheDocument();
+          expect(within(card).getByRole("radio", { name: new RegExp(BLOCK_EN[pickBlock([])]) })).toBeChecked();
+          expect(screen.getByRole("button", { name: "Start" })).not.toBeDisabled();
+          unmount();
+          window.localStorage.clear();
+          window.localStorage.setItem("niete-assess-lang", "en");
+        }
+      });
+
+      it("a marked school without RDF auto (sa_rdf_w3_forms off) keeps today's picker", async () => {
+        picks({ rdfForm: true });
+        marked(true);
+        await openList();
+        const card = await present("d1");
+        expect(within(card).getByRole("radio", { name: /Whole battery/ })).toBeInTheDocument();
+        expect(within(card).getByRole("radio", { name: new RegExp(BLOCK_EN[pickBlock([])]) })).toBeChecked();
+        expect(within(card).getByTestId("assess-handover-block")).not.toHaveTextContent("RDF auto");
+      });
     });
   });
 

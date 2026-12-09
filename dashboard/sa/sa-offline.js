@@ -20,6 +20,11 @@
  *     The answer also carries prep_ms, prep_bytes, prep_gaveup_stage and prep_missing. Each clip stage waits while its
  *     clips keep arriving and gives up only after 20 s with nothing new (then the phone's own cache is counted).
  *     It carries sw (the VERSION of each worker that answered) and held (a Promise of the session cache, above) too.
+ *     Switch sa_voice_stream (battery.ui.voice_stream, OFF by default): when the clips are not all on the phone (no service
+ *     worker: WhatsApp's browser on an iPhone; or some did not come), the phone is online and one clip really loads (probe():
+ *     200, an audio type, some bytes, a type the phone's <audio> can play), the voice is 'stream': sa-voice.js plays every
+ *     clip by its URL, so the child starts. Offline, or that clip does not load, the verdict is as without the switch.
+ *     OFF, nothing is fetched and the answer is today's.
  *   SAE.offline.version(worker) → Promise<its VERSION or null> (2 s cap): worker_swap's "to" (sa-page.js swapWatch)
  *   SAE.offline.prepVisit({ forms, part?, fresh?, paused?, onProgress?, chunk? }) → Promise<{ ok, total, cached, missing, bytes,
  *     forms, why? }>
@@ -336,13 +341,16 @@
           var img = r[3] || { ok: false, missing: pics };
           var ready = !!core.ok && img.missing.length === 0;
           var order = ['opening', 'lines', 'rest'];
-          return { ready: ready, battery: !!core.ok, clips: clips.length - audio.missing.length, clips_missing: audio.missing.length,
+          var out = { ready: ready, battery: !!core.ok, clips: clips.length - audio.missing.length, clips_missing: audio.missing.length,
             images: pics.length - img.missing.length, images_missing: img.missing.length,
             bytes: Object.keys(stat).reduce(function (n, k) { return n + (stat[k].bytes || 0); }, 0),
             gaveup_stage: order.filter(function (k) { return gaveUp.indexOf(k) >= 0; })[0] || null,
             why: !core.ok ? 'battery_not_cached' : (ready ? undefined : 'images_not_cached'),
 
             sw: names([r[4], r[0], r[2], r[1], r[3]].map(function (x) { return x && x.sw; })), held: held };
+          // sa_voice_stream: the first clip NOT on the phone, for the probe (a clip on the phone answers from its cache)
+          if (o.stream === true && audio.missing.length) out.missing_url = audio.missing[0];
+          return out;
         });
       })
       .catch(function (e) { return { ready: false, why: String(e && e.message || e) }; });
@@ -369,6 +377,46 @@
 
   function pick(o, k, dflt) { return o && k in o ? o[k] : dflt; }
 
+  // sa_voice_stream: the probe clip's answer is waited for this long at most (then the verdict is as without the switch)
+  var PROBE_WAIT_MS = 8000;
+
+  /** sa_voice_stream is ON for this battery (the server put battery.ui.voice_stream = true on it). */
+  function streamOn(battery) { return !!(battery && battery.ui && battery.ui.voice_stream === true); }
+
+  /** Can this phone's <audio> play type (the probe's Content-Type)? No Audio at all: no. */
+  function playable(A, type) {
+    if (typeof A !== 'function') return false;
+    try {
+      var a = new A();
+      return typeof a.canPlayType === 'function' && a.canPlayType(String(type).split(';')[0].trim().toLowerCase()) !== '';
+    } catch (_) { return false; }
+  }
+
+  /**
+   * probe(url, o) → Promise<boolean>: the clip really loads from where the page will play it: a 200, an audio type (never
+   * the portal's own page), some bytes, a type the phone's <audio> can play; within o.probe_ms (PROBE_WAIT_MS). Never rejects.
+   * o.fetch / o.Audio are injected by tests; the page uses its own.
+   */
+  function probe(url, o) {
+    var f = o.fetch || (typeof root.fetch === 'function' ? root.fetch.bind(root) : null);
+    var A = 'Audio' in o ? o.Audio : root.Audio;
+    if (typeof url !== 'string' || !url || !f) return Promise.resolve(false);
+    return new Promise(function (ok) {
+      var t = setTimeout(function () { ok(false); }, o.probe_ms > 0 ? o.probe_ms : PROBE_WAIT_MS);
+      Promise.resolve().then(function () { return f(url, { credentials: 'same-origin' }); }).then(function (res) {
+        var type = res && res.headers && typeof res.headers.get === 'function' ? String(res.headers.get('content-type') || '') : '';
+        if (!res || !res.ok || res.status !== 200 || !/^audio\//i.test(type)) return false;
+        return Promise.resolve(res.arrayBuffer()).then(function (b) { return !!b && b.byteLength > 0 && playable(A, type); });
+      }).then(function (v) { clearTimeout(t); ok(v === true); }, function () { clearTimeout(t); ok(false); });
+    });
+  }
+
+  /** The clip the probe asks for: one not on the phone when the preparation names one, else the opening's first (else any). */
+  function probeUrl(c, battery, lang, base) {
+    if (c && typeof c.missing_url === 'string' && c.missing_url) return c.missing_url;
+    return openingUrls(battery, lang, base)[0] || urls(battery, lang, base)[0] || null;
+  }
+
   /** prepareSession(battery, { lang, battery_url, base, offline?, speech?, storage?, localStorage? }) — see the header. */
   function prepareSession(battery, o) {
     o = o || {};
@@ -381,21 +429,30 @@
     var total = urls(battery, lang, o.base).length;
     var now = function () { return Date.now(); };
     var t0 = now();
+    var stream = streamOn(battery);
+    var asked = { battery_url: o.battery_url, battery: battery, lang: lang, base: o.base, onLines: o.onLines };
+    if (stream) asked.stream = true;
     return Promise.all([
-      Promise.resolve().then(function () { return off({ battery_url: o.battery_url, battery: battery, lang: lang, base: o.base, onLines: o.onLines }); }).then(null, function () { return null; }),
+      Promise.resolve().then(function () { return off(asked); }).then(null, function () { return null; }),
       hasVoice(speech, lang).then(null, function () { return false; }),
       persist(storage),
     ]).then(function (r) {
       var c = r[0] || {};
       var cached = typeof c.clips === 'number' ? Math.min(c.clips, total) : 0;
       var voice = total > 0 && cached === total ? 'clips' : (r[1] ? 'tts' : 'none');
-      if (ls) { try { ls.setItem('sa:voice', voice); ls.setItem('sa:persisted', String(r[2])); } catch (_) { /* a full or blocked store: the batch says null */ } }
-      // the phone's own timing of the preparation (device fields): how long, how many bytes came, the first clip stage that
-      // stalled (null: none did), and how many of the session's clips are not on the phone
-      return { clips_total: total, clips_cached: cached, voice: voice, persisted: r[2], ready: !!c.ready, battery: !!c.battery, why: c.why,
-        prep_ms: now() - t0, prep_bytes: typeof c.bytes === 'number' ? c.bytes : null,
-        prep_gaveup_stage: c.gaveup_stage || null, prep_missing: total - cached,
-        sw: c.sw || null, held: c.held || Promise.resolve(null) };
+      function done(voice) {
+        if (ls) { try { ls.setItem('sa:voice', voice); ls.setItem('sa:persisted', String(r[2])); } catch (_) { /* a full or blocked store: the batch says null */ } }
+        // the phone's own timing of the preparation (device fields): how long, how many bytes came, the first clip stage that
+        // stalled (null: none did), and how many of the session's clips are not on the phone
+        return { clips_total: total, clips_cached: cached, voice: voice, persisted: r[2], ready: !!c.ready, battery: !!c.battery, why: c.why,
+          prep_ms: now() - t0, prep_bytes: typeof c.bytes === 'number' ? c.bytes : null,
+          prep_gaveup_stage: c.gaveup_stage || null, prep_missing: total - cached,
+          sw: c.sw || null, held: c.held || Promise.resolve(null) };
+      }
+      // sa_voice_stream: clips not all on the phone, online, and one clip loads → 'stream' (the clips play by their URL)
+      var online = 'online' in o ? o.online !== false : !(nav && nav.onLine === false);
+      if (!stream || voice === 'clips' || total === 0 || !online) return done(voice);
+      return probe(probeUrl(c, battery, lang, o.base), o).then(function (loads) { return done(loads ? 'stream' : voice); });
     });
   }
 
@@ -702,5 +759,5 @@
   }
 
   return { STALL_MS: STALL_MS, names: names, version: version, urls: urls, lineUrls: lineUrls, openingUrls: openingUrls, images: images, prepare: prepare, prepareSession: prepareSession, hasVoice: hasVoice,
-    prepVisit: prepVisit, checkVisit: checkVisit, partOf: partOf, ART: ART, timingUrls: timingUrls, loadIndex: loadIndex };
+    prepVisit: prepVisit, checkVisit: checkVisit, partOf: partOf, ART: ART, timingUrls: timingUrls, loadIndex: loadIndex, probe: probe };
 }));
