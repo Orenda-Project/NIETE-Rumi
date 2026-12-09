@@ -234,3 +234,16 @@ describe('child-test: no parked stub stands in for a drive (bd-kbo9h0.31.21)', (
     for (const id of ids) expect(more).toMatch(new RegExp(`record\\('${id}'`));
   });
 });
+
+describe('child-test-more: reading the coach sheet (CT36)', () => {
+  // pdf_text.py prints {"ok":false,"err":…} when it cannot read a PDF (no pypdf on the machine). Read as the sheet's text
+  // it never has the quick-sums line, so CT36 FAILED a correct sheet; it is "could not read the sheet" (BLOCKED).
+  test('an unreadable PDF is an error, never the sheet\'s text', () => {
+    expect(MORE.sheetTextOf('{"ok": false, "err": "No module named \'pypdf\'"}')).toEqual({ error: "pdf_text: No module named 'pypdf'" });
+  });
+  test('a read PDF is its text; plain text and a render error pass through', () => {
+    expect(MORE.sheetTextOf('{"ok": true, "pages": 1, "text": "Quick sums (30 seconds)"}')).toBe('Quick sums (30 seconds)');
+    expect(MORE.sheetTextOf('Quick sums (30 seconds)')).toBe('Quick sums (30 seconds)');
+    expect(MORE.sheetTextOf({ error: 'render failed' })).toEqual({ error: 'render failed' });
+  });
+});
