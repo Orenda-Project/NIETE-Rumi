@@ -158,7 +158,10 @@ describe('the HLS fields the module route adds', () => {
     now: NOW,
     keyFromUrl: (u) => u.split('/bkt/')[1],
     presignKey: jest.fn(async (k) => `https://signed.test/${k}`),
+    exists: jest.fn(async () => true),
   });
+
+  beforeEach(() => abr._resetEncodedCache());
 
   test('off → nothing added', async () => {
     const f = await abr.abrFieldsFor(supabaseWith({ modules: [7] }), { id: 128, video_url: url }, deps());
@@ -194,6 +197,71 @@ describe('the HLS fields the module route adds', () => {
     const d = deps();
     d.presignKey = jest.fn(async () => { throw new Error('r2 down'); });
     expect(await abr.abrFieldsFor(supabaseWith('all'), { id: 128, video_url: url }, d)).toEqual({});
+  });
+});
+
+describe('only offered once the video is encoded (so switching it on for everyone is safe)', () => {
+  const key = 'training/TALEEMABAD/200/aaaa.mp4';
+  const url = `https://acct.r2.cloudflarestorage.com/bkt/${key}`;
+  const base = () => ({
+    secret: SECRET,
+    keyFromUrl: (u) => u.split('/bkt/')[1],
+    presignKey: jest.fn(async (k) => `https://signed.test/${k}`),
+    exists: jest.fn(async () => true),
+  });
+  const ask = (d, n = 0) => abr.abrFieldsFor(supabaseWith('all'), { id: 200, video_url: url }, { ...d, now: NOW + n });
+
+  beforeEach(() => abr._resetEncodedCache());
+
+  test('switched on but master.m3u8 is not there (skipped, failed or not yet encoded) → nothing; the page plays the original', async () => {
+    const d = base();
+    d.exists = jest.fn(async () => false);
+    expect(await ask(d)).toEqual({});
+  });
+
+  test('it asks for the master playlist of that very video, the done marker the encoder uploads last', async () => {
+    const d = base();
+    await ask(d);
+    expect(d.exists).toHaveBeenCalledWith('training/abr/TALEEMABAD/200/aaaa/master.m3u8');
+  });
+
+  test('encoded → offered, as before', async () => {
+    const f = await ask(base());
+    expect(f.video_hls).toMatch(/\/master\.m3u8$/);
+    expect(f.video_360p).toBe('https://signed.test/training/abr/TALEEMABAD/200/aaaa/360p.mp4');
+  });
+
+  test('a yes is remembered, so a busy page does not ask R2 on every view', async () => {
+    const d = base();
+    await ask(d); await ask(d, 60 * 1000); await ask(d, 9 * 60 * 1000);
+    expect(d.exists).toHaveBeenCalledTimes(1);
+    await ask(d, 11 * 60 * 1000);
+    expect(d.exists).toHaveBeenCalledTimes(2);
+  });
+
+  test('a no is remembered for a shorter while, so a video that has just been encoded turns up within a minute', async () => {
+    const d = base();
+    d.exists = jest.fn(async () => false);
+    await ask(d); await ask(d, 30 * 1000);
+    expect(d.exists).toHaveBeenCalledTimes(1);
+    d.exists = jest.fn(async () => true);
+    const f = await ask(d, 61 * 1000);
+    expect(d.exists).toHaveBeenCalledTimes(1);
+    expect(f.video_hls).toBeTruthy();
+  });
+
+  test('the check itself failing → nothing (fail closed), and it asks again soon', async () => {
+    const d = base();
+    d.exists = jest.fn(async () => { throw new Error('r2 down'); });
+    expect(await ask(d)).toEqual({});
+    d.exists = jest.fn(async () => true);
+    expect((await ask(d, 31 * 1000)).video_hls).toBeTruthy();
+  });
+
+  test('the switch is read first: off → R2 is not asked at all', async () => {
+    const d = base();
+    await abr.abrFieldsFor(supabaseWith({ modules: [7] }), { id: 200, video_url: url }, { ...d, now: NOW });
+    expect(d.exists).not.toHaveBeenCalled();
   });
 });
 
