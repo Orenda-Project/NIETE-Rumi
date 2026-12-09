@@ -116,6 +116,9 @@ const TABLE = [
   { id: 'CT112', title: 'RDF auto, no voice heard on a read-aloud part: a reminder and one repeat' },
   { id: 'CT113', title: 'RDF auto, a part the child does not finish: move on to the next subject' },
   { id: 'CT114', title: 'RDF auto, a finished part, a coach\'s stop, or the switch off: no move-on' },
+  { id: 'CT322', title: 'With sa_r29_story_read_on on, the child reads on past the minute, unrecorded, then the questions start' },
+  { id: 'CT323', title: 'With sa_r29_story_read_on off or unreadable, the story ends at the minute exactly as today' },
+  { id: 'CT324', title: 'With sa_r29_story_read_on on, there is no read-on where no questions follow the story' },
 ];
 
 const scenarios = TABLE.map(({ id, title }, i) => ({ id, title, run: runs[id] || notYet(id), _i: i }))
