@@ -123,7 +123,7 @@ runs.T973 = async (page, ctx) => withKeys(ctx, { quiz_teacher_home: true, quiz_t
 
 // A ready Digital Coach report of the teacher's own: one of her recorded lessons, marked completed with a transcript about
 // plants (the seed's sessions carry no transcript). Restored by the caller's run database being its own.
-async function readyLesson(ctx, uid) {
+async function readyLesson(ctx, uid, extra) {
   // a copy, for her, of a completed Digital Coach observation of the seed (its analysis is what the report screen draws)
   const from = await L.one(ctx, "select id from coaching_sessions where status = 'completed' and analysis_data is not null order by created_at desc limit 1");
   expect(from, 'the seed has no completed Digital Coach observation to copy');
@@ -147,7 +147,7 @@ async function readyLesson(ctx, uid) {
     '[05:00] Teacher: Now, in your groups, draw a plant and label the roots, stem, leaves and flower. Write one job of each part under its label.',
     '[05:40] Teacher: Well done everyone. Tomorrow we will plant bean seeds in cups and watch them grow every day.',
   ].join(' ');
-  const sid = await L.one(ctx, 'insert into coaching_sessions (user_id, transcript_text, transcript_language, created_at, ' + cols + ') select ' + L.q(uid) + ', ' + L.q(T) + ", 'en', now(), " + cols
+  const sid = await L.one(ctx, 'insert into coaching_sessions (user_id, transcript_text, transcript_language, created_at, ' + cols + ') select ' + L.q(uid) + ', ' + L.q((extra ? extra + ' ' : '') + T) + ", 'en', now(), " + cols
     + ' from coaching_sessions where id = ' + L.q(from) + ' returning id');
   expect(sid, 'could not copy the observation for the demo teacher');
   // her own Digital Coach recording (not a coach's observation awaiting its send), report ready
@@ -277,4 +277,4 @@ async function botWith(ctx, extra) {
   botEnv = key;
 }
 
-module.exports = { runs, homeToken, withKeys, uidOf, botWith };
+module.exports = { runs, homeToken, withKeys, uidOf, botWith, readyLesson };
