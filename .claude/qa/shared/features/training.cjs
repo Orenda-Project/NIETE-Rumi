@@ -1848,6 +1848,12 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
   // The web child quiz (training.feature's web-quiz and portal sections, bd-kbo9h0.31.19): the scenarios whose Then
   // steps are the bot's /api/internal/wq answers are driven over HTTP against the lane's own bot; the rest are recorded
   // BLOCKED with what the lane lacks (a browser, a portal page, a class list, a recording job). training-webquiz-api.cjs.
+  // The teacher's class lists (identity v2 T410–T415 T497 T498; the roll-number list T165 T210 T212 T213): seeded into the
+  // run's own database with teachers of their own and driven over the same routes, first, so the web quiz block's
+  // fallback reasons below never stand for them (niete_class_lists.cjs, bd-kbo9h0.31.28).
+  await require('../niete_class_lists.cjs').run({ api, rec, want, sleep, seenIds });
+  // T194: the lesson bank's video quizzes seeded from the web lane's fixture, "Watch another video" driven over the same routes
+  await require('../niete_more_videos.cjs').run({ api, rec, want, sleep, seenIds });
   await require('../training-webquiz-api.cjs').run({ api, rec, want, sleep, dbJson, seenIds });
   // fallbacks, one literal per @e2e id, so the coverage check (check-scenario-coverage.py) sees them
   {
@@ -2553,7 +2559,8 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     // T754–T756 drive them, bd-kbo9h0.31.20); what these still lack is a driver that plays those calls and the seed each needs.
     const CHILD_WEB = 'its Then steps are read off the child\'s web page, whose server half is the bot\'s /api/internal/wq routes (served by the lane\'s bot); no driver plays these calls yet';
     const JOB = (j) => 'it is decided by ' + j + ', which the mock lane has no lever to run or to move the clock for';
-    const b6 = (id, name, reason) => { if (want(id)) rec(id, name, 'BLOCKED', { reason }, 0); };
+    // a scenario a driver above already recorded (niete_class_lists.cjs records T699) keeps that verdict
+    const b6 = (id, name, reason) => { if (want(id) && !seenIds.has(id)) rec(id, name, 'BLOCKED', { reason }, 0); };
     b6('T250', 'An expired or altered training link starts nothing and tells me how to get a new one', PORTAL + ' (/t/:token, portal-link.routes.js); unit: tests/training/web-training-portal-link.test.js');
     b6('T262', 'A portal module-exam question with nothing to pick from is answered in writing and saves', PORTAL + ' (TrainingModuleExam, submitModuleExamPaper); unit: tests/training/portal-exam-no-options-is-written.test.js');
     b6('T810', 'With web_quiz_challenge_v2 and web_quiz_challenge_period on, a child\'s first play of a stop this month is the record', CHILD_WEB + '; unit: challenge-serve-v2.test.js');
@@ -2575,8 +2582,8 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     b6('T856', 'A paused class round\'s card on my class tab says where it stopped', 'the round card is on the portal class tab; ' + PORTAL);
     b6('T962', 'My Urdu round list keeps each name whole, and a round turn is never counted, even across a restart', 'the round list is a portal page and the turns are served to the child\'s web games; ' + PORTAL);
     b6('T923', 'A run that comes by the class link inside my class\'s open week is stored in the class-week sample', 'the run is served to the child\'s web game from the class link; ' + CHILD_WEB);
-    b6('T921', 'The term\'s class round draw is refused when the school break list is missing or a class week falls in a break', 'the draw is an operator script run with a term plan and window, not a chat step; no lever on this lane runs it');
-    b6('T922', 'A drawn class\'s teacher invitation needs the operator\'s dated go for this term', 'needs a class drawn by the operator\'s term draw (not run on this lane) before any invitation can be sent');
+    b6('T921', 'The term\'s class round draw is refused when the school break list is missing or a class week falls in a break', 'the draw is web-quiz-class-round-sampler.js runTermDraw, and nothing in the product calls it: no operator script, route, job or sweep (rg runTermDraw finds only its own module and its unit test), so the lane has no entry point to drive; calling the function from the driver would be the unit test (class-round-draw-breaks.test.js), not an E2E. Missing piece: the operator\'s draw command');
+    b6('T922', 'A drawn class\'s teacher invitation needs the operator\'s dated go for this term', 'the invitation is web-quiz-class-round-sampler.js inviteTeacher, and nothing in the product calls it (no operator script, route or job), and with no injected send it returns the stub (template not yet approved), so there is no invitation path to drive end to end. Missing piece: a caller of inviteTeacher and the approved jugnu_round_invite template');
     b6('T937', 'With web_quiz_events_v2 on, my Undo of a child\'s saved place is counted like the family\'s own undo', 'the "Undo" is the Jugnu tab\'s POST /api/internal/tr/unbind/:token, which the lane\'s bot serves; not driven yet: it needs a signed teacher-report token and a child on my class list with a saved place (the saved place itself is now seedable, see niete_family_phone.cjs)');
     b6('T870', 'A child\'s round game ends with the phone handed back, and a resumed turn shows the game played done', 'the end card and the trail are on the child\'s web game inside the portal class round; ' + PORTAL);
     b6('T963', 'A read that was not a reading earns no sticker on my card and nothing in my Book', 'the read result card and the Book are on the child\'s web page; ' + CHILD_WEB);
