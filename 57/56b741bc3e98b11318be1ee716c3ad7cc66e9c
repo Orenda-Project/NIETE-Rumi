@@ -1,2 +1,3 @@
 {"ts":"2026-12-08T10:56:35Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.12.1 in: impact.py hook_notes.py","sha":"5756b741bc3e","branch":"bd-kbo9h0.31.21-16513","user":"Mah Noor"}
 {"ts":"2026-12-08T10:57:32Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.12.1 in: impact.py hook_notes.py","sha":"5756b741bc3e","branch":"bd-kbo9h0.31.21-16513","user":"Mah Noor"}
+{"ts":"2026-12-09T10:56:57Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.12.1","sha":"5756b741bc3e","branch":"bd-kbo9h0.31.21-16513","user":"Mah Noor"}
