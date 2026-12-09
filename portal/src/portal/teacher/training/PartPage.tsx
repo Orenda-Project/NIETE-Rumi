@@ -3,6 +3,7 @@ import { useCopy } from '../i18n';
 import { Check, ClipboardCheck, FileText, Lock, Play } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AudioPlayer } from '../../newui/AudioPlayer';
+import { TrainingVideo } from '../../components/TrainingVideo';
 import { TRAINING, TRAINING_INNER } from './copy';
 import { openInNewTab } from '../../newui/training/certificateFile';
 import { useTrainingPart } from '../../newui/training/TrainingPart';
@@ -47,7 +48,7 @@ export function PartPage() {
       {d ? (
         <>
           {d.video_url ? (
-            <video controls preload="metadata" src={d.video_url} aria-label={C.video} className="aspect-video w-full rounded-2xl bg-[#1d2025]" data-testid="training-video" />
+            <TrainingVideo src={d.video_url} hls={d.video_hls} fallback360={d.video_360p} ariaLabel={C.video} className="aspect-video w-full rounded-2xl bg-[#1d2025]" testId="training-video" />
           ) : null}
           {d.audio_url ? <AudioPlayer src={d.audio_url} label={C.audio} testId="training-audio" /> : null}
 

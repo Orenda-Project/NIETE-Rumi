@@ -16,6 +16,8 @@
  */
 const { fetchAllPaged } = require('../lib/fetch-all-paged');
 const { resolveMediaUrl, isPdfSourceUrl } = require('../lib/media-url');
+// bd-lbqlym (#425): HLS + 360p fallback fields, only for modules named in app_settings.training_video_abr.
+const { abrFieldsFor } = require('../lib/training-abr');
 const { isPerModuleQuiz, moduleSourceQuizId } = require('../../bot/shared/services/training/isaps-module-exam.rules');
 const { isOpenEndedQuestion } = require('../../bot/shared/services/training/isaps-crq-paper.rules');
 const { isMultiKey } = require('../../bot/shared/services/training/paper-marking.service');
@@ -198,6 +200,7 @@ async function loadModule(supabase, moduleId) {
     // The same body the module route serves (the client sanitises it, as for the old screens); empty is null.
     body_html: m.content_html ? m.content_html : null,
     video_url: videoUrl,
+    ...(await abrFieldsFor(supabase, m)),
     audio_url: audioUrl,
     pdf_url: pdfUrl,
     duration_seconds: m.duration_seconds,
