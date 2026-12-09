@@ -65,10 +65,12 @@ export function useCatalogue(q: { grade: number; subject: FlnSubjectKey; level?:
 }
 
 /** The page's top bar: a ≥48 px Back link (‹ / › by direction) and the title. */
-export function TopBar({ back, backLabel, title, rtl }: { back: string; backLabel: string; title: string; rtl: boolean }) {
+export function TopBar({ back, backLabel, title, rtl, backState }: {
+  back: string; backLabel: string; title: string; rtl: boolean; backState?: unknown;
+}) {
   return (
     <div className="fln-top">
-      <Link className="fln-back" to={back} aria-label={backLabel}>
+      <Link className="fln-back" to={back} state={backState} aria-label={backLabel}>
         <span aria-hidden="true">{rtl ? '›' : '‹'}</span>
       </Link>
       <span className="fln-top-title">{bdiRuns(title, rtl)}</span>

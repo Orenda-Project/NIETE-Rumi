@@ -44,6 +44,8 @@ import { notSentTitle } from './notSent';
 import { clearDraft, holdDraft, isSavedAudio, peekDraft, planKeyOf, readPrefill, type DcAudio, type DraftClass, type DraftPlan, type SavedAudio } from './draft';
 import { loadPending, sentBefore, type PendingRecording } from './api';
 import { DC_PICK } from './libraryPick';
+import { flnClassKey, flnKeyForName, flnLibraryHref, withFlnSubjects } from './flnClass';
+import { useFlnOnePicker } from '../../fln/onePicker';
 import { libraryKeyFor, sameSubjectName } from '../../lib/classKey';
 import { withNoBookSubjects } from '../../lib/noBookSubjects';
 import { lessonsUrl, openUrl } from '../lessons/paths';
@@ -119,9 +121,14 @@ export function NewObservationPage() {
   const lang = useLang();
   // bd-0kkp3i (queue #338): Education and Tarjuma-tul-Quran (Grades 11-12) have no book, so the catalogue never lists them;
   // they are named here for the record. Her pick of one carries its name only: the library key is null (no book to open).
-  const byGrade = useMemo<SubjectsByGrade>(() => withNoBookSubjects(catalogue
-    ? Object.fromEntries(Object.entries(catalogue.byGrade).map(([g, list]) => [g, list.map((s) => s.name)]))
-    : NO_SUBJECTS, lang), [catalogue, lang]);
+  // The FLN subjects (Reading Hour, Numeracy) are named for Grades 1-5 while the FLN picker switch is on for her.
+  const flnOn = useFlnOnePicker() === true;
+  const byGrade = useMemo<SubjectsByGrade>(() => {
+    const books = withNoBookSubjects(catalogue
+      ? Object.fromEntries(Object.entries(catalogue.byGrade).map(([g, list]) => [g, list.map((s) => s.name)]))
+      : NO_SUBJECTS, lang);
+    return flnOn ? withFlnSubjects(books, lang) : books;
+  }, [catalogue, lang, flnOn]);
   const mine = useMemo(
     () => (dataOf(combos) ?? []).filter((c): c is GradeSubject & { grade: number } => c.grade != null),
     [combos],
@@ -535,6 +542,8 @@ export function NewObservationPage() {
   // From the library (bd-fgj73x.5): her class's chapters, to CHOOSE a plan (lessons/ pages with pick=dc; a tap attaches it
   // and comes back here). The class is named in the library's own subject key; one it does not know: Lesson Plans.
   const libraryHref = () => {
+    const fln = flnClassKey(cls, flnOn);
+    if (cls && fln) return flnLibraryHref(fln, cls.grade);
     // bd-1p5nkt (ICT DC rows 146, 147): by the class's catalogue key — never an Urdu name cleaned to nothing.
     const key = cls ? libraryKeyFor(cls, catalogue?.byGrade[cls.grade]) : null;
     return cls && key
@@ -669,7 +678,8 @@ export function NewObservationPage() {
             onChange={(v, pick) => {
               const key = pick.combo && typeof pick.combo.subjectKey === 'string' ? pick.combo.subjectKey : null;
               // bd-1p5nkt: one of her classes carries its lesson-plan catalogue key; any other pick is found by its exact name.
-              const featureKey = pick.combo && typeof pick.combo.featureKey === 'string' ? pick.combo.featureKey : null;
+              const fln = flnOn && !pick.combo ? flnKeyForName(v.subject) : null;
+              const featureKey = pick.combo && typeof pick.combo.featureKey === 'string' ? pick.combo.featureKey : fln ? `fln:${fln}` : null;
               setCls({ grade: v.grade, subject: v.subject, subjectKey: key, featureKey });
               setPlan((p) => (p && p.kind === 'library' && cls && (cls.grade !== v.grade || cls.subject !== v.subject) ? null : p));
             }}
@@ -929,7 +939,7 @@ export function NewObservationPage() {
         open={planSheet}
         onClose={() => setPlanSheet(false)}
         onPick={(p) => { setPlan({ kind: 'library', ...p }); setPlanSheet(false); }}
-        forClass={cls}
+        forClass={cls && flnClassKey(cls, flnOn) ? { ...cls, featureKey: `fln:${flnClassKey(cls, flnOn)}` } : cls}
         onLibrary={() => { setPlanSheet(false); holdDraft({ audio, plan, photos, cls }); navigate(libraryHref()); }}
         onFile={pickPlanFile}
         problem={planProblem === 'not_a_plan' ? 'not_a_plan' : null}

@@ -59,6 +59,17 @@ Feature: Teacher digital coaching and coach visits
     And she taps Lesson plan
     Then the tray lists that FLN plan under her recent plans
 
+  @TC08
+  Scenario: Teacher app v2: an FLN lesson she never opened can be picked from the library
+    Given the teacher app v2 is on and the coach app v2 is off
+    And the FLN lesson-plan switch is on
+    And demo teacher 03000000911 is signed in
+    When she opens /portal/teacher/coaching/new?grade=2&subjectName=Numeracy
+    And she taps Lesson plan, then From the library
+    Then the Numeracy lesson list for grade 2 opens
+    When she taps a lesson
+    Then she is back on Start DC observation with that lesson attached
+
   # bd-o15qnr.55 (queue #363) — a teacher's Digital Coaching take recorded on a COACH's phone now starts tied to a
   # Digital Coaching visit, so it is never listed as a recording with no teacher. Written by hand (@draft): the web
   # driver cannot hold a recording on the phone yet.

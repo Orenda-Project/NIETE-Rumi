@@ -37,6 +37,23 @@ const tc07 = { id: 'TC07', title: 'Teacher app v2: an FLN plan she opened is lis
   return { role: 'teacher', mode: 'teacherV2', pages: [plan, seen] };
 } };
 
+const tc08 = { id: 'TC08', title: 'Teacher app v2: an FLN lesson she never opened can be picked from the library', run: async (page, ctx) => {
+  await asRole(page, ctx, 'teacher', 'teacherV2');
+  await setFlags(ctx, { portal_lp_fln_picker: true });
+  const start = await visit(page, ctx, '/portal/teacher/coaching/new?grade=2&subjectName=Numeracy', { settle: '/portal/teacher/coaching/new', heading: /^Start DC observation$/ });
+  await page.getByRole('button', { name: /^Lesson plan/ }).first().click();
+  await page.getByRole('dialog').getByText('From the library', { exact: true }).first().click();
+  await page.waitForURL(/\/portal\/fln\/list\/num\?.*pick=dc/, { timeout: 15000 });
+  expect(/grade=2/.test(page.url()), 'From the library did not open the grade 2 Numeracy list: ' + page.url());
+  const row = page.locator('[data-fln-row]').first();
+  await row.waitFor({ timeout: 15000 });
+  const title = (await row.locator('b').first().innerText()).trim();
+  await row.click();
+  await page.waitForURL(/\/portal\/teacher\/coaching\/new/, { timeout: 15000 });
+  await page.getByText(title, { exact: false }).first().waitFor({ timeout: 10000 });
+  return { role: 'teacher', mode: 'teacherV2', pages: [start] };
+} };
+
 const scenarios = [
   pagesScenario("TC01", "Teacher app v2: Digital Coaching lists her recent observations", "teacher", "teacherV2", [{ path: "/portal/teacher/coaching", heading: /^Digital Coaching$/ }, { path: "/portal/teacher/coaching/all", heading: /^Recent DC Observations/ }]),
   pagesScenario("TC02", "Teacher app v2: coach visits (Observations) open", "teacher", "teacherV2", [{ path: "/portal/teacher/observations", heading: /^Observations$/ }]),
@@ -45,6 +62,7 @@ const scenarios = [
   pagesScenario("TC05", "Teacher app v2: the link for a recording kept from WhatsApp opens the one screen", "teacher", "teacherV2", [{ path: "/portal/teacher/coaching/new?recording=whatsapp", heading: /^Start DC observation$/ }]),
   tc06,
   tc07,
+  tc08,
 ];
 
 module.exports = { feature: "teacher-coaching", spec: 'tests/features/web/teacher-coaching.feature', scenarios };

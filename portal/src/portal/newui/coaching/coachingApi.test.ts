@@ -74,6 +74,12 @@ describe("plansForClass", () => {
   it("a Science class gets no FLN plan", () => {
     expect(plansForClass(all, 4, "Science")).toEqual([]);
   });
+  it("an FLN class (Numeracy) gets only its own FLN plans, never the grade's Math book", () => {
+    expect(plansForClass(all, 4, "Numeracy", "num").map((p) => p.planKey)).toEqual(["fln:11156"]);
+  });
+  it("an FLN class named in Urdu matches by its key, not its name", () => {
+    expect(plansForClass(all, 3, "ریڈنگ آور — انگریزی", "rh-en").map((p) => p.planKey)).toEqual(["fln:12001"]);
+  });
   it("keeps at most three", () => {
     expect(plansForClass([NUM, NUM, NUM, NUM], 1, "Math")).toHaveLength(3);
   });
