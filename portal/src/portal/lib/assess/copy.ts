@@ -210,6 +210,10 @@ const en = {
     // round 28: the extended timed task's first N items (today's scale) beside the rate; a tapped task heard too little
     firstN: (n: number) => `First ${n} correct`,
     ofN: (x: number, n: number) => `${x} of ${n}`,
+    // round 29 (sa_r29_story_read_on): the story's questions two ways, and what the EGRA score counts
+    compEgra: "Comprehension (EGRA, first minute)",
+    compAll: "Comprehension (all questions)",
+    egraNote: (x: string) => `EGRA counts only the questions about what was read in the first minute (${x} questions).`,
     unrated: "not rated (too few items heard)",
     // O-46 (SPEC v2.80, §F): a picker the coach ended before every item was presented
     unrated_ended: "not rated (ended early)",
@@ -442,6 +446,9 @@ const ur: Copy = {
     scoreKeys: { correct: "درست", attempted: "کوشش", per_minute: "فی منٹ درست", seconds_used: "لگے ہوئے سیکنڈ", of: "کل سوال" },
     firstN: (n: number) => `پہلے ⁦${urDigits(n)}⁩ درست`,
     ofN: (x: number, n: number) => `⁦${urDigits(n)}⁩ میں سے ⁦${urDigits(x)}⁩`,
+    compEgra: "کہانی کی سمجھ (⁨EGRA⁩، پہلا منٹ)",
+    compAll: "کہانی کی سمجھ (سب سوال)",
+    egraNote: (x: string) => `⁨EGRA⁩ میں صرف پہلے منٹ میں پڑھے گئے حصے کے بارے میں سوال گنے جاتے ہیں (${x} سوال)۔`,
     unrated: "درجہ نہیں (بہت کم سنے گئے)",
     unrated_ended: "درجہ نہیں (جلد ختم کر دیا گیا)",
     guessFloor: (f: { pct: string; k: string; n: string }[]) => (f.length > 1

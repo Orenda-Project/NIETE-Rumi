@@ -103,7 +103,11 @@ const TABLE = [
   { id: 'CT331', title: 'With sa_r28_mcq_practice_first off, the story questions keep their practice example after the story, as today' },
   { id: 'CT317', title: 'With sa_letter_lists_v1 and sa_letters_plain_hamza off, every battery is served exactly as today' },
   { id: 'CT318', title: 'With sa_letter_lists_v1 on, the letter names show every letter once, and start again only while the minute runs' },
-  { id: 'CT320', title: 'With sa_letters_plain_hamza on, the other Urdu letter activities show plain waw and ye' },
+  { id: 'CT320', title: 'With sa_letters_plain_hamza on, the Urdu letter activities show plain waw and ye' },
+  { id: 'CT322', title: 'With sa_r29_story_read_on on, the child reads on past the minute, unrecorded, then the questions start' },
+  { id: 'CT323', title: 'With sa_r29_story_read_on off or unreadable, the story ends at the minute exactly as today' },
+  { id: 'CT324', title: 'With sa_r29_story_read_on on, there is no read-on where no questions follow the story' },
+  { id: 'CT332', title: 'With the practice example and the read-on both on, the example comes first, then the story\'s minute and its read-on, then the questions' },
 ];
 
 const scenarios = TABLE.map(({ id, title }, i) => ({ id, title, run: runs[id] || notYet(id), _i: i }))

@@ -158,6 +158,10 @@
       im_done: 'I’m done',
       last_word: 'Tap the last word you read',
       coach_last_word: 'Coach: tap the last word the child read',
+      // round 29 (the story's read-on): the chip while the child reads on after the minute, and the coach's last-word
+      // title after it (the minute's word is the score)
+      keep_reading: 'Keep reading to the end',
+      coach_last_word_minute: 'Coach: tap the last word read in the first minute',
       lw_listening: 'Finding it in the recording…',
       lw_suggested: 'Marked from the recording. Tap another word to change it.',
       lw_none: 'Tap the last word the child read.',
@@ -273,6 +277,8 @@
       im_done: 'میں نے پڑھ لیا',
       last_word: 'آخری پڑھا ہوا لفظ دبائیں',
       coach_last_word: 'کوچ: بچے کا پڑھا ہوا آخری لفظ دبائیں',
+      keep_reading: 'کہانی آخر تک پڑھتے رہیں',
+      coach_last_word_minute: 'کوچ: پہلے منٹ میں پڑھا گیا آخری لفظ دبائیں',
       lw_listening: 'ریکارڈنگ میں تلاش ہو رہا ہے…',
       lw_suggested: 'یہ لفظ ریکارڈنگ سے چنا گیا ہے۔ بدلنے کے لیے دوسرا لفظ دبائیں۔',
       lw_none: 'بچے کا پڑھا ہوا آخری لفظ دبائیں۔',
@@ -2470,7 +2476,8 @@
       // r8_story_snap: the arrow beside the star, one row (the story box gets the height a second row would take)
       return screen(v, 'sae-run sae-run-rec' + (snap ? ' sae-snap' : ''), [
         clock(v),
-        h('p', { class: 'sae-chip sae-chip-rec', text: C.read_aloud }),
+        // round 29: the read-on after the minute: no clock (clock() draws none without time_left_ms), keep reading
+        h('p', { class: 'sae-chip sae-chip-rec', text: v.phase === 'read_on' ? C.keep_reading : C.read_aloud }),
         story,
       ], snap ? [h('div', { class: 'sae-snapfoot' }, [moreEl, starEl])] : [moreEl, starEl]);
     }
@@ -2638,7 +2645,7 @@
         draw();
       } }, [C.lw_confirm]);
       return screen(v, 'sae-lastword is-coach', [
-        h('h1', { class: 'sae-h1', text: C.coach_last_word }),
+        h('h1', { class: 'sae-h1', text: v.read_on_ended ? C.coach_last_word_minute : C.coach_last_word }),
         h('p', { class: 'sae-sub sa-lw-note', text: note }),
         p,
       ], [ok]);
@@ -2646,7 +2653,8 @@
     function sLastWord(v) {
       if (coachLW) return sCoachLastWord(v);
       return screen(v, 'sae-lastword', [
-        h('h1', { class: 'sae-h1', text: C.last_word }),
+        // round 29: after a read-on the last-word screen is the coach's (coach-led only), for the minute's word
+        h('h1', { class: 'sae-h1', text: v.read_on_ended ? C.coach_last_word_minute : C.last_word }),
         // RDF auto (sa_auto_child_last_word): no last_word_how, so the scorer reads the recording and the child's tap is the check.
         passageEl(v.task, function (i) { runner.lastWord(i); draw(); }),
       ], null);
@@ -3488,7 +3496,7 @@
       draw();
     }
     function sCoachMenu(v) {
-      var canEnd = ['running', 'instruction', 'practice', 'ready', 'last_word'].indexOf(v.phase) >= 0;
+      var canEnd = ['running', 'instruction', 'practice', 'ready', 'last_word', 'read_on'].indexOf(v.phase) >= 0;
       return h('div', { class: 'sae-coach-menu sa-coach-menu', role: 'dialog', 'aria-label': C.coach }, [
         h('div', { class: 'sae-coach-card' }, [
           h('p', { class: 'sae-chip', text: C.coach }),
@@ -3735,6 +3743,9 @@
       })();
     }
 
+    /** The last-word screen says the time-up line: the clock ran out, and no read-on the child or coach ended came after it. */
+    function timeUpNow(v, s) { return v.time_left_ms === 0 && !!s.time_up && !(v.read_on_ended && v.read_on_ended !== 'cap'); }
+
     // ---------- the frame ----------
     function keyOf(v) {
       var k = v.phase + '|' + v.task_index;
@@ -3846,14 +3857,16 @@
         starSpeech = r7.r8_reading_no_done === true ? delay(R8_REC_GAP_MS) : say(line('done') || { en: COPY.en.done, ur: COPY.ur.done }, null, appAsks);
       } else if (v.phase === 'last_word' && coachLW) {
         askHint(v.task);
-        sayChain([v.time_left_ms === 0 && s.time_up ? [s.time_up, undefined, appAsks] : null, manual ? null : [copyLine('give_coach')]]);
+        sayChain([timeUpNow(v, s) ? [s.time_up, undefined, appAsks] : null, manual ? null : [copyLine('give_coach')]]);
       } else if (v.phase === 'last_word') {
-        sayChain([v.time_left_ms === 0 && s.time_up ? [s.time_up, undefined, appAsks] : null, manual ? null : (s.intro_tap ? [s.intro_tap] : [copyLine('last_word')])]);
+        sayChain([timeUpNow(v, s) ? [s.time_up, undefined, appAsks] : null, manual ? null : (s.intro_tap ? [s.intro_tap] : [copyLine('last_word')])]);
       } else if (v.phase === 'task_end') {
         var r = v.result || {};
         var skipped = /^skipped|^assets_unavailable/.test(r.stop_reason || '');
         var noMic = r.stop_reason === 'mic_unavailable';
-        var said = noMic ? micSkipLine() : skipped ? null : ((r.stop_reason === 'time_up' ? s.time_up : r.stop_reason === 'early_stop_first_line' ? s.early_stop : null) || s.after);
+        // round 29: a read-on the child or the coach ended is not a time-up to hear («رک جائیں»); at the total it still is
+        var heldUp = r.stop_reason === 'time_up' && !(v.read_on_ended && v.read_on_ended !== 'cap');
+        var said = noMic ? micSkipLine() : skipped ? null : ((heldUp ? s.time_up : r.stop_reason === 'early_stop_first_line' ? s.early_stop : null) || s.after);
         // round 28 (sa_r28_mcq_practice_first): Jugnu led the example in coach-led too, so he says its lead into the story
         var sp = said ? say(said, null, (appAsks && said === s.time_up) || (!!t && t.howto === true && jugnuInstructs(t))) : Promise.resolve();
         var at = v.task_index;
@@ -3949,13 +3962,19 @@
           s = isMcq(v.task) ? sRunMcq(v) : v.task.mode === 'tap' ? (isPick(v.task) ? sRunPick(v) : sRunTap(v)) : v.task.mode === 'keypad' ? sRunKeypad(v) : v.task.mode === 'keyboard' ? sRunKeyboard(v) : v.task.mode === 'oral' ? sRunOral(v) : sRunRecord(v);
           break;
         case 'last_word': s = sLastWord(v); break;
+        // round 29: the story stays on screen while the child reads on (the recorder is off: recorderHooks)
+        case 'read_on': s = sRunRecord(v); break;
         case 'task_end': s = sTaskEnd(v); break;
         case 'silence_reminder': s = sSilenceReminder(v); break;
         case 'battery_end': s = sEnd(v); break;
         default: s = screen(v, '', [h('p', { text: v.phase })]);
       }
+      // round 29: the story keeps where the child had scrolled it over the read-on's redraw (she reads on from there)
+      var readOnTop = 0;
+      if (showPhase === 'read_on') { var ob = el.querySelector('.sae-run-rec .sae-body'); if (ob) readOnTop = ob.scrollTop; }
       while (el.firstChild) el.removeChild(el.firstChild);
       el.appendChild(s);
+      if (readOnTop > 0) { var nb = el.querySelector('.sae-run-rec .sae-body'); if (nb) nb.scrollTop = readOnTop; }
       cueOn(v, showPhase, s);
       fitCells(s);
       if (r9Scroll) scrollCueOn(v, showPhase, s);
@@ -3972,7 +3991,8 @@
       if (entered) { lastKey = key; enter(v); }
       // round 28 (data only): the reach read again when the item first offers Next, once per item
       if (showPhase === 'running' && v.item && v.offer_next && reachOffered !== key) { reachOffered = key; reachRead(v, v.task, 'offer'); }
-      loop(v.phase === 'running' && !listening && !refused);
+      // round 29: the read-on's total is the runner's tick too
+      loop((v.phase === 'running' || v.phase === 'read_on') && !listening && !refused);
       try { if (opts.onState) opts.onState(v); } catch (e) { /* the page's hook never stops the test */ }
     }
 
