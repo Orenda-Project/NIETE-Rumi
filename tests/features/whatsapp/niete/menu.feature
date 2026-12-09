@@ -349,8 +349,9 @@ Feature: NIETE (ICT) WhatsApp bot — the /menu surface
   # lpAskYesReply — the same copy the lesson-plan coaching ask's "Record my lesson"
   # sends (intended: it changes every entry). Driven by the E2E lane.
 
-  @e2e @menu @wip @draft @P1 @M39
+  @e2e @menu @P1 @M39
   Scenario: The coaching prompt says 20–45 minutes
+    # Verified on mock (2026-12-09, run 20261209-051024-e1d12bf-mock, commit e1d12bf) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my role is "teacher"
     When I send "/menu"

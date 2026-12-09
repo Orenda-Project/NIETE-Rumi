@@ -611,8 +611,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     Then the Flow screens and the "Sending…" ack are shown in English
     # English is the deliberate floor for this asset-poor surface (F-LP-i18n).
 
-  @e2e @lesson-plan @coaching @wip @draft @P2 @L99
+  @e2e @lesson-plan @coaching @P2 @L99
   Scenario: The first lesson plan of the day is followed by one coaching ask, and only the first
+    # Verified on mock (2026-12-09, run 20261209-051024-e1d12bf-mock, commit e1d12bf) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who has taken no lesson plan today
     When I take a K-5 lesson plan before 14:00 PKT
     Then the PDF arrives exactly as it does today
