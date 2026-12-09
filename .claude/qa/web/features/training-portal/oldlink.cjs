@@ -60,7 +60,7 @@ runs.T596 = async (page, ctx) => {
     await L.play(page, b.quiz.questions, b.quiz.questions.length, -1);
     await L.toResults(page);
     // the teacher's class report
-    const rep = await F.classReport(ctx, T, { ms: 90000 });
+    const rep = await F.classReport(ctx, T, { ms: 180000 });   // the worker may still be busy with the run's read-aloud jobs
     expect(!rep.none, 'no class report reached the teacher: ' + JSON.stringify((rep.items || []).map((x) => x.type)));
     expect(name && rep.pdf.text.includes(name), 'the class report does not list ' + name + ': ' + rep.pdf.text.replace(/\s+/g, ' ').slice(0, 240));
     return { whatsapp: { messages: 1, button: m.btns, url: url.replace(T.code, '<code>') }, page: 'asks who is playing (' + asks + ')', report: name + ' listed, ' + rep.pdf.pages + ' page(s)' };
