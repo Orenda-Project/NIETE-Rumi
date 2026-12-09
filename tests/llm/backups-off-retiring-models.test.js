@@ -1,7 +1,8 @@
 /**
  * bd-lk7e3f.32.1 — five backups behind NIETE's Claude moves leave the models OpenAI retires on 14 Jan 2027;
  * bd-lk7e3f.32.2 — and so does coaching.priorFeedback's own model;
- * bd-lk7e3f.32.5 — and so does chat.respond's backup, by the user's decision on 8 Dec 2026, with its bar missed.
+ * bd-lk7e3f.32.5 — and so does chat.respond's backup, by the user's decision on 8 Dec 2026, with its bar missed;
+ * bd-lk7e3f.32.6 — and so do six of the seven left, checked the same way on 8 Dec 2026 (v93).
  *
  * Each of these jobs runs on Claude through the `llm_per_job` settings row; when Claude fails, the job's own registry
  * model answers instead (the hand-back), and the kill switch puts every job back on it. Those models were gpt-4.1-mini
@@ -23,8 +24,20 @@
  * it cut off 5, gpt-4.1-mini 3, and the rule allowed 4. The user's decision, 8 Dec 2026: a cut-off voice reply still
  * reaches the teacher, and once gpt-4.1-mini is gone a hand-back with nothing behind it ends in the bot's apology.
  *
- * Not moved: vision.analyse (not checked: its inputs are photos), and the moved jobs that made no call in two weeks
- * (chat.topic, chat.completion, lp.editIntent, helper.*).
+ * bd-lk7e3f.32.6 (v93, 8 Dec 2026): the seven left, on real production inputs (the photos read from storage), the
+ * same way and by the same rule:
+ *
+ *   vision.analyse             gpt-6-luna     every gate on 19 photos, its JSON reading (v2) and its description (v1)
+ *   lp.editIntent              gpt-6-luna     its request turns thinking off; agrees with production as often as today
+ *   helper.capabilityDetect    gpt-6-luna
+ *   helper.capabilityGuidance  gpt-6-luna
+ *   helper.capabilityDefault   gpt-6-luna
+ *   chat.topic                 gpt-5.4-mini   gpt-6-luna came back empty or cut off on 9 of 12 (a 50-token limit)
+ *
+ * vision.analyse's frozen supplier fallback (FALLBACK) named the same retiring model, and moves with its default.
+ *
+ * Not moved: chat.completion (the video topic read). gpt-6-luna was cut off with no text on 3 of 12, and gpt-5.4-mini
+ * agreed with production on 9 of 12 against today's model's 11, one short of v93's bar; it stays for the user's decision.
  *
  * Everything below the network is real: the call sites, the client and the switch. Only OpenRouter's SDK and the
  * settings table are stubbed. Pinned: each job's request reaches OpenRouter as `openai/<new model>` and differs from
@@ -42,16 +55,21 @@ const MOVED = {
   'coaching.classCheck': { model: LUNA, was: 'gpt-4.1-mini' },
   'coaching.priorFeedback': { model: MINI54, was: 'gpt-4o-mini' }, // bd-lk7e3f.32.2
   'chat.respond': { model: MINI54, was: 'gpt-4.1-mini' }, // bd-lk7e3f.32.5: the user's decision, v87's bar missed by one
+  'vision.analyse': { model: LUNA, was: 'gpt-4.1-mini' }, // bd-lk7e3f.32.6 (v93), and the rest below
+  'lp.editIntent': { model: `openai/${LUNA}`, was: 'openai/gpt-4.1-mini' }, // this job's ids carry the prefix
+  'helper.capabilityDetect': { model: LUNA, was: 'gpt-4o-mini' },
+  'helper.capabilityGuidance': { model: LUNA, was: 'gpt-4o-mini' },
+  'helper.capabilityDefault': { model: LUNA, was: 'gpt-4o-mini' },
+  'chat.topic': { model: MINI54, was: 'gpt-4.1-mini' },
 };
 // Left where they are on purpose (above).
 const UNMOVED = {
-  'vision.analyse': 'gpt-4.1-mini',
-  'chat.topic': 'gpt-4.1-mini',
-  'chat.completion': 'gpt-4o-mini',
-  'lp.editIntent': 'openai/gpt-4.1-mini',
+  'chat.completion': 'gpt-4o-mini', // bd-lk7e3f.32.6: v93's bar missed by one; the user's decision
 };
 const REGISTRY = '../../bot/shared/config/model-registry';
 const CLAUDE = 'anthropic/claude-haiku-4-5';
+// What the client sends for a registry id: a bare OpenAI id gets the `openai/` prefix; a prefixed one goes as it is.
+const onWire = (m) => (String(m).includes('/') ? String(m) : `openai/${m}`);
 
 const mockState = { or: [], rows: [] };
 
@@ -115,7 +133,15 @@ async function load({ rows = [], retired = false } = {}) {
   if (retired) {
     jest.doMock(REGISTRY, () => {
       const real = jest.requireActual(REGISTRY);
-      return { ...real, modelFor: (job, ctx) => (MOVED[job] ? MOVED[job].was : real.modelFor(job, ctx)) };
+      return {
+        ...real,
+        modelFor: (job, ctx) => (MOVED[job] ? MOVED[job].was : real.modelFor(job, ctx)),
+        // vision.analyse picks its model at the call site (settingsAtSite): the same, wherever nothing moved it.
+        resolveModelForJob: (job, ctx) => {
+          const r = real.resolveModelForJob(job, ctx);
+          return MOVED[job] && r && r.model === MOVED[job].model ? { ...r, model: MOVED[job].was } : r;
+        },
+      };
     });
   } else {
     jest.dontMock(REGISTRY);
@@ -169,6 +195,37 @@ const SITES = {
     drive: () => require('../../bot/shared/services/openai.service')
       .getResponseWithFormat('آج کے سبق کے لیے ایک سرگرمی بتائیں', 'backups-test-teacher', 'voice', 'ur'),
   },
+  // bd-lk7e3f.32.6. vision.service.js analyzeImage, as the coaching photo pass calls it (a low-detail description)
+  vision: {
+    job: 'vision.analyse', mark: 'v93 classroom photo', keys: ['max_tokens', 'messages', 'model', 'temperature'],
+    drive: () => require('../../bot/shared/services/vision.service')
+      .analyzeImage(Buffer.from('a photo'), 'image/jpeg', { prompt: 'Describe this v93 classroom photo.', detail: 'low' }),
+  },
+  // lp612-edit-intent.service.js classifyEditIntent, on a teacher's reply to her plan
+  editIntent: {
+    job: 'lp.editIntent', mark: 'You label a teacher', keys: ['max_tokens', 'messages', 'model', 'reasoning', 'temperature'],
+    drive: () => require('../../bot/shared/services/lp612-edit-intent.service')
+      .classifyEditIntent({ text: 'Please add a group activity at the start', language: 'en' }),
+  },
+  // helper-agent.service.js: a capability question, the guidance for one capability, and the default list
+  capDetect: {
+    job: 'helper.capabilityDetect', mark: 'capability detection assistant', keys: ['max_tokens', 'messages', 'model', 'temperature'],
+    drive: () => require('../../bot/shared/services/helper-agent.service').detectCapabilityInquiry('What can you help with today?', 'en'),
+  },
+  capGuidance: {
+    job: 'helper.capabilityGuidance', mark: 'how do I use', keys: ['max_tokens', 'messages', 'model', 'temperature'],
+    drive: () => require('../../bot/shared/services/helper-agent.service')._getSpecificCapabilityGuidance(
+      require('../../bot/shared/config/capabilities.config').capabilities.find((c) => c.id === 'lesson_plans'), 'ur'),
+  },
+  capDefault: {
+    job: 'helper.capabilityDefault', mark: 'lists all your capabilities', keys: ['max_tokens', 'messages', 'model', 'temperature'],
+    drive: () => require('../../bot/shared/services/helper-agent.service')._getDefaultCapabilityMessage('ur'),
+  },
+  // openai.service.js extractTopic, as the video request flow calls it
+  chatTopic: {
+    job: 'chat.topic', mark: 'Extract the main topic from the user message', keys: ['max_tokens', 'messages', 'model', 'temperature'],
+    drive: () => require('../../bot/shared/services/openai.service').extractTopic('Please make a video about the water cycle'),
+  },
 };
 /* eslint-enable global-require */
 
@@ -214,8 +271,8 @@ describe('on the wire, the request each call site sends', () => {
     const { job, keys } = SITES[site];
     const before = await sent(site, { retired: true });
     const now = await sent(site);
-    expect(before.map((p) => p.model)).toEqual([`openai/${MOVED[job].was}`]);
-    expect(now.map((p) => p.model)).toEqual([`openai/${MOVED[job].model}`]);
+    expect(before.map((p) => p.model)).toEqual([onWire(MOVED[job].was)]);
+    expect(now.map((p) => p.model)).toEqual([onWire(MOVED[job].model)]);
     expect({ ...now[0], model: null }).toEqual({ ...before[0], model: null });
     // The call site's own fields and no others: nothing added for the new model.
     expect(Object.keys(now[0]).sort()).toEqual(keys);
@@ -227,12 +284,13 @@ describe('the switch', () => {
     const { job } = SITES[site];
     const unmoved = await sent(site);
     const moved = await sent(site, { rows: [{ key: 'llm_per_job', value: { [job]: CLAUDE } }] });
-    expect(moved.map((p) => p.model)).toEqual([CLAUDE, `openai/${MOVED[job].model}`]);
+    expect(moved.map((p) => p.model)).toEqual([CLAUDE, onWire(MOVED[job].model)]);
     expect(moved[1]).toEqual(unmoved[0]);
   });
 
-  test.each([['intent', 'chat.intent'], ['respond', 'chat.respond']])('the kill switch puts %s (%s) back on its new registry model, never on a retiring one', async (site, job) => {
+  test.each([['intent', 'chat.intent'], ['respond', 'chat.respond'], ['vision', 'vision.analyse'], ['editIntent', 'lp.editIntent'],
+    ['capDetect', 'helper.capabilityDetect'], ['chatTopic', 'chat.topic']])('the kill switch puts %s (%s) back on its new registry model, never on a retiring one', async (site, job) => {
     const rows = [{ key: 'llm_per_job', value: { [job]: CLAUDE } }, { key: 'llm_kill_switch', value: true }];
-    expect((await sent(site, { rows })).map((p) => p.model)).toEqual([`openai/${MINI54}`]);
+    expect((await sent(site, { rows })).map((p) => p.model)).toEqual([onWire(MOVED[job].model)]);
   });
 });
