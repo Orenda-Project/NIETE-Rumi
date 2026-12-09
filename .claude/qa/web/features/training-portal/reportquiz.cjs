@@ -201,4 +201,4 @@ async function madeQuiz(ctx, h, lang, qs) {
   return { sc, code };
 }
 
-module.exports = { runs };
+module.exports = { runs, _withFault: withFault };
