@@ -45,7 +45,7 @@ describe('(a) the service worker\'s fetches', () => {
   });
 
   test('the worker\'s version moved on (sa-4)', () => {
-    expect(sw.CORE).toBe('sa-core-sa-54'); // sa-54: the English letter-sound picker's p and o prompts as picked (SESSION v37)
+    expect(sw.CORE).toBe('sa-core-sa-55'); // sa-55: sa-offline.js + sa-page.js, the 'stream' verdict (sa_voice_stream)
   });
 });
 

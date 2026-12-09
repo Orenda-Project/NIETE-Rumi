@@ -65,6 +65,8 @@ export type SaSwitches = {
   dashFilters?: boolean;
   /** sa_cwpm: every words-per-minute number is labelled CWPM (correct words per minute), with its formula */
   cwpm?: boolean;
+  /** sa_voice_stream: the engine streams clips a phone cannot keep; "Get ready for offline" on an iPhone in WhatsApp offers Safari */
+  voiceStream?: boolean;
 };
 
 /** One drawn child. Never a roll number or student id (operator: "Name · Grade 3 - A · Teacher: …"). */

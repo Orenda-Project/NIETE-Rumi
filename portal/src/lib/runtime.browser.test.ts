@@ -12,6 +12,8 @@ const UA = {
   safariIos: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
   chromeIos: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/126.0.6478.153 Mobile/15E148 Safari/604.1",
   webViewIos: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+  // WhatsApp's own browser on an iPhone: Safari's tokens (Version/, Safari/604.1) and then its tag in brackets
+  whatsappIos: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_3_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.3.1 Mobile/15E148 Safari/604.1 [WAiOS/2.26.47]",
   desktop: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
 };
 
@@ -35,6 +37,9 @@ describe("classifyBrowser", () => {
     expect(classifyBrowser(UA.webViewIos, false)).toBe("ios-iab");
     expect(classifyBrowser(UA.safariIos, false)).toBe("browser");
     expect(classifyBrowser(UA.chromeIos, false)).toBe("browser");
+  });
+  it("iPhone: WhatsApp's browser carries Safari's tokens AND [WAiOS/…]; the tag makes it ios-iab", () => {
+    expect(classifyBrowser(UA.whatsappIos, false)).toBe("ios-iab");
   });
   it("no user agent is a browser", () => {
     expect(classifyBrowser("", false)).toBe("browser");

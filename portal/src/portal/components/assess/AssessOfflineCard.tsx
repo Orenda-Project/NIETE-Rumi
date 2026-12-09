@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CloudDownload } from 'lucide-react';
+import { browserEnv, type BrowserEnv } from '@/lib/runtime';
+import { ShareActions } from '../../teacher/ui/ShareActions';
+import { TEACHER_UI_COPY, TEACHER_UI_UR } from '../../teacher/ui/copy';
 import { childTestSa } from '../../services/api';
 import { readVisit, visitKey, writeVisit } from '../../lib/assess/visitStore';
 import type { SaSchool } from '../../types/childTestSa';
@@ -16,6 +19,11 @@ import {
  * engine's worker. Arriving at a school with no signal, the coach opens the school, picks a child and runs the test.
  * The card says how much came down and when; a record from an earlier day says to get ready again. The page itself is
  * kept too (public/assess-sw.js), so a tab the phone reloads at the school still opens.
+ *
+ * safariHint (switch sa_voice_stream): WhatsApp's browser on an iPhone (ios-iab, lib/runtime.ts) gives the page no service
+ * worker, so nothing can be kept there. The card says so (the test still runs there with internet: the engine streams
+ * Jugnu's clips) and offers the kit's Copy link → "Link copied · Open in Safari" (ShareActions), in place of a
+ * "files missing" line that no Get ready again could fix.
  */
 
 const SHOW_ALL_UP_TO = 15;
@@ -24,10 +32,13 @@ export const PREP_WAIT_MS = 120_000;
 
 const ALL_GRADES = [1, 2, 3, 4, 5];
 
-type Props = { schools: SaSchool[]; lang: Lang; allGrades: boolean };
+/** safariHint: sa_voice_stream; env: a test seam (the page reads browserEnv()). */
+type Props = { schools: SaSchool[]; lang: Lang; allGrades: boolean; safariHint?: boolean; env?: BrowserEnv };
 
-export default function AssessOfflineCard({ schools, lang, allGrades }: Props) {
+export default function AssessOfflineCard({ schools, lang, allGrades, safariHint = false, env: envProp }: Props) {
   const c = OFFLINE_COPY[lang];
+  // an iPhone in WhatsApp's browser, with the switch ON: Get ready cannot keep anything here, Safari can
+  const safari = safariHint === true && (envProp ?? browserEnv()) === 'ios-iab';
   const [record, setRecord] = useState<PrepRecord | null>(readPrep);
   const [still, setStill] = useState<boolean | null>(null);
   // the engine's reason when it is not ready because the phone's worker is being replaced: no file count, tap again
@@ -162,13 +173,21 @@ export default function AssessOfflineCard({ schools, lang, allGrades }: Props) {
     <section data-testid="assess-offline-card" className="space-y-3 rounded-2xl border border-sky-200 bg-sky-50 p-4">
       <h2 className="flex items-center gap-2 font-semibold text-slate-900"><CloudDownload className="h-5 w-5 shrink-0" aria-hidden /> {c.prepTitle}</h2>
       <p className="text-sm text-slate-700">{c.prepBody}</p>
+      {safari && (
+        <div data-testid="assess-offline-safari" className="space-y-2">
+          <p role="note" className="text-sm text-amber-900">{c.iphoneSafari}</p>
+          <ShareActions open={{ page: true }} pageHandoff env="ios-iab" copy={(lang === 'ur' ? TEACHER_UI_UR : TEACHER_UI_COPY).share} testId="assess-offline-safari-link" />
+        </div>
+      )}
       {record && !progress && (
         <div className="space-y-1">
           {updating
             ? <p data-testid="assess-offline-updating" role="alert" className="text-sm text-amber-900">{c.updating}</p>
             : missing === 0 && still !== false
               ? <p data-testid="assess-offline-ready" role="status" className="font-medium text-emerald-800">{c.ready(record.schools.length, mb(record.bytes), when)}</p>
-              : <p data-testid="assess-offline-partly" role="alert" className="text-sm text-amber-900">{c.partly(Math.max(missing, 1))}</p>}
+              : safari && record.why === 'no_service_worker'
+                ? null
+                : <p data-testid="assess-offline-partly" role="alert" className="text-sm text-amber-900">{c.partly(Math.max(missing, 1))}</p>}
           {record.schools.filter((s) => !s.listed).map((s) => (
             <p key={`${s.schoolId}:${s.grade}`} className="text-sm text-amber-900">{c.noList(s.name)}</p>
           ))}
