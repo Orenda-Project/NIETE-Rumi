@@ -112,7 +112,9 @@ const DRIVEN = ['T983', 'T101', 'T106', 'T102', 'T103', 'T104', 'T105', 'T107', 
 const LANE = 'the mock lane runs the bot, the worker, redis and the mock Graph API only (stack-control ports: mock, bot, redis, worker)';
 const PORTAL = 'its Then steps are on the teacher\'s portal page (the quiz home / report screen of the dashboard), and ' + LANE + ': no dashboard/portal process serves that page';
 const DRAWN = (what) => 'its Then steps are what the child\'s browser draws (wq.js on the portal: ' + what + '); ' + LANE + ' and drives no browser, so the bot\'s /api/internal/wq payload is reachable but does not decide it';
-const IDV2 = (what) => 'needs identity v2 with a teacher class list (' + what + '): the lane\'s seed has no class list (class_lists/roster rows) for the driver teacher and no seed lever writes one; the API half is reachable once such a seed exists';
+// The class-list scenarios are driven by niete_class_lists.cjs, which runs first (bd-kbo9h0.31.28): this reason stands only
+// when that block recorded nothing for one (it was not selected, or it ended early).
+const IDV2 = (what) => 'needs a teacher class list (' + what + '): niete_class_lists.cjs seeds it and drives this scenario, and did not record it on this run';
 const DOORS = (what) => 'needs the child home (web_quiz_home_v3) and the class doors (web_quiz_class_doors) on a hub token the bot mints for a phone-bound child (' + what + '), and the hub/door half is drawn by wq-home.js/wq.js on the portal; ' + LANE;
 const AB = (what) => 'needs the ict-quiz-practice-door-r2 A/B registry entry and arm draws (' + what + ') plus a grade 3 English lesson-plan quiz whose practice pool (test-practice/pool.repo.js) has items; the lane\'s seed holds no practice pool rows, so arm B has nothing to serve';
 const CLIPS = (what) => 'needs the worker\'s read-aloud publish job to record ElevenLabs clips (' + what + ') and the spoken text of each clip read back; the lane\'s cassettes hold no TTS for these question texts, and recording them was outside this bead\'s cassette budget';
@@ -170,7 +172,7 @@ const BLOCKED_WHY = {
   T111: CLIPS('the question and option clips with the maths read as words'),
   T189: 'needs a video-bank lesson with a web copy beside it (student_videos web copy keys) and the lane\'s file store holding both videos to presign; the seed has no web copy rows, and which file plays is the page\'s player',
   T164: 'needs a class quiz handed to the teacher on WhatsApp (the message to forward is sent after a generated quiz); the lane has no generated class quiz at this point without the recorded-lesson cassettes (as T943 notes)',
-  T194: 'needs the lesson bank\'s video quizzes (quizzes with quiz_source video and a video_id): the lane\'s seed keeps student_videos but no quizzes (quizzes is per-teacher, not in supabase/baseline/seed-tables.txt), so /videos/:code lists nothing to start; web-quiz-bank-fixture.cjs inserts them on the web lane only',
+  T194: 'needs the lesson bank\'s video quizzes: niete_more_videos.cjs seeds them from the web lane\'s fixture and drives this scenario, and did not record it on this run',
   T243: 'needs a class quiz the bot writes in Urdu from a lesson plan with quiz_author_gates_v2 on (a generation run whose author-gate title rewrite is the point), and the title is shown on the child\'s first screen; the lane\'s cassettes hold no Urdu lesson-plan generation for it',
   T996: PORTAL + ' ("I want to play" on the teacher\'s quiz home and the child home it opens)',
   T997: PORTAL + ' ("Try it as a student" and a storybook\'s "Your turn" with live reading)',
