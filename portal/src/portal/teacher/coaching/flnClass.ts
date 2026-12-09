@@ -39,5 +39,14 @@ export function flnKeyOf(cls: { featureKey?: string | null } | null | undefined)
   return isFlnSubject(s) ? s : null;
 }
 
+/**
+ * The FLN subject of her class: its featureKey, else (switch on, Grades 1-5) its name. A class that comes from a link
+ * (`?grade=2&subjectName=Numeracy`) carries only the name.
+ */
+export function flnClassKey(cls: { grade: number; subject: string; featureKey?: string | null } | null | undefined, on: boolean): FlnSubjectKey | null {
+  if (!cls) return null;
+  return flnKeyOf(cls) ?? (on && (FLN_GRADES as readonly number[]).includes(cls.grade) ? flnKeyForName(cls.subject) : null);
+}
+
 /** From the library for an FLN class: the subject's lesson list for her grade, choosing a plan for Digital Coaching. */
 export const flnLibraryHref = (key: FlnSubjectKey, grade: number) => `${listUrl(key, grade)}&pick=${DC_PICK}`;

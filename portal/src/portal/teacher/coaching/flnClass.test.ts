@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { flnKeyOf, flnKeyForName, flnLibraryHref, withFlnSubjects } from './flnClass';
+import { flnClassKey, flnKeyOf, flnKeyForName, flnLibraryHref, withFlnSubjects } from './flnClass';
 
 /**
  * Digital Coaching's Grade and subject picker names the three FLN subjects (Reading Hour · English, Reading Hour · Urdu,
@@ -38,5 +38,17 @@ describe('flnKeyForName / flnKeyOf', () => {
 describe('flnLibraryHref', () => {
   it('opens the subject lesson list for the grade, to choose a plan for DC', () => {
     expect(flnLibraryHref('num', 3)).toBe('/portal/fln/list/num?grade=3&pick=dc');
+  });
+});
+
+describe('flnClassKey', () => {
+  it('reads the featureKey first, else a Grade 1-5 class named as an FLN subject (a class from a link), only with the switch on', () => {
+    expect(flnClassKey({ grade: 2, subject: 'Numeracy', featureKey: null }, true)).toBe('num');
+    expect(flnClassKey({ grade: 4, subject: 'ریڈنگ آور — اردو' }, true)).toBe('rh-ur');
+    expect(flnClassKey({ grade: 2, subject: 'Math', featureKey: 'fln:rh-en' }, false)).toBe('rh-en');
+    expect(flnClassKey({ grade: 2, subject: 'Numeracy', featureKey: null }, false)).toBeNull();
+    expect(flnClassKey({ grade: 7, subject: 'Numeracy', featureKey: null }, true)).toBeNull();
+    expect(flnClassKey({ grade: 2, subject: 'Math', featureKey: null }, true)).toBeNull();
+    expect(flnClassKey(null, true)).toBeNull();
   });
 });
