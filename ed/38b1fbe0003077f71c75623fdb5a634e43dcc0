@@ -1,0 +1,1 @@
+{"ts":"2026-12-09T09:17:56Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.11.0, newer than this machine's engine 2.7.0","sha":"ed38b1fbe000","branch":"bd-e8vb80-01463","user":"Haroon Yasin"}
