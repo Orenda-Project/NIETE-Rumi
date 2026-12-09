@@ -3,7 +3,7 @@
  * Each one stands in for something the lane cannot wait for or does not hold, so each is pinned to the product code
  * it mirrors: a lever that drifts from it would pass scenarios the product no longer satisfies.
  *
- *   clipwarm-tick.cjs        makes the queue service's sweep-tick call for the clip warm job, word for word
+ *   niete_clipwarm_tick.cjs        makes the queue service's sweep-tick call for the clip warm job, word for word
  *   challengedraw.cjs        loads the challenge months from the registry seed migration (not invented rows)
  *   practicedoor.cjs pickArm the phone-group arm, computed with the product's own draw (ab-assign armFor, arm.js SALT)
  */
@@ -16,7 +16,7 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 describe('the clip warm lever is the sweep tick\'s own call', () => {
   const worker = read('bot/workers/sqs-worker.js');
-  const lever = read('.claude/qa/shared/clipwarm-tick.cjs');
+  const lever = read('.claude/qa/shared/niete_clipwarm_tick.cjs');
   test('the worker tick calls switchOn() then daily()', () => {
     expect(worker).toContain('if (await ClipWarm.switchOn()) await ClipWarm.daily();');
   });

@@ -1,6 +1,6 @@
 // web-quiz-child-page/clipwarm — the Challenge clip warm job (app_settings web_quiz_challenge_clip_warm; T850-T854,
 // moved from training.feature, bd-kbo9h0.31.27). The job runs on the queue service's sweep tick, an hour apart, so a
-// scenario cannot wait for it: .claude/qa/shared/clipwarm-tick.cjs makes the tick's own call (switchOn, then daily) in a
+// scenario cannot wait for it: .claude/qa/shared/niete_clipwarm_tick.cjs makes the tick's own call (switchOn, then daily) in a
 // child process on THIS run's bot tree, database and file store — one process is one boot, so `ticks: 2` is the first
 // tick after boot and then the next on the same Pakistan day. A fresh process reads app_settings fresh (no 30 s wait).
 // The voice is a stand-in at the TTS seam that records each text it is asked for: the lane holds no recording of these
@@ -17,7 +17,7 @@ const TV = require('./trailv2.cjs');
 const { expect, q } = L;
 const modes = {}, runs = {};
 const on = (id, mode, fn) => { modes[id] = mode; runs[id] = fn; };
-const LEVER = path.resolve(__dirname, '../../../shared/clipwarm-tick.cjs');
+const LEVER = path.resolve(__dirname, '../../../shared/niete_clipwarm_tick.cjs');
 
 const ON = { web_quiz_challenge: true, web_quiz_challenge_v2: true, web_quiz_challenge_clip_warm: true, web_quiz_challenge_option_audio: true };
 const OFF_KEYS = ['web_quiz_challenge_v2', 'web_quiz_challenge_clip_warm', 'web_quiz_challenge_option_audio'];

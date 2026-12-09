@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// clipwarm-tick — the web lane's lever for the Challenge clip warm job (T850-T854, web-quiz-child-page/clipwarm.cjs). Run with cwd = a
+// niete_clipwarm_tick — the web lane's lever for the Challenge clip warm job (T850-T854, web-quiz-child-page/clipwarm.cjs). Run with cwd = a
 // run's bot tree (RUN_DIR/src), it loads that tree's .env (the run's own database and file store, as
 // bot/scripts/e2e/sweep.js does) and makes exactly the call the queue service's sweep tick makes
 // (sqs-worker.js scheduleChallengeVoiceSweep): `if (await ClipWarm.switchOn()) await ClipWarm.daily({ now })`,
@@ -10,7 +10,7 @@
 // Everything else is the run's: the settings, challenge_passages, the item bank's passage files, the clip keys, the
 // local R2 store the page's presign reads. Reads of the database are counted per table (supabase.from spy).
 //
-//   node clipwarm-tick.cjs [--ticks n] [--now ISO] [--seed-key key]... [--keys passage_id,...]
+//   node niete_clipwarm_tick.cjs [--ticks n] [--now ISO] [--seed-key key]... [--keys passage_id,...]
 // prints one line: {"ok":true,"ticks":[...],"asked":[{text,lang}],"reads":{table:n},"stored":{key:bool},"keysOf":{pid:[keys]}}
 'use strict';
 const path = require('path');
