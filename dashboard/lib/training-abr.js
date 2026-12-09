@@ -129,6 +129,37 @@ function defaultSecret() {
 }
 
 /**
+ * Is this video encoded? The encoder uploads `master.m3u8` LAST, so its presence marks a finished video (and a video it
+ * skipped or has not reached has none). Remembered for a while so a busy page does not ask R2 on every view: a yes for
+ * 10 minutes, a no for 1 minute (a video that has just been encoded turns up within a minute), a failed check for 30 s.
+ * A failed check says no: never offer HLS on a doubt.
+ */
+const ENCODED_YES_MS = 10 * 60 * 1000;
+const ENCODED_NO_MS = 60 * 1000;
+const ENCODED_ERROR_MS = 30 * 1000;
+const encodedCache = new Map(); // key -> { ok, until }
+
+function _resetEncodedCache() { encodedCache.clear(); }
+
+async function isEncoded(masterKey, deps) {
+  const at = nowMs(deps.now);
+  const hit = encodedCache.get(masterKey);
+  if (hit && at < hit.until) return hit.ok;
+  const exists = deps.exists || require('../services/r2.service').objectExists;
+  let ok = false;
+  let ttl = ENCODED_NO_MS;
+  try {
+    ok = (await exists(masterKey)) === true;
+    ttl = ok ? ENCODED_YES_MS : ENCODED_NO_MS;
+  } catch (_) {
+    ok = false;
+    ttl = ENCODED_ERROR_MS;
+  }
+  encodedCache.set(masterKey, { ok, until: at + ttl });
+  return ok;
+}
+
+/**
  * What GET /training/module/:id adds when the switch is on for that module:
  *   video_hls  — same-origin master playlist URL, carrying a token
  *   video_360p — a presigned progressive 360p MP4 (the player's first fallback; the original video_url is the last)
@@ -144,6 +175,8 @@ async function abrFieldsFor(supabase, mod, deps = {}) {
     const presignKey = deps.presignKey || require('../services/r2.service').presignKey;
     const prefix = abrPrefixForKey(keyFromUrl(mod.video_url));
     if (!prefix) return {};
+    // On for this module is not enough: only an encoded video has anything to play (switching on "all" must be safe).
+    if (!(await isEncoded(`${prefix}master.m3u8`, deps))) return {};
     const token = signToken({ prefix, ttlSeconds: TOKEN_TTL_SECONDS, secret, now: deps.now });
     const video360p = await presignKey(`${prefix}360p.mp4`, SIGNED_URL_TTL_SECONDS);
     if (!video360p) return {};
@@ -226,5 +259,6 @@ module.exports = {
   verifyToken,
   rewritePlaylist,
   abrFieldsFor,
+  _resetEncodedCache,
   createFileHandler,
 };

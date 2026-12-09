@@ -17,6 +17,8 @@ import { COPY_ENTRY as COACH_REPORT_ENTRY } from '../coach/report/copy';
 import { WHERE_COPY_ENTRY as COACH_WHERE_ENTRY } from '../coach/card/whereCopy';
 // bd-fmf24g.64 — the four auth pages (login, forgot password, enter code, setup): signed-out, so outside teacher/.
 import { COPY_ENTRY as AUTH_ENTRY } from '../auth/copy';
+// bd-lbqlym.3 — the training video's quality picker (components/trainingVideoCopy.ts), shared by the four training pages.
+import { COPY_ENTRY as TRAINING_VIDEO_ENTRY } from '../components/trainingVideoCopy';
 
 /**
  * bd-fmf24g.13 — every teacher v2 copy module that is bilingual, with the screen it serves and the keys that
@@ -52,6 +54,7 @@ export const COPY_MODULES: readonly CopyEntry[] = [
   COACH_REPORT_ENTRY,
   COACH_WHERE_ENTRY,
   AUTH_ENTRY,
+  TRAINING_VIDEO_ENTRY,
   ...Object.keys(found).sort().flatMap((k) => [found[k].COPY_ENTRY, ...(found[k].COPY_ENTRIES ?? [])])
     .filter((e): e is CopyEntry => !!e),
 ];

@@ -7,7 +7,9 @@
  *     the same ladder the plan promised: HLS → progressive 360p MP4 → the original MP4.
  *   - An expired media link (403) re-asks for the playlist, which signs fresh links, twice at most.
  */
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import i18n from "i18next";
+import "@/i18n/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => {
@@ -19,6 +21,7 @@ const h = vi.hoisted(() => {
     cfg: any;
     handlers: Record<string, Array<(e: string, d: any) => void>> = {};
     levels = [{ height: 360, bitrate: 500_000 }, { height: 1080, bitrate: 7_000_000 }];
+    currentLevel = -1; // hls.js: -1 = automatic (ABR); an index = that rung, held
     loadSource = vi.fn();
     attachMedia = vi.fn();
     destroy = vi.fn();
@@ -48,13 +51,16 @@ const live = () => h.instances[h.instances.length - 1];
 const mount = (props: Partial<React.ComponentProps<typeof TrainingVideo>> = {}) =>
   render(<TrainingVideo testId="tv" src={ORIGINAL} {...props} />);
 
+const STORE_KEY = "niete.trainingVideo.quality";
+
 beforeEach(() => {
+  try { localStorage.clear(); } catch { /* none */ }
   h.instances.length = 0;
   h.FakeHls.isSupported.mockReturnValue(true);
   setUa(ANDROID);
   vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue("");
 });
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(async () => { vi.restoreAllMocks(); await act(async () => { await i18n.changeLanguage("en"); }); });
 
 describe("chooseEngine", () => {
   it.each([
@@ -186,5 +192,164 @@ describe("expired media link (403)", () => {
     await waitFor(() => expect(h.instances).toHaveLength(1));
     act(() => live().emit("hlsError", { fatal: true, type: "networkError", response: { code: 0 } }));
     await waitFor(() => expect(video()).toHaveAttribute("src", P360));
+  });
+});
+
+/* ── bd-lbqlym.3 — the quality picker: Auto + every rendition that exists ─────────────────────────────────────────── */
+
+/** Mount with hls and let hls.js "parse" the master playlist, so the rungs are known. */
+async function mountParsed(props: Partial<React.ComponentProps<typeof TrainingVideo>> = {}) {
+  const r = mount({ hls: HLS, fallback360: P360, ...props });
+  await waitFor(() => expect(h.instances).toHaveLength(1));
+  act(() => live().emit("hlsManifestParsed", { levels: live().levels }));
+  return r;
+}
+const chip = () => screen.getByTestId("tv-quality-button");
+const openMenu = () => act(() => { fireEvent.click(chip()); });
+const option = (name: string) => screen.getByRole("menuitemradio", { name });
+
+describe("quality picker: when it shows", () => {
+  it("not without hls (today's plain player)", () => {
+    mount();
+    expect(screen.queryByTestId("tv-quality-button")).toBeNull();
+  });
+
+  it("not before the rungs are known", async () => {
+    mount({ hls: HLS, fallback360: P360 });
+    await waitFor(() => expect(h.instances).toHaveLength(1));
+    expect(screen.queryByTestId("tv-quality-button")).toBeNull();
+  });
+
+  it("not when there is only one rendition to choose", async () => {
+    mount({ hls: HLS, fallback360: P360 });
+    await waitFor(() => expect(h.instances).toHaveLength(1));
+    live().levels = [{ height: 360, bitrate: 500_000 }];
+    act(() => live().emit("hlsManifestParsed", {}));
+    expect(screen.queryByTestId("tv-quality-button")).toBeNull();
+  });
+
+  it("not on Apple's native player, which gives no control of the rung", async () => {
+    setUa(IPHONE);
+    (HTMLMediaElement.prototype.canPlayType as any).mockReturnValue("maybe");
+    mount({ hls: HLS, fallback360: P360 });
+    await waitFor(() => expect(video()).toHaveAttribute("src", HLS));
+    expect(screen.queryByTestId("tv-quality-button")).toBeNull();
+  });
+
+  it("not once the player has fallen back to a plain MP4", async () => {
+    await mountParsed();
+    expect(chip()).toBeInTheDocument();
+    act(() => live().emit("hlsError", { fatal: true, type: "otherError" }));
+    await waitFor(() => expect(video()).toHaveAttribute("src", P360));
+    expect(screen.queryByTestId("tv-quality-button")).toBeNull();
+  });
+});
+
+describe("quality picker: choosing", () => {
+  it("starts on Auto, and the menu lists Auto then each rendition that exists", async () => {
+    await mountParsed();
+    expect(chip()).toHaveTextContent("Auto");
+    expect(chip()).toHaveAttribute("aria-expanded", "false");
+    openMenu();
+    expect(chip()).toHaveAttribute("aria-expanded", "true");
+    const items = screen.getAllByRole("menuitemradio");
+    expect(items.map((i) => i.textContent)).toEqual(["Auto", "360p", "1080p"]);
+    expect(option("Auto")).toHaveAttribute("aria-checked", "true");
+    expect(option("1080p")).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("a rung is held with hls.js currentLevel, remembered, and shown on the chip", async () => {
+    await mountParsed();
+    openMenu();
+    act(() => { fireEvent.click(option("1080p")); });
+    expect(live().currentLevel).toBe(1);
+    expect(localStorage.getItem(STORE_KEY)).toBe("1080");
+    expect(chip()).toHaveTextContent("1080p");
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("Auto hands control back to ABR (currentLevel -1) and is remembered", async () => {
+    await mountParsed();
+    openMenu(); act(() => { fireEvent.click(option("360p")); });
+    expect(live().currentLevel).toBe(0);
+    openMenu(); act(() => { fireEvent.click(option("Auto")); });
+    expect(live().currentLevel).toBe(-1);
+    expect(localStorage.getItem(STORE_KEY)).toBe("auto");
+    expect(chip()).toHaveTextContent("Auto");
+  });
+
+  it("the menu closes on Escape and on a tap outside it", async () => {
+    await mountParsed();
+    openMenu();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    act(() => { fireEvent.keyDown(document, { key: "Escape" }); });
+    expect(screen.queryByRole("menu")).toBeNull();
+    openMenu();
+    act(() => { fireEvent.pointerDown(document.body); });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("the open menu is what Android Back closes first (role=menu, data-state=open)", async () => {
+    await mountParsed();
+    openMenu();
+    expect(screen.getByRole("menu")).toHaveAttribute("data-state", "open");
+  });
+});
+
+describe("quality picker: remembered on the device", () => {
+  it("a remembered rung is applied as soon as the rungs are known", async () => {
+    localStorage.setItem(STORE_KEY, "1080");
+    await mountParsed();
+    expect(live().currentLevel).toBe(1);
+    expect(chip()).toHaveTextContent("1080p");
+  });
+
+  it("a remembered rung that no longer exists falls back to Auto and leaves ABR alone", async () => {
+    localStorage.setItem(STORE_KEY, "720");
+    await mountParsed();
+    expect(live().currentLevel).toBe(-1);
+    expect(chip()).toHaveTextContent("Auto");
+  });
+
+  it("junk in storage is Auto", async () => {
+    localStorage.setItem(STORE_KEY, "{not a rung");
+    await mountParsed();
+    expect(live().currentLevel).toBe(-1);
+    expect(chip()).toHaveTextContent("Auto");
+  });
+
+  it("storage that throws (a private window) changes nothing and breaks nothing", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+    await mountParsed();
+    openMenu(); act(() => { fireEvent.click(option("1080p")); });
+    expect(live().currentLevel).toBe(1);
+    expect(chip()).toHaveTextContent("1080p");
+  });
+
+  it("the choice survives the fresh hls.js instance made after an expired link (403)", async () => {
+    await mountParsed();
+    openMenu(); act(() => { fireEvent.click(option("1080p")); });
+    act(() => live().emit("hlsError", { fatal: true, type: "networkError", response: { code: 403 } }));
+    await waitFor(() => expect(h.instances).toHaveLength(2));
+    act(() => live().emit("hlsManifestParsed", {}));
+    expect(live().currentLevel).toBe(1);
+  });
+});
+
+describe("quality picker: English and Urdu", () => {
+  it("English labels", async () => {
+    await mountParsed();
+    expect(chip()).toHaveAccessibleName("Video quality");
+  });
+
+  it("Urdu labels, with the rung numbers isolated so they cannot reorder in right-to-left text", async () => {
+    await act(async () => { await i18n.changeLanguage("ur"); });
+    await mountParsed();
+    expect(chip()).toHaveTextContent("خودکار");
+    expect(chip()).toHaveAccessibleName("ویڈیو کا معیار");
+    openMenu();
+    const labels = screen.getAllByRole("menuitemradio").map((i) => i.textContent);
+    expect(labels).toEqual(["خودکار", "\u2066360p\u2069", "\u20661080p\u2069"]);
   });
 });
