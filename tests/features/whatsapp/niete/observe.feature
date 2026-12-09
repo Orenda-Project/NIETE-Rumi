@@ -204,8 +204,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # awaiting_form, sends the FICO Flow (OBSERVE_MEWAKA_FLOW_ID, flowToken
     # observerId:sessionId). buildScreenPrefill:87 binds s_/e_/i_ per domain screen.
 
-  @e2e @wip @content-driven @flow @destructive @config-gated @P1 @OBS98
+  @e2e @content-driven @flow @destructive @config-gated @P1 @OBS98
   Scenario: Every Section B move on the form says why the grader rated it that way
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a leader observation has finished analysis with a measured Section B
     When the observer opens the FICO form's Section B screen
     Then each move's read-only line carries the grader's one-sentence reason under the prescribed move, whether the move was executed, partial or not done
@@ -484,8 +485,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # A prior only counts once observer_debrief.feedback exists — a too-short or
     # failed debrief never produced an analysis and must not block the coach.
 
-  @e2e @wip @negative @destructive @config-gated @P1 @OBS28
+  @e2e @negative @destructive @config-gated @P1 @OBS28
   Scenario: A failed report send is surfaced to the coach with a retry
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a completed observation whose delivery to the teacher fails
     Then the bot tells the coach the send failed and offers a one-tap retry
     # observe-send.service.js _handleDeliverFailure (bd-2411): status send_failed,
@@ -529,8 +531,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # guard; a status read precedes every write and the write itself excludes
     # cancelled/abandoned. Copy: ux-strings coachingSessionCancelled.
 
-  @e2e @wip @draft @negative @config-gated @P1 @OBS30
+  @e2e @negative @config-gated @P1 @OBS30
   Scenario: Reopening a cancelled observation's form names the real reason, once
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given I cancelled an observation whose FICO form had already been sent to me
     When I open that form from the old message
     Then the Flow does not save anything
@@ -1094,8 +1097,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # FICO pilot sheet R20 and R21 (two coaches, 16 Oct). The five are coaching focus areas, not scored
     # indicators (fico17.js COACHING_FOCUS): no level, no section sum. Each title fits 30 code points.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS135
+  @e2e @flow @config-gated @destructive @P1 @OBS135
   Scenario: A coaching focus area carries through the check, the brief and the teacher's report
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given I sealed with "Classroom management" first and "Wait time after a question" under "Also work on"
     And the "Check the moments" form is open
     When I tap through to "Work on first"
@@ -1434,8 +1438,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # title from the pick in code; a pick the coach couldn't judge (NA) still counts; a pick changed at
     # the check wins. Nothing in the debrief step records an area of its own.
 
-  @e2e @flow @config-gated @destructive @wip @draft @P1 @OBS159
+  @e2e @flow @config-gated @destructive @P1 @OBS159
   Scenario: Choosing someone else after the report preview shows a new preview for that teacher
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given I tapped "Send report" and the preview for the observed teacher arrived
     When I tap "Someone else", choose to add a new teacher and type their name and number
     Then the bot says it is preparing the report
@@ -1444,8 +1449,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     # (one key per session and phase). coaching-job-queue.service.js queueObserveTeacherReport now
     # tells previews apart by the teacher's number; the same teacher twice is still one job.
 
-  @e2e @flow @config-gated @destructive @wip @draft @negative @P1 @OBS160
+  @e2e @flow @config-gated @destructive @negative @P1 @OBS160
   Scenario: When WhatsApp refuses the list of my teachers, I am asked to type the details instead
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given I tapped "Someone else" on the report preview
     And WhatsApp refuses the list of my teachers twice
     Then the bot asks me to type the teacher's name and number in one message

@@ -634,8 +634,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
   # The driver number must have users.role='teacher' and must have written to the bot
   # within 24 hours (the free-form window), or the offer is skipped as window_closed.
 
-  @e2e @quiz @wip @draft @config-gated @P1 @L100
+  @e2e @quiz @config-gated @P1 @L100
   Scenario: At the send hour a teacher who planned one lesson is offered a quiz
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took one K-5 lesson plan today before 14:00 PKT
     And the teacher has not recorded a lesson or made a quiz today
     When the send hour passes and the teacher-nudge sweep runs
@@ -643,8 +644,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And the message has the buttons "Make the quiz" and "No thanks"
     And the message says "planned", never "taught" or "recorded"
 
-  @e2e @quiz @wip @draft @config-gated @P1 @L101
+  @e2e @quiz @config-gated @P1 @L101
   Scenario: A lesson plan read in the teacher app earns the same afternoon quiz offer as one received on WhatsApp
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who asked for a K-5 lesson plan today before 14:00 PKT and read it in the teacher app
     And the plan was NOT also delivered as a WhatsApp document
     And the teacher has not recorded a lesson or made a quiz today
@@ -656,8 +658,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # asset current when she opened it, and the same exact-version slide-script rule applies. A plan both delivered and
     # opened is one lesson. No switch (bd-2wgr3d.22.1). No new message, string or button.
 
-  @e2e @quiz @wip @draft @config-gated @P2 @L102
+  @e2e @quiz @config-gated @P2 @L102
   Scenario: A plan handed from the teacher app to another app earns the afternoon quiz offer too
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher whose only plan today was opened from the teacher app in another app (source external)
     When the send hour passes and the teacher-nudge sweep runs
     Then the bot sends the same offer a WhatsApp-delivered plan gets
@@ -675,8 +678,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # An answer key opened in the viewer logs the assessment's own lesson id, as a WhatsApp delivery of the
     # assessment does. No switch (bd-2wgr3d.22.1). No new string; title lengths unchanged.
 
-  @e2e @quiz @wip @draft @config-gated @P1 @L104
+  @e2e @quiz @config-gated @P1 @L104
   Scenario: A lesson with no quiz source is not offered
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took one K-5 lesson plan today before 14:00 PKT
     And the version of that lesson the teacher received has no slide script in the lesson source store
     When the send hour passes and the teacher-nudge sweep runs
@@ -702,8 +706,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # lp_quiz.offer_skipped event; a dry-run reminder template reached nobody, so it is "none". No message, string
     # or button changes.
 
-  @e2e @quiz @wip @draft @config-gated @P1 @L105
+  @e2e @quiz @config-gated @P1 @L105
   Scenario: An Islamiyat lesson plan, or an Urdu Hamd or Naat chapter, is never made into a quiz until its religious review
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took one Grade 5 Islamiyat lesson plan and one Grade 5 Maths lesson plan today before 14:00 PKT
     When the send hour passes and the teacher-nudge sweep runs
     Then the afternoon quiz offer names the Maths lesson and nothing from Islamiyat
@@ -726,16 +731,18 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # chapters, group B and no group read the version current at the open, as before. The day's
     # lp_quiz_offer.cohort event counts teachers by surface: wa, app, both.
 
-  @e2e @quiz @wip @draft @config-gated @P2 @L107
+  @e2e @quiz @config-gated @P2 @L107
   Scenario: A teacher who planned lessons for two classes gets a list to pick from
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took lesson plans for Grade 4 Maths and Grade 5 Urdu today
     When the send hour passes and the teacher-nudge sweep runs
     Then the bot sends a list with a "Choose a class" button
     And the list has one row per class titled like "Grade 4 · Mathematics", each showing that class's lesson topics
     And the last row is "Not today"
 
-  @e2e @quiz @wip @draft @config-gated @P2 @L108
+  @e2e @quiz @config-gated @P2 @L108
   Scenario: A teacher's first afternoon offer carries the intro film in their language
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given LP_QUIZ_OFFER_INTRO_VIDEO_UR and LP_QUIZ_OFFER_INTRO_VIDEO_EN name films in the bucket
     And the NIETE bot chat is open on an English-speaking teacher who took one K-5 lesson plan today before 14:00 PKT
     And the teacher has never been shown the afternoon offer's film
@@ -745,8 +752,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # LP_QUIZ_OFFER_INTRO_VIDEO_SHOWS (default 1) showings per teacher, counted in user_feature_first_use under
     # 'lp_quiz_offer' — the coaching offer's film count is separate. A film that fails to send leaves plain buttons.
 
-  @e2e @quiz @wip @draft @config-gated @P2 @L109
+  @e2e @quiz @config-gated @P2 @L109
   Scenario: A two-class offer with the intro film is ONE message — the film above three buttons
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the offer films are configured
     And the NIETE bot chat is open on a teacher who planned lessons for two classes today and has never been shown the film
     When the send hour passes and the teacher-nudge sweep runs
@@ -760,8 +768,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # lpquiz_none_<nudge>); handleButton routes them to handleListPick. Any class title over 20 code
     # points even with its short subject name, or a body over 1,024, keeps the film-then-list shape.
 
-  @e2e @quiz @wip @draft @config-gated @P2 @L110
+  @e2e @quiz @config-gated @P2 @L110
   Scenario: An offer for three or more classes sends the intro film first, then the list
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the offer films are configured
     And the NIETE bot chat is open on a teacher who planned lessons for three classes today and has never been shown the film
     When the send hour passes and the teacher-nudge sweep runs
@@ -770,38 +779,43 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # A list message cannot carry a video header, and three classes plus "Not today" do not fit
     # three reply buttons.
 
-  @e2e @quiz @language @wip @draft @config-gated @P2 @L111
+  @e2e @quiz @language @config-gated @P2 @L111
   Scenario: The Urdu afternoon offer writes its numbers in Western digits
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on an Urdu-speaking teacher who planned lessons for two classes today
     When the send hour passes and the teacher-nudge sweep runs
     Then the offer says "8 سوالوں" and the rows read like "جماعت 4 · ریاضی", with no Urdu digits
     # Same as the coaching offer and the quiz PDF. LP_QUIZ_OFFER_NATIVE_DIGITS=on brings back ۸ / ۴.
 
-  @e2e @quiz @wip @draft @config-gated @negative @P2 @L112
+  @e2e @quiz @config-gated @negative @P2 @L112
   Scenario: A teacher coached today is not offered the afternoon quiz
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took a lesson plan today
     And the teacher sent a classroom recording for coaching today
     When the send hour passes and the teacher-nudge sweep runs
     Then no afternoon quiz offer arrives
     And the teacher's lp_quiz_offer row for today is skipped with reason coached_today
 
-  @e2e @quiz @wip @draft @config-gated @edge @P2 @L113
+  @e2e @quiz @config-gated @edge @P2 @L113
   Scenario: A lesson planned after 14:00 is offered on the next school day
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took a lesson plan today at 16:00 PKT and none before 14:00
     When the send hour passes today
     Then no afternoon quiz offer arrives today
     And at the send hour on the next school day the offer names that lesson
     # Friday after 14:00 lands on Monday.
 
-  @e2e @quiz @wip @draft @config-gated @negative @P3 @L114
+  @e2e @quiz @config-gated @negative @P3 @L114
   Scenario: An assessment day is not offered a quiz
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher whose only lesson plan today is an assessment segment
     When the send hour passes and the teacher-nudge sweep runs
     Then no afternoon quiz offer arrives
     And the teacher's lp_quiz_offer row for today is skipped with reason no_lesson
 
-  @e2e @quiz @wip @draft @config-gated @slow @P1 @L115
+  @e2e @quiz @config-gated @slow @P1 @L115
   Scenario: Make the quiz produces an lp_v8 quiz with a share link
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open and the afternoon quiz offer has arrived
     When I tap "Make the quiz"
     And I tap "English" if the bot asks which language the quiz should be in
@@ -810,8 +824,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And the quizzes row has quiz_source lp_v8, no coaching session, and meta.lessons carrying the served lesson's version
     And tapping "Make the quiz" again says the quiz is already on its way and makes no second quiz
 
-  @e2e @quiz @wip @draft @config-gated @P1 @L116
+  @e2e @quiz @config-gated @P1 @L116
   Scenario: The afternoon offer never makes a second quiz for a lesson already made into a quiz from /quiz
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open and I took one Grade 4 Urdu lesson plan today before 14:00 PKT
     And I already made its quiz from "/quiz"
     When the send hour passes and the teacher-nudge sweep runs
@@ -866,8 +881,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     Then the bot still offers this teacher the afternoon quiz on that lesson
     # lp-quiz-offer-612 classesFor catches, logs lp_quiz_offer.cohort_612_failed and returns no 6-12 classes.
 
-  @e2e @quiz @language @wip @draft @config-gated @P1 @L117
+  @e2e @quiz @language @config-gated @P1 @L117
   Scenario: Make the quiz on a maths lesson asks which language the quiz is written in
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open and the afternoon quiz offer on a Grade 4 Maths lesson has arrived
     When I tap "Make the quiz"
     Then the bot asks which language the quiz should be in, with the buttons "اردو" and "English"
@@ -901,8 +917,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And a quiz arrives written in Urdu
     # Islamiyat follows the same rule, but no K-5 v8 lesson is Islamiyat, so only Urdu can be driven.
 
-  @e2e @quiz @wip @draft @config-gated @P1 @L120
+  @e2e @quiz @config-gated @P1 @L120
   Scenario: The quiz offer names the lesson the way its PDF caption does
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took the Grade 4 Maths chapter 5 lesson "Comparing & ordering unlike fractions" today before 14:00 PKT
     When the send hour passes and the teacher-nudge sweep runs
     Then the offer names the lesson "Comparing & ordering unlike fractions", exactly as the lesson PDF's caption does
@@ -934,8 +951,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # In Urdu the caption says «آپ کے سبق کا منصوبہ». A quiz written from a coaching recording keeps
     # "what you taught" — that lesson was taught.
 
-  @e2e @quiz @wip @draft @config-gated @P3 @L123
+  @e2e @quiz @config-gated @P3 @L123
   Scenario: The afternoon offer's WhatsApp message id is kept on its nudge row
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took one K-5 lesson plan today before 14:00 PKT
     When the send hour passes and the teacher-nudge sweep runs
     Then the afternoon quiz offer arrives
@@ -943,8 +961,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # lp-quiz-offer send(): the button and list senders report Meta's id through onMessageId; the sweeper
     # writes it with markSent. The boolean the send returns is still the delivery verdict. @wip.
 
-  @e2e @quiz @wip @draft @config-gated @P2 @L124
+  @e2e @quiz @config-gated @P2 @L124
   Scenario: No thanks is remembered
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open and the afternoon quiz offer has arrived
     When I tap "No thanks"
     Then the bot replies that there is no quiz for today and that /quiz shows the teacher's quizzes
@@ -966,8 +985,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
 
   # ═══════════ ADDED 2026-09-24 · the afternoon offer keeps the day's other questions and the night (@wip) ═══════════
 
-  @e2e @quiz @wip @draft @config-gated @negative @P1 @L126
+  @e2e @quiz @config-gated @negative @P1 @L126
   Scenario: The afternoon quiz offer is never sent at night
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a teacher took a K-5 lesson plan today before 14:00 PKT
     And the teacher-nudge sweep did not run between 15:00 and 21:00 PKT
     When the sweep runs at 21:30 PKT and builds today's cohort
@@ -977,8 +997,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # send hour, so a late build is due at once. The likely way here is the switch going on in the evening.
     # The window is the shared one (NUDGE_QUIET_HOURS_PKT, default 21:00–07:00).
 
-  @e2e @quiz @wip @draft @config-gated @P2 @L127
+  @e2e @quiz @config-gated @P2 @L127
   Scenario: The afternoon quiz offer waits while a lesson-plan survey question is open
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a teacher took a K-5 lesson plan today before 14:00 PKT
     And at 14:58 PKT the teacher tapped "Not really" on another lesson plan's survey and was asked what did not work
     When the sweep reaches the send hour
@@ -986,8 +1007,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And the quiz offer arrives once the question's ten minutes are over
     # Same rule as the coaching ask: one open question at a time (teacher-nudges.sweeper → nudges/open-question).
 
-  @e2e @quiz @wip @draft @config-gated @P3 @L128
+  @e2e @quiz @config-gated @P3 @L128
   Scenario: With NUDGE_OPEN_QUESTION_DEFER off the afternoon offer no longer waits for a survey question
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given NUDGE_OPEN_QUESTION_DEFER is "off" on the worker that runs the teacher-nudge sweep
     And a teacher took a K-5 lesson plan today before 14:00 PKT
     And at 14:58 PKT the teacher tapped "Not really" on another lesson plan's survey and was asked what did not work
@@ -1371,8 +1393,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And a History lesson I make my own of shows no Urdu key-word names added
     # bd-snkn32.48 (shelf reviewer 9B: bilingual concept glossary). Unit: tests/lp612/own-gloss.test.js.
 
-  @e2e @draft @P1 @L149
+  @e2e @P1 @L149
   Scenario: A Grades 1–5 lesson plan arrives with no voice note and no voice-note script lookup
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     When I take a Grades 1–5 lesson plan from the LP Flow
     Then the chat receives the "Preparing" line and the lesson-plan PDF

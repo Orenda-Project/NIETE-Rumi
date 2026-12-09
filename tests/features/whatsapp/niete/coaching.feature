@@ -35,8 +35,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # (FeatureIntroService); on an account that already used coaching it won't
     # appear — needs a fresh account or a feature-usage reset.
 
-  @e2e @first-use @wip @draft @P2 @COA71
+  @e2e @first-use @P2 @COA71
   Scenario: The first AI-coaching request sends the intro film with its introducing line as the caption
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open on an Urdu-speaking teacher who has never seen the Digital Coach intro film
     When I tap the AI coaching chip
     Then ONE message arrives: the Digital Coach intro film, captioned "تین منٹ میں دیکھیں NIETE ڈیجیٹل کوچ کیا کرتا ہے — …"
@@ -205,8 +206,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # unless TTS_PROVIDER names another vendor); after one answer → contextual
     # acknowledgement → queue report. When either voice cannot be made: COA16 / COA17.
 
-  @e2e @wip @draft @P2 @COA19
+  @e2e @P2 @COA19
   Scenario: A report built without the reflection never claims a total of three questions
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my coaching analysis has reached the reflective step (3/5)
     When I ask for the report instead of answering the question
@@ -296,8 +298,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # gpt-5.6-luna stays inside its run-to-run noise. @content-driven: which move a photo credits depends on the lesson;
     # assert the contract (a "[photo N]" citation on a credited move), never a specific move or score.
 
-  @e2e @wip @draft @P1 @COA21
+  @e2e @P1 @COA21
   Scenario: The same recording sent twice returns the report already made, not a second score
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have already received a coaching report for a classroom recording
     When I upload that exact same recording file again
@@ -318,8 +321,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # so resending it as 'classroom-observation.pdf' shipped PNG bytes labelled as
     # a PDF and no reader would open it — FEAT-098 again.
 
-  @e2e @wip @draft @P2 @COA22
+  @e2e @P2 @COA22
   Scenario: The same recording sent again weeks later still returns the report already made
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I received a coaching report for a classroom recording more than 7 days ago
     When I upload that exact same recording file again
@@ -329,8 +333,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # bd-hr97y — findRecentDuplicateSession has no created_at cutoff: a recording
     # is analysed once, ever, like the two /observe checks (HITL row 185).
 
-  @e2e @wip @draft @P2 @COA23
+  @e2e @P2 @COA23
   Scenario: A recording the bot has not scored before is still analysed normally
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have already received a coaching report for a classroom recording
     When I upload a different classroom recording
@@ -351,8 +356,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # coaching-inflight-guard.js shouldDeferNewClassroomAudio (bd-2376) →
     # coaching_stillAnalysing ack. Stuck >30min or terminal → a new session is allowed.
 
-  @e2e @wip @draft @edge @P2 @COA10
+  @e2e @edge @P2 @COA10
   Scenario: A slash command during the reflective step ends the session
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am at the coaching reflective step
     When I send any slash command (e.g. "/menu")
@@ -412,8 +418,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # coaching-session.service.js handleConfirmation:110 — cancel → status cancelled,
     # localized exitedNoAudio. (Counterpart to the "Yes, Analyze" pipeline scenario.)
 
-  @e2e @wip @draft @negative @P1 @COA24
+  @e2e @negative @P1 @COA24
   Scenario: A button left behind by a cancelled coaching session is refused on every tap
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I declined analysis, so my coaching session is cancelled
     And the earlier "Yes" photo prompt, "Continue" and "Get Report Now" buttons are still visible in the chat
@@ -556,8 +563,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # (6,282 on prod) and "Hi !" for the 117 blank ones — and always in English. Copy:
     # ux-strings photoGateGreeting / photoGateGreetingNameless (+ dated variants).
 
-  @e2e @wip @draft @config-gated @negative @P2 @COA28
+  @e2e @config-gated @negative @P2 @COA28
   Scenario: A screenshot sent as a classroom photo is kept out of both scorers
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And the runtime has COACHING_PHOTO_VISION=v2
     And the coaching pipeline has asked whether I want to add photos
@@ -572,8 +580,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # excluded the same way (reason instruction_text). Eval 9 found a teacher's upload that was a screenshot of an
     # earlier coaching report; the Eval 10 v2 prompt classified that image not_a_classroom_photo.
 
-  @e2e @wip @draft @negative @P1 @COA29
+  @e2e @negative @P1 @COA29
   Scenario: A grader answer that comes back empty is re-graded the same way, not on a more generous setting
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I link a lesson plan to my classroom recording
     When the grader's first answer comes back empty and the second one succeeds
@@ -656,8 +665,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # (reaction-only-taps.js) before the handler's writes — a 3 s write no longer puts "typing…" up first
     # (sandbox 18:03:56Z, TRIAGE #46). Axiom: inbound_typing.reaction_only_tap. Unit: fx7-reaction-only-taps.test.js.
 
-  @e2e @wip @draft @P2 @COA73
+  @e2e @P2 @COA73
   Scenario: The reason I type after "👎 Not really" is answered with a 🙏
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And the "Was this coaching report useful to you?" survey is on screen
     When I tap the no button
@@ -686,8 +696,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
 
   # ADDED 2026-10-02 (FX4, bd-w2daa.26): a plan pasted as text is answered by the analysis job's
   # Step 2/5 — nothing is sent in between, so "typing…" must cover the wait.
-  @e2e @wip @draft @P2 @COA74
+  @e2e @P2 @COA74
   Scenario: After I paste my lesson plan as text, "typing…" shows until Step 2/5 arrives
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my coaching session is asking whether I have a lesson plan
     When I paste my lesson plan into the chat as a message
@@ -731,8 +742,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
 
   # ADDED 2026-10-02 (FX6, bd-w2daa.28): a ✅ on "Not for me" read as "agreed" (e2e run 4). Each answer has its
   # own reaction. "Maybe later" schedules nothing (only a "yes" is read back), so 👌 loses no promise.
-  @e2e @wip @draft @P2 @COA76
+  @e2e @P2 @COA76
   Scenario Outline: Each commitment-card answer gets its own reaction
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have received a coaching report with a commitment card
     When I tap "<answer>" on the commitment card
@@ -1163,8 +1175,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # From 1 Oct 2026 Meta bills every message. These pin the merges/reactions that are not already
   # covered above. Unit: tests/coaching/meta-bill-*.test.js.
 
-  @e2e @wip @draft @P2 @COA63
+  @e2e @P2 @COA63
   Scenario: Photos sent seconds apart get ONE receipt prompt with the running count
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And the coaching pipeline is waiting for my classroom photos
     When I send 2 photos within a few seconds of each other
@@ -1190,16 +1203,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # under a per-session lock (in-process queue + Redis lock); no Redis / lock held too long →
     # appended anyway. The photo that is absorbed into the burst shows no "typing…" of its own.
 
-  @e2e @wip @draft @P2 @COA64
+  @e2e @P2 @COA64
   Scenario: The third photo's "maximum reached" line opens the lesson-plan question
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have sent 2 classroom photos
     When I send a 3rd photo
     Then ONE message arrives: the lesson-plan question, opening with "📸 Photo 3 received. Maximum reached."
     And no separate "Maximum reached" text arrives
 
-  @e2e @wip @draft @P2 @COA65
+  @e2e @P2 @COA65
   Scenario: "Add another" and a photo sent during the analysis are acknowledged with a 📸 reaction
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And the coaching pipeline has asked whether I want to add another photo
     When I tap "Add another"
@@ -1231,8 +1246,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # stale-session.worker pickReminderSessions: per teacher, the newest reminder-eligible session, and
     # never one older than a session already reminded.
 
-  @e2e @wip @draft @P2 @COA68
+  @e2e @P2 @COA68
   Scenario: An unconfirmed recording that the bot goes ahead with sends ONE notice, in my language
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my account language is Urdu
     And I sent a classroom recording and never answered "Yes, Analyze"
@@ -1242,8 +1258,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # coachingConfirmGateProceeding(NoName) en/ur; the transcription job is queued with step1Announced
     # only when the notice actually went out.
 
-  @e2e @wip @draft @P2 @COA69
+  @e2e @P2 @COA69
   Scenario: A session auto-completed after 12 hours says so on the report, not in a separate message
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I left a coaching session at the reflective step for more than 12 hours
     When the report is generated for me
@@ -1251,8 +1268,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And the report image's caption carries one line saying the session was not finished, so the report is based on my classroom audio
     # reportCaption_autoCompletedAudioOnly / reportCaption_autoCompletedWithReflections (en/ur).
 
-  @e2e @wip @draft @P2 @COA70
+  @e2e @P2 @COA70
   Scenario: Each report piece arrives once even if the report job runs twice
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my coaching report job has run once for my session
     When the same report job runs a second time for that session
