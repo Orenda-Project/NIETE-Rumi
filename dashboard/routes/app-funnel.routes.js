@@ -48,8 +48,9 @@ function emit(event, props) {
 
 /**
  * Which kind of browser this is, from the request itself — the page does not get to say it is "in WhatsApp"
- * (in-app-browser-whatsapp: classify server-side from the UA). WhatsApp's own browser carries `WA4A/<version>` (or
- * announces itself in X-Requested-With), NOT `; wv)`: a bare WebView is another app's, so it is its own class.
+ * (in-app-browser-whatsapp: classify server-side from the UA). WhatsApp's own browser carries `WA4A/<version>` on Android
+ * (or announces itself in X-Requested-With), NOT `; wv)`: a bare WebView is another app's, so it is its own class. On an
+ * iPhone it keeps Safari's tokens and adds `[WAiOS/<version>]`, so that tag is checked before the Safari token.
  * The only claim believed is the Android app's own 'native' — a label, not a permission. The user agent is read, never
  * stored: only the class is logged.
  */
@@ -57,7 +58,7 @@ function browserClass(req, claimed) {
   if (claimed === 'native') return 'native';
   const ua = String(req.get('user-agent') || '').slice(0, 300);
   const xrw = String(req.get('x-requested-with') || '').slice(0, 80);
-  if (/WhatsApp|WA4A\//.test(ua) || /^com\.whatsapp/.test(xrw)) return 'whatsapp-iab';
+  if (/WhatsApp|WA4A\/|WAiOS\//.test(ua) || /^com\.whatsapp/.test(xrw)) return 'whatsapp-iab';
   if (/Android/i.test(ua)) return /; wv\)/.test(ua) ? 'webview' : 'browser';
   if (/iPhone|iPad|iPod/i.test(ua)) {
     const otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);

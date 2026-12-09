@@ -160,6 +160,9 @@ const SA_SWITCHES = {
   r20AutoEndSection: 'sa_r20_auto_end_section',
   // round 28, O-115: the pre-flight's "I heard it" needs a level above the floor (portal components/assess/AssessPreflight.tsx)
   r28MicUnknown: 'sa_r28_mic_unknown',
+  // the engine's 'stream' verdict (the same row): on an iPhone in WhatsApp's browser, "Get ready for offline" says it cannot
+  // keep the test there and offers Copy link / Open in Safari (portal components/assess/AssessOfflineCard.tsx)
+  voiceStream: 'sa_voice_stream',
 };
 // Switches that are off on any host but sandbox, whatever their row says.
 const SANDBOX_ONLY = new Set(['exampleDashboard']);

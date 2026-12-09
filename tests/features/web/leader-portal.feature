@@ -227,3 +227,37 @@ Feature: School leader (principal) portal
     When they add a child by first name
     Then the message goes and today's list shows that child with "Present"
     And at an ICT school in the same state the page shows only the message, with no "Add a child", as before
+
+  @LP35 @config-gated
+  # Also asserted in portal/src/portal/components/assess/AssessOfflineCard.safari.test.tsx (en, ur, other browsers).
+  Scenario: Learning assessment: on an iPhone in WhatsApp, Get ready says the test runs online and offers Copy link for Safari (sa_voice_stream)
+    Given sa_r8_offline_prep and sa_voice_stream are on for the signed-in coach, on an iPhone inside WhatsApp
+    When they open /portal/leader/assess
+    Then the "Get ready for offline" card says "On this phone, WhatsApp's browser cannot keep the test for offline. With internet, the test still runs here. For a school with no signal, open this page in Safari."
+    And "Copy link" shows under it
+    When they tap "Copy link"
+    Then it reads "Link copied" with "Open in Safari" under it
+
+  @LP36 @config-gated @negative
+  Scenario: Learning assessment: with sa_voice_stream off, Get ready on an iPhone in WhatsApp is as before
+    Given sa_r8_offline_prep is on and sa_voice_stream is off for the signed-in coach, on an iPhone inside WhatsApp
+    When they open /portal/leader/assess
+    Then the "Get ready for offline" card shows, with no WhatsApp/Safari note and no "Copy link"
+
+  @LP37 @config-gated
+  # The phone is WhatsApp's browser on an iPhone as far as a desktop browser can be one: its user agent, no service worker,
+  # no phone voice (an iPhone has no Urdu one). The coach page opens the test in its own language (English on this run).
+  # Offline, and a clip that does not load, still refuse: dashboard/tests/sa-voice-stream.service.test.js.
+  Scenario: Learning assessment: on an iPhone in WhatsApp, a child's test starts with Jugnu's clips played from the internet (sa_voice_stream)
+    Given sa_voice_stream is on and the coach is on an iPhone inside WhatsApp, online, where no clip can be kept on the phone and there is no phone voice
+    When they mark a child Present and tap "Start"
+    Then the child's test opens without "Voice not ready" ("آواز ابھی تیار نہیں" in an Urdu test) and reaches its first task
+    And Jugnu's clips play from their links on the server
+    And the phone's readiness record says the voice is streamed because there is no service worker
+
+  @LP38 @config-gated @negative
+  Scenario: Learning assessment: with sa_voice_stream off, on an iPhone in WhatsApp the child's test still stops at "Voice not ready"
+    Given sa_voice_stream is off and the coach is on an iPhone inside WhatsApp, online, where no clip can be kept on the phone and there is no phone voice
+    When they mark a child Present and tap "Start"
+    Then the child's screen shows "Voice not ready" ("آواز ابھی تیار نہیں" in an Urdu test) and the test does not start, as before
+    And the phone's readiness record is as before, with no reason added
