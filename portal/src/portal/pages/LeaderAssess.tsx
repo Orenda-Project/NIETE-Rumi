@@ -441,13 +441,19 @@ export default function LeaderAssess() {
     remember((m) => ({ ...m, queue: [...m.queue, { ...item, qid: mintId(), at: Date.now() }] }));
   };
 
+  /** sa_rdf_auto_only: the server marked this school (its programme is on the switch's list) and RDF auto exists: no part to pick. */
+  const autoOnlyAt = (s: SaSchool) => switches.rdfW3Forms === true && s.rdfAutoOnly === true;
+
   const present = (c: SaChild) => {
     if (step.kind !== 'list') return;
     // with sa_mic_required, a coach who went on without a microphone sees it on the child's row
     const noMic = switches.micRequired && memory?.preflight?.mic?.mic_ok === false;
+    const autoOnly = autoOnlyAt(step.school);
     // sa_resume_repick: a child the server already has a session for opens on that session's part
-    const first = switches.resumeRepick && c.sessionId && isBlock(c.sessionBlock) ? c.sessionBlock : pickBlock(usedBlocks(c.drawId));
-    const sess = sessionOf(c) ?? { id: mintId(), block: first, sent: Boolean(c.sessionId), ...(noMic ? { noMic: true } : {}) };
+    const first = autoOnly ? 'rdf_auto' : switches.resumeRepick && c.sessionId && isBlock(c.sessionBlock) ? c.sessionBlock : pickBlock(usedBlocks(c.drawId));
+    const held = sessionOf(c) ?? { id: mintId(), block: first, sent: Boolean(c.sessionId), ...(noMic ? { noMic: true } : {}) };
+    // sa_rdf_auto_only: a part this phone held from before becomes RDF auto too, unless the server's part is fixed (sent, no re-pick)
+    const sess = autoOnly && held.block !== 'rdf_auto' && !(held.sent && !switches.resumeRepick) ? { ...held, block: 'rdf_auto' as Block } : held;
     remember((m) => ({ ...m, sessions: { ...m.sessions, [c.drawId]: sess } }));
     setMoved(null);
     setStep({ kind: 'handover', school: step.school, child: c, sessionId: sess.id, block: sess.block });
@@ -457,7 +463,8 @@ export default function LeaderAssess() {
   const restart = (c: SaChild) => {
     if (step.kind !== 'list' || !switches.endTestRestart) return;
     const prev = sessionOf(c);
-    const block = prev?.block ?? (isBlock(c.sessionBlock) ? c.sessionBlock : pickBlock(usedBlocks(c.drawId)));
+    // sa_rdf_auto_only: the new attempt is RDF auto
+    const block = autoOnlyAt(step.school) ? 'rdf_auto' : prev?.block ?? (isBlock(c.sessionBlock) ? c.sessionBlock : pickBlock(usedBlocks(c.drawId)));
     const sess = { id: mintId(), block, sent: false, restart: true };
     remember((m) => {
       const stopped = { ...(m.stopped ?? {}) };
@@ -984,6 +991,9 @@ export default function LeaderAssess() {
     // sa_rdf_w3_forms: RDF auto (Jugnu instructs) and RDF manual (the coach instructs) in place of the one RDF
     const rdfBlocks: Block[] = switches.rdfW3Forms ? ['rdf_auto', 'rdf_manual'] : switches.rdfForm ? ['rdf'] : [];
     const choices: Block[] = [...BLOCKS, 'full', ...rdfBlocks];
+    // sa_rdf_auto_only: no part to pick at this school; RDF auto waits for this visit's working microphone
+    const autoOnly = autoOnlyAt(step.school);
+    const waitsForMic = autoOnly && isRdf(step.block) && !micOk;
     content = (
       <div data-testid="assess-handover" className="space-y-5">
         {bar}
@@ -991,6 +1001,7 @@ export default function LeaderAssess() {
           <Headphones className="mx-auto h-12 w-12 text-slate-500" aria-hidden />
           <p className="mt-4 text-2xl font-bold leading-relaxed text-slate-900">{copy.handover(firstNameOf(step.child, lang))}</p>
           <p data-testid="assess-handover-block" className="mt-3 inline-block rounded-full bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-800">{copy.blocks[step.block]}</p>
+          {autoOnly && isRdf(step.block) && <p data-testid="assess-handover-time" className="mt-2 text-sm text-slate-600">{copy.aboutPerChild(RDF_MINUTES)}</p>}
         </div>
         {/* sa_r8_offline_first: right under the child's name, where a phone shows it (the part list is long) */}
         {gate && (
@@ -1019,7 +1030,7 @@ export default function LeaderAssess() {
             )}
           </div>
         )}
-        {switches.coachPicksBlock ? (
+        {autoOnly ? null : switches.coachPicksBlock ? (
           <fieldset data-testid="assess-block-choice" className="space-y-2">
             <legend className="mb-2 font-semibold text-slate-900">{copy.whichPart}</legend>
             {choices.map((b) => {
@@ -1058,7 +1069,7 @@ export default function LeaderAssess() {
             ))}
           </>
         )}
-        {rdfBlocks.length > 0 && !micOk && !locked && (switches.rdfMicCheck ? (
+        {(autoOnly ? waitsForMic : rdfBlocks.length > 0 && !micOk && !locked) && (switches.rdfMicCheck ? (
           // sa_r12_rdf_mic_check: a greyed row does nothing on a tap, so the note says why and opens the check again
           <div data-testid="assess-rdf-mic" role="status" className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <p>{copy.rdfNeedsMic}</p>
@@ -1076,9 +1087,9 @@ export default function LeaderAssess() {
         )}
         {!gate && (
           <AssessActions>
-            <button type="button" disabled={busy} onClick={start}
+            <button type="button" disabled={busy || waitsForMic} onClick={start}
               className="w-full min-h-[64px] rounded-2xl bg-emerald-600 text-2xl font-semibold text-white disabled:opacity-60">{copy.start}</button>
-            {otherPhoneButton(step.child, otherPhone, busy)}
+            {otherPhoneButton(step.child, otherPhone, busy || waitsForMic)}
           </AssessActions>
         )}
       </div>

@@ -6,7 +6,8 @@
  * (headphones on). This service is the bot side of that page, next to app-api.service.js (the
  * coach-recorded test) and reusing its gate, identity checks and the same draw and store:
  *
- *   listSchools   the coach's schools, today's observe visit first (sa_r19_practice_first ON: the practice school above it)
+ *   listSchools   the coach's schools, today's observe visit first (sa_r19_practice_first ON: the practice school above it;
+ *                 sa_rdf_auto_only ON: each school marked rdfAutoOnly, rdf-auto-only-switch.js)
  *   dayList       draw.todaysList for one school — on today's observe visit when there is one, else
  *                 on the day key day:<coach>:<school>:<PKT date> (draw/visit-key.js)
  *   dayOutcome    present / absent / refused; present opens an app-channel session marked SA_MARK
@@ -69,6 +70,7 @@ const endTestRestart = require('./end-test-restart-switch');
 const dashFilters = require('./dash-filters-switch');
 const hidePractice = require('./hide-practice-switch');
 const practiceFirst = require('./practice-first-switch');
+const rdfAutoOnly = require('./rdf-auto-only-switch');
 const coachNameGuard = require('./coach-name-guard-switch');
 const levelSwitch = require('./level-switch');
 const mcqSwitch = require('./mcq-switch');
@@ -155,6 +157,8 @@ const listSchools = (args = {}, deps = {}) => guarded('sa_list_schools', async (
   // sa_r19_practice_first: the practice (is_probable_test) schools in the list (an any-school user's `named` is the
   // live list, which has none of them)
   const practiceIds = (await practiceFirst.enabled(deps)) && ids.length ? await practiceAmong(d, ids) : null;
+  // sa_rdf_auto_only: each school marked rdfAutoOnly (its programme on the row's list); null = off, no field
+  const autoOnlyAt = ids.length ? await rdfAutoOnly.marker(deps, d.supabase) : null;
   const schools = ids.map((id) => {
     const v = visitOf.get(id);
     const s = schoolOf.get(id);
@@ -167,6 +171,7 @@ const listSchools = (args = {}, deps = {}) => guarded('sa_list_schools', async (
       observedGrade: v ? v.observedGrade : null,
       visitToday: !!v,
       ...(practiceIds ? { practice: practiceIds.has(id) } : {}),
+      ...(autoOnlyAt ? { rdfAutoOnly: autoOnlyAt(s && s.region) } : {}),
     };
   });
   schools.sort((a, b) => (practiceIds ? b.practice - a.practice : 0) || (b.visitToday - a.visitToday)
