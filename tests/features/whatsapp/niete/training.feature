@@ -401,8 +401,9 @@ Feature: NIETE (ICT) Teacher Training
   # recorded Islamiat lesson on the driver number whose quiz the offer skipped. @wip until seeded.
 
   # @T966 was @T1182 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @e2e @quiz @wip @draft @P1 @T966
+  @e2e @quiz @P1 @T966
   Scenario: A recording held for its subject is listed as under review and tapping it makes no quiz
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the NIETE bot chat is open and I recorded an Islamiat lesson whose quiz was held back because the subject is still under review
     When I send "/quiz"
     Then that recording's row says "Under review", not that it has no quiz yet
@@ -1887,8 +1888,9 @@ Feature: NIETE (ICT) Teacher Training
   # (roster read + nonAttempters). Unit: bot/tests/quiz/web-quiz/web-quiz-identity-session.test.js,
   # web-quiz-non-attempters.test.js, web-quiz-identity.test.js; tests/setup/web-quiz-v2-identity-migration.test.js.
 
-  @api @quiz @web @config-gated @wip @draft @P1 @T410 @no-mock-driver
+  @api @quiz @web @config-gated @P1 @T410 @no-mock-driver
   Scenario: A child of my class finds themselves by name and is never offered another child
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given identity v2 is on and my class code is for my class 4-A
     When a child types the name they are called by
     Then the page asks "Are you <first name>?" with exactly one card: the first name as my list spells it and their animal
@@ -1897,8 +1899,9 @@ Feature: NIETE (ICT) Teacher Training
     Then they play as that child of my list, and the session carries the class 4-A
     And a child of my other class, or a child merged away from my list, is never a match on a 4-A code
 
-  @api @quiz @web @config-gated @wip @draft @P1 @T411 @no-mock-driver
+  @api @quiz @web @config-gated @P1 @T411 @no-mock-driver
   Scenario: Two children of my class share a name, so the child is asked about themselves, never shown the other
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given my class has two Alis with different full names, two Sanas with different fathers, and two Hinas with nothing else on file
     When a child types "Ali"
     Then they are asked their full name, and the answer leads to one card
@@ -1908,8 +1911,9 @@ Feature: NIETE (ICT) Teacher Training
     Then the page asks whether that is how their name is written, and the child can still play
     And a child imported twice into my class with the same father is one child, with one card
 
-  @api @quiz @web @config-gated @wip @draft @P1 @T412 @no-mock-driver
+  @api @quiz @web @config-gated @P1 @T412 @no-mock-driver
   Scenario: A child my list does not have plays as a new child of this quiz, and I can add them or say who they are
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given a child types a name my class 4-A does not have and says "Yes, that's my name"
     Then they play at once as a new child of this quiz, labelled 4-A
     When I open "Who played?" on my preview link
@@ -1920,24 +1924,27 @@ Feature: NIETE (ICT) Teacher Training
     When instead I choose "Add to 4-A"
     Then the child joins my class 4-A and my list, and next time they are found by name
 
-  @api @quiz @web @config-gated @wip @draft @P1 @T497 @no-mock-driver
+  @api @quiz @web @config-gated @P1 @T497 @no-mock-driver
   Scenario: A typed child I add to my class gets the next number on my list
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given my class 4-A has 10 children numbered 1 to 10 and a child typed a name my list does not have
     When I choose "Add to 4-A" on my report
     Then the child joins 4-A as number 11, on the class list and on the child's own record
     And on the next quiz, when the child is asked the number on my list, 11 finds them
     But if another child took number 11 a moment before, this child gets the next free number instead, never the same one and never none
 
-  @api @quiz @web @config-gated @wip @draft @P1 @T498 @no-mock-driver
+  @api @quiz @web @config-gated @P1 @T498 @no-mock-driver
   Scenario: The typed name I say is a child of my list is closed, not left as a second child
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given a child typed a name my list does not have and finished the quiz
     When I choose "This is <name>" on my report
     Then their finish moves onto that child of my list
     And the typed record is marked as merged into that child and is no longer active
     But a child of my list, or a child enrolled in any class, is never merged this way
 
-  @api @quiz @web @config-gated @wip @draft @P1 @T413 @no-mock-driver
+  @api @quiz @web @config-gated @P1 @T413 @no-mock-driver
   Scenario: My report knows who in my class has not played yet
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given my class code is for 4-A and some of my children have finished
     When my report asks who has not played
     Then it lists the children of 4-A with no finish, by first name and list number, and how many the class has
@@ -1946,8 +1953,9 @@ Feature: NIETE (ICT) Teacher Training
     But when the code's class is not known, it lists every finish as off-list and offers my classes to choose from
 
   # Web lane: web-quiz-child-page @WQ043 (identity.cjs) and teacher-report @TR03 (teacher-report.cjs). Driven by .claude/qa/web/features/web-quiz-child-page.cjs and .claude/qa/web/features/teacher-report.cjs.
-  @api @quiz @web @config-gated @wip @draft @P1 @T414 @no-mock-driver
+  @api @quiz @web @config-gated @P1 @T414 @no-mock-driver
   Scenario: A quiz I teach to two sections asks the child the class, until I say which class it was for
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given I teach 4-A and 4-B and my code was sent without a class
     When a child opens it
     Then the page asks "Which class are you in?" with 4-A and 4-B, and "My class is not here"
@@ -1955,8 +1963,9 @@ Feature: NIETE (ICT) Teacher Training
     When I say which class the code was for
     Then the code is bound to that class, and the next child is not asked the class
 
-  @api @quiz @web @config-gated @negative @wip @draft @P1 @T415 @no-mock-driver
+  @api @quiz @web @config-gated @negative @P1 @T415 @no-mock-driver
   Scenario: Identity v2 off, an invited friend, or a database without the new column changes nothing that works today
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given identity v2 is not switched on
     Then a child joins my class code exactly as before
     And a friend my child invited only types a name and plays as a new child, never meeting my class list, even when identity v2 is on
@@ -2061,8 +2070,9 @@ Feature: NIETE (ICT) Teacher Training
 
   # @T190, @T191, @T192, @T193 moved, ids and text unchanged, to the web lane: tests/features/web/training-portal.feature (bd-kbo9h0.31.26).
 
-  @api @quiz @web @wip @draft @P1 @T194 @no-mock-driver
+  @api @quiz @web @P1 @T194 @no-mock-driver
   Scenario: A lesson picked from "Watch another video" keeps the teacher's name and sends the teacher no extra report
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given a child of my class picks a lesson from "Watch another video"
     Then that lesson plays under ONE code for my class and that video, made the first time a child of my class picks it, carrying my name
     And every later child of my class who picks it plays under the same code, with its own league table
@@ -2119,8 +2129,9 @@ Feature: NIETE (ICT) Teacher Training
     And when a question's words change, the next recording says the new words
     # web-quiz-publish.service partsFor (read.stem / read.opts, mathToText fallback), audioKey (hash of the words). Unit: tests/quiz/web-quiz-publish.test.js. @wip.
 
-  @api @quiz @web @wip @draft @P1 @T165 @no-mock-driver
+  @api @quiz @web @P1 @T165 @no-mock-driver
   Scenario: With my class list, my quiz children are the children on my list
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given app_settings "web_quiz_roster_id" is true and I keep a class list with roll numbers
     When a child of my class opens my quiz link, types their roll number and confirms their first name
     Then the child plays as the child on my class list, not as a new name
@@ -2129,8 +2140,9 @@ Feature: NIETE (ICT) Teacher Training
     But with the switch off, or without a class list, children pick or type their names as before
     # ADDED 2026-10-05: web-quiz-roster.js (rosterOn, loadRoster, byRoll, byName, nearName); web-quiz.service getQuiz cls.roster + startSession body.roll / roster chips. Unit: bot/tests/quiz/web-quiz/web-quiz-roster.test.js. @wip.
 
-  @api @quiz @web @wip @draft @P1 @T212 @no-mock-driver
+  @api @quiz @web @P1 @T212 @no-mock-driver
   Scenario: A child of one of my classes is never offered as a child of my other class
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given app_settings "web_quiz_roster_id" is true and I keep class lists "3-B" and "5-A"
     When I send a grade 3 quiz and a child types a roll number or a name only "5-A" has
     Then no "5-A" child is offered: the roll number is unknown and the typed name is a new child
@@ -2140,8 +2152,9 @@ Feature: NIETE (ICT) Teacher Training
     And when two children of the class share a first name, each card shows that child's roll number
     # ADDED 2026-10-06: web-quiz-roster.js pickList / onlyList; web-quiz.service oneClass (quizzes.list_id, grade), which_class 409, body.list; wq.js whichClass + one-at-a-time isThisYou. Unit: bot/tests/quiz/web-quiz/web-quiz-roster.test.js, dashboard/tests/web-quiz-roll.service.test.js. @wip.
 
-  @api @quiz @web @wip @draft @P1 @T210 @no-mock-driver
+  @api @quiz @web @P1 @T210 @no-mock-driver
   Scenario: On my own preview link I see who played and can fix a child who typed a name not on my list
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given app_settings "web_quiz_roster_id" is true, I keep a class list, and a child typed "Dansh" instead of giving a roll number
     When I open my preview link and tap "Who played?"
     Then I see each counted child by first name and roll number only, with "Dansh" first and marked "Not on your class list"
@@ -2152,8 +2165,9 @@ Feature: NIETE (ICT) Teacher Training
     # ADDED 2026-10-05: web-quiz.service whoPlayed / fixWho (E11, signed p token), routes /api/internal/wq/who + /who/fix. Unit: bot/tests/quiz/web-quiz/web-quiz-who-played.test.js. @wip.
 
   # Web lane: web-quiz-child-page @WQ051 and @WQ050 (teacher.cjs). Driven by .claude/qa/web/features/web-quiz-child-page.cjs.
-  @api @quiz @web @wip @draft @P2 @T213 @no-mock-driver
+  @api @quiz @web @P2 @T213 @no-mock-driver
   Scenario: My "Who played?" tells me first how my class did and who has not played
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given app_settings "web_quiz_roster_id" is true and the quiz is for my class list of 30
     When 12 children have finished and I open "Who played?" on my preview link
     Then I see "12 of 30 played", the class average, and the question most children missed
@@ -2519,8 +2533,9 @@ Feature: NIETE (ICT) Teacher Training
     Then the merged record's id becomes the class-list child's id, following one merge only
     But with web_quiz_identity_canon off every id folds exactly as before
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T699
+  @e2e @quiz @config-gated @P2 @T699
   Scenario: With web_quiz_identity_canon on, a new name typed again on the same phone for the same teacher is the same child
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given web_quiz_hub and web_quiz_identity_canon are on and identity v2 is on
     And a child typed a name that is not on the class list on one phone for one of my codes
     When the same phone types the same name on another of my codes
@@ -2704,8 +2719,9 @@ Feature: NIETE (ICT) Teacher Training
 
   # ── Events v2: the teacher's Undo of a saved place (app_settings web_quiz_events_v2, off by default) ──────
 
-  @e2e @quiz @config-gated @wip @draft @P3 @T937
+  @e2e @quiz @config-gated @P3 @T937
   Scenario: With web_quiz_events_v2 on, my Undo of a child's saved place is counted like the family's own undo
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given web_quiz_hub and web_quiz_events_v2 are on and a child on my class list has a place saved on a phone
     When I tap "Undo" beside "Saved on WhatsApp ✓"
     Then one web_quiz.bind_undo per child is logged with via "teacher", the event version, the key label and the child's keyed key, never a phone

@@ -250,8 +250,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And submitting saves the coach's answers in coach_marks and lists them in coach_edits against the AI's value
     # CONTRACT §5: the low-confidence value is still written to ai_marks; L6 decides to show it empty.
 
-  @e2e @wip @draft @destructive @config-gated @P2 @CT18
+  @e2e @destructive @config-gated @P2 @CT18
   Scenario: The coach can check between children or in one batch at the end
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given children 1 and 2 are scored and neither is checked
     When I continue with child 3 without opening a check
     Then the list message shows "Checks waiting: 2"
@@ -312,16 +313,18 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And urdu.ogg is unchanged and the English block still has no audio key, and the next voice note is filed as English
     # L13 machine.js processVoice: the note claims English, then its timestamp < the Urdu claim's sentAt → released, childTestVoiceEarly.
 
-  @e2e @wip @draft @negative @destructive @config-gated @P1 @CT25
+  @e2e @negative @destructive @config-gated @P1 @CT25
   Scenario: A stimulus image that fails to send falls back to the text version, logged at error
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the WhatsApp image send for the Urdu story card fails
     When I tap "No printed card" on the Urdu block
     Then the coach receives "(The picture did not send. Here is the same text.)" followed by the story text
     And the failure is logged as child_test.* at error level, with ids only
     # CONTRACT §4. Mock lane: make the mock answer the media send with an error.
 
-  @e2e @wip @draft @negative @destructive @config-gated @P1 @CT26
+  @e2e @negative @destructive @config-gated @P1 @CT26
   Scenario: A save failure is told to the coach plainly, never swallowed
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the database write for the voice note fails
     When I send the Urdu voice note
     Then the bot replies "⚠️ The Urdu voice note did not save. Please send the same voice note again."
@@ -887,8 +890,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And «چھوڑیں», "next" and «اگلا» do the same
     And "skip" when no step is open is not taken by the child test
 
-  @e2e @wip @draft @config-gated @P1 @CT55
+  @e2e @config-gated @P1 @CT55
   Scenario: v3 gap — a task with no official items is skipped with an honest line
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the item bank marks Urdu made-up words as { gap: true }
     When I send the voice note for Urdu letters
     Then "⏭️ Made-up words: not part of this test yet, so it is skipped." arrives on top of the "Urdu 4 of 5 · Familiar words" step
