@@ -39,6 +39,8 @@ const { SUBJECT_LABEL: SUBJECT_TITLE } = require('../services/assessment/assessm
 // portal cannot answer this differently. See assessment-vocabulary.
 const { GRADE_BANDS, menuTitle } = require('../services/assessment/assessment-vocabulary');
 const GradeGate = require('../services/assessment/grade-gate');
+// The "Which test?" choice for Grades 1-5 English, Urdu and Maths (bd-zf49au.5). Off unless its switch is on.
+const FlnDoor = require('../services/assessment/fln-front-door');
 
 const COUNT_CHOICES = [10, 15, 20, 25, 30];
 
@@ -243,6 +245,8 @@ function pickedChapterNumbers(data) {
 }
 
 function summaryOf(state) {
+  // The ready FLN check is not made from a chapter, so it names itself instead of one.
+  if (state.fln) return `${classLine(state)} · ${FlnDoor.label(state.subject, state.fln)}`;
   const chapters = chaptersOf(state);
   // "Chapter 2 · The Thirsty Crow" for one — unchanged, it is the common case
   // and she has read it a hundred times. "Chapters 2, 3" for several: the
@@ -260,6 +264,18 @@ function summaryOf(state) {
     chapterLine,
     (chapters.length === 0 && state.pageRanges) ? `Pages ${state.pageRanges}` : null,
   ].filter(Boolean).join(' · ');
+}
+
+/** "Grade 2 · Urdu": the class and subject alone, whatever else the session holds. */
+function classLine(state) {
+  return [
+    state.grade ? `Grade ${state.grade}` : null,
+    SUBJECT_TITLE[state.subject] || state.subject,
+  ].filter(Boolean).join(' · ');
+}
+
+function testKindScreen(state, error = '') {
+  return screen('TEST_KIND', { summary: classLine(state), kinds: FlnDoor.kinds(state.subject), error });
 }
 
 // ── The review journey ──────────────────────────────────────────────────────
@@ -1424,6 +1440,7 @@ async function handleDataExchange(userId, screenId, formData, flowToken) {
       grade, subject,
       chapterNumbers: null, chapterTitles: null,
       chapterNumber: null, chapterTitle: null, pageRanges: null,
+      fln: null,
     });
     await writeSession(flowToken, state);
 
@@ -1443,10 +1460,34 @@ async function handleDataExchange(userId, screenId, formData, flowToken) {
       });
     }
 
+    // Grades 1-5 English, Urdu, Maths: a chapter test, or the ready FLN check? (bd-zf49au.5)
+    if (await FlnDoor.offered({ grade, subject, curriculum: state.curriculum })) return testKindScreen(state);
+
     return screen('COVERAGE', {
       summary: summaryOf(state),
       has_chapters: true,
       ...coverageLists(chapters),
+      error: '',
+    });
+  }
+
+  // ── TEST_KIND → COVERAGE | FLN_READY ─────────────────────────────────────
+  if (screenId === 'TEST_KIND') {
+    const pick = FlnDoor.pick(state.subject, String(data.test_kind || ''));
+    if (!pick.ok) return testKindScreen({ ...state, fln: null }, 'Please pick one.');
+    // The switch can go off between two screens; then every answer is the chapter test.
+    const fln = pick.fln && await FlnDoor.offered(state) ? pick.fln : null;
+    state.fln = fln;
+    await writeSession(flowToken, state);
+    if (!fln) {
+      return screen('COVERAGE', {
+        summary: summaryOf(state), has_chapters: true,
+        ...(await chapterOptions(state)), error: '',
+      });
+    }
+    return screen('FLN_READY', {
+      recap: FlnDoor.recap(state),
+      extension_message_response: completionPayload('queued', summaryOf(state)),
       error: '',
     });
   }
@@ -2127,6 +2168,9 @@ async function submit(state) {
     logToFile('[assessment-flow] grade gate refused', { userId: state.userId, grade: state.grade, subject: state.subject });
     throw Object.assign(new Error('grade not offered'), { code: GRADE_NOT_OFFERED });
   }
+  // The ready FLN check: name the book's first chapter (the worker loads a book before anything
+  // else) and say which of the two sets is next.
+  const flnScope = state.fln ? await FlnDoor.prepareSubmit(state, { listChapters: BookContent.listChapters, redis }) : null;
   const book = await bookFacts(state);
   const chapters = chaptersOf(state);
 
@@ -2196,7 +2240,9 @@ async function submit(state) {
     answerLines: state.answerLines !== false,
     compact: state.compact === true,
     outputFormat: state.outputFormat || 'pdf',
+    ...(flnScope ? { scope: flnScope } : {}),
   });
+  if (flnScope) await FlnDoor.rememberRound(state, flnScope, redis);
 }
 
 async function handleBack(userId, screenId, flowToken) {
@@ -2208,6 +2254,11 @@ async function handleBack(userId, screenId, flowToken) {
   // Back goes to the screen she actually came from, which on the unseen path is
   // no longer QUESTIONS: COUNTS sits between TYPES and CONFIRM now. Sending her
   // two screens back would quietly discard the picks and counts she just made.
+  if (screenId === 'FLN_READY') {
+    state.fln = null;
+    await writeSession(flowToken, state);
+    return testKindScreen(state);
+  }
   if (screenId === 'COUNTS') return typesScreen(state);
   if (screenId === 'SEEN_COUNT' || screenId === 'SEEN_TYPES') return questionsScreen(state);
   if (screenId === 'SEEN_COUNTS') {
