@@ -4,7 +4,7 @@
  * Generates presigned URLs for client-side access
  */
 
-const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
+const { S3Client, GetObjectCommand, HeadObjectCommand } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 require('dotenv').config();
 
@@ -120,6 +120,23 @@ async function presignKey(key, expiresIn = 3600) {
   } catch (error) {
     console.error('❌ Error presigning key:', error.message);
     return null;
+  }
+}
+
+/**
+ * Does this key exist? true / false; a failure that is not "not found" (R2 unreachable, bad credentials) is thrown, so the
+ * caller can tell "absent" from "could not tell".
+ * @param {string} key
+ * @returns {Promise<boolean>}
+ */
+async function objectExists(key) {
+  try {
+    await getR2Client().send(new HeadObjectCommand({ Bucket: BUCKET_NAME, Key: key }));
+    return true;
+  } catch (error) {
+    const status = error && error.$metadata && error.$metadata.httpStatusCode;
+    if (status === 404 || (error && (error.name === 'NotFound' || error.name === 'NoSuchKey'))) return false;
+    throw error;
   }
 }
 
@@ -400,6 +417,7 @@ module.exports = {
   downloadFromR2,
   getObjectBytes,
   getObjectText,
+  objectExists,
   presignKey,
   openRange,
   streamFromR2,
