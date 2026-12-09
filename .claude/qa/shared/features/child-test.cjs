@@ -42,7 +42,8 @@
  *  CT02 offer after observe2's brief — needs the observe2 field-form + check Flows walked first; their
  *       fixtures are not stored for the emulator yet.
  *  CT14 fallback cards — the mock cannot tell an album collage from separate images; counts only.
- *  CT25 failed image send / CT26 DB save failure — needs fault injection on the media send / Supabase.
+ *  CT25 failed image send / CT26 DB save failure / CT55 a v3 gap task — driven on their own schools by child-test-more.cjs
+ *  with the levers of ../niete_child_test_faults.cjs (bd-kbo9h0.31.25).
  *  (CT13 returning child, CT24 early voice note, CT31 no alternate left, CT39 a note that does not save, CT50 child
  *  numbers, CT81 two rooms, and
  *  CT27 CT42 CT18 CT63 — the child whose marks never come — are driven on their own schools by child-test-more.cjs.)
@@ -1120,8 +1121,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
             { skip: sk && sk.first.split('\n').slice(0, 2), aliases: aliases.map((x) => x.word + ' → ' + x.first.split('\n')[0]), idleSkip: idle && idle.txt.slice(0, 120),
               row: { block: skRow.block, audio: !!skRow.audio_r2_key, aiStatus: skRow.ai_status || null, marks: skRow.ai_marks || null }, skippedRows }), 0);
           // CT55: a gap task (only when the bank on this commit marks one)
-          if (!gapCount) record('CT55', ...B('the item bank on this commit marks no v3 task as a gap, so there is nothing to skip'));
-          else {
+          // with no gap in this commit's bank, CT55 is driven by child-test-more.cjs on a bank with one gap (bd-kbo9h0.31.25)
+          if (gapCount) {
             const gRows = rowsC.filter((r) => r.ai_marks && r.ai_marks.gap);
             record('CT55', ...V(gRows.length === gapCount && gRows.every((r) => r.ai_marks.skipped_by_coach === true && !r.audio_r2_key), { gaps, rows: gRows.map((r) => r.block) }), 0);
           }
@@ -1137,7 +1138,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     // ── own-school scenarios (bd-kbo9h0.31.2/.3/.10): rosters the SIM school does not have, and the v1 notes and strips
     // that need a fresh visit — each on a small school and a synthetic coach of its own, local database only.
     const MORE = ['CT34', 'CT35', 'CT36', 'CT37', 'CT38', 'CT45', 'CT46', 'CT47', 'CT48', 'CT49', 'CT70', 'CT71', 'CT72', 'CT73', 'CT74', 'CT75', 'CT76',
-      'CT81', 'CT13', 'CT31', 'CT50', 'CT24', 'CT39', 'CT27', 'CT42', 'CT18', 'CT63'];
+      'CT81', 'CT13', 'CT31', 'CT50', 'CT24', 'CT39', 'CT27', 'CT42', 'CT18', 'CT63', 'CT25', 'CT26', 'CT55'];
     if (want(MORE)) {
       if (!isLocal) for (const id of MORE) record(id, ...B('builds its own school and coach (rosters the SIM school does not have); created only on the run\'s own local database, never on the shared sandbox'));
       else {
@@ -1175,10 +1176,11 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     record('CT42', ...B(NOT_REACHED));
     record('CT18', ...B(NOT_REACHED));
     record('CT63', ...B(NOT_REACHED));
+    record('CT25', ...B(NOT_REACHED));
+    record('CT26', ...B(NOT_REACHED));
+    record('CT55', ...B(NOT_REACHED));
 
     record('CT02', ...B('needs the /observe2 field form and check walked to the brief inside THIS driver, with the stack on CHILD_TEST_OBSERVE_LINK=true: the Flows are stored and the walk exists (../niete_observe2_form.cjs, run by observe.cjs, which reaches "Debrief now" and the brief), but it is not wired into the child-test run'));
-    record('CT25', ...B('needs a failing media send; the mock has no fault injection on POST /media'));
-    record('CT26', ...B('needs a failing Supabase write; the harness has no DB fault injection'));
     record('CT33', ...B('needs an observe2 visit of the drawn class\'s teacher with CHILD_TEST_OBSERVE_LINK=true; the field-form walk that makes one runs in observe.cjs, not here (as CT02). The no-observation send is CT62'));
     // Restart recovery and pre-fill modes (L17, L16): proven by tests/child-test/L17 + L16 and the L17 kill/restart mock run.
     record('CT41', ...B('"is still marked" needs real marks — ' + MARKS + '; the restart half (the bot killed between audio_saved and scoring) is done outside this driver by lanes/L17/killproof.sh'));

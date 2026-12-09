@@ -383,6 +383,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then no more than 3 images arrive back to back, and WhatsApp does not group them into an album collage
     And the story text can be read in the bubble without opening the image
     # Needs real pixels and a real WhatsApp client (CONTRACT §11 item 6). Chrome lane only.
+    # Unit: tests/child-test/L13/claim-and-cards.test.js ('cards on: the prompt goes first, then at most 3 images') holds the
+    # at-most-3 half; whether WhatsApp groups them and whether the text reads in the bubble needs a real phone (bd-kbo9h0.31.25).
 
   # ---- the five-minute protocol (bd-s1oo0.12, lane L11) ----
 

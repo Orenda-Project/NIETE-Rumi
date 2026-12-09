@@ -24,6 +24,8 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const Faults = require('./niete_child_test_faults.cjs');
+const plainStory = (x) => String(x || '').replace(/\s+/g, ' ').trim();
 
 const DAY = 86400000;
 const iso = (ms) => new Date(ms).toISOString();
@@ -142,6 +144,12 @@ function plans(cy) {
     failing: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 19, roll: 1 }) }] },
     // CT39 (v1): a plain room; one child's English upload is made to fail.
     saveFail: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 4, roll: 1 }) }] },
+    // CT25 (v1): a plain room; the first card image of the Urdu block is refused by the mock.
+    cardFail: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 10, roll: 1 }) }] },
+    // CT26 (v1): a plain room; the Urdu note's database write fails once.
+    dbFail: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 16, roll: 1 }) }] },
+    // CT55 (v3): a plain room; the bank marks Urdu made-up words as a gap.
+    gap: { classes: [{ section: 'A', teacher: teacher('Saima Bibi'), kids: kids(8, { from: 22, roll: 1 }) }] },
   };
 }
 
@@ -193,7 +201,7 @@ function parseTeacherMessage(txt) {
   return { first: lines[0] || '', children: lines.map((l) => /^[\d۰-۹]+[.۔)]\s+(.+)$/.exec(l)).filter(Boolean).map((m) => m[1].trim()) };
 }
 
-const DEEP_IDS = ['CT81', 'CT13', 'CT31', 'CT50', 'CT24', 'CT39', 'CT27', 'CT42', 'CT18', 'CT63'];
+const DEEP_IDS = ['CT81', 'CT13', 'CT31', 'CT50', 'CT24', 'CT39', 'CT25', 'CT26', 'CT27', 'CT42', 'CT18', 'CT63', 'CT55'];
 
 // ── the drive ─────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -499,7 +507,7 @@ async function drive(c) {
         given: `P tested this term (${cycleNow}) · Q tested in ${prev2} (set ${cy.setPrev2}, this term's set) · R tested in ${prev} (set ${cy.setPrev}); P and Q earlier than R`,
         returningB: rb || { error: 'restart with CHILD_TEST_FORM_POLICY=returning_b failed: ' + JSON.stringify(up).slice(0, 100) } };
       if (!termOk || (rb && !rb.ok) || !rb) record('CT76', 'FAIL', ev, t() - s);
-      else record('CT76', 'BLOCKED', { reason: `the next-term half ("in ICT-2027-Q1 every child has form B", a ${cycleNow} child returning in the next term) needs the bot's clock in the next quarter: draw/cycle.js reads the real date and the lane has no clock lever. Every half this term held: every child on the list reads set ${cy.setNow}, the returning child is the one from an earlier term in the other set, the same-term and same-set children are not drawn back, and returning_b gives Form A to new children and Form B to the returning child`, ...ev }, t() - s);
+      else record('CT76', 'BLOCKED', { reason: `the next-term half ("in ICT-2027-Q1 every child has form B", a ${cycleNow} child returning in the next term) needs the bot's clock in the next quarter, and there is no clock lever: draw/index.js todaysList takes now = new Date() and the conversation never passes one (draw/cycle.js cycleFor(now)). Moving the bot process's clock (a preload under NODE_OPTIONS) is not one either: whatsapp-bot.js isWithin24Hours would then drop every message the mock injects, because the mock stamps the real time. Missing piece: a draw clock the stack can set (an env read by todaysList's default), or the mock stamping messages on the same shifted clock. Every half this term held: every child on the list reads set ${cy.setNow}, the returning child is the one from an earlier term in the other set, the same-term and same-set children are not drawn back, and returning_b gives Form A to new children and Form B to the returning child`, ...ev }, t() - s);
     }
 
     // ════ v1 rows: CT45, CT46 ════
@@ -802,6 +810,86 @@ async function drive(c) {
       }
     });
 
+    // ── CT25: the story card's image send is refused → its text, logged at error with ids only (bd-kbo9h0.31.25) ──
+    await guard(['CT25'], async () => {
+      if (want_('CT25')) {
+        const s = t();
+        const Cf = await build('cardfail', P.cardFail);
+        const co = await coachAt(Cf);
+        const { main } = await openList(co);
+        await present(co, main[0]);
+        const sess = await sessionOf(drawOf(main[0]));
+        // the story the card carries, from the commit's own item bank (render/source.js resolveForm), in a child process
+        let story = null;
+        try {
+          const out = execFileSync(process.execPath, ['-e', `const {resolveForm}=require(${JSON.stringify(path.join(src, 'bot/shared/services/child-test/render/source.js'))});process.stdout.write(JSON.stringify(resolveForm({grade:3,form:${JSON.stringify((sess && sess.form) || 'A')}}).data.urdu.story))`],
+            { cwd: src, timeout: 60000, encoding: 'utf8', env: { ...process.env, NODE_PATH: [path.join(src, 'bot/node_modules'), path.join(src, 'node_modules')].join(path.delimiter) } });
+          story = JSON.parse(out);
+        } catch (e) { story = null; }
+        const logFile = path.join(stack.runDir(), 'bot.log');
+        const at0 = (() => { try { return fs.statSync(logFile).size; } catch (_) { return 0; } })();
+        const armed = await fetch(`${mockUrl}/refuse`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'message', type: 'image', to: co.phone, times: 1 }) }).then((r) => r.json()).catch((e) => ({ ok: false, err: e.message }));
+        let r = null, left = null;
+        try {
+          if (!sess || !story || !story.text || !armed || !armed.ok) {
+            record('CT25', ...B('could not set the refusal up: ' + JSON.stringify({ session: !!sess, story: !!(story && story.text), armed: armed && (armed.ok || armed.err) })));
+          } else {
+            r = await tap(co.api, 'No printed card');
+            left = await fetch(`${mockUrl}/refuse`).then((x) => x.json()).catch(() => null);
+          }
+        } finally { await fetch(`${mockUrl}/refuse`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clear: true }) }).catch(() => null); }
+        if (r) {
+          await co.api.sleep(1500);
+          const slice = (() => { try { const b = fs.readFileSync(logFile); return b.slice(at0).toString('utf8'); } catch (_) { return ''; } })();
+          const HEADER = '(The picture did not send. Here is the same text.)';
+          const fb = Faults.cardFallback(r.all, story.text, HEADER);
+          const errs = Faults.errorLines(slice, 'child_test.card_send_failed').filter((e) => e.fields.sessionId === sess.id);
+          const ids = errs[0] ? Faults.idsOnly(errs[0].fields, { forbid: [co.phone, plainStory(story.text).slice(0, 12), main[0].title] }) : null;
+          record('CT25', ...V(fb.ok && !!left && left.refused >= 1 && (left.items || []).length === 0
+            && errs.length === 1 && errs[0].fields.block === 'urdu' && errs[0].fields.part === 'story' && !!ids && ids.ok,
+          { fallback: fb, refusalsSpent: left && left.refused, errorLine: errs[0] ? { msg: errs[0].msg, fields: errs[0].fields } : null, idsOnly: ids,
+            replies: r.all.map((m) => String(m.txt || (m.img || m.type === 'image' ? '[image]' : '')).split('\n')[0].slice(0, 70)),
+            how: 'the mock Graph API refuses the first image message to this coach (POST /refuse kind message type image, times 1): Meta\'s error shape, nothing delivered; the story text is the commit\'s item bank (render/source.js)' }), t() - s);
+        }
+      }
+    });
+
+    // ── CT26: the Urdu note's database write fails → the coach is told, the block still waits (bd-kbo9h0.31.25) ──
+    await guard(['CT26'], async () => {
+      if (want_('CT26')) {
+        const s = t();
+        const isLocal = require(path.join(__dirname, '..', 'engine', 'bin', 'db-target.cjs')).dbCreds(env).kind === 'local';
+        const conn = Faults.runDb(stack.runDir(), process.env, { local: isLocal });
+        if (!conn.ok) { record('CT26', ...B('the write fault is set only on the run\'s own local database: ' + conn.err)); return; }
+        const Df = await build('dbfail', P.dbFail);
+        const co = await coachAt(Df);
+        const { main } = await openList(co);
+        await present(co, main[0]);
+        const sess = await sessionOf(drawOf(main[0]));
+        if (!sess) { record('CT26', ...B('Present made no session')); return; }
+        const arm = await Faults.armWriteFault(conn, sess.id, 'urdu');
+        if (!arm.ok) { record('CT26', ...B('could not set the write fault on the run\'s database: ' + arm.err)); return; }
+        let u = null, b1 = [];
+        try {
+          u = await noteTurn(co);
+          await co.api.sleep(2500);
+          for (const m of await co.api.fresh()) u.all.push(m);
+          b1 = await blocksOf(sess.id);
+        } finally { await Faults.clearWriteFault(conn); }
+        const again = await noteTurn(co);
+        await co.api.sleep(1500);
+        const b2 = await blocksOf(sess.id);
+        const key = (bs, k) => (bs.find((x) => x.block === k) || {}).audio_r2_key || null;
+        const said = unIso(u.all.map((m) => m.txt || '').join('\n'));
+        const logged = (() => { try { return Faults.errorLines(fs.readFileSync(path.join(stack.runDir(), 'bot.log'), 'utf8'), 'child_test.audio_save_failed').filter((e) => e.fields.sessionId === sess.id).length; } catch (_) { return -1; } })();
+        record('CT26', ...V(/⚠️ The Urdu voice note did not save\. Please send the same voice note again\./.test(said) && !key(b1, 'urdu')
+          && /^🎧 Got it · Urdu$/m.test(unIso(again.txt)) && /\/urdu\.ogg$/.test(key(b2, 'urdu') || ''),
+        { replies: said.split('\n').filter((l) => /🎧|⚠️/.test(l)), urduAfterFailure: key(b1, 'urdu'), again: unIso(again.txt).split('\n').filter(Boolean).slice(0, 2), urduAfterResend: key(b2, 'urdu'),
+          loggedAtError: logged,
+          how: 'a trigger on the run\'s own local database refuses the UPDATE of child_test_blocks.audio_r2_key for this session\'s Urdu block (store.js attachBlockMedia), dropped before the note is sent again; "still waits" is the next note filed as Urdu' }), t() - s);
+      }
+    });
+
     // ── CT27 / CT42 / CT18 / CT63: two children whose marks never come ──
     // The stand-in's scoring is a scripted vendor failure at every try (STAND_IN_FAULTS), so each block runs the
     // product's own retry (conversation/recovery.js: the sweep, MAX_ATTEMPTS 3, then a terminal failure), and the
@@ -830,8 +918,13 @@ async function drive(c) {
         // The sweep retries every stand-in block of the run oldest first (recovery.js PER_TICK), so the checks can take minutes.
         const deadline = Date.now() + 900000;
         let fb1 = [], fb2 = [], finalAt1 = null;
+        let ticks = 0;
         while (Date.now() < deadline) {
-          await co.api.sleep(10000); await pull();
+          // the worker ticks every 30 s, six scorings a tick, oldest first; a tick of our own between reads clears the
+          // run's backlog of stand-in retries sooner (recovery.js sweepOnce, the product's own selection and back-off)
+          const tk = await Faults.scoreTick(stack.runDir(), { CHILD_TEST_ENABLED: 'true', CHILD_TEST_BATTERY: 'v1', CHILD_TEST_MATHS_MODE: 'strip', CHILD_TEST_DRAW_SECRET: secret });
+          if (tk && tk.ok) ticks += 1;
+          await co.api.sleep(6000); await pull();
           fb1 = await blocksOf(s1 && s1.id); fb2 = await blocksOf(s2 && s2.id);
           if (!finalAt1 && final(fb1)) finalAt1 = Date.now();
           if (final(fb1) && final(fb2) && seen.filter((x) => isCheckMsg(x.m)).length >= 2) break;
@@ -942,11 +1035,58 @@ async function drive(c) {
           // the run's backlog of stand-in blocks, child 2 may not reach its last try inside the wait. That is the lane's
           // clock, not the product's answer, so it is BLOCKED with child 2's blocks as they stood — never a FAIL.
           if (!ch2 && !final(fb2)) {
-            record('CT18', 'BLOCKED', { reason: 'child 2\'s blocks had not reached their last try within 15 minutes: the sweep retries every stand-in block of the run oldest first, six a tick, so its check had not opened yet; with real marks (no retries) the check opens at once', child2Blocks: fb2.map((b) => `${b.block}:${b.ai_status} (${b.ai_reason})`), listLine: lineOf(body, /Checks waiting/) || null, child1FromItsButton: fromButton }, t() - s);
+            record('CT18', 'BLOCKED', { reason: 'child 2\'s blocks had not reached their last try within 15 minutes, with the recovery tick also run on demand (' + ticks + ' extra ticks): the sweep retries every stand-in block of the run oldest first, six a tick, so its check had not opened yet; with real marks (no retries) the check opens at once', child2Blocks: fb2.map((b) => `${b.block}:${b.ai_status} (${b.ai_reason})`), listLine: lineOf(body, /Checks waiting/) || null, child1FromItsButton: fromButton }, t() - s);
           } else record('CT18', ...V(/Checks waiting: 2\b/.test(body) && !!ch1 && !!ch2 && !!fromButton && fromButton.open === 'ok' && fromButton.screens[0] === 'URDU'
             && !!fromRow && fromRow.resent && fromRow.open === 'ok' && fromRow.screen === 'URDU',
           { listLine: lineOf(body, /Checks waiting/) || null, checks: checks.map((x) => lineOf(x.m.txt, /./).slice(0, 80)), child1FromItsButton: fromButton, child2FromItsRow: fromRow,
             given: 'children 1 and 2 have all three notes in (maths with "No strip photo") and their blocks are done — at the last try, as the stand-in\'s marks never come; child 3 is started without opening a check' }), t() - s);
+        }
+      }
+    });
+
+    // ── CT55 (v3): a task the bank marks { gap: true } is skipped with an honest line (bd-kbo9h0.31.25) ──
+    // This commit's bank marks no task a gap, so the Given is set: the bot is restarted with a preload that hands
+    // bank-v3.js this commit's own item-bank.v3.json with Urdu made-up words marked, through its test seam.
+    await guard(['CT55'], async () => {
+      if (want_('CT55')) {
+        const s = t();
+        const V3G = { ...BASE, CHILD_TEST_BATTERY: 'v3', E2E_CT_GAP_TASKS: 'ur.nonwords', NODE_OPTIONS: Faults.gapNodeOptions(src, Faults.GAP_PRELOAD) };
+        const logFile = path.join(stack.runDir(), 'bot.log');
+        const at0 = (() => { try { return fs.statSync(logFile).size; } catch (_) { return 0; } })();
+        const up = await stack.restart('bot', V3G);
+        await stack.restart('worker', { ...BASE, CHILD_TEST_BATTERY: 'v3' });
+        if (c.faults) await stack.faults(c.faults);
+        const injected = (() => { try { return /\[e2e\] child-test gap bank injected: ur\.nonwords/.test(fs.readFileSync(logFile).slice(at0).toString('utf8')); } catch (_) { return false; } })();
+        try {
+          if (!up || !up.ok || !injected) { record('CT55', ...B('could not restart the bot with the gap bank: ' + JSON.stringify({ restart: up && (up.ok || up.err), injected }).slice(0, 200))); return; }
+          const G = await build('gap', P.gap);
+          const co = await coachAt(G);
+          await say(co.api, '/egra');
+          const sp = await tap(co.api, 'Start');
+          const sw = ((sp.all.find((m) => (m.btns || []).some((x) => /^Start with /.test(x))) || {}).btns || [])[0];
+          const pr = await tap(co.api, sw || 'Start with');
+          const nm = ((/^\*Child \d+ of \d+ · (.+?) · /m.exec((pr.all.find((m) => /^\*Child \d+ of/m.test(m.txt || '')) || {}).txt || '') || [])[1] || '').replace(/\s*\(\d+ in this class\)\s*$/, '');
+          const h = await tap(co.api, 'Here, start');
+          const step = (r, k, title) => r.all.find((m) => new RegExp(`· Urdu ${k} of 5 · ${title}`).test(unIso(m.txt || ''))) || null;
+          const s1 = step(h, 1, 'Listening');
+          const n1 = await noteTurn(co);
+          const s2 = step(n1, 2, 'Letters');
+          const n2 = await noteTurn(co);
+          const GAP = '⏭️ Made-up words: not part of this test yet, so it is skipped.';
+          const bubble = n2.all.find((m) => unIso(m.txt || '').includes(GAP)) || null;
+          const bt = unIso((bubble && bubble.txt) || '');
+          const onTop = !!bubble && /· Urdu 4 of 5 · Familiar words/.test(bt) && bt.indexOf(GAP) < bt.search(/· Urdu 4 of 5 · Familiar words/);
+          const [sess] = await get(`child_test_sessions?select=id&coach_user_id=eq.${co.id}&order=created_at&limit=1`);
+          const rows = sess ? await get(`child_test_blocks?select=block,audio_r2_key,ai_status,ai_marks&session_id=eq.${sess.id}`) : [];
+          const g = rows.find((x) => x.block === 'ur.nonwords') || {};
+          const m = g.ai_marks || {};
+          record('CT55', ...V(!!s1 && !!s2 && onTop && m.skipped_by_coach === true && m.gap === true && !g.audio_r2_key && m.score == null && (m.items || []).length === 0,
+          { child: nm, step1: !!s1, step2: !!s2, bubble: bt.split('\n').slice(0, 4), gapRow: { block: g.block || null, audio: !!g.audio_r2_key, status: g.ai_status || null, marks: g.block ? { skipped_by_coach: m.skipped_by_coach, gap: m.gap, score: m.score, items: (m.items || []).length } : null },
+            given: 'this commit\'s item-bank.v3.json with ur.nonwords marked { gap: true }, handed to bank-v3.js through __setForTest by a preload (niete_child_test_gap_preload.cjs); every other task is the commit\'s',
+            notWrong: 'the gap row is ai-marks-v3 skipped_by_coach with score null and no items: nothing for the results to count wrong' }), t() - s);
+        } finally {
+          // back to the v1 switches the rest of this file's sections start from
+          await restart(V1);
         }
       }
     });
