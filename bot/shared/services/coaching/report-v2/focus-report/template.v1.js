@@ -38,7 +38,7 @@ function buildFocusReportHtml(vm) {
   const lh = ur ? '1.95' : '1.45';
   const covered = v.status === 'levelled';
   const ladder = (v.ladder || []).map((s) => `<div class="step${s.here ? ' here' : ''}"><i></i><span>${T(s.name || '')}</span></div>`.replace('class="step here"', 'class="here step"')).join('');
-  const meta = [vm.teacherName, c.topic, vm.date].filter(Boolean).join(' · ');
+  const meta = [T([vm.teacherName, c.topic].filter(Boolean).join(' · ')), vm.date ? `<bdi class="ltr">${esc(vm.date)}</bdi>` : ''].filter(Boolean).join(' · ');
   const quotes = (Array.isArray(c.quotes) ? c.quotes : []).filter((q) => q && q.quote).slice(0, 2)
     .map((q) => `<div class="q"><bdi class="ltr">“${esc(q.quote)}”</bdi>${q.note ? `<p>${T(q.note)}</p>` : ''}</div>`).join('');
 
@@ -69,7 +69,7 @@ function buildFocusReportHtml(vm) {
   .ft{font-size:11.5px;color:${P.faint};text-align:center;line-height:${lh};padding:2px 8px}
   .nc{font-size:13px;color:${P.note};line-height:${lh}}
   </style></head><body><div class="report">
-  <div class="hd"><div class="eb">${T(S.eyebrow)}</div><div class="sk">${T(v.name || '')}</div><div class="mt">${T(meta)}</div></div>
+  <div class="hd"><div class="eb">${T(S.eyebrow)}</div><div class="sk">${T(v.name || '')}</div><div class="mt">${meta}</div></div>
   <div class="card"><div class="lb">${T(S.where)}</div>
     ${covered ? `<div class="lad">${ladder}</div>` : `<div class="tx">${T(S.notCovered)}</div>`}
     ${covered && v.nextLevel ? `<div class="nx"><b>${T(S.next)}:</b> ${T(v.nextLevel)}</div>` : ''}
