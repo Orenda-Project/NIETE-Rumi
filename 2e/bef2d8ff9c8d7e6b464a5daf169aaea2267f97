@@ -1,0 +1,3 @@
+{"ts":"2026-12-09T13:38:08Z","hook":"post-commit","event":"armed","switch":"","detail":"features=leader-portal,portal-smoke spec_sync=true","sha":"2ebef2d8ff9c","branch":"bd-y4loeq-22837","user":"Haroon Yasin"}
+{"ts":"2026-12-09T13:38:12Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=leader-portal,portal-smoke spec_sync=true","sha":"2ebef2d8ff9c","branch":"bd-y4loeq-22837","user":"Haroon Yasin"}
+{"ts":"2026-12-09T13:44:28Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: leader-portal,portal-smoke owe their Gherkin","sha":"2ebef2d8ff9c","branch":"bd-y4loeq-22837","user":"Haroon Yasin"}
