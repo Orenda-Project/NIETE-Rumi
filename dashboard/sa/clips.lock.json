@@ -1,5 +1,5 @@
 {
- "session": "sa-session-v36",
+ "session": "sa-session-v37",
  "about": "dashboard/scripts/sa-clips-lock.js",
  "files": {
   "dashboard/sa/img/vocab/ur.vocabulary.01.webp": "eb46bb7ce7d5aabcd61bc6e2ed7736984ea700d9",
@@ -4643,9 +4643,9 @@
   "dashboard/sa/v4/ur/ff418757958a.mp3": "c8ec72bc5db8b1013a09346bbb18821969264431",
   "dashboard/sa/v4/ur/ff7cb293be6a.mp3": "46ee03ebc5a884114aac3e31ff916c86febad29b",
   "dashboard/sa/v5/en/00a15fb2cdd4.mp3": "26aafe9b8fe76d5f13ef1579ee8f1d7c690664b1",
-  "dashboard/sa/v5/en/11e4b6281fd2.mp3": "ecff4269915eb90da99be594f4f700664e043595",
+  "dashboard/sa/v5/en/11e4b6281fd2.mp3": "daff1f4f5bb966210f08d61974edd9c2a5834ec9",
   "dashboard/sa/v5/en/177f769b5cf2.mp3": "fb544777e760a99a830c78823966335d3f8ef7cd",
-  "dashboard/sa/v5/en/27935baf8897.mp3": "7cab8a0654c2f4a0223046e23e1128632f54b4ed",
+  "dashboard/sa/v5/en/27935baf8897.mp3": "e21a102fb5736f652f870f04ffb0aa9cb2756a5c",
   "dashboard/sa/v5/en/2bc251632d0c.mp3": "899b464cd19c6fb34b9e1dbeb0478297bd47b0f2",
   "dashboard/sa/v5/en/2f988087bd31.mp3": "b66df7dcc5c0a54103b8e849d0bbbcb83e333f7a",
   "dashboard/sa/v5/en/360e801b2da2.mp3": "c2f7fa5b0f487420548b5a49f41a284155948e12",
@@ -4687,7 +4687,7 @@
   "dashboard/sa/v5/en/f149d215560a.mp3": "1b958ed42a6bd66d7867e9a1e863e8d92fc3d7f3",
   "dashboard/sa/v5/en/fa6a577d1290.mp3": "0e55e21fd63e081b79e7e531c281c6fe46840596",
   "dashboard/sa/v5/en/fc3d7612f55a.mp3": "cb2661a911421645d3877d45f47717079e169d01",
-  "dashboard/sa/v5/prompt_timings.json": "82384bfc2a11e708c728a1522a55a30ad067764f",
+  "dashboard/sa/v5/prompt_timings.json": "ea4d770bf0fc58778ed2b594161f7126fed5ac65",
   "dashboard/sa/v5/ur/025b34d4fe2f.mp3": "a17b354346a36ee9da14e603d7912811645ab4f7",
   "dashboard/sa/v5/ur/06a2e913fbf4.mp3": "68c50c62fd2240ed3ce9901faeec747ca857a4ce",
   "dashboard/sa/v5/ur/07fd75b4c39b.mp3": "d87c85e58f739cc29325d86c6c85eb0707db2d82",
