@@ -104,6 +104,8 @@ runs.T973 = async (page, ctx) => withKeys(ctx, { quiz_teacher_home: true, quiz_t
   // the bot's 30 s cache of the one-lesson switch: reload until the page is the one-lesson page
   const t0 = Date.now();
   while ((await page.$eval('#th-top', (e) => e.getAttribute('data-kind')).catch(() => null)) !== 'one' && Date.now() - t0 < SWITCH_WAIT_MS) { await L.sleep(3000); await page.reload(); await page.locator('#th-main[data-ready]').waitFor({ timeout: 30000 }); }
+  // the page starts the lesson's make right after paint; its card says so once the make is accepted
+  await page.waitForFunction(() => /Making your quiz/i.test(document.getElementById('th-top').innerText), null, { timeout: 20000 }).catch(() => {});
   const first = await page.evaluate(() => ({ top: document.getElementById('th-top').innerText.replace(/\s+/g, ' '), all: (document.getElementById('th-one-all') || {}).innerText || null,
     list: [...document.querySelectorAll('#th-rows li, .th-row, #th-library, .th-lib')].some((e) => e.offsetParent !== null) }));
   expect(/Quiz from this lesson/.test(first.top), 'no "Quiz from this lesson": ' + first.top);
