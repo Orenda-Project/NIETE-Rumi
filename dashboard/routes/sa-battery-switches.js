@@ -141,6 +141,15 @@
  *                           a pass needs a level above the floor), and only the coach's "go on without" skips
  *                           (sa-engine.js micState, sa-ui.js sMicCheck, sa-mic.js).
  *
+ *   Round 28, the story questions' practice example (content only, no ui flag):
+ *   sa_r28_mcq_practice_first  ON: the spoken story questions' practice item (its own one-line story and question) runs
+ *                           BEFORE the story, in an example task of its own (<lang>.story_howto_w3, howto: true: Jugnu
+ *                           says how to answer, the example, then the lead into the story; never scored or synced), placed
+ *                           right before <lang>.story_w3 in tasks and the RDF lists; the questions keep everything but
+ *                           their practice ([]). Nothing with its own story follows the story (sa-r28-practice-first.js).
+ *                           OFF: never applied, the battery as before. Turn ON only where VERSION sa-56 or later is live
+ *                           (an older engine refuses a tap task with no items).
+ *
  * Pure: applySwitches(battery, on) never changes its input.
  */
 const SWITCHES = {
@@ -195,6 +204,8 @@ const SWITCHES = {
   r28EndTaskCopy: 'sa_r28_end_task_copy',
   // round 28, O-115: an unknown microphone in coach mode is tried, never taken as none (sa-engine.js, sa-ui.js)
   r28MicUnknown: 'sa_r28_mic_unknown',
+  // round 28: the story questions' practice example before the story, not after it (sa-r28-practice-first.js)
+  r28McqPracticeFirst: 'sa_r28_mcq_practice_first',
 };
 /** sa_r13_whole_stop's value → which reader is ON (anything else: both OFF). */
 const R13_ALL = (v) => v === true || v === 'all';
@@ -228,6 +239,7 @@ const UI = { oneAtATime: 'one_at_a_time', passagePunct: 'passage_punct', rdfManu
   r28CueGuard: 'r28_cue_guard', r28ToggleFit: 'r28_toggle_fit', r28CheckFit: 'r28_check_fit',
   r28EndTaskCopy: 'r28_end_task_copy', r28MicUnknown: 'r28_mic_unknown' };
 const { applyR7a } = require('./sa-r7a-content');
+const { withPracticeFirst } = require('./sa-r28-practice-first');
 const { withCounts } = require('../../bot/shared/services/child-test/sa/counts');
 const { COMMON } = require('../../bot/shared/services/child-test/sa/scripts');
 
@@ -346,7 +358,9 @@ function applySwitches(input, on = {}) {
   const r28 = withR28(input, on);
   const w3 = on.rdfW3Forms ? r28 : withoutW3(r28);
   // round 8, sa_r8_counts: the RDF forms' counts (only W3 tasks carry them, so nothing changes without sa_rdf_w3_forms)
-  const battery = on.r8Counts === true ? withCounts(w3) : w3;
+  const counted = on.r8Counts === true ? withCounts(w3) : w3;
+  // round 28, sa_r28_mcq_practice_first: the story questions' practice example before the story (only a real true)
+  const battery = on.r28McqPracticeFirst === true ? withPracticeFirst(counted) : counted;
   const fluencyOff = (t) => (on.r10FluencyNoPractice === true ? withoutFluencyPractice(t) : t);
   const introOnce = (t) => (on.r12IntroOnce === true ? withIntroOnce(t, battery.lang) : t);
   const tasks = battery.tasks.map((t) => {

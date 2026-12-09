@@ -100,6 +100,10 @@
     var lang = opts.lang === 'en' ? 'en' : 'ur';
     core.validate(opts.battery);
     var battery = core.normalize(opts.battery);
+    // round 28 (sa_r28_mcq_practice_first): the example tasks, whose results stay on the phone (nothing to score; the
+    // server never gets a row for them; their practice taps are events like any part's)
+    var howto = {};
+    battery.tasks.forEach(function (t) { if (t && t.howto === true) howto[t.id] = true; });
     var sessionId = opts.session_id || uuid();
     var hooks = {};
     function fire(name, v) { (hooks[name] || []).slice().forEach(function (fn) { try { fn(v); } catch (_) { /* a skin's bug never stops the test */ } }); }
@@ -116,7 +120,7 @@
           var snap = runner ? runner.snapshot() : null;
           write(function () {
             var jobs = [store.appendEvent(e)];
-            if (e.type === 'task_end') jobs.push(store.putResult(sessionId, e.value));
+            if (e.type === 'task_end' && !howto[e.task_id]) jobs.push(store.putResult(sessionId, e.value));
             if (snap) jobs.push(store.putSession({ session_id: sessionId, battery_id: battery.battery_id || null, mode: mode, lang: lang, snapshot: snap, ended: snap.ended, updated_at: new Date().toISOString() }));
             return Promise.all(jobs);
           }).then(function () { if (opts.onEvent) opts.onEvent(e); if (sync) sync.poke(); });
