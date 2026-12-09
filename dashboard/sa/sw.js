@@ -118,7 +118,9 @@
 //   sa_letter_lists_v1, shows its list again from the first card only when the child finishes it with time left, and its
 //   result says where the first pass ended; a task served with list_version or hamza_plain records it). SESSION
 //   unchanged: no clip or battery changed; no worker code changes.
-var VERSION = 'sa-53';
+// sa-54: the English letter-sound picker's p and o prompts re-made under their keys as the content owner picked them
+//   (SESSION v37); no worker code changes.
+var VERSION = 'sa-54';
 var CORE = 'sa-core-' + VERSION;
 // v2: v1 may hold the portal's page cached as a clip (a missing clip used to answer 200 HTML); it is dropped.
 // v3: letter-sound clips re-made under the same keys (one held "ssss", not "s s s"); a kept copy would play the old one.
@@ -181,7 +183,10 @@ var CORE = 'sa-core-' + VERSION;
 // times as before, each at its text's key with its spans in v5/prompt_timings.json, and the retired prompt keys removed.
 // v36: round 28's battery files re-made with the English picker's j ("ja", said three times, at its text's key with its
 // spans in v5/prompt_timings.json) in place of d, on d's cards with d -> j; d's prompt key, named by nothing, removed.
-var SESSION = 'sa-session-v36';
+// v37: the English letter-sound picker's p and o prompts re-made under their keys as the content owner picked them
+// (p the end of "pup", o from "odd"), each said three times and level-matched by gain only to the clip it replaced,
+// with their spans in v5/prompt_timings.json. A phone that kept a v36 copy of those two keys takes the new bytes.
+var SESSION = 'sa-session-v37';
 var CORE_FILES = ['play.html', 'sa-core.js', 'sa-store.js', 'sa-voice.js', 'sa-ui.js', 'sa-sync.js', 'sa-rec.js',
   'sa-engine.js', 'sa-mic.js', 'sa-offline.js', 'sa-page.js', 'sa.css', 'sink-coach.js', 'sink-game.js', 'skin-game.css', 'skin-game.js'];
 var NETWORK_WAIT_MS = 3000;
