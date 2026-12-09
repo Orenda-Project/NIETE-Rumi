@@ -1,1 +1,3 @@
 {"ts":"2026-12-09T09:41:14Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=mock-lane,switches warn=engine-current engine=2.11.0","sha":"1f624fd519c3","branch":"bd-zf49au-70148","user":""}
+{"ts":"2026-12-09T09:41:25Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"1f624fd519c3","branch":"bd-zf49au-70148","user":""}
+{"ts":"2026-12-09T09:41:36Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"1f624fd519c3","branch":"bd-zf49au-70148","user":""}
