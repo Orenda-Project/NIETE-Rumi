@@ -1259,9 +1259,12 @@ async function processDebriefRecording(sessionId, payload = {}) {
         diarization,
         language: lang,
       });
+      // Queue #444 (bd-edo026): a targeted debrief (the guide carries `focus`) is judged on that one skill. Any other guide: the prompt as it was.
+      const _prompt = (observerDebrief.guide_snapshot && observerDebrief.guide_snapshot.focus && _fbLang !== 'sw')
+        ? require('./focus-debrief/judge').withFocus(prompt, observerDebrief.guide_snapshot.focus) : prompt;
       // ur/en: the judge scores rehearsal too (the rubric's eighth behaviour); Swahili's prompt does not ask for it.
       // bd-ah8f7y: the transcript goes to the score-leak guard, so a figure the coach SAID is not read as a score.
-      feedback = await coachFeedbackWithRepair(prompt, sessionId, { rehearsal: _fbLang !== 'sw', transcript });
+      feedback = await coachFeedbackWithRepair(_prompt, sessionId, { rehearsal: _fbLang !== 'sw', transcript });
       // The lesson plan check's five parts (notes written with the check only): their own call, after the 8 behaviours,
       // kept beside them and never scored. Null (no check in the notes, a FICO 6-12 visit, or the judge failed) leaves the
       // feedback as it was.
