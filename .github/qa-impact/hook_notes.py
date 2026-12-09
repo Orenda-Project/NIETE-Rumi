@@ -114,6 +114,8 @@ def why_no_run(by_commit, feature):
         return _cap("the pending run was cleared by hand (--force) without driving it")
     armed = [e for e in events if e.get("event") == "armed" and (not _features(e) or feature in _features(e))]
     if armed:
+        if first("cleared-undeclared"):   # bd-9157r.13.11: a clear that declared nothing is counted on its own
+            return _cap("a run was set up, then cleared with no reason given: not driven, nothing declared")
         if first("cleared"):
             return _cap("a run was set up, then cleared without driving it")
         if all(e.get("hook") == "post-commit" for e in armed):
