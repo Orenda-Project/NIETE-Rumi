@@ -12,8 +12,9 @@ const crypto = require('crypto');
 
 const DASH = path.join(__dirname, '..');
 const PASSED = [
-  ['sa/v5/en/11e4b6281fd2.mp3', 'sqXWWBMCNAFQcm4en50ixsQyNcz4G71BtiXweYtIWmI='],
-  ['sa/v5/en/27935baf8897.mp3', 'O39YY+hNaD/lcaHMIQQWIgdmveOjVO4XGtVL2WzOiKE='],
+  // The content owner's 2 Dec picks for English p and o, each level-matched by gain only to the clip it replaced.
+  ['sa/v5/en/11e4b6281fd2.mp3', 'FsBvHr3iOxeRChbuaAn9aaZ2+i0aCbVDWyO0XhU99tQ='], // p, option 2 (the end of "pup")
+  ['sa/v5/en/27935baf8897.mp3', 'rXcidyQh2m4hLmZPbqajr8hIejKeIvMBMdJblgPgFbA='], // o, option 4 (from "odd")
   ['sa/v5/en/c1a26ae596e8.mp3', 'tB3GYTeoCUe/+omsGKPhiWm4ryY1gYapp7qe4ar2CX0='],
   ['sa/v5/en/d24717892746.mp3', 'aMkPB06G9WiK4oqLc9AzFX6pKVxRf/Kr4mRCG8HDyOA='],
   ['sa/v5/en/e7745a4e7e63.mp3', 'BiMEU6OE1E3JXcJdbldDvu/K5cPju+9UVuFc/W6HLBY='],
@@ -60,5 +61,14 @@ describe('letter-sound prompts: the passed three-times clips', () => {
     expect(t.first_end_ms).toBe(t.speech_spans_ms[0][1]);
     expect(t.speech_end_ms).toBe(t.speech_spans_ms[2][1]);
     expect(t.dur_ms).toBeLessThanOrEqual(3000);
+  });
+
+  // The 2 Dec p and o picks are shorter sounds than the clips they replaced, so their timings are the ones measured on
+  // the new files (the tap clock starts at speech_end_ms), not the replaced clips' spans.
+  test.each([
+    ['sa/v5/en/11e4b6281fd2.mp3', 1735, [[310, 403], [911, 1004], [1512, 1605]]],
+    ['sa/v5/en/27935baf8897.mp3', 1966, [[310, 478], [989, 1157], [1668, 1837]]],
+  ])('%s: the timings measured on the picked file', (key, dur, spans) => {
+    expect([T[key].dur_ms, T[key].speech_spans_ms]).toEqual([dur, spans]);
   });
 });
