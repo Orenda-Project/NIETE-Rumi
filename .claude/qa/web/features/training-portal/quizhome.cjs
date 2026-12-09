@@ -77,6 +77,15 @@ runs.T975 = async (page, ctx) => withKeys(ctx, { quiz_teacher_home: true, quiz_t
 runs.T974 = async (page, ctx) => withKeys(ctx, { quiz_teacher_home: true, quiz_teacher_home_one_lesson: false, portal_teacher_v2: true, portal_coach_v2: false, portal_teacher_home_card: true }, async () => {
   const me = await uidOf(ctx, base.DEMO.teacher);
   const sid = await readyLesson(ctx, me);
+  // the bot reads the switch through a 30 s cache: wait until a lesson link opens the plain home (a lesson that is no
+  // one's, so nothing can be made while the old value is still cached)
+  const probe = '/quiz/teacher/' + encodeURIComponent(homeToken(ctx, me, 'portal')) + '?session=' + require('crypto').randomUUID();
+  for (const end = Date.now() + SWITCH_WAIT_MS; ;) {
+    const seen = await home(page, ctx, probe);
+    if (seen.kind !== 'one') break;
+    if (Date.now() > end) throw new Error('the bot still serves the one-lesson page ' + SWITCH_WAIT_MS / 1000 + ' s after the switch went off');
+    await L.sleep(3000);
+  }
   await base.asRole(page, ctx, 'teacher');
   const makes = [];
   page.on('request', (r) => { if (/\/api\/th\/quiz\/make$/.test(new URL(r.url()).pathname)) makes.push(r.url()); });

@@ -46,8 +46,16 @@ runs.T596 = async (page, ctx) => {
     expect(await page.$('#wq-new, #wq-name'), 'the page asks ' + asks + ', not who is playing by name');
     if (await page.$('#wq-new')) await page.click('#wq-new');
     await page.fill('#wq-name', name); await page.click('#wq-start');
-    await page.waitForSelector(onScreen('M6') + ' .wq-item, ' + onScreen('M4-class'), { state: 'visible', timeout: WAIT });
-    if (await page.$(onScreen('M4-class'))) { await page.click('.wq-cls'); await page.waitForSelector(onScreen('M6') + ' .wq-item', { state: 'visible', timeout: WAIT }); }
+    // a typed name the class list does not know may be asked about once ("Is that how your name is written?"), and a code
+    // two lists could be for asks the class: answered as a new child would, then question 1
+    for (let i = 0; i < 4 && !(await page.$(onScreen('M6') + ' .wq-item')); i++) {
+      await page.waitForSelector(onScreen('M6') + ' .wq-item, ' + onScreen('M4-class') + ', #wq button.wq-go', { state: 'visible', timeout: WAIT });
+      if (await page.$(onScreen('M6') + ' .wq-item')) break;
+      if (await page.$(onScreen('M4-class'))) await page.click('.wq-cls');
+      else await page.click('#wq button.wq-go');
+      await L.sleep(800);
+    }
+    await page.waitForSelector(onScreen('M6') + ' .wq-item', { state: 'visible', timeout: WAIT });
     const b = await L.boot(page);
     await L.play(page, b.quiz.questions, b.quiz.questions.length, -1);
     await L.toResults(page);

@@ -75,10 +75,12 @@ runs.T113 = async (page, ctx) => QH.withKeys(ctx, SWITCH, withFault(ctx, 'traini
   expect(t1.includes(say(ctx, 'qfix_offers_cq_failed_retry')) && t1.includes(say(ctx, 'qfix_offers_cq_retry')), 'the page after the fault says "' + t1.slice(0, 200) + '"');
   // "Try again": the page says making, the row is held again with this try counted; two quick taps make it once
   const taps = await Promise.all([0, 1].map(() => page.request.post(ctx.baseUrl + '/cq/' + h.token + '/make', { headers: { accept: 'application/json' }, data: {} })));
-  const making = await pageText(page, ctx, h.token);
   const held = await row(ctx, h.qid);
   expect(taps.every((r) => r.status() === 200), 'the taps answered ' + taps.map((r) => r.status()).join(','));
-  expect(making.includes(say(ctx, 'qfix_offers_cq_making')) || held.status !== 'skipped', 'after "Try again" the page does not say it is being made: ' + making.slice(0, 160));
+  // what the page draws after the tap: the tap's own answer (the scripted fault can end the try before a reload)
+  const said = await Promise.all(taps.map((r) => r.json().then((j) => j.state, () => null)));
+  expect(said.every((x) => x === 'making'), 'after "Try again" the page\'s state is ' + JSON.stringify(said) + ', not making');
+  const making = said[0];
   expect(Number(held.meta.page_remakes) === 1, 'two quick taps counted ' + held.meta.page_remakes + ' tries');
   // that try fails too
   await failedNow(page, ctx, h, 1);
