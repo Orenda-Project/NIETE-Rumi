@@ -1,3 +1,4 @@
 {"ts":"2026-12-09T07:30:44Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,portal-smoke spec_sync=true","sha":"997cf8a7537b","branch":"HEAD","user":"Mah Noor"}
 {"ts":"2026-12-09T07:31:15Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: portal-smoke owe their Gherkin","sha":"997cf8a7537b","branch":"HEAD","user":"Mah Noor"}
 {"ts":"2026-12-09T07:33:39Z","hook":"e2e-autorun","event":"declare-refused","switch":"not-selected","detail":"training portal-smoke=none-needed (rebase of the training-portal move onto sandbox; only the mock driver's conflict resolution changed, no scenario) ","sha":"997cf8a7537b","branch":"bd-kbo9h0.31.26-92794","user":"Mah Noor"}
+{"ts":"2026-12-09T07:33:40Z","hook":"e2e-autorun","event":"cleared-undeclared","switch":"","detail":"git-997cf8a7537b","sha":"997cf8a7537b","branch":"bd-kbo9h0.31.26-92794","user":"Mah Noor"}
