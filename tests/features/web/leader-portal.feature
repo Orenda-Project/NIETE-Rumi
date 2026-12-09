@@ -263,3 +263,22 @@ Feature: School leader (principal) portal
     When they mark a child Present and tap "Start"
     Then the child's screen shows "Voice not ready" ("آواز ابھی تیار نہیں" in an Urdu test) and the test does not start, as before
     And the phone's readiness record is as before, with no reason added
+
+  @LP39 @config-gated
+  # The server marks each school by its programme (bot/shared/services/child-test/app/rdf-auto-only-switch.js): an ICT
+  # sector, or a region the registry does not list, is ICT. Asserted in bot/tests/child-test/sa-rdf-auto-only.test.js and
+  # portal/src/portal/pages/LeaderAssess.test.tsx ("RDF auto only at a marked school"), which also checks that Start with a
+  # working microphone sends and runs RDF auto.
+  Scenario: Learning assessment: at an ICT school the hand-over card offers RDF auto only (sa_rdf_auto_only)
+    Given sa_rdf_auto_only lists ICT, sa_rdf_w3_forms and sa_coach_picks_block are on, and the coach opens today's list at their ICT school
+    When they tap "Present" for a child
+    Then the hand-over card names "RDF auto" and "about 20 minutes per child", with no "Which part?" and no other part to pick
+    And without a microphone that passed this visit's check, "Start" waits and the card says "RDF needs a working microphone"
+
+  @LP40 @config-gated @negative
+  Scenario: Learning assessment: with sa_rdf_auto_only off, or at a Gilgit-Baltistan school, the hand-over card still offers every part
+    Given sa_rdf_w3_forms and sa_coach_picks_block are on and sa_rdf_auto_only has no row
+    When the coach taps "Present" for a child at their ICT school
+    Then the hand-over card asks "Which part?" with the five parts, "Whole battery", "RDF auto" and "RDF manual", as before
+    When sa_rdf_auto_only lists ICT and the coach taps "Present" for a child added at their Gilgit-Baltistan school
+    Then that card also asks "Which part?" with every part, as before
