@@ -132,6 +132,9 @@ export default function LeaderAssessResults() {
     // (comprehension_not_counted; an older server still names a tapped one comprehension_not_asked).
     const gated = t.stopReason === 'comprehension_not_counted' || t.stopReason === 'comprehension_not_asked';
     const floors = t.mode === 'tap' && !unrated && !skipped && !gated ? tapFloors(t.taskId, t.optionsN, tapSpec ? tapOf(t, tapSpec) : null) : null;
+    // round 29 (sa_r29_story_read_on): the story's questions two ways, only when the server sent both scores
+    const egra = t.egra && typeof t.egra.correct === 'number' && typeof t.egra.of === 'number' && t.egra.all
+      && typeof t.egra.all.correct === 'number' && typeof t.egra.all.of === 'number' ? t.egra : null;
     return (
       <li key={t.taskId} data-testid={`result-task-${t.taskId}`} className="rounded-2xl border border-slate-200 bg-white p-4">
         {t.title?.[lang] ? (
@@ -157,6 +160,8 @@ export default function LeaderAssessResults() {
             <Row key={k} label={scoreLabel(k, t.taskId)} value={n(v)} />
           ))}
           {spoken && scored && firstN && <Row label={r.firstN(firstN.of)} value={r.ofN(firstN.correct, firstN.of)} />}
+          {egra && <Row label={r.compEgra} value={r.ofN(egra.correct, egra.of)} />}
+          {egra && <Row label={r.compAll} value={r.ofN(egra.all.correct, egra.all.of)} />}
           {/* no score yet is "kept, scored later" — never a 0 or an empty score (no scorer, or scoring off) */}
           {spoken && !scored && t.recording !== 'none' && <Row label={r.recording} value={r.scoredLater} />}
           {/* round 28: with the voice check's kind, say what was heard ('other_voice': no line); without it, today's line */}
@@ -168,6 +173,7 @@ export default function LeaderAssessResults() {
           {stop && t.stopWhy && r.whys[t.stopWhy] && <Row label={r.why} value={r.whys[t.stopWhy]} />}
         </dl>
         {voiceKind ? <p data-testid="result-voice-note" className="mt-1 text-xs text-slate-500">{r.voiceNote}</p> : null}
+        {egra && !skipped ? <p data-testid="result-egra-note" className="mt-1 text-xs text-slate-600">{r.egraNote(r.ofN(egra.reached, egra.of))}</p> : null}
         {floors ? <p data-testid="result-guess-floor" className="mt-2 text-xs text-slate-600">{r.guessFloor(floors.map((f) => ({ pct: numIn(lang, fmtFloor(f.share)), k: numIn(lang, f.k), n: numIn(lang, f.n) })))}</p> : null}
       </li>
     );
