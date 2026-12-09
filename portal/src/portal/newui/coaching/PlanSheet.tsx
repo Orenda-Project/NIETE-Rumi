@@ -34,7 +34,7 @@ export function PlanSheet({ open, onClose, onPick, onLibrary, onFile, problem, w
   problem: 'not_a_plan' | null;
   words?: PickerWords;
   /** The class she picked (Digital Coaching's one screen, bd-fgj73x.5): Recent are that class's plans only. */
-  forClass?: { grade: number; subject: string } | null;
+  forClass?: { grade: number; subject: string; featureKey?: string | null } | null;
 }) {
   const W = words ?? PICKER_WORDS_EN;
   const [recent, setRecent] = useState<LessonPlanUsed[]>([]);
@@ -42,16 +42,18 @@ export function PlanSheet({ open, onClose, onPick, onLibrary, onFile, problem, w
   const fileInput = useRef<HTMLInputElement>(null);
   const classGrade = forClass?.grade ?? null;
   const classSubject = forClass?.subject ?? null;
+  // A class picked as an FLN subject carries featureKey 'fln:<subject>' (teacher/coaching/flnClass).
+  const flnKey = forClass?.featureKey?.startsWith('fln:') ? forClass.featureKey.slice(4) : null;
 
   useEffect(() => {
     if (!open) return undefined;
     let live = true;
     getRecentPlans(classSubject != null ? 20 : 3).then((plans) => {
       if (!live) return;
-      setRecent(classSubject != null ? plansForClass(plans, classGrade, classSubject) : plans);
+      setRecent(classSubject != null ? plansForClass(plans, classGrade, classSubject, flnKey) : plans);
     });
     return () => { live = false; };
-  }, [open, classGrade, classSubject]);
+  }, [open, classGrade, classSubject, flnKey]);
 
   const chosen = (file: File | undefined, asPhoto: boolean) => { if (onFile(file, asPhoto)) onClose(); };
 
