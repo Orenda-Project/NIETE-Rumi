@@ -1,0 +1,2 @@
+{"ts":"2026-12-09T10:06:11Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"b17a97c5c680","branch":"bd-4b0l9b.4-08298","user":""}
+{"ts":"2026-12-09T10:06:19Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"b17a97c5c680","branch":"bd-4b0l9b.4-08298","user":""}
