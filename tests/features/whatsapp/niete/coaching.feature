@@ -1485,8 +1485,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # subject of the lesson it was set on, stays until a recording of that grade and subject shows it done, and
   # the ask itself is judged against the transcript. Units: tests/coaching/thing-to-try-{scope,judge,pick}.test.js,
   # tests/coaching/thing-to-try.test.js, tests/portal/bd-v0toag.8-thing-to-try{,-step}.test.js.
-  @e2e @wip @draft @config-gated @P1 @COA97
+  @e2e @config-gated @P1 @COA97
   Scenario: The thing to try shows only on plans of its own grade and subject
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given I am in v10 group C or D
     And my last Grade 2 English recording gave me a thing to try
     When I get my next Grade 2 English lesson plan
@@ -1494,8 +1495,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     When I get a Grade 5 English or a Grade 2 Maths lesson plan
     Then its caption does not name the Grade 2 English thing to try
 
-  @e2e @wip @draft @config-gated @P1 @COA98
+  @e2e @config-gated @P1 @COA98
   Scenario: The thing to try stays on my plans until a recording shows I did it
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given I am in v10 group C or D
     And I have a Grade 2 English thing to try
     When I send a Grade 2 English recording where I did not do it
@@ -1504,16 +1506,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     When I send a Grade 2 English recording where I did it
     Then my report gives a new thing to try, or none if the lesson gave nothing new to try
 
-  @e2e @wip @draft @config-gated @P1 @COA99
+  @e2e @config-gated @P1 @COA99
   Scenario: A recording in another subject or grade leaves my thing to try alone
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given I am in v10 group C or D
     And I have a Grade 2 English thing to try
     When I send a Grade 5 English recording
     Then the Grade 2 English thing to try is not checked against that lesson
     And my next Grade 2 English plan still names it
 
-  @e2e @wip @draft @config-gated @P1 @COA100
+  @e2e @config-gated @P1 @COA100
   Scenario: The ask itself is judged, not a move that shares its practice
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given I am in v10 group C or D
     And my thing to try is a move in the We Do step
     When my next recording of that grade and subject is checked
@@ -1523,8 +1527,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # judgedMoveId, evidence, why, carried. No transcript, no graded plan or a failed call → not_graded, never
     # a crash; the report still arrives.
 
-  @e2e @wip @draft @negative @P1 @COA101
+  @e2e @negative @P1 @COA101
   Scenario: Outside groups C and D nothing about the thing to try changes
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given I am in v10 group A or B, or outside the draw
     When I get a lesson plan or a coaching report
     Then the caption and the "Quick reminder" are exactly as before

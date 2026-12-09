@@ -288,8 +288,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # the English mirror case). Proven over every placeholder-led paragraph in the catalog by
     # tests/config/ux-strings-paragraph-direction.test.js. @wip.
 
-  @e2e @language @quiz @wip @draft @config-gated @P2 @LANG28
+  @e2e @language @quiz @config-gated @P2 @LANG28
   Scenario: The "try it yourself" line in my quiz caption is in my language
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my language is set to Urdu
     And the web quiz is switched on for me
