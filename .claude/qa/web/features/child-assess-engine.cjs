@@ -99,6 +99,8 @@ const TABLE = [
   { id: 'CT296', title: 'With sa_r28_mcq on, a two-line Urdu story question in RDF auto keeps its two lines apart on a phone' },
   { id: 'CT297', title: 'A picker sound or a story question whose clip starts and then stalls is given up, not scored as heard' },
   { id: 'CT299', title: 'With sa_r28_mcq on, the Urdu story questions\' practice in RDF auto fits a phone like the scored questions' },
+  { id: 'CT330', title: 'With sa_r28_mcq_practice_first on, the story questions\' practice example comes before the story' },
+  { id: 'CT331', title: 'With sa_r28_mcq_practice_first off, the story questions keep their practice example after the story, as today' },
   { id: 'CT317', title: 'With sa_letter_lists_v1 and sa_letters_plain_hamza off, every battery is served exactly as today' },
   { id: 'CT318', title: 'With sa_letter_lists_v1 on, the letter names show every letter once, and start again only while the minute runs' },
   { id: 'CT320', title: 'With sa_letters_plain_hamza on, the other Urdu letter activities show plain waw and ye' },
