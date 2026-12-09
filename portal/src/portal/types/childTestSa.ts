@@ -14,6 +14,8 @@ export type SaSchool = {
   grade?: number;
   /** sa_r19_practice_first: a practice (test) school, listed first; absent with the switch off */
   practice?: boolean;
+  /** sa_rdf_auto_only: the school's programme is on the switch's list (ICT): no part to pick, the child takes RDF auto; absent with it off */
+  rdfAutoOnly?: boolean;
 };
 
 export type SaOutcome = "present" | "absent" | "refused";
