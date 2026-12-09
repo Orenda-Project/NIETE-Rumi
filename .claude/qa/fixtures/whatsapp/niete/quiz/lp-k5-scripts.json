@@ -1,0 +1,803 @@
+{
+ "_comment": "The sandbox's niete_lp_asset_sources rows (slide scripts, lesson content only) for grade_3_urdu_ch5_seg5 v10card_14Oct, grade_3_urdu_ch5_seg5 v8u-20260816T2311, grade_4_urdu_ch5_seg1 v10card_14Oct, grade_5_general_science_ch1_seg3 sci_fix_q426_29Nov, read 2026-12-09 by .claude/qa/shared/niete_lp_k5_scripts.cjs pull. Seeded into the mock lane's run database by seedScript(). Guard: .claude/qa/shared/test_niete_lp_k5_scripts.js.",
+ "rows": [
+  {
+   "lesson_id": "grade_3_urdu_ch5_seg5",
+   "version_stamp": "v10card_14Oct",
+   "content_hash": "df74cd1a8fea",
+   "verified": "v9_html",
+   "slide_script": {
+    "iDo": {
+     "worked": null,
+     "keyFact": "دیکھیں، “بچہ” کے آخر میں “ہ” ہے۔ جب ایک سے زیادہ بچّے ہوں تو میں “ہ” کو ہٹا کر “ے” لگاتا ہوں: بچے۔ اب “کتاب” کو دیکھیں۔ اس کے آخر میں “ہ” نہیں، اس لیے میں آخر میں “یں” جوڑ دیتا ہوں: کتابیں۔ میں ہر بار پہلے لفظ کا آخری حرف دیکھتا ہوں، پھر فیصلہ کرتا ہوں کہ “ے” لگانا ہے یا “یں”۔",
+     "misconception": null
+    },
+    "goal": "جمع بنانے کے مختلف طریقے ہیں: بعض الفاظ میں آخری 'ہ' کی جگہ 'ے' آتا ہے (بچہ-بچے، بستہ-بستے)، بعض میں 'یں' لگتا ہے (کتاب-کتابیں، بہار-بہاریں)، بعض میں 'ئیں' لگتا ہے (فاختہ-فاختائیں)، اور کچھ خاص الفاظ جمع میں بدلتے ہی نہیں (پھول-پھول)۔",
+    "meta": {
+     "grade": 3,
+     "topic": "واحد اور جمع",
+     "source": "v9_html",
+     "minutes": 40,
+     "subject": "urdu",
+     "adapterV": 2,
+     "language": "ur",
+     "lessonId": "grade_3_urdu_ch5_seg5",
+     "htmlSha256": "073d8391e40f26c44452db0e538ff2024b0ed848c68aec47a1e8a33a0ee8ca14",
+     "chapterTitle": "باب ۵ · جنگل میں بہار آئی",
+     "sloDescriptions": [
+      "جمع بنانے کے مختلف طریقے ہیں: بعض الفاظ میں آخری 'ہ' کی جگہ 'ے' آتا ہے (بچہ-بچے، بستہ-بستے)، بعض میں 'یں' لگتا ہے (کتاب-کتابیں، بہار-بہاریں)، بعض میں 'ئیں' لگتا ہے (فاختہ-فاختائیں)، اور کچھ خاص الفاظ جمع میں بدلتے ہی نہیں (پھول-پھول)۔"
+     ]
+    },
+    "wrap": {
+     "keyFacts": [
+      "واحد — ایک چیز کو ظاہر کرنے والا لفظ، جیسے بچہ، کتاب۔",
+      "جمع — دو یا زیادہ چیزوں کو ظاہر کرنے والا لفظ، جیسے بچے، کتابیں۔",
+      "ے (علامتِ جمع) — ہ کی جگہ ے، جیسے بچہ سے بچے۔",
+      "یں (علامتِ جمع) — آخر میں یں، جیسے کتاب سے کتابیں۔",
+      "ئیں (علامتِ جمع) — بعض مؤنث الفاظ میں ئیں، جیسے فاختہ سے فاختائیں۔",
+      "واحد اور جمع",
+      "کیسے بنائیں"
+     ],
+     "exitOptions": [
+      {
+       "answer": "← درست جواب وہ ہے جس میں طالب علم 'پرندے' لکھے (ہ کو ے سے بدلتے ہوئے) اور جملے میں درست طور پر استعمال کرے، جیسے 'درخت پر تین پرندے بیٹھے ہیں۔'",
+       "prompt": "۱. بورڈ پر تصویر جیسا تصور کریں: ایک درخت پر تین 'پرندہ' بیٹھے ہیں۔ 'پرندہ' کی جمع لکھیں اور ایک جملہ بنائیں۔"
+      }
+     ]
+    },
+    "bloom": "",
+    "youDo": {
+     "problems": [
+      {
+       "n": 1,
+       "answer": "وں والے: بطخوں، کچھووں، پھولوں، شاخوں، پیڑوں، بندروں، ہرنوں، ہاتھیوں۔ اں والے: نظم میں کوئی نہیں۔ یں والے: بہاریں، قطاریں، آبشاریں، ڈاریں، بلبلیں۔ ئیں والے: فاختائیں، خوشبوئیں، گھٹائیں، ہوائیں۔",
+       "prompt": "صفحہ ۴۲، سرگرمی ۱ (۱): نظم (صفحہ ۳۸) میں سے جمع والے الفاظ لکھیں: وں، اں، یں اور ئیں والے۔"
+      },
+      {
+       "n": 2,
+       "answer": "جمع: کتابیں۔ جملہ (نمونہ): 'احمد کے بستے میں تین کتابیں ہیں۔'",
+       "prompt": "احمد کے پاس ایک 'کتاب' ہے۔ اس کی جمع لکھیں اور ایک جملہ بنائیں۔"
+      },
+      {
+       "n": 3,
+       "answer": "جمع: پھول (لفظ نہیں بدلتا)۔ جملہ (نمونہ): 'باغ میں بہت سے پھول کھلے ہیں۔'",
+       "prompt": "صفحہ ۴۲ کی سرگرمی ۲: 'پھول' کی جمع بنا کر جملے میں استعمال کریں۔"
+      },
+      {
+       "n": 4,
+       "answer": "جمع: فاختائیں۔ جملہ (نمونہ): 'درخت پر فاختائیں بیٹھی ہیں۔'",
+       "prompt": "صفحہ ۴۲ کی سرگرمی ۲: 'فاختہ' کی جمع بنا کر جملے میں استعمال کریں۔"
+      },
+      {
+       "n": 5,
+       "answer": "بہار = بہاریں: 'اس سال بہت خوشگوار بہاریں آئیں۔' بستہ = بستے: 'زینب اور فاطمہ کے بستے میز پر رکھے ہیں۔'",
+       "prompt": "صفحہ ۴۲ کی سرگرمی ۲: 'بہار' اور 'بستہ' کی جمع بنا کر جملوں میں استعمال کریں۔"
+      },
+      {
+       "n": 6,
+       "answer": "نمونہ: الف۔ جنگل ہرا بھرا ہو گیا ہے اور بہاریں آ گئی ہیں۔ باقی چار مصرعے اسی طرح سادہ نثر میں لکھیں (کوئی ایک درست نثر نہیں، اپنے الفاظ میں)۔",
+       "prompt": "صفحہ ۴۳ کی 'تخیل کی تختی' سرگرمی: نظم کی سطر 'ہرا بَھرا جَنگل ہُوا آئیں بَہاریں ہیں' کو نثر میں بدلیں۔"
+      }
+     ]
+    },
+    "sloCode": "U-03-GR-04",
+    "sloFull": "جمع بنانے کے مختلف طریقے ہیں: بعض الفاظ میں آخری 'ہ' کی جگہ 'ے' آتا ہے (بچہ-بچے، بستہ-بستے)، بعض میں 'یں' لگتا ہے (کتاب-کتابیں، بہار-بہاریں)، بعض میں 'ئیں' لگتا ہے (فاختہ-فاختائیں)، اور کچھ خاص الفاظ جمع میں بدلتے ہی نہیں (پھول-پھول)۔"
+   }
+  },
+  {
+   "lesson_id": "grade_3_urdu_ch5_seg5",
+   "version_stamp": "v8u-20260816T2311",
+   "content_hash": "9487957bd2df",
+   "verified": "backfill:link",
+   "slide_script": {
+    "iDo": {
+     "cfu": "اگر 'کتاب' کی جمع 'کتابیں' ہے، تو آپ کے خیال میں 'میز' کی جمع کیا ہوگی، اور کیوں؟",
+     "steps": [
+      {
+       "n": 1,
+       "say": "میں ایک چیز کے لیے وا-حِد کہتا ہوں۔ دو یا زیادہ چیزوں کے لیے جَمْع کہتا ہوں۔",
+       "action": "۵ منٹ: ہک کی تصویروں کی طرف اشارہ کریں اور واحد و جمع کی تعریف پڑھیں۔",
+       "sayLocal": "بچّو، ایک ہو تو وا-حِد، اور زیادہ ہوں تو جَمْع۔"
+      },
+      {
+       "n": 2,
+       "say": "میں بَچّہ کا آخری حرف دیکھتا ہوں۔ ہ ہٹا کر ے لگاتا ہوں، اس لیے بَچّے بنتا ہے۔",
+       "action": "بچہ لکھیں اور آخری ہ کو نمایاں کریں۔",
+       "sayLocal": "آخر میں ہ ہے نا؟ ہ ہٹاؤ، ے لگاؤ: بَچّے۔"
+      },
+      {
+       "n": 3,
+       "say": "کِتاب کے آخر میں ہ نہیں ہے، اس لیے میں آخر میں یں جوڑتا ہوں: کِتابیں۔",
+       "action": "کتاب لکھیں اور آخر میں یں شامل کریں۔",
+       "sayLocal": "کِتاب میں ہ نہیں، تو آخر میں یں لگیں گی: کِتابیں۔"
+      }
+     ],
+     "worked": {
+      "work": [
+       "بَسْتہ کے آخر میں ہ ہے۔",
+       "ہ ہٹائیں۔",
+       "آخر میں ے لگائیں۔",
+       "بَسْتہ → بَسْتے"
+      ],
+      "answer": "جَمْع: بَسْتے",
+      "diagram": "",
+      "problem": "بَسْتہ کی جَمْع بنائیں۔"
+     },
+     "keyFact": "جمع میں کبھی ہ کی جگہ ے، کبھی آخر میں یں، اور کبھی ئیں آتا ہے۔",
+     "minutes": 5,
+     "ifStruggle": "استاد دوبارہ کتاب→کتابیں کی مثال بورڈ پر دکھائیں اور کہیں: 'کتاب کے آخر میں کیا ہے؟ کچھ نہیں۔ تو ہم نے کیا لگایا؟ یں۔ اب میز کے آخر میں بھی کچھ نہیں، تو ہم بھی یں لگائیں گے۔'",
+     "teacherSays": "ہر لفظ کا آخری حرف دیکھو، پھر جمع بنانے کا طریقہ چنو۔",
+     "cfuPassSignal": "بچہ کہے: میزیں، کیونکہ میز کے آخر میں ہ نہیں ہے، اس لیے یں لگیں۔",
+     "misconception": {
+      "fix": "ہر لفظ پر رک کر پوچھیں: آخری حرف کیا ہے؟ ہ ہو تو پہلے ہٹانے والا بدلاؤ دکھائیں۔",
+      "why": "کتابیں کا نمونہ یاد رہتا ہے، اس لیے وہ آخری حرف دیکھنا بھول جاتے ہیں۔",
+      "slip": "بچے ہر لفظ کے آخر میں یں لگا دیتے ہیں۔"
+     },
+     "teacherSaysLocal": "پہلے لفظ کا آخری حرف دیکھو، پھر سوچو: ے، یں یا کوئی اور بدلاؤ؟"
+    },
+    "cost": 0.050687,
+    "goal": "واحد اور جمع کو پہچان کر جملوں میں درست استعمال کرنا",
+    "hook": {
+     "board": {
+      "content": "وا-حِد: ایک چیز\nجَمْع: زیادہ چیزیں\nبَچّہ → بَچّے\nکِتاب → کِتابیں\nبَسْتہ → بَسْتے\nفاختہ → فاختائیں\nWORDS: جمع = plural (more than one) | واحد = singular (one thing)",
+      "instruction": "سبق سے پہلے وائٹ بورڈ پر یہ مختصر الفاظ لکھیں۔"
+     },
+     "story": "ماسٹر صاحب کی طرح سوچیے: اسلام آباد کے بازار میں ایک کتاب اور بہت سی کتابیں دیکھیں تو فوراً کیسے جانیں گے کہ لفظ بدلنا ہے؟",
+     "warmUp": {
+      "nextLine": "اب سب مِل کر تینوں جواب بلند آواز سے کہیں۔",
+      "recallOf": "مصوتوں کی چھوٹی آوازیں",
+      "teacherAsks": "وائٹ بورڈ پر مَیل، سار، مار پڑھیں۔ ساتھی کو بتائیں: مَیل کی چھوٹی آواز کیا ہے؟ پھر سار اور مار کی بھی بتائیں۔",
+      "expectedAnswer": "مَیل سے مِل، سار سے سُر، مار سے مُر۔"
+     },
+     "objects": [
+      "وائٹ بورڈ پر ایک اکیلا بچہ اور کئی بچوں کی سادہ تصویر",
+      "وائٹ بورڈ پر ایک کتاب اور کتابوں کا ڈھیر"
+     ],
+     "keyWords": [
+      {
+       "def": "وہ لفظ جو صرف ایک چیز کو ظاہر کرے، جیسے بچہ، کتاب۔",
+       "term": "واحد",
+       "urdu": "singular (one thing)",
+       "syllables": "وا-حِد"
+      },
+      {
+       "def": "وہ لفظ جو دو یا زیادہ چیزوں کو ظاہر کرے، جیسے بچے، کتابیں۔",
+       "term": "جمع",
+       "urdu": "plural (more than one)",
+       "syllables": "جَمْع"
+      },
+      {
+       "def": "جب لفظ کے آخر میں 'ہ' ہو تو جمع بناتے وقت یہ 'ے' بن جاتا ہے، جیسے بچہ سے بچے، بستہ سے بستے۔",
+       "term": "ے (علامتِ جمع)",
+       "urdu": "plural marker 'ay' — replaces final ہ",
+       "syllables": "یے"
+      },
+      {
+       "def": "بعض الفاظ کے آخر میں 'یں' لگانے سے جمع بنتی ہے، جیسے کتاب سے کتابیں، بہار سے بہاریں۔",
+       "term": "یں (علامتِ جمع)",
+       "urdu": "plural marker 'ain' added at the end",
+       "syllables": "یں"
+      },
+      {
+       "def": "جب لفظ 'ہ' سے ختم ہونے والا مؤنث لفظ ہو تو بعض دفعہ 'ئیں' لگتا ہے، جیسے فاختہ سے فاختائیں۔",
+       "term": "ئیں (علامتِ جمع)",
+       "urdu": "plural marker 'aeen' for ہ-ending feminine nouns",
+       "syllables": "ئیں"
+      }
+     ],
+     "conversation": [
+      {
+       "listenFor": "ایک تصویر میں ایک بچہ ہے، دوسری میں ایک سے زیادہ بچے ہیں۔",
+       "teacherAsks": "تصویر میں اکیلا بچہ اور کئی بچے دیکھ کر کیا فرق نظر آتا ہے؟"
+      },
+      {
+       "listenFor": "لفظ کی جمع بنائیں گے۔",
+       "teacherAsks": "اگر چیزیں بڑھ جائیں تو لفظ کو کیسے بدلیں گے؟"
+      }
+     ]
+    },
+    "meta": {
+     "day": 5,
+     "grade": 3,
+     "topic": "طالب علم واحد اور جمع کے فرق کو",
+     "total": 8,
+     "isUrdu": true,
+     "minutes": 30,
+     "subject": "urdu",
+     "comingUp": [
+      {
+       "day": 6,
+       "pages": "",
+       "topic": "طالب علم نظم کے اشعار کو نثر میں تبدیل"
+      },
+      {
+       "day": 7,
+       "pages": "37-43",
+       "topic": "باب کا امتحان (ورک شیٹ)"
+      },
+      {
+       "day": 8,
+       "pages": "37-43",
+       "topic": "باب کا دہرائی سبق"
+      }
+     ],
+     "cpaPhase": "",
+     "lessonId": "grade_3_urdu_ch5_seg5",
+     "materials": [
+      "چاک",
+      "بلیک بورڈ",
+      "درسی کتاب صفحہ ۴۱-۴۳",
+      "وائٹ بورڈ/سلیٹ",
+      "کاغذ کی چند پرچیاں (واحد/جمع کارڈ بنانے کے لیے)"
+     ],
+     "skillType": "qawaid",
+     "sourceFile": "/Users/haroonyasin/Documents/Projects/April 2026/Rumi 10 April 2026/06_Logs & Misc/Reports/Active/Simulation Week - July 2026/ICT/Curriculum Ingestion (Taleemabad K-5)/03_enrichment/grade_3_urdu/grade_3_urdu_ch5_seg5.json",
+     "urduMedium": true,
+     "designNotes": "واحد جمع (ے، س، اں، یں)؛ نظم سے جمع الفاظ نکالنا، جمع بنا کر جملے، واحد جمع کا کھیل۔ ص۴۱ L4 کے ساتھ sub-page split۔ [ELEMENTS: retrieval-warmup, spaced-interleaved-practice]",
+     "durationMin": 30,
+     "chapterTitle": "طالب علم واحد اور جمع کے فرق کو",
+     "journeySoFar": [
+      {
+       "day": 1,
+       "pages": "37",
+       "topic": "متن میں دیے گئے نئے الفاظ کو اپنے ذاتی"
+      },
+      {
+       "day": 2,
+       "pages": "38",
+       "topic": "نظم 'جنگل میں بہار آئی' کو درست تلفظ، آہنگ"
+      },
+      {
+       "day": 3,
+       "pages": "39-40",
+       "topic": "نظم 'جنگل میں بہار آئی' پڑھ کر تفہیمی سوالات"
+      },
+      {
+       "day": 4,
+       "pages": "40-41",
+       "topic": "طالب علم مصوتوں کی چھوٹی آوازوں"
+      }
+     ],
+     "pagesPrinted": [
+      41,
+      42,
+      43
+     ],
+     "teacherGender": "woman",
+     "sloDescriptions": [
+      "واحد جمع (ے، س، اں، یں) میں فرق پہچان سکیں اور استعمال کر سکیں۔"
+     ]
+    },
+    "weDo": {
+     "cfu": "احمد کہتا ہے کہ 'بہار' کی جمع 'بہار' ہی رہے گی، بغیر کسی تبدیلی کے — کیا وہ درست ہے؟ کیوں یا کیوں نہیں؟",
+     "action": "۹ منٹ: صفحہ ۴۲، سرگرمی ۲ کے الفاظ پوری کلاس کے ساتھ حل کریں اور زبانی جملے بنوائیں۔",
+     "minutes": 9,
+     "partner": {
+      "a": "میرے پاس وا-حِد لفظ ___ ہے۔ اِس کی جَمْع کیا ہوگی؟",
+      "b": "اِس کی جَمْع ___ ہے، کیونکہ آخر میں ___ ہے۔",
+      "instruction": "ص۴۳ کے واحد اور جمع کے کھیل میں، جوڑا ایک پرچی سے لفظ پڑھے؛ دوسرا جمع اور وجہ کہے، پھر باری بدلے۔",
+      "teacherRole": "ہر جوڑے کے پاس جائیں۔ سنیں کہ وہ آخری حرف بتا رہے ہیں۔ رکے ہوئے جوڑے کو بچہ اور کتاب کی مثال پڑھوا کر دوبارہ فیصلہ کرائیں۔"
+     },
+     "modelled": {
+      "work": [
+       "فاختہ کے آخر میں ہ ہے۔",
+       "یہ مؤنث پرندے کا نام ہے۔",
+       "ہ کی جگہ ئیں لگائیں۔",
+       "فاختہ → فاختائیں"
+      ],
+      "answer": "جَمْع: فاختائیں؛ درخت پر فاختائیں بیٹھی ہیں۔",
+      "diagram": "",
+      "problem": "ص۴۲ سرگرمی ۲: فاختہ کی جَمْع بنائیں۔"
+     },
+     "strategy": "ہر لفظ پڑھوائیں۔ پوچھیں: آخر میں کیا ہے؟ پھر جمع بنوائیں اور ایک بچے سے جملہ بلوائیں۔ فاختہ پر ہ کی جگہ ئیں کا بدلاؤ واضح کریں۔"
+    },
+    "wrap": {
+     "homework": [
+      "ص۴۳ سرگرمی ۱: الف تا ہ کو نثر میں لکھیں",
+      "ص۴۳ سرگرمی ۱: کہانی میں دو جمع الفاظ لکھیں"
+     ],
+     "keyFacts": [
+      "وا-حِد ایک چیز، جَمْع دو یا زیادہ چیزیں دکھاتا ہے۔",
+      "بعض لفظوں میں ہ کی جگہ ے آتا ہے: بَچّہ → بَچّے۔",
+      "کچھ لفظ یں یا ئیں لیتے ہیں، اور پھول نہیں بدلتا۔"
+     ],
+     "reflection": "کیا بچوں نے پھول کو غیر متبدل جمع کے طور پر درست رکھا؟",
+     "exitOptions": [
+      {
+       "form": "mcq",
+       "answer": "B — پَرِنْدے",
+       "prompt": "پَرِنْدہ کی جَمْع کون سی ہے؟",
+       "choices": [
+        "پَرِنْدہ",
+        "پَرِنْدے",
+        "پَرِنْدہیں",
+        "پَرِنْدائیں"
+       ],
+       "correct": "B",
+       "diagram": "",
+       "howToRun": "سب بچے اپنی کاپی میں صرف درست حرف لکھیں۔ ایک منٹ بعد ہاتھ کے اشارے سے جواب دکھوائیں۔",
+       "promptLocal": "پَرِنْدہ کی جَمْع کون سی ہے؟"
+      },
+      {
+       "form": "short",
+       "answer": "پَرِنْدے؛ درخت پر پَرِنْدے بیٹھے ہیں۔",
+       "prompt": "پَرِنْدہ کی جَمْع لکھ کر ایک جملہ بنائیں۔",
+       "diagram": "",
+       "howToRun": "سب بچے کاپی میں ایک مکمل جملہ لکھیں۔ دو منٹ بعد کاپیاں جمع کریں۔",
+       "promptLocal": "پَرِنْدہ کی جَمْع لکھ کر ایک جملہ بنائیں۔"
+      },
+      {
+       "form": "do",
+       "answer": "پَرِنْدہ → پَرِنْد[ے]",
+       "prompt": "پَرِنْدہ → پَرِنْدے میں لگنے والے حرف کو گول کریں۔",
+       "diagram": "",
+       "howToRun": "یہ جوڑا وائٹ بورڈ پر لکھیں۔ ہر بچہ اپنی کاپی میں صرف لگنے والے حرف پر دائرہ لگائے۔",
+       "promptLocal": "پَرِنْدہ سے پَرِنْدے میں جو حرف لگا ہے، اُس پر گول دائرہ لگاؤ۔"
+      }
+     ],
+     "revisionPanels": null
+    },
+    "bloom": "apply",
+    "youDo": {
+     "ahead": {
+      "coach": "دیکھیں کہ ہر جمع لفظ کے ساتھ جملے کا باقی حصہ بھی درست ہو۔",
+      "answer": "نمونہ: فاختائیں بیٹھی ہیں۔ بَسْتے رکھے ہیں۔ پھول کھلے ہیں۔",
+      "prompt": "فاختہ، بَسْتہ اور پھول سے تین درست جملے بنائیں۔"
+     },
+     "action": "۹ منٹ: بچے اپنی کاپی میں تین سوال خود حل کریں، پھر ایک جملہ خود لکھیں۔",
+     "behind": {
+      "coach": "لفظ کے آخر کے ہ پر انگلی رکھوائیں، پھر ہ کو کاٹ کر ے لکھوائیں۔",
+      "answer": "بَچّے",
+      "prompt": "بَچّہ کی جَمْع لکھیں۔",
+      "diagram": ""
+     },
+     "minutes": 9,
+     "problems": [
+      {
+       "n": 1,
+       "ref": "مسئلہ ۱",
+       "answer": "کِتابیں؛ اَحْمَد کے بَسْتے میں تین کِتابیں ہیں۔",
+       "prompt": "اَحْمَد کے پاس ایک کِتاب ہے۔ اِس کی جَمْع لکھیں اور جملہ بنائیں۔",
+       "source": "مسئلہ ۱",
+       "diagram": ""
+      },
+      {
+       "n": 2,
+       "ref": "ص۴۲ سرگرمی ۲، مسئلہ ۲",
+       "answer": "پھول؛ باغ میں بہت سے پھول کھلے ہیں۔",
+       "prompt": "پھول کی جَمْع لکھیں اور جملہ بنائیں۔",
+       "source": "ص۴۲ سرگرمی ۲، مسئلہ ۲",
+       "diagram": ""
+      },
+      {
+       "n": 3,
+       "ref": "ص۴۲ سرگرمی ۲، مسئلہ ۴",
+       "answer": "بہاریں، بَسْتے؛ اس سال بہاریں آئیں۔ بَسْتے میز پر ہیں۔",
+       "prompt": "بہار اور بَسْتہ کی جَمْع لکھ کر دو جملے بنائیں۔",
+       "source": "ص۴۲ سرگرمی ۲، مسئلہ ۴",
+       "diagram": ""
+      }
+     ]
+    },
+    "_audit": [
+     {
+      "code": "V10-P9h",
+      "where": "wrap.homework[0]",
+      "detail": "homework must be an unattempted BOOK exercise with its question and page number (R10-41): \"ص۴۳ سرگرمی ۱: الف تا ہ کو نثر میں لکھیں\""
+     },
+     {
+      "code": "V10-P9h",
+      "where": "wrap.homework[1]",
+      "detail": "homework must be an unattempted BOOK exercise with its question and page number (R10-41): \"ص۴۳ سرگرمی ۱: کہانی میں دو جمع الفاظ لکھیں\""
+     }
+    ],
+    "sloCode": "U-03-GR-04",
+    "sloFull": "سبق کے اختتام تک طالب علم واحد اور جمع کے فرق کو (ے، وں، اں، یں، ئیں جیسی علامتوں سے) پہچان سکیں گے اور انہیں جملوں میں درست استعمال کر سکیں گے — بلوم کی سطح: اطلاق (Apply)۔",
+    "navLocal": {
+     "journey": [
+      "نئے الفاظ ذاتی ذخیرے میں شامل کرنا",
+      "نظم کو درست تلفظ اور آہنگ سے پڑھنا",
+      "نظم پڑھ کر تفہیمی سوالات کے جواب دینا",
+      "مصوتوں کی چھوٹی آوازیں"
+     ],
+     "comingUp": [
+      "نظم کے اشعار کو نثر میں بدلنا",
+      "باب کا امتحان",
+      "باب کا دہرائی سبق"
+     ],
+     "chapterTitle": "واحد اور جمع کا فرق"
+    },
+    "totalMinutes": 30,
+    "warmUpPeerMove": "۳۰ سیکنڈ ساتھی سے بات، پھر پوری کلاس کا کورل جواب۔",
+    "exitSelfPredict": "انگوٹھا اوپر، درمیان یا نیچے: کیا میں نے آخری حرف دیکھ کر جمع بنائی؟",
+    "exitSuccessCriteria": "آپ کا جواب درست ہے اگر پَرِنْدہ کو پَرِنْدے لکھا اور اسے درست جملے میں استعمال کیا۔"
+   }
+  },
+  {
+   "lesson_id": "grade_4_urdu_ch5_seg1",
+   "version_stamp": "v10card_14Oct",
+   "content_hash": "949aba49ec01",
+   "verified": "v9_html",
+   "slide_script": {
+    "iDo": {
+     "worked": null,
+     "keyFact": "صفحہ ۳۴ کی سرگرمی ۱ دیکھیں — ایک جوڑا کتاب نے نارنجی تیر سے پہلے ہی جوڑ دیا ہے۔ سنیں میں اسے کیسے سوچتا/سوچتی ہوں۔ پہلا ڈبا: لفظ کو ٹکڑوں میں توڑیں — ’ورائٹی‘ اور ’پروگرام‘۔ ’پروگرام‘ ہمیں پہلے سے آتا ہے؛ ’ورائٹی‘ کا مطلب ہے مختلف قسم کی چیزیں۔ دوسرا ڈبا: مکالمے میں دیکھیں — غالب صاحب ’میلے‘ اور ’مل جل کر‘ کام کرنے کی بات کر رہے ہیں، یعنی ایک تقریب جس میں بہت کچھ ہوتا ہے۔ تیسرا ڈبا: فہرست میں ’مختلف قسم کے پروگراموں کا مجموعہ‘ — یہی معنی دونوں ٹکڑوں سے بنتا ہے، اس لیے یہی درست ہے۔",
+     "misconception": null
+    },
+    "goal": "نئے لفظ کا مطلب جاننے کے لیے ہر بار لغت کی ضرورت نہیں ہوتی: لفظ کو ٹکڑوں میں توڑ کر، اور جس جملے میں وہ لفظ آیا ہے اسے دوبارہ پڑھ کر، ہم خود درست معنی کا اندازہ لگا سکتے ہیں — اور پھر دی گئی فہرست سے ملا کر اپنا اندازہ جانچ سکتے ہیں۔",
+    "meta": {
+     "grade": 4,
+     "topic": "نئے الفاظ — معنی کا اندازہ لگانا",
+     "source": "v9_html",
+     "minutes": 40,
+     "subject": "urdu",
+     "adapterV": 2,
+     "language": "ur",
+     "lessonId": "grade_4_urdu_ch5_seg1",
+     "htmlSha256": "5f265b754699c05939a0f2c3558c6552d053eaa5e5d01bbc546f575ff15fd12d",
+     "chapterTitle": "باب ۵ · اپنی مدد آپ کرنا",
+     "sloDescriptions": [
+      "نئے لفظ کا مطلب جاننے کے لیے ہر بار لغت کی ضرورت نہیں ہوتی: لفظ کو ٹکڑوں میں توڑ کر، اور جس جملے میں وہ لفظ آیا ہے اسے دوبارہ پڑھ کر، ہم خود درست معنی کا اندازہ لگا سکتے ہیں — اور پھر دی گئی فہرست سے ملا کر اپنا اندازہ جانچ سکتے ہیں۔"
+     ]
+    },
+    "wrap": {
+     "keyFacts": [
+      "اتحاد — متحد ہونے کی حالت یا عمل",
+      "اتفاق — رائے یا فیصلہ میں ایک دوسرے کے ساتھ موافقت",
+      "ورائٹی پروگرام — مختلف قسم کے پروگراموں کا مجموعہ",
+      "معنی کا سراغ: تین قدم: ۱۔ لفظ کو ٹکڑوں میں توڑیں · ۲۔ مکالمے میں لفظ ڈھونڈ کر پڑھیں · ۳۔ فہرست میں سے ملتا جلتا معنی چنیں",
+      "مثال (کتاب میں پہلے سے جوڑا ہوا): ۵) ورائٹی پروگرام سے الف) مختلف قسم کے پروگراموں کا مجموعہ۔"
+     ],
+     "exitOptions": [
+      {
+       "answer": "← درست جواب میں (۱) ’یکانگت‘ کا مطلب اپنے الفاظ میں ہو: ’سب کا مل کر ایک ہونا / ایک ہونے کی حالت‘؛ اور (۲) جملے کا وہ حصہ ہو جس سے مدد ملی: ’ایک ساتھ کھڑے ہو کر ایک ہی نغمہ پڑھتے ہیں‘۔ صرف پہلا حصہ ہو تو آدھا درست، دونوں ہوں تو مکمل درست۔",
+       "prompt": "۱. لکھنے سے پہلے انگوٹھا اوپر یا نیچے کریں: کیا آپ صحیح لکھ لیں گے؟ استاد یہ نیا جملہ دو بار پڑھیں: ’’صبح کی اسمبلی میں جب پورے اسکول کے بچے ایک ساتھ کھڑے ہو کر ایک ہی نغمہ پڑھتے ہیں تو ہمیں اپنے اسکول کی یکانگت نظر آتی ہے۔‘‘ ہر طالب علم اپنی کاپی پر لکھے: (۱) ’یکانگت‘ کا مطلب اپنے الفاظ میں؛ (۲) جملے کے کس حصے سے یہ مطلب پکڑا۔ جمع کرنے سے پہلے معیار پڑھیں: “درست جواب میں مطلب اور مدد کرنے والا حصہ دونوں ہوں۔”"
+      }
+     ]
+    },
+    "bloom": "",
+    "youDo": {
+     "problems": [
+      {
+       "n": 1,
+       "answer": "ورائٹی پروگرام = مختلف قسم کے پروگراموں کا مجموعہ۔ (کتاب میں ’مثال‘ کے طور پر نارنجی تیر سے پہلے ہی جوڑا ہوا)؛ اتفاق = رائے یا فیصلہ میں ایک دوسرے کے ساتھ موافقت۔ (سبز خانہ: ’ہم خیال ہونا‘)؛ اتحاد = متحد ہونے کی حالت یا عمل۔ (سبز خانہ: ’اکٹھا ہونا‘)؛ یوم = دن کے لیے استعمال ہونے والا لفظ؛ سٹوڈنٹ فنڈ = طلبہ کی مدد کے لیے جمع کی گئی رقم۔ (مکالمے میں ’اکٹھا کرنے کی مہم‘ سے اخذ)",
+       "prompt": "سرگرمی ۱، سوال ۱ (صفحہ ۳۴): ’معنی کا اندازہ لگائیں، الفاظ کو ان کے درست معنی سے ملائیں‘ — الفاظ: اتحاد، اتفاق، یوم، سٹوڈنٹ فنڈ، ورائٹی پروگرام۔"
+      }
+     ]
+    },
+    "sloCode": "U-04-OC-09",
+    "sloFull": "نئے لفظ کا مطلب جاننے کے لیے ہر بار لغت کی ضرورت نہیں ہوتی: لفظ کو ٹکڑوں میں توڑ کر، اور جس جملے میں وہ لفظ آیا ہے اسے دوبارہ پڑھ کر، ہم خود درست معنی کا اندازہ لگا سکتے ہیں — اور پھر دی گئی فہرست سے ملا کر اپنا اندازہ جانچ سکتے ہیں۔"
+   }
+  },
+  {
+   "lesson_id": "grade_5_general_science_ch1_seg3",
+   "version_stamp": "sci_fix_q426_29Nov",
+   "content_hash": "6aa0546b1e0e",
+   "verified": "reprint:build_input",
+   "slide_script": {
+    "iDo": {
+     "cfu": "Ahmed feels a thorn but does not move his foot — which message stage may have failed, and why?",
+     "steps": [
+      {
+       "n": 1,
+       "say": "Here is the message network: the brain (دماغ) is the control centre, the spinal cord (حرام مغز) is the main pathway, and nerves (عصب) branch out to every part of the body.",
+       "action": "Show the p.6 labelled diagram: point to the brain, trace down the spinal cord, then out along the nerve branches.",
+       "sayLocal": "P.6 dekho — dimagh control centre hai, spinal cord main rasta, aur nerves har hisse tak messages le jati hain. Main ungli se poora raasta trace karta/karti hoon."
+      },
+      {
+       "n": 2,
+       "say": "I touch a hot pot. Nerves in my hand rush a warning to my brain. My brain reads danger. A return message races to my arm muscles — my hand moves away.",
+       "action": "Draw a chalk body outline; hold one end of the string near its head and trace it to the hand — a model of a message route, not a real nerve.",
+       "sayLocal": "Main garam pot ko chhoota/chhooti hoon. Haath ki nerves warning dimagh tak le jati hain, dimagh khatra samajhta hai, wapsi ka message muscles tak — haath foran hat jata hai."
+      },
+      {
+       "n": 3,
+       "say": "The string is only a model of the route. The real jobs: nerves carry, the brain interprets, muscles act. That is why the nervous system protects us with a quick reaction.",
+       "action": "Write the three-step sequence on the board: warning carried → brain interprets → action message returns. Children copy only these three steps.",
+       "sayLocal": "String sirf model hai. Asal kaam: nerves message le jati hain, dimagh samajhta hai, muscles kaam karte hain. Isi liye nervous system hamein fauran bachata hai."
+      }
+     ],
+     "worked": {
+      "work": [
+       "Evidence: running, faster breathing",
+       "p.7 route: nose → throat → windpipe → lungs",
+       "Oxygen-rich air in — cells need energy",
+       "Carbon dioxide-rich air breathed out"
+      ],
+      "answer": "The respiratory system moves air in and out to supply oxygen for running.",
+      "diagram": "",
+      "problem": "Bilal runs across the courtyard and breathes faster. Why?"
+     },
+     "keyFact": "The nervous system is a message network: nerves carry, the brain interprets, muscles act.",
+     "minutes": 6,
+     "ifStruggle": "Return to the smaller three-part sequence: hand notices → message travels → muscles move. Let the student point to each arrow while saying the sequence.",
+     "teacherSays": "A warning must travel TO the brain and an action message must travel BACK to the muscles — both trips, or the hand never moves.",
+     "cfuPassSignal": "Names one stage — carrying, interpreting, or acting — and says both trips are needed for movement.",
+     "misconception": {
+      "fix": "Race the string model: trace hand→brain→muscle fast and say 'messages travel faster than a blink — the trip still happens.'",
+      "why": "The reaction feels instant, so a two-way trip to the brain and back seems too slow to be real.",
+      "slip": "Children think the hand 'just knows' to move — the brain seems too far away to be part of a fast pull."
+     },
+     "teacherSaysLocal": "Bachcho, warning dimagh TAK jati hai aur action message wapas muscles tak aata hai — dono safar zaroori hain, warna haath nahi hatega."
+    },
+    "cost": 0,
+    "goal": "Name the nervous, respiratory and skeletal systems and explain the job each does",
+    "hook": {
+     "board": {
+      "content": "System | Evidence we saw | Its job\nRows: Nervous · Respiratory · Skeletal\nbrain (دماغ) = control centre\nnerve (عصب) = message pathway\njoint (جوڑ) = where bones meet and bend\nWORDS: carbon dioxide = کاربن ڈائی آکسائیڈ | oxygen = آکسیجن | nervous system = عصبی نظام",
+      "instruction": "Draw this three-row chart before the lesson; keep the final 'job' column empty until Guided Practice."
+     },
+     "story": "Zainab pulls her hand off a hot pot; Bilal pants after running the courtyard; Zainab stands straight under her schoolbag. Three hidden systems, three different jobs — which does which? Write your three guesses.",
+     "warmUp": {
+      "recallOf": "Last lesson: each body system's job and why it keeps us well",
+      "teacherAsks": "Turn to a partner. Partner A names one body system from our earlier lessons and one job it does; Partner B adds why that job keeps a person healthy. Then swap.",
+      "expectedAnswer": "e.g. digestive breaks food into nutrients for energy; circulatory moves blood to deliver needs."
+     },
+     "objects": [
+      "An empty cooking pot like Zainab's — cool, but treated as hot for the story."
+     ],
+     "keyWords": [
+      {
+       "def": "A communication network made of the brain, spinal cord, and nerves.",
+       "term": "nervous system",
+       "urdu": "عصبی نظام",
+       "syllables": "ner-vous sys-tem"
+      },
+      {
+       "def": "The body system that moves air in and out. It brings in oxygen-rich air and sends out carbon…",
+       "term": "respiratory system",
+       "urdu": "تنفسی نظام",
+       "syllables": "res-pir-a-to-ry sys-tem"
+      },
+      {
+       "def": "The framework of bones, joints, and cartilage that supports the body, protects important organs",
+       "term": "skeletal system",
+       "urdu": "ہڈیوں کا نظام",
+       "syllables": "skel-e-tal sys-tem"
+      },
+      {
+       "def": "A body pathway that carries messages between the brain or spinal cord and other body parts.",
+       "term": "nerve",
+       "urdu": "عصب",
+       "syllables": "nerve"
+      },
+      {
+       "def": "The control centre that receives messages, interprets them, and helps the body decide how to act.",
+       "term": "brain",
+       "urdu": "دماغ",
+       "syllables": "brain"
+      },
+      {
+       "def": "The main message pathway running from the brain down the back",
+       "term": "spinal cord",
+       "urdu": "حرام مغز",
+       "syllables": "spi-nal cord"
+      },
+      {
+       "def": "A part of air that the body needs because cells use it to release energy for living and moving.",
+       "term": "oxygen",
+       "urdu": "آکسیجن",
+       "syllables": "ox-y-gen"
+      },
+      {
+       "def": "A gas the body breathes out after cells have used oxygen while releasing energy.",
+       "term": "carbon dioxide",
+       "urdu": "کاربن ڈائی آکسائیڈ",
+       "syllables": "car-bon di-ox-ide"
+      }
+     ],
+     "conversation": [
+      {
+       "listenFor": "Ideas like nerves, the brain, 'my body told me' — any message-sender counts; pin 'nervous'.",
+       "teacherAsks": "You touch a hot handi at home and your hand jumps back before you even think. What sent the warning?"
+      },
+      {
+       "listenFor": "Faster breathing / panting; guesses like lungs or respiratory system.",
+       "teacherAsks": "After a fast over of street cricket, what changes in your chest — and which system do you guess?"
+      },
+      {
+       "listenFor": "Three system guesses with at least one because-reason in the notebook.",
+       "teacherAsks": "Write three guesses: which system warns, which takes in air, which holds you up — and one reason."
+      }
+     ]
+    },
+    "meta": {
+     "day": 3,
+     "grade": 5,
+     "topic": "Identify the different systems",
+     "total": 9,
+     "isUrdu": true,
+     "minutes": 35,
+     "subject": "general_science",
+     "comingUp": [
+      {
+       "day": 4,
+       "pages": "",
+       "topic": "Explain how the respiratory"
+      },
+      {
+       "day": 5,
+       "pages": "13-15",
+       "topic": "Explain how the respiratory and circulatory systems work together"
+      },
+      {
+       "day": 6,
+       "pages": "16-20",
+       "topic": "Describe how we use our senses"
+      },
+      {
+       "day": 7,
+       "pages": "21-22",
+       "topic": "Describe how we use our senses to receive information, how our brain"
+      },
+      {
+       "day": 8,
+       "pages": "2-22",
+       "topic": "Chapter assessment (worksheet)"
+      },
+      {
+       "day": 9,
+       "pages": "2-22",
+       "topic": "Chapter revision day"
+      }
+     ],
+     "cpaPhase": "",
+     "lessonId": "grade_5_general_science_ch1_seg3",
+     "materials": [
+      "chalk",
+      "board",
+      "textbook pages 6-8",
+      "notebook",
+      "pencil",
+      "one piece of string from a teacher's home or classroom",
+      "paper"
+     ],
+     "skillType": "concept_build",
+     "sourceFile": "/Users/haroonyasin/Documents/Projects/April 2026/Rumi 10 April 2026/06_Logs & Misc/Reports/Active/Simulation Week - July 2026/ICT/Curriculum Ingestion (Taleemabad K-5)/03_enrichment/grade_5_general_science/grade_5_general_science_ch1_seg3.json",
+     "urduMedium": false,
+     "designNotes": "Explain (after the investigation): What's the Science names the major body systems and what each does (nervous, respiratory, skeletal). Scientist Spotlight + Skill Sharpener True/False (p8) is the CFU. ELEMENTS (Stage C to add): cumulative spaced-retrieval warm-up (2-6 min, spirals prior lessons) + exit-ticket CFU.",
+     "durationMin": 35,
+     "chapterTitle": "Identify the different systems",
+     "journeySoFar": [
+      {
+       "day": 1,
+       "pages": "2-3",
+       "topic": "Identify the different systems"
+      },
+      {
+       "day": 2,
+       "pages": "4-5",
+       "topic": "Identify the different systems in the human body and explain what"
+      }
+     ],
+     "pagesPrinted": [
+      6,
+      7,
+      8
+     ],
+     "teacherGender": "man",
+     "sloDescriptions": [
+      "I can identify the different systems in the human body and explain what each system does."
+     ]
+    },
+    "weDo": {
+     "cfu": "Maryam's bones support her — so why do her knees and elbows still bend when she walks?",
+     "action": "Test the hook guesses: Maryam stands upright with her schoolbag while knees and elbows bend; then trace p.7's air route together.",
+     "minutes": 11,
+     "partner": {
+      "a": "I think the ___ system helps here because ___.",
+      "b": "I agree or disagree because the evidence is ___.",
+      "instruction": "p.8 Skill Sharpener True/False: A reads a statement aloud; B says True or False WITH a because-reason; swap each statement.",
+      "teacherRole": "Circulate: 'What is the evidence? What travels, moves in and out, or supports?' Both partners speak before you confirm any answer."
+     },
+     "modelled": {
+      "work": [
+       "Bones are a framework — they support her",
+       "Joints (جوڑ) let elbows and knees bend",
+       "Support + bending = walking and lifting"
+      ],
+      "answer": "The skeletal system supports her body; joints let it move and bend.",
+      "diagram": "",
+      "problem": "Why can Maryam carry her bag upright yet still bend? (p.7)"
+     },
+     "strategy": "Compare predictions with what the class SEES: ask 'what keeps her upright? What bends?' Name skeletal only after the evidence; then trace nose → windpipe → lungs on p.7 and fill the two board rows."
+    },
+    "wrap": {
+     "homework": [
+      "pp.6-8: draw 3 scenes — warning move, breathing, body support",
+      "Under each, write the system + one because-sentence (see p.8)"
+     ],
+     "keyFacts": [
+      "Nervous sends messages; respiratory moves air for oxygen; skeletal supports and moves.",
+      "Every fast reaction is a round trip: warning in, decision, action message out.",
+      "Body systems are a team: messages, support and breathing work together."
+     ],
+     "reflection": "Did students explain a mechanism with 'because', or only name systems? Reteach the three-arrow board model to anyone who cannot.",
+     "exitOptions": [
+      {
+       "form": "short",
+       "answer": "Respiratory — it moves air in and out to bring oxygen for the climb.",
+       "prompt": "Sana climbs the school stairs and begins breathing faster. Which system is helping most, and why?",
+       "diagram": "",
+       "howToRun": "Whole class writes in copies, 1-2 minutes; read the success criteria aloud first.",
+       "promptLocal": "Sana seerhiyan charhti hai aur saans tez ho jati hai. Kaunsa system sab se zyada madad kar raha hai? Kyun?"
+      },
+      {
+       "form": "mcq",
+       "answer": "A — Nervous system",
+       "prompt": "Ali touches a hot cup and pulls his hand back at once. Which system sent the warning and action messages?",
+       "choices": [
+        "Nervous system",
+        "Skeletal system",
+        "Respiratory system",
+        "Digestive system"
+       ],
+       "correct": "A",
+       "diagram": "",
+       "howToRun": "Read aloud; on a count of three everyone shows A, B, C or D on their fingers.",
+       "promptLocal": "Ali garam cup chhoo kar haath foran hata leta hai. Kaunse system ne warning aur action messages bheje?"
+      },
+      {
+       "form": "do",
+       "answer": "Skeletal system — bones support; joints let knees bend.",
+       "prompt": "Stand up from the floor like Rabia, bend your knees once, and name the system that supports and bends you.",
+       "diagram": "",
+       "howToRun": "Rows stand one at a time, do the move, and say the system name together.",
+       "promptLocal": "Rabia ki tarah khare ho kar ghutne moro aur batao kaunsa system support aur bending deta hai."
+      }
+     ],
+     "revisionPanels": null
+    },
+    "bloom": "understand",
+    "youDo": {
+     "ahead": {
+      "coach": "Look for two DIFFERENT jobs, not two names; push: which system acted first, and how do you know?",
+      "answer": "Nervous carries the sound's messages; skeletal supports her as joints move.",
+      "prompt": "Fatima hears the bell, stands up and walks to assembly. Name TWO systems at work and the different job each does."
+     },
+     "action": "Alone, each child solves the three notebook problems: name the system doing the main job AND add a because-sentence explaining it.",
+     "behind": {
+      "coach": "One card at a time (message travels / air moves / bones support); child points, says it aloud, then writes that one line.",
+      "answer": "The nervous system helps because it carries messages.",
+      "prompt": "One job card: 'message travels'. Point to the matching board row and finish aloud, then write: 'The ___ system helps because ___.'",
+      "diagram": ""
+     },
+     "minutes": 11,
+     "problems": [
+      {
+       "n": 1,
+       "ref": "board",
+       "answer": "Muscular and skeletal — muscles pull, bones support his arm and the elbow joint lets it bend.",
+       "prompt": "Ahmed bends his elbow to lift his notebook from the floor. Which system does the main job, and why?",
+       "source": "board",
+       "diagram": ""
+      },
+      {
+       "n": 2,
+       "ref": "board",
+       "answer": "Nervous — warning to brain, brain interprets, action message back to muscles.",
+       "prompt": "Hira steps on a thorn and quickly lifts her foot. Which system does the main job? Give the message sequence.",
+       "source": "board",
+       "diagram": ""
+      },
+      {
+       "n": 3,
+       "ref": "board",
+       "answer": "Respiratory — moves oxygen-rich air in for energy; carbon dioxide goes out.",
+       "prompt": "Usman runs to assembly and breathes faster. Which system does the main job, and why does his breathing change?",
+       "source": "board",
+       "diagram": ""
+      }
+     ]
+    },
+    "sloCode": "S-05-LS-01",
+    "sloFull": "By the end of the lesson, students will identify the different systems in the human body and explain what each system does.",
+    "navLocal": null,
+    "totalMinutes": 35,
+    "warmUpPeerMove": "A names a system and job, B adds why it keeps us healthy, swap; thumbs-up to close.",
+    "exitSelfPredict": "Draw ☺ or ☹ in your notebook first: will you get it right?",
+    "exitSuccessCriteria": "You have it if you named the right system AND wrote one because-sentence: air for oxygen, messages travel, or bones support."
+   }
+  }
+ ]
+}

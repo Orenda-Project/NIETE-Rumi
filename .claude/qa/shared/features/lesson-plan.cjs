@@ -633,19 +633,13 @@ async function runNew({ api, rec, sleep, want, openLP, waitFresh }) {
   //    teacher on the run's database — ../lp-quiz-offer-case.cjs. Recorded through NAMES there: rec('L100' rec('L101'
   //    rec('L102' rec('L104' rec('L105' rec('L107' rec('L108' rec('L109' rec('L110' rec('L111' rec('L112' rec('L113'
   //    rec('L114' rec('L115' rec('L116' rec('L117' rec('L120' rec('L123' rec('L124' rec('L126' rec('L127' rec('L128'
-  await require('../lp-quiz-offer-case.cjs').run({ api, rec, sleep, want, ids: ['L100', 'L101', 'L102', 'L104', 'L105', 'L107', 'L108', 'L109', 'L110', 'L111', 'L112', 'L113', 'L114', 'L115', 'L116', 'L117', 'L120', 'L123', 'L124', 'L126', 'L127', 'L128'] });
+  //    and, on the sandbox's own Urdu and Science slide scripts (bd-kbo9h0.31.29, niete_lp_k5_scripts.cjs):
+  //    rec('L106' rec('L118' rec('L119' rec('L121' rec('L122' rec('L125'
+  await require('../lp-quiz-offer-case.cjs').run({ api, rec, sleep, want, ids: ['L100', 'L101', 'L102', 'L104', 'L105', 'L107', 'L108', 'L109', 'L110', 'L111', 'L112', 'L113', 'L114', 'L115', 'L116', 'L117', 'L120', 'L123', 'L124', 'L126', 'L127', 'L128', 'L106', 'L118', 'L119', 'L121', 'L122', 'L125'] });
   // What the lane cannot give these, named (bd-kbo9h0.31.23): no "not promoted" — the promote step decides promotion.
-  const NOURDU = 'the lane seed holds K-5 slide scripts for maths lessons only (niete_lp_asset_sources: Grade 1, 3, 4 and 5 Maths) — no Urdu or Science script, so no Urdu or Science lesson can be made into a quiz here';
-  const AUTHOR = 'the LP-born quiz is written by the LLM quiz author on the worker (transcript-quiz-generate digest + author + key check); the lane\'s cassettes hold no recording for an lp_v8 quiz on these lessons, and recording one is a paid live call';
   // L99: rec('L99' through ASK_NAMES in ../lp-quiz-offer-case.cjs (runAsk)
   await require('../lp-quiz-offer-case.cjs').runAsk({ api, rec, sleep, want: (...x) => x.includes('L99') && want('L99') });
   if (want('L103')) rec('L103', 'A lesson read in the teacher app shows the received tick on both lesson lists', 'BLOCKED', { reason: 'the second list is the teacher app\'s (the portal, React SPA), which the mock lane does not serve; the web lane (.claude/qa/web) drives the portal' }, 0);
-  if (want('L106')) rec('L106', "A teacher in the A/B trial's August group is quizzed on the August plan the app showed them", 'BLOCKED', { reason: 'needs the August (ch 3-8) lesson assets and their slide scripts for a Grade 1-5 chapter in the lane seed (lp-ab-ch310 pickAsset); the seed keeps scripts for ten maths lessons, none an August version' }, 0);
-  if (want('L118')) rec('L118', "The quiz language question gives examples of English terms that fit the lesson's subject", 'BLOCKED', { reason: NOURDU + ' (the Given is a Grade 5 Science lesson)' }, 0);
-  if (want('L119')) rec('L119', 'Urdu and Islamiyat lessons are not asked the quiz language', 'BLOCKED', { reason: NOURDU + ' (the Given is a Grade 4 Urdu lesson), and the quiz written in Urdu needs the LLM author: ' + AUTHOR }, 0);
-  if (want('L121')) rec('L121', "An Urdu LP-born quiz is called by the lesson's own name, never a clipped sentence", 'BLOCKED', { reason: NOURDU + ' (the Given is Grade 3 Urdu "واحد اور جمع"); ' + AUTHOR }, 0);
-  if (want('L122')) rec('L122', 'The PDF of an LP-born quiz says planned, never taught', 'BLOCKED', { reason: NOURDU + ' (the Given is a Grade 3 Urdu lesson); ' + AUTHOR }, 0);
-  if (want('L125')) rec('L125', "A quiz never keys the lesson's own misconception as correct", 'BLOCKED', { reason: NOURDU + ' (the Given is Grade 3 Urdu "واحد اور جمع"); ' + AUTHOR }, 0);
   const PICS = 'quiz_author_gates_v2 picture questions are drawn by the LLM quiz author from a 6-12 lesson\'s diagram specs on the worker; the lane has no cassette for a 6-12 quiz author run and no 6-12 lesson with a diagram in its seed (seed-keep.json: Grade 6 and six single segments)';
   if (want('L141')) rec('L141', "A Grades 6-12 quiz can draw the lesson's own diagram", 'BLOCKED', { reason: PICS }, 0);
   if (want('L142')) rec('L142', 'Pictures a child cannot tell apart are never shipped', 'BLOCKED', { reason: PICS }, 0);

@@ -354,9 +354,9 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
     + 'call and needs an operator go (cassettes are replay-only on this lane)';
   if (want('LANG25')) blocked('LANG25', "A spoken question is answered with a voice message the teacher can speed up, in the teacher's language", NOVOICE.replace('%s', 'asking a teaching question'));
   if (want('LANG26')) blocked('LANG26', 'Saying "switch to Urdu" in a voice note switches the language, and the confirmation is itself an Urdu voice message', NOVOICE.replace('%s', 'saying "switch to Urdu"'));
-  const AUTHOR = 'the quiz is written by the LLM quiz author on the worker before any hand-off or caption exists; on this lane that generation misses its cassette (LANG36, run 20261203-093440: QUIZ_FLOW:NO_FRESH_CTA on every leg) and recording it is a paid live call';
-  if (want('LANG27')) blocked('LANG27', 'An Urdu line that opens with a name in English letters still reads right to left', AUTHOR + ' (the line is the forwarded message the hand-off writes)');
-  if (want('LANG28')) blocked('LANG28', 'The "try it yourself" line in my quiz caption is in my language', AUTHOR + ' (the caption rides the quiz PDF the hand-off sends)');
+  // LANG27 / LANG28: rec('LANG27' rec('LANG28' through ../lp-quiz-offer-case.cjs (NAMES): a real quiz made from the sandbox's
+  // own Grade 3 Urdu slide script (niete_lp_k5_scripts.cjs) by the worker's LLM author, replayed from the cassettes (bd-kbo9h0.31.29)
+  if (want('LANG27', 'LANG28')) await require('../lp-quiz-offer-case.cjs').run({ api, rec, sleep, want: (...x) => x.some((i) => ['LANG27', 'LANG28'].includes(i) && want(i)), ids: ['LANG27', 'LANG28'] });
   if (want('LANG30')) await lang30({ api, rec });
   // LANG32 / LANG34 / LANG33: rec('LANG32' rec('LANG33' rec('LANG34' through ../lp-quiz-offer-case.cjs (ASK_NAMES, NAMES)
   if (want('LANG32')) await require('../lp-quiz-offer-case.cjs').runAsk({ api, rec, sleep, want: (...x) => x.includes('LANG32') });

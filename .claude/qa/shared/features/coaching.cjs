@@ -778,19 +778,14 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   VR('COA110', 'With later visits switched off, a teacher who already got a clip gets no other');
   // bd-7g913e: was a second @COA72 (two scenarios shared the id); driven since bd-kbo9h0.31.1.
   if (want('COA96')) { if (DEEP) await driveLpListRow({ api, rec, sleep }); else rec('COA96', 'The lesson-plan list says a photo, a PDF, or typing the plan all work', 'SKIP', { why: '@wip/@draft — run with DEEP=1' }, 0); }
-  // bd-v0toag.100.8: the thing to try per grade+subject, held till done, judged on the ask. Not drivable on this lane yet
-  // (bd-kbo9h0.31.1 looked): the lane's only classroom recordings are one Grade 4-5 maths lesson (hameeda_*.m4a, "Types of
-  // Fractions"), so no Grade 2 English recording exists to give, keep or clear a Grade 2 English thing to try; and the
-  // caption half needs a plan of a CHOSEN grade and subject delivered through the lesson-plan Flow with the driver in v10
-  // group C/D (app_settings.ab_v10_enabled + a niete_coaching_ab_assignment row for her school), which this driver does not
-  // walk. Units: tests/coaching/thing-to-try{,-scope,-judge,-pick}.test.js, tests/portal/bd-v0toag.8-thing-to-try{,-step}.test.js.
-  const TTT_NEEDS = { recording: 'a Grade 2 English classroom recording fixture (the lane has one Grade 4-5 maths lesson only)',
-    caption: 'a Grade 2 English / Grade 5 English / Grade 2 Maths plan requested through the lesson-plan Flow with the driver in v10 group C or D (ab_v10_enabled + niete_coaching_ab_assignment), not walked by this driver' };
-  rec('COA97', 'The thing to try shows only on plans of its own grade and subject', 'BLOCKED', { reason: 'needs ' + TTT_NEEDS.recording + ' to give the thing to try, and ' + TTT_NEEDS.caption }, 0);
-  rec('COA98', 'The thing to try stays on my plans until a recording shows I did it', 'BLOCKED', { reason: 'needs two Grade 2 English recordings (the ask not done, then done); ' + TTT_NEEDS.recording }, 0);
-  rec('COA99', 'A recording in another subject or grade leaves my thing to try alone', 'BLOCKED', { reason: 'needs a Grade 2 English thing to try from ' + TTT_NEEDS.recording + ', a Grade 5 English recording, and ' + TTT_NEEDS.caption }, 0);
-  rec('COA100', 'The ask itself is judged, not a move that shares its practice', 'BLOCKED', { reason: 'needs a second recording of the SAME grade and subject as the one that set the ask, judged by thing-to-try-judge; ' + TTT_NEEDS.recording + ' (the fixture recording cannot be its own follow-up: the same audio is answered with the report already made)' }, 0);
-  rec('COA101', 'Outside groups C and D nothing about the thing to try changes', 'BLOCKED', { reason: 'needs the caption and "Quick reminder" compared with and without a v10 A/B (or undrawn) assignment, i.e. ' + TTT_NEEDS.caption }, 0);
+  // bd-v0toag.100.8: the thing to try per grade+subject, held till done, judged on the ask — driven in coaching-ext block F
+  // (bd-kbo9h0.31.29): SYNTHETIC Grade 2 / Grade 5 English recordings graded against the sandbox's own plans, the driver's
+  // school drawn into a v10 group on the run's own database, plans requested through the lesson-plan Flow.
+  E('COA97', 'The thing to try shows only on plans of its own grade and subject');
+  E('COA98', 'The thing to try stays on my plans until a recording shows I did it');
+  E('COA99', 'A recording in another subject or grade leaves my thing to try alone');
+  E('COA100', 'The ask itself is judged, not a move that shares its practice');
+  E('COA101', 'Outside groups C and D nothing about the thing to try changes');
 
   // ── bd-q8wt5e.6.3: COA142–COA145 ──
   if (want('COA142')) await drivePhotoBurst({ api, rec, sleep });

@@ -689,7 +689,15 @@ exports.run = async ({ api, rec, want = () => true }) => {
                 if (!tot) rb('OBS31', h31 && h31.ok ? 'the re-rendered report draws no "marks / max" under its headline' : 'the report could not be re-rendered as text: ' + JSON.stringify(ev31.heroErr || 'no session id on the Send now button').slice(0, 200), ev31);
                 else if (tot.max === 104) rr('OBS31', false, ev31);
                 else if (tot.max === 148) rr('OBS31', true, ev31);
-                else rb('OBS31', 'the Given is not met: the report draws ' + tot.marks + '/' + tot.max + ' — its maximum is the marks of the indicators this observation scored (analysis_data.scores.overall_max_marks ' + ev31.overall_max_marks + ', framework ' + ev31.framework + '); the lane\'s fixture lesson leaves most of the 37 indicators unscored (Section B unmeasured, the rest not evidenced), so a report of all 37 (max 148) is not made here. Neither the stale 104 nor 148 is drawn', ev31);
+                else {
+                  // bd-kbo9h0.31.29: the Given names a FICO of 37 indicators on 1–4 (max 148). Read what the bot's own framework is
+                  // NOW (fico-framework getScoringConstants): if it is not that, no observation can meet the Given — a spec decision.
+                  let fw = null; try { const { domains, ...k } = require(require('path').resolve(__dirname, '..', '..', '..', '..', 'bot', 'shared', 'services', 'coaching', 'frameworks', 'fico-framework.js')).getScoringConstants(); fw = k; } catch (_) { /* below */ }
+                  const stale = fw && (fw.totalIndicators !== 37 || fw.maxMarks !== 148);
+                  rb('OBS31', stale
+                    ? 'the Given cannot be met: the FICO framework the bot scores with has ' + fw.totalIndicators + ' indicators on a 0–' + fw.scaleMax + ' scale, max ' + fw.maxMarks + ' (fico-framework getScoringConstants), not 37 on 1–4 / 148 — the spec describes a framework the product no longer has (spec decision). This report draws ' + tot.marks + '/' + tot.max + ', the marks of the indicators this observation scored (overall_max_marks ' + ev31.overall_max_marks + '); neither 104 nor 148'
+                    : 'the Given is not met: the report draws ' + tot.marks + '/' + tot.max + ' — its maximum is the marks of the indicators this observation scored (analysis_data.scores.overall_max_marks ' + ev31.overall_max_marks + ', framework ' + ev31.framework + '); the lane\'s fixture lesson leaves most of the 37 indicators unscored (Section B unmeasured, the rest not evidenced), so a report of all 37 (max 148) is not made here. Neither the stale 104 nor 148 is drawn', { ...ev31, frameworkNow: fw });
+                }
               }
             }
             notReached(['OBS11', 'OBS12', 'OBS18', 'OBS31'], 'no "Send report" button after the debrief feedback: ' + JSON.stringify(after10.map(brief)).slice(0, 300));
