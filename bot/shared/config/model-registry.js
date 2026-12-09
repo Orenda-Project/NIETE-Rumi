@@ -250,6 +250,11 @@ const JOBS = {
   // through completeJson's `job` option. gpt-4.1-mini is the model the 4,760-session dry run measured.
   // bd-lk7e3f.32.1 (v87): OpenAI retires gpt-4.1-mini on 14 Jan 2027; gpt-6-luna answered all 14 checks as gpt-4.1-mini did.
   'coaching.classCheck': { env: null, default: 'gpt-6-luna', site: 'shared/services/coaching/portal-class-check.js' },
+  // bd-k10vyi (queue #423): who is the coach in a debrief, named from what is said, behind app_settings debrief_role_pass.
+  // gpt-6-luna with the always-guess prompt named the coach right in 39 of 40 (the word-count rule 16 of 40, 15 swapped);
+  // Claude Haiku 5.5 behind it did the same, 39 of 40. Both ran through completeJson's `job` option.
+  'coaching.debriefRolePass': { env: null, default: 'gpt-6-luna', site: 'shared/services/observe/debrief-role-pass.js' },
+  'coaching.debriefRolePassFallback': { env: null, default: 'anthropic/claude-haiku-5.5', site: 'shared/services/observe/debrief-role-pass.js' },
   // bd-gzfdu9: the training-video picker (one call per coaching report, behind VIDEO_RECO_ENABLED), through
   // completeJson's `job` option under its own name, so it can be moved or priced apart from the other consumers.
   // `reasoning`: a 6-way choice with a fixed quote needs no long hidden reasoning (evals 18:47Z: 2,000–2,800 tokens, 22–33 s at the default).
@@ -479,6 +484,8 @@ const JSON_REPAIRED_BY_CALLER = Object.freeze({
   'observe2.moments': 'whole',           // gpt5-mini.service.js completeJson: _safeJsonParse(content)
   'coaching.classCheck': 'whole',        // gpt5-mini.service.js completeJson: _safeJsonParse(content)
   'coaching.videoReco': 'whole',         // gpt5-mini.service.js completeJson: _safeJsonParse(content) (bd-gzfdu9)
+  'coaching.debriefRolePass': 'whole',          // gpt5-mini.service.js completeJson: _safeJsonParse(content) (bd-k10vyi)
+  'coaching.debriefRolePassFallback': 'whole',  // same (bd-k10vyi)
   'coaching.questionRouter': 'whole',    // gpt5-mini.service.js _generateReflectiveQuestionV12: _safeJsonParse(content)
   'coaching.reflectiveCorpus': 'whole',  // gpt5-mini.service.js extractReflectiveCorpus: _safeJsonParse(content)
   'lp.extractUpload': 'whole',           // coaching/fidelity/lp-upload-extractor.js safeJsonParse
