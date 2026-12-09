@@ -42,6 +42,8 @@ export function useSaSwitches(enabled: boolean | null): SaSwitches {
           rdfMicCheck: s.rdfMicCheck === true,
           // round 28, O-115: the mic check's pass needs a level above the floor
           r28MicUnknown: s.r28MicUnknown === true,
+          // the engine's 'stream' verdict; on an iPhone in WhatsApp, Get ready offers Copy link / Open in Safari
+          voiceStream: s.voiceStream === true,
         });
       })
       .catch(() => { /* off */ });

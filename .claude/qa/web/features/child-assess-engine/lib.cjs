@@ -121,7 +121,8 @@ async function phone(runnerPage, ctx, opts, fn) {
   const browser = await type.launch({ headless: !ctx.headed, args });
   const restore = {};
   try {
-    const context = await browser.newContext({ viewport: opts.viewport || { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    // opts.context: more of the phone's own context (a user agent, serviceWorkers: 'block' for an in-app browser that has none)
+    const context = await browser.newContext({ viewport: opts.viewport || { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, ...(opts.context || {}) });
     if (mic) await context.grantPermissions(['microphone'], { origin: ctx.baseUrl });
     if (opts.init) await context.addInitScript(opts.init);
     const page = await context.newPage();

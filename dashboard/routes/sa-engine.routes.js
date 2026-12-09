@@ -32,6 +32,12 @@
  * sa_letters_plain_hamza (app_settings, OFF by default): ON, the other Urdu letter activities show plain waw / ye for
  * waw-hamza / ye-hamza. Both applied after the content switches (bot/shared/services/child-test/sa/letter-lists.js).
  * OFF, or a failed read, the battery is served exactly as before.
+ *
+ * Switch sa_voice_stream (app_settings, OFF by default): ON, the battery carries battery.ui.voice_stream = true, applied
+ * after the content switches (withVoiceStream): a phone that keeps no clips (WhatsApp's browser on an iPhone gives the page
+ * no service worker) or did not keep them all, while online, plays them by their URL when one clip really loads, so the
+ * child starts (sa-offline.js prepareSession's 'stream' verdict; device_ready says why). OFF, or a failed read, the battery
+ * is served exactly as before.
  */
 const fs = require('fs');
 const path = require('path');
@@ -48,6 +54,7 @@ const VOICE_V4_KEY = 'sa_voice_v4';
 const LETTER_LISTS_KEY = 'sa_letter_lists_v1';
 const PLAIN_HAMZA_KEY = 'sa_letters_plain_hamza';
 const SWITCH_HOLD_KEY = 'sa_r8_switch_hold';
+const VOICE_STREAM_KEY = 'sa_voice_stream';
 const DIR = path.join(__dirname, '..', 'sa');
 // The content lane's battery files (sa.<form>.<lang>.json), served by name at /sa/batteries/<name>.
 const BATTERIES = path.join(__dirname, '..', '..', 'bot', 'shared', 'data', 'child-test', 'sa');
@@ -90,6 +97,12 @@ function tashdeedTakes(dir = path.join(DIR, 'v3', 'ur')) {
   try { return new Set(fs.readdirSync(dir).filter((n) => /^[0-9a-f]{12}\.mp3$/.test(n))); } catch (_) { return new Set(); }
 }
 
+/** sa_voice_stream ON: the battery with battery.ui.voice_stream = true (a new object; its input is never changed). */
+function withVoiceStream(battery) {
+  if (!battery || typeof battery !== 'object') return battery;
+  return { ...battery, ui: { ...(battery.ui || {}), voice_stream: true } };
+}
+
 /** The sandbox's dev tools: both variables, exactly 'sandbox'. Never on any other service. */
 function devToolsOn(env = process.env) {
   return Boolean(env) && env.SA_DEV_TOOLS === 'sandbox' && env.RAILWAY_ENVIRONMENT_NAME === 'sandbox';
@@ -127,6 +140,7 @@ function buildSaEngineRouter({ flag, on: reader = flag(KEY), practiceAllMaths: p
   voiceV4: v4Reader = flag(VOICE_V4_KEY),
   letterLists: letterListsReader = flag(LETTER_LISTS_KEY),
   plainHamza: plainHamzaReader = flag(PLAIN_HAMZA_KEY),
+  voiceStream: streamReader = flag(VOICE_STREAM_KEY),
   holdMs, now, env, ...r7bReaders }, { holdOn, made }) {
   const router = express.Router();
   // The switch as routes/sa-switch.js reads it: the first request waits for the first read, and a failed read after an
@@ -155,13 +169,14 @@ function buildSaEngineRouter({ flag, on: reader = flag(KEY), practiceAllMaths: p
   const voiceV4 = steady(safe(v4Reader), hold);
   const letterLists = steady(safe(letterListsReader), hold);
   const plainHamza = steady(safe(plainHamzaReader), hold);
+  const voiceStream = steady(safe(streamReader), hold);
   const switchHold = steady(holdOn, hold);
   const takes = tashdeedTakes();
   // Round 7b (sa-battery-switches.js): one switch per item, read the same way; a reader passed in wins (tests).
   const r7b = Object.fromEntries(R7B.map((k) => [k, steady(safe(r7bReaders[k] || flag(SWITCHES[k], MATCH[k])), hold)]));
   router.use('/sa', switchHold.warm(), on.warm(), practiceAllMaths.warm(), passageRotation.warm(), voiceV2.warm(), oneAtATime.warm(), passagePunct.warm(), rdfManual.warm(),
     rdfW3Forms.warm(), voiceGateV2.warm(), compAllQuestions.warm(), cellPace.warm(), sectionRecording.warm(), coachLastWord.warm(), cellNextOnly.warm(),
-    autoChildLastWord.warm(), appAsks.warm(), urFit.warm(), autoNoLastWord.warm(), voiceTashdeed.warm(), voiceV4.warm(), letterLists.warm(), plainHamza.warm(), ...R7B.map((k) => r7b[k].warm()));
+    autoChildLastWord.warm(), appAsks.warm(), urFit.warm(), autoNoLastWord.warm(), voiceTashdeed.warm(), voiceV4.warm(), letterLists.warm(), plainHamza.warm(), voiceStream.warm(), ...R7B.map((k) => r7b[k].warm()));
   const files = express.static(DIR, {
     index: false,
     dotfiles: 'ignore',
@@ -213,6 +228,8 @@ function buildSaEngineRouter({ flag, on: reader = flag(KEY), practiceAllMaths: p
       // the letter-name lists and plain waw / ye: each ON only on a real true; OFF, `out` is the battery above as it is
       if (letterLists() === true) out = withLetterLists(out);
       if (plainHamza() === true) out = withPlainHamza(out);
+      // sa_voice_stream: a phone with no clips kept may stream them (the 'stream' verdict); OFF, `out` as it is
+      if (voiceStream() === true) out = withVoiceStream(out);
       let v4 = false;
       try { v4 = voiceV4() === true; } catch (_) { v4 = false; }
       if (v4) return res.type('json').send(JSON.stringify(out).replace(/"sa\/v1\/(en|ur)\//g, '"sa/v4/$1/'));
@@ -257,4 +274,5 @@ function createSaEngineRouter(opts = {}) {
   return buildSaEngineRouter({ ...opts, flag }, { holdOn, made });
 }
 
-module.exports = { KEY, SWITCH_HOLD_KEY, VOICE_V2_KEY, VOICE_TASHDEED_KEY, VOICE_V4_KEY, LETTER_LISTS_KEY, PLAIN_HAMZA_KEY, createSaEngineRouter, devToolsOn };
+module.exports = { KEY, SWITCH_HOLD_KEY, VOICE_V2_KEY, VOICE_TASHDEED_KEY, VOICE_V4_KEY, LETTER_LISTS_KEY, PLAIN_HAMZA_KEY, VOICE_STREAM_KEY,
+  withVoiceStream, createSaEngineRouter, devToolsOn };
