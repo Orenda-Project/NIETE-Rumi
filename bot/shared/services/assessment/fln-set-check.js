@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Pure validator for the FLN placement data (TASK-399, bd-zf49au): placement forms, practice pieces, word
+ * Pure validator for the FLN placement data: placement forms, practice pieces, word
  * lists and the numeracy mock. Strings in, problem strings out ('<where> <code>[:<detail>]'); an empty list
  * means the file is clean. The Urdu text rules live in fln-set-check.urdu.js. No I/O: the caller loads the
  * files and, when it can, the exposure blocklist.

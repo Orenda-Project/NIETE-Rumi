@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Spec 9.8 checks of the FLN set validator (TASK-399, bd-zf49au). Pure: strings in, problem codes out;
+ * Spec 9.8 checks of the FLN set validator. Pure: strings in, problem codes out;
  * fln-set-check.js decides where each applies and prefixes the location.
  *   r4PairProblems       U2: two adjacent letters in an Urdu R4 row, joined in reading order, must not spell a
  *                        word (spec 10.1: a child reads first-then-next; both directions has no valid order).

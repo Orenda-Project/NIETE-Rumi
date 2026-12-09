@@ -1,6 +1,6 @@
 'use strict';
 /**
- * FLN fixed sets (TASK-399, bd-zf49au): the pure side of serving a pre-built placement round as the donor of an
+ * FLN fixed sets: the pure side of serving a pre-built placement round as the donor of an
  * assessment request. A round pack is built only from reviewed sets (review.checked_by non-empty); anything short
  * of a full round is null, never a substitute. No model, no network; the only I/O is the injectable loader.
  */

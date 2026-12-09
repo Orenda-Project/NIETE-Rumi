@@ -1,5 +1,5 @@
 /**
- * TASK-399 (bd-zf49au): the FLN teacher sheet and child card.
+ * The FLN teacher sheet and child card.
  *
  * A wrapper round the engine's oral sheet (fde-oral-sheet), which stays exactly as it is. For a part that names
  * an FLN cardClass it adds the filled teacher script once, above the tasks, and puts the card style and a lang

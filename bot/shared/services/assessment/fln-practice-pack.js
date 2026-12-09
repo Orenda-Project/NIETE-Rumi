@@ -1,6 +1,6 @@
 'use strict';
 /**
- * FLN practice pack (TASK-399, bd-zf49au): a practice file (8 pieces, 2 per rung) as one oral-shaped examJson,
+ * FLN practice pack: a practice file (8 pieces, 2 per rung) as one oral-shaped examJson,
  * one task per piece, labelled by group colour only (a child or a printed page never sees a rung name).
  * Only reviewed pieces are served; none reviewed is null. Pure apart from the injectable loader.
  */

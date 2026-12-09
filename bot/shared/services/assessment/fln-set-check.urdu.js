@@ -1,6 +1,6 @@
 'use strict';
 /**
- * The Urdu text rules of the FLN set validator (TASK-399, bd-zf49au): SPEC-urdu-text U3 and U6 (shipped text
+ * The Urdu text rules of the FLN set validator: SPEC-urdu-text U3 and U6 (shipped text
  * must already be clean), the exposure normalisation (U6), and the Urdu maths paper rules (SPEC-numeracy F5a).
  * Pure: strings in, problem strings out ('<code>' or '<code>:<detail>'). fln-set-check.js decides where each
  * rule applies.

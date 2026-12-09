@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Serve an FLN placement round or practice pack as the donor of an assessment request (TASK-399, bd-zf49au).
+ * Serve an FLN placement round or practice pack as the donor of an assessment request.
  * Behind app_settings `assessment_fln_fixed_sets` (OFF by default, fails closed) and only for
  * job.scope.kind === 'fln'. Every failure is null, so the caller falls back to today's path. No model call.
  */
