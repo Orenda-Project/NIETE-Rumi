@@ -3,3 +3,4 @@
 {"ts":"2026-12-03T08:32:24Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"10b8013d-28e4-4776-b882-3b8584360d6f","sha":"edce8fbf972f","branch":"bd-k8nwp5-79238","user":"Fatima"}
 {"ts":"2026-12-07T09:33:53Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=git-hooks warn=ci-copy engine=2.11.1","sha":"edce8fbf972f","branch":"bd-k8nwp5-79238","user":"Fatima"}
 {"ts":"2026-12-08T05:40:45Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=git-hooks warn=ci-copy engine=2.11.1","sha":"edce8fbf972f","branch":"bd-k8nwp5-79238","user":"Fatima"}
+{"ts":"2026-12-09T05:05:37Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=git-hooks warn=engine-current,ci-copy engine=2.11.1","sha":"edce8fbf972f","branch":"bd-k8nwp5-79238","user":"Fatima"}
