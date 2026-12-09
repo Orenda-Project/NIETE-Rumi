@@ -19,6 +19,7 @@ const h = vi.hoisted(() => {
     cfg: any;
     handlers: Record<string, Array<(e: string, d: any) => void>> = {};
     levels = [{ height: 360, bitrate: 500_000 }, { height: 1080, bitrate: 7_000_000 }];
+    startLevel = -2; // hls.js: the rung to start on; -2 here means "never set"
     loadSource = vi.fn();
     attachMedia = vi.fn();
     destroy = vi.fn();
@@ -33,6 +34,7 @@ const h = vi.hoisted(() => {
 vi.mock("hls.js", () => ({ default: h.FakeHls }));
 
 import { TrainingVideo, chooseEngine } from "./TrainingVideo";
+import { startLevelFor } from "./trainingVideoLadder";
 
 const ORIGINAL = "https://r2.test/original.mp4?sig=1";
 const HLS = "/api/portal/training/abr/tok.sig/master.m3u8";
@@ -186,5 +188,40 @@ describe("expired media link (403)", () => {
     await waitFor(() => expect(h.instances).toHaveLength(1));
     act(() => live().emit("hlsError", { fatal: true, type: "networkError", response: { code: 0 } }));
     await waitFor(() => expect(video()).toHaveAttribute("src", P360));
+  });
+});
+
+/* ── bd-q431 — the legacy asset-manager ladder (144/288/432/576/720p) starts on its first readable rung ─────────────── */
+
+describe("startLevelFor", () => {
+  const ladder = (...hs: number[]) => hs.map((height) => ({ height }));
+  it.each([
+    [ladder(144, 288, 432, 576, 720), 2],
+    [ladder(360, 1080), 0],
+    [ladder(240, 360, 480), 1],
+    [ladder(144, 288), 0],
+    [ladder(144, 720), 1],
+    [[{ height: undefined }, { height: 480 }], 1],
+    [[], 0],
+    [null, 0],
+    [undefined, 0],
+  ])("%j → %i", (levels, want) => { expect(startLevelFor(levels as any)).toBe(want); });
+});
+
+describe("hls start rung", () => {
+  it("a ladder that begins below 360p starts on its first rung that is 360p or more", async () => {
+    mount({ hls: "https://variants.test/u/main-manifest.m3u8" });
+    await waitFor(() => expect(h.instances).toHaveLength(1));
+    live().levels = [144, 288, 432, 576, 720].map((height) => ({ height, bitrate: height * 1000 }));
+    act(() => live().emit("hlsManifestParsed", { levels: live().levels }));
+    expect(live().startLevel).toBe(2);
+  });
+
+  it("the R2 ladder (360p first) is left exactly as before", async () => {
+    mount({ hls: HLS, fallback360: P360 });
+    await waitFor(() => expect(h.instances).toHaveLength(1));
+    act(() => live().emit("hlsManifestParsed", { levels: live().levels }));
+    expect(live().startLevel).toBe(-2);
+    expect(live().cfg.startLevel).toBe(0);
   });
 });
