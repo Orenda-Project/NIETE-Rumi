@@ -90,7 +90,9 @@ const R7B = ['backButton', 'endTestRestart', 'endSection', 'silenceRepeat', 'inc
   // round 28: the coach's hold menu's Urdu End this task
   'r28EndTaskCopy',
   // round 28, O-115: an unknown microphone in coach mode is tried
-  'r28MicUnknown'];
+  'r28MicUnknown',
+  // round 28: the story questions' practice example before the story
+  'r28McqPracticeFirst'];
 
 /** The tashdeed takes on disk (sa/v3/ur/<12 hex>.mp3), by file name; none when the folder is missing. */
 function tashdeedTakes(dir = path.join(DIR, 'v3', 'ur')) {

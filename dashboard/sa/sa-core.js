@@ -158,6 +158,8 @@
     END_SECTION: 'end_section', SKIPPED_END_SECTION: 'skipped_end_section', SKIPPED_INCOMPLETE: 'skipped_incomplete',
     // round 8: the story's questions when the child read nothing aloud (RDF auto)
     SKIPPED_NO_VOICE: 'skipped_no_voice',
+    // round 28 (sa_r28_mcq_practice_first): the example before a story that will not run (never leaves the phone)
+    SKIPPED_NO_STORY: 'skipped_no_story',
   });
   var MODES = ['tap', 'keypad', 'keyboard', 'record', 'oral'];
   // The lead's ruling (design §2): the response mode per EGRA/EGMA subtask. A task's own `response` wins.
@@ -250,6 +252,8 @@
     if (t.chip) r.chip = t.chip;
     // Round 28 (r28_letter_pick): the letter-sound picker keeps its kind for the page (its own screen)
     if (t.kind === 'pick') r.kind = 'pick';
+    // Round 28 (sa_r28_mcq_practice_first): the story questions' example, run before the story it names (before)
+    if (t.howto === true) { r.howto = true; r.before = t.before || null; }
     // Round 28 (sa_r28_ceiling): the base the route served (base_n), recorded on the result for the scorer
     if (t.base_n != null) r.base_n = t.base_n;
     // The version-1 letter-name lists (repeat from the first card, list_version) and plain waw / ye (hamza_plain): only
@@ -289,7 +293,8 @@
       if (MODES.indexOf(t.mode) < 0) throw new Error(at + ' (' + t.id + '): no response mode (tap, keypad, record, oral)');
       if (t.time_limit_s != null && !(t.time_limit_s > 0)) throw new Error(at + ': bad time limit');
       if (t.mode === 'tap') {
-        if (!t.items.length) throw new Error(at + ': tap task with no items');
+        // round 28 (sa_r28_mcq_practice_first): the example task is its practice alone
+        if (!t.items.length && !(t.howto === true && t.practice.length)) throw new Error(at + ': tap task with no items');
         t.items.forEach(function (it, j) {
           if (it && str(it.id) && typeof it.target_index === 'number') return; // a tap on the passage's word
           if (!it || !str(it.id) || !Array.isArray(it.options) || it.options.length < 2 || it.options.indexOf(it.target) < 0) {
@@ -520,6 +525,8 @@
         st.item_i = from.answers.length;
       }
       ev('task_intro', { task_id: t.id, value: resumed ? { resumed: true } : undefined });
+      // round 28 (sa_r28_mcq_practice_first): the example runs only when the story it comes before runs right after it
+      if (t.howto === true && !storyFollows(t)) { st.started = now(); finish(STOP.SKIPPED_NO_STORY); return; }
       // A task that records, on a phone with no working microphone, is mic_unavailable before any other reason.
       var noMic = (t.mode === 'record' || t.mode === 'oral') && !gates.mic_ok && mic() === 'no';
       if (g.skip && !noMic) {
@@ -527,6 +534,19 @@
         st.started = now(); finish(g.skip); return;
       }
       preGates();
+    }
+
+    /**
+     * Round 28 (sa_r28_mcq_practice_first): the story the example names is the next task, and it will run: its gate asks
+     * something, and a recording task has a microphone (or the mic check still to come). Read-only: no event, no state.
+     */
+    function storyFollows(t) {
+      var s = battery.tasks[taskIndex + 1];
+      if (!s || !t.before || s.id !== t.before) return false;
+      if (gate(s).skip) return false;
+      if (s.mode !== 'record' && s.mode !== 'oral') return true;
+      var m = gates.mic_ok ? 'ok' : mic();
+      return m === 'ok' || (!!opts.mic_check && m === 'unknown' && !gates.mic_check);
     }
 
     /** The session's once-only screens in front of the task, then its instruction. */
@@ -565,17 +585,20 @@
       var lim = limitMs(t);
       if (lim != null && used > lim) used = lim;
       var phone = t.mode === 'tap' || t.mode === 'keypad' || t.mode === 'keyboard';
+      // round 28 (sa_r28_mcq_practice_first): the example is never scored (sa-engine.js never stores its result)
+      if (t.howto === true) phone = false;
       var r = {
         task_id: t.id, legacy_block: t.legacy_block, mode: t.mode, attempted: st.attempted,
         correct: phone ? st.correct : null, incorrect: phone ? st.incorrect : null,
         last_item_index: t.mode === 'record' ? st.last_item_index : (st.attempted ? st.attempted - 1 : null),
         time_used_ms: used, time_left_ms: lim == null ? null : Math.max(0, lim - used),
-        stop_reason: reason, scored_on: phone ? 'phone' : 'later', resumed: st.resumed, per_minute: null,
+        stop_reason: reason, scored_on: t.howto === true ? 'none' : (phone ? 'phone' : 'later'), resumed: st.resumed, per_minute: null,
         options_n: t.mode === 'tap' && t.items[0] && t.items[0].options ? t.items[0].options.length : null,
         taps_per_s: warm ? warm.taps_per_s : null,
         elapsed_ms: elapsed,
         answers: st.answers.slice(),
       };
+      if (t.howto === true) r.howto = true;
       // the rotation variant this child saw (sa-page.js rotate): its id, null for the passage without rotation, so the
       // scorer marks the text the child read instead of guessing it from the session id
       // (round 28, O-19: the spoken comprehension's only under sa_r28_story_clock, so a switch-OFF phone stays byte-identical)
@@ -622,7 +645,7 @@
       // with the switch off the result is as before
       if (st.cells && countsOn) r.served_n = t.items.length;
       if (t.mode === 'oral') r.asked = st.items.map(function (q) { return q.id; });
-      if (mcqOn && t.kind === 'mcq') {
+      if (mcqOn && t.kind === 'mcq' && t.howto !== true) {
         // round 28 (B-17): a question whose clips were lost is not asked; presented = the questions whose clips all played
         var lostIds = st.answers.filter(function (a) { return a.unavailable; }).map(function (a) { return a.item_id; });
         r.asked = st.items.map(function (q) { return q.id; }).filter(function (id) { return lostIds.indexOf(id) < 0; });
@@ -675,6 +698,7 @@
           last_item_index: null, time_used_ms: 0, time_left_ms: null, stop_reason: reason, scored_on: 'none',
           resumed: false, per_minute: null, options_n: null, taps_per_s: null, elapsed_ms: 0, answers: [],
         };
+        if (x.howto === true) r.howto = true;
         results = results.filter(function (y) { return y.task_id !== x.id; }).concat([r]);
         ev('stop', { task_id: x.id, value: reason });
         ev('task_end', { task_id: x.id, value: r });
@@ -987,6 +1011,8 @@
       /** "Go!": the clock starts (timed tasks) and the first item shows. */
       begin: function () {
         if (st.phase !== 'ready') return;
+        // round 28 (sa_r28_mcq_practice_first): the example has nothing to run past its practice: it ends here
+        if (task().howto === true) { st.started = now(); finish(STOP.COMPLETE); return; }
         st.phase = 'running';
         st.started = now();
         st.item_started = st.started;

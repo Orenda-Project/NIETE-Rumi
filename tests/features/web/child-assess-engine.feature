@@ -842,6 +842,31 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And English, the coach-led phone and the tablet show these screens as before
     And with sa_r28_mcq off there is no story question screen and nothing changes
 
+  @CT330 @e2e @wip @draft @config-gated @P1
+  # The battery route serves a JSON file to the child's page. Asserted in dashboard/tests/sa-r28-mcq-practice-first.service.test.js
+  # (every coach battery served ON and OFF, and a scripted child through RDF auto and RDF manual on the real engine and
+  # page: the example's taps all come before the story starts, and its result is never stored). Driven on the web lane over
+  # HTTP: child-assess-engine/practice-first.cjs.
+  Scenario: With sa_r28_mcq_practice_first on, the story questions' practice example comes before the story
+    Given sa_r28_mcq and sa_rdf_w3_forms are on, as on sandbox, and sa_r28_mcq_practice_first is on
+    When a phone asks for each coach battery, in Urdu and in English
+    Then the RDF auto and the RDF manual lists run the practice example, then the story, then the story questions
+    And the story questions open with no practice item of their own, so nothing after the story brings a story of its own
+    And the example is the story questions' own practice item, its one-line story and its question unchanged
+    And Jugnu says how to answer before the example and leads into the story after it, in the battery's language, never calling it a test, each line with its recorded clip on the server
+    And every other part of every battery is served as with the switch off
+
+  @CT331 @e2e @wip @draft @negative @config-gated @P1
+  # As @CT330. With the switch off (false, or no row at all) the route never calls the change, so the served battery is
+  # today's byte for byte; an absent row and false are compared form by form.
+  Scenario: With sa_r28_mcq_practice_first off, the story questions keep their practice example after the story, as today
+    Given sa_r28_mcq and sa_rdf_w3_forms are on, as on sandbox
+    And sa_r28_mcq_practice_first is off
+    When a phone asks for each coach battery, in Urdu and in English
+    Then no battery has a practice example part, and the RDF lists run the story, then its questions
+    And the story questions still open with their practice item, its own one-line story and its question
+    And each battery is the same as with the switch not set at all
+
   @CT317 @e2e @config-gated @P1
   # From child-test.feature: the battery route serves a JSON file to the child's page, not a chat. Asserted in
   # dashboard/tests/sa-letter-lists.service.test.js (all 16 served batteries byte for byte, every other switch off and the
