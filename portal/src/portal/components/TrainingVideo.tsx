@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { startLevelFor } from "./trainingVideoLadder";
 
 /**
  * bd-lbqlym (queue #425) — the one training video player, shared by the four training pages.
@@ -111,6 +112,11 @@ export function TrainingVideo({ src, hls, fallback360, className, ariaLabel, tes
         });
         instance = h;
         let recovered = false;
+        // A ladder whose lowest rungs are below 360p (the legacy asset-manager one) starts on its first readable rung.
+        h.on(Hls.Events.MANIFEST_PARSED, () => {
+          const first = startLevelFor(h.levels);
+          if (first > 0) h.startLevel = first;
+        });
         h.on(Hls.Events.LEVEL_SWITCHED, (_e: string, d: { level: number }) => {
           const height = h.levels?.[d.level]?.height;
           if (height) setRung(height);
