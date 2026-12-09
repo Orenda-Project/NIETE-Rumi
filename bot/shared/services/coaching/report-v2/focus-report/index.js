@@ -40,7 +40,7 @@ async function writeOnce(prompt, language, attempt) {
       encouragement: text(parsed.encouragement),
     };
   } catch (err) {
-    logToFile('❌ focus report writer failed', { error: err.message, language, attempt });
+    logToFile('❌ focus report writer failed', { error: err.message, language, attempt }, 'error');
     return null;
   }
 }
