@@ -1,0 +1,1 @@
+{"ts":"2026-12-09T11:03:39Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=mock-lane,switches warn=engine-current engine=2.11.0","sha":"3604f89f849a","branch":"bd-zf49au.5-12731","user":""}
