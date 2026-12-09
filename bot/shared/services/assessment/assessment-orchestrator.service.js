@@ -61,6 +61,7 @@ const RepeatGuard = require('./repeat-guard');
 const PaperReuse = require('./paper-reuse');
 const Fit = require('./page-fit');
 const PaperFixedSet = require('./paper-fixed-set');
+const FlnServe = require('./fln-fixed-set.serve');
 
 /**
  * What she is told, per failure. Each one names the thing she can change; a
@@ -707,7 +708,7 @@ async function buildPaper(job, user = {}) {
     // Re-serving (bd-h8zy3q), behind the same setting as board papers: a donor's paper and oral part, or null.
     const reuseKey = PaperReuse.plainReuseKey({ grade, subject, chapterNumber, pageRanges, questionTypes, contentSource, questionCount, totalMarks, seenCount, seenTypes, scope, compact, curriculum, pages });
     // Not when she has earlier questions to avoid: the writer runs with that list, as with the setting off.
-    const donor = (!avoid.length && await isFlagEnabled('assessment_paper_reuse_plain')) ? await PaperReuse.findDonor({ db: supabase, key: reuseKey, userId }) : null;
+    const donor = (await FlnServe.serveFlnSet({ scope, grade, subject })) || ((!avoid.length && await isFlagEnabled('assessment_paper_reuse_plain')) ? await PaperReuse.findDonor({ db: supabase, key: reuseKey, userId }) : null);
     const [generated, oral] = donor ? [{ examJson: donor.examJson, questionCount: donor.questionCount, tokenData: { model: donor.model, inputTokens: 0, outputTokens: 0 } }, null] : await Promise.all([writeExam({
       grade, subject,
       pageContent: source.content,
