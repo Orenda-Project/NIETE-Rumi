@@ -1,0 +1,3 @@
+{"ts":"2026-12-09T08:50:02Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"7e1c98b8244f","branch":"bd-c1r33n-01151","user":"Haroon Yasin"}
+{"ts":"2026-12-09T08:50:06Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=portal-smoke spec_sync=true","sha":"7e1c98b8244f","branch":"bd-c1r33n-01151","user":"Haroon Yasin"}
+{"ts":"2026-12-09T08:54:34Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"a33647b1-4240-443a-843f-029ef0b0264b","sha":"7e1c98b8244f","branch":"bd-c1r33n-01151","user":"Haroon Yasin"}
