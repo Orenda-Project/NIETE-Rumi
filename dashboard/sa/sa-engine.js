@@ -178,6 +178,9 @@
           ceiling: w3.r28_ceiling === true,
           // Round 28, E-3 (battery.ui.r28_story_clock): the passage's time used ends at Done, not at the last-word tap.
           story_clock: w3.r28_story_clock === true,
+          // Round 29 (battery.ui.r29_story_read_on, seconds in all): after the story's minute the child reads on,
+          // unrecorded, until Done, the coach's End or this total; the coach's battery only (proctored), never a game
+          read_on_s: mode === 'proctored' && typeof w3.r29_story_read_on === 'number' ? w3.r29_story_read_on : null,
           silence_repeat: silenceRepeat });
         var vo = { lang: lang, base: opts.audio_base || '/', muted: false, onSpeak: function (s) { fire('audio', s); }, onSilent: function (s) { fire('silent', s); },
           // a line held by a hidden page (parked, paused, resumed, gave_up): kept on the session (voice_held)

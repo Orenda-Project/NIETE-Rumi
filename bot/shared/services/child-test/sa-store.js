@@ -35,8 +35,9 @@ const AUDIT = new Set(['back', 'end_section', 'end_test', 'restart', 'silence_re
 const FIRST_ONLY = new Set(['session_start']);
 const LAST_ONLY = new Set(['audio_check']);
 // round 28: the recorder's stop, one per task and attempt (the LAST), outside the cap like AUDIT: bounded by the task
-// count, so it displaces no other row and is never dropped (sa-api.service.js LAST_PER_TASK)
-const LAST_PER_TASK = new Set(['record_stop']);
+// count, so it displaces no other row and is never dropped (sa-api.service.js LAST_PER_TASK). Round 29: the story's
+// read_on after its minute, the same way
+const LAST_PER_TASK = new Set(['record_stop', 'read_on']);
 // round 28: the microphone check's answer, one per attempt (the LAST: a retry overwrites), outside the cap the same way
 // (sa-api.service.js LAST_PER_ATTEMPT)
 const LAST_PER_ATTEMPT = new Set(['mic_check']);

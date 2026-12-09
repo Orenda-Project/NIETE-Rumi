@@ -10,7 +10,8 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
   # @no-mock-driver: the WhatsApp mock lane never opens the coach app. Every scenario stays @wip @draft until it is
   # promoted on its own decision.
   # Covers: portal/src/portal/pages/LeaderAssess*.tsx, portal/src/portal/components/assess/**,
-  # bot/shared/services/child-test/app/sa-api.service.js, bot/shared/services/child-test/draw/**.
+  # bot/shared/services/child-test/app/sa-api.service.js, bot/shared/services/child-test/app/story-read-on-switch.js,
+  # bot/shared/services/child-test/sa/egra-comp.js, bot/shared/services/child-test/draw/**.
 
   @CT175 @e2e @wip @draft @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the draw runs against the database. Asserted in tests/child-test/L3/draw-per-visit.test.js,
@@ -241,3 +242,26 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     Then each session says drawn or added (a child added with "Add a child" has an on-the-spot draw), read once for all sessions
     And the stops include the completion rule's "incomplete_move_on" and any earlier "under20_move_on"
     And the draw ids never leave the bot
+
+  @CT325 @e2e @wip @draft @config-gated @P1
+  # The story's two comprehension scores (sa_r29_story_read_on). Asserted in bot/tests/child-test/sa-r29-story-read-on.test.js
+  # (the EGRA score worked out on read, the own and admin Results and the sessions list) and
+  # portal/src/portal/pages/LeaderAssessResults.r29.test.tsx (the rows and the note, English and Urdu).
+  Scenario: With sa_r29_story_read_on on, a session's Results show the story questions scored two ways
+    Given sa_r29_story_read_on is on
+    And in the first minute a child read as far as the part 3 of a 6-question story's questions are about, and answered those 3 right and 1 more
+    When the coach opens that session's Results
+    Then the story reads "Comprehension (EGRA, first minute): 3 of 6" and "Comprehension (all questions): 4 of 6"
+    And a note says "EGRA counts only the questions about what was read in the first minute (3 of 6 questions)."
+    And in Urdu the rows read "کہانی کی سمجھ (EGRA، پہلا منٹ)" and "کہانی کی سمجھ (سب سوال)"
+    And the words-correct-per-minute row is the first minute's, as before
+    And nothing stored for the session changed: both scores are worked out when Results are read
+
+  @CT326 @e2e @wip @draft @negative @config-gated @P1
+  # As @CT325. Asserted in bot/tests/child-test/sa-r29-story-read-on.test.js (Results OFF) and
+  # portal/src/portal/pages/LeaderAssessResults.r29.test.tsx (no EGRA rows without the score).
+  Scenario: With sa_r29_story_read_on off, a session's Results show one comprehension score, as today
+    Given sa_r29_story_read_on is off
+    And a child answered the story's questions
+    When the coach opens that session's Results
+    Then the story shows today's single comprehension score, with no EGRA row and no EGRA note

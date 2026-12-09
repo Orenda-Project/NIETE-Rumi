@@ -24,5 +24,9 @@
   "training": {
     "T54": "product defect bd-pdwguv (sandbox red baseline): grade 1-5 maths quiz draws pictures on 2 of 7 questions, needs >=3; LLM quiz content, fails on every commit since 27 Nov",
     "T81": "product defect bd-pdwguv (sandbox red baseline): quiz/class-report PDF has no taught/checks/mistake sections; fails on every commit since 27 Nov"
+  },
+  "portal-smoke": {
+    "PS03": "sandbox red baseline bd-949t20, found 2026-12-09 on the web lane (seed-20261202-082010): /portal/coach settles on /portal/coach (the slim Coach Home, CoachLanding.tsx with the School card switch on) instead of /portal/coach/training; fails identically on the plain sandbox base d07f959b98",
+    "LDR08": "sandbox red baseline bd-949t20, found 2026-12-09 on the web lane (seed-20261202-082010): /portal/teacher/lessons gets 503 from /api/portal/fln/catalogue ('FLN corpus not loaded: corpus fetch answered 404'); fails identically on the plain sandbox base d07f959b98"
   }
 }

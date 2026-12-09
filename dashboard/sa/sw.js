@@ -127,7 +127,10 @@
 //   story, behind sa_r28_mcq_practice_first: a practice-only task, howto, that runs its practice item and ends with no
 //   Ready screen, is skipped when its story would not run, and whose result is never stored) (SESSION v38); no worker
 //   code changes.
-var VERSION = 'sa-56';
+// sa-57: sa-core.js + sa-engine.js + sa-ui.js (round 29, sa_r29_story_read_on: after the story's minute the child reads
+//   on, unrecorded, until Done, the coach's End or the switch's total, then the questions; with the practice example
+//   ON the order is example, story, read-on, questions) (SESSION v39); no worker code changes.
+var VERSION = 'sa-57';
 var CORE = 'sa-core-' + VERSION;
 // v2: v1 may hold the portal's page cached as a clip (a missing clip used to answer 200 HTML); it is dropped.
 // v3: letter-sound clips re-made under the same keys (one held "ssss", not "s s s"); a kept copy would play the old one.
@@ -196,7 +199,9 @@ var CORE = 'sa-core-' + VERSION;
 // v38: the story questions' practice example's two lines in each language (sa_r28_mcq_practice_first: how to answer,
 // before the example; the lead into the story, after it), four new clips at their text's keys, voiced and levelled like
 // the round-28 clips. No battery file changes: the switch adds the lines when the route serves a form.
-var SESSION = 'sa-session-v38';
+// v39: no clip or battery file changed (round 29's read-on is engine code and a switch); bumped with VERSION sa-57 to
+// stay above the practice example's v38, as the release rule asks. A phone re-takes its clips once.
+var SESSION = 'sa-session-v39';
 var CORE_FILES = ['play.html', 'sa-core.js', 'sa-store.js', 'sa-voice.js', 'sa-ui.js', 'sa-sync.js', 'sa-rec.js',
   'sa-engine.js', 'sa-mic.js', 'sa-offline.js', 'sa-page.js', 'sa.css', 'sink-coach.js', 'sink-game.js', 'skin-game.css', 'skin-game.js'];
 var NETWORK_WAIT_MS = 3000;

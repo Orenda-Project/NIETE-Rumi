@@ -42,6 +42,8 @@ const TABLE = [
   { id: 'CT99', title: 'Without sa_any_school, or at a test or closed school, nothing changes' },
   { id: 'CT101', title: 'With sa_dash_filters on, the results dashboard\'s read carries each session\'s mode, coach and stops' },
   { id: 'CT102', title: 'With sa_dash_filters on, each session says whether its child came from the random draw or was added' },
+  { id: 'CT325', title: 'With sa_r29_story_read_on on, a session\'s Results show the story questions scored two ways' },
+  { id: 'CT326', title: 'With sa_r29_story_read_on off, a session\'s Results show one comprehension score, as today' },
 ];
 
 const scenarios = TABLE.map(({ id, title }, i) => ({ id, title, run: runs[id] || notYet(id), _i: i }))
