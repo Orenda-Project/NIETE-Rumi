@@ -115,10 +115,11 @@ describe('a model always stands behind the override', () => {
     // eslint-disable-next-line global-require
     const vision = require('../../bot/shared/services/vision.service');
     const out = await vision.analyzeImage(Buffer.from('png-bytes'), 'image/png', { language: 'en' });
-    expect(mockState.or.map((p) => p.model)).toEqual(['anthropic/claude-haiku-4-5', 'openai/gpt-4.1-mini']);
+    // bd-lk7e3f.32.6: vision's own model is gpt-6-luna since v93 (off gpt-4.1-mini before 14 Jan 2027).
+    expect(mockState.or.map((p) => p.model)).toEqual(['anthropic/claude-haiku-4-5', 'openai/gpt-6-luna']);
     expect(out.success).toBe(true);
     expect(out.analysis).toBe('a bar chart of attendance');
-    expect(fallbacks()[0].data).toMatchObject({ job: 'vision.analyse', from: 'anthropic/claude-haiku-4-5', to: 'openai/gpt-4.1-mini' });
+    expect(fallbacks()[0].data).toMatchObject({ job: 'vision.analyse', from: 'anthropic/claude-haiku-4-5', to: 'openai/gpt-6-luna' });
   });
 
   test("vision's finer settings (per language) are not overridden again by the per-job row", async () => {

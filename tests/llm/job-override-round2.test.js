@@ -145,7 +145,8 @@ describe('a call site that reads the settings declares its own model', () => {
     // eslint-disable-next-line global-require
     const vision = require('../../bot/shared/services/vision.service');
     const out = await vision.analyzeImage(Buffer.from('png-bytes'), 'image/png', { language: 'en' });
-    expect(mockState.or.map((p) => p.model)).toEqual(['anthropic/claude-haiku-4-5', 'openai/gpt-4.1-mini']);
+    // bd-lk7e3f.32.6: vision's own model is gpt-6-luna since v93 (off gpt-4.1-mini before 14 Jan 2027).
+    expect(mockState.or.map((p) => p.model)).toEqual(['anthropic/claude-haiku-4-5', 'openai/gpt-6-luna']);
     expect(out.analysis).toBe('a bar chart');
   });
 });
