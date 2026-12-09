@@ -1860,7 +1860,7 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     const WN = require('../training-webquiz-api.cjs').NAMES;
     const wf = (id) => { if (want(id) && !seenIds.has(id)) rec(id, WN[id], 'BLOCKED', { reason: 'training-webquiz-api.cjs did not reach it' }, 0); };
     // only the @e2e ones: the coverage check counts @e2e scenarios, so a literal for an @api/@web id would read as a stale id
-    wf('T694'); wf('T113'); wf('T114'); wf('T115'); wf('T116'); wf('T117');
+    wf('T694');
   }
 
 
@@ -1907,23 +1907,21 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     rec('T406', HC.T406, ...hcV('T406'), ms);
   }
 
-  // ══ T499 · T596 · T597 · T690 · T691 — an old QUIZ-<code> link, and a child's /quiz after a chat quiz (bd-q8wt5e.6.7) ══
+  // ══ T499 · T597 · T690 · T691 — an old QUIZ-<code> link, and a child's /quiz after a chat quiz (bd-q8wt5e.6.7) ══
   // Driven on the run's OWN local database (every switch here is global). The class quiz is seed-class-quiz's: a SENT
   // quiz with four hand-written questions and a quiz_share_codes row written straight into the database, so its code was
   // minted with no web quiz anywhere — exactly an old wa.me link's code. Each child is a never-seen second phone
   // (api.as). The lane's bot has no web quiz base URL, no child door (STUDENT_MODE_ENABLED) and no INTERNAL_API_KEY for
   // the page's events route, so the block restarts it with all three and puts it back after.
-  //   phase 1 — redirect on, web quiz on for every teacher: T596, T690, T691 (ten minutes · page opened · slash command)
+  //   phase 1 — redirect on, web quiz on for every teacher: T690, T691 (ten minutes · page opened · slash command)
   //   phase 2 — the driver teacher NOT listed for the web quiz: T597 (teacher's web quiz off), T691 (chat quiz running), T499
   //   phase 3 — redirect off: T597 (flag off)
   // The ten-minute leg has no lane clock: the button's stored time (Redis wq:oldlink:pending:<phone>, the `at` that
   // tryReoffer ages) is back-dated eleven minutes through stack-control.redis, its TTL kept. The page tap and the
-  // class report (T596's last two Then steps) are on the child's web page and the portal: not checked here, so T596
-  // is BLOCKED (never PASS) with its WhatsApp half in evidence, or FAIL when that half is wrong.
-  if (want('T499', 'T596', 'T597', 'T690', 'T691')) {
+  // class report: T596 (the button, its page and the report) moved whole to the web lane, training-portal.feature (bd-kbo9h0.31.26).
+  if (want('T499', 'T597', 'T690', 'T691')) {
     const OL = {
       T499: 'A child who has just joined from a class quiz link gets the child\'s /quiz, not the teacher\'s',
-      T596: 'An old quiz link, with the redirect on, opens the web quiz with one button and starts nothing in chat',
       T597: 'An old quiz link with the redirect off, or for a teacher whose web quiz is off, starts the chat quiz as before',
       T690: 'A child who types after the old link\'s button gets the same button once, not a chat reply',
       T691: 'No second button after ten minutes, mid chat quiz, once the page has opened, or for a slash command',
@@ -2022,18 +2020,16 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
           const on1 = await flip([['web_quiz_enabled', true], ['web_quiz_teachers', 'all'], ['web_quiz_old_link_redirect', true]]);
           const getButton = async (kid) => shape(await say(kid, 'QUIZ-' + code, 12000));
 
-          // T596 + T690 on one child
+          // the old link's button (T596's WhatsApp half, driven whole on the web lane), then T690 on the same child
           s = t();
           const k1 = kidOf(phone());
           const b1 = await getButton(k1);
           const one = b1.length === 1 && b1[0].type === 'interactive.cta_url' && (b1[0].btns || []).some((b) => START.test(b))
             && greetOk(b1[0]) && b1[0].url === `${base}/q/${code}`;
-          const ev596 = { switches: on1, code, got: b1,
-            notChecked: 'the button\'s page (asks who is playing) and the teacher\'s class report: the child\'s web page and the portal are not on this lane' };
-          if (want('T596')) olRec('T596', ...(one ? ['BLOCKED', { reason: 'WhatsApp half passes (one message, Start quiz button to ' + base + '/q/<code>, no join screen, name question or question 1); the page tap and the class report need the web lane', ...ev596 }] : ['FAIL', ev596]), t() - s);
+          // T596 moved to the web lane (tests/features/web/training-portal.feature, bd-kbo9h0.31.26): driven there whole.
           if (want('T690')) {
             s = t();
-            if (!one) olRec('T690', 'BLOCKED', { reason: 'needs T596\'s Start quiz button, which did not come as the scenario sets it up', got: b1 }, t() - s);
+            if (!one) olRec('T690', 'BLOCKED', { reason: 'needs the old link\'s Start quiz button (as T596 sets it up), which did not come as the scenario sets it up', got: b1 }, t() - s);
             else {
               const typed1 = shape(await say(k1, 'Ali'));
               const typed2 = shape(await say(k1, 'Ali'));
@@ -2293,16 +2289,15 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
   const randPhone6 = () => '92300' + String(Math.floor(1e6 + Math.random() * 8.9e6));
   const NOT_ME = '00000000-0000-4000-8000-00000000d6a4';
 
-  // ── T248 / T249 — Training on the web: the training_open_v1 template, or today's Flow ──────────────────────
+  // ── T249 — Training on the web: the training_open_v1 template, or today's Flow ──────────────────────
   // training-entry.service → training-web-link (portal-web-link): with web_training_enabled and the teacher listed,
   // /training sends the template whose URL button carries a portal link token; anything else is the Flow card.
   // The bot signs that token with WEB_TRAINING_TOKEN_SECRET, which the lane's bot does not carry, so the block
   // restarts it with one (as T692 does for the hub) and puts it back after.
-  if (want('T248', 'T249')) {
-    const T248 = 'With web training on for me, Training opens the portal\'s training pages inside WhatsApp';
+  if (want('T249')) {
     const T249 = 'With web training off, not listed, or the template failing, Training is the Flow as before';
     if (!canFlip6()) {
-      for (const [id, n] of [['T248', T248], ['T249', T249]]) if (want(id)) rec(id, n, 'BLOCKED', { reason: 'GLOBAL_SWITCH: web_training_enabled / web_training_teachers are flipped only on the run\'s own local database (E2E_LOCAL_DB=1)' }, 0);
+      for (const [id, n] of [['T249', T249]]) if (want(id)) rec(id, n, 'BLOCKED', { reason: 'GLOBAL_SWITCH: web_training_enabled / web_training_teachers are flipped only on the run\'s own local database (E2E_LOCAL_DB=1)' }, 0);
     } else {
       const restarted = await restart6({ WEB_TRAINING_TOKEN_SECRET: 'mock-lane-web-training-secret' });
       try {
@@ -2319,21 +2314,7 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
           if (!off.ok || !notListed.ok) rec('T249', T249, 'BLOCKED', { harness: 'could not set the web training switches', off, notListed }, t() - s);
           else rec('T249', T249, ...V(a.card && !a.tpl.length && b.card && !b.tpl.length, ev), t() - s);
         }
-        if (want('T248')) {
-          s = t();
-          const on = await flipAll6([['web_training_enabled', true], ['web_training_teachers', 'all']], GATE_SETTLE);
-          const r = await open();
-          const tp = r.tpl[0];
-          const wa = { templates: r.tpl.length, name: tp && tp.template.name, language: tp && tp.template.language,
-            tokenParam: !!(tp && (tp.template.params || []).some((p) => typeof p === 'string' && p.length >= 16)), flowCard: r.card, seen: brief6(r.seen) };
-          const waOk = r.tpl.length === 1 && !r.card && wa.tokenParam && (wa.language === (lang === 'ur' ? 'ur' : 'en'));
-          if (!on.ok) rec('T248', T248, 'BLOCKED', { harness: 'could not set the web training switches', on }, t() - s);
-          else if (!(restarted && restarted.ok) && !r.tpl.length) rec('T248', T248, 'BLOCKED', { harness: 'could not restart the bot with WEB_TRAINING_TOKEN_SECRET: ' + JSON.stringify(restarted).slice(0, 120), wa }, t() - s);
-          else if (!waOk) rec('T248', T248, 'FAIL', wa, t() - s);
-          else rec('T248', T248, 'BLOCKED', { reason: 'WhatsApp half checked and right (one training_open_v1 template in my language, a link token on its button, no Flow). '
-            + 'The rest are portal pages — /t/:token signed in as me, link-only navigation, 24 h and training-only scope — and the lane serves no portal; '
-            + 'covered by tests/training/web-training-portal-link.test.js and portal PortalLayout.trainingLink.test.tsx', wa }, t() - s);
-        }
+        // T248 moved to the web lane (training-portal.feature, bd-kbo9h0.31.26): driven there whole, the template through the mock.
       } finally {
         await api.restoreAppSettings({ settleMs: 0 });
         if (restarted && restarted.ok) await restart6({});
@@ -2561,36 +2542,26 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     const JOB = (j) => 'it is decided by ' + j + ', which the mock lane has no lever to run or to move the clock for';
     // a scenario a driver above already recorded (niete_class_lists.cjs records T699) keeps that verdict
     const b6 = (id, name, reason) => { if (want(id) && !seenIds.has(id)) rec(id, name, 'BLOCKED', { reason }, 0); };
-    b6('T250', 'An expired or altered training link starts nothing and tells me how to get a new one', PORTAL + ' (/t/:token, portal-link.routes.js); unit: tests/training/web-training-portal-link.test.js');
     b6('T262', 'A portal module-exam question with nothing to pick from is answered in writing and saves', PORTAL + ' (TrainingModuleExam, submitModuleExamPaper); unit: tests/training/portal-exam-no-options-is-written.test.js');
     b6('T810', 'With web_quiz_challenge_v2 and web_quiz_challenge_period on, a child\'s first play of a stop this month is the record', CHILD_WEB + '; unit: challenge-serve-v2.test.js');
     b6('T811', 'With web_quiz_challenge_pool on, a child reads a story they have never met, or is told a new one is on its way', CHILD_WEB + '; unit: challenge-draw.test.js');
     b6('T855', 'With web_quiz_challenge_story on, a story tapped on the Story Time shelf is the story the child plays', CHILD_WEB + '; unit: challenge-story-serve.test.js');
     b6('T698', 'With web_quiz_identity_canon on, a child merged into a class-list child is known by that child\'s id', 'it is a server-side id fold for hub links and sessions (canonicalStudentIds) with no WhatsApp message to observe; ' + CHILD_WEB);
     b6('T699', 'With web_quiz_identity_canon on, a new name typed again on the same phone for the same teacher is the same child', 'the name is typed on the child\'s web quiz page; ' + CHILD_WEB);
-    b6('T938', 'A tap in my "same child?" queue answers from my kept queue, without working the queue out again', 'the queue and its taps are on the portal class tab; ' + PORTAL);
-    b6('T940', 'While my "same child?" tab is open, my kept queue stays ready for my next tap, for up to an hour', 'portal tab timing over ten minutes to an hour; ' + PORTAL);
-    b6('T941', 'My kept "same child?" queue waits half an hour for my tap, and a configured test teacher\'s taps never hold a tier', 'portal tab timing over 25 minutes; ' + PORTAL);
     b6('T964', 'The hub\'s lantern names the story of the tile under it', 'the lantern is on the child\'s hub page; ' + CHILD_WEB);
     b6('T850', 'With web_quiz_challenge_clip_warm off, the queue service\'s sweep tick records no clip', JOB('the queue service\'s hourly sweep tick (clip warm)') + ' — stack-control sweep() knows teacher-nudges, resume, stale and quiz-offer-prepare only');
     b6('T851', 'With web_quiz_challenge_v2 off, the clip warm switch alone does nothing', JOB('the clip warm job on the sweep tick') + ' — no sweep() lever for it');
     b6('T852', 'With web_quiz_challenge_clip_warm on, released passages and next week\'s are ready before a child taps', JOB('the first sweep tick after boot (clip warm), with passages released on chosen days') + '; it also records TTS clips the lane\'s cassettes do not hold');
     b6('T853', 'With web_quiz_challenge_clip_warm on, a clip already in the store is not made again', JOB('the clip warm job run twice on one Pakistan day') + ' — no sweep() lever for it');
     b6('T854', 'With web_quiz_challenge_clip_warm on, the job never records more than a child\'s first taps could', JOB('the clip warm job against a per-process recording limit') + ' — no sweep() lever for it');
-    b6('T839', 'A child called in the class round plays the tap games as themself, and the runs say so', 'the class round ("Hold to call the next child", the tap games, "Done ✓") is played on the teacher\'s portal page and the child\'s web games; ' + PORTAL);
     b6('T840', 'Outside an open round turn a round link or claim stores nothing, and my phone stays practice', 'round turn links and challenge tokens are redeemed by the child\'s web page; ' + CHILD_WEB);
-    b6('T856', 'A paused class round\'s card on my class tab says where it stopped', 'the round card is on the portal class tab; ' + PORTAL);
-    b6('T962', 'My Urdu round list keeps each name whole, and a round turn is never counted, even across a restart', 'the round list is a portal page and the turns are served to the child\'s web games; ' + PORTAL);
     b6('T923', 'A run that comes by the class link inside my class\'s open week is stored in the class-week sample', 'the run is served to the child\'s web game from the class link; ' + CHILD_WEB);
     b6('T921', 'The term\'s class round draw is refused when the school break list is missing or a class week falls in a break', 'the draw is web-quiz-class-round-sampler.js runTermDraw, and nothing in the product calls it: no operator script, route, job or sweep (rg runTermDraw finds only its own module and its unit test), so the lane has no entry point to drive; calling the function from the driver would be the unit test (class-round-draw-breaks.test.js), not an E2E. Missing piece: the operator\'s draw command');
     b6('T922', 'A drawn class\'s teacher invitation needs the operator\'s dated go for this term', 'the invitation is web-quiz-class-round-sampler.js inviteTeacher, and nothing in the product calls it (no operator script, route or job), and with no injected send it returns the stub (template not yet approved), so there is no invitation path to drive end to end. Missing piece: a caller of inviteTeacher and the approved jugnu_round_invite template');
     b6('T937', 'With web_quiz_events_v2 on, my Undo of a child\'s saved place is counted like the family\'s own undo', 'the "Undo" is the Jugnu tab\'s POST /api/internal/tr/unbind/:token, which the lane\'s bot serves; not driven yet: it needs a signed teacher-report token and a child on my class list with a saved place (the saved place itself is now seedable, see niete_family_phone.cjs)');
-    b6('T870', 'A child\'s round game ends with the phone handed back, and a resumed turn shows the game played done', 'the end card and the trail are on the child\'s web game inside the portal class round; ' + PORTAL);
     b6('T963', 'A read that was not a reading earns no sticker on my card and nothing in my Book', 'the read result card and the Book are on the child\'s web page; ' + CHILD_WEB);
-    b6('T968', '/quiz lists a lesson plan I read in the teacher app', 'needs a lesson-plan open recorded by the teacher app (lp-app-opens.store), which is written by the portal\'s app route the lane does not run');
     b6('T943', 'With the one-tap send on, the quiz I am handed carries one tap to my class group', 'needs a quiz PDF hand-out on the driver (a recorded lesson\'s quiz, a library quiz send, or the six-hour nudge), none of which this block can make without the recorded-lesson cassettes. Unit: bot/tests/qfix-forward/forward-messages.test.js');
     b6('T944', 'In Urdu, the message my class reads says کوئز, never a Latin word', 'needs an Urdu quiz hand-out on the driver (as T943). Unit: bot/tests/qfix-forward/forward-urdu-words.test.js');
-    b6('T945', 'The quiz message I send again from my quiz home is in one language, the quiz\'s', 'the resend is from the portal quiz home or the one-tap link route (teacher-home.send.js); ' + PORTAL);
   }
 
 
