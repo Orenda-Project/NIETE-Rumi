@@ -5,10 +5,13 @@
  * or the ready FLN check. This file holds every decision about that question, so the Flow endpoint
  * only has to ask it. Nothing here runs unless assessment_fln_fixed_sets is on.
  *
- * The FLN check is two ready sets per class and subject. She is never asked which one: the first
- * request gets the first set, the next request the second, then the first again.
+ * Reading has two ready sets per class band; she is never asked which one: the first request gets
+ * the first set, the next request the second, then the first again. Maths has one set per class and
+ * kind of digits, so every request gets that one (bd-zf49au.10). Which is true is read from the sets.
  */
-const { FLN_SWITCH } = require('./fln-fixed-set');
+const Fixed = require('./fln-fixed-set');
+
+const { FLN_SWITCH } = Fixed;
 
 const FLN_SUBJECTS = ['english', 'urdu', 'maths'];
 const SUBJECT_NAME = { english: 'English', urdu: 'Urdu', maths: 'Maths' };
@@ -60,17 +63,28 @@ function label(subject, fln) {
   return `FLN number check (${DIGITS_NAME[(fln && fln.digits) || 'en']} digits)`;
 }
 
+/** Is there a second ready set for this class and subject? Asked of the sets, never assumed. */
+function hasSecondSet(state) {
+  try {
+    const key = Fixed.setKey({ grade: Number(state.grade), subject: state.subject, digits: (state.fln && state.fln.digits) || undefined });
+    return Boolean(key && Fixed.buildRoundPack({ sets: Fixed.listSets(key), round: 2, setKey: key }));
+  } catch {
+    return false;
+  }
+}
+
 /** The last screen, in her words. */
 function recap(state) {
   return [
     `Grade ${state.grade} · ${SUBJECT_NAME[state.subject] || state.subject}`,
     label(state.subject, state.fln),
-    'A ready check, not made from a chapter. Ask again to get the second set.',
+    `A ready check, not made from a chapter.${hasSecondSet(state) ? ' Ask again to get the second set.' : ''}`,
   ].join('\n');
 }
 
 const roundKey = (userId, grade, subject) => `assessment_fln_round:${userId}:${grade}:${subject}`;
-const nextRound = (last) => (Number(last) === 1 ? 2 : 1);
+/** The second set only follows the first, and only where a second set exists. */
+const nextRound = (last, second = true) => (second && Number(last) === 1 ? 2 : 1);
 
 /** The mark on the job that makes the worker serve the ready set instead of writing a paper. */
 function scopeOf(fln, round) {
@@ -99,7 +113,7 @@ async function prepareSubmit(state, { listChapters, redis }) {
   });
   let last = null;
   try { last = await redis.get(roundKey(state.userId, state.grade, state.subject)); } catch { /* first set */ }
-  return scopeOf(state.fln, nextRound(last));
+  return scopeOf(state.fln, nextRound(last, hasSecondSet(state)));
 }
 
 /** After the job is queued: remember which set she just got. Best effort. */
@@ -110,6 +124,6 @@ async function rememberRound(state, scope, redis) {
 }
 
 module.exports = {
-  FLN_SUBJECTS, eligible, offered, kinds, pick, label, recap,
+  FLN_SUBJECTS, eligible, offered, kinds, pick, label, recap, hasSecondSet,
   roundKey, nextRound, scopeOf, prepareSubmit, rememberRound,
 };

@@ -99,6 +99,9 @@ describe('the choices themselves', () => {
     expect(Door.nextRound(1)).toBe(2);
     expect(Door.nextRound(2)).toBe(1);
     expect(Door.nextRound('junk')).toBe(1);
+    expect(Door.nextRound(1, false)).toBe(1);
+    const two = [{ grade: 2, subject: 'urdu', fln: {} }, { grade: '4', subject: 'maths', fln: { digits: 'ur' } }, { grade: 9, subject: 'urdu' }];
+    expect(two.map(Door.hasSecondSet)).toEqual([true, false, false]);
   });
 });
 
@@ -207,6 +210,26 @@ describe('switch on', () => {
     await makeFln('t-9d', 2, 'english', 'fln');
     await makeFln('t-9e', 4, 'urdu', 'fln');
     expect(state.queued.map((_, i) => jobOf(i).scope.round)).toEqual([1, 2, 1, 1, 1]);
+  });
+
+  test('Maths has one ready set, so asking again gives the same number check, never an ordinary paper (bd-zf49au.10)', async () => {
+    load(ON);
+    for (const [t, d] of [['a', 'ur'], ['b', 'ur'], ['c', 'en'], ['d', 'en']]) await makeFln(`t-10${t}`, 4, 'maths', `fln_${d}`);
+    const one = (digits) => ({ kind: 'fln', round: 1, digits });
+    expect(state.queued.map((_, i) => jobOf(i).scope)).toEqual([one('ur'), one('ur'), one('en'), one('en')]);
+  });
+
+  test('the last screen promises a second set only where there is one (bd-zf49au.10)', async () => {
+    load(ON);
+    await toClass('t-11a', 2, 'urdu');
+    const reading = await x('t-11a', 'TEST_KIND', { test_kind: 'fln' });
+    expect(reading.data.recap).toMatch(/second set/i);
+    await toClass('t-11b', 4, 'maths');
+    const numbers = await x('t-11b', 'TEST_KIND', { test_kind: 'fln_en' });
+    expect(numbers.screen).toBe('FLN_READY');
+    expect(numbers.data.recap).toContain('FLN number check (English digits)');
+    expect(numbers.data.recap).toContain('A ready check, not made from a chapter.');
+    expect(numbers.data.recap).not.toMatch(/second set|ask again/i);
   });
 
   test('going back to "Chapter test" after choosing FLN makes an ordinary paper', async () => {
