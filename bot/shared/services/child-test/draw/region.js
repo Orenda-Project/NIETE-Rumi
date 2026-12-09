@@ -28,11 +28,16 @@ const GB = 'gilgit-baltistan';
  * cannot be read (the callers below turn that into 'ict' and a warn).
  */
 async function programmeOf(value) {
+  if (!Registry.regionKey(value)) return ICT;
+  // eslint-disable-next-line global-require
+  return programmeIn(await Registry.listRegions(require('../../../config/supabase')), value);
+}
+
+/** programmeOf on registry rows already read (Registry.listRegions): pure, never throws. */
+function programmeIn(rows, value) {
   const key = Registry.regionKey(value);
   if (!key) return ICT;
-  // eslint-disable-next-line global-require
-  const rows = await Registry.listRegions(require('../../../config/supabase'));
-  const row = rows.find((r) => Registry.regionKey(r.region) === key || Registry.regionKey(r.display_name) === key);
+  const row = (rows || []).find((r) => Registry.regionKey(r.region) === key || Registry.regionKey(r.display_name) === key);
   if (!row || row.organization === ICT_ORGANIZATION) return ICT;
   return Registry.regionKey(row.region) || ICT;
 }
@@ -69,4 +74,4 @@ async function isGilgitBaltistan(schoolId) {
   return (await regionForSchool(schoolId)) === GB;
 }
 
-module.exports = { regionForSchool, regionOfValue, isGilgitBaltistan, ICT, GB };
+module.exports = { regionForSchool, regionOfValue, isGilgitBaltistan, programmeIn, ICT, GB };
