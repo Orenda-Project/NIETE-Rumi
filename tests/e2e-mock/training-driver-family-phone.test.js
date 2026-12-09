@@ -14,7 +14,7 @@ const FP = require('../../.claude/qa/shared/niete_family_phone.cjs');
 describe('the driver owns its ids, and training.cjs no longer hard-records them BLOCKED', () => {
   const src = read('.claude/qa/shared/features/training.cjs');
   test('OWNED is the nine family-phone scenarios', () => {
-    expect(FP.OWNED).toEqual(['T700', 'T701', 'T702', 'T703', 'T704', 'T705', 'T706', 'T707', 'T757']);
+    expect(FP.OWNED).toEqual(['T700', 'T701', 'T702', 'T703', 'T704', 'T705', 'T706', 'T707']);   // T757 moved to the web lane (bd-kbo9h0.31.27)
   });
   test.each(FP.OWNED)('%s has no b6 stub and no other recorder in training.cjs', (id) => {
     expect(src).not.toMatch(new RegExp(`b6\\('${id}'`));
