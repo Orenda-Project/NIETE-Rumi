@@ -205,6 +205,7 @@ features:
   coaching:
     - bot/shared/services/coaching/**
     - bot/shared/services/teacher-development/focus-config.js   # sd_focus: the per-teacher skill focus (bd-edo026)
+    - bot/shared/services/teacher-development/focus-parse.js   # sd_focus: the per-teacher skill focus (bd-edo026)
     - bot/shared/services/coaching-orchestrator.service.js
     - bot/shared/config/coaching-*.js
     - bot/shared/handlers/audio-document-router.js
