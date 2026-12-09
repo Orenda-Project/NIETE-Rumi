@@ -1480,3 +1480,21 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     When "Jugnu" is sent
     Then they never get a Learning Assessment line or the Jugnu button
     And a child's "Jugnu" is still answered by the tutor, as today
+
+  @e2e @wip @draft @no-mock-driver @config-gated @P1 @CT327 @unit-only
+  # parked: the score is worked out from the marks the scoring sweep wrote against a model on a child's recording, and child
+  # speech is never recorded into a cassette, so no E2E lane can drive it; unit-tested
+  # Unit only (no E2E lane can drive it): the score is worked out on the server when Results are read, from the marks
+  # the scoring sweep wrote. Asserted in bot/tests/child-test/sa-r29-story-read-on.test.js (egraOf, the own and admin
+  # Results, the sessions list, the switch's value). What the coach sees is @CT325 / @CT326 in
+  # tests/features/web/child-assess-coach.feature; the child's read-on is @CT322-@CT324 in child-assess-engine.feature.
+  Scenario: With sa_r29_story_read_on on, the story questions are also scored on the first minute's reading alone
+    Given sa_r29_story_read_on is on
+    And a child's story was scored on its one-minute recording, and the child answered the story's questions after reading on
+    When Results or the sessions list are read
+    Then a question counts toward the EGRA score only if the text it asks about was read in that minute, by its word count or else by its story line
+    And the EGRA score is the questions right among those, out of all the questions scored, beside today's score over every question
+    And a story stopped on its first line reaches no question, and the questions the reading floor withheld count as not right in both scores
+    And a session whose rows are not scored yet, or whose questions the battery does not know, shows no EGRA score rather than a guess
+    And nothing is written or backfilled: a session taken before the switch was turned on has both scores too
+    And with the switch off, or its value unreadable, Results and the sessions list are exactly as before

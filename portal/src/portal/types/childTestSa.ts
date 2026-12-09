@@ -156,6 +156,12 @@ export type SaTaskResult = {
   secondVoiceKind?: 'help' | 'other_child' | 'other_voice' | (string & {});
   /** round 28 (tap): answers tapped before the prompt's sound ended (n), of the answers the phone timed (of) */
   tapBeforeSound?: { n: number; of: number };
+  /**
+   * round 29 (server switch sa_r29_story_read_on): the story's questions scored two ways. correct of `of`: the standard
+   * EGRA score, only the questions about the text read in the first minute (`reached` of them; `words` read in that
+   * minute); all: today's score, every question. Absent when the switch is off or the story is not scored yet.
+   */
+  egra?: { correct: number; of: number; reached: number; words: number; all: { correct: number; of: number } };
 };
 
 /** Round 20 level vocabulary (as sent for review): reading and maths ladders, plus Beginner. */

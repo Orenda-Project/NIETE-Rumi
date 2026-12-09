@@ -148,6 +148,13 @@
  *                           OFF: never applied, the battery as before. Turn ON only where VERSION sa-56 or later is live
  *                           (an older engine refuses a tap task with no items).
  *
+ *   Round 29 (the content owner, 9 Dec):
+ *   sa_r29_story_read_on    battery.ui.r29_story_read_on = the story's read-on total in seconds: true is 180 (the default
+ *                           total), a whole number 61-600 (or its digits) is that total; anything else, or no row: OFF. The
+ *                           story keeps its one-minute mark for fluency; after it the child reads on, unrecorded, until
+ *                           Done, the coach's End or the total, then the questions (sa-core.js read_on_s; the coach's
+ *                           battery only). The tasks are untouched.
+ *
  * Pure: applySwitches(battery, on) never changes its input.
  */
 const SWITCHES = {
@@ -203,6 +210,8 @@ const SWITCHES = {
   r28MicUnknown: 'sa_r28_mic_unknown',
   // round 28: the story questions' practice example before the story, not after it (sa-r28-practice-first.js)
   r28McqPracticeFirst: 'sa_r28_mcq_practice_first',
+  // round 29: the story's read-on after its minute; the value is the total in seconds (readOnSeconds)
+  r29StoryReadOn: 'sa_r29_story_read_on',
 };
 /** sa_r13_whole_stop's value → which reader is ON (anything else: both OFF). */
 const R13_ALL = (v) => v === true || v === 'all';
@@ -212,9 +221,20 @@ const ORAL_N = [2, 3, 4, 5];
 const oralIs = (n) => (v) => v === n || v === String(n);
 /** sa_r20_silence_stop's value → ON for exactly N (a whole number 1..3, or its string). */
 const SILENCE_N = [1, 2, 3];
+/** sa_r29_story_read_on: the read-on total when the row says true, and the totals a row may set (seconds). */
+const READ_ON_DEFAULT_S = 180;
+const READ_ON_MIN_S = 61;
+const READ_ON_MAX_S = 600;
+/** sa_r29_story_read_on's value → the total in seconds (true: the default; a whole number 61-600 or its digits), else null. */
+function readOnSeconds(v) {
+  if (v === true) return READ_ON_DEFAULT_S;
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : NaN);
+  return Number.isInteger(n) && n >= READ_ON_MIN_S && n <= READ_ON_MAX_S ? n : null;
+}
 const MATCH = { r13WholeStopAll: R13_ALL, r13WholeStopEarly: R13_EARLY,
   ...Object.fromEntries(ORAL_N.map((n) => [`r13OralRule${n}`, oralIs(n)])),
-  ...Object.fromEntries(SILENCE_N.map((n) => [`r20SilenceStop${n}`, oralIs(n)])) };
+  ...Object.fromEntries(SILENCE_N.map((n) => [`r20SilenceStop${n}`, oralIs(n)])),
+  r29StoryReadOn: (v) => readOnSeconds(v) !== null };
 const UI = { oneAtATime: 'one_at_a_time', passagePunct: 'passage_punct', rdfManual: 'rdf_manual', voiceGateV2: 'voice_gate_v2',
   compAllQuestions: 'comp_all_questions', cellPace: 'cell_pace',
   sectionRecording: 'section_recording', coachLastWord: 'coach_last_word', cellNextOnly: 'cell_next_only',
@@ -384,12 +404,15 @@ function applySwitches(input, on = {}) {
   // round 20: how many silent letter/word parts in a row end the subject (the smallest N read ON)
   const silenceN = SILENCE_N.find((n) => on[`r20SilenceStop${n}`] === true) || null;
   if (silenceN) ui.push('r20SilenceStop');
+  // round 29: the story's read-on total (seconds); the route passes the stored value (null when the row is OFF)
+  const readOn = readOnSeconds(on.r29StoryReadOn);
+  if (readOn) ui.push('r29StoryReadOn');
   // round 7b, the child's screens: the lines and the T clip their switches add (sa-r7a-content.js); none when OFF
   if (!ui.length) return applyR7a({ ...battery, tasks }, on);
   // round 7b, sa_silence_repeat: Jugnu's reminder line in the battery's own language
   const line = on.silenceRepeat === true ? SILENCE_LINE[battery.lang] : null;
   const lines = line ? { ...(battery.lines || {}), silence_repeat: { ...line } } : null;
-  return applyR7a({ ...battery, tasks, ...(lines ? { lines } : {}), ui: { ...(battery.ui || {}), ...Object.fromEntries(ui.map((k) => (k === 'r13WholeStop' ? ['r13_whole_stop', r13] : k === 'r13OralRule' ? ['r13_oral_rule', oralN] : k === 'r20SilenceStop' ? ['r20_silence_stop', silenceN] : [UI[k], true]))) } }, on);
+  return applyR7a({ ...battery, tasks, ...(lines ? { lines } : {}), ui: { ...(battery.ui || {}), ...Object.fromEntries(ui.map((k) => (k === 'r13WholeStop' ? ['r13_whole_stop', r13] : k === 'r13OralRule' ? ['r13_oral_rule', oralN] : k === 'r20SilenceStop' ? ['r20_silence_stop', silenceN] : k === 'r29StoryReadOn' ? ['r29_story_read_on', readOn] : [UI[k], true]))) } }, on);
 }
 
-module.exports = { SWITCHES, MATCH, R13_ALL, R13_EARLY, applySwitches };
+module.exports = { SWITCHES, MATCH, R13_ALL, R13_EARLY, READ_ON_DEFAULT_S, readOnSeconds, applySwitches };

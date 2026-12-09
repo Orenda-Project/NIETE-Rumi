@@ -25,10 +25,13 @@ const FORMS = [1, 2, 3, 4, 5].flatMap((g) => ['ur', 'en'].map((l) => `sa.coach.G
 const sha = (x) => crypto.createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
 const read = (name) => JSON.parse(fs.readFileSync(path.join(BATTERIES, name), 'utf8'));
 
-/** Every switch the route knows, OFF; then every switch that is not round 28, ON (the sandbox of the day). */
+/**
+ * Every switch the route knows, OFF; then every switch from before round 28, ON (the sandbox of the day). A switch
+ * from a later round (r29StoryReadOn) did not exist when the goldens were recorded: it stays OFF in both states.
+ */
 function states() {
   const names = Object.keys(SWITCHES);
-  const r28 = (k) => /^r28/.test(k);
+  const r28 = (k) => /^r(2[89]|[3-9]\d)/.test(k);
   return {
     all_off: Object.fromEntries(names.map((k) => [k, false])),
     earlier_on: Object.fromEntries(names.map((k) => [k, !r28(k)])),

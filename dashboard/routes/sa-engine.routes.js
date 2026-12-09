@@ -44,7 +44,7 @@ const path = require('path');
 const express = require('express');
 const { createBrotliFlag } = require('./web-quiz-brotli-flag');
 const { steady } = require('./sa-switch');
-const { SWITCHES, MATCH, applySwitches } = require('./sa-battery-switches');
+const { SWITCHES, MATCH, applySwitches, readOnSeconds } = require('./sa-battery-switches');
 const { withLetterLists, withPlainHamza } = require('../../bot/shared/services/child-test/sa/letter-lists');
 
 const KEY = 'sa_engine';
@@ -110,6 +110,21 @@ function devToolsOn(env = process.env) {
   return Boolean(env) && env.SA_DEV_TOOLS === 'sandbox' && env.RAILWAY_ENVIRONMENT_NAME === 'sandbox';
 }
 
+/**
+ * A switch whose stored value is a setting, not just ON (round 29, sa_r29_story_read_on: the read-on total in seconds):
+ * the house reader with `match`, and value() the last stored value it read (null before any). OFF (no row, a value
+ * match refuses, a failed read) is the reader's; value() is read only while it answers ON.
+ */
+function valued(flag, key, match) {
+  let last = null;
+  const f = flag(key, (v) => { last = v; return match(v); });
+  const out = () => f();
+  if (typeof f.ready === 'function') out.ready = () => f.ready();
+  if (typeof f.state === 'function') out.state = () => f.state();
+  out.value = () => last;
+  return out;
+}
+
 /** A reader that throws (a failed read) answers OFF, so warming it never fails a request. */
 function safe(read) {
   const out = () => { try { return read(); } catch (_) { return false; } };
@@ -143,6 +158,7 @@ function buildSaEngineRouter({ flag, on: reader = flag(KEY), practiceAllMaths: p
   letterLists: letterListsReader = flag(LETTER_LISTS_KEY),
   plainHamza: plainHamzaReader = flag(PLAIN_HAMZA_KEY),
   voiceStream: streamReader = flag(VOICE_STREAM_KEY),
+  r29StoryReadOn: readOnReader = valued(flag, SWITCHES.r29StoryReadOn, MATCH.r29StoryReadOn),
   holdMs, now, env, ...r7bReaders }, { holdOn, made }) {
   const router = express.Router();
   // The switch as routes/sa-switch.js reads it: the first request waits for the first read, and a failed read after an
@@ -173,12 +189,16 @@ function buildSaEngineRouter({ flag, on: reader = flag(KEY), practiceAllMaths: p
   const plainHamza = steady(safe(plainHamzaReader), hold);
   const voiceStream = steady(safe(streamReader), hold);
   const switchHold = steady(holdOn, hold);
+  // round 29: the story's read-on; its total (seconds) is the row's value, read only while the switch answers ON. A
+  // reader passed in without value() (tests) stands for true, the default total.
+  const storyReadOn = steady(safe(readOnReader), hold);
+  const readOnValue = () => { try { return typeof readOnReader.value === 'function' ? readOnReader.value() : true; } catch (_) { return null; } };
   const takes = tashdeedTakes();
   // Round 7b (sa-battery-switches.js): one switch per item, read the same way; a reader passed in wins (tests).
   const r7b = Object.fromEntries(R7B.map((k) => [k, steady(safe(r7bReaders[k] || flag(SWITCHES[k], MATCH[k])), hold)]));
   router.use('/sa', switchHold.warm(), on.warm(), practiceAllMaths.warm(), passageRotation.warm(), voiceV2.warm(), oneAtATime.warm(), passagePunct.warm(), rdfManual.warm(),
     rdfW3Forms.warm(), voiceGateV2.warm(), compAllQuestions.warm(), cellPace.warm(), sectionRecording.warm(), coachLastWord.warm(), cellNextOnly.warm(),
-    autoChildLastWord.warm(), appAsks.warm(), urFit.warm(), autoNoLastWord.warm(), voiceTashdeed.warm(), voiceV4.warm(), letterLists.warm(), plainHamza.warm(), voiceStream.warm(), ...R7B.map((k) => r7b[k].warm()));
+    autoChildLastWord.warm(), appAsks.warm(), urFit.warm(), autoNoLastWord.warm(), voiceTashdeed.warm(), voiceV4.warm(), letterLists.warm(), plainHamza.warm(), voiceStream.warm(), storyReadOn.warm(), ...R7B.map((k) => r7b[k].warm()));
   const files = express.static(DIR, {
     index: false,
     dotfiles: 'ignore',
@@ -226,6 +246,7 @@ function buildSaEngineRouter({ flag, on: reader = flag(KEY), practiceAllMaths: p
         urFit: urFit() === true,
         autoNoLastWord: autoNoLastWord() === true,
         ...Object.fromEntries(R7B.map((k) => [k, r7b[k]() === true])),
+        r29StoryReadOn: storyReadOn() === true ? readOnSeconds(readOnValue()) : null,
       });
       // the letter-name lists and plain waw / ye: each ON only on a real true; OFF, `out` is the battery above as it is
       if (letterLists() === true) out = withLetterLists(out);

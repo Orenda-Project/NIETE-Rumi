@@ -577,7 +577,7 @@ async function drive(c) {
           const pdfText = path.join(__dirname, '..', 'engine', 'bin', 'pdf_text.py');
           sheet = execFileSync('python3', [pdfText, out], { encoding: 'utf8', timeout: 60000 });
         } catch (err) { sheet = { error: String((err.stderr || err.message || '')).slice(0, 200) }; }
-        if (typeof sheet === 'string') { try { const j = JSON.parse(sheet); sheet = typeof j.text === 'string' ? j.text : sheet; } catch (_) { /* plain text */ } }
+        sheet = sheetTextOf(sheet);
         const sheetLine = typeof sheet === 'string' ? (sheet.split('\n').find((l) => /Quick sums/.test(l)) || null) : null;
         if (typeof sheet !== 'string') record('CT36', /for 30 s of quick sums/.test(mathsLine) ? 'BLOCKED' : 'FAIL', { reason: 'the coach sheet could not be rendered or read on this machine: ' + JSON.stringify(sheet), mathsLine }, t() - s);
         else record('CT36', ...V(/for 30 s of quick sums/.test(mathsLine) && /Quick sums \(30 seconds\)/.test(sheet),
@@ -746,4 +746,19 @@ async function drive(c) {
   }
 }
 
-module.exports = { drive, plans, parseV2List, parseTeacherMessage, earlierCycles, names };
+/**
+ * The coach sheet's text from pdf_text.py's answer (CT36). Its {"ok":false,"err":…} (it cannot read the PDF, e.g. no
+ * pypdf on this machine) is "could not read the sheet", never the sheet's text: read as text it lacked the quick-sums
+ * line and CT36 failed a correct sheet. Plain text and an error object pass through.
+ */
+function sheetTextOf(sheet) {
+  if (typeof sheet !== 'string') return sheet;
+  try {
+    const j = JSON.parse(sheet);
+    if (j && typeof j.text === 'string') return j.text;
+    if (j && j.ok === false) return { error: `pdf_text: ${String(j.err || 'unreadable').slice(0, 160)}` };
+  } catch (_) { /* plain text */ }
+  return sheet;
+}
+
+module.exports = { drive, plans, parseV2List, parseTeacherMessage, earlierCycles, names, sheetTextOf };
