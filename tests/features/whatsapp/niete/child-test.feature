@@ -2119,6 +2119,33 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And English, the coach-led phone and the tablet show these screens as before
     And with sa_r28_mcq off there is no story question screen and nothing changes
 
+  @e2e @wip @draft @no-mock-driver @config-gated @P1 @CT319 @unit-only
+  # parked: the marks come from the scoring sweep against a model on a child's recording, and child speech is never recorded into a cassette, so no E2E lane can drive it; unit-tested
+  # Unit only (no E2E lane can drive it): the scoring sweep runs against a model. Asserted in
+  # bot/tests/child-test/sa-letter-lists-score.test.js (the real scoring path, the clip and the model stand-ins)
+  # and portal/src/portal/lib/assess/cohortStats.letterLists.test.ts (the leader dashboard).
+  Scenario: With sa_letter_lists_v1 on, each letter is scored once, at its first showing, and the new lists are reported on their own
+    Given sa_letter_lists_v1 is on
+    And a child named all 26 English letters correctly in 30 seconds, then 10 cards of the repeat before the minute ended
+    When the letter-names recording is scored
+    Then the child has 26 correct of 26 attempted, at 52 letters a minute, and no repeated card is marked
+    And the model hears the recording only up to the end of the first pass, plus half a second
+    And a child who does not finish the list in the minute is scored on the cards reached, over the whole minute, as any one-at-a-time list
+    And Results head the part "Letter names" / «حروف کے نام», and the leader dashboard shows each new list on its own row, never counted in the five-letter row
+    And a recording of today's five-letter task is scored exactly as before
+
+  @e2e @wip @draft @no-mock-driver @config-gated @P2 @CT321 @unit-only
+  # parked: the marks come from the scoring sweep against a model on a child's recording, and child speech is never recorded into a cassette, so no E2E lane can drive it; unit-tested
+  # Unit only (no E2E lane can drive it): the marks are the scoring sweep's, on a recording already uploaded. Asserted in
+  # bot/tests/child-test/sa-letter-lists-score.test.js (the real scoring path, the clip and the model stand-ins).
+  Scenario: With sa_letters_plain_hamza on, the Urdu letter-sounds and letter-name cards are marked against the plain waw and ye the child was shown
+    Given sa_letters_plain_hamza is on, so the Urdu letter-sounds card, and cards 31 and 32 of the Urdu letter-name part, showed plain waw (و) and ye (ی) and the child's result says so
+    When the recording is scored
+    Then the card the model marks the recording against shows plain waw and ye, and no waw-hamza or ye-hamza
+    And on the letter-name card the name expected at cards 31 and 32 is the plain letter's, «واؤ» and «چھوٹی یے»
+    And a result that does not say so, as from every phone today, is marked against waw-hamza (ؤ) and ye-hamza (ئ) as before
+
+
   # ═══════════════ JUGNU, AND A SCHOOL WITH NOBODY ON ITS ROSTER ═══════════════
   # Jugnu is the main Rumi bot's name for the children's reading game; on NIETE the same game is the coach app's
   # Learning Assessment (/portal/leader/assess). A LEADER's "Jugnu" used to reach the chat, which wrote a lesson plan
