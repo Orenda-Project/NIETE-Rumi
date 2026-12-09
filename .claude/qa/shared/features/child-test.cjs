@@ -42,7 +42,8 @@
  *  CT02 offer after observe2's brief — needs the observe2 field-form + check Flows walked first; their
  *       fixtures are not stored for the emulator yet.
  *  CT14 fallback cards — the mock cannot tell an album collage from separate images; counts only.
- *  CT25 failed image send / CT26 DB save failure — needs fault injection on the media send / Supabase.
+ *  CT25 failed image send / CT26 DB save failure / CT55 a v3 gap task — driven on their own schools by child-test-more.cjs
+ *  with the levers of ../niete_child_test_faults.cjs (bd-kbo9h0.31.25).
  *  (CT13 returning child, CT24 early voice note, CT31 no alternate left, CT39 a note that does not save, CT50 child
  *  numbers, CT81 two rooms, and
  *  CT27 CT42 CT18 CT63 — the child whose marks never come — are driven on their own schools by child-test-more.cjs.)
@@ -153,27 +154,8 @@ const SCENARIOS = [
   // L39 (bd-s1oo0.50.5, CONTRACT §21.6): battery v3 results and the paged end-of-visit review.
   ['CT57', 'v3 results — one line per block per child, rates per minute, ≈ for provisional tasks', 'L4'],
   ['CT58', 'v3 review — the unsettled items, child by child, in pages of 15, saved once per task', 'L4'],
-  // Any school (sa_any_school): the coach app's Learning assessment, not WhatsApp — never driven here, so always BLOCKED
-  // (blockRest); driven in a browser on sandbox/staging, unit-tested in bot/tests/child-test/sa-any-school.test.js.
-  ['CT98', 'A user on sa_any_school sees every live school with its EMIS and sector, and opens today\'s list at one they are not linked to', 'L4'],
-  ['CT99', 'Without sa_any_school, or at a test or closed school, nothing changes', 'L4'],
-  // Round 7b (27 Oct tester list): the coach app's assessment page and its results dashboard — browser pages, never
-  // WhatsApp, so the mock lane records them BLOCKED (APP_ONLY below). CT108–CT114 were second copies of
-  // CT101–CT104 until bd-q8wt5e.2 gave each its own id.
-  ['CT100', 'Every skip and stop is one event record on the session', 'L4'],
-  ['CT101', 'With sa_dash_filters on, the results dashboard\'s read carries each session\'s mode, coach and stops', 'L4'],
-  ['CT102', 'With sa_dash_filters on, each session says whether its child came from the random draw or was added', 'L4'],
-  ['CT108', 'Back on the item screens, in RDF auto and RDF manual, replaces the answer', 'L4'],
-  ['CT110', 'Next waits until Jugnu has finished the instructions', 'L4'],
-  ['CT103', 'The instructions say "say it, then press Next" (or Done), in Urdu and English', 'L4'],
-  ['CT104', 'The story shows a down arrow while more of it is below', 'L4'],
-  ['CT105', 'Missing number (typed): the instructions say to press the tick', 'L4'],
-  ['CT106', 'The English letter sound of T is "ta"', 'L4'],
-  ['CT109', 'The coach\'s End test is a tap and a question, and the ended child can be restarted', 'L4'],
-  ['CT111', 'Coach-led End this section skips to the next section', 'L4'],
-  ['CT112', 'RDF auto, no voice heard on a read-aloud part: a reminder and one repeat', 'L4'],
-  ['CT113', 'RDF auto, a part the child does not finish: move on to the next subject', 'L4'],
-  ['CT114', 'RDF auto, a finished part, a coach\'s stop, or the switch off: no move-on', 'L4'],
+  // CT98-CT106 and CT108-CT114 (the coach app's any-school picker and results read, the child's Round 7b screens and the
+  // coach's controls) moved to the web lane, ids unchanged (bd-kbo9h0.31.25): child-assess-coach / child-assess-engine.
   // Jugnu (bd-q8wt5e.41.6): a leader's "Jugnu" word and the Learning Assessment button (handlers/jugnu-command.js).
   ['CT304', 'A leader the Learning Assessment opens for types "Jugnu" and gets one button that opens it, signed in', 'L4'],
   ['CT307', 'Every Jugnu word, written any of the ways leaders type it, is the same request', 'L4'],
@@ -269,16 +251,6 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     const miss = missingFor(lane, present);
     if (miss.length) record(id, ...B(`pending ${miss.join('+')}: child-test code for ${miss.join(', ')} is not on the commit under test (${miss.map((l) => LANE_FILES[l][0]).join(', ')})`));
   }
-  // The coach app's assessment page and results dashboard (any-school picker, Round 7b): browser pages the mock lane
-  // never opens — it drives the bot over WhatsApp. Recorded BLOCKED by name so each stays visible in every run.
-  // The web lane drives these pages (child-assess-coach / child-assess-engine), but only for ids in tests/features/web/*.feature:
-  // these 16 still live in this WhatsApp spec, so they wait for the same move #6340 made (ids unchanged) — a spec edit.
-  const APP_ONLY = 'the coach app\'s Learning assessment page / results dashboard, not WhatsApp: the mock lane never opens it, and the web lane (child-assess-coach / child-assess-engine drivers) only runs ids in tests/features/web/*.feature — needs this scenario moved there, id unchanged, as #6340 did, plus its web-lane part; unit-tested under dashboard/tests (sa-*)';
-  record('CT98', ...B(APP_ONLY)); record('CT99', ...B(APP_ONLY));
-  record('CT100', ...B(APP_ONLY)); record('CT101', ...B(APP_ONLY)); record('CT102', ...B(APP_ONLY));
-  record('CT103', ...B(APP_ONLY)); record('CT104', ...B(APP_ONLY)); record('CT105', ...B(APP_ONLY)); record('CT106', ...B(APP_ONLY));
-  record('CT108', ...B(APP_ONLY)); record('CT109', ...B(APP_ONLY)); record('CT110', ...B(APP_ONLY)); record('CT111', ...B(APP_ONLY));
-  record('CT112', ...B(APP_ONLY)); record('CT113', ...B(APP_ONLY)); record('CT114', ...B(APP_ONLY));
   if (done.size === SCENARIOS.length) return;
 
   // 2. Stack + data preconditions. Anything missing blocks the remaining ids with the reason.
@@ -1149,8 +1121,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
             { skip: sk && sk.first.split('\n').slice(0, 2), aliases: aliases.map((x) => x.word + ' → ' + x.first.split('\n')[0]), idleSkip: idle && idle.txt.slice(0, 120),
               row: { block: skRow.block, audio: !!skRow.audio_r2_key, aiStatus: skRow.ai_status || null, marks: skRow.ai_marks || null }, skippedRows }), 0);
           // CT55: a gap task (only when the bank on this commit marks one)
-          if (!gapCount) record('CT55', ...B('the item bank on this commit marks no v3 task as a gap, so there is nothing to skip'));
-          else {
+          // with no gap in this commit's bank, CT55 is driven by child-test-more.cjs on a bank with one gap (bd-kbo9h0.31.25)
+          if (gapCount) {
             const gRows = rowsC.filter((r) => r.ai_marks && r.ai_marks.gap);
             record('CT55', ...V(gRows.length === gapCount && gRows.every((r) => r.ai_marks.skipped_by_coach === true && !r.audio_r2_key), { gaps, rows: gRows.map((r) => r.block) }), 0);
           }
@@ -1166,7 +1138,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     // ── own-school scenarios (bd-kbo9h0.31.2/.3/.10): rosters the SIM school does not have, and the v1 notes and strips
     // that need a fresh visit — each on a small school and a synthetic coach of its own, local database only.
     const MORE = ['CT34', 'CT35', 'CT36', 'CT37', 'CT38', 'CT45', 'CT46', 'CT47', 'CT48', 'CT49', 'CT70', 'CT71', 'CT72', 'CT73', 'CT74', 'CT75', 'CT76',
-      'CT81', 'CT13', 'CT31', 'CT50', 'CT24', 'CT39', 'CT27', 'CT42', 'CT18', 'CT63'];
+      'CT81', 'CT13', 'CT31', 'CT50', 'CT24', 'CT39', 'CT27', 'CT42', 'CT18', 'CT63', 'CT25', 'CT26', 'CT55'];
     if (want(MORE)) {
       if (!isLocal) for (const id of MORE) record(id, ...B('builds its own school and coach (rosters the SIM school does not have); created only on the run\'s own local database, never on the shared sandbox'));
       else {
@@ -1204,10 +1176,11 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     record('CT42', ...B(NOT_REACHED));
     record('CT18', ...B(NOT_REACHED));
     record('CT63', ...B(NOT_REACHED));
+    record('CT25', ...B(NOT_REACHED));
+    record('CT26', ...B(NOT_REACHED));
+    record('CT55', ...B(NOT_REACHED));
 
     record('CT02', ...B('needs the /observe2 field form and check walked to the brief inside THIS driver, with the stack on CHILD_TEST_OBSERVE_LINK=true: the Flows are stored and the walk exists (../niete_observe2_form.cjs, run by observe.cjs, which reaches "Debrief now" and the brief), but it is not wired into the child-test run'));
-    record('CT25', ...B('needs a failing media send; the mock has no fault injection on POST /media'));
-    record('CT26', ...B('needs a failing Supabase write; the harness has no DB fault injection'));
     record('CT33', ...B('needs an observe2 visit of the drawn class\'s teacher with CHILD_TEST_OBSERVE_LINK=true; the field-form walk that makes one runs in observe.cjs, not here (as CT02). The no-observation send is CT62'));
     // Restart recovery and pre-fill modes (L17, L16): proven by tests/child-test/L17 + L16 and the L17 kill/restart mock run.
     record('CT41', ...B('"is still marked" needs real marks — ' + MARKS + '; the restart half (the bot killed between audio_saved and scoring) is done outside this driver by lanes/L17/killproof.sh'));

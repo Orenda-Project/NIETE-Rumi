@@ -198,3 +198,46 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     And they can open that school's day list
     And a coach's school list is exactly as before: their own school on their account is not added
     And a principal with no school on their account sees an empty list, with no error
+
+  # ── Any school (app_settings sa_any_school, default OFF; JSON true or a list of users.id) ──
+  # For the people who support the visits and have no schools of their own: the coach app's Learning assessment lists
+  # every live programme school (active, not a probable test school) with its EMIS and sector, and opens at any of them.
+  # services/child-test/app/any-school-switch.js, sa-api.service.js listSchools / visitFor.
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT98 @e2e @wip @draft @config-gated @P1
+  Scenario: A user on sa_any_school sees every live school with its EMIS and sector, and opens today's list at one they are not linked to
+    Given sa_any_school names my user id and I have no schools of my own
+    When I open Learning assessment in the coach app
+    Then the school list holds every active school that is not a probable test school, each with its sector and EMIS under the name
+    When I type an EMIS or a sector into the search box
+    Then only the matching schools stay, and the count reads "<n> of <total>"
+    When I pick a school I am not linked to
+    Then today's children at that school are listed and I can mark them and start the test
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT99 @e2e @wip @draft @negative @config-gated @P1
+  Scenario: Without sa_any_school, or at a test or closed school, nothing changes
+    Given sa_any_school is off for my user id
+    Then the school list holds only my own schools and today's observe visit
+    And a list asked for at a school I am not linked to is not found
+    Given sa_any_school names my user id
+    Then a list asked for at a probable test school or a closed school is still not found
+    And a practice-only coach still sees their practice schools only
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT101 @e2e @wip @draft @config-gated @P1
+  Scenario: With sa_dash_filters on, the results dashboard's read carries each session's mode, coach and stops
+    Given sa_dash_filters is on
+    When the results dashboard reads the sessions
+    Then each session says coach-led (RDF manual) or auto, its block, its coach's id and name, when it started, and its skips and stops
+    And a session with a stop but no task yet comes back apart, for the stops view only
+    And no child's name, student id or draw id is in the answer
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT102 @e2e @wip @draft @config-gated @P1
+  Scenario: With sa_dash_filters on, each session says whether its child came from the random draw or was added
+    Given sa_dash_filters is on
+    When the results dashboard reads the sessions
+    Then each session says drawn or added (a child added with "Add a child" has an on-the-spot draw), read once for all sessions
+    And the stops include the completion rule's "incomplete_move_on" and any earlier "under20_move_on"
+    And the draw ids never leave the bot
