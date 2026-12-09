@@ -1,7 +1,7 @@
 /**
- * TASK-399 (bd-zf49au), ruling 9.8: three more checks in the FLN set validator. Fixtures only (the shipped data
+ * TASK-399 (bd-zf49au), spec 9.8: three more checks in the FLN set validator. Fixtures only (the shipped data
  * runs through them in fln-set-content.test.js).
- *   U2   adjacent letters in an Urdu R4 row, in reading order, must not spell a real word (ruling 10.1);
+ *   U2   adjacent letters in an Urdu R4 row, in reading order, must not spell a real word (spec 10.1);
  *   R4   a practice R4 piece shares at most one letter with any form R4 row of its band;
  *   bidi an operator or a blank run next to Urdu digits, outside a U+2066..U+2069 isolate, fails.
  */
@@ -18,7 +18,7 @@ describe('U2: adjacent letters in an Urdu R4 row', () => {
       expect(R.U2_WORDS.has(w)).toBe(true);
     }
   });
-  test('a pair that spells a word in reading order fails; the reverse order does not (ruling 10.1)', () => {
+  test('a pair that spells a word in reading order fails; the reverse order does not (spec 10.1)', () => {
     expect(R.r4PairProblems(['ک', 'ش', 'د'])).toEqual(['r4-pair-spells-word:کش']);
     expect(R.r4PairProblems(['ش', 'ک'])).toEqual(['r4-pair-spells-word:شک']);
     expect(R.r4PairProblems(['ت', 'ک'])).toEqual(['r4-pair-spells-word:تک']);
@@ -89,7 +89,7 @@ describe('an operator or blank next to Urdu digits must sit inside an isolate', 
   });
 });
 
-describe('ruling 9.5: hf_share is not required', () => {
+describe('spec 9.5: hf_share is not required', () => {
   test('a set with metrics but no hf_share, and a set with no metrics, both pass', () => {
     const a = litSet({ lang: 'ur' }); a.metrics = { words: 9 };
     const b = litSet({ lang: 'ur' }); delete b.metrics;
@@ -98,7 +98,7 @@ describe('ruling 9.5: hf_share is not required', () => {
   });
 });
 
-describe('U2 grid rules on an Urdu R4 row (ruling 10.6)', () => {
+describe('U2 grid rules on an Urdu R4 row (spec 10.6)', () => {
   test('a row may not open with ا or ب', () => {
     expect(R.r4GridProblems(['ب', 'ک', 'ط'])).toEqual(['r4-starts-with:ب']);
     expect(R.r4GridProblems(['ا', 'ک'])).toEqual(['r4-starts-with:ا']);

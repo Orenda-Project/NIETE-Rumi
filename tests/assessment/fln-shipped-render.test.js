@@ -1,5 +1,5 @@
 /**
- * TASK-399 (bd-zf49au), ruling 9.2: the SHIPPED data renders, not fixtures. Every literacy file, both rounds,
+ * TASK-399 (bd-zf49au), spec 9.2: the SHIPPED data renders, not fixtures. Every literacy file, both rounds,
  * through buildRoundPack and renderAnswerKey; every practice file through buildPracticePack; every maths set
  * through the plain answer key. The sets are passed in directly with a test-only signature, so the review gate
  * does not hide an unsigned set. HTML strings only, no browser.

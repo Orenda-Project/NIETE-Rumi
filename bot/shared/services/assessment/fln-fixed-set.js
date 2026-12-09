@@ -80,7 +80,7 @@ function readingPack(sets, round, key) {
   const one = (vals) => [...new Set(vals.filter((v) => typeof v === 'string' && v.trim()))].join(' / ');
   const note = (lang, rule) => [rule, ...new Set(orals.map((o, i) => fill(o[`note_${lang}`] ?? (lang === L ? o.note : ''), [raw[i]], lang === 'ur' && ur)))].filter(Boolean).join(' ');
   const title = (lang) => one(orals.map((o) => o[`title_${lang}`] ?? o.title));
-  // The teacher script (ruling 9.1): one language per file, printed once; a number the forms disagree on is per form.
+  // The teacher script (spec 9.1): one language per file, printed once; a number the forms disagree on is per form.
   const script = one(orals.map((o) => o.teacher_script)) ? fill(orals.find((o) => o.teacher_script).teacher_script, raw, ur, FORMS[round]) : '';
   const oral = {
     ...orals[0], tasks, content, marks: orals.reduce((a, o) => a + (o.marks || 0), 0),

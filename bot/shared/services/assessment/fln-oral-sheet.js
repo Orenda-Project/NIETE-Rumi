@@ -13,7 +13,7 @@ const CARD_OPEN = '<section class="oral-card">';
 
 const isFln = (oral) => Boolean(oral && CARD_LANG[oral.cardClass]);
 
-/** The engine's teacher sheet, with the part's teacher script after the note (ruling 9.1). */
+/** The engine's teacher sheet, with the part's teacher script after the note (spec 9.1). */
 function oralSheet(oral, ctx) {
   const html = Base.oralSheet(oral, ctx);
   if (!html || !isFln(oral) || typeof oral.teacher_script !== 'string' || !oral.teacher_script.trim()) return html;

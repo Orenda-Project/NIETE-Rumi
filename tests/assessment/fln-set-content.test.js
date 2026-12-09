@@ -1,7 +1,7 @@
 /**
  * TASK-399 (bd-zf49au): walks every shipped file under bot/shared/data/fln-placement and runs the validator
  * over it. The only test that reads the data folder. It prints what it checked and fails if that is nothing.
- * The ruling 9.8 checks (U2 letter pairs, practice R4 overlap, Urdu maths isolates) run here through checkFile.
+ * The spec 9.8 checks (U2 letter pairs, practice R4 overlap, Urdu maths isolates) run here through checkFile.
  * The exposure blocklist (set A, r28 bank, check pool, FDE papers) is not read here: those corpora sit under
  * shared/data/child-test, which this build never opens; checkFile takes the blocklist from the caller.
  */
@@ -34,7 +34,7 @@ const ctxFor = (f) => {
   const testWords = new Set(same.filter((x) => x.kind === 'wordlist').flatMap((x) => x.data.test.map(U.normalise)));
   const formTexts = same.filter((x) => x.kind === 'placement').flatMap((x) => x.data.sets.flatMap((s) => s.examJson._oral.content.flatMap((c) => [c.script, ...c.items.map((i) => i.ask)]))).filter(Boolean);
   const base = f.name.replace('.practice', '').replace('.json', '');
-  // Ruling 9.8: a practice R4 piece is checked against every form R4 row of its own band.
+  // Spec 9.8: a practice R4 piece is checked against every form R4 row of its own band.
   const form = same.find((x) => x.kind === 'placement' && x.name === `${base}.json`);
   const formR4Rows = form ? form.data.sets.map((s) => (s.examJson._oral.content.find((c) => c.rung === 'R4')?.items || []).map((i) => i.ask)) : [];
   return { lang: f.lang, band: BAND[base], testWords, formTexts, formR4Rows };

@@ -1,11 +1,11 @@
 'use strict';
 /**
- * Ruling 9.8 checks of the FLN set validator (TASK-399, bd-zf49au). Pure: strings in, problem codes out;
+ * Spec 9.8 checks of the FLN set validator (TASK-399, bd-zf49au). Pure: strings in, problem codes out;
  * fln-set-check.js decides where each applies and prefixes the location.
  *   r4PairProblems       U2: two adjacent letters in an Urdu R4 row, joined in reading order, must not spell a
- *                        word (ruling 10.1: a child reads first-then-next; both directions has no valid order).
+ *                        word (spec 10.1: a child reads first-then-next; both directions has no valid order).
  *   r4GridProblems       U2: a row may not open with ا or ب, put two letters of one dot family side by side, or
- *                        put an aspirate next to its own plain letter (ruling 10.6).
+ *                        put an aspirate next to its own plain letter (spec 10.6).
  *   practiceR4Problems   a practice R4 piece: U2 per line (Urdu), and at most 1 letter shared with any form R4 row.
  *   mathsIsolateProblems an operator or blank run next to a digit, outside a U+2066..U+2069 isolate (same line).
  */
