@@ -123,7 +123,11 @@
 // sa-55: sa-offline.js and sa-page.js (sa_voice_stream: a phone that keeps no clips, such as an iPhone in WhatsApp's browser
 //   with no service worker, plays them by their URL while online when one clip loads: the 'stream' verdict; device_ready
 //   says why). SESSION unchanged: no clip or battery changed; no worker code changes.
-var VERSION = 'sa-55';
+// sa-56: sa-core.js, sa-engine.js and sa-ui.js (the story questions' practice example as a task of its own before the
+//   story, behind sa_r28_mcq_practice_first: a practice-only task, howto, that runs its practice item and ends with no
+//   Ready screen, is skipped when its story would not run, and whose result is never stored) (SESSION v38); no worker
+//   code changes.
+var VERSION = 'sa-56';
 var CORE = 'sa-core-' + VERSION;
 // v2: v1 may hold the portal's page cached as a clip (a missing clip used to answer 200 HTML); it is dropped.
 // v3: letter-sound clips re-made under the same keys (one held "ssss", not "s s s"); a kept copy would play the old one.
@@ -189,7 +193,10 @@ var CORE = 'sa-core-' + VERSION;
 // v37: the English letter-sound picker's p and o prompts re-made under their keys as the content owner picked them
 // (p the end of "pup", o from "odd"), each said three times and level-matched by gain only to the clip it replaced,
 // with their spans in v5/prompt_timings.json. A phone that kept a v36 copy of those two keys takes the new bytes.
-var SESSION = 'sa-session-v37';
+// v38: the story questions' practice example's two lines in each language (sa_r28_mcq_practice_first: how to answer,
+// before the example; the lead into the story, after it), four new clips at their text's keys, voiced and levelled like
+// the round-28 clips. No battery file changes: the switch adds the lines when the route serves a form.
+var SESSION = 'sa-session-v38';
 var CORE_FILES = ['play.html', 'sa-core.js', 'sa-store.js', 'sa-voice.js', 'sa-ui.js', 'sa-sync.js', 'sa-rec.js',
   'sa-engine.js', 'sa-mic.js', 'sa-offline.js', 'sa-page.js', 'sa.css', 'sink-coach.js', 'sink-game.js', 'skin-game.css', 'skin-game.js'];
 var NETWORK_WAIT_MS = 3000;
