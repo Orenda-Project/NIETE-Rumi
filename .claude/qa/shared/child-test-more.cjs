@@ -873,7 +873,7 @@ async function drive(c) {
         try {
           u = await noteTurn(co);
           await co.api.sleep(2500);
-          for (const m of await co.api.fresh()) u.all.push(m);
+          for (const m of await co.api.fresh()) if (!u.all.some((x) => x.seq != null && x.seq === m.seq)) u.all.push(m);
           b1 = await blocksOf(sess.id);
         } finally { await Faults.clearWriteFault(conn); }
         const again = await noteTurn(co);
@@ -1020,14 +1020,21 @@ async function drive(c) {
         if (want_('CT18')) {
           s = t();
           const body = unIso(L18.l.txt);
-          let fromRow = null;
+          let fromRow = null, child3 = null;
           if (ch2) {
+            // "later": child 3 (started without opening a check) is finished first — while a child is mid-test the bot
+            // asks to finish that child before any other row (run 20261209-053600: "Laiba Imran is still in progress")
+            await noteTurn(co); await noteTurn(co);
+            const m3 = await noteTurn(co);
+            const np3 = await noPhoto(co, m3.all.find((x) => (x.btns || []).includes('No strip photo'))).catch((e) => ({ err: e.message }));
+            child3 = np3 && np3.err ? np3.err : 'finished (three notes, "No strip photo")';
+            await co.api.sleep(3000);
             await co.api.freshReset();
             await tapRow(co, main[1]);
             const got = [...(await co.api.fresh())];
             const re = got.find(isCheckMsg) || null;
             const op = re ? await co.api.openFlow('Check marks|جانچ کریں', { from: re }) : { ok: false, err: 'no check message after tapping the row' };
-            fromRow = { resent: !!re, open: op.ok ? 'ok' : op.err, screen: op.ok ? (await co.api.flowProbe()).screen : null };
+            fromRow = { resent: !!re, open: op.ok ? 'ok' : op.err, screen: op.ok ? (await co.api.flowProbe()).screen : null, replies: got.map((m) => String(m.txt || '').split('\n')[0].slice(0, 80)), child3 };
             co.api.closeFlow();
           }
           const fromButton = flow1 ? { open: flow1.open, screens: flow1.screens.map((x) => x.screen) } : null;
