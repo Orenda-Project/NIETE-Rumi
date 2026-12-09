@@ -101,7 +101,19 @@ const TABLE = [
   { id: 'CT299', title: 'With sa_r28_mcq on, the Urdu story questions\' practice in RDF auto fits a phone like the scored questions' },
   { id: 'CT317', title: 'With sa_letter_lists_v1 and sa_letters_plain_hamza off, every battery is served exactly as today' },
   { id: 'CT318', title: 'With sa_letter_lists_v1 on, the letter names show every letter once, and start again only while the minute runs' },
-  { id: 'CT320', title: 'With sa_letters_plain_hamza on, the other Urdu letter activities show plain waw and ye' },
+  { id: 'CT320', title: 'With sa_letters_plain_hamza on, the Urdu letter activities show plain waw and ye' },
+  { id: 'CT100', title: 'Every skip and stop is one event record on the session' },
+  { id: 'CT108', title: 'Back on the item screens, in RDF auto and RDF manual, replaces the answer' },
+  { id: 'CT110', title: 'Next waits until Jugnu has finished the instructions' },
+  { id: 'CT103', title: 'The instructions say \'say it, then press Next\' (or Done), in Urdu and English' },
+  { id: 'CT104', title: 'The story shows a down arrow while more of it is below' },
+  { id: 'CT105', title: 'Missing number (typed): the instructions say to press the tick' },
+  { id: 'CT106', title: 'The English letter sound of T is \'ta\'' },
+  { id: 'CT109', title: 'The coach\'s End test is a tap and a question, and the ended child can be restarted' },
+  { id: 'CT111', title: 'Coach-led End this section skips to the next section' },
+  { id: 'CT112', title: 'RDF auto, no voice heard on a read-aloud part: a reminder and one repeat' },
+  { id: 'CT113', title: 'RDF auto, a part the child does not finish: move on to the next subject' },
+  { id: 'CT114', title: 'RDF auto, a finished part, a coach\'s stop, or the switch off: no move-on' },
 ];
 
 const scenarios = TABLE.map(({ id, title }, i) => ({ id, title, run: runs[id] || notYet(id), _i: i }))
