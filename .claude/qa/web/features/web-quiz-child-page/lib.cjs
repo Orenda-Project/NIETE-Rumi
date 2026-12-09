@@ -392,6 +392,11 @@ function events(page) {
   };
 }
 
-module.exports = { portalEvents, ownCode, showing, waitOr, idSwitches, idSwitchesOn, urPolish, reachPlan, reachGo, reachFast, finishFast, local, tap, flatLog, answerRight, nextQ, unesc, og, setFlag, botLog, workerLog, portalLog, expect, watch, WAIT, CODES, TOPIC, text, inner, count, boot, onScreen, screen, sleep, healthy,
+// The practice door's arm for a phone-group key (arm.js groupKeyOf: 'dv:<hash>' or 'pg:<hash>'), with the product's own
+// draw: ab-assign.service armFor over arm.js SALT and SHARES_BP (both from the run's bot tree). A scenario picks the phone
+// that lands in the arm its Given names (practicedoor.cjs; guard tests/setup/web-lane-child-page-levers.test.js).
+const pickArm = (AB, Arm, key) => AB.armFor(Arm.SALT, key, { ...Arm.SHARES_BP });
+
+module.exports = { pickArm, portalEvents, ownCode, showing, waitOr, idSwitches, idSwitchesOn, urPolish, reachPlan, reachGo, reachFast, finishFast, local, tap, flatLog, answerRight, nextQ, unesc, og, setFlag, botLog, workerLog, portalLog, expect, watch, WAIT, CODES, TOPIC, text, inner, count, boot, onScreen, screen, sleep, healthy,
   q, one, rows, codeRow, teacherOf, studentNamed, tokens, bot, setMode, openQuiz, startAsNew, current, wrongSlot,
   tapAndNext, play, toResults, finishAsNew, newPhone, stored, remember, chipFor, events, base };
