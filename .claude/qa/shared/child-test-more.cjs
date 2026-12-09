@@ -1030,8 +1030,9 @@ async function drive(c) {
             child3 = np3 && np3.err ? np3.err : 'finished (three notes, "No strip photo")';
             await co.api.sleep(3000);
             await co.api.freshReset();
-            await tapRow(co, main[1]);
-            const got = [...(await co.api.fresh())];
+            // the row's reply comes back on the turn itself (turn() reads and resets the inbox), then anything later
+            const tr = await tapRow(co, main[1]);
+            const got = [...((tr && tr.all) || []), ...(await co.api.fresh())];
             const re = got.find(isCheckMsg) || null;
             const op = re ? await co.api.openFlow('Check marks|جانچ کریں', { from: re }) : { ok: false, err: 'no check message after tapping the row' };
             fromRow = { resent: !!re, open: op.ok ? 'ok' : op.err, screen: op.ok ? (await co.api.flowProbe()).screen : null, replies: got.map((m) => String(m.txt || '').split('\n')[0].slice(0, 80)), child3 };
