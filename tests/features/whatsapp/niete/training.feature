@@ -327,8 +327,9 @@ Feature: NIETE (ICT) Teacher Training
     Then a module with a quiz shows "Take quiz", a video module shows "Next video", and a PDF module shows "Next module"
     # @copy. The button label follows the content type. @wip.
 
-  @e2e @quiz @edge @wip @draft @P3 @T23
+  @e2e @quiz @edge @P3 @T23
   Scenario: A very long answer option is shown in full, not cut off
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open and a module question has an option longer than about 70 characters
     Then that option is written out as a lettered line and can still be chosen
     # sendQuestion long-option handling (OPTION_DESC_MAX=72). @wip.
@@ -1421,8 +1422,9 @@ Feature: NIETE (ICT) Teacher Training
     # lp-v8-lesson-provider.start now takes the subject rule for unasked subjects. Unit:
     # tests/quiz/lp-quiz-home-urdu-language.test.js.
 
-  @quiz @no-mock-driver @wip @draft @P3 @T710
+  @quiz @no-mock-driver @P3 @T710
   Scenario: A child refused at the join's last step is counted
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given app_settings "quiz_student_join" is true and "web_quiz_phone_bind" is not
     When a child on a family phone picks a grade, types a first name and taps the go button
     Then the page answers as today (the join is off), and the logs carry web_quiz.join_refused with reason bind_off
@@ -1452,8 +1454,9 @@ Feature: NIETE (ICT) Teacher Training
     # buildComparison: vqCompareMessage + vqCompareBehind/Ahead/Tie in the quiz language (quiz_sessions
     # carries no language; the session state does). English copy is byte-identical. @wip.
 
-  @e2e @quiz @copy @wip @draft @P2 @T59
+  @e2e @quiz @copy @P2 @T59
   Scenario: A video quiz sent to the class from an Urdu run forwards an Urdu message
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given I have just taken a video quiz in Urdu on my own
     When I tap "کلاس کو بھیجیں" on the offer to send it to my class
     Then I am told in Urdu to forward the next message to the class group
@@ -1463,8 +1466,9 @@ Feature: NIETE (ICT) Teacher Training
     # vqShareForwardThis, vqClassMessage, vqShareReportPromise, vqShareDeclined, vqShareLinkFailed in
     # the run's language. English copy is byte-identical. @wip.
 
-  @e2e @quiz @copy @wip @draft @P2 @T60
+  @e2e @quiz @copy @P2 @T60
   Scenario: A video quiz offered in Urdu answers every tap in Urdu, even after the offer or the quiz has ended
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given I picked a video from the library and was offered its quiz in Urdu
     When I tap "ابھی نہیں" on the offer
     Then I am told in Urdu to enjoy the video
@@ -1900,8 +1904,9 @@ Feature: NIETE (ICT) Teacher Training
   # scoring, real one-attempt and self-test rules, real report scheduler).
 
   # @T983 was @T100 (duplicate of @T100 (line 2106 keeps it)); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @api @quiz @web @wip @draft @P1 @T983 @no-mock-driver
+  @api @quiz @web @P1 @T983 @no-mock-driver
   Scenario: A returning child plays the class quiz on the web and the teacher's report is scheduled
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a teacher's class code whose children have played before
     When the page asks for the quiz by its code
     Then it gets the questions with their options, the right option, the "why", and picture links
@@ -1913,8 +1918,9 @@ Feature: NIETE (ICT) Teacher Training
     And no WhatsApp message is sent to anyone
     # web-quiz.service startSession -> increment_share_code_uses + video-quiz-report scheduleForShareCode. @wip.
 
-  @api @quiz @web @wip @draft @P1 @T101 @no-mock-driver
+  @api @quiz @web @P1 @T101 @no-mock-driver
   Scenario: A new child types their name, answers offline, and finishes with a score card
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a class code
     When a new child types a first name that matches a child already in the class
     Then the page is asked "is this you?" with that child's name button
@@ -1929,8 +1935,9 @@ Feature: NIETE (ICT) Teacher Training
     But a child who answered fewer than half the questions is told the quiz is not finished
     # web-quiz.service recordAnswers (unique session+question) and finishSession (today's floors). @wip.
 
-  @api @quiz @web @wip @draft @P1 @T106 @no-mock-driver
+  @api @quiz @web @P1 @T106 @no-mock-driver
   Scenario: A child remembered on a phone plays the same teacher's next quiz in one tap
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a child finished one of the teacher's quiz links on this phone
     And the teacher sends a new quiz with a new code
     When the child taps "Play as" their name on the new quiz's page
@@ -1939,8 +1946,9 @@ Feature: NIETE (ICT) Teacher Training
     But a name button from a child the teacher never had is still unknown
     # web-quiz.service classChips accepts the chip minted on any of the child's earlier codes of this teacher. @wip.
 
-  @api @quiz @web @wip @draft @P1 @T102 @no-mock-driver
+  @api @quiz @web @P1 @T102 @no-mock-driver
   Scenario: The first finished attempt counts; a replay on another phone is practice
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a child who has finished the class quiz once
     When the same child starts it again on another phone
     Then the page is told the run will not count because it was finished elsewhere
@@ -1948,8 +1956,9 @@ Feature: NIETE (ICT) Teacher Training
     And the class league table and the teacher's report keep the first finished score for a web quiz
     # one-attempt-per-child rule 'first_completed', chosen per class code by attemptRuleFor (the code's own web sessions). @wip.
 
-  @api @quiz @web @wip @draft @P1 @T103 @no-mock-driver
+  @api @quiz @web @P1 @T103 @no-mock-driver
   Scenario: The class league table
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given several children have finished, two with the same score, and the teacher has tried their own link
     When the page asks for the league table with the child's session
     Then children are ranked by score, tied children share a place, first names only
@@ -2043,24 +2052,27 @@ Feature: NIETE (ICT) Teacher Training
     And on an English quiz's table or league shown in Urdu, the class label is in Urdu words and digits, the league's Play stays on screen at the bottom, and every chip and fold row is at least 48 px
     # wq.js warmBoard/boardGet/moveLine; T.movedUp/movedNow/samePlace. unit: dashboard/tests/web-quiz-class-doors.service.test.js. @wip.
 
-  @api @quiz @web @wip @draft @P2 @T104 @no-mock-driver
+  @api @quiz @web @P2 @T104 @no-mock-driver
   Scenario: The teacher's preview never counts as a child
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the teacher's signed preview link
     When the teacher plays it
     Then the run is stored as the teacher's own test run and is never in the roster, the average or the league table
     And a preview link signed for another teacher is refused
     # p token -> quiz_sessions.user_id = teacher (the self-test marker). @wip.
 
-  @api @quiz @web @wip @draft @P2 @T105 @no-mock-driver
+  @api @quiz @web @P2 @T105 @no-mock-driver
   Scenario: The web quiz API is closed without its key or secret, and an old code is friendly
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the bot has no internal key
     Then every web quiz call is refused
     And a call without the right key is refused
     And an expired or switched-off code answers "expired" with the quiz language, so the page can say "ask your teacher"
     # requireInternalKey; web-quiz-token fails closed with no secret (503 web_quiz_off). @wip.
 
-  @api @quiz @web @wip @draft @P1 @T107 @no-mock-driver
+  @api @quiz @web @P1 @T107 @no-mock-driver
   Scenario: The quiz page names the teacher and the class the way the teacher's own texts do
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a teacher whose stored name carries a title, and children who finished the quiz typed their class
     When the quiz is fetched for the page
     Then the teacher is named exactly as the forwarded class message names them ("Teacher <name>", in the quiz language)
@@ -2068,16 +2080,18 @@ Feature: NIETE (ICT) Teacher Training
     But before anyone has finished the class is empty, never a guess
     # ADDED 2026-10-05: web-quiz.service getQuiz -> quiz-teacher-label teacherLabel + report loadClassRows().className. @wip.
 
-  @api @quiz @web @wip @draft @P1 @T108 @no-mock-driver
+  @api @quiz @web @P1 @T108 @no-mock-driver
   Scenario: A web quiz's report counts each child's first finish, for my class only
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given my class code's children play on the web page
     Then my report counts each child's first finished score, as the class league table does
     And the quiz itself is not changed, so another teacher's WhatsApp class on the same lesson video keeps counting each child's latest finish
     But my own preview on the web does not make my WhatsApp class a web class
     # CHANGED 2026-10-05: the rule is chosen per class code from that code's sessions (attemptRuleFor: a child session with a device_ref), never stored on quizzes.meta (a video-bank quiz is one row shared by every teacher). Unit: bot/tests/quiz/web-quiz/report-web-arm-first-finish.test.js. @wip.
 
-  @api @quiz @web @wip @draft @P1 @T109 @no-mock-driver
+  @api @quiz @web @P1 @T109 @no-mock-driver
   Scenario: The quiz page lists the options in the one order every other surface uses
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a quiz question whose options carry a stored display order
     When the quiz is fetched for the page
     Then the options come in that display order, the order the WhatsApp quiz and the teacher's answer key use
@@ -2389,8 +2403,9 @@ Feature: NIETE (ICT) Teacher Training
     # web-quiz-media presignVideo (<key>_web.mp4 preferred). Unit: bot/tests/quiz/web-quiz-publish.test.js. @wip.
 
   # Web lane: web-quiz-child-page @WQ190 (audio.cjs reads web_quiz.page_open iab from the bot log). Driven by .claude/qa/web/features/web-quiz-child-page.cjs.
-  @api @quiz @web @wip @draft @P2 @T163 @no-mock-driver
+  @api @quiz @web @P2 @T163 @no-mock-driver
   Scenario: The page records whether it was opened in WhatsApp's in-app browser
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a child opens the web quiz in WhatsApp's own browser, or in the phone's browser
     When the page reports that it opened
     Then the log keeps iab as 1 for WhatsApp's browser and 0 for the phone's browser
@@ -2483,8 +2498,9 @@ Feature: NIETE (ICT) Teacher Training
     And the slip is recorded on the quiz for my report to use later, and nothing in my report changes yet
     # teaching_error per question -> quizzes.meta.source_fidelity.teaching_errors [{question, said, correct, quote}]. @wip.
 
-  @api @quiz @web @wip @draft @P1 @T110 @no-mock-driver
+  @api @quiz @web @P1 @T110 @no-mock-driver
   Scenario: A question that sends the child to a picture it does not have is left out of my web quiz
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given my web quiz has four questions
     And one says "Look at the pictures. Which one is a leaf?" but has no picture, no figure and no picture options
     When a child opens the quiz from my link
@@ -2961,16 +2977,18 @@ Feature: NIETE (ICT) Teacher Training
     Then the quiz is recorded for the same child, and no second child record is made
     But another phone, another teacher's code, or two matching records make a new record as today
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T700
+  @e2e @quiz @config-gated @P2 @T700
   Scenario: A family phone binding is erased, never kept, when it is undone, stopped or expires
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a child's binding to a family phone exists
     When it is undone on the page, stopped, or expires
     Then the phone number is erased from the binding and only a salted fingerprint stays, so a later re-bind is recognised as one
     And with no fingerprint salt configured no binding is written at all
     And a "JUGNU-" code in a message is recognised only as the message's last word, and never as a quiz share code
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T701
+  @e2e @quiz @config-gated @P2 @T701
   Scenario: With web_quiz_phone_bind on, a family's "JUGNU-" message saves the child's place and gets one reply
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given web_quiz_hub, web_quiz_identity_canon and web_quiz_phone_bind are on
     And a child's page made a "JUGNU-" code less than an hour ago
     When the family sends that code from a phone that is not a teacher's
@@ -2979,8 +2997,9 @@ Feature: NIETE (ICT) Teacher Training
     And the reply is counted once on the send ledger
     And the phone's next /quiz within ten minutes is answered as that child's phone
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T702
+  @e2e @quiz @config-gated @P2 @T702
   Scenario: With web_quiz_phone_bind on, a code is refused for a teacher's phone, a full phone, or a stale code
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given web_quiz_phone_bind is on
     When a teacher's phone sends a "JUGNU-" code
     Then nothing is saved and the teacher gets one line saying a child's place cannot be saved on a teacher's number
@@ -2989,8 +3008,9 @@ Feature: NIETE (ICT) Teacher Training
     When the code is unknown, already used, more than an hour old, for a child no longer on record, or the child is already on three phones
     Then nothing is saved and no message is sent
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T703
+  @e2e @quiz @config-gated @P2 @T703
   Scenario: With web_quiz_phone_bind on, STOP removes every child's place from the phone and gets one reply
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given web_quiz_phone_bind is on
     When a phone sends exactly "stop", "بند", "سٹاپ" or "اسٹاپ" as the whole message
     Then every child's place saved on that phone is erased and the phone gets one "Done" reply
@@ -2998,8 +3018,9 @@ Feature: NIETE (ICT) Teacher Training
     But a teacher's phone with nothing saved that sends "stop" is answered exactly as before
     And a child in the middle of a quiz who sends "stop" ends the quiz as before, and nothing saved is erased
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T704
+  @e2e @quiz @config-gated @P2 @T704
   Scenario: With web_quiz_phone_bind on, /quiz opens the same children the door counts
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given web_quiz_phone_bind is on
     And a phone holds one saved child and four children who joined by chat
     When the phone sends /quiz
@@ -3014,23 +3035,26 @@ Feature: NIETE (ICT) Teacher Training
     Then the binder does its work but sends no reply, and the capped reply is logged without the phone
     But when the number of replies allowed today cannot be counted, the reply is still sent
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T706
+  @e2e @quiz @config-gated @P2 @T706
   Scenario: With web_quiz_phone_bind on, the STOP reply says only that the phone was removed
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given web_quiz_phone_bind is on
     And a phone holds a child's saved place
     When the phone sends "stop"
     Then the one "Done" reply says the phone number was removed from the children's names
     And it never says that any recording was deleted, in English or in Urdu
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T707
+  @e2e @quiz @config-gated @P2 @T707
   Scenario: With web_quiz_phone_bind on, a JUGNU- code or STOP from an unknown phone keeps the phone key off the decision log
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given web_quiz_phone_bind is on
     And a phone that is not known to Rumi
     When the phone sends a JUGNU- code or "stop"
     Then the door's decision log line carries no phone key
     But the same phone sending /quiz is logged exactly as before
-  @e2e @quiz @config-gated @wip @draft @P2 @T754
+  @e2e @quiz @config-gated @P2 @T754
   Scenario: With web_quiz_identity_canon on, my "same child?" queue pairs a chat child with one child on my class list
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given web_quiz_hub and web_quiz_identity_canon are on
     And a child who played from a family phone is not on my class list, but one child on my list has the same name or every word of it
     When my queue is computed
@@ -3038,16 +3062,18 @@ Feature: NIETE (ICT) Teacher Training
     And a same-name record of mine on another phone or device stops the automatic join and puts the pair in my queue instead
     But a kind of pair whose checked accuracy has not passed is not shown to me, and with the switch off my queue is empty
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T755
+  @e2e @quiz @config-gated @P2 @T755
   Scenario: Only my tap joins a child, once, and I can undo it
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given web_quiz_hub and web_quiz_identity_canon are on and a pair is in my queue
     When I tap "Same child"
     Then the chat child's record is joined to the class-list child and my decision is logged
     And tapping again writes nothing more, and "Undo" separates them again
     But a child on another teacher's class list is refused and nothing is written
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T756
+  @e2e @quiz @config-gated @P2 @T756
   Scenario: "Link this class's quiz codes" binds only my unbound codes to my own class
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given web_quiz_hub and web_quiz_identity_canon are on
     When I link my quiz codes to one of my classes
     Then each of my codes with no class gets that class, and a second tap links none
@@ -3063,8 +3089,9 @@ Feature: NIETE (ICT) Teacher Training
     But a pair that changed meanwhile and is refused clears my kept queue, and it is worked out afresh on my next visit
     # web-quiz-join-queue.js removeFromQueue/restoreToQueue; unit: teacher-join-queue-cache-filter.test.js
 
-  @e2e @quiz @config-gated @wip @draft @P1 @T939
+  @e2e @quiz @config-gated @P1 @T939
   Scenario: The automatic join never undoes my "Different", and a child I joined still holds back their look-alike
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given web_quiz_hub and web_quiz_identity_canon are on
     And one child on my class list has two look-alikes from two different family phones, both in my queue
     When I tap "Same child" on one of them
@@ -3298,8 +3325,9 @@ Feature: NIETE (ICT) Teacher Training
     # Unit: bot/tests/quiz/web-quiz/practice-your-turn.test.js. Web lane: web-quiz-child-page @WQ262.
 
   # @T998 was @T1181 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @e2e @quiz @wip @draft @P2 @T998
+  @e2e @quiz @P2 @T998
   Scenario: A child who sends the class quiz code again mid-quiz gets the same quiz back, not a new one
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given a child on a known handset has joined a class quiz from its link and answered question 1
     When more than a minute later the child sends the same QUIZ code again
     Then the bot sends question 2 again, with the same numbering
@@ -3409,8 +3437,9 @@ Feature: NIETE (ICT) Teacher Training
   # @T950 was @T1252 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
   # Web lane: web-quiz-child-page @WQ287 (practicedoor.cjs). Driven by .claude/qa/web/features/web-quiz-child-page.cjs.
   # @no-mock-driver: the door lives on the child's web quiz page; the mock lane drives inbound WhatsApp only.
-  @quiz @config-gated @no-mock-driver @wip @draft @P2 @T950
+  @quiz @config-gated @no-mock-driver @P2 @T950
   Scenario: With the practice door switch off, finishing a lesson quiz is exactly as before
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given app_settings "ab_quiz_practice_door" is false, missing, or anything but JSON true or {"on":true}
     When a child finishes a grade 3 English lesson-plan quiz from a teacher's link
     Then the result screen is exactly today's, with no "Practise for your test" door

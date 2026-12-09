@@ -200,8 +200,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
       | Refused | marked as refused.  | refused |
     # A second absence at a later visit makes it absent_final (PLAN §5, two tries) — L3 unit tests own that.
 
-  @e2e @wip @draft @destructive @config-gated @P2 @CT13
+  @e2e @destructive @config-gated @P2 @CT13
   Scenario: The returning child reads Form B; new children read Form A
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the SIM school has a Grade 3 child tested at least 6 weeks ago and not retested this cycle
     When I open today's list on a new visit
     Then exactly one child is marked "Returning (Form B)" and its session uses form B; the other four use form A
@@ -299,8 +300,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And no child_test_blocks row gains an audio key
     # L4 voice claim sits BEFORE routeLeaderAudio but claims only in its own Redis state "block".
 
-  @e2e @wip @draft @audio @negative @destructive @config-gated @P2 @CT24
+  @e2e @audio @negative @destructive @config-gated @P2 @CT24
   Scenario: A voice note recorded before the next block's card was sent is not filed under that block
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given child 1's Urdu voice note was received and the English line was then sent
     When a second voice note arrives whose WhatsApp timestamp is earlier than the Urdu note's (a re-delivered older recording)
     Then the bot replies "That voice note was sent before the English card, so I kept the first Urdu note. Record English now."
@@ -364,8 +366,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the bot replies that the school has no Grade 3 or Grade 5 class list yet and to send the register photos with /roster first
     # L3 todaysList → {ok:false, reason:'no_class_list'}.
 
-  @e2e @wip @draft @edge @destructive @config-gated @P3 @CT31
+  @e2e @edge @destructive @config-gated @P3 @CT31
   Scenario: An absent child with no alternate left is recorded, and the list carries on with fewer children
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given both alternates were already promoted today
     When I mark another child "Absent"
     Then the bot replies "No alternate is left for today." and the list shows the remaining children only
@@ -440,8 +443,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the bot replies "All three voice notes for <name> are already in, so I did not use this one."
     And no block's audio key changes
 
-  @e2e @wip @draft @audio @negative @destructive @config-gated @P1 @CT39
+  @e2e @audio @negative @destructive @config-gated @P1 @CT39
   Scenario: A voice note that fails to save frees its block, and the next voice note fills it first
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the Urdu, English and maths notes were sent together and the English upload fails
     Then the bot replies "The English voice note did not save. Please send the same voice note again." and the strip photo is not asked for yet
     When I send the English voice note again
@@ -463,8 +467,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the check button for this child arrives once
     # bd-s1oo0.22: scoring is claimed in the database and a sweep recovers blocks a dead process left unmarked.
 
-  @e2e @wip @draft @audio @negative @config-gated @P2 @CT42
+  @e2e @audio @negative @config-gated @P2 @CT42
   Scenario: A block that cannot be marked is retried, and after the last try the check still opens
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the English block fails to be marked
     Then Rumi tries again, up to three times in all
     And when every try fails, the check button arrives with the English fields left for me to fill
@@ -543,8 +548,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then nothing is saved and child 2's maths block keeps its first photo
     And the bot replies "📷 <child 2's name>'s strip (no. 2) is already in, so this photo was not used. If it is another child's strip, correct the number on it and send it again."
 
-  @e2e @wip @draft @config-gated @P2 @CT50
+  @e2e @config-gated @P2 @CT50
   Scenario: The child number stays the same when a child is absent and an alternate steps in
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given today's list is open with children 1–5 and alternates 6 and 7
     When I mark child 2 "Absent"
     Then the alternate who joins keeps number 6, and every other child keeps their number
@@ -578,8 +584,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # offer and the list is unchanged. The flagged class teacher (is_class_teacher) is preferred; without
     # one, the class's active teacher. The tap re-checks the teacher against the list's classes.
 
-  @e2e @wip @draft @P0 @CT63
+  @e2e @P0 @CT63
   Scenario: A count typed in the check is accepted, in Latin or Urdu digits
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given child 1's check Flow is open and the Urdu story count arrived empty
     When I type "58" in words correct and "۶۰" in words attempted
     Then neither field shows a phone-number error and the screen's save button is enabled
@@ -605,8 +612,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # The button reads "Send to the teachers" since L25 (eb72d791b7): the v2 list is list.buildListMessage
     # (ux-strings childTestListV2SendTeachers), as CT70 says. Mock lane: driven before the v1 switch (bd-q8wt5e.2).
 
-  @e2e @wip @draft @config-gated @P1 @CT81
+  @e2e @config-gated @P1 @CT81
   Scenario: v2 Send to the teachers — each class teacher gets only their own room, in their own language
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given today's list spans two classrooms with a reachable class teacher each
     When I tap "Send to the teachers"
     Then each teacher receives one message with only their room's children still to test, in order

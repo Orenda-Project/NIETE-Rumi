@@ -387,8 +387,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # still follows the teacher. Needs an Urdu teacher + an English coach; BLOCKED (state)
     # on the shared English driver.
 
-  @e2e @wip @draft @language @negative @P2 @LANG30
+  @e2e @language @negative @P2 @LANG30
   Scenario: A refusal for a cancelled session is worded in my language
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my account language is Urdu
     And a coaching session of mine was cancelled but its old buttons are still in the chat
@@ -443,8 +444,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # Only "/language" (case-insensitive) matches text-message.handler.js:1715. Bare "language"
     # falls through to the general/AI handler. Counterpart to menu.feature's bare-"menu" negative.
 
-  @e2e @language @wip @draft @P2 @LANG32
+  @e2e @language @P2 @LANG32
   Scenario: The coaching ask after a lesson plan, and its recording instructions, arrive in my language
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given my account is set to Urdu
     When the coaching ask that follows my first lesson plan of the day is sent
     Then the question and both buttons read in Urdu
@@ -456,8 +458,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # door, whose inline English/Urdu ternary moved into the catalogue with this change. Gender-neutral
     # is a standing operator rule, not a preference. @wip — driven and promoted by the sandbox E2E run.
 
-  @e2e @language @wip @draft @P2 @LANG33
+  @e2e @language @P2 @LANG33
   Scenario: A lesson-plan-born quiz that cannot be written says so in the teacher's language
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given my account is set to Urdu
     And a quiz is being written from a lesson plan I was served
     When the lesson's slide script cannot be resolved for the exact version I hold
@@ -469,8 +472,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # (transcript-quiz-generate.service.js failureCopyKey). Rule 24d: the copy names the state that
     # actually stopped. @wip — authored with the change, driven and promoted by the sandbox E2E run.
 
-  @e2e @language @quiz @wip @draft @config-gated @P2 @LANG34
+  @e2e @language @quiz @config-gated @P2 @LANG34
   Scenario: The afternoon quiz offer, and the list of classes it may show, arrive in my language
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given my account is set to Urdu
     And I planned lessons for two classes today
     When the afternoon quiz offer is sent
@@ -537,8 +541,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
   # A message that asks for a feature the classifier cannot tell gets ux-strings menuMatchUnsure, then the menu.
   # Unit: tests/menu-match/voice-routing.test.js (Urdu), tests/menu-match/fallthrough-routing.test.js (English).
 
-  @e2e @language @wip @draft @P2 @LANG40
+  @e2e @language @P2 @LANG40
   Scenario: The "not sure" line before the menu is in my language
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my language is Urdu
     When I send "/xyzzy"
@@ -552,8 +557,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
   # It shapes THIS turn's reply only: nothing is stored (preferred_language and language_locked unchanged).
   # Unit: bot/tests/first-touch/first-reply-english.text-turn.test.js, first-reply-english-evidence.test.js.
 
-  @e2e @language @wip @draft @P2 @LANG41
+  @e2e @language @P2 @LANG41
   Scenario: A brand-new person whose first message is plainly English is answered in English, with the switch on
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given FIRST_REPLY_ENGLISH_EVIDENCE is "true" on the target
     And a phone number that has never messaged the bot
     When I send "I need a lesson plan on fractions for class 4"
@@ -561,8 +567,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     And the registration offer that follows is in English
     And users.preferred_language is still "ur" and users.language_locked is still false
 
-  @e2e @language @wip @draft @P2 @LANG42
+  @e2e @language @P2 @LANG42
   Scenario Outline: A brand-new person's first message without clear English evidence is answered in Urdu, as today
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given FIRST_REPLY_ENGLISH_EVIDENCE is "true" on the target
     And a phone number that has never messaged the bot
     When I send "<message>"
@@ -574,8 +581,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
       | aoa sir                    |
       | Hello                      |
 
-  @e2e @language @wip @draft @P2 @LANG43
+  @e2e @language @P2 @LANG43
   Scenario: A person who has messaged before keeps their stored Urdu for an English sentence
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given FIRST_REPLY_ENGLISH_EVIDENCE is "true" on the target
     And my language is Urdu and I have messaged the bot before
     When I send "I need a lesson plan on fractions for class 4"

@@ -216,8 +216,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
       | رجسٹر              |
     # The old substring keyword branch (text-message.handler.js) is gone.
 
-  @e2e @wip @draft @negative @P2 @R15
+  @e2e @negative @P2 @R15
   Scenario Outline: Talking about a register is not a registration request
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     When I send "<message>"
     Then the bot does not send the registration Flow
@@ -228,8 +229,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # registration-intent.js is a whitelist: attendance/class/number words, digits and long
     # forwarded text are never a request to set up her own account.
 
-  @e2e @wip @draft @flow @P1 @destructive @R16
+  @e2e @flow @P1 @destructive @R16
   Scenario: A new person's first message is answered first, then the Flow is offered once
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am a fresh test number that has never messaged the bot
     When I send "Assalam o alaikum, can you help me plan a lesson?"
@@ -283,8 +285,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
   # school or role — and anyone who quit the form after its first screen — were never offered it.
   # One predicate decides now: utils/registration-status.js needsRegistrationForm / needsSchoolForFeature.
 
-  @e2e @wip @draft @flow @P1 @destructive @R20
+  @e2e @flow @P1 @destructive @R20
   Scenario Outline: A partly-known adult is offered the form once, after her reply
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my account has <on_file> and the form has never been offered to me
     When I send "/menu"
@@ -300,8 +303,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # An admin-set coach/AEO and a child's quiz phone are never offered. @destructive: stamps
     # users.registration_started_at.
 
-  @e2e @wip @draft @flow @P1 @R21
+  @e2e @flow @P1 @R21
   Scenario Outline: A registered teacher with no school is asked for it before a school feature
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am a registered teacher with no school on my account
     When I send "<command>"
@@ -319,8 +323,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
   # Sandbox, 2026-10-19: a brand-new person who said "hi" got the general AI reply AND the invite —
   # two greetings. utils/greeting.js isGreetingOnly; the greeting door in text-message.handler.js.
 
-  @e2e @wip @draft @flow @P1 @destructive @R22
+  @e2e @flow @P1 @destructive @R22
   Scenario Outline: A greeting-only first message gets one message — the welcome invite
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am a fresh test number that has never been offered the registration form
     When I send "<greeting>"
@@ -337,8 +342,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # @destructive: stamps users.registration_started_at (reset it to test again on one number).
 
 
-  @e2e @wip @draft @flow @P1 @destructive @R23
+  @e2e @flow @P1 @destructive @R23
   Scenario Outline: A lesson-plan first message gets the catalogue alone; the registration Flow comes on a later turn
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     # SPEC_FTUE §12 (NIETE row): «registration Flow after, not with, the plan». Behind REGISTRATION_AFTER_PLAN=true on the
     # bot service; with it unset the plan turn still sends both (today). Unit cover: bot/tests/first-touch/reg-after-plan-turn.test.js.
     Given the NIETE bot chat is open
