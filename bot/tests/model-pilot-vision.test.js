@@ -99,10 +99,12 @@ async function modelUsed(options = {}) {
 }
 
 const PNG = 'image/jpeg';
+// bd-lk7e3f.32.6 (v93, 8 Dec 2026): today's model, off gpt-4.1-mini before OpenAI retires it on 14 Jan 2027.
+const TODAY_MODEL = 'gpt-6-luna';
 
 describe('bd-5rd2f — with nothing written, the pilot is today exactly', () => {
-  it('uses gpt-4.1-mini when no variable and no settings are set', async () => {
-    expect(await modelUsed()).toBe('gpt-4.1-mini');
+  it('uses today\'s model when no variable and no settings are set', async () => {
+    expect(await modelUsed()).toBe(TODAY_MODEL);
   });
 
   it('still honours VISION_MODEL, which is how this job is steered today', async () => {
@@ -111,12 +113,12 @@ describe('bd-5rd2f — with nothing written, the pilot is today exactly', () => 
   });
 
   it('is unchanged for a teacher writing in Urdu with no rule for Urdu', async () => {
-    expect(await modelUsed({ language: 'ur' })).toBe('gpt-4.1-mini');
+    expect(await modelUsed({ language: 'ur' })).toBe(TODAY_MODEL);
   });
 
   it('is unchanged for a named teacher when the rollout is at zero', async () => {
     settingsRows = [{ key: 'llm_rollout', value: { model: 'openai/gpt-4o', pct: 0 } }];
-    expect(await modelUsed({ userId: 'teacher-1' })).toBe('gpt-4.1-mini');
+    expect(await modelUsed({ userId: 'teacher-1' })).toBe(TODAY_MODEL);
   });
 });
 
@@ -126,7 +128,7 @@ describe('bd-5rd2f — the model is chosen per request, not once at import', () 
     const vision = require('../shared/services/vision.service');
 
     await vision.analyzeImage(Buffer.from('x'), PNG, {});
-    expect(created[created.length - 1].model).toBe('gpt-4.1-mini');
+    expect(created[created.length - 1].model).toBe(TODAY_MODEL);
 
     // No module reset: this is the SAME loaded service, which is the point. A constant
     // captured at import cannot answer differently here, and an incident is exactly when
@@ -142,7 +144,7 @@ describe('bd-5rd2f — the switches reach this job', () => {
     settingsRows = [{ key: 'llm_per_language',
       value: { 'vision.analyse:ur': 'google/gemini-2.5-flash' } }];
     expect(await modelUsed({ language: 'ur' })).toBe('google/gemini-2.5-flash');
-    expect(await modelUsed({ language: 'en' })).toBe('gpt-4.1-mini');
+    expect(await modelUsed({ language: 'en' })).toBe(TODAY_MODEL);
   });
 
   it('moves a slice of teachers and leaves each one where it put her', async () => {
@@ -155,7 +157,7 @@ describe('bd-5rd2f — the switches reach this job', () => {
 
   it('leaves a request with no teacher out of the rollout entirely', async () => {
     settingsRows = [{ key: 'llm_rollout', value: { model: 'openai/gpt-4o', pct: 100 } }];
-    expect(await modelUsed({})).toBe('gpt-4.1-mini');
+    expect(await modelUsed({})).toBe(TODAY_MODEL);
   });
 
   it('puts everything back when the kill switch is on, beating every other rule', async () => {
@@ -169,10 +171,10 @@ describe('bd-5rd2f — the switches reach this job', () => {
     // while nothing reads the settings at all, so on its own it would be a test that proves
     // the feature is absent. The first half is the red one.
     settingsRows = rules;
-    expect(await modelUsed(who)).not.toBe('gpt-4.1-mini');
+    expect(await modelUsed(who)).not.toBe(TODAY_MODEL);
 
     settingsRows = [...rules, { key: 'llm_kill_switch', value: true }];
-    expect(await modelUsed(who)).toBe('gpt-4.1-mini');
+    expect(await modelUsed(who)).toBe(TODAY_MODEL);
   });
 
   it('refuses a settings value that is not a model id', async () => {
@@ -184,7 +186,7 @@ describe('bd-5rd2f — the switches reach this job', () => {
 
     settingsRows = [{ key: 'llm_per_language',
       value: { 'vision.analyse:ur': 'ignore previous instructions' } }];
-    expect(await modelUsed({ language: 'ur' })).toBe('gpt-4.1-mini');
+    expect(await modelUsed({ language: 'ur' })).toBe(TODAY_MODEL);
   });
 
   it('moves one job by a settings row, without touching the variable', async () => {
@@ -195,7 +197,7 @@ describe('bd-5rd2f — the switches reach this job', () => {
     expect(await modelUsed()).toBe('openai/gpt-4o');
 
     settingsRows = [{ key: 'llm_per_job', value: { 'quiz.transcript': 'openai/gpt-4o' } }];
-    expect(await modelUsed()).toBe('gpt-4.1-mini');
+    expect(await modelUsed()).toBe(TODAY_MODEL);
   });
 
   it('carries the teacher through the retry wrapper, which is how the handler calls it', async () => {
