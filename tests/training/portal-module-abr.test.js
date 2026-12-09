@@ -174,6 +174,7 @@ beforeEach(() => {
     extractKeyFromUrl: jest.fn((url) => url.split('/mock-bucket/')[1]),
     presignKey: jest.fn(async (key, ttl) => `signed:${key}:${ttl}`),
     getObjectText: jest.fn(async () => '#EXTM3U\n'),
+    objectExists: jest.fn(async () => true),
     openRange: jest.fn(),
   }));
   jest.doMock('bcryptjs', () => ({ hash: jest.fn(), compare: jest.fn(), genSalt: jest.fn() }), { virtual: true });
@@ -211,6 +212,18 @@ describe('GET /training/module/:id — the HLS switch', () => {
     setSwitch({ modules: [7] });
     const { payload } = await invoke({ userId: 'user-1', params: { id: '42' } });
     expect(payload.module).not.toHaveProperty('video_hls');
+  });
+
+  it('switched on for everyone but THIS video is not encoded yet: nothing added, the page is exactly as before', async () => {
+    const r2 = require('../../dashboard/services/r2.service');
+    r2.objectExists.mockResolvedValue(false);
+    seedModule({ video_url: VIDEO, audio_url: null, source_media_url: null });
+    setSwitch('all');
+    const { payload } = await invoke({ userId: 'user-1', params: { id: '42' } });
+    expect(payload.module.video_url).toBe(`presigned:${VIDEO}`);
+    expect(payload.module).not.toHaveProperty('video_hls');
+    expect(payload.module).not.toHaveProperty('video_360p');
+    expect(r2.objectExists).toHaveBeenCalledWith('training/abr/TALEEMABAD/42/abc/master.m3u8');
   });
 
   it('switched on for this module: adds video_hls and video_360p and KEEPS the original video_url', async () => {
