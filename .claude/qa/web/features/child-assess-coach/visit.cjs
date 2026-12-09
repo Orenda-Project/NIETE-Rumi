@@ -158,7 +158,19 @@ const runs = {
       const ur = await X.listView(page);
       const strip = (s) => String(s || '').replace(/[⁦-⁩]/g, '');
       expect(strip(ur.label) === 'پورے دورے کا وقت (۳ بچوں کے لیے)', 'the Urdu label reads ' + JSON.stringify(ur.label));
-      expect(strip(ur.clock) === '۰۰:۰۰ / ۶۰:۰۰', 'the Urdu clock reads ' + JSON.stringify(ur.clock));
+      // English digits in Urdu too (the Urdu zero «۰» reads as a dot), painted left to right inside the RTL page
+      expect(strip(ur.clock) === '00:00 / 60:00', 'the Urdu clock reads ' + JSON.stringify(ur.clock));
+      expect(!/[۰-۹٠-٩]/.test(ur.clock || ''), 'the Urdu clock has Urdu or Arabic-Indic digits: ' + JSON.stringify(ur.clock));
+      const paint = await page.evaluate(() => {
+        const span = document.querySelector('[data-testid="assess-visit-clock"] [dir="ltr"]');
+        const t = span && span.firstChild;
+        if (!t || !t.textContent) return null;
+        const s = t.textContent;
+        const at = (i) => { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); return r.getBoundingClientRect().left; };
+        const digits = [...s].map((c, i) => (/\d/.test(c) ? i : -1)).filter((i) => i >= 0);
+        return { dir: getComputedStyle(span).direction, firstLeft: at(digits[0]), lastLeft: at(digits[digits.length - 1]) };
+      });
+      expect(paint && paint.dir === 'ltr' && paint.firstLeft < paint.lastLeft, 'the Urdu clock does not paint left to right: ' + JSON.stringify(paint));
       await page.getByRole('button', { name: 'English', exact: true }).click();
       // the clock runs from the first Present (the server's session started_at): mark child 1 present, then move that
       // start back to 59 and to 61 minutes ago and read the clock's colour each time

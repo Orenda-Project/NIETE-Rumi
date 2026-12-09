@@ -42,7 +42,7 @@ Feature: The coach app's Learning assessment and its Results (portal pages)
     Then the visit bar shows "Time for the whole visit (3 children)" over a large "00:00 / 60:00"
     And the clock turns red only after 60 minutes
     And a list drawn at 5, or before the switch, reads "Time for the whole visit (5 children)" over "/ 45:00" as today
-    And in Urdu the label reads «پورے دورے کا وقت (۳ بچوں کے لیے)» over «۰۰:۰۰ / ۶۰:۰۰»
+    And in Urdu the label reads «پورے دورے کا وقت (۳ بچوں کے لیے)» over "00:00 / 60:00" in English digits, left to right
 
   @CT178 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT175.

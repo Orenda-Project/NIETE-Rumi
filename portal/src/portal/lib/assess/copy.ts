@@ -5,8 +5,10 @@
  * Gender-neutral in both languages (the coach, the child; they/them). In Urdu,
  * a Latin name is isolated with U+2068..2069 and a number pair or a time with
  * U+2066..2069, so it keeps its order inside right-to-left text. Numbers in
- * Urdu are Urdu digits (۰–۹, the language protocol). Both languages must carry
- * every key (copy.test.ts).
+ * Urdu are Urdu digits (۰–۹, the language protocol), bar one: the visit clock
+ * (visitClock) keeps English digits in both languages, because the Urdu zero
+ * «۰» reads as a dot on a clock read at a glance (the ICT content owner's ask).
+ * Both languages must carry every key (copy.test.ts).
  */
 
 export type Lang = "ur" | "en";
@@ -337,7 +339,8 @@ const ur: Copy = {
   voiceNotReady: (name: string) => `⁨${name}⁩ کے لیے جگنو کی آواز تیار نہیں تھی۔ دوبارہ کوشش کے لیے «جاری رکھیں» دبائیں، یا اگلے بچے پر جائیں۔`,
   childrenDone: (n: number, total: number) => `مکمل بچے ⁦${urDigits(n)}/${urDigits(total)}⁩`,
   visitTime: (n: number) => `پورے دورے کا وقت (${n === 1 ? 'ایک بچے' : `⁦${urDigits(n)}⁩ بچوں`} کے لیے)`,
-  visitClock: (used: string, limit: string) => `⁦${urDigits(used)} / ${urDigits(limit)}⁩`,
+  // English digits, not urDigits: «۰۰:۰۰» reads as dots (see the header); isolated LTR so it stays "00:00 / 60:00"
+  visitClock: (used: string, limit: string) => `⁦${used} / ${limit}⁩`,
   onPhone: "فون میں",
   sending: "بھیجا جا رہا ہے",
   sent: "بھیج دیا",
