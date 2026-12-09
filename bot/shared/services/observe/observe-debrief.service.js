@@ -558,6 +558,23 @@ async function buildDebriefGuide(session, lang) {
   const sessionId = session.id;
   const v2 = session.analysis_data || {};
 
+  // Queue #444 (bd-edo026): a teacher on the skill-focus switch (app_settings sd_focus, user keys only) gets the targeted
+  // notes: one skill, its own prompt. Everyone else, an FDE visit, another coach language or any failure here goes on to
+  // the notes below, unchanged.
+  try {
+    const sdFocus = !require('../coaching/frameworks/own-rubric').isObs612Scored(v2)
+      ? await require('../teacher-development/focus-config').focusFor(session.user_id) : null;
+    if (sdFocus) {
+      const focusGuide = await require('./focus-debrief').buildFocusGuide(session, lang, sdFocus);
+      if (focusGuide) {
+        const LpCheckFocus = require('./lp-check');
+        return LpCheckFocus.attachLpCheck(focusGuide, session, lang, { lpCheck: LpCheckFocus.lpCheckFor(session, lang) });
+      }
+    }
+  } catch (focusErr) {
+    logToFile('⚠️ observe debrief: focus notes failed — using the normal notes', { sessionId, error: focusErr.message });
+  }
+
   // /observe2: the brief the coach's check produced is this visit's guide, as written (no model call).
   // The portal reads intro; WhatsApp sends text (renderGuideMessage).
   const brief = v2.observe2 && typeof v2.observe2.brief === 'string' ? v2.observe2.brief : '';

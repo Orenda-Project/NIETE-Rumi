@@ -225,6 +225,17 @@ async function generateHeroReport(session, analysis, opts = {}) {
   // bd-pni007: an FDE (obs612) visit gets FDE's own report: the coach's scores on FDE's tool, no narrative model call,
   // no FICO score bars, and no journey line (the teacher's FICO history is never drawn beside it; own-rubric.js).
   if (isObs612Scored(analysis)) return require('./obs612-report').generateObs612Report(session, analysis, { ...opts, language: lang });
+  // Queue #444 (bd-edo026): a teacher on the skill-focus switch (app_settings sd_focus, user keys only) gets the focused
+  // report: one indicator, its own template and prompt. Everyone else gets nothing here: no row, a V3 or coach record,
+  // or any failure all fall through to the report below, unchanged.
+  const sdFocus = await require('../../teacher-development/focus-config').focusForAnalysis(session && session.user_id, analysis);
+  if (sdFocus) {
+    try {
+      return await require('./focus-report').generateFocusReport(session, analysis, { ...opts, language: lang }, sdFocus);
+    } catch (e) {
+      logToFile('hero-report: focused report failed, the normal report is sent', { error: e.message, indicator: sdFocus.indicator }, 'error');
+    }
+  }
   const framework = (analysis.framework || 'oecd').toLowerCase();
 
   const score = buildScoreViewModel(analysis, { framework, language: lang });
