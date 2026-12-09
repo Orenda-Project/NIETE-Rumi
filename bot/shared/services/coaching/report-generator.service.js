@@ -308,11 +308,15 @@ class ReportGeneratorService {
       // It is part of the new report, so only groups C and D get it (Amena, 16 Oct). Everyone else gets
       // today's report: target null, the card chooses its own area, the scorer's focus is left as written.
       const v10 = await require('./ab-v10-arms').groupFor(session.user_id);
-      const oneStep = !!(v10 && v10.report === 'new');
+      let oneStep = !!(v10 && v10.report === 'new');
+      // Queue #444 (bd-edo026): a teacher on the skill-focus switch (app_settings sd_focus) is told about her focus skill, in
+      // every surface: the step follows it whatever the v10 test says. No row / not dc11 / not covered: selectNextStep as before.
+      const sdFocus = await require('../teacher-development/focus-config').focusForAnalysis(session.user_id, enhancedAnalysis).catch(() => null);
+      if (sdFocus) oneStep = true;
       let nextStep = { target: null };
       if (oneStep) {
         const { selectNextStep, focusPatch } = require('./next-step');
-        nextStep = selectNextStep(enhancedAnalysis, null);
+        nextStep = (sdFocus && require('./next-step').selectFocusStep(enhancedAnalysis, sdFocus.indicator)) || selectNextStep(enhancedAnalysis, null);
         if (nextStep.fallback) {
           logToFile('[next-step] fallback — no valid focus_area; the weakest scored row is the step', {
             coachingSessionId, reason: nextStep.reason, scorer_indicator: nextStep.scorerIndicator, indicator: (nextStep.target && nextStep.target.indicator) || null,

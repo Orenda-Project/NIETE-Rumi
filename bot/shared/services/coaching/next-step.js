@@ -93,4 +93,16 @@ function focusPatch(analysis, target) {
   };
 }
 
-module.exports = { selectNextStep, focusPatch, cardTarget };
+/**
+ * Queue #444 (bd-edo026): the step for a teacher on the skill-focus switch (teacher-development/focus-config): the focus
+ * indicator, whatever is lowest. Null when the lesson gave it no numeric level (not covered, not applicable, not scored):
+ * the caller then keeps selectNextStep's pick. Same result shape as selectNextStep. selectNextStep itself is not edited.
+ */
+function selectFocusStep(analysis, indicator) {
+  const id = String(indicator || '').trim();
+  if (!id || !analysis) return null;
+  const target = resolveIndicator(analysis, id);
+  return target ? { target, fallback: false, reason: 'sd_focus', scorerIndicator: scorerId(analysis) || null } : null;
+}
+
+module.exports = { selectNextStep, selectFocusStep, focusPatch, cardTarget };
