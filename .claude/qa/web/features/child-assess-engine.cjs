@@ -119,6 +119,7 @@ const TABLE = [
   { id: 'CT322', title: 'With sa_r29_story_read_on on, the child reads on past the minute, unrecorded, then the questions start' },
   { id: 'CT323', title: 'With sa_r29_story_read_on off or unreadable, the story ends at the minute exactly as today' },
   { id: 'CT324', title: 'With sa_r29_story_read_on on, there is no read-on where no questions follow the story' },
+  { id: 'CT332', title: 'With the practice example and the read-on both on, the example comes first, then the story\'s minute and its read-on, then the questions' },
 ];
 
 const scenarios = TABLE.map(({ id, title }, i) => ({ id, title, run: runs[id] || notYet(id), _i: i }))

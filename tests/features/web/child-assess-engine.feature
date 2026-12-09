@@ -1049,3 +1049,14 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Given sa_r29_story_read_on is 180
     When a child finishes the story inside the minute, or reads nothing aloud so the questions are skipped, or takes the game, or taps their own last word
     Then the story ends as it does with the switch off, with no read-on and no read_on event
+
+  @CT332 @e2e @wip @draft @config-gated @P1
+  # As @CT322 with @CT330 on too (both on, as on staging). Asserted in dashboard/tests/sa-r29-story-read-on.service.test.js
+  # ("with the practice example ON too": the served Urdu Grade 3 coach form, a scripted child through RDF auto and RDF manual).
+  Scenario: With the practice example and the read-on both on, the example comes first, then the story's minute and its read-on, then the questions
+    Given sa_r28_mcq_practice_first is on and sa_r29_story_read_on is 180, with the other story switches on as on staging
+    And a child is taking the Urdu Grade 3 coach form, in RDF auto or in RDF manual
+    When the child does the practice example, then is still reading the story when 180 seconds have passed since it started
+    Then in each subject the practice example comes before the story, and none of its answers come after the story starts
+    And the story is scored on its minute as with the read-on off, and the read-on ends at 180 seconds with one read_on event
+    And the story questions start only after the read-on, and in coach-led only after the last-word screen
