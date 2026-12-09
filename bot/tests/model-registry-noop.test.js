@@ -19,7 +19,8 @@ const TODAY = {
   'lp.author':        () => (process.env.LP_AUTHOR_MODEL || '').trim() || 'anthropic/claude-sonnet-5',
   'lp.fidelity':      () => process.env.LP_FIDELITY_MODEL || 'openai/gpt-5.6-luna',
   'lp.extractVision': () => process.env.LP_EXTRACTION_VISION_MODEL || 'google/gemini-3.1-flash-lite',
-  'vision.analyse':   () => process.env.VISION_MODEL || 'gpt-4.1-mini',
+  // bd-lk7e3f.32.6 (v93, 8 Dec 2026): off gpt-4.1-mini before OpenAI retires it on 14 Jan 2027.
+  'vision.analyse':   () => process.env.VISION_MODEL || 'gpt-6-luna',
   'roster.extract':   () => process.env.ROSTER_VISION_MODEL || 'google/gemini-3.1-flash-lite-preview',
   'quiz.transcript':  () => (process.env.TRANSCRIPT_QUIZ_MODEL || '').trim() || 'google/gemini-3.7-flash',
   // New with the blind solve (transcript-quiz-key-verify.service.js): its own variable, else Sonnet 5.
