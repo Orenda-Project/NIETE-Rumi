@@ -288,8 +288,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # the English mirror case). Proven over every placeholder-led paragraph in the catalog by
     # tests/config/ux-strings-paragraph-direction.test.js. @wip.
 
-  @e2e @language @quiz @wip @draft @config-gated @P2 @LANG28
+  @e2e @language @quiz @config-gated @P2 @LANG28
   Scenario: The "try it yourself" line in my quiz caption is in my language
+    # Verified on mock (2026-12-24, run stg-b7-language-1450, commit 0f2488f) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my language is set to Urdu
     And the web quiz is switched on for me
@@ -387,8 +388,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # still follows the teacher. Needs an Urdu teacher + an English coach; BLOCKED (state)
     # on the shared English driver.
 
-  @e2e @wip @draft @language @negative @P2 @LANG30
+  @e2e @language @negative @P2 @LANG30
   Scenario: A refusal for a cancelled session is worded in my language
+    # Verified on mock (2026-12-24, run stg-b7-language-1450, commit 0f2488f) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my account language is Urdu
     And a coaching session of mine was cancelled but its old buttons are still in the chat
@@ -443,8 +445,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # Only "/language" (case-insensitive) matches text-message.handler.js:1715. Bare "language"
     # falls through to the general/AI handler. Counterpart to menu.feature's bare-"menu" negative.
 
-  @e2e @language @wip @draft @P2 @LANG32
+  @e2e @language @P2 @LANG32
   Scenario: The coaching ask after a lesson plan, and its recording instructions, arrive in my language
+    # Verified on mock (2026-12-24, run stg-b7-language-1450, commit 0f2488f) — promoted by promote-auto
     Given my account is set to Urdu
     When the coaching ask that follows my first lesson plan of the day is sent
     Then the question and both buttons read in Urdu
@@ -456,8 +459,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # door, whose inline English/Urdu ternary moved into the catalogue with this change. Gender-neutral
     # is a standing operator rule, not a preference. @wip — driven and promoted by the sandbox E2E run.
 
-  @e2e @language @wip @draft @P2 @LANG33
+  @e2e @language @P2 @LANG33
   Scenario: A lesson-plan-born quiz that cannot be written says so in the teacher's language
+    # Verified on mock (2026-12-24, run stg-b7b-language-151517, commit 0f2488f) — promoted by promote-auto
     Given my account is set to Urdu
     And a quiz is being written from a lesson plan I was served
     When the lesson's slide script cannot be resolved for the exact version I hold
@@ -469,8 +473,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # (transcript-quiz-generate.service.js failureCopyKey). Rule 24d: the copy names the state that
     # actually stopped. @wip — authored with the change, driven and promoted by the sandbox E2E run.
 
-  @e2e @language @quiz @wip @draft @config-gated @P2 @LANG34
+  @e2e @language @quiz @config-gated @P2 @LANG34
   Scenario: The afternoon quiz offer, and the list of classes it may show, arrive in my language
+    # Verified on mock (2026-12-24, run stg-b7b-language-151517, commit 0f2488f) — promoted by promote-auto
     Given my account is set to Urdu
     And I planned lessons for two classes today
     When the afternoon quiz offer is sent
@@ -537,8 +542,9 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
   # A message that asks for a feature the classifier cannot tell gets ux-strings menuMatchUnsure, then the menu.
   # Unit: tests/menu-match/voice-routing.test.js (Urdu), tests/menu-match/fallthrough-routing.test.js (English).
 
-  @e2e @language @wip @draft @P2 @LANG40
+  @e2e @language @P2 @LANG40
   Scenario: The "not sure" line before the menu is in my language
+    # Verified on mock (2026-12-24, run stg-b7b-language-151730, commit 0f2488f) — promoted by promote-auto
     Given the NIETE bot chat is open
     And my language is Urdu
     When I send "/xyzzy"
