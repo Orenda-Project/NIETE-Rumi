@@ -202,8 +202,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
       | Refused | marked as refused.  | refused |
     # A second absence at a later visit makes it absent_final (PLAN §5, two tries) — L3 unit tests own that.
 
-  @e2e @destructive @config-gated @P2 @CT13 @wip @draft
+  @e2e @destructive @config-gated @P2 @CT13
   Scenario: The returning child reads Form B; new children read Form A
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given the SIM school has a Grade 3 child tested at least 6 weeks ago and not retested this cycle
     When I open today's list on a new visit
     Then exactly one child is marked "Returning (Form B)" and its session uses form B; the other four use form A
@@ -248,8 +249,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And submitting saves the coach's answers in coach_marks and lists them in coach_edits against the AI's value
     # CONTRACT §5: the low-confidence value is still written to ai_marks; L6 decides to show it empty.
 
-  @e2e @destructive @config-gated @P2 @CT18 @wip @draft
+  @e2e @destructive @config-gated @P2 @CT18
   Scenario: The coach can check between children or in one batch at the end
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given children 1 and 2 are scored and neither is checked
     When I continue with child 3 without opening a check
     Then the list message shows "Checks waiting: 2"
@@ -301,24 +303,27 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And no child_test_blocks row gains an audio key
     # L4 voice claim sits BEFORE routeLeaderAudio but claims only in its own Redis state "block".
 
-  @e2e @audio @negative @destructive @config-gated @P2 @CT24 @wip @draft
+  @e2e @audio @negative @destructive @config-gated @P2 @CT24
   Scenario: A voice note recorded before the next block's card was sent is not filed under that block
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given child 1's Urdu voice note was received and the English line was then sent
     When a second voice note arrives whose WhatsApp timestamp is earlier than the Urdu note's (a re-delivered older recording)
     Then the bot replies "That voice note was sent before the English card, so I kept the first Urdu note. Record English now."
     And urdu.ogg is unchanged and the English block still has no audio key, and the next voice note is filed as English
     # L13 machine.js processVoice: the note claims English, then its timestamp < the Urdu claim's sentAt → released, childTestVoiceEarly.
 
-  @e2e @negative @destructive @config-gated @P1 @CT25 @wip @draft
+  @e2e @negative @destructive @config-gated @P1 @CT25
   Scenario: A stimulus image that fails to send falls back to the text version, logged at error
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given the WhatsApp image send for the Urdu story card fails
     When I tap "No printed card" on the Urdu block
     Then the coach receives "(The picture did not send. Here is the same text.)" followed by the story text
     And the failure is logged as child_test.* at error level, with ids only
     # CONTRACT §4. Mock lane: make the mock answer the media send with an error.
 
-  @e2e @negative @destructive @config-gated @P1 @CT26 @wip @draft
+  @e2e @negative @destructive @config-gated @P1 @CT26
   Scenario: A save failure is told to the coach plainly, never swallowed
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given the database write for the voice note fails
     When I send the Urdu voice note
     Then the bot replies "⚠️ The Urdu voice note did not save. Please send the same voice note again."
@@ -366,8 +371,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the bot replies that the school has no Grade 3 or Grade 5 class list yet and to send the register photos with /roster first
     # L3 todaysList → {ok:false, reason:'no_class_list'}.
 
-  @e2e @edge @destructive @config-gated @P3 @CT31 @wip @draft
+  @e2e @edge @destructive @config-gated @P3 @CT31
   Scenario: An absent child with no alternate left is recorded, and the list carries on with fewer children
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given both alternates were already promoted today
     When I mark another child "Absent"
     Then the bot replies "No alternate is left for today." and the list shows the remaining children only
@@ -444,8 +450,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the bot replies "All three voice notes for <name> are already in, so I did not use this one."
     And no block's audio key changes
 
-  @e2e @audio @negative @destructive @config-gated @P1 @CT39 @wip @draft
+  @e2e @audio @negative @destructive @config-gated @P1 @CT39
   Scenario: A voice note that fails to save frees its block, and the next voice note fills it first
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given the Urdu, English and maths notes were sent together and the English upload fails
     Then the bot replies "The English voice note did not save. Please send the same voice note again." and the strip photo is not asked for yet
     When I send the English voice note again
@@ -467,8 +474,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the check button for this child arrives once
     # bd-s1oo0.22: scoring is claimed in the database and a sweep recovers blocks a dead process left unmarked.
 
-  @e2e @audio @negative @config-gated @P2 @CT42 @wip @draft
+  @e2e @audio @negative @config-gated @P2 @CT42
   Scenario: A block that cannot be marked is retried, and after the last try the check still opens
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given the English block fails to be marked
     Then Rumi tries again, up to three times in all
     And when every try fails, the check button arrives with the English fields left for me to fill
@@ -547,8 +555,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then nothing is saved and child 2's maths block keeps its first photo
     And the bot replies "📷 <child 2's name>'s strip (no. 2) is already in, so this photo was not used. If it is another child's strip, correct the number on it and send it again."
 
-  @e2e @config-gated @P2 @CT50 @wip @draft
+  @e2e @config-gated @P2 @CT50
   Scenario: The child number stays the same when a child is absent and an alternate steps in
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given today's list is open with children 1–5 and alternates 6 and 7
     When I mark child 2 "Absent"
     Then the alternate who joins keeps number 6, and every other child keeps their number
@@ -582,8 +591,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # offer and the list is unchanged. The flagged class teacher (is_class_teacher) is preferred; without
     # one, the class's active teacher. The tap re-checks the teacher against the list's classes.
 
-  @e2e @P0 @CT63 @wip @draft
+  @e2e @P0 @CT63
   Scenario: A count typed in the check is accepted, in Latin or Urdu digits
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given child 1's check Flow is open and the Urdu story count arrived empty
     When I type "58" in words correct and "۶۰" in words attempted
     Then neither field shows a phone-number error and the screen's save button is enabled
@@ -598,8 +608,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # (CHILD_TEST_BATTERY=v1 or CHILD_TEST_MATHS_MODE=strip) brings back the whole v1 conversation above.
   # Jest-proven in tests/child-test/L26 (journey-v2 + integration-l3-v2); the mock-lane drive is not written yet.
 
-  @e2e @config-gated @P0 @CT80 @wip @draft
+  @e2e @config-gated @P0 @CT80
   Scenario: v2 list — one message by classroom with Start and Send to the teachers
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given CHILD_TEST_ENABLED is true and the v2 switches are at their defaults
     When I send "/egra"
@@ -609,8 +620,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # The button reads "Send to the teachers" since L25 (eb72d791b7): the v2 list is list.buildListMessage
     # (ux-strings childTestListV2SendTeachers), as CT70 says. Mock lane: driven before the v1 switch (bd-q8wt5e.2).
 
-  @e2e @config-gated @P1 @CT81 @wip @draft
+  @e2e @config-gated @P1 @CT81
   Scenario: v2 Send to the teachers — each class teacher gets only their own room, in their own language
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given today's list spans two classrooms with a reachable class teacher each
     When I tap "Send to the teachers"
     Then each teacher receives one message with only their room's children still to test, in order
@@ -878,8 +890,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And «چھوڑیں», "next" and «اگلا» do the same
     And "skip" when no step is open is not taken by the child test
 
-  @e2e @config-gated @P1 @CT55 @wip @draft
+  @e2e @config-gated @P1 @CT55
   Scenario: v3 gap — a task with no official items is skipped with an honest line
+    # Verified on mock (2026-12-28, run stg-b9-child-test-1144, commit 4f1b857) — promoted by promote-auto
     Given the item bank marks Urdu made-up words as { gap: true }
     When I send the voice note for Urdu letters
     Then "⏭️ Made-up words: not part of this test yet, so it is skipped." arrives on top of the "Urdu 4 of 5 · Familiar words" step
