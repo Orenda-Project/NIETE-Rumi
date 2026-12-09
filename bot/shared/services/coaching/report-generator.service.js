@@ -394,7 +394,13 @@ class ReportGeneratorService {
         const v10 = await require('./ab-v10-arms').groupFor(session.user_id);
         oneStep = !!(v10 && v10.report === 'new');
       }
-      const nextStep = oneStep ? selectNextStep(enhancedAnalysis, loop) : { target: null };
+      // Queue #444 (bd-edo026): a teacher on the skill-focus switch (app_settings sd_focus) is told about her focus skill, in
+      // every surface: the step follows it whatever the v10 test says. No row / not dc11 / not covered: selectNextStep as before.
+      const sdFocus = await require('../teacher-development/focus-config').focusForAnalysis(session.user_id, enhancedAnalysis).catch(() => null);
+      if (sdFocus) oneStep = true;
+      const nextStep = oneStep
+        ? ((sdFocus && require('./next-step').selectFocusStep(enhancedAnalysis, sdFocus.indicator)) || selectNextStep(enhancedAnalysis, loop))
+        : { target: null };
       const stepId = nextStep.target && nextStep.target.indicator;
       if (nextStep.fallback) {
         logToFile('[next-step] fallback — no valid loop target or focus_area; the weakest scored row is the step', {
