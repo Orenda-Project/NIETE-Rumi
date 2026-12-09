@@ -2109,6 +2109,32 @@ async function finishSessionTimed(body = {}, mark = () => {}) {
   };
 }
 
+/**
+ * bd-safqef.2: a child's sitting with EVERY question answered whose finish never arrived (the page closed before the
+ * score, an offline finish never sent) is completed from the server with the finish's own scoring, write and events
+ * (session_completed carries by:'server'). Only an in_progress sitting of a named child, never a teacher's own run; the
+ * write is conditional on in_progress, so a page finish racing it completes the row once. → {correct,total,pct} | null.
+ */
+async function completeAnswered(s) {
+  if (!s || s.status !== 'in_progress' || !s.student_id || s.user_id) return null;
+  const rows = await loadQuestions(s.quiz_id);
+  const questions = sittingQuestions(rows, await roundSitting(rows, s));
+  if (!questions.length) return null;   // a storybook send: no questions, nothing to finish, no answers read
+  const byQ = new Map((await answeredIds(s.id)).map((a) => [a.question_id, a]));
+  if (questions.some((q) => !byQ.has(q.id))) return null;
+  const total = questions.length;
+  const correct = questions.filter((q) => byQ.get(q.id).is_correct).length;
+  const pct = Math.round((correct / total) * 100);
+  const { data, error } = await supabase.from('quiz_sessions').update({
+    status: 'completed', total_questions_answered: total, correct_answers: correct,
+    mastery_percentage: pct, mastery_level: levelFor(pct), completed_at: new Date().toISOString(),
+  }).eq('id', s.id).eq('status', 'in_progress').select('id');
+  if (error || !data || !data.length) return null;
+  require('./web-quiz-finish-event').emitFinished(s, pct, quizSourceOf);
+  logEvent('web_quiz.session_completed', { sessionId: s.id, shareCodeId: s.share_code_id, correct, total, pct, by: 'server' });
+  return { correct, total, pct };
+}
+
 /** The class code a session was played on (the scorecard's class picture), or null. */
 async function classCodeOf(s) {
   const { data: scRow } = await dbRead('finishSession:quiz_share_codes:1', (db) => db.from('quiz_share_codes').select('code').eq('id', s.share_code_id).maybeSingle());
@@ -2677,7 +2703,7 @@ async function media(code, qid, { k, z } = {}) {
 }
 
 module.exports = {
-  getQuiz, startSession, recordAnswers, finishSession, board, me, events, media, _resetQuizCache: () => quizMediaCache.clear(),
+  getQuiz, startSession, recordAnswers, finishSession, completeAnswered, board, me, events, media, _resetQuizCache: () => quizMediaCache.clear(),
   // the children this browser holds, for a class link's "Is it <First>?" (web-quiz-link-known.js)
   knownKids: (body = {}, { device = null } = {}) => require('./web-quiz-link-known').known(body, resolveCode, { device }),
   // exported for tests and the router
