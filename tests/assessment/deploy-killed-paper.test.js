@@ -44,7 +44,7 @@ function mockFakeDb() {
         const hit = rows().filter(match);
         hit.forEach((r) => Object.assign(r, st.payload));
         mockState.events.push({ kind: 'db-update', table, payload: st.payload, filters: st.filters.slice(), matched: hit.length });
-        return { data: null, error: null };
+        return { data: hit, error: null };
       }
       let hit = rows().filter(match);
       if (st.order) hit = hit.slice().sort((a, b) => (st.order.ascending ? 1 : -1) * ((a[st.order.col] || 0) - (b[st.order.col] || 0)));
