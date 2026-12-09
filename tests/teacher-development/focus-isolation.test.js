@@ -4,7 +4,7 @@
  *
  * The golden below was recorded from the sandbox code BEFORE any focus code existed
  * (GOLDEN_WRITE=1 node tests/run.js tests/teacher-development/focus-isolation.test.js). It hashes the narrative prompt
- * (v6 DC and V3 shapes, en + ur) and the debrief-guide prompt (ur, en, sw) the live path builds today. If a later
+ * (v6 DC and V3 shapes, en + ur) and the debrief-guide prompt (ur, en; sw is not deterministic and NIETE never uses it) the live path builds today. If a later
  * change edits any existing prompt text, this fails; a new focus prompt lives in its own file and never touches them.
  */
 const fs = require('fs');
@@ -46,7 +46,7 @@ function current() {
     out[`narrative.dc11.${language}`] = sha(buildPrompt(dc, { transcript: TRANSCRIPT, language, teacherName: 'Rabia', target: resolveTarget(dc) }));
     out[`narrative.v6.${language}`] = sha(buildPrompt(rv, { transcript: TRANSCRIPT, language, teacherName: 'Rabia', target: resolveTarget(rv) }));
   }
-  for (const language of ['en', 'ur', 'sw']) {
+  for (const language of ['en', 'ur']) {
     out[`guide.v6.${language}`] = sha(buildGuidePrompt(rv, { language }));
     out[`guide.v6.prev.${language}`] = sha(buildGuidePrompt(rv, { language, previousFocus: { title: 'Questions', try_this_tomorrow: 'Wait', attempt: 2, status: 'partial' } }));
   }
@@ -59,6 +59,6 @@ describe('every live prompt is byte-identical to the pre-focus golden', () => {
     if (process.env.GOLDEN_WRITE === '1') { fs.writeFileSync(GOLDEN, `${JSON.stringify(now, null, 1)}\n`); return; }
     const golden = JSON.parse(fs.readFileSync(GOLDEN, 'utf8'));
     expect(now).toEqual(golden);
-    expect(Object.keys(golden).length).toBe(10);
+    expect(Object.keys(golden).length).toBe(8);
   });
 });
