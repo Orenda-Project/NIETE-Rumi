@@ -1258,10 +1258,21 @@ async function processDebriefRecording(sessionId, payload = {}) {
         return; // stays 'pending' — resurfaces in the /observe list
       }
 
+      // bd-k10vyi (queue #423): who is the coach, decided from what is said, not from who talks most. Behind app_settings
+      // `debrief_role_pass` (off = the word-count labels above, unchanged); new debriefs only. A miss or a throw keeps them.
+      let rolePass = null;
+      try {
+        rolePass = await require('./debrief-role-pass').relabel({ transcript, sessionId });
+      } catch (rpErr) {
+        logToFile('⚠️ observe debrief: role pass failed — keeping the word-count labels', { sessionId, error: rpErr && rpErr.message }, 'warn');
+      }
+      if (rolePass && rolePass.transcript) transcript = rolePass.transcript;
+
       // Persist the transcript BEFORE the LLM pass so an analysis failure
       // never loses the recording's content (and redelivery skips re-transcribing).
       await _mergeObserverDebrief(sessionId, {
         transcript,
+        ...(rolePass && rolePass.role_pass ? { role_pass: rolePass.role_pass } : {}),
         // bd-zq0ea — what a later resubmission of these bytes matches on. It
         // only counts as "analysed" once `feedback` lands beside it.
         audio_hash: audioHash,
