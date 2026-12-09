@@ -2517,10 +2517,10 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     }
   }
 
-  // ── the family phone binding — T700–T707, T757 (bd-kbo9h0.31.20): the page's JUGNU- code seeded as the page writes it,
+  // ── the family phone binding — T700–T707 (bd-kbo9h0.31.20; T757 is the web lane's now): the page's JUGNU- code seeded as the page writes it,
   // the family's side driven through the bot (niete_family_phone.cjs). Its ids are its own; nothing else here records them.
   // each id is named on its own so the coverage gate (check-scenario-coverage RECORDED_ID_RE) sees the driver that records it
-  if (want('T700') || want('T701') || want('T702') || want('T703') || want('T704') || want('T705') || want('T706') || want('T707') || want('T757')) await require('../niete_family_phone.cjs').run({ api, rec, want, sleep, t, lang, dbJson, canFlip: canFlip6, DBT: DBT6, SC: SC6,
+  if (want('T700') || want('T701') || want('T702') || want('T703') || want('T704') || want('T705') || want('T706') || want('T707')) await require('../niete_family_phone.cjs').run({ api, rec, want, sleep, t, lang, dbJson, canFlip: canFlip6, DBT: DBT6, SC: SC6,
     restart: restart6, flipAll: flipAll6, brief: brief6, collect: collect6, GATE_SETTLE, LANE_BASE });
 
   // ── a recording held for its subject (T966 list, T967 Flow) and a class quiz code sent again mid-quiz (T998) —
@@ -2543,18 +2543,9 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     // a scenario a driver above already recorded (niete_class_lists.cjs records T699) keeps that verdict
     const b6 = (id, name, reason) => { if (want(id) && !seenIds.has(id)) rec(id, name, 'BLOCKED', { reason }, 0); };
     b6('T262', 'A portal module-exam question with nothing to pick from is answered in writing and saves', PORTAL + ' (TrainingModuleExam, submitModuleExamPaper); unit: tests/training/portal-exam-no-options-is-written.test.js');
-    b6('T810', 'With web_quiz_challenge_v2 and web_quiz_challenge_period on, a child\'s first play of a stop this month is the record', CHILD_WEB + '; unit: challenge-serve-v2.test.js');
-    b6('T811', 'With web_quiz_challenge_pool on, a child reads a story they have never met, or is told a new one is on its way', CHILD_WEB + '; unit: challenge-draw.test.js');
-    b6('T855', 'With web_quiz_challenge_story on, a story tapped on the Story Time shelf is the story the child plays', CHILD_WEB + '; unit: challenge-story-serve.test.js');
     b6('T698', 'With web_quiz_identity_canon on, a child merged into a class-list child is known by that child\'s id', 'it is a server-side id fold for hub links and sessions (canonicalStudentIds) with no WhatsApp message to observe; ' + CHILD_WEB);
     b6('T699', 'With web_quiz_identity_canon on, a new name typed again on the same phone for the same teacher is the same child', 'the name is typed on the child\'s web quiz page; ' + CHILD_WEB);
     b6('T964', 'The hub\'s lantern names the story of the tile under it', 'the lantern is on the child\'s hub page; ' + CHILD_WEB);
-    b6('T850', 'With web_quiz_challenge_clip_warm off, the queue service\'s sweep tick records no clip', JOB('the queue service\'s hourly sweep tick (clip warm)') + ' — stack-control sweep() knows teacher-nudges, resume, stale and quiz-offer-prepare only');
-    b6('T851', 'With web_quiz_challenge_v2 off, the clip warm switch alone does nothing', JOB('the clip warm job on the sweep tick') + ' — no sweep() lever for it');
-    b6('T852', 'With web_quiz_challenge_clip_warm on, released passages and next week\'s are ready before a child taps', JOB('the first sweep tick after boot (clip warm), with passages released on chosen days') + '; it also records TTS clips the lane\'s cassettes do not hold');
-    b6('T853', 'With web_quiz_challenge_clip_warm on, a clip already in the store is not made again', JOB('the clip warm job run twice on one Pakistan day') + ' — no sweep() lever for it');
-    b6('T854', 'With web_quiz_challenge_clip_warm on, the job never records more than a child\'s first taps could', JOB('the clip warm job against a per-process recording limit') + ' — no sweep() lever for it');
-    b6('T840', 'Outside an open round turn a round link or claim stores nothing, and my phone stays practice', 'round turn links and challenge tokens are redeemed by the child\'s web page; ' + CHILD_WEB);
     b6('T923', 'A run that comes by the class link inside my class\'s open week is stored in the class-week sample', 'the run is served to the child\'s web game from the class link; ' + CHILD_WEB);
     b6('T921', 'The term\'s class round draw is refused when the school break list is missing or a class week falls in a break', 'the draw is web-quiz-class-round-sampler.js runTermDraw, and nothing in the product calls it: no operator script, route, job or sweep (rg runTermDraw finds only its own module and its unit test), so the lane has no entry point to drive; calling the function from the driver would be the unit test (class-round-draw-breaks.test.js), not an E2E. Missing piece: the operator\'s draw command');
     b6('T922', 'A drawn class\'s teacher invitation needs the operator\'s dated go for this term', 'the invitation is web-quiz-class-round-sampler.js inviteTeacher, and nothing in the product calls it (no operator script, route or job), and with no injected send it returns the stub (template not yet approved), so there is no invitation path to drive end to end. Missing piece: a caller of inviteTeacher and the approved jugnu_round_invite template');

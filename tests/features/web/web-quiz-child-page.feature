@@ -2485,3 +2485,220 @@ Feature: Web child quiz page on the portal
     And the same question with its picture, or a question that names no picture, is asked as before
     And the WhatsApp quiz is unchanged
     # web-quiz.service playable() uses quiz-author-gates-v2 presupposesPicture. Unit: bot/tests/quiz/web-quiz/web-quiz-picture-supposed.test.js. @wip.
+
+  # The class table and the school league with the child home on (web_quiz_home_v3, web_quiz_class_doors) (moved from training.feature, bd-kbo9h0.31.27): driver web-quiz-child-page/classdoors.cjs
+  # @T984 was @T1171 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T984 @api @quiz @web @config-gated @wip @draft @P1
+  Scenario: With the child home on, a class child's card still leads to the class table and the school league
+    Given app_settings "web_quiz_home_v3" and "web_quiz_class_doors" are true
+    And a child of my class finishes my class quiz on the web page
+    Then the folded score card shows "See my class" and "School league" under Share, and the ranked Next tile stays the one primary
+    And the results screen keeps "See my class"
+    When the child taps "See my class" or "School league"
+    Then the class table or the school league opens, with the same rows as the quiz page's own class and league views
+    But a friend who came through a challenge code, the teacher's own test run and a child no teacher's quiz has reached get neither button
+    And a run on the shared watch quiz, or on a video code under it, gets neither button: its table is not the child's class
+    And on the league, "Play and add points for <school>" reads as one line and is the one primary, and a sector code like "ict" reads "ICT"
+    And on the class table, "Share the class table" is the one primary
+    And with web_quiz_class_doors off the card, the results, the class table and the league are exactly as they are today
+    # web-quiz-hub-door foldField -> {class_doors: true} (web-quiz-class-doors-flag on + ownClass, never the watch root);
+    # web-quiz.service board + web-quiz-schools board -> class_doors; wq.js classDoors on foldCard + results, board, drawSchools.
+    # unit: bot/tests/quiz/web-quiz/web-quiz-class-doors.test.js, dashboard/tests/web-quiz-class-doors.service.test.js. @wip.
+
+  # @T985 was @T1172 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T985 @api @quiz @web @config-gated @wip @draft @P1
+  Scenario: A class child's home has "My class" and "My school" under the Next tile
+    Given app_settings "web_quiz_home_v3" and "web_quiz_class_doors" are true
+    And a child of my class has played one of my class quizzes
+    When the child opens their home page
+    Then "My class" and "My school" sit side by side under the Next tile
+    And they open the class table and the school league of the child's newest class quiz from a teacher
+    But a child who has only played a friend's challenge or a library lesson sees neither, and a practice home shows neither
+    And a newer run on the shared watch quiz, or on a video code under it, never takes the place of the class quiz
+    And with web_quiz_class_doors off the home page is exactly as it is today
+    # web-quiz-hub-home homeField -> {class_doors: {class, schools}} (web-quiz-class-doors-flag linksOf with the watch root, the hub's own history);
+    # wq-home.js socialHtml. unit: bot/tests/quiz/web-quiz/web-quiz-class-doors.test.js, dashboard/tests/web-quiz-class-doors.service.test.js. @wip.
+
+  # @T986 was @T1173 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T986 @api @quiz @web @config-gated @wip @draft @P1
+  Scenario: The class table and the school league open in the child's language, titled with the child's class
+    Given app_settings "web_quiz_class_doors" is true
+    And an Urdu child of my class has played one of my English class quizzes
+    When the child taps "My class" or "My school" on their home
+    Then the class table or the school league opens in Urdu, because the link carries the home's language
+    And Play from that table opens the quiz page itself, in the quiz's own language
+    And the class table is titled with the child's own class when every child on it is in that class, else "Your class"
+    And a viewer the table does not know sees today's title
+    And a class field that is not a grade number (a word, a name) never becomes the title: the child sees "Your class"
+    And when the shared watch quiz's setting cannot be read, no "See my class" or "My class" opens onto it: the doors stay closed
+    And the shared watch quiz, and any code under it, has no class table: its board answers not found, on the page and the api; when its setting cannot be read it is read once more, and if it still cannot be read the board answers not found
+    And the class table's and the league's share links carry the language of the page they were shared from
+    But a link with no language, or with a language other than English or Urdu, opens in the quiz's language as today
+    And with web_quiz_class_doors off every page, answer and link is exactly as it is today
+    # web-quiz-class-doors-flag linksOf(.., lang) + web-quiz-hub-home (out.lang); web-quiz.service getQuiz -> class_doors,
+    # board -> my_class + one_class; web-quiz.routes uiLangOf -> payload.ui_lang; wq.js LANG/UI_SWAP/quizPage, board title.
+    # unit: bot/tests/quiz/web-quiz/web-quiz.service.test.js, web-quiz-class-doors.test.js, dashboard/tests/web-quiz-class-doors.service.test.js. @wip.
+
+  # @T987 was @T1174 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T987 @api @quiz @web @config-gated @wip @draft @P1
+  Scenario: A class table of more than one class lets the child see their own class; Play opens the quiz in the child's language
+    Given app_settings "web_quiz_class_doors" is true
+    And my class quiz's table holds children of class 3 and class 4, and the child viewing it is in class 3
+    When the child opens the class table
+    Then two chips sit under the title, "All" (on) and "Only Class 3"
+    And "Only Class 3" shows only class 3, re-ranked, with the child's own place and class 3's average
+    And no row ever carries a child's class
+    And when the table is shown in a language other than the quiz's and the teacher has the same lesson open in that language, Play opens that quiz
+    And with web_quiz_class_doors off, or a table of one class, the table is exactly as it is today
+    # web-quiz.service board -> only {rows, you, finishers_n, class_avg_pct, more_n} + twin; web-quiz-schools board -> twin;
+    # web-quiz-class-twin (web-quiz-hub lessonRefs); wq.js drawBoard chips + quizPage(twin).
+    # unit: bot/tests/quiz/web-quiz/web-quiz.service.test.js, web-quiz-schools.test.js, dashboard/tests/web-quiz-class-doors.service.test.js. @wip.
+
+  # The Challenge's content draw and monthly record (web_quiz_challenge_v2 / _period / _pool / _story) (moved from training.feature, bd-kbo9h0.31.27): driver web-quiz-child-page/challengedraw.cjs
+  @T810 @e2e @quiz @config-gated @wip @draft @P2
+  Scenario: With web_quiz_challenge_v2 and web_quiz_challenge_period on, a child's first play of a stop this month is the record
+    Given web_quiz_challenge and web_quiz_challenge_v2 and web_quiz_challenge_period are on
+    When a child opens a stop of the Challenge for the first time this month
+    Then the run is written when it is served, saying it is this month's record
+    And a second play of the same stop this month is practice and never the record
+    But with web_quiz_challenge_v2 off the Challenge serves, records and logs exactly as before
+    # web-quiz-challenge.js serveV2; web-quiz-challenge-draw.js recordAtServe. Unit: challenge-serve-v2.test.js. @wip.
+
+  @T811 @e2e @quiz @config-gated @wip @draft @P2
+  Scenario: With web_quiz_challenge_pool on, a child reads a story they have never met, or is told a new one is on its way
+    Given web_quiz_challenge_v2 and web_quiz_challenge_pool are on
+    When a child opens the read stop
+    Then the story is drawn at the child's level from the stories they have never read or heard
+    And when every story at that level and the one below has been met, the child sees "A new story is on its way." and nothing is recorded
+    # web-quiz-challenge-draw.js drawPassage; each draw logged in challenge_draws. Unit: challenge-draw.test.js. @wip.
+
+  @T855 @e2e @quiz @config-gated @wip @draft @P2
+  Scenario: With web_quiz_challenge_story on, a story tapped on the Story Time shelf is the story the child plays
+    Given web_quiz_challenge_v2 and web_quiz_challenge_pool and web_quiz_challenge_story are on
+    When a child taps a story on the Story Time shelf
+    Then that story is served to read or to hear, as practice, and this month's record is left for the Trail
+    And a story the shelf could not have shown this child is refused and nothing is written
+    But with web_quiz_challenge_story off the stop serves exactly as before
+    # web-quiz-internal.routes.js room/pid; web-quiz-challenge.js serveV2; draw storyPassageFor. Unit: challenge-story-serve.test.js. @wip.
+
+  # The Challenge clip warm job (web_quiz_challenge_clip_warm) (moved from training.feature, bd-kbo9h0.31.27): driver web-quiz-child-page/clipwarm.cjs
+  @T850 @e2e @quiz @config-gated @wip @draft @P2
+  Scenario: With web_quiz_challenge_clip_warm off, the queue service's sweep tick records no clip
+    Given web_quiz_challenge_clip_warm is off
+    When the queue service's hourly sweep tick runs
+    Then no passage is read and no clip is recorded
+    And the tick does exactly what it did before, apart from reading the one switch
+
+  @T851 @e2e @quiz @config-gated @wip @draft @P2
+  Scenario: With web_quiz_challenge_v2 off, the clip warm switch alone does nothing
+    Given web_quiz_challenge_clip_warm is on
+    But web_quiz_challenge_v2 is off
+    When the clip warm job runs
+    Then no passage is read and no clip is recorded
+
+  @T852 @e2e @quiz @config-gated @wip @draft @P2
+  Scenario: With web_quiz_challenge_clip_warm on, released passages and next week's are ready before a child taps
+    Given web_quiz_challenge_clip_warm and web_quiz_challenge_v2 are on
+    And two passages are released, one is released in three days and one in thirty days
+    When the first sweep tick after boot runs
+    Then the story, question and option clips of the first three passages are recorded under the keys the page asks for
+    And the passage released in thirty days is left for later
+    And one clip warm count is logged with the clips asked for and the clips still missing
+
+  @T853 @e2e @quiz @config-gated @wip @draft @P2
+  Scenario: With web_quiz_challenge_clip_warm on, a clip already in the store is not made again
+    Given web_quiz_challenge_clip_warm and web_quiz_challenge_v2 are on
+    And a passage's story clip is already in the store
+    When the clip warm job runs, and runs again
+    Then that story is never sent to the voice again
+    And a second run on the same Pakistan day from the sweep tick does nothing
+
+  @T854 @e2e @quiz @config-gated @wip @draft @P2
+  Scenario: With web_quiz_challenge_clip_warm on, the job never records more than a child's first taps could
+    Given web_quiz_challenge_clip_warm and web_quiz_challenge_v2 are on
+    And more passages are coming than the process may record clips for
+    When the clip warm job runs
+    Then it stops recording at the same limit a child's first tap has
+    And the clips it did not record are counted as missing
+
+  # A saved place on a family phone, and the class round outside its turn (moved from training.feature, bd-kbo9h0.31.27): driver web-quiz-child-page/challengedraw.cjs
+  @T757 @e2e @quiz @config-gated @wip @draft @P2
+  Scenario: A saved place on a family phone ends on the 31 March that closes its school year
+    Given a child's place is saved on a family phone until 31 March, 23:59:59 Pakistan time
+    When the daily job runs one second before that moment
+    Then the place is still saved and the phone's /quiz still opens the child's page
+    When the daily job runs after that moment
+    Then the phone number is erased from the place and only a salted fingerprint stays
+    And the phone's next /quiz is decided afresh, not from a remembered answer
+    And a place erased more than thirteen months ago is deleted for good
+    And a stop finished as that child on that phone keeps the place until the next 31 March
+
+  @T840 @e2e @quiz @config-gated @negative @wip @draft @P1
+  Scenario: Outside an open round turn a round link or claim stores nothing, and my phone stays practice
+    Given the class round is off, not started, finished, or the turn on the phone is another child's or closed
+    When a round turn link or a challenge token carrying a round claim is used
+    Then the Challenge refuses it and no run is stored
+    And a quiz or hub link on my phone plays as today, with no round column on its runs
+
+  # The practice door A/B test (ab_quiz_practice_door, ict-quiz-practice-door-r2) (moved from training.feature, bd-kbo9h0.31.27): driver web-quiz-child-page/practicedoor.cjs
+  # @T951 was @T1253 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T951 @quiz @config-gated @wip @draft @P2
+  Scenario: With the switch on, a child in arm A sees no door
+    Given app_settings "ab_quiz_practice_door" is true
+    And the child's phone group is drawn into arm A of "ict-quiz-practice-door-r2"
+    When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
+    Then the result screen is today's, with no "Practise for your test" door
+    And a maths or science quiz, a grade 6 quiz or a friend's challenge never shows the door either
+    # ADDED 2026-11-27 (bd-ek4vxb.1). Unit: bot/tests/quiz/test-practice/arm.test.js, door-seam.test.js.
+
+  # @T952 was @T1254 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T952 @quiz @config-gated @data @wip @draft @P2
+  Scenario: With the switch on, a child in arm B practises five fresh questions for the test
+    Given app_settings "ab_quiz_practice_door" is {"on":true,"force_b":["<the child's id>"]}
+    When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
+    Then the result screen shows "Practise for your test" and how many practice rounds are left today
+    When the child taps it, picks up to 3 topics and starts
+    Then 5 questions come, skills the child missed first, none of them a past paper's or the textbook's own exercise
+    And after the fifth answer the round's result shows the score and the lesson plan's worked answer for each miss
+    And the round is saved as a quiz for that child marked as a practice round, with the child's answers and score
+    And after 3 rounds that day the door says there are no rounds left
+    # ADDED 2026-11-27 (bd-ek4vxb.1): data — a quizzes row with meta.kind 'practice' (insert at start, update at
+    # finish). Unit: bot/tests/quiz/test-practice/service-seam.test.js, freshness-cap.test.js, round.test.js.
+
+  # @T953 was @T1255 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T953 @quiz @config-gated @data @wip @draft @P2
+  Scenario: Two phones that share a child get the same practice arm
+    Given app_settings "ab_quiz_practice_door" is true and "ict-quiz-practice-door-r2" is in the A/B registry
+    And a child plays on her mother's phone and on her father's phone, both bound to her
+    When she finishes a lesson quiz on either phone
+    Then both phones show the same arm, because the arm is drawn for the phone group, not the phone
+    And the arm is recorded once for that phone group
+    And a child with no phone bound to her is grouped by the phone she plays the quiz on, so two siblings
+      sharing one unbound phone get the same arm and the second sibling is not drawn again
+    And a child who already has an arm keeps it
+    But until the test is in the registry, only children named in force_b get arm B and nothing is recorded
+    # ADDED 2026-11-27 (bd-ek4vxb.1): phone_group unit (bd-d68a8k); data — one ab_assignment row per group.
+    # UPDATED 2026-12-01 (bd-ek4vxb.4): none of the first 63 draws had a binding, so each child was drawn alone;
+    # the group key is now binding -> quiz_sessions.device_ref -> child id. Unit: bot/tests/quiz/test-practice/arm.test.js.
+    # Unit: bot/tests/quiz/test-practice/arm.test.js, door-seam.test.js.
+
+  # @T954 was @T1256 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
+  @T954 @quiz @config-gated @wip @draft @P2
+  Scenario: A child's practice round never counts as a quiz the teacher gave
+    Given a child in arm B has played two practice rounds
+    When the teacher opens the quiz list, the class report or the app's home
+    Then neither practice round appears and no score in them moves
+    And no day-3 follow-up quiz is made from a practice round
+    # ADDED 2026-11-27 (bd-ek4vxb.1): practice rows carry status 'skipped', which every teacher view and the
+    # retest sweep filter out. Unit: bot/tests/quiz/test-practice/pool-ledger.test.js.
+
+  @T955 @quiz @config-gated @data @wip @draft @P2
+  Scenario: After the restart, a child's arm from the first run is never reused
+    Given a child was drawn into arm B of "ict-quiz-practice-door" between 28 Nov and 1 Dec 2026
+    And app_settings "ab_quiz_practice_door" is true and only "ict-quiz-practice-door-r2" is in the A/B registry
+    When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
+    Then the child is drawn again under "ict-quiz-practice-door-r2" and sees the door only if that draw is B
+    And the first-run row stays in the ledger, untouched, and is never read
+    But while the registry still names only "ict-quiz-practice-door", no child sees the door and nothing is recorded
+    # ADDED 2026-12-01 (bd-ek4vxb.5.3): restart with a new test id and salt (ict-quiz-practice-door-r2:2026-12:v1)
+    # because the first run broke the frozen plan. Unit: bot/tests/quiz/test-practice/door-seam.test.js, arm.test.js.
