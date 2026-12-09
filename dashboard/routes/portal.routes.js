@@ -8125,8 +8125,16 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
     // route read `scores.percentage`, absent from all 500 sampled production
     // sessions, so every percentage printed here was the `|| 0`. It also drops
     // the `|| 118` max, wrong for every FICO session.
-    const { points: overallMarks, maxPoints: maxMarks, percentage } =
-      getOverall(session.analysis_data);
+    // Queue #444 (bd-edo026): a teacher on the skill focus sees her one skill here, as in her WhatsApp report. forSession is
+    // null for everyone not named in app_settings.sd_focus (and on any failure), so every other response is unchanged.
+    const SdFocusPortal = require('../services/sd-focus-portal');
+    const sdFocus = await SdFocusPortal.forSession(supabase, userId, session);
+    const sdLanguage = (session.analysis_data && session.analysis_data.report_narrative && session.analysis_data.report_narrative._language)
+      || session.voice_debrief_language || session.transcript_language || 'en';
+    const sdView = sdFocus ? SdFocusPortal.focusView(session.analysis_data, sdFocus, sdLanguage === 'ur' ? 'ur' : 'en') : null;
+    const { points: overallMarks, maxPoints: maxMarks, percentage } = sdView
+      ? { points: sdView.overall.points, maxPoints: sdView.overall.max, percentage: sdView.overall.percentage }
+      : getOverall(session.analysis_data);
 
     // The score breakdown comes from the BOT, which dispatches five frameworks
     // through the same adapter that renders her WhatsApp report image. This
@@ -8143,7 +8151,7 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
       || session.voice_debrief_language || session.transcript_language || 'en';
     // bd-pni007 — an FDE visit: its own block; the FICO breakdown would draw 0% from an adapter that knows no obs612 id.
     const obs612 = TeacherObservation.isObservation(session) ? obs612Summary(session.analysis_data) : null;
-    const breakdown = obs612 ? null : await CoachingBreakdown.breakdown(session.analysis_data, reportLanguage);
+    const breakdown = obs612 ? null : (sdView ? sdView.breakdown : await CoachingBreakdown.breakdown(session.analysis_data, reportLanguage));
 
     // bd-z3cadk — a repeat recording, the original report's date, and "Last time we asked" (ICT IAB row 23).
     const extras = await reportExtras(session, reportLanguage === 'ur' ? 'ur' : 'en', async (id) => {
@@ -8156,15 +8164,15 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
     const videoRecommendation = await VideoRecoPortal.fieldFor(supabase, sessionId, userId, reportLanguage === 'ur' ? 'ur' : 'en');
 
     // Extract narrative arrays from analysis_data
-    const strengthsArray = session.analysis_data?.strengths?.map(s =>
+    const strengthsArray = sdView ? [] : session.analysis_data?.strengths?.map(s =>
       typeof s === 'string' ? s : s.title || s.analysis || 'Strength identified'
     ) || [];
 
-    const growthArray = session.analysis_data?.growth_opportunities?.map(g =>
+    const growthArray = sdView ? [] : session.analysis_data?.growth_opportunities?.map(g =>
       typeof g === 'string' ? g : g.area || g.rationale || 'Growth area identified'
     ) || [];
 
-    const recommendationsArray = session.analysis_data?.recommendations || [];
+    const recommendationsArray = sdView ? [] : (session.analysis_data?.recommendations || []);
 
     // Every artifact is presigned, through the same helper the training and
     // video endpoints already use. Coaching is the one that never got it: the
@@ -8259,7 +8267,10 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
 
         // bd-fmf24g.10: the report's written part (headline, moments, strength, horizon, the per-section
         // "why" lines) as the bot stored it when it rendered her report; null on a session that has none.
-        reportNarrative: narrativeView(session.analysis_data),
+        reportNarrative: sdView ? null : narrativeView(session.analysis_data),
+        // Queue #444 — present only for a teacher on the skill focus: the one skill her page is about, and the focused
+        // report's own words as stored. The key is absent for everyone else.
+        ...(sdView ? { focus: sdView.focus, focusReport: (session.analysis_data && session.analysis_data.sd_focus_report) || null } : {}),
         // bd-z3cadk — the same recording sent again (the bot reused the earlier report), the date of the report shown,
         // and the image's "Last time we asked" block.
         duplicate: extras.duplicate,
@@ -8289,11 +8300,11 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
             max_points: maxMarks,
             percentage
           },
-          executive_summary: session.analysis_data?.executive_summary || null,
+          executive_summary: sdView ? null : (session.analysis_data?.executive_summary || null),
           strengths: strengthsArray,
           growth_opportunities: growthArray,
           recommendations: recommendationsArray,
-          notable_moments: session.analysis_data?.notable_moments || [],
+          notable_moments: sdView ? [] : (session.analysis_data?.notable_moments || []),
           // `{ status: 'lp_absent' }` when she attached no plan — an honest
           // answer, not a gap. 'ok' on 56% of sessions.
           lp_fidelity: session.analysis_data?.lp_fidelity || null,
