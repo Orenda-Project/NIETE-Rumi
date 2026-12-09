@@ -45,7 +45,7 @@ describe('(a) the service worker\'s fetches', () => {
   });
 
   test('the worker\'s version moved on (sa-4)', () => {
-    expect(sw.CORE).toBe('sa-core-sa-55'); // sa-55: sa-offline.js + sa-page.js, the 'stream' verdict (sa_voice_stream)
+    expect(sw.CORE).toBe('sa-core-sa-56'); // sa-56: the story questions' practice example before the story (SESSION v38)
   });
 });
 

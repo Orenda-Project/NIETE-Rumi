@@ -3859,7 +3859,8 @@
         var skipped = /^skipped|^assets_unavailable/.test(r.stop_reason || '');
         var noMic = r.stop_reason === 'mic_unavailable';
         var said = noMic ? micSkipLine() : skipped ? null : ((r.stop_reason === 'time_up' ? s.time_up : r.stop_reason === 'early_stop_first_line' ? s.early_stop : null) || s.after);
-        var sp = said ? say(said, null, appAsks && said === s.time_up) : Promise.resolve();
+        // round 28 (sa_r28_mcq_practice_first): Jugnu led the example in coach-led too, so he says its lead into the story
+        var sp = said ? say(said, null, (appAsks && said === s.time_up) || (!!t && t.howto === true && jugnuInstructs(t))) : Promise.resolve();
         var at = v.task_index;
         Promise.all([delay(noMic ? MIC_SKIP_MS : skipped ? 400 : TASK_END_MS), capped(sp, TASK_END_CAP_MS)]).then(function () {
           if (!alive) return;
@@ -3904,6 +3905,9 @@
       if (!alive) return;
       if (r8Lang) langApply();
       var v = runner.view();
+      // round 28 (sa_r28_mcq_practice_first): the example has no Ready screen: once its practice (and its feedback) is
+      // done, or the coach skipped it, it ends at once and its end says the lead into the story
+      if (v.phase === 'ready' && !hold && v.task && v.task.howto === true) { runner.begin(); v = runner.view(); }
       var key = keyOf(v);
       if (hold && v.phase !== 'practice' && v.phase !== 'ready') hold = null;
       if (listening && v.phase !== 'ready') listening = null;
