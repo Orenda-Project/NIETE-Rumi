@@ -60,8 +60,11 @@ const JOBS = {
     env: 'LP_EXTRACTION_VISION_MODEL', default: 'google/gemini-3.1-flash-lite', // bd-0wxqmc: 2.5-flash withdrawn 1 Dec; matches prod llm_per_job
     site: 'shared/services/lp-vision-ocr.service.js:21',
   },
+  // bd-lk7e3f.32.6 (v93): OpenAI retires the old model on 14 Jan 2027. gpt-6-luna passed every gate on 19 real photos
+  // (the v2 JSON reading and the v1 description); gpt-5.4-mini passed too and copied more of each photo's text,
+  // but the rule takes luna first (v93 RESULTS.md).
   'vision.analyse': {
-    env: 'VISION_MODEL', default: 'gpt-4.1-mini',
+    env: 'VISION_MODEL', default: 'gpt-6-luna',
     site: 'shared/services/vision.service.js',
     settingsAtSite: true,
   },
@@ -184,22 +187,27 @@ const JOBS = {
   'chat.respond': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/openai.service.js' },
   // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
   'chat.intent': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/openai.service.js' },
-  'chat.topic': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/openai.service.js' },
+  // bd-lk7e3f.32.6 (v93): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty or cut off on 9 of 12
+  // at this 50-token limit, so gpt-5.4-mini.
+  'chat.topic': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/openai.service.js' },
   // createChatCompletion's default: video slides and the two video topic prompts.
   'chat.completion': { env: null, default: 'gpt-4o-mini', site: 'shared/services/openai.service.js' },
   // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
   'lang.detect': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/language-detector.service.js' },
+  // bd-lk7e3f.32.6 (v93): OpenAI retires the old model on 14 Jan 2027; its request turns thinking off, and gpt-6-luna
+  // passed every gate there.
   'lp.editIntent': {
-    env: 'LP612_EDIT_INTENT_MODEL', default: 'openai/gpt-4.1-mini',
+    env: 'LP612_EDIT_INTENT_MODEL', default: 'openai/gpt-6-luna',
     site: 'shared/services/lp612-edit-intent.service.js',
   },
   'lp.extractText': { env: null, default: 'gpt-4o-mini', site: 'workers/lesson-plan-extraction.worker.js' },
   // These two ran getDefaultModel(), i.e. the platform default: `default: null` keeps exactly that.
   'attendance.voiceExtract': { env: null, default: null, site: 'shared/services/voice-attendance.service.js' },
   'training.capstoneScore': { env: null, default: null, site: 'shared/services/training/capstone-delivery.service.js' },
-  'helper.capabilityDetect': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
-  'helper.capabilityGuidance': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
-  'helper.capabilityDefault': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
+  // bd-lk7e3f.32.6 (v93): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna passed every gate on all three.
+  'helper.capabilityDetect': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
+  'helper.capabilityGuidance': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
+  'helper.capabilityDefault': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
   'helper.guidance': { env: null, default: 'gpt-4o', site: 'shared/services/helper-agent.service.js' },
   'helper.stuckRecovery': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
   // bd-lk7e3f.31.5: OpenAI shuts gpt-5-mini down on 11 Dec 2026, and a settings row cannot save a job from that: a moved
@@ -347,7 +355,7 @@ const FALLBACK = {
   'lp.author':        null,  // already Anthropic; no validated OpenAI predecessor
   'lp.fidelity':      null,  // already OpenAI, the floor
   'lp.extractVision': 'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn; differs from the default on purpose
-  'vision.analyse':   'openai/gpt-4.1-mini',
+  'vision.analyse':   'openai/gpt-6-luna',  // bd-lk7e3f.32.6: its new default; gpt-4.1-mini retires on 14 Jan 2027
   'roster.extract':   'google/gemini-3.1-flash-lite-preview',
   'quiz.transcript':  'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn; differs from the default on purpose
   // New job, no validated predecessor: a supplier outage fails the solve, and the solve

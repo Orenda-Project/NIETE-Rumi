@@ -387,3 +387,81 @@ describe('the file route', () => {
     expect(JSON.stringify(out.body)).not.toMatch(/secret internal detail/);
   });
 });
+
+
+// ----------------------------------------------------------------------------------------------------------------
+// bd-q431 (queue #431) — the legacy TALEEMABAD_LEGACY videos live on Taleemabad core's asset-manager-approved S3. The
+// same asset manager already built an HLS ladder for each one (asset-manager-variants/<uuid>/main-manifest.m3u8, public,
+// CORS open). They get their own switch (training_video_abr_legacy), off by default, and need no token, no signing and
+// no 360p MP4: the stream is public and the original video_url stays the player's fallback.
+// ----------------------------------------------------------------------------------------------------------------
+describe('legacy S3 videos: the ladder URL', () => {
+  const uuid = '4f348588-3b1e-4036-beb2-7b0ffa515fb7';
+  const approved = `https://asset-manager-approved.s3.ap-south-1.amazonaws.com/${uuid}.mp4`;
+
+  test('maps an approved-bucket mp4 to its variants master playlist', () => {
+    expect(abr.legacyHlsUrlFor(approved)).toBe(`https://asset-manager-variants.s3.ap-south-1.amazonaws.com/${uuid}/main-manifest.m3u8`);
+  });
+
+  test.each([
+    ['an R2 url', 'https://acct.r2.cloudflarestorage.com/bkt/training/TALEEMABAD/128/x.mp4'],
+    ['the in-review bucket (no variants are built there)', `https://asset-manager-in-review.s3.ap-south-1.amazonaws.com/${uuid}.mp4`],
+    ['a non-uuid name', 'https://asset-manager-approved.s3.ap-south-1.amazonaws.com/notes.mp4'],
+    ['a nested key', `https://asset-manager-approved.s3.ap-south-1.amazonaws.com/a/${uuid}.mp4`],
+    ['a pdf', `https://asset-manager-approved.s3.ap-south-1.amazonaws.com/${uuid}.pdf`],
+    ['http (not https)', `http://asset-manager-approved.s3.ap-south-1.amazonaws.com/${uuid}.mp4`],
+    ['a look-alike host', `https://asset-manager-approved.s3.ap-south-1.amazonaws.com.evil.test/${uuid}.mp4`],
+    ['null', null],
+    ['garbage', 'not a url'],
+  ])('%s → null', (_n, u) => {
+    expect(abr.legacyHlsUrlFor(u)).toBeNull();
+  });
+
+  test('a video known to have a broken ladder → null, so it plays as the plain MP4', () => {
+    const bad = [...abr.LEGACY_BROKEN_LADDERS][0];
+    if (bad === undefined) return; // none known
+    expect(abr.legacyHlsUrlFor(`https://asset-manager-approved.s3.ap-south-1.amazonaws.com/${bad}.mp4`)).toBeNull();
+  });
+});
+
+describe('legacy S3 videos: the module route fields', () => {
+  const uuid = '4f348588-3b1e-4036-beb2-7b0ffa515fb7';
+  const url = `https://asset-manager-approved.s3.ap-south-1.amazonaws.com/${uuid}.mp4`;
+  const m = { id: 900, video_url: url };
+  const master = `https://asset-manager-variants.s3.ap-south-1.amazonaws.com/${uuid}/main-manifest.m3u8`;
+  // The client answers per key, so the two switches are independent.
+  function sbByKey(map) {
+    return {
+      from: jest.fn(() => ({
+        select: () => ({
+          eq: (_c, key) => ({
+            maybeSingle: async () => (key in map ? { data: { value: map[key] }, error: null } : { data: null, error: null }),
+          }),
+        }),
+      })),
+    };
+  }
+
+  test('legacy switch on → the public master URL, no 360p, no token', async () => {
+    const f = await abr.abrFieldsFor(sbByKey({ training_video_abr_legacy: 'all' }), m, { secret: '' });
+    expect(f).toEqual({ video_hls: master });
+  });
+
+  test('listed ids work like the R2 switch', async () => {
+    expect(await abr.abrFieldsFor(sbByKey({ training_video_abr_legacy: { modules: [900] } }), m, {})).toEqual({ video_hls: master });
+    expect(await abr.abrFieldsFor(sbByKey({ training_video_abr_legacy: { modules: [901] } }), m, {})).toEqual({});
+  });
+
+  test('off by default: no row, bad value or failed read → nothing', async () => {
+    expect(await abr.abrFieldsFor(sbByKey({}), m, {})).toEqual({});
+    expect(await abr.abrFieldsFor(sbByKey({ training_video_abr_legacy: 'maybe' }), m, {})).toEqual({});
+    const broken = { from: () => { throw new Error('db down'); } };
+    expect(await abr.abrFieldsFor(broken, m, {})).toEqual({});
+  });
+
+  test('the R2 switch does not turn legacy on, and the legacy switch does not turn R2 on', async () => {
+    expect(await abr.abrFieldsFor(sbByKey({ training_video_abr: 'all' }), m, { secret: SECRET })).toEqual({});
+    const r2 = { id: 128, video_url: 'https://acct.r2.cloudflarestorage.com/bkt/training/TALEEMABAD/128/6f6c.mp4' };
+    expect(await abr.abrFieldsFor(sbByKey({ training_video_abr_legacy: 'all' }), r2, { secret: SECRET, keyFromUrl: (u) => u.split('/bkt/')[1], presignKey: async (k) => k })).toEqual({});
+  });
+});
