@@ -1,8 +1,8 @@
-engine 2.11.0
+engine 2.12.1
 Copied from rumi-agent-home's E2E engine by .claude/qa/engine/bin/ci-copy.sh for the GitHub PR check.
 Do not edit here: change the engine, then re-run ci-copy.sh. --check says when this copy is behind.
-38a64c4b2806f872436834d422382410516cf54fd44f3526d0d72b87fe7a6f97  impact.py
-48be90b110ed335751b45e2eb1dcf0672481943fd96c319487eadb0b3c0e0b05  hook_notes.py
+0fbf52e820c9fee1854d88be5127bf207ac098e5076353290719e8d690ac17ed  impact.py
+a9a6a4245f51e74c34d586301a298cdf3effa0821f98b92614451f9a2660022e  hook_notes.py
 98b47618f0d1da01ccbfcb186646193e86cfa9d9cdb94813584524ef07404e52  select_e2e.py
 a7738d5e6a5133341cb2df8ae3338e38f6d001cc07aa1f031e902d730d10bfe8  spec_sync.py
 82d5d9cffa0ee81f3541a122b919d9e6171c22cd56764f08b8de4587144673ea  spec_quality.py
