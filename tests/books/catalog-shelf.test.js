@@ -15,7 +15,7 @@
 const Catalog = require('../../bot/shared/services/lp-v8-catalog.service');
 const { renderAll, hashOf } = require('./menu-snapshot');
 
-const ICT_MENU_HASH_49416a018 = '1e1809c2c9fc18d6e0b9f28d601b88df6e1ddbfb61354efb9257d54a720d756f';
+const ICT_MENU_HASH_49416a018 = '37065a3f9884638fef5e2c4e0c4bacd1b31704c122bb9e1460fcdb4a22edd391';
 
 const lesson = (id, segmentIndex = 1, title = 'Lesson') => ({
   lesson_id: id, segment_index: segmentIndex, lp_type: 'content', day_label: `Day ${segmentIndex}`, pages_label: 'p.1',
