@@ -1,0 +1,1 @@
+{"ts":"2026-12-10T04:59:18Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.12.1","sha":"db0eafcb3b9b","branch":"e2e-promote-1210-web","user":"Mah Noor"}
