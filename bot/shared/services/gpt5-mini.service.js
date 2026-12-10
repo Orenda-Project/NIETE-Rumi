@@ -12,6 +12,14 @@ const {
   LP_CRITERIA_MARKS
 } = require('../constants/scoring.constants');
 
+// bd-lk7e3f.32.15: the voice debrief's output limit. The script itself needs at most 1,500 tokens, as before; a model that
+// reasons before it writes (gpt-6-luna, the job's registry default) spends its reasoning out of the same allowance, so
+// it gets 6,500 more. Under the old 1,500, v97 saw luna use up to 1,343 (1,020 reasoning). The main bot's writer gives
+// a reasoning model the same 8,000 (bd-421yz: a model that spent its whole allowance thinking once sent a teacher 11
+// seconds of audio).
+const VOICE_DEBRIEF_OUTPUT_TOKENS = 1500;
+const VOICE_DEBRIEF_REASONING_HEADROOM = 6500;
+
 /**
  * GPT-5 Mini Service
  * Handles pedagogical analysis for classroom coaching using GPT-5 mini
@@ -1863,7 +1871,7 @@ Generate ONLY the script text (no stage directions, just what will be spoken).`;
         model: modelFor('coaching.voiceDebrief'),
         job: 'coaching.voiceDebrief',
         messages: [{ role: 'user', content: prompt }],
-        max_completion_tokens: 1500,
+        max_completion_tokens: VOICE_DEBRIEF_OUTPUT_TOKENS + VOICE_DEBRIEF_REASONING_HEADROOM,
         temperature: 0.7
       });
 
