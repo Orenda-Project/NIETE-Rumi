@@ -699,6 +699,12 @@ EXTRA['coach-portal'] = [EXTRA['coach-portal'], ('../flows/coach-school-card.cjs
     "",
 ])]
 
+# bd-kbo9h0.31.30 — driver code for coach-portal NYU01–NYU03 (bd-o15qnr.55, Needs you stops growing). Their Gherkin is
+# written by hand in the spec and NOT carried here (bd-q8wt5e.22), so the entry adds the driver's require only.
+EXTRA['coach-portal'].append(('../flows/coach-needs-you.cjs', []))
+# and teacher-coaching NYU04 (a teacher's take on a coach's phone stays a Digital Coaching recording).
+EXTRA['teacher-coaching'] = [('../flows/teacher-coaching-kept.cjs', [])]
+
 # bd-4joiqz LDR08 (bd-q8wt5e.6.5): the leader family on the Lesson Plans pages, a principal then a coach, each page healthy.
 EXTRA['portal-smoke'] = ('../flows/portal-smoke-leader-lessons.cjs', [
     "  # bd-4joiqz — the leader family on the Lesson Plans pages. Written by hand; driven by",

@@ -215,6 +215,15 @@ function storeBase(ctx) {
   expect(ports[4] && bucket, 'the run has no file store port or bucket (' + ctx.runDir + '/ports, src/.env)');
   return 'http://127.0.0.1:' + ports[4] + '/' + bucket + '/';
 }
+// A link the bot presigned against the store's https front (store-tls.cjs), as the driver reads it: the run's http store,
+// same path and query (the driver's own fetch does not trust the run's certificate). Any other link is returned as it is.
+function storeUrl(ctx, url) {
+  const u = new URL(url);
+  if (u.protocol !== 'https:' || u.hostname !== '127.0.0.1') return url;
+  const ports = fs.readFileSync(path.join(ctx.runDir, 'ports'), 'utf8').trim().split(/\s+/);
+  expect(ports[4], 'the run has no file store port (' + ctx.runDir + '/ports)');
+  return 'http://127.0.0.1:' + ports[4] + u.pathname + u.search;
+}
 // The object key behind one plan-file read, as the bot's lookup names it; null when there is none.
 async function planFileKey(ctx, pathname, search) {
   let m = pathname.match(/\/api\/portal\/curriculum\/lp\/([^/]+)\/file$/);
@@ -232,12 +241,19 @@ async function planFileKey(ctx, pathname, search) {
   }
   return null;
 }
-// Install on `page` (before the plan opens). Returns the list of reads it served: [{ path, key, bytes }].
+// Install on `page` (before the plan opens). Returns the plan file reads that delivered a PDF: [{ path, key, bytes, by }],
+// by 'portal' (its own relay answered 200; key null) or 'driver' (the 502 answered with the store's bytes).
 async function servePlanFiles(page, ctx) {
   const served = [];
   const base = storeBase(ctx);
   await page.route(/\/api\/portal\/(curriculum\/lp\/[^/]+\/file|lp612\/file\/[^/?]+)(\?|$)/, async (route) => {
     const res = await route.fetch();
+    // the portal relayed the file itself (the store behind https, store-tls.cjs): passed through, and listed as a read
+    if (res.status() === 200) {
+      const body = await res.body().catch(() => null);
+      if (body && body.slice(0, 4).toString() === '%PDF') served.push({ path: new URL(route.request().url()).pathname, key: null, bytes: body.length, by: 'portal' });
+      return route.fulfill({ response: res });
+    }
     if (res.status() !== 502) return route.fulfill({ response: res });
     const u = new URL(route.request().url());
     const key = await planFileKey(ctx, u.pathname, u.search);
@@ -245,12 +261,24 @@ async function servePlanFiles(page, ctx) {
     const r = await fetch(base + key.split('/').map(encodeURIComponent).join('/'));
     const buf = Buffer.from(await r.arrayBuffer());
     if (r.status !== 200 || buf.slice(0, 4).toString() !== '%PDF') return route.fulfill({ response: res });
-    served.push({ path: u.pathname, key, bytes: buf.length });
+    served.push({ path: u.pathname, key, bytes: buf.length, by: 'driver' });
     return route.fulfill({ status: 200, contentType: 'application/pdf', body: buf,
       headers: { 'content-disposition': 'inline', 'cache-control': 'private, no-store' } });
   });
   return served;
 }
 
-module.exports = { servePlanFiles, planFileKey, storeBase, flnCorpus, viewerWait, logMark, logSince, cassetteMiss, DEMO, MODES, expect, asRole, watch, e164, q, userId, withSettings, modeSettings, bodyText, waitText, seeText,
+// The grades 6–12 render a plan screen shows (bd-kbo9h0.31.30): the plan screen's address (/lessons/plan) carries no
+// ?render=, so it is read off the app's own lp612 calls, /lp612/status/<id> and /lp612/file/<id>. null for any other URL.
+const RENDER_CALL = /\/api\/portal\/lp612\/(?:status|file)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[/?]|$)/;
+function renderIdOf(url) { const m = RENDER_CALL.exec(String(url || '')); return m ? m[1] : null; }
+// Watch `page` (before the plan opens): every render id its lp612 calls name, once each, in order.
+function watchRenders(page) {
+  const seen = [];
+  const on = (r) => { const id = renderIdOf(r.url()); if (id && !seen.includes(id)) seen.push(id); };
+  page.on('request', on);
+  return { seen, last: () => seen[seen.length - 1] || null, stop: () => page.off('request', on) };
+}
+
+module.exports = { renderIdOf, watchRenders, storeUrl, servePlanFiles, planFileKey, storeBase, flnCorpus, viewerWait, logMark, logSince, cassetteMiss, DEMO, MODES, expect, asRole, watch, e164, q, userId, withSettings, modeSettings, bodyText, waitText, seeText,
   noText, menu, inOrder, go, afterRead, goFor, goGated, pathOf, healthy, gradeTile, pickGradeSubject, openReadyPlan };

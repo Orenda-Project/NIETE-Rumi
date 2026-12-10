@@ -2,19 +2,18 @@
 // (bd-4joiqz, LDR01–LDR06; driver code bd-q8wt5e.6.6). Joined to the generated teacher-lessons driver by
 // .claude/qa/web/gen_page_features.py (EXTRA).
 //
-// What the web lane's demo stack cannot give, and so is reported BLOCKED after every step it CAN check has passed:
-//   · a grades 6–12 plan: the worker writes it with a model, and the lane's cassette holds no answer (cassetteMiss);
-//   · the FLN pages' plans: on a machine whose file store cannot reach the corpus bundle the catalogue answers 503,
-//     checked live by flnCorpus();
-//   · lp.leader_open: telemetry.service sends it to Axiom only; a local stack has no sink to read it from.
-// The grades 1–5 plan's file is not in the demo file store either, so the viewer shows "Can't show it here" around
-// its buttons; the buttons are what these scenarios check, and that file's 502 is allowed in the health check.
+// What the web lane's demo stack gives (bd-kbo9h0.31.30): the grade 9 plan, written by the worker from the lane's recorded
+// model answers (.claude/qa/fixtures/cassettes); the FLN corpus, read through the run's file store (flnCorpus says when
+// not); the portal's own events, captured in <run>/portal-telemetry.ndjson; and the plan files relayed by the portal
+// itself, the run's file store being behind https (store-tls.cjs, e2e-web.sh E2E_WEB_STORE_TLS).
 'use strict';
 const L = require('./lessons-lib.cjs');
 
-const K5 = { grade: 4, subject: 'Math', chapter: 1, lesson: 'Place value & reading 5-digit numbers' };
+const K5 = { grade: 4, subject: 'Math', chapter: 1, lesson: 'Place value & reading 5-digit numbers', id: 'grade_4_math_ch1_seg1' };
 const K5_FILE = '/curriculum/lp/grade_4_math_ch1_seg1/file';
 const G612 = '/portal/teacher/lessons/lessons?grade=9&subject=Biology&chapter=c05';
+const SEG612 = 'grade_9_biology.c05.p068-068';   // the demo catalogue's one grade 9 lesson (Mitosis: Karyokinesis)
+const FLN_PLAN = '10208';                        // an FLN plan of the demo corpus (teacher-coaching TC06/TC07 open it too)
 
 const flnCorpus = L.flnCorpus;
 
@@ -33,8 +32,9 @@ async function openG612(page, ctx) {
   const mark = L.logMark(ctx, 'worker.log');
   await L.go(page, ctx, G612);
   await page.getByText('Mitosis: Karyokinesis').first().click();
-  const t = await L.waitText(page, /Couldn.t make it|Download PDF/, 60000);
+  const t = await L.waitText(page, /Couldn.t make it|Download PDF/, 240000);   // the worker writes it first: ~80 s on a replay
   if (/Download PDF/.test(t)) return { viewer: true };
+  L.expect(/Couldn.t make it/.test(t), 'the grade 9 plan was neither ready nor refused after 240 s: ' + JSON.stringify(t.replace(/\s+/g, ' ').slice(0, 160)));
   await page.waitForTimeout(1500);
   const miss = L.cassetteMiss(ctx, mark);
   L.expect(miss, 'the grade 9 plan ended "Couldn\'t make it" and the worker log shows no cassette miss');
@@ -121,44 +121,116 @@ const scenarios = [
     }) },
 
   { id: 'LDR04', title: 'A leader\'s open is not a teacher\'s: no open row, no survey, one lp.leader_open event',
-    run: async (page, ctx) => L.withSettings(ctx, L.modeSettings('coachV2'), async () => {
+    run: async (page, ctx) => L.withSettings(ctx, { ...L.modeSettings('coachV2'), portal_fln_lessons: true }, async () => {
+      // The portal writes an open (a teacher's row and survey call, or a leader's event and "marked opened") only after it
+      // has relayed the plan's file itself: the run's file store is behind https (store-tls.cjs, e2e-web.sh
+      // E2E_WEB_STORE_TLS), so it does here. Its events are captured in <run>/portal-telemetry.ndjson; the bot's answer
+      // to every survey call is its lp.app_open_survey event in <run>/bot.log.
       const coachId = await L.userId(ctx, L.DEMO.coach);
       const teacherId = await L.userId(ctx, L.DEMO.teacher);
-      const opens = async (id) => Number(await ctx.sql("select count(*) from niete_lp_opens where user_id = " + L.q(id)
-        + " and plan_ref like '%grade_4_math_ch1_seg1%'"));
-      const coachBefore = await opens(coachId);
+      const TELE = 'portal-telemetry.ndjson';
+      const events = (mark) => L.logSince(ctx, TELE, mark).split('\n').filter(Boolean)
+        .map((l) => { try { return JSON.parse(l); } catch (_) { return null; } }).filter((e) => e && e.event === 'lp.leader_open');
+      // one per survey call: the event's own field line (the pretty log also prints the name as the message line)
+      const surveys = (mark) => (L.logSince(ctx, 'bot.log', mark).match(/event: "lp\.app_open_survey"/g) || []).length;
+      const opensOf = async (id) => Number(await ctx.sql('select count(*) from niete_lp_opens where user_id = ' + L.q(id)));
+      const reqsOf = async (id) => Number(await ctx.sql('select count(*) from lesson_plan_requests where user_id = ' + L.q(id)));
+      const coachOpens0 = await opensOf(coachId), coachReqs0 = await reqsOf(coachId);
+      const since = await ctx.sql('select now()::text');
+      const teleMark = L.logMark(ctx, TELE), botMark = L.logMark(ctx, 'bot.log');
+
+      // the coach: a grade 1–5 plan, a grade 6–12 plan and an FLN plan, each in the viewer
       await L.asRole(page, ctx, 'coach');
+      const why = await flnCorpus(page, ctx);   // asked signed in (signed out it answers 401)
+      if (why) return { blocked: why };
+      const served = await L.servePlanFiles(page, ctx);
       await L.go(page, ctx, '/portal/teacher/lessons/new');
       await L.openReadyPlan(page, ctx, K5);
       await L.viewerWait(page);
-      await page.waitForTimeout(2000);
-      L.expect(await opens(coachId) === coachBefore, 'a niete_lp_opens row was written for the coach');
-      // the same plan opened by the demo teacher: one row, as before. An earlier scenario of the run (LDR03) opened it for
-      // her already, so her rows for this plan are set aside first (and put back after): the open counted is this one.
+      for (let i = 0; i < 20 && !served.some((x) => x.by === 'portal' && x.path.includes(K5.id)); i++) await page.waitForTimeout(500);
+      L.expect(served.some((x) => x.by === 'portal' && x.path.includes(K5.id)), 'the portal did not stream the grade 1–5 plan\'s file itself: ' + JSON.stringify(served));
+      const renders = L.watchRenders(page);
+      const g = await openG612(page, ctx);
+      renders.stop();
+      if (g.blocked) return { blocked: 'checked: the coach\'s grade 1–5 open. The grade 9 plan cannot open: ' + g.blocked };
+      const render = renders.last();
+      L.expect(render, 'the coach\'s grade 9 plan opened, but the app named no render');
+      for (let i = 0; i < 20 && !served.some((x) => x.by === 'portal' && x.path.includes(render)); i++) await page.waitForTimeout(500);
+      L.expect(served.some((x) => x.by === 'portal' && x.path.includes(render)), 'the portal did not stream the grade 9 plan\'s file itself: ' + JSON.stringify(served));
+      await L.go(page, ctx, '/portal/fln/p/' + FLN_PLAN);
+      await page.waitForSelector('button[data-fln-band], .fln-plan-msg', { timeout: 30000 });
+      L.expect(!(await page.locator('.fln-plan-msg').count()), 'the FLN plan ' + FLN_PLAN + ' did not open for the coach');
+      await page.waitForTimeout(3000);
+
+      // Then: no open row, no survey call, one lp.leader_open per open naming the coach, the 6–12 request marked opened
+      const coachEvents = events(teleMark);
+      const coachSurveys = surveys(botMark);
+      const coachOpens = await opensOf(coachId), coachReqs = await reqsOf(coachId);
+      // her request(s) of this scenario: each portal ask writes its own delivery row; every one is marked opened
+      const marked = (await ctx.sql("select count(*) || '/' || count(notice_opened_at) from niete_lp612_deliveries where render_id = " + L.q(render)
+        + ' and user_id = ' + L.q(coachId) + " and surface = 'portal' and created_at >= " + L.q(since) + '::timestamptz')).split('/').map(Number);
+      L.expect(coachOpens === coachOpens0, 'niete_lp_opens rows were written for the coach: ' + coachOpens0 + ' → ' + coachOpens);
+      L.expect(coachSurveys === 0, 'a survey was asked of the bot during the coach\'s opens (' + coachSurveys + ' lp.app_open_survey)');
+      L.expect(coachReqs === coachReqs0, 'a lesson-plan lifecycle row was written for the coach: ' + coachReqs0 + ' → ' + coachReqs);
+      L.expect(marked[0] >= 1 && marked[1] === marked[0], 'the coach\'s grade 6–12 request (render ' + render + ') is not marked opened (portal delivery rows / marked: ' + marked.join(' / ') + ')');
+      const want = [['k5', K5.id], ['g612', SEG612], ['fln', FLN_PLAN]];
+      const per = want.map(([kind, ref]) => coachEvents.filter((e) => e.kind === kind && String(e.ref) === String(ref)));
+      L.expect(per.every((x) => x.length === 1) && coachEvents.length === 3,
+        'not one lp.leader_open per open: ' + JSON.stringify(coachEvents.map((e) => ({ kind: e.kind, ref: e.ref, source: e.source }))));
+      L.expect(coachEvents.every((e) => e.userId === coachId && e.role === 'coach' && e.source === 'viewer'),
+        'an lp.leader_open does not carry the coach\'s id, role coach and source viewer: ' + JSON.stringify(coachEvents.map((e) => ({ userId: e.userId, role: e.role, source: e.source }))));
+
+      // the demo teacher opens the same grade 1–5 plan: one open row and one survey call, as before. An earlier scenario of
+      // the run (LDR03) opened it for her already, so her rows for this plan are set aside first (and put back after).
       const where = 'user_id = ' + L.q(teacherId) + " and plan_ref like '%grade_4_math_ch1_seg1%'";
       const kept = await ctx.sql('select coalesce(json_agg(t), \'[]\')::text from niete_lp_opens t where ' + where);
       await ctx.sql('delete from niete_lp_opens where ' + where);
-      const teacherBefore = await opens(teacherId);
+      const tMark = L.logMark(ctx, 'bot.log'), tTele = L.logMark(ctx, TELE);
+      const teacherReqs0 = await reqsOf(teacherId);
+      let teacherRows = 0, teacherSurveys = 0, teacherEvents = 0, teacherReqs = 0;
       const tc = await page.context().browser().newContext({ viewport: { width: 412, height: 915 } });
       try {
         const tp = await tc.newPage();
         await L.withSettings(ctx, L.modeSettings('teacherV2'), async () => {
           await L.asRole(tp, ctx, 'teacher');
+          await L.servePlanFiles(tp, ctx);
           await L.go(tp, ctx, '/portal/teacher/lessons/new');
           await L.openReadyPlan(tp, ctx, K5);
           await L.viewerWait(tp);
+          for (let i = 0; i < 30; i++) {
+            teacherRows = Number(await ctx.sql('select count(*) from niete_lp_opens where ' + where));
+            teacherSurveys = surveys(tMark);
+            if (teacherRows && teacherSurveys) break;
+            await tp.waitForTimeout(500);
+          }
           await tp.waitForTimeout(2000);
+          teacherRows = Number(await ctx.sql('select count(*) from niete_lp_opens where ' + where));
+          teacherSurveys = surveys(tMark);
+          teacherEvents = events(tTele).length;
+          teacherReqs = await reqsOf(teacherId);
         });
-      } finally { await tc.close(); }
-      const teacherAfter = await opens(teacherId);
-      await ctx.sql('delete from niete_lp_opens where ' + where);
-      await ctx.sql('insert into niete_lp_opens select * from json_populate_recordset(null::niete_lp_opens, ' + L.q(kept) + '::json)');
-      L.expect(teacherAfter === teacherBefore + 1, 'the teacher\'s open wrote ' + (teacherAfter - teacherBefore) + ' niete_lp_opens rows, not 1');
-      // bd-kbo9h0.31.24: the reason below said "no FLN corpus" and "lp.leader_open goes to Axiom only"; the lane now serves
-      // the corpus and captures the portal's events (<run>/portal-telemetry.ndjson), so what is left is said as not driven
-      return { blocked: 'checked: no open row for the coach, one for the teacher. Not driven yet: the coach\'s FLN and grade 6–12 opens, '
-        + 'their lp.leader_open events (the lane captures them in <run>/portal-telemetry.ndjson), "no survey requested" and the PDF ask '
-        + 'without the coach\'s id (bot-side calls the local stack does not record per caller), and the grade 6–12 request marked opened' };
+      } finally {
+        await tc.close();
+        await ctx.sql('delete from niete_lp_opens where ' + where);
+        await ctx.sql('insert into niete_lp_opens select * from json_populate_recordset(null::niete_lp_opens, ' + L.q(kept) + '::json)');
+      }
+      L.expect(teacherRows === 1, 'the teacher\'s open wrote ' + teacherRows + ' niete_lp_opens rows, not 1');
+      L.expect(teacherSurveys === 1, 'the teacher\'s open asked the bot for ' + teacherSurveys + ' surveys, not 1');
+      L.expect(teacherEvents === 0, 'the teacher\'s open logged ' + teacherEvents + ' lp.leader_open events');
+      const checked = 'coach: grade 1–5, grade 9 and FLN plans opened in the viewer (the portal streamed both PDFs itself), no niete_lp_opens row, '
+        + 'no survey call (0 lp.app_open_survey), no lifecycle row, the grade 9 request marked opened, one lp.leader_open per open '
+        + '(coach id, role coach, kind, ref, source viewer); teacher: one open row and one survey call, no leader event';
+      // "asked for without naming the coach, so no lifecycle row": the lane runs with lesson-plan lifecycle rows switched off
+      // (LP_LIFECYCLE_PATHS unset in .claude/qa/config/local-lane.env), so a teacher's ask writes none either and the
+      // coach's 0 tells nothing; and the portal → bot ask (/api/internal/lp/v8/pdf) is not recorded per caller here
+      if (teacherReqs === teacherReqs0) {
+        return { blocked: 'checked: ' + checked + '. Not provable here: "the grade 1–5 PDF is asked for without naming the coach, so no lifecycle row '
+          + 'and no A/B group" — lesson-plan lifecycle rows are off on this lane (LP_LIFECYCLE_PATHS unset in local-lane.env), so the teacher\'s '
+          + 'own ask wrote none either (lesson_plan_requests ' + teacherReqs0 + ' → ' + teacherReqs + ') and the coach\'s 0 cannot tell the two apart; '
+          + 'the portal → bot ask (/api/internal/lp/v8/pdf body) is not recorded per caller; the A/B group is a read-only lookup with no row to read',
+        evidence: { render, coachEvents: coachEvents.map((e) => ({ kind: e.kind, ref: e.ref, role: e.role, source: e.source })), teacherRows, teacherSurveys } };
+      }
+      return { render, coachEvents: coachEvents.length, teacherRows, teacherSurveys, lifecycle: { coach: coachReqs - coachReqs0, teacher: teacherReqs - teacherReqs0 } };
     }) },
 
   { id: 'LDR05', title: 'A leader\'s way back from an FLN page is their Lesson Plans tab',
