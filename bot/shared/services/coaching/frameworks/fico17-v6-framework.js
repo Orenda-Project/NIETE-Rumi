@@ -214,7 +214,8 @@ function countD2(transcript) {
 
 /**
  * Checks a reply in place. Drops evidence whose quote is not in the transcript within ±30 s of its time (counted in
- * `dropped`). Returns { ok, errors, dropped, warnings }. Never fills a default level.
+ * `dropped`). An evidence time that is unusable is repaired from the quote's own line, or the item dropped (`repaired`).
+ * Returns { ok, errors, dropped, warnings, repaired }. Never fills a default level.
  */
 function validate(analysis, transcript) {
   const errors = [];
@@ -234,16 +235,34 @@ function validate(analysis, transcript) {
     return ls.some((l) => Math.abs(l.t - at) <= NEAR_SECONDS && squash(l.text).includes(q));
   };
 
+  // An evidence item whose time cannot be used (not mm:ss, or outside the lesson) is not a reason to refuse the read:
+  // its quote is looked for in the transcript. Found: the item keeps the quote and takes the time of the line that has
+  // it (repaired). Not found: it is dropped, as a quote that is not in the transcript always is. Levels are never touched.
+  let repaired = 0;
+  const clock = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  const placeOf = (item) => {
+    const q = squash(item && item.quote);
+    if (!q || !ls.length) return null;
+    const hit = ls.find((l) => squash(l.text).includes(q));
+    return hit ? clock(hit.t) : null;
+  };
+  const timeUsable = (it) => {
+    if (!it || typeof it.time !== 'string' || !TIME_RE.test(it.time)) return false;
+    const s = toSeconds(it.time);
+    return !(tMin !== null && (s < tMin - NEAR_SECONDS || s > tMax + NEAR_SECONDS));
+  };
+
   const checkItems = (code, items, where) => {
     if (!Array.isArray(items)) { errors.push(`${code}: ${where} is not a list`); return []; }
+    const usable = [];
     for (const it of items) {
-      if (!it || typeof it.time !== 'string' || !TIME_RE.test(it.time)) { errors.push(`${code}: bad time ${JSON.stringify(it && it.time)}`); continue; }
-      const s = toSeconds(it.time);
-      if (tMin !== null && (s < tMin - NEAR_SECONDS || s > tMax + NEAR_SECONDS)) errors.push(`${code}: time ${it.time} outside the lesson`);
+      if (timeUsable(it)) { usable.push(it); continue; }
+      const at = placeOf(it);
+      if (at) { usable.push({ ...it, time: at }); repaired += 1; } else dropped += 1;
     }
-    if (errors.length) return items;
-    const kept = items.filter(quoted);
-    dropped += items.length - kept.length;
+    if (errors.length) return usable;
+    const kept = usable.filter(quoted);
+    dropped += usable.length - kept.length;
     return kept;
   };
 
@@ -298,7 +317,7 @@ function validate(analysis, transcript) {
     else if (counts.some((k) => d2[k] !== undefined && !(Number.isInteger(d2[k]) && d2[k] >= 0))) errors.push('D2: turn counts must be whole numbers');
   }
 
-  return { ok: errors.length === 0, errors, dropped, warnings };
+  return { ok: errors.length === 0, errors, dropped, warnings, repaired };
 }
 
 // ─── Scores ───────────────────────────────────────────────────────────
@@ -466,7 +485,7 @@ function validateStarred(analysis, transcript) {
   const base = validate(copy, transcript);
   if (a.levels) for (const code of v6.DC_CODES) if (copy.levels && copy.levels[code]) a.levels[code] = copy.levels[code];
   const all = [...errors, ...base.errors];
-  return { ok: all.length === 0, errors: all, dropped: base.dropped, warnings: base.warnings };
+  return { ok: all.length === 0, errors: all, dropped: base.dropped, warnings: base.warnings, repaired: base.repaired };
 }
 
 function computeScoresStarred(analysis, hasLp) {
@@ -534,7 +553,7 @@ function validateDc11(analysis, transcript) {
   const base = validate(copy, transcript);
   if (a.levels) for (const code of v6.DC_CODES) if (copy.levels && copy.levels[code]) a.levels[code] = copy.levels[code];
   const all = [...errors, ...base.errors];
-  return { ok: all.length === 0, errors: all, dropped: base.dropped, warnings: base.warnings };
+  return { ok: all.length === 0, errors: all, dropped: base.dropped, warnings: base.warnings, repaired: base.repaired };
 }
 
 function computeScoresDc11(analysis, hasLp) {

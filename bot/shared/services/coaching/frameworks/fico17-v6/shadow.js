@@ -140,6 +140,7 @@ async function scoreV6(transcript, metadata, quality = assessQuality(transcript,
     return { status: 'invalid', ...stampNow(), transcript_quality, errors: check.errors.slice(0, 20) };
   }
   if (check.dropped) logToFile('[fico17-v6 shadow] evidence not found in the transcript — dropped', { coachingSessionId: meta.coachingSessionId, dropped: check.dropped });
+  if (check.repaired) logToFile('[fico17-v6 shadow] evidence time repaired from its quote', { coachingSessionId: meta.coachingSessionId, repaired: check.repaired });
   for (const w of check.warnings) logToFile(`[fico17-v6 shadow] ${w}`, { coachingSessionId: meta.coachingSessionId }, 'warn');
   const scored = fw.computeScores(analysis, false, transcript);
   return {
@@ -152,6 +153,7 @@ async function scoreV6(transcript, metadata, quality = assessQuality(transcript,
     transcript_quality,
     scores: { ...scored.scores, overall_max_possible: fw.maxMarks },
     dropped_evidence: check.dropped,
+    ...(check.repaired ? { time_repaired: check.repaired } : {}),
     ...(check.warnings.length ? { warnings: check.warnings } : {}),
     usage: res.usage || null,
   };
