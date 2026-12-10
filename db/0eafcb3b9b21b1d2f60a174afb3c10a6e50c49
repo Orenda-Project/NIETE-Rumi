@@ -1,1 +1,2 @@
 {"ts":"2026-12-10T04:59:18Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.12.1","sha":"db0eafcb3b9b","branch":"e2e-promote-1210-web","user":"Mah Noor"}
+{"ts":"2026-12-10T04:59:30Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"db0eafcb3b9b","branch":"e2e-promote-1210-web","user":"Mah Noor"}
