@@ -138,9 +138,10 @@ describe('switch ON: the agreed v7 rule — a Debrief leaves Needs you after its
     const rows = [session('d', 'u-kashif', 'observer_review_complete', 'pending', '2026-11-15T20:00:00Z')];
     expect(ids((await SVC.getCoachReports(fake(rows), ME, { v7: true, today: '2026-11-19' })).waiting)).toEqual(['d']);
   });
-  test('a Feedback Form has no due day yet: an old one in her patch still waits (proposed, not agreed)', async () => {
-    const rows = [session('f', 'u-kashif', 'awaiting_observer_review', 'pending', '2026-10-01T05:00:00Z')];
-    expect(ids((await SVC.getCoachReports(fake(rows), ME, { v7: true, today: TODAY })).waiting)).toEqual(['f']);
+  test('a Feedback Form has its own, longer due day (bd-o15qnr.55: 7 calendar days); an old one is out, a recent one waits', async () => {
+    const rows = [session('f', 'u-kashif', 'awaiting_observer_review', 'pending', '2026-10-01T05:00:00Z'),
+      session('f2', 'u-kashif', 'awaiting_observer_review', 'pending', '2026-11-18T05:00:00Z')];
+    expect(ids((await SVC.getCoachReports(fake(rows), ME, { v7: true, today: TODAY })).waiting)).toEqual(['f2']);
   });
   test('the server\'s due day is the portal\'s (debriefDue.ts): Thu → Mon, Mon → Thu, Sat → Wed', () => {
     expect(SVC.debriefDueDay('2026-11-19')).toBe('2026-11-23');

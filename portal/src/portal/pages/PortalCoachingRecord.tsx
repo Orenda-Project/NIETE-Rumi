@@ -17,6 +17,7 @@ import { useRecordingClock, useRecordingSession, type RecordingSession } from '.
 import { clockText } from '../lib/clockText';
 import { deleteRecording, latestUnsent, type StoredRecording } from '../lib/recordingStore';
 import { takeHandedOffRecording } from '../lib/lessonHandoff';
+import { newAttemptId } from '../lib/recordingLink';
 import type { RecordStart } from '../components/coaching/CoachingHome';
 import { withDuration } from '../lib/webmDuration';
 import { sendLesson, SendError, type LibraryPick } from '../lib/coachingSend';
@@ -260,7 +261,8 @@ const LegacyRecord = ({ known }: { known?: boolean }) => {
 
   // ── start ─────────────────────────────────────────────────────────────────
   const startRecording = async () => {
-    const result = await session.start({ returnTo: RECORD_PATH });
+    // bd-o15qnr.55 (queue #363): a teacher's take says so, so a coach's phone never lists it as one of hers.
+    const result = await session.start({ returnTo: RECORD_PATH, beat: { kind: 'dc', attemptId: newAttemptId() } });
     setStage(result === 'recording' ? 'recording' : 'micBlocked');
   };
 
