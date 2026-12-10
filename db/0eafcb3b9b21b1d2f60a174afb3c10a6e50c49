@@ -1,2 +1,4 @@
 {"ts":"2026-12-10T04:59:18Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.12.1","sha":"db0eafcb3b9b","branch":"e2e-promote-1210-web","user":"Mah Noor"}
 {"ts":"2026-12-10T04:59:30Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"db0eafcb3b9b","branch":"e2e-promote-1210-web","user":"Mah Noor"}
+{"ts":"2026-12-10T05:00:39Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=portal-smoke spec_sync=true","sha":"db0eafcb3b9b","branch":"e2e-promote-1210-web","user":"Mah Noor"}
+{"ts":"2026-12-10T05:00:44Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"portal-smoke=none-needed (promotion only: tag lines removed from scenarios that already passed on the web lane)","sha":"db0eafcb3b9b","branch":"e2e-promote-1210-web","user":"Mah Noor"}
