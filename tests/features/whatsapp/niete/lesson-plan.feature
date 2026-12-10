@@ -720,8 +720,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # of an offer already out (answered "this lesson plan cannot be made into a quiz"), the /quiz provider and remake.
     # A code constant, so it holds with no setting changed; lifting it is a reviewed change. Unit: tests/quiz/lp-quiz-religious-hold.test.js.
 
-  @e2e @quiz @wip @draft @config-gated @P2 @L106
+  @e2e @quiz @config-gated @P2 @L106
   Scenario: A teacher in the A/B trial's August group is quizzed on the August plan the app showed them
+    # Verified on mock (2026-12-10, run 20261210-050506-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the lesson-plan A/B trial is on and my school is in the group that reads the August plans
     And the NIETE bot chat is open on that teacher, who read a Grade 1-5 chapter 3-8 lesson in the teacher app today before 14:00 PKT
     When the send hour passes and the teacher-nudge sweep runs
@@ -897,8 +898,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # The same ask, buttons (tq_lang_<code>_<quizId>) and handler as the quiz born from a recording.
     # Every subject but Urdu and Islamiyat is asked; the subject rule's language is the first button.
 
-  @e2e @quiz @language @copy @wip @draft @config-gated @P2 @L118
+  @e2e @quiz @language @copy @config-gated @P2 @L118
   Scenario: The quiz language question gives examples of English terms that fit the lesson's subject
+    # Verified on mock (2026-12-10, run 20261210-050506-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the NIETE bot chat is open and the afternoon quiz offer on a Grade 5 Science lesson has arrived
     When I tap "Make the quiz"
     Then the bot asks which language the quiz should be in
@@ -910,8 +912,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # verb); no examples at all for a subject with no pair. Proven for the offer, /quiz and this offer in
     # tests/quiz/language-ask-examples.test.js and lp-quiz-language-ask.test.js. @wip until driven live.
 
-  @e2e @quiz @language @wip @draft @config-gated @P2 @L119
+  @e2e @quiz @language @config-gated @P2 @L119
   Scenario: Urdu and Islamiyat lessons are not asked the quiz language
+    # Verified on mock (2026-12-10, run 20261210-050506-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the NIETE bot chat is open and the afternoon quiz offer on a Grade 4 Urdu lesson has arrived
     When I tap "Make the quiz"
     Then the bot says the quiz is being made, with no language question first
@@ -929,8 +932,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # In a list, each row's description is the clean name clipped to 72 code points.
     # @wip — authored with the change, driven and promoted by the sandbox E2E run.
 
-  @e2e @quiz @wip @draft @config-gated @slow @P1 @L121
+  @e2e @quiz @config-gated @slow @P1 @L121
   Scenario: An Urdu LP-born quiz is called by the lesson's own name, never a clipped sentence
+    # Verified on mock (2026-12-10, run 20261210-050506-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took the Grade 3 Urdu lesson "واحد اور جمع" today before 14:00 PKT
     And the afternoon quiz offer has arrived
     When I tap "Make the quiz"
@@ -940,8 +944,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # lp-quiz-digest: topic_as_taught is set from the catalog lesson (meta.lessons[0]) after the model;
     # the model's English topic is kept for an English-language quiz.
 
-  @e2e @quiz @wip @draft @config-gated @slow @P1 @L122
+  @e2e @quiz @config-gated @slow @P1 @L122
   Scenario: The PDF of an LP-born quiz says planned, never taught
+    # Verified on mock (2026-12-10, run 20261210-050506-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher whose language is English
     And the afternoon quiz offer on a Grade 3 Urdu lesson has arrived
     When I tap "Make the quiz"
@@ -970,8 +975,9 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     Then the bot replies that there is no quiz for today and that /quiz shows the teacher's quizzes
     And the teacher's lp_quiz_offer row records the choice no and no quiz is made
 
-  @e2e @quiz @wip @draft @config-gated @slow @P1 @L125
+  @e2e @quiz @config-gated @slow @P1 @L125
   Scenario: A quiz never keys the lesson's own misconception as correct
+    # Verified on mock (2026-12-10, run 20261210-050506-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher who took the Grade 3 Urdu lesson "واحد اور جمع" today before 14:00 PKT
     And the afternoon quiz offer has arrived
     When I tap "Make the quiz"
