@@ -1188,11 +1188,13 @@ Rules:
 - Always include at least one timestamp when evidence exists; if not observed, write "Not observed".
 `;
 
+      // bd-lk7e3f.32.12.1: gpt-6-luna (the job's registry default) reasons before it writes, inside the same allowance.
+      // At the old 1,200 v100 saw it cut off on 8 of 60; at 4,000 it stopped on its own every time (at most 1,787).
       const response = await this.openai.chat.completions.create({
         model: modelFor('coaching.fidelityFallback'),
         job: 'coaching.fidelityFallback',
         messages: [{ role: 'user', content: prompt }],
-        max_completion_tokens: 1200,
+        max_completion_tokens: 4000,
         temperature: 0.3
       });
 
