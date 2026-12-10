@@ -1,1 +1,3 @@
 {"ts":"2026-12-09T20:00:10Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=mock-lane,switches warn=engine-current engine=2.11.0","sha":"e13cac6e00fa","branch":"bd-zrdvmi.111-36844","user":""}
+{"ts":"2026-12-09T20:01:51Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"e13cac6e00fa","branch":"bd-zrdvmi.111-36844","user":""}
+{"ts":"2026-12-10T03:01:48Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=mock-lane,switches warn=engine-current engine=2.11.0","sha":"e13cac6e00fa","branch":"bd-zrdvmi.111-36844","user":""}
