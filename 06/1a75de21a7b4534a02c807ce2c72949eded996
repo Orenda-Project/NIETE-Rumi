@@ -1,3 +1,5 @@
 {"ts":"2026-12-07T06:59:01Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=ci-copy engine=2.11.1","sha":"061a75de21a7","branch":"main","user":"tariqtaleemabad"}
 {"ts":"2026-12-08T07:27:22Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=ci-copy engine=2.11.1","sha":"061a75de21a7","branch":"main","user":"tariqtaleemabad"}
 {"ts":"2026-12-09T05:53:53Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.11.1","sha":"061a75de21a7","branch":"main","user":"tariqtaleemabad"}
+{"ts":"2026-12-10T06:45:27Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features= spec_sync=true","sha":"061a75de21a7","branch":"main","user":"tariqtaleemabad"}
+{"ts":"2026-12-10T06:50:33Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"*=none-needed (local throwaway trial merge of PR 6744, never pushed: model-registry defaults for six backups, model ids only, no scenario behaviour changes; the same change has run on sandbox and staging since 9 Dec)","sha":"061a75de21a7","branch":"main","user":"tariqtaleemabad"}
