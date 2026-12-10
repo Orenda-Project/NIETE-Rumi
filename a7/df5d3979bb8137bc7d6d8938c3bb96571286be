@@ -1,2 +1,3 @@
 {"ts":"2026-12-09T09:15:40Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.11.0, newer than this machine's engine 2.7.0","sha":"a7df5d3979bb","branch":"bd-c1r33n-01151","user":"Haroon Yasin"}
 {"ts":"2026-12-09T09:16:26Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.11.0, newer than this machine's engine 2.7.0","sha":"a7df5d3979bb","branch":"bd-c1r33n-01151","user":"Haroon Yasin"}
+{"ts":"2026-12-10T03:20:47Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.7.0","sha":"a7df5d3979bb","branch":"bd-c1r33n-01151","user":"Haroon Yasin"}
