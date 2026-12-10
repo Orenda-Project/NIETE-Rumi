@@ -842,12 +842,13 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And English, the coach-led phone and the tablet show these screens as before
     And with sa_r28_mcq off there is no story question screen and nothing changes
 
-  @CT330 @e2e @wip @draft @config-gated @P1
+  @CT330 @e2e @config-gated @P1
   # The battery route serves a JSON file to the child's page. Asserted in dashboard/tests/sa-r28-mcq-practice-first.service.test.js
   # (every coach battery served ON and OFF, and a scripted child through RDF auto and RDF manual on the real engine and
   # page: the example's taps all come before the story starts, and its result is never stored). Driven on the web lane over
   # HTTP: child-assess-engine/practice-first.cjs.
   Scenario: With sa_r28_mcq_practice_first on, the story questions' practice example comes before the story
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
     Given sa_r28_mcq and sa_rdf_w3_forms are on, as on sandbox, and sa_r28_mcq_practice_first is on
     When a phone asks for each coach battery, in Urdu and in English
     Then the RDF auto and the RDF manual lists run the practice example, then the story, then the story questions
@@ -910,8 +911,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
 
   # ── Round 7b (27 Oct tester list): every skip and stop is recorded ─────────────────────────────────────────
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT100 @e2e @wip @draft @config-gated @P1
+  @CT100 @e2e @config-gated @P1
   Scenario: Every skip and stop is one event record on the session
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
     Given a coach's Learning assessment session is running
     When the child or the coach goes Back, ends a section, ends the test, restarts the child, or the app repeats a silent section or moves a child on under 20%
     Then the session keeps one event of that type (back, end_section, end_test, restart, silence_repeat, under20_move_on) with its subtask and time
@@ -919,8 +921,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
 
   # ── Round 7b · A · the child's screens (back, audio-gated Next, story arrow, instructions, tick prompt, T) ──
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT108 @e2e @wip @draft @config-gated @P1
+  @CT108 @e2e @config-gated @P1
   Scenario: Back on the item screens, in RDF auto and RDF manual, replaces the answer
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
     Given sa_back_button is on and a child is on the second letter of a part shown one at a time
     When the child presses Back
     Then the letter before shows again, the part's clock keeps running, and its new pass replaces the old one
@@ -928,8 +931,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And there is no Back on the first letter, on the story, or into another part
 
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT110 @e2e @wip @draft @config-gated @P1
+  @CT110 @e2e @config-gated @P1
   Scenario: Next waits until Jugnu has finished the instructions
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
     Given sa_audio_gated_next is on and a part's instructions are playing in RDF auto
     Then Next (and Go on the Ready screen) cannot be pressed until Jugnu stops
     And if the voice never ends, Next works after 30 seconds
@@ -943,8 +947,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the same words stay under the item while the child answers
 
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT104 @e2e @wip @draft @config-gated @P1
+  @CT104 @e2e @config-gated @P1
   Scenario: The story shows a down arrow while more of it is below
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
     Given sa_story_scroll is on and the story is longer than the phone's screen
     Then the story's instructions tell the child to slide the page up to read all of it
     And an arrow under the story shows while more is below, and goes at the end
@@ -963,8 +968,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
 
   # ── Round 7b · B · the coach's controls and the auto stop-checks ─────────────────────────────────────────
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT109 @e2e @wip @draft @config-gated @P1
+  @CT109 @e2e @config-gated @P1
   Scenario: The coach's End test is a tap and a question, and the ended child can be restarted
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
     Given sa_end_test_restart is on and a child is taking the Learning assessment (RDF auto or RDF manual)
     When the coach taps "End test (coach)" in the corner
     Then a question asks to end the child's test, with "End test" and "Keep going"
@@ -974,8 +980,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then a new attempt opens for the same child with a new phone id, the ended attempt is set aside (never scored, never on Results), and one restart event is kept
 
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT111 @e2e @wip @draft @config-gated @P1
+  @CT111 @e2e @config-gated @P1
   Scenario: Coach-led End this section skips to the next section
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
     Given sa_end_section is on and a child is taking RDF manual
     When the coach taps "End this section" and confirms
     Then the part on show ends as end_section, the rest of its section is skipped (skipped_end_section), and the test goes on at the next section (Urdu, then English, then maths)
@@ -983,8 +990,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And that session's Results say, under "How it ended", "Ended by the coach" for the part ended and "Skipped" for the parts after it, never the code
 
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT112 @e2e @wip @draft @config-gated @P1
+  @CT112 @e2e @config-gated @P1
   Scenario: RDF auto, no voice heard on a read-aloud part: a reminder and one repeat
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
     Given sa_silence_repeat is on and a child is taking RDF auto with a working microphone
     When a read-aloud part ends with no voice heard
     Then Jugnu says (and the screen shows) to say each answer out loud, with "Try again"
