@@ -590,7 +590,11 @@ class AnalysisProcessorService {
           coachingSessionId, overall: v6Report.scores && v6Report.scores.overall_marks, max: v6Report.scores && v6Report.scores.overall_max_marks,
         });
       } else if (v6Shadow && v6Shadow.mode === 'v6') {
-        logToFile('[fico17-v6] fico_dc_rubric is v6 but the v6 read is not ok — this report stays V3', { coachingSessionId, status: v6Shadow.status }, 'warn');
+        // (operator, 10 Dec: "it should have been retired") V3 is no longer a teacher's DC report. A v6 read
+        // that is still not ok after its own retry is a failed analysis, not a V3 report: nothing is written, and
+        // handleAnalysisError hands the job back while the queue has attempts left, else fails it as any analysis fails.
+        logToFile('[fico17-v6] fico_dc_rubric is v6 but the v6 read is not ok — no V3 report is sent; the analysis is retried or failed', { coachingSessionId, status: v6Shadow.status, errors: (v6Shadow.errors || []).slice(0, 5) }, 'warn');
+        throw ficoV6Shadow.notOkError(v6Shadow);
       }
       // The model still writes the odd Hindi-script word into its Urdu (evidence, focus area, corpus,
       // v6 read, photo read). analysis_data is what the coach's review form is pre-filled from and every report
