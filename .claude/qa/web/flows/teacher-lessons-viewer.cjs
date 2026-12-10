@@ -3,10 +3,12 @@
 // bd-zrdvmi.70, bd-ain69z, bd-96f69c, bd-snkn32.11; driver code bd-q8wt5e.6.6). Joined to the generated teacher-lessons
 // driver by .claude/qa/web/gen_page_features.py (EXTRA).
 //
-// The plan's PDF is in the run's file store (read through to the content bucket), but the portal's relay refuses that
-// store's plain-http link by design, so GET /api/portal/curriculum/lp/<id>/file answers 502 (bd-kbo9h0.31.24). Scenarios
-// that need the plan's pages install lessons-lib servePlanFiles, which serves exactly that read with the store's bytes;
-// GBS02 does not: its subject IS the failed read. A grades 6–12 plan is written by the worker from the lane's cassette.
+// The plan's PDF is in the run's file store (read through to the content bucket). The portal's relay takes only an https
+// link to the bucket; for teacher-lessons the store is behind https (store-tls.cjs, e2e-web.sh E2E_WEB_STORE_TLS,
+// bd-kbo9h0.31.30), so the portal relays it itself and writes the open it records after that. Where the store is plain
+// http the relay answers 502 and lessons-lib servePlanFiles serves that read with the store's bytes (bd-kbo9h0.31.24);
+// servePlanFiles lists every plan file read either way. GBS02 makes its read fail on purpose: its subject IS the failed
+// read. A grades 6–12 plan is written by the worker from the lane's recorded model answers (fixtures/cassettes).
 'use strict';
 const L = require('./lessons-lib.cjs');
 
@@ -78,19 +80,31 @@ async function forgetFeedback(ctx, since) {
 // worker writes it with a model on first ask, answered from the lane's cassette. { at, render } on its plan screen, or
 // { blocked } naming the cassette miss.
 const G9_LESSONS = '/portal/teacher/lessons/lessons?grade=9&subject=Biology&chapter=c05';
+// `render` is read off the app's own lp612 calls (lessons-lib watchRenders): the plan screen's address carries no
+// ?render=. `at` is the Preparing address the lesson row opened (with its query), for a scenario that opens it again.
 async function openG9(page, ctx) {
   const mark = L.logMark(ctx, 'worker.log');
-  await L.go(page, ctx, G9_LESSONS);
-  await page.locator('main a, main button').filter({ hasText: /Mitosis|p\.\s?68/ }).first().click();
-  await page.waitForURL(/\/lessons\/(plan|preparing)/, { timeout: 30000 });
-  const t = await L.waitText(page, /Download PDF|Couldn.t make it|We could not make/, 240000);
-  if (!/Download PDF/.test(t)) {
-    const miss = L.cassetteMiss(ctx, mark);
-    if (miss) return { blocked: 'the grade 9 plan cannot open: ' + miss };
-    throw new Error('the grade 9 plan did not open: ' + JSON.stringify(t.replace(/\s+/g, ' ').slice(0, 160)));
-  }
-  const render = new URL(page.url()).searchParams.get('render');
-  return { at: L.pathOf(page), render };
+  const renders = L.watchRenders(page);
+  const stops = [];
+  const nav = (f) => { if (f === page.mainFrame() && /\/lessons\/preparing\?/.test(f.url())) stops.push(L.pathOf(page)); };
+  page.on('framenavigated', nav);
+  try {
+    await L.go(page, ctx, G9_LESSONS);
+    await page.locator('main a, main button').filter({ hasText: /Mitosis|p\.\s?68/ }).first().click();
+    await page.waitForURL(/\/lessons\/(plan|preparing)/, { timeout: 30000 });
+    if (/\/lessons\/preparing\?/.test(page.url())) stops.push(L.pathOf(page));
+    const t = await L.waitText(page, /Download PDF|Couldn.t make it|We could not make/, 240000);
+    if (!/Download PDF/.test(t)) {
+      const miss = L.cassetteMiss(ctx, mark);
+      if (miss) return { blocked: 'the grade 9 plan cannot open: ' + miss };
+      throw new Error('the grade 9 plan did not open: ' + JSON.stringify(t.replace(/\s+/g, ' ').slice(0, 160)));
+    }
+    const render = renders.last() || new URL(page.url()).searchParams.get('render');
+    L.expect(render, 'the grade 9 plan opened, but the app named no render in its lp612 calls');
+    // no Preparing stop seen (the lesson row went straight to the plan): the address the row links to, with this render
+    const at = stops[stops.length - 1] || '/portal/teacher/lessons/preparing?grade=9&subject=Biology&chapter=c05&lesson=grade_9_biology.c05.p068-068&render=' + render;
+    return { at, render };
+  } finally { renders.stop(); page.off('framenavigated', nav); }
 }
 
 // The survey bar's scenarios open the grades 1–5 plan K5 with the bar on and her answer taken back after.
@@ -261,7 +275,7 @@ const scenarios = [
         L.expect(j && j.available && j.url, button + ': the plan\'s ' + q + ' link was not given: ' + JSON.stringify(j).slice(0, 160));
         const p = await popup; if (p) await p.close().catch(() => {});
         const key = decodeURIComponent(new URL(j.url).pathname.split('/').slice(2).join('/'));
-        const r = await fetch(j.url);
+        const r = await fetch(L.storeUrl(ctx, j.url));   // an https link to the store's front is read from the store
         const buf = Buffer.from(await r.arrayBuffer());
         L.expect(r.status === 200 && buf.slice(0, 4).toString() === '%PDF', q + ': the link does not open a PDF (' + r.status + ')');
         return { key, buf, popup: !!p };
@@ -330,6 +344,10 @@ const scenarios = [
     run: teacher({}, async (page, ctx) => {
       const sent = [];
       page.on('request', (r) => { if (/\/funnel\/lp-viewer-failed/.test(r.url())) sent.push(r); });
+      // the Given "the plan's file request fails": the read answers as the portal does when its relay is refused (502).
+      // Made here on purpose — with the store behind https (store-tls.cjs) the portal's own relay now succeeds.
+      await page.route(new RegExp('/api/portal/curriculum/lp/' + K5.id + '/file(\\?|$)'), (route) => route.fulfill({
+        status: 502, contentType: 'application/json', body: JSON.stringify({ success: false, error: 'Lesson plan storage refused' }) }));
       await openK5(page, ctx, K5);
       const t = await L.seeText(page, /Can.t show it here/, 'the viewer whose file read failed');
       L.expect(/Open in another app/.test(t), 'no "Open in another app"');
@@ -458,24 +476,62 @@ const scenarios = [
 
   { id: 'TL09', title: 'Teacher app v2: a grades 6-12 plan ends with the survey bar, and no WhatsApp survey follows the open',
     run: teacher({ portal_lp_feedback_bar: true }, async (page, ctx) => {
-      const served = await L.servePlanFiles(page, ctx);
+      // "Her open is recorded as surveyed in the app" is written by the portal only AFTER it has relayed the plan's file
+      // itself (portal.routes /lp612/file → LpReader.recordOpen with survey 'in_app' → the bot's open-survey call, skipped
+      // as in_app_bar). That relay takes only an https link to the bucket: the run's file store is behind store-tls.cjs
+      // (e2e-web.sh E2E_WEB_STORE_TLS), so the portal streams the file here. servePlanFiles is not installed: a 502
+      // answered by the driver would write no open row, and this scenario must see the portal's own 200.
+      const SEG = 'grade_9_biology.c05.p068-068';
+      const id = await L.userId(ctx, L.DEMO.teacher);
+      const phone = L.e164(L.DEMO.teacher);
+      // her earlier opens of this plan (an earlier scenario of the run) are set aside, and put back after: an open inside
+      // the dedupe window is not stored again, and the open checked must be this one
+      const where = 'user_id = ' + L.q(id) + " and plan_kind = 'g612' and plan_ref = " + L.q(SEG);
+      const kept = await ctx.sql('select coalesce(json_agg(t), \'[]\')::text from niete_lp_opens t where ' + where);
+      await ctx.sql('delete from niete_lp_opens where ' + where);
+      const fileAnswers = [];
+      page.on('response', (r) => { if (/\/api\/portal\/lp612\/file\//.test(r.url())) fileAnswers.push(r.status()); });
       const asked = [];
       page.on('request', (r) => { if (/\/api\/portal\/lp\/feedback\?/.test(r.url())) asked.push(new URL(r.url()).search); });
-      const g9 = await openG9(page, ctx);
-      if (g9.blocked) return { blocked: g9.blocked };
-      await pagesDrawn(page, 'the grade 9 plan');
-      await toEnd(page);
-      const bar = await feedbackBar(page);
-      L.expect(await bar.count(), 'no survey bar at the end of the grade 9 plan');
-      const b = await bar.innerText();
-      L.expect(/This plan/.test(b) && /Useful/.test(b) && /Not useful/.test(b), 'the grade 9 bar does not read "This plan · Useful · Not useful": ' + JSON.stringify(b));
-      L.expect(g9.render && asked.some((s) => s.includes('kind=g612') && s.includes('ref=' + g9.render)), 'the bar was not asked for this plan\'s render ' + g9.render + ': ' + JSON.stringify(asked));
-      // "her open is recorded as surveyed in the app" is written by the portal AFTER it relays the plan's file itself
-      // (portal.routes /lp612/file → LpReader.recordOpen { survey }); on this lane the relay refuses the http file store
-      // (lessons-lib servePlanFiles), so that row is never written here
-      return { blocked: 'checked: the grade 9 plan ends with "This plan · Useful · Not useful", asked for its render (' + g9.render + '). Not provable here: '
-        + 'her open is recorded as surveyed in the app only after the portal relays the plan\'s file itself, and the portal refuses this lane\'s plain-http file store '
-        + '(dashboard/lib/lesson-plan-file.js: https only), so the open row and the bot\'s survey decision are never written (files served by the driver: ' + served.length + ')' };
+      try {
+        const botMark = L.logMark(ctx, 'bot.log');
+        const { last: outboxAt } = ctx.mockUrl ? await (await fetch(ctx.mockUrl + '/outbox?to=' + phone)).json() : { last: null };
+        const g9 = await openG9(page, ctx);
+        if (g9.blocked) return { blocked: g9.blocked };
+        await pagesDrawn(page, 'the grade 9 plan');
+        await toEnd(page);
+        const bar = await feedbackBar(page);
+        L.expect(await bar.count(), 'no survey bar at the end of the grade 9 plan');
+        const b = await bar.innerText();
+        L.expect(/This plan/.test(b) && /Useful/.test(b) && /Not useful/.test(b), 'the grade 9 bar does not read "This plan · Useful · Not useful": ' + JSON.stringify(b));
+        L.expect(asked.some((s) => s.includes('kind=g612') && s.includes('ref=' + g9.render)), 'the bar was not asked for this plan\'s render ' + g9.render + ': ' + JSON.stringify(asked));
+        L.expect(fileAnswers.includes(200), 'the portal did not stream the plan\'s file itself (its /lp612/file answers: ' + JSON.stringify(fileAnswers) + ')');
+        // the open row, then the bot's answer to the portal's survey call for it: skipped, the app asks (in_app_bar)
+        let open = '';
+        for (let i = 0; i < 20 && !open; i++) { open = await ctx.sql("select id || '|' || source from niete_lp_opens where " + where + ' order by opened_at desc limit 1'); if (!open) await page.waitForTimeout(500); }
+        L.expect(open, 'no niete_lp_opens row was written for her open of the grade 9 plan');
+        const [openId, source] = open.split('|');
+        L.expect(source === 'viewer', 'her open was stored with source ' + source + ', not viewer');
+        let said = '';
+        for (let i = 0; i < 30; i++) {
+          said = L.logSince(ctx, 'bot.log', botMark);
+          if (said.includes(openId) && /lp\.app_open_survey/.test(said)) break;
+          await page.waitForTimeout(500);
+        }
+        const near = said.slice(Math.max(0, said.indexOf(openId) - 600), said.indexOf(openId) + 200);
+        L.expect(said.includes(openId) && /in_app_bar/.test(near), 'the bot did not answer her open ' + openId + ' as surveyed in the app (in_app_bar): '
+          + JSON.stringify(near.replace(/\s+/g, ' ').slice(-400)));
+        // and nothing reaches her WhatsApp for it
+        await page.waitForTimeout(8000);
+        let sent = [];
+        if (ctx.mockUrl) sent = ((await (await fetch(ctx.mockUrl + '/outbox?to=' + phone + '&after=' + outboxAt)).json()).items || []);
+        L.expect(ctx.mockUrl, 'no mock WhatsApp for this run (WEB_MOCK_URL): "no WhatsApp survey" cannot be read');
+        L.expect(!sent.length, 'her WhatsApp got ' + sent.length + ' message(s) after the open: ' + JSON.stringify(sent.map((x) => x.txt || x.type).slice(0, 3)));
+        return { render: g9.render, open: { id: openId, source }, survey: 'in_app_bar', whatsapp: 0, file: fileAnswers };
+      } finally {
+        await ctx.sql('delete from niete_lp_opens where ' + where);
+        await ctx.sql('insert into niete_lp_opens select * from json_populate_recordset(null::niete_lp_opens, ' + L.q(kept) + '::json)');
+      }
     }) },
 
   { id: 'TL10', title: 'Teacher app v2: a grades 6-12 shelf plan or her own made plan shows no survey bar',

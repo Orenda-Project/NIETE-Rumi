@@ -64,5 +64,6 @@ const scenarios = [
   tc07,
   tc08,
 ];
+scenarios.push(...require("../flows/teacher-coaching-kept.cjs"));
 
 module.exports = { feature: "teacher-coaching", spec: 'tests/features/web/teacher-coaching.feature', scenarios };

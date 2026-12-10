@@ -28,7 +28,8 @@
  * VENDORS. ATT07/ATT08 script the transcription and the name extraction (stack-control.faults): the
  * lane holds no recorded answer for a roll call, and recording one needs live vendors. What they prove
  * is the pipeline around the model — the wait, the roster match, the REVIEW pre-ticks, the save — not
- * the model's understanding; that is why ATT26 (the model reading "everyone except") stays BLOCKED.
+ * the model's understanding. ATT26 (the model reading "everyone except") scripts only the transcription and replays the
+ * extraction model's RECORDED answer (cassette), so the model's reading is what it checks.
  */
 const fs = require('fs');
 const path = require('path');
@@ -110,7 +111,7 @@ function day(n = 0) {
 
 exports.run = async ({ api, rec, want = () => true }) => {
   const t = () => Date.now();
-  const ALL = Array.from({ length: 38 }, (_, i) => 'ATT' + String(i + 1).padStart(2, '0'));
+  const ALL = [...Array.from({ length: 38 }, (_, i) => 'ATT' + String(i + 1).padStart(2, '0')), 'ATT06b'];
   const NAMES = {
     ATT01: 'A teacher saying "attendance" enters the student-marking flow',
     ATT02: 'A teacher with no classes is sent the class-setup Flow',
@@ -118,6 +119,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
     ATT04: 'A teacher with several classes is asked which class',
     ATT05: '"Everyone present" produces the monthly register',
     ATT06: 'Tap-to-mark marks the absentees and delivers the register',
+    ATT06b: 'The register message names the children marked absent and on leave',
     ATT07: 'A voice roll-call is transcribed into an attendance draft',
     ATT08: 'Confirming the verification delivers the register',
     ATT09: '/add-class opens the class-setup Flow even when classes exist',
@@ -163,16 +165,12 @@ exports.run = async ({ api, rec, want = () => true }) => {
          + 'Flow at a time. The proof is jest: tests/classes/add-students-long-race.test.js',
     ATT12: 'needs an enrolment that fails part-way (a roll clash past every retry); nothing on the lane can force that '
          + 'inside the class-manager save. The proof is jest: tests/classes/roster-add-failure-named.test.js',
-    ATT19: '@out-of-band: the web Portal does not run on the mock lane, so its presence numbers cannot be read beside '
-         + "WhatsApp's. The proof is jest: teacher-attendance-convergence.test.js",
-    ATT26: 'the "everyone except" reading is the extraction MODEL\'s; the lane holds no recorded answer for it '
-         + '(replay-strict) and scripting the model\'s answer would only assert the script. Needs a recorded cassette (live vendors)',
     ATT28: 'needs two principals at different schools saving in the same second so their same-named registers race on '
          + 'disk; the lane cannot time two deliveries that closely. The proof is jest: '
          + 'tests/attendance/register-delivery-temp-race.test.js',
   };
-  cannot('ATT11', CANNOT.ATT11); cannot('ATT12', CANNOT.ATT12); cannot('ATT19', CANNOT.ATT19);
-  cannot('ATT26', CANNOT.ATT26); cannot('ATT28', CANNOT.ATT28);
+  cannot('ATT11', CANNOT.ATT11); cannot('ATT12', CANNOT.ATT12);
+  cannot('ATT28', CANNOT.ATT28);
 
   const db = makeDb();
   const drv = String(api.driver || process.env.E2E_DRIVER || '');
@@ -372,6 +370,30 @@ exports.run = async ({ api, rec, want = () => true }) => {
         completed: fin.ok, afterClose: after.map((m) => clip(m.txt, 80)), catchAll: catchAll.length, session: sess[0] }), t() - s);
   });
 
+  // ATT06b the register document's own message names who was marked absent ("Absent today: …") — the line a
+  // teacher forwards to parents. Grade 5 B on its own date, so no earlier tally on that day colours the CONFIRM.
+  await guard(['ATT06b'], async (s) => {
+    const D = day(2);
+    await as('teacher', W.S, [W.B]);
+    const o = await openTeacherRegister();
+    if (!o.ok) throw new Error(o.err);
+    await tick('Grade 5'); await next(); await setDate(D); await next();
+    await tick('Usman Ali');
+    const l = await next();
+    await tick('Zara Ahmed');                    // LEAVE screen: on leave
+    const c = await next();
+    await api.freshReset();
+    const sv = await next('Save attendance');
+    const d = await awaitDoc();
+    const raw = (d.doc && d.doc.raw) || {};
+    const cap = String((d.doc && d.doc.txt) || (raw.document && raw.document.caption) || '');
+    const absentLine = (cap.split('\n').find((x) => /^\s*Absent today:/.test(x)) || '').trim();
+    const leaveLine = (cap.split('\n').find((x) => /^\s*On leave today:/.test(x)) || '').trim();
+    R2('ATT06b', V(sv.screen === 'SAVED' && !!d.doc && /^Absent today:\s*Usman Ali\s*$/.test(absentLine) && !/Zara Ahmed/.test(absentLine),
+      { leave: clip(l.text, 60), confirm: clip(c.text, 140), saved: clip(sv.text, 80), register: !!d.doc,
+        caption: clip(cap, 400), absentLine, leaveLine }), t() - s);
+  });
+
   // ATT07 voice → draft on REVIEW; ATT08 confirming it delivers the register. Vendors scripted (see header).
   await guard(['ATT07', 'ATT08'], async (s) => {
     if (!SC || !SC.runDir()) { for (const id of ['ATT07', 'ATT08']) if (want(id)) R(id, 'BLOCKED', { reason: 'no RUN_DIR: the scripted transcription needs stack-control.faults' }, 0); return; }
@@ -416,6 +438,40 @@ exports.run = async ({ api, rec, want = () => true }) => {
         { leave: clip(l.text, 40), confirm: clip(c.text, 100), saved: clip(sv.text, 100), register: !!d.doc, session: sess[0],
           note: 'verification is the REVIEW → CONFIRM screens with "Save attendance"; a typed "yes" no longer exists' }), t() - s8);
     }
+  });
+
+  // ATT26 "everyone except": the transcription is scripted (what the teacher said is the input, not under test); the
+  // extraction MODEL's reading of it is the thing under test, so it is NOT scripted — it is the recorded answer in
+  // .claude/qa/fixtures/cassettes/ (replay-strict). No recording → BLOCKED by that miss, never a FAIL on an empty draft.
+  await guard(['ATT26'], async (s) => {
+    if (!SC || !SC.runDir()) { R('ATT26', 'BLOCKED', { reason: 'no RUN_DIR: the scripted transcription needs stack-control.faults' }, 0); return; }
+    const missFile = path.join(SC.runDir(), 'cassette-misses.jsonl');
+    const llmMisses = () => { try { return fs.readFileSync(missFile, 'utf8').trim().split('\n').filter(Boolean).filter((l) => /"kind":"llm"/.test(l)).length; } catch (_) { return 0; } };
+    await as('teacher', W.S, [W.A]);
+    await say('attendance');
+    const v = await tap('Mark by voice note');
+    const armed = /voice note naming the students/i.test(v.txt);
+    const spoken = 'Aaj sab bachay hazir hain, siwaye Aleeha aur Bilal ke.';
+    SC.faults([{ kind: 'asr', match: '/./', times: 1, value: { text: spoken, language: 'ur' } }]);
+    const miss0 = llmMisses();
+    await api.freshReset();
+    const up = await api.upload(path.join(MEDIA, 'lp_request_voice.ogg'), 'Audio', 120000);
+    const items = await api.fresh();
+    SC.clearFaults();
+    const missed = llmMisses() - miss0;
+    const card = flowCard(items);
+    const ci = cardInfo(card);
+    if (missed > 0 && !process.env.E2E_CASSETTE_MODE) {
+      R('ATT26', 'BLOCKED', { reason: 'the extraction model has no recorded answer for this transcript (E2E_CASSETTE_MISS, replay-strict); record it with commit-e2e.sh --record-missing', llmMisses: missed, transcript: spoken }, t() - s);
+      return;
+    }
+    let review = null, pre = [];
+    if (card) { review = await open(card); pre = opts('absent').filter((i) => i.selected).map((i) => i.title); }
+    const two = ['Aleeha Khan', 'Bilal Raza'].every((n) => pre.some((p) => p.includes(n)));
+    R2('ATT26', V(armed && !!ci && !!review && review.screen === 'REVIEW' && two && pre.length === 2 && !pre.some((p) => p.includes('Sara Noor')),
+      { armedPrompt: clip(v.txt, 100), card: ci && { body: ci.body }, review: review && clip(review.text, 200), preTickedAbsent: pre,
+        uploadReply: clip(up.txt, 80), transcript: spoken, llmMisses: missed,
+        vendors: 'transcription scripted (the input); the extraction model\'s answer is the recorded cassette (under test)' }), t() - s);
   });
 
   await guard(['ATT09'], async (s) => {
@@ -500,6 +556,32 @@ exports.run = async ({ api, rec, want = () => true }) => {
     }
   });
 
+  // ATT19 the principal saves a staff register on WhatsApp (one absent, one on leave); the Portal's presence for that
+  // school and day is read through the class its /api/portal/attendance/presence route answers from
+  // (attendance-portal-presence.cjs: the run's own checkout, the run's own database — the lane runs no portal server).
+  await guard(['ATT19'], async (s) => {
+    const PP = require(path.join(__dirname, '..', 'attendance-portal-presence.cjs'));
+    const D = day(3);
+    await as('principal', W.S, []);
+    const o = await openStaffRegister();
+    if (!o.ok) throw new Error(o.err);
+    await setDate(D); await next();
+    await tick(W.teachers[1].name);              // MARK: absent
+    await next();
+    await tick(W.teachers[2].name);              // LEAVE: on leave
+    const c = await next();
+    const sv = await next('Save attendance');
+    const wa = PP.parseTally(sv.text) || PP.parseTally(c.text);
+    const { url, key } = dbCreds();
+    const srcRoot = process.env.RUN_DIR ? path.join(process.env.RUN_DIR, 'src') : '';
+    const portal = await PP.portalPresence(PP.loadPortalRepo({ srcRoot, url, key }), W.S.id, D);
+    const cmp = PP.compareTallies(wa, portal);
+    R2('ATT19', V(sv.screen === 'SAVED' && !!wa && wa.absent === 1 && wa.leave === 1 && cmp.match && portal.teachers === W.teachers.length,
+      { saved: clip(sv.text, 100), whatsapp: wa, portal: { present: portal.present, absent: portal.absent, leave: portal.leave, teachers: portal.teachers },
+        diffs: cmp.diffs, read: 'RealAttendanceRepository.getPresence({school_id, start_date, end_date}) from ' + (srcRoot || 'this checkout')
+          + ' on the run DB — the code behind GET /api/portal/attendance/presence; the HTTP shell (login, principal check) is not exercised' }), t() - s);
+  });
+
   await guard(['ATT20'], async (s) => {
     await as('teacher', W.S, [W.A]);
     const out = {};
@@ -572,7 +654,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
   await guard(['ATT30'], async (s) => {
     const ay = W.teachers[0];
     const [old] = must(await db.get(`users?select=id&phone_number=eq.merged:${ay.id}`), 'read merged');
-    if (!old) must(await db.post('users', { name: ay.name, role: 'teacher', school_id: W.S.id, phone_number: `merged:${ay.id}`, deleted_at: new Date().toISOString(), merged_into: ay.id }), 'insert merged account');
+    if (!old) must(await db.post('users', { name: ay.name, role: 'teacher', school_id: W.S.id, phone_number: `merged:${ay.id}`, deleted_at: new Date().toISOString(), deleted_reason: 'phone_change_merge', deleted_by: 'e2e-att30' }), 'insert merged account');
     const [oldRow] = must(await db.get(`users?select=id&phone_number=eq.merged:${ay.id}`), 'read merged');
     await as('principal', W.S, []);
     const o = await openStaffRegister();

@@ -68,11 +68,35 @@ fln_base() {
   [ -n "${r2:-}" ] && [ -n "$bucket" ] && echo "FLN_CORPUS_BASE=http://127.0.0.1:$r2/$bucket/fln/corpus"
   return 0
 }
+# STORE TLS (DEV_PORTAL_STORE_TLS=1, bd-kbo9h0.31.30): the portal relays a plan's PDF only from an https link to the
+# bucket (dashboard/lib/lesson-plan-file.js) and records the teacher's open only after relaying it itself; the store is
+# plain http, so every relay answered 502. An https front (.claude/qa/web/store-tls.cjs, a per-run self-signed
+# certificate for 127.0.0.1) goes in front of the run's file store: the bot presigns against it (R2_ENDPOINT), and the
+# bot and the portal trust its certificate (NODE_EXTRA_CA_CERTS). Same host and bucket, so the relay accepts the link;
+# same bytes. Off (unset): nothing here changes. Its state is <run_dir>/tls/{cert.pem,port,pid}.
+start_store_tls() {
+  [ "${DEV_PORTAL_STORE_TLS:-}" = 1 ] || return 0
+  local _m _b _r _w r2 _rest i; read -r _m _b _r _w r2 _rest <"$RUN/ports" 2>/dev/null
+  [ -n "${r2:-}" ] || { log "store TLS: this stack has no file store — left off"; return 0; }
+  mkdir -p "$RUN/tls"; rm -f "$RUN/tls/port"
+  ( exec node "$REPO/.claude/qa/web/store-tls.cjs" "$r2" "$RUN/tls" ) >>"$RUN/tls/store-tls.log" 2>&1 &
+  echo $! >"$RUN/tls/pid"
+  for i in $(seq 1 40); do [ -s "$RUN/tls/port" ] && break; sleep 0.25; done
+  [ -s "$RUN/tls/port" ] || { log "store TLS did not start — $RUN/tls/store-tls.log"; return 1; }
+  log "store TLS: https://127.0.0.1:$(cat "$RUN/tls/port") in front of the file store :$r2"
+}
+stop_store_tls() { [ -f "$RUN/tls/pid" ] && kill "$(cat "$RUN/tls/pid")" 2>/dev/null; rm -f "$RUN/tls/pid" "$RUN/tls/port"; return 0; }
+store_tls_env() {   # the lines the bot (both) and the portal (NODE_EXTRA_CA_CERTS only) add while the front is up
+  [ -s "$RUN/tls/port" ] && [ -f "$RUN/tls/cert.pem" ] || return 0
+  [ "${1:-}" = portal ] || echo "R2_ENDPOINT=https://127.0.0.1:$(cat "$RUN/tls/port")"
+  echo "NODE_EXTRA_CA_CERTS=$RUN/tls/cert.pem"
+}
 bot_overrides() {
   local port; port=$(portal_port)
   printf '%s\n' "INTERNAL_API_KEY=$(cat "$RUN/internal-key")" "PORTAL_URL=http://localhost:$port" \
     "WEB_QUIZ_BASE_URL=${WEB_QUIZ_BASE_URL:-https://localhost:$port}"
   fln_base
+  store_tls_env
 }
 build_spa() {
   log "building the portal SPA (a few minutes the first time)…"
@@ -85,6 +109,7 @@ build_spa() {
 start_portal() {
   local port; port=$(portal_port)
   local -a over=(); [ -n "${PORTAL_ENV_OVERRIDES:-}" ] && read -r -a over <<<"$PORTAL_ENV_OVERRIDES"
+  local l; while IFS= read -r l; do [ -n "$l" ] && over+=("$l"); done < <(store_tls_env portal)
   ( cd "$RUN/portal" && exec env ${over[@]+"${over[@]}"} node "$REPO/dashboard/index.js" ) >>"$RUN/portal.log" 2>&1 &
   echo $! > "$RUN/portal.pid"
   local i; for i in $(seq 1 60); do curl -sf -m 2 "http://127.0.0.1:$port/health" >/dev/null 2>&1 && break; sleep 0.5; done
@@ -114,6 +139,7 @@ up() {
   bash "$E2E/local-stack.sh" up "$sha" "$RUN" >/dev/null || { log "local stack failed — see $RUN/*.log"; exit 4; }
   this_checkout > "$RUN/owner"   # commits in this checkout move it (refresh); nowhere else's do
 
+  start_store_tls || { down; exit 4; }
   local key; key=$(openssl rand -hex 24)
   printf '%s' "$key" > "$RUN/internal-key"; chmod 600 "$RUN/internal-key"
   local -a env_over; while IFS= read -r l; do env_over+=("$l"); done < <(bot_overrides)
@@ -175,6 +201,7 @@ up() {
 down() {
   [ -d "$RUN" ] || { log "nothing at $RUN"; return 0; }
   stop_portal
+  stop_store_tls
   bash "$E2E/local-stack.sh" down "$RUN" >/dev/null 2>&1 || true
   rm -rf "$RUN/portal" "$RUN/internal-key" "$RUN/logins.txt" "$RUN/stack.json" "$RUN/owner" "$RUN/refresh.lock" "$RUN/refresh.again"
   log "down: $RUN"

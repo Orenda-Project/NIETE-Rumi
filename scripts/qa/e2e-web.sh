@@ -321,6 +321,10 @@ export DB_POOL_SIZE="${DB_POOL_SIZE:-5}" DB_POOL_MIN="${DB_POOL_MIN:-1}"
 #   WEB_QUIZ_BASE_URL — the quiz's own address (web-quiz-canonical.js): this portal as a person opens it, so the same
 #     server asked as 127.0.0.1 is "the platform's default domain" and its child pages answer 301 here (WQ170).
 export PORTAL_ENV_OVERRIDES="FLAG_CACHE_TTL_MS=0 WHATSAPP_BOT_NUMBER=15550100000 WEB_QUIZ_BASE_URL=http://localhost:$((4100+SLOT))"
+# STORE TLS (bd-kbo9h0.31.30): the features in E2E_WEB_STORE_TLS (comma list; default teacher-lessons) get an https front
+# on the run's file store (dev-portal.sh DEV_PORTAL_STORE_TLS), so the portal relays a plan's PDF itself and writes the
+# open it records after that relay (TL09). E2E_WEB_STORE_TLS= (empty) turns it off for every feature.
+case ",${E2E_WEB_STORE_TLS-teacher-lessons}," in *",$FEATURE,"*) export DEV_PORTAL_STORE_TLS=1;; *) unset DEV_PORTAL_STORE_TLS;; esac
 RUN_ID="${RUN_ID:-$(date +%Y%m%d-%H%M%S)-$FEATURE}"   # a parallel parent passes <its id>-<feature>
 RUN_DIR="$HOME/.cache/niete-e2e-web/$RUN_ID"
 EVIDENCE_REL=".claude/qa/results/web/niete/$RUN_ID"
@@ -358,7 +362,7 @@ fi
 if [ "$REBUILD" = 1 ]; then export PORTAL_REBUILD=1; else unset PORTAL_REBUILD; fi
 
 if [ -n "$PLAN" ]; then
-  slot_ports "$SLOT"; echo "DATA=$DATA"; echo "RUN_DIR=$RUN_DIR"; echo "EVIDENCE=$EVIDENCE_REL"; echo "FEATURE=$FEATURE"; echo "BASE_URL=$BASE_URL"; echo "HEADED=$HEADED"; echo "MOCK_URL=http://127.0.0.1:$((4010+SLOT))"; echo "ONLY=$ONLY"; echo "SHARD=$SHARD"; echo "DB_POOL_SIZE=$DB_POOL_SIZE"; printf '%s\n' $PORTAL_ENV_OVERRIDES; echo "LEDGER_COMMIT=$([ -n "${E2E_NO_COMMIT:-}" ] && echo off || echo on)"; echo "PORTAL_REBUILD=$REBUILD"; echo "SLOT_LOCK=$SLOT_LOCKS/slot-$SLOT"
+  slot_ports "$SLOT"; echo "DATA=$DATA"; echo "RUN_DIR=$RUN_DIR"; echo "EVIDENCE=$EVIDENCE_REL"; echo "FEATURE=$FEATURE"; echo "BASE_URL=$BASE_URL"; echo "HEADED=$HEADED"; echo "MOCK_URL=http://127.0.0.1:$((4010+SLOT))"; echo "ONLY=$ONLY"; echo "SHARD=$SHARD"; echo "DB_POOL_SIZE=$DB_POOL_SIZE"; printf '%s\n' $PORTAL_ENV_OVERRIDES; echo "LEDGER_COMMIT=$([ -n "${E2E_NO_COMMIT:-}" ] && echo off || echo on)"; echo "PORTAL_REBUILD=$REBUILD"; echo "SLOT_LOCK=$SLOT_LOCKS/slot-$SLOT"; echo "STORE_TLS=${DEV_PORTAL_STORE_TLS:-0}"
   exit 0
 fi
 

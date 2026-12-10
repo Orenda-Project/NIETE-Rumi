@@ -11,6 +11,8 @@
 //   · a grades 6–12 subject or a second lesson in a chapter: the demo catalogue carries one lesson per grade (grade 7
 //     Computer Science, 8 History, 9 and 10 Biology) → subjectOr.
 'use strict';
+const fs = require('fs');
+const path = require('path');
 const L = require('./lessons-lib.cjs');
 
 const T = (ctx) => L.userId(ctx, L.DEMO.teacher);
@@ -387,6 +389,8 @@ OWNCH.push({ id: 'RATE02', title: 'A shelf plan or a ready-made plan has no rati
     const served = await L.servePlanFiles(page, ctx);
     await openK5(page, ctx);
     await page.waitForTimeout(2500);
+    // the portal's own relay (store behind https) is listed once its whole PDF has come through: waited for, up to 20 s
+    for (let i = 0; i < 40 && !served.length; i++) await page.waitForTimeout(500);
     L.expect(served.length, 'the ready-made plan\'s file was never read');
     L.expect(!(await page.getByTestId('own-rate').count()) && !/How good was this plan\?/.test(await L.bodyText(page)), 'a ready-made plan shows "How good was this plan?"');
     // another teacher's plan from the shelf: the demo teacher's AI-passed plan, opened by the reviewer teacher
@@ -996,8 +1000,53 @@ const scenarios = [
   { id: 'OWN13', title: 'A Grades 1-5 change keeps You Do alone, and a note asking to skip a part or to cram is not used',
     run: asTeacher({}, async (page, ctx) => M.OWN13(page, ctx, { K5_DAYS })) },
   { id: 'OWN14', title: 'A grades 1-5 own plan still refused tells her what to change',
-    run: asTeacher({}, async () => ({ blocked: 'needs a grades 1-5 own plan the worker refused with OWN_NEEDS_BOARD after its repair round: '
-      + 'that is the model\'s own outcome, and the plans recorded on this lane are made ready, so the Preparing page never learns that failure here' })) },
+    run: asTeacher({}, async (page, ctx) => {
+      // The Then is what the Preparing page says once it LEARNS the refusal (/lp612/status → failed + errorCode): the
+      // page's own copy, not the model. The refusal itself (the worker's terminal row) is the Given: her grades 1-5 own
+      // plan, made as usual (a recorded answer: ready), is copied into a row of hers the worker ended 'failed' with
+      // OWN_NEEDS_BOARD — no Board ticked in its answers — and Preparing is opened on that row. Taken back after.
+      const r = await k5Own(page, ctx, 'her plan reaches Preparing');
+      if (r.blocked) return { blocked: r.blocked };
+      const ans = await ctx.sql("select coalesce(answers::text, '') from niete_lp612_own_plans where id = " + L.q(r.row.id));
+      L.expect(!/"board"\s*:\s*true|"resources"\s*:\s*\[[^\]]*"board"/i.test(ans), 'her plan\'s answers tick Board: ' + ans.slice(0, 200));
+      const failed = await ctx.sql("insert into niete_lp612_own_plans (user_id, lesson_id, segment_id, lang, template_version, answers, status, error_code, completed_at) "
+        + "select user_id, lesson_id, segment_id, lang, template_version, answers, 'failed', 'OWN_NEEDS_BOARD', now() from niete_lp612_own_plans where id = "
+        + L.q(r.row.id) + ' returning id');
+      const p = L.q(L.e164(L.DEMO.teacher));
+      const prev = await ctx.sql("select coalesce(preferred_language, '') from users where phone_number = " + p);
+      const copy = fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', 'portal', 'src', 'portal', 'teacher', 'lessons', 'own', 'copy.ts'), 'utf8');
+      const lines = [...copy.matchAll(/needs_board:\s*'([^']+)'/g)].map((m) => m[1]);
+      L.expect(lines.length === 2, 'portal own/copy.ts does not hold an English and an Urdu needs_board line');
+      const [EN, UR] = lines;
+      const at = '/portal/teacher/lessons/preparing?' + (() => { const u = new URL(ctx.baseUrl + r.made.at); u.searchParams.set('render', failed); return u.searchParams.toString(); })();
+      const why = () => page.getByTestId('own-refused-why');
+      const seen = {};
+      try {
+        await L.go(page, ctx, at);
+        await L.seeText(page, /Couldn.t make it/, 'Preparing on her refused plan', 30000);
+        await why().waitFor({ timeout: 15000 });
+        seen.en = (await why().innerText()).trim();
+        L.expect(seen.en === EN, 'the refused plan says ' + JSON.stringify(seen.en) + ', not ' + JSON.stringify(EN));
+        L.expect(await page.getByText('Try again', { exact: true }).count(), 'the refused plan offers no Try again');
+        await ctx.sql("update users set preferred_language = 'ur' where phone_number = " + p);
+        await L.go(page, ctx, at);
+        await why().waitFor({ timeout: 20000 });
+        seen.ur = (await why().innerText()).trim();
+        L.expect(seen.ur === UR, 'in Urdu the refused plan says ' + JSON.stringify(seen.ur) + ', not ' + JSON.stringify(UR));
+        await ctx.sql('update users set preferred_language = ' + (prev ? L.q(prev) : 'null') + ' where phone_number = ' + p);
+        await ctx.sql("update niete_lp612_own_plans set error_code = 'NOT_ACCEPTED' where id = " + L.q(failed));
+        await L.go(page, ctx, at);
+        await L.seeText(page, /Couldn.t make it/, 'Preparing on a plan refused for another reason', 30000);
+        await page.getByText('Try again', { exact: true }).first().waitFor({ timeout: 15000 });
+        await page.waitForTimeout(1500);
+        seen.other = await why().count();
+        L.expect(!seen.other, 'a failure with another code (NOT_ACCEPTED) shows the what-to-change line');
+        return { own: failed, en: seen.en, ur: seen.ur, otherLine: false };
+      } finally {
+        await ctx.sql('update users set preferred_language = ' + (prev ? L.q(prev) : 'null') + ' where phone_number = ' + p);
+        await ctx.sql('delete from niete_lp612_own_plans where id = ' + L.q(failed));
+      }
+    }) },
   { id: 'RLP01', title: 'A grades 1-5 plan of her own, opened in the app, reopens from Recent Lesson Plans as a grades 1-5 plan',
     run: asTeacher({}, async (page, ctx) => M.RLP01(page, ctx, { K5_DAYS })) },
   { id: 'RATE01', title: 'Her own plan asks how good it was and saves her rating',

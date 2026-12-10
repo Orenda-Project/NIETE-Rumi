@@ -205,7 +205,8 @@ Feature: Teacher lesson plans
     And the viewer has no Start DC observation, no Thing to try and no Send on WhatsApp
     And Lesson Plans is the current menu item on each of these pages
 
-  @LDR02 @draft
+  # Verified on web (2026-12-10, run 20261210-095135-teacher-lessons, with the bd-kbo9h0.31.30 drivers in this change) — promoted by hand, bd-kbo9h0.31.30
+  @LDR02
   Scenario: A principal off the teacher app finds Lesson Plans in the leader menu and reads a grade 6–12 plan
     Given the teacher app v2 and the coach app v2 are off
     And demo principal 03000000902 is signed in
@@ -314,7 +315,8 @@ Feature: Teacher lesson plans
   # Covers ViewerPage.tsx (both layouts), lib/lessonPlanOpen.ts, portal.routes /curriculum/lp/:id/pdf?paper=1,
   # lp-catalogue.service, internal-api /lp/v8/pdf, lp-v8-browse.service paperKey. Pinned by ViewerPage.print.test.tsx
   # (portal) and tests/lp-v8/bd-m8zwt1.23.2-paper-copy.test.js (root).
-  @PRINT01 @draft
+  # Verified on web (2026-12-10, run 20261210-095135-teacher-lessons, with the bd-kbo9h0.31.30 drivers in this change) — promoted by hand, bd-kbo9h0.31.30
+  @PRINT01
   Scenario: A grades 1–5 plan's Print opens its A4 paper copy; Download still saves the phone copy
     Given demo teacher 03000000911 is signed in at phone size (360 x 740)
     When she opens a grade 4 English plan from chapter 6 in the viewer
@@ -623,7 +625,8 @@ Feature: Teacher lesson plans
 
   # bd-m8zwt1.14 (q462) — testers saw a "not found" answer on every plan open (slow 3G noise). A plan with nothing to
   # mark is now a plain yes. Server proof: tests/portal/bd-fmf24g.15-teacher-notices.test.js.
-  @OWNCH04 @draft @config-gated
+  # Verified on web (2026-12-10, run 20261210-095135-teacher-lessons, with the bd-kbo9h0.31.30 drivers in this change) — promoted by hand, bd-kbo9h0.31.30
+  @OWNCH04 @config-gated
   Scenario: Opening a plan never gets a "not found" answer from the notices
     Given the teacher app v2 is on for her
     When she opens her own plan, a cached ready-made plan, or a plan she got on WhatsApp
@@ -918,7 +921,8 @@ Feature: Teacher lesson plans
   # survey is in the app, so it sends no WhatsApp survey for that open. Pinned by ViewerPage.feedback.test.tsx,
   # lessonPlansApi.test.ts, own/ChangePage.test.tsx (portal) and tests/portal/lp-feedback-bar-open-survey.test.js.
   # @TL09 was @LPBAR05 (bd-q8wt5e.6.6: an @ID the lane's matchers read is two letters and digits)
-  @TL09 @draft @config-gated
+  # Verified on web (2026-12-10, run 20261210-095135-teacher-lessons, with the bd-kbo9h0.31.30 drivers in this change) — promoted by hand, bd-kbo9h0.31.30
+  @TL09 @config-gated
   Scenario: Teacher app v2: a grades 6-12 plan ends with the survey bar, and no WhatsApp survey follows the open
     Given the teacher app v2 is on and the survey bar is on for an ICT grades 9 teacher
     When she opens one of her grades 9 lesson plans and reaches its end
@@ -1050,7 +1054,8 @@ Feature: Teacher lesson plans
   # misreading lines where each child works alone. A plan still refused after its repair round now fails with a code
   # naming the rule, and the waiting page says what to change. Component proof: PreparingPage.refusal.test.tsx;
   # worker: tests/lp612/bd-snkn32-77-wrongful-refusals.test.js. Hand-written (@draft): carry over on regeneration.
-  @OWN14 @draft @config-gated @negative
+  # Verified on web (2026-12-10, run 20261209-155941-teacher-lessons, with the bd-kbo9h0.31.30 drivers in this change) — promoted by hand, bd-kbo9h0.31.30
+  @OWN14 @config-gated @negative
   Scenario: A grades 1-5 own plan still refused tells her what to change
     Given portal_lp_make_own is on and her grades 1-5 own plan kept using a board she did not tick
     When the Preparing page learns it failed with OWN_NEEDS_BOARD
