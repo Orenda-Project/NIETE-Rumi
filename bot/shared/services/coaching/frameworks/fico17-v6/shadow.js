@@ -119,7 +119,17 @@ function start({ session, metadata, frameworkKey, transcript }) {
     try {
       // Queue #282 (the operator, 25 Nov): the 11 only on a teacher's own recording. This replaces queue #184's starred
       // check here: v6 stars none (19 Nov), so it only ever gave today's v6, and the 11-only scorer leaves out all six.
-      return { ...(await scoreV6(transcript, metadata, selfRecordingScorer())), mode };
+      let blob = await scoreV6(transcript, metadata, selfRecordingScorer());
+      // in 'v6' mode a read that failed its own checks is asked for once more, same prompt. A report
+      // depends on it, and a bad reply is chance (one wrong evidence time rejects the whole read; 6% of reads on
+      // gpt-5.4-mini). 'shadow' is stored only, so it never pays for a second call.
+      if (mode === 'v6' && blob.status === 'invalid') {
+        logToFile('[fico17-v6 shadow] read failed its checks — asking once more', {
+          coachingSessionId: session && session.id, errors: (blob.errors || []).slice(0, 5),
+        }, 'warn');
+        blob = { ...(await scoreV6(transcript, metadata, selfRecordingScorer())), retried: true };
+      }
+      return { ...blob, mode };
     } catch (err) {
       logToFile('[fico17-v6 shadow] failed — V3 unaffected', { coachingSessionId: session && session.id, error: err.message }, 'error');
       return { status: 'failed', ...stampNow(), mode, error: String(err.message || err).slice(0, 300) };
@@ -183,9 +193,26 @@ function teacherFacing(blob, v3Analysis, transcript) {
   return { ...a, framework: v6.RUBRIC_KEY, rubric: v6.RUBRIC_KEY, transcript_quality: blob.transcript_quality || null };
 }
 
+/**
+ * the DC is on v6 and the read is not ok: there is no teacher report to send, and V3 is retired as one.
+ * The error analysis-processor throws instead of writing the V3 analysis. `retryable` is job-interruption's call
+ * (while the queue has attempts left, the job is handed back for a fresh run); 'broken' (an unusable recording) is
+ * not worth a second run, so it fails at once. Carries no teacher-facing text: the failed-analysis notice is the
+ * existing one.
+ */
+function notOkError(blob) {
+  const status = (blob && blob.status) || 'unknown';
+  const why = Array.isArray(blob && blob.errors) && blob.errors.length ? `: ${blob.errors.slice(0, 3).join('; ')}` : '';
+  const err = new Error(`FICO17 v6 read not ok (${status})${why}`.slice(0, 300));
+  err.code = 'V6_NOT_OK';
+  err.v6Status = status;
+  err.v6Retry = status !== 'broken';
+  return err;
+}
+
 /** The analysis_data keys to merge into the V3 write: {} when there is nothing, so the write is unchanged. */
 function patch(blob) {
   return blob ? { shadow: { fico17_v6: blob } } : {};
 }
 
-module.exports = { GRACE_MS, V6_GRACE_MS, modeFor, shadowMetadata, scoreV6, start, settle, graceFor, teacherFacing, patch };
+module.exports = { GRACE_MS, V6_GRACE_MS, modeFor, shadowMetadata, scoreV6, start, settle, graceFor, teacherFacing, notOkError, patch };
