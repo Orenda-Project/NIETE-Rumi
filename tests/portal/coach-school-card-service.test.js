@@ -228,7 +228,7 @@ function fakeDb(t) {
         const [coach, emis] = params;
         const rows = [];
         for (const ls of t.leaderSchools.filter((x) => x.leader_user_id === coach && (x.emis === emis || (!x.emis && x.school_ext_id === `niete:${emis}`)))) {
-          for (const s of t.schools) if (ls.school_id === s.id || ls.school_ext_id === `niete:${s.emis}`) rows.push({ id: s.id, name: s.name, emis: s.emis, school_name: ls.school_name });
+          for (const s of t.schools) if (ls.school_id === s.id || ls.school_ext_id === `niete:${s.emis}`) rows.push({ id: s.id, name: s.name, emis: s.emis, region: s.region, school_name: ls.school_name });
         }
         return { rows };
       }
@@ -410,6 +410,9 @@ function fakeDb(t) {
             return { id: c.id, domains: a.domains || null, has_plan: a.scores && a.scores.has_lesson_plan != null ? a.scores.has_lesson_plan : null, lp_fidelity: a.lp_fidelity || null };
           }),
         };
+      // Who to coach first: the last DC report of teachers with none in the period (none of these tests has one).
+      case 'last-dc':
+        return { rows: [] };
       default:
         throw new Error(`untagged or unknown read: ${String(sql).slice(0, 80)}`);
     }
@@ -1436,6 +1439,97 @@ describe('the principal apart from the teachers (bd-17v39c.4.15)', () => {
     expect(dc.count).toBe(1);
     const report = await Card.getSession(db, 'coach-1', 'pd1', opts());
     expect(report).toMatchObject({ sessionId: 'pd1', kind: 'dc', teacher: { teacherExtId: PHONE.p1 } });
+  });
+});
+
+// ── bd-e6gbqj (queue #383): principals who teach, in the regions that switch it on ──────────────────────────────────
+// GB report, 3 Dec: GB principals also teach and use Rumi, and the card (option A, above) hides their work. The switch
+// coach_card_principals_teach_regions (opts.principalRegions, read by the route) lists the regions whose principals
+// count as teachers. Off ([] or absent) = exactly the rule above; ICT is never on the list.
+describe('principals count as teachers in the listed regions (bd-e6gbqj)', () => {
+  const GB = 'Gilgit-Baltistan';
+  const busy = () => {
+    tables.lessonPlans.push({ id: 'pl1', user_id: 'up', created_at: pk('2026-10-26 08:00'), grade: '5', subject: 'math', topic: 'Head LP', surface: null, lesson_id: 'grade_5_math_ch1_seg1' });
+    tables.sessions.push({ id: 'pd1', user_id: 'up', created_at: pk('2026-10-27 09:00'), status: 'completed', observation_type: null, analysis_data: analysis(95) });
+  };
+  const gbOn = () => ({ ...opts(), principalRegions: [GB] });
+  beforeEach(() => { tables.schools.find((s) => s.id === 's1').region = GB; tables.schools.find((s) => s.id === 's2').region = 'ICT'; });
+
+  test('a GB principal is in the teachers, the tiles, the table and the overview, tagged isPrincipal', async () => {
+    busy();
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', gbOn());
+    expect(out.teachers.map((t) => t.name).sort()).toEqual(['Principal One', 'Teacher One', 'Teacher Two']);
+    expect(out.teachers.find((t) => t.name === 'Principal One')).toMatchObject({ isPrincipal: true, total: 2 });
+    expect(out.teachers.filter((t) => t.isPrincipal).length).toBe(1);
+    expect(out.tiles.find((t) => t.feature === 'lp')).toMatchObject({ total: 7, makers: 3 });
+    expect(out.tiles.find((t) => t.feature === 'dc')).toMatchObject({ total: 3, makers: 2 });
+    expect(out.overview).toMatchObject({ teachers: 3 });
+    expect(out.school).toMatchObject({ teachers: 3, principalsInStaff: 1, principals: [{ teacherExtId: PHONE.p1, name: 'Principal One' }] });
+  });
+
+  test('the header chip stays and Manage\'s roster is unchanged', async () => {
+    const on = await Card.getSchoolCard(db, 'coach-1', '901', gbOn());
+    const off = await Card.getSchoolCard(db, 'coach-1', '901', opts());
+    expect(on.school.roster).toBe(off.school.roster);
+    expect(on.school.principals).toEqual(off.school.principals);
+  });
+
+  test('the details pages and the score pages list the principal too', async () => {
+    busy();
+    const lp = await Card.getSchoolFeature(db, 'coach-1', '901', 'lp', gbOn());
+    expect(lp.rows.map((r) => r.name)).toContain('Principal One');
+    expect(lp).toMatchObject({ total: 7, makers: 3, teachers: 3 });
+    const dc = await Card.getSchoolScores(db, 'coach-1', '901', 'dc', gbOn());
+    expect(dc.rows.map((r) => r.name)).toContain('Principal One');
+    expect(dc.school).toMatchObject({ teachers: 3, makers: 2 });
+  });
+
+  test('the level chips count the principal when she has a level recorded', async () => {
+    tables.users.find((u) => u.id === 'up').teacher_level = ['PRIMARY'];
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', gbOn());
+    expect(out.levels.PRIMARY).toBe(1);
+    const lvl = await Card.getSchoolCard(db, 'coach-1', '901', { ...gbOn(), level: 'PRIMARY' });
+    expect(lvl.teachers.map((t) => t.name)).toEqual(['Principal One']);
+  });
+
+  test('a school in another region is as before, even with GB switched on (ICT)', async () => {
+    tables.users.push({ id: 'up2', phone_number: ph(6), name: 'ICT Head', role: 'principal', school_id: 's2', is_test_user: false, deleted_at: null });
+    const out = await Card.getSchoolCard(db, 'coach-2', '902', gbOn());
+    const off = await Card.getSchoolCard(db, 'coach-2', '902', opts());
+    expect(out).toEqual(off);
+    expect(out.school.principalsInStaff).toBeUndefined();
+    expect(out.teachers.map((t) => t.name)).toEqual(['Teacher Three']);
+  });
+
+  test('the switch off ([] or absent) answers byte for byte as today, with no new field', async () => {
+    busy();
+    const today = JSON.stringify(await Card.getSchoolCard(db, 'coach-1', '901', opts()));
+    expect(JSON.stringify(await Card.getSchoolCard(db, 'coach-1', '901', { ...opts(), principalRegions: [] }))).toBe(today);
+    expect(today).not.toMatch(/principalsInStaff/);
+  });
+
+  test('a school with no region on file is never switched on', async () => {
+    delete tables.schools.find((s) => s.id === 's1').region;
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', gbOn());
+    expect(out.teachers.map((t) => t.name)).toEqual(['Teacher One', 'Teacher Two']);
+  });
+
+  test('the region is matched ignoring case and spaces; a non-list value is nobody', async () => {
+    const loose = await Card.getSchoolCard(db, 'coach-1', '901', { ...opts(), principalRegions: [' gilgit-baltistan '] });
+    expect(loose.school.principalsInStaff).toBe(1);
+    for (const bad of ['Gilgit-Baltistan', true, { 0: GB }, null, [7, null]]) {
+      const out = await Card.getSchoolCard(db, 'coach-1', '901', { ...opts(), principalRegions: bad });
+      expect(out.school.principalsInStaff).toBeUndefined();
+      expect(out.teachers.map((t) => t.name)).toEqual(['Teacher One', 'Teacher Two']);
+    }
+  });
+
+  test('Who to coach first lists the principal, tagged isPrincipal', async () => {
+    const Where = require('../../dashboard/services/where-to-coach.service');
+    const out = await Where.getCoachFirst(db, 'coach-1', '901', gbOn());
+    expect(JSON.stringify(out)).toMatch(/Principal One/);
+    expect(JSON.stringify(out)).toMatch(/"isPrincipal":true/);
+    expect(JSON.stringify(await Where.getCoachFirst(db, 'coach-1', '901', opts()))).not.toMatch(/Principal One/);
   });
 });
 
