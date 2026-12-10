@@ -160,7 +160,9 @@ const TODAY = {
   'coaching.inferTopic': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
   'coaching.inferSubject': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
   'coaching.priorFeedback': () => 'gpt-5.4-mini', // bd-lk7e3f.32.2
-  'coaching.voiceDebrief': () => 'gpt-4o',
+  // bd-lk7e3f.32.15: off gpt-4o before its 14 Jan 2027 retirement, the user's decision with v97's bar missed
+  // (tests/llm/voice-debrief-luna-bd-lk7e3f.32.15.test.js).
+  'coaching.voiceDebrief': () => 'gpt-6-luna',
   'coaching.acknowledgement': () => 'gpt-6-luna',
   'coaching.narrative': () => 'gpt-6.1-terra',
   // bd-lk7e3f.31.9: off gpt-5-mini before its 11 Dec 2026 shutdown (tests/llm/gpt5-mini-replacement.test.js).
