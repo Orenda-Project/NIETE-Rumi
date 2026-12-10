@@ -154,7 +154,9 @@ const TODAY = {
   'coaching.observeDebrief': () => 'gpt-6-luna',
   // bd-08qvls.1: split out of completeJson's one label; until then it ran exactly completeJson's model.
   'observe2.moments': () => 'gpt-6-luna', // bd-lk7e3f.31.9
-  'coaching.fidelityFallback': () => 'gpt-4o-mini',
+  // bd-lk7e3f.32.12.1: off gpt-4o-mini before its 14 Jan 2027 retirement; v100's lunaroom arm cleared every gate
+  // (tests/llm/fidelity-fallback-luna-bd-lk7e3f.32.12.1.test.js).
+  'coaching.fidelityFallback': () => 'gpt-6-luna',
   'coaching.enhance': () => 'gpt-6-luna',
   'coaching.reflectiveQuestion': () => 'gpt-4o',
   'coaching.inferTopic': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
