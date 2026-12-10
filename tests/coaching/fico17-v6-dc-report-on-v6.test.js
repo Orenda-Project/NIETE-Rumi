@@ -8,8 +8,7 @@
  *                           never joins a V3 average), V3 kept whole under analysis_data.v3_fico, the raw v6 blob
  *                           still stored (analysis_data.dc.fico17_v6 on sandbox/staging; .shadow.fico17_v6 on main until
  *                           bd-qix9oh.2 reaches it). The report transformer dispatch gives the v6 report.
- *   'v6' + no ok v6 score   (failed / invalid / broken / timed out) the teacher gets today's V3 report: the write is
- *                           exactly the 'v6' write before this change.
+ *   'v6' + no ok v6 score   (failed / invalid / broken / timed out) bd-ss99is: no V3 report; the analysis fails (V6_NOT_OK).
  *   'v3', 'shadow', a coach visit                 untouched (fico17-v6-shadow.test.js keeps those).
  *   the wait                'v6' waits longer for the v6 read (V6_GRACE_MS) because the report now depends on it; on
  *                           12 Nov her prod read landed 4 s after the 45 s grace and was lost.
@@ -191,17 +190,14 @@ describe("fico_dc_rubric 'v6': the DC report is built from the v6 analysis", () 
     expect(report.totalScore).toBe(33);
   });
 
-  test('a failed v6 read: the teacher gets the V3 report, exactly as the v6 switch wrote it before this change', async () => {
+  // bd-ss99is (operator, 10 Dec): V3 is retired as a teacher's DC report. A v6 read that is not ok after its retry is a
+  // failed analysis (retried by the queue, else failed): nothing is written, so no V3 report exists to send.
+  // The full contract is in bd-ss99is-dc-never-v3.test.js.
+  test('a failed v6 read: no V3 report; the analysis fails with V6_NOT_OK and writes nothing', async () => {
     global.__V6_FAIL = true;
-    const { data, patch } = await runWith('v6');
-    expect(patch.framework).toBe('fico');
-    expect(patch.framework_selection_reason).toBe('deployment_default');
-    expect(data.framework).toBe('fico');
-    expect(data.v3_fico).toBeUndefined();
-    expect((data.dc || data.shadow).fico17_v6.status).toBe('failed');
-    const { dc, shadow: _s, ...v3Only } = data;
-    const off = json((await runWith('v3')).data);
-    expect(json(v3Only)).toEqual(off);
+    const { data, patch } = await runWith('v6').then((r) => r, (e) => ({ error: e, data: global.__PERSISTED, patch: global.__PATCH }));
+    expect(data).toBeUndefined();
+    expect(patch).toBeUndefined();
   });
 
   test("'shadow' and 'v3' never move the report", async () => {

@@ -56,7 +56,13 @@ beforeEach(() => {
   mockFake = createFakeSupabase({});
   global.__DC = 'shadow';
   // The v6 read: a reply that will not validate is enough here (status 'invalid' is a real, stored result).
-  GPT5MiniService.analyzePedagogy.mockImplementation(() => new Promise((r) => { release = () => r({ analysis: { levels: {} }, usage: null }); }));
+  // bd-ss99is: in 'v6' mode an invalid read is asked for once more; only the FIRST call is the slow, gated one.
+  let calls = 0;
+  GPT5MiniService.analyzePedagogy.mockImplementation(() => {
+    calls += 1;
+    if (calls > 1) return Promise.resolve({ analysis: { levels: {} }, usage: null });
+    return new Promise((r) => { release = () => r({ analysis: { levels: {} }, usage: null }); });
+  });
 });
 
 async function lateRun({ mode = 'shadow' } = {}) {
