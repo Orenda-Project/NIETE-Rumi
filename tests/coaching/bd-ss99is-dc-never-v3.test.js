@@ -88,11 +88,12 @@ function v3Analysis() {
     focus_area: { indicator: 'C3', title: 'a V3 code' }, executive_summary: 'V3 summary' };
 }
 
-// bad: one evidence item cites 59:59, a time the lesson never reached: the whole read fails validate().
+// bad: a reply that cannot be salvaged (an indicator missing from levels): the whole read fails validate().
+// (A bad evidence TIME is salvaged since round 2: bd-ss99is-r2-validate-salvage.test.js.)
 function v6Reply(bad = false) {
   const levels = {};
   for (const c of v6.DC_CODES) levels[c] = { result: 3, because: 'seen', evidence: [{ time: '00:15', quote: 'Five.' }] };
-  if (bad) levels.C4.evidence = [{ time: '59:59', quote: 'Five.' }];
+  if (bad) delete levels.C1;
   const combined_evidence = {};
   for (const c of ['C3', 'C5', 'C7', 'D3', 'D4']) combined_evidence[c] = { result: null, items: [] };
   return { levels, combined_evidence };
