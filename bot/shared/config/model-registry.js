@@ -263,7 +263,12 @@ const JOBS = {
     env: 'VIDEO_RECO_MODEL', default: 'gpt-6-luna', site: 'shared/services/coaching/video-reco/select.js',
     reasoning: { env: 'VIDEO_RECO_REASONING', default: 'low' },
   },
-  'coaching.fidelityFallback': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
+  // bd-lk7e3f.32.12.1 (v100): OpenAI retires gpt-4o-mini on 14 Jan 2027. On 30 real sessions x 2, gpt-6-luna with the
+  // call's limit raised to 4,000 cleared every gate (F1 no shape failure, F2 evidence complete on all, F3 non-English 10
+  // of 60 against gpt-4o-mini's 17) at $0.00051 a call against $0.00077, never cut off at 4,000. Its estimate sits about
+  // 33 points below production's stored one; it is shown only when the engine's own measurement is missing, which was
+  // the case for none of the 30 sessions. Its call gives it room to think (the site).
+  'coaching.fidelityFallback': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
   // gpt-6-luna: as good as gpt-5-mini on every count; gpt-6.1-terra left two debrief criteria null on every lesson.
   'coaching.enhance': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.reflectiveQuestion': { env: null, default: 'gpt-4o', site: 'shared/services/gpt5-mini.service.js' },
