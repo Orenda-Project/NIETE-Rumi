@@ -98,7 +98,7 @@ function at(path: string, state?: unknown) {
 describe("readPrefill (Start DC observation on a lesson plan)", () => {
   it("reads grade, subject and a grades 1–5 plan", () => {
     expect(readPrefill("?grade=4&subject=science&plan=k5:L3")).toEqual({
-      grade: 4, subjectKey: "science", plan: "k5:L3", pick: { lessonId: "L3" }, lpSubject: null, subjectName: null,
+      grade: 4, subjectKey: "science", plan: "k5:L3", pick: { lessonId: "L3" }, lpSubject: null, subjectName: null, title: null,
     });
   });
   it("reads a grades 6–12 plan with its language", () => {
@@ -106,7 +106,7 @@ describe("readPrefill (Start DC observation on a lesson plan)", () => {
     expect(readPrefill("?plan=g612:S9").pick).toEqual({ segmentId: "S9", lang: "en" });
   });
   it("ignores what is not a plan key or a grade", () => {
-    expect(readPrefill("?grade=nope&plan=lesson-3")).toEqual({ grade: null, subjectKey: null, plan: null, pick: null, lpSubject: null, subjectName: null });
+    expect(readPrefill("?grade=nope&plan=lesson-3")).toEqual({ grade: null, subjectKey: null, plan: null, pick: null, lpSubject: null, subjectName: null, title: null });
   });
 });
 
@@ -228,6 +228,19 @@ describe("the page: no class, the recording first", () => {
     expect(screen.getByText("Grade 4 · General Science")).toBeTruthy();
     await attach();
     expect(await screen.findByText("How plants make food")).toBeTruthy();
+  });
+
+  it("from an FLN plan (bd-4b0l9b.1): the plan arrives by its title, its class is picked, Submit sends { flnId }", async () => {
+    at(`${COACHING_NEW}?grade=2&plan=fln:10208&subjectName=Numeracy&title=Counting%20to%2010`);
+    await waitFor(() => expect(uploadBtn()).toBeTruthy(), { timeout: 5000 });
+    expect(screen.getByText("Grade 2 · Numeracy")).toBeTruthy();
+    await attach();
+    expect(await screen.findByText("Counting to 10")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: C.submit }));
+    await waitFor(() => expect(sendLesson).toHaveBeenCalled());
+    const [payload] = sendLesson.mock.calls[0] as unknown as [{ plan: unknown; teacherClass: unknown }];
+    expect(payload.plan).toEqual({ kind: "library", pick: { flnId: "10208" } });
+    expect(payload.teacherClass).toMatchObject({ grade: 2, subject: "Numeracy" });
   });
 
   it("Submit with ONLY a recording sends it WITH her class, then its progress on the second screen", async () => {
