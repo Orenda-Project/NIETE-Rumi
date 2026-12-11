@@ -1,2 +1,3 @@
 {"ts":"2026-12-11T14:43:09Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"c0759b76b4cd","branch":"bd-quza0g-to-main","user":""}
 {"ts":"2026-12-11T14:43:09Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"c0759b76b4cd","branch":"bd-quza0g-to-main","user":""}
+{"ts":"2026-12-11T14:43:09Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=ci-copy engine=2.12.1","sha":"c0759b76b4cd","branch":"bd-quza0g-to-main","user":""}
