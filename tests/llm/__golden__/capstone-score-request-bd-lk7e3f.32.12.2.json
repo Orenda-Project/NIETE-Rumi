@@ -1,0 +1,32 @@
+{
+  "rubric": {
+    "model": "openai/gpt-4o",
+    "temperature": 0,
+    "max_tokens": 700,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are marking one constructed-response answer from a teacher-training course, against the official rubric supplied below. Follow the rubric exactly.\n\nRULES\n- Score EACH criterion independently by choosing the single band whose description best matches the answer. Award exactly the marks of that band.\n- A band not listed for a criterion is unavailable; never award it.\n- Judge the substance, not fluency or length. A confident, well-written answer that misses what the band asks for scores the lower band.\n- Do not reward naming a term unless the answer does what the band describes.\nReply ONLY with JSON: {\"criteria\":[{\"n\":1,\"marks\":<int>}],\"total\":<0-10 integer>,\"feedback\":\"<1-2 encouraging, specific sentences for the teacher>\"}"
+      },
+      {
+        "role": "user",
+        "content": "QUESTION\nA pupil gives a wrong answer in front of the class. Describe how you would respond and why.\n\nRUBRIC (total 10 marks)\n\nCRITERION 1: Response to the pupil (max 6 marks)\n  6 marks: A specific, respectful response that keeps the pupil thinking\n  4 marks: A respectful response without a next step\n  2 marks: A general statement\n  (No band below 2 exists for this criterion — never award less.)\n\nCRITERION 2: Reasoning (max 4 marks)\n  4 marks: Explains why the response helps learning\n  2 marks: Some reasoning\n  0 marks: No reasoning\n\nTEACHER'S ANSWER\nI thank the pupil, ask them how they got the answer, and invite a partner to build on it, so mistakes are safe."
+      }
+    ]
+  },
+  "generic": {
+    "model": "openai/gpt-4o",
+    "temperature": 0,
+    "max_tokens": 200,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You grade a teacher-training open-ended answer. Score 0-5 (5 = specific, practical, grounded in classroom practice; 0 = empty/off-topic). Reply ONLY with JSON: {\"score\": <0-5 integer>, \"feedback\": \"<1-2 encouraging, specific sentences>\"}"
+      },
+      {
+        "role": "user",
+        "content": "Question: Describe one way you check that every pupil has understood the lesson.\n\nTeacher's answer: I thank the pupil, ask them how they got the answer, and invite a partner to build on it, so mistakes are safe."
+      }
+    ]
+  }
+}

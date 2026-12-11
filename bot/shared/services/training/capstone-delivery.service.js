@@ -445,9 +445,11 @@ async function scoreAnswer(question, answerText, maxPoints = POINTS_PER_QUESTION
     model: modelFor('training.capstoneScore'),
     job: 'training.capstoneScore',
     temperature: 0,
-    // A rubric reply carries per-criterion marks, so it needs more room than
-    // the generic one. Too small a cap truncates the JSON and scores 0.
-    max_tokens: rubricText ? 700 : 200,
+    // Too small a cap truncates the JSON and scores 0. bd-lk7e3f.32.12.2: the job
+    // runs on gpt-6-luna, which reasons before it writes inside this same limit:
+    // at 700 (rubric) and 200 (generic) it ran out of room on 37 of 400 in v100,
+    // at 4,000 never (v100 "lunaroom"). It stops on its own well short of it.
+    max_tokens: 4000,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: user },
