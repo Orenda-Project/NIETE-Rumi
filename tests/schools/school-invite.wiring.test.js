@@ -12,7 +12,9 @@ test('W1: text router — JOIN / /invite are tried right after turn.user is set'
   const src = read('bot/shared/handlers/text-message.handler.js');
   const user = src.indexOf('turn.user = user;');
   const hook = src.indexOf("require('../services/schools/school-invite.chat')");
-  const stop = src.indexOf("require('../services/nudges/reminder-stop')");
+  // The next door after ours: the quiz-reminder STOP where that feature exists, else the /feedback intake.
+  const next = src.indexOf("require('../services/nudges/reminder-stop')");
+  const stop = next > 0 ? next : src.indexOf("require('../services/feedback/whatsapp-feedback-intake.service')");
   expect(user).toBeGreaterThan(0);
   expect(hook).toBeGreaterThan(user);
   expect(stop).toBeGreaterThan(hook);
