@@ -45,6 +45,15 @@ const GRAPH_API_BASE = `https://graph.facebook.com/${GRAPH_API_VERSION}`;
 const pacer = require('./whatsapp-send-pacer');
 // Synthetic test phones only (WA_OUTBOUND_ECHO_TO): the sent payload is logged for the sandbox simulation's reply reader.
 const OutboundEcho = require('./outbound-echo');
+// bd-quza0g: a username sender's business-scoped id goes to Meta in `recipient`, never `to`. Applied to the WIRE body
+// only, in both transports below, so every send in this file is covered; pacing and logs still see `to`.
+const { applyRecipientAddressing } = require('../utils/wa-recipient');
+
+/** The fetch init with its JSON body addressed for Meta; the very same init when nothing changes. */
+function addressedInit(init, body) {
+  const wire = applyRecipientAddressing(body);
+  return wire === body ? init : { ...init, body: JSON.stringify(wire) };
+}
 
 /** What a caller of a paced transport sees for a send that was never attempted. */
 function pacingRefusal(local) {
@@ -63,7 +72,7 @@ const axios = {
     const site = new Error('whatsapp send site');
     return pacer.send({ to: body && body.to, kind: pacer.kindOf(body), budget: gate.budget, site }, async () => {
       try {
-        return { value: await realAxios.post(url, body, config), code: null };
+        return { value: await realAxios.post(url, applyRecipientAddressing(body), config), code: null };
       } catch (error) {
         const code = pacer.metaErrorCodeOf(error);
         if (code === null) throw error; // no Meta verdict (network, timeout): never retried
@@ -107,7 +116,7 @@ function fetch(url, init, gate = {}) {
   return pacer.send(
     { to, kind: pacer.kindOf(body), bestEffort: Boolean(gate.bestEffort) || !to, budget: gate.budget, site },
     async () => {
-      const response = await rawFetch(url, init);
+      const response = await rawFetch(url, addressedInit(init, body));
       if (!response || response.ok !== false) return { value: response, code: null };
       // Read Meta's verdict once, and hand the caller a response it can still read.
       let data = null;
