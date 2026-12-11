@@ -108,6 +108,47 @@ describe('buildFocusGuide', () => {
   });
 });
 
+describe('the moment time of the targeted notes (operator 11 Dec: "(00:00)" for a moment at about 0:10)', () => {
+  // The record holds the C1 line at 00:10, and "00:00" elsewhere in it (a section's first moment, a range start): the live
+  // check (groundMomentTime) only asks whether the string appears ANYWHERE in the record, so the model's "00:00" passed it.
+  const analysis = () => {
+    const a = dc11Analysis(2);
+    a.domains.v6_teacher.indicators.find((r) => r.id === 'C1').evidence_items = [{ time: '00:10', quote: 'So unit number 7: pattern. What is a pattern? Can someone tell me' }];
+    a.moments_range = { start: '00:00', end: '16:30' };
+    return a;
+  };
+  const guideWith = async (moment) => {
+    jest.doMock('../../bot/shared/services/gpt5-mini.service', () => ({ completeJson: async () => ({ result: { ...GOOD, moment } }) }));
+    const { buildFocusGuide } = require(`${DIR}`);
+    return buildFocusGuide({ id: 's1', user_id: U, transcript_text: 'x', analysis_data: analysis() }, 'en', { indicator: 'C1', debriefVersion: 'v1' });
+  };
+  const text = 'You asked "what is a pattern? Can someone tell me" and a child answered.';
+
+  test('00:00, which sits elsewhere in the record, is replaced by the time of the line the moment quotes', async () => {
+    const guide = await guideWith({ time: '00:00', text, answer: 'right' });
+    expect(guide.moment.time).toBe('00:10');
+    const { renderGuideMessage } = require('../../bot/shared/services/observe/observe-debrief-guide');
+    expect(renderGuideMessage(guide, require('../../bot/shared/services/observe/observe-strings').observeStrings('en'))).toMatch(/\(00:10\)/);
+  });
+
+  test('a start-of-lesson 00:00 about a moment the record does not time is dropped, never shown', async () => {
+    const guide = await guideWith({ time: '00:00', text: 'You asked a question and Ali answered.', answer: 'right' });
+    expect(guide.moment.time).toBeNull();
+  });
+
+  test('a time that is the time of a recorded line stays; an invented one goes', async () => {
+    expect((await guideWith({ time: '00:10', text, answer: 'right' })).moment.time).toBe('00:10');
+    jest.resetModules();
+    expect((await guideWith({ time: '09:41', text: 'A different moment altogether happened.', answer: 'right' })).moment.time).toBeNull();
+  });
+
+  test('the live notes still ground by the live rule (unchanged)', () => {
+    const { groundMomentTime } = require('../../bot/shared/services/observe/observe-debrief-guide');
+    const g = { moment: { time: '00:00', text: 'x' } };
+    expect(groundMomentTime(g, analysis())).toBe(g); // still passes: the live rule is not edited
+  });
+});
+
 describe('buildDebriefGuide and the skill-focus switch', () => {
   let rows; let prompts;
   beforeEach(() => {

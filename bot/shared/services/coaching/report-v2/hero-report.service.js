@@ -228,7 +228,10 @@ async function generateHeroReport(session, analysis, opts = {}) {
   // Queue #444 (bd-edo026): a teacher on the skill-focus switch (app_settings sd_focus, user keys only) gets the focused
   // report: one indicator, its own template and prompt. Everyone else gets nothing here: no row, a V3 or coach record,
   // or any failure all fall through to the report below, unchanged.
-  const sdFocus = await require('../../teacher-development/focus-config').focusForAnalysis(session && session.user_id, analysis);
+  // A coach visit (HITL) ends in the same focused report, at the coach's level and in the coach's words (focusForCoachVisit).
+  const sdConfig = require('../../teacher-development/focus-config');
+  const sdFocus = (await sdConfig.focusForAnalysis(session && session.user_id, analysis))
+    || (await sdConfig.focusForCoachVisit(session && session.user_id, analysis));
   if (sdFocus) {
     try {
       return await require('./focus-report').generateFocusReport(session, analysis, { ...opts, language: lang }, sdFocus);
