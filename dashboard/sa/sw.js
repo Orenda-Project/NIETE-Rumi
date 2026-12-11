@@ -130,7 +130,7 @@
 // sa-57: sa-core.js + sa-engine.js + sa-ui.js (round 29, sa_r29_story_read_on: after the story's minute the child reads
 //   on, unrecorded, until Done, the coach's End or the switch's total, then the questions; with the practice example
 //   ON the order is example, story, read-on, questions) (SESSION v39); no worker code changes.
-var VERSION = 'sa-57';
+var VERSION = 'sa-58';
 var CORE = 'sa-core-' + VERSION;
 // v2: v1 may hold the portal's page cached as a clip (a missing clip used to answer 200 HTML); it is dropped.
 // v3: letter-sound clips re-made under the same keys (one held "ssss", not "s s s"); a kept copy would play the old one.

@@ -27,7 +27,7 @@
   var FORM_RX = /^sa\.(coach|game)\.[A-Za-z0-9]+(\.[A-Za-z0-9]+)?\.(en|ur)$/;
   var SESSION_RX = /^[A-Za-z0-9_-]{6,64}$/;
   // This build of the page, logged on device_ready (round 28): always sw.js VERSION in the same tree (a test pins the two).
-  var VERSION = 'sa-57';
+  var VERSION = 'sa-58';
 
   // the server's MAX_EVENT_DATA (sa-api.service.js): a longer value is not kept at all
   var MAX_VALUE = 300;
@@ -431,7 +431,7 @@
    * phone's store with something unsent, and runs the same sync for each, one after another, through the coach sink.
    *   o: { store, sync (SAE.sync), mode ('proctored' default | 'game'), sink(id) → a sink or null, exclude (the session
    *        this page runs), online, timers, onProgress (the sync's: each server answer, the bytes of an upload) }
-   * → Promise<[{ s, state, pending_events, pending_audio }]>. A game session goes through its own kept run token (the
+   * → Promise<[{ s, state, pending_events, pending_audio, unknown? }]> (unknown: the server never made that session). A game session goes through its own kept run token (the
    * game sink for that id); none kept → state 'no_sink', left on the phone.
    */
   function drain(o) {
@@ -448,7 +448,10 @@
           var sy = o.sync.create({ store: o.store, sink: sink, session_id: id, online: o.online, timers: o.timers, onProgress: o.onProgress });
           return sy.flush().then(function (st) {
             if (sy.stop) sy.stop();
-            out.push({ s: id, state: st.state, pending_events: st.pending_events, pending_audio: st.pending_audio });
+            var row = { s: id, state: st.state, pending_events: st.pending_events, pending_audio: st.pending_audio };
+            // the server never made this session: the coach page may re-send the child's Present
+            if (st.unknown) row.unknown = true;
+            out.push(row);
           });
         });
       }, Promise.resolve()).then(function () { return out; });
