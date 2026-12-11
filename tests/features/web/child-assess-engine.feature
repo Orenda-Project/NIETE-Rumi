@@ -642,9 +642,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the coach's line reads "Jugnu reads the question and all four answers. Do not read, translate or give the answer. Let the child tap the answer." and in Urdu «جگنو سوال اور چاروں جواب خود پڑھے گا۔ آپ نہ پڑھیں، نہ ترجمہ کریں، نہ جواب بتائیں۔ بچے کو خود جواب دبانے دیں۔»
     And with sa_r28_mcq off neither that line nor the old one shows
 
-  @CT254 @e2e @wip @draft @config-gated @P1
+  @CT254 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js.
   Scenario: With sa_r28_mcq on, every story and story-question result names the version of the story the child had
+    # Verified on web (2026-12-11, run 20261211-123707-child-assess-engine, commit 6b06ae0) — promoted by promote-auto
     Given sa_r28_mcq is on and the battery rotates between versions of the story
     When a child reads the story and answers its questions
     Then the story's result and the questions' result both name the version this phone showed, the same one
@@ -662,9 +663,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And an answer on an item where no fold closed keeps since_fold_ms null, as does every answer in RDF auto
     And practice answers do not carry it, and with sa_r28_letter_pick off the answer has no since_fold_ms
 
-  @CT280 @e2e @wip @draft @config-gated @P1
+  @CT280 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT279. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("since_fold_ms: ...").
   Scenario: With sa_r28_mcq on, each scored story-question answer says how long after the coach's fold closed it came
+    # Verified on web (2026-12-11, run 20261211-123707-child-assess-engine, commit 6b06ae0) — promoted by promote-auto
     Given sa_r28_mcq is on and the test is coach-led
     When the coach closes the fold on a question and the child's answer that stands is tapped about 400 ms later
     Then that answer keeps since_fold_ms of about 400
@@ -1018,8 +1020,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
       | maths spoken questions     | a question ran out of time with no answer           | time_up         |
 
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT114 @e2e @wip @draft @negative @config-gated @P1
+  @CT114 @e2e @negative @config-gated @P1
   Scenario: RDF auto, a finished part, a coach's stop, or the switch off: no move-on
+    # Verified on web (2026-12-11, run 20261211-123707-child-assess-engine, commit 6b06ae0) — promoted by promote-auto
     Given a child is taking RDF auto
     When a part is finished (every item reached, right or wrong; or "I'm done" on the story with no last-word step)
     Then the next part of the same subject follows and no incomplete_move_on event is kept
