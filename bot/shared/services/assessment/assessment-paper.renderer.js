@@ -370,6 +370,9 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
   const chrome = Chrome.forPaper(examJson, { grade, rtl });
   const opts = { includeAnswerKey: false, answerLines, marksWord: Chrome.marksWord(chrome), rtl, columnHeads: Chrome.columnHeads(chrome),
     trimLines: fit?.trimLines === true };
+  // bd-luork8: an FLN maths pack prints no ruled lines and plain-word section heads.
+  const flnMaths = Fln.isFlnMaths(examJson);
+  if (flnMaths) opts.answerLines = false;
   const L = Chrome.labelsFor(chrome);
 
   const body = [];
@@ -385,7 +388,7 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
       // The model's schema has a catch-all bucket, and questions land in it
       // legitimately. "OTHER" printed as a section heading on a child's paper
       // says nothing — the shared instruction under it already does the work.
-      const head = type && !GENERIC_TYPES.has(String(type).trim().toLowerCase()) ? Chrome.headingFor(chrome, type) : '';
+      const head = type && !GENERIC_TYPES.has(String(type).trim().toLowerCase()) ? (flnMaths ? Fln.headingFor(type) : Chrome.headingFor(chrome, type)) : '';
       if (head) body.push(`<h3 class="type">${esc(head)}</h3>`);
       lastType = type;
       lastMain = null;
