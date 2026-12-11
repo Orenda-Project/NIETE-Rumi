@@ -82,4 +82,4 @@ function isDcRecording(analysis) {
   return Boolean(analysis) && analysis.indicator_set === 'dc11' && !analysis.observe2;
 }
 
-module.exports = { isCoachVisit, isDcRecording, KEY, TTL_MS, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, DEFAULT_VERSION, norm, parseFocusMap };
+module.exports = { dayOf, isCoachVisit, isDcRecording, KEY, TTL_MS, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, DEFAULT_VERSION, norm, parseFocusMap };

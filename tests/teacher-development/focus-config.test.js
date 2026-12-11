@@ -97,11 +97,11 @@ describe('focusFor (reads the row)', () => {
     expect(await cfg().focusFor(U)).toBeNull();
   });
 
-  test('a good read is cached: one read for many calls', async () => {
+  test('a good read is cached: one read for many calls (queue #382: plus one cached read of the tde_live switch, off here)', async () => {
     mockRead.mockReturnValue({ data: [{ key: 'sd_focus', value: { [`user:${U}`]: true } }], error: null });
     const c = cfg();
     await c.focusFor(U); await c.focusFor(U); await c.focusFor(V);
-    expect(mockRead).toHaveBeenCalledTimes(1);
+    expect(mockRead).toHaveBeenCalledTimes(2); // tde_live once + sd_focus once, however many calls
   });
 });
 
