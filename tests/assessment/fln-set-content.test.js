@@ -59,4 +59,9 @@ describe('shipped FLN data', () => {
   test('no set is signed by its author: checked_by is empty or a panel string', () => {
     for (const f of files) for (const s of f.data.sets || [f.data]) expect(s.review === undefined || typeof s.review.checked_by === 'string').toBe(true);
   });
+  test('an aspirate letter in a teacher answer list is labelled as a sound, never bare', () => {
+    // House pattern from the exam scripts: "پھ: آواز جیسے پھول میں". A bare "پھ: جیسے" reads as a missing name.
+    const bare = /(^|[^\u0600-\u06FF])[\u0600-\u06FF]ھ: جیسے /;
+    for (const f of files.filter((x) => x.lang === 'ur')) expect([f.name, bare.test(JSON.stringify(f.data))]).toEqual([f.name, false]);
+  });
 });
