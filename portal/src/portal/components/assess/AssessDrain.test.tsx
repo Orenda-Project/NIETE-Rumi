@@ -27,6 +27,16 @@ describe("AssessDrain", () => {
     expect(onDone).toHaveBeenCalledWith([{ s: "s1", pending: 0 }], true);
   });
 
+  it("a session the server does not know comes back marked unknown (bd-ehz254.37); others as before", () => {
+    const onDone = vi.fn();
+    render(<AssessDrain onDone={onDone} />);
+    post({ type: "sa:drained", sessions: [
+      { s: "s1", state: "error", pending_events: 2, pending_audio: 3, unknown: true },
+      { s: "s2", pending_events: 0, pending_audio: 0, unknown: "yes" },
+    ] });
+    expect(onDone).toHaveBeenCalledWith([{ s: "s1", pending: 5, unknown: true }, { s: "s2", pending: 0 }], true);
+  });
+
   it("30 s with no progress ends it", () => {
     const onDone = vi.fn();
     render(<AssessDrain onDone={onDone} />);

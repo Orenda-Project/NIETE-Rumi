@@ -20,6 +20,7 @@ import { COPY, urDigits, type Lang } from '../lib/assess/copy';
 import { useUrFit } from '../lib/assess/urFit';
 import { BLOCKS, isBlock, isRdf, pickBlock, type Block } from '../lib/assess/blocks';
 import { useSaSwitches } from '../lib/assess/switches';
+import { resendUnknown } from '../lib/assess/resendUnknown';
 import { resultsPath } from '../lib/assess/results';
 import { sendQueued } from '../lib/assess/outbox';
 import {
@@ -383,6 +384,11 @@ export default function LeaderAssess() {
     // a drain ended by the clock (stuck, or the cap) does not say what the phone holds: ask again on a later tick
     phoneHolds.current = answered ? sessions.some((x) => x.pending > 0) : null;
     if (sessions.length) setPendingBy((p) => ({ ...p, ...Object.fromEntries(sessions.map((x) => [x.s, x.pending])) }));
+    // sa_resend_unknown: a session the server never made gets its child's Present queued again, once; the tick sends it
+    const unknown = new Set(sessions.filter((x) => x.unknown).map((x) => x.s));
+    if (switches.resendUnknown && unknown.size) {
+      for (const key of allVisitKeys()) updateVisit(key, (m) => resendUnknown(key, m, unknown, mintId, Date.now()));
+    }
     setDrainAt(null);
     if (pollKey) void poll(pollKey.split(','));
   };

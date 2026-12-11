@@ -474,6 +474,47 @@ describe("LeaderAssess", () => {
       expect(screen.getByTestId("assess-visit-bar")).toHaveTextContent("on phone");
     });
 
+    describe("sa_resend_unknown (bd-ehz254.37): a session the server never made", () => {
+      const unknownDrain = (s: string) => act(() => {
+        window.dispatchEvent(new MessageEvent("message", { data: { type: "sa:drained", sessions: [{ s, pending_events: 3, pending_audio: 2, state: "error", unknown: true }] }, origin: window.location.origin }));
+      });
+      const presentsFor = (s: string) => api.markOutcome.mock.calls.filter(([a]: any[]) => a.outcome === "present" && a.clientSessionId === s);
+
+      it("ON: the child's Present goes again, once, with the phone's own session id", async () => {
+        api.getSwitches.mockResolvedValue({ ...SWITCHES_OFF, resendUnknown: true });
+        await openList();
+        const s = await startChild();
+        saDone(s);
+        await screen.findByTestId("assess-child-d1");
+        const sentBefore = presentsFor(s).length;
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        await screen.findByTestId("assess-drain-frame");
+        unknownDrain(s);
+        await waitFor(() => expect(screen.queryByTestId("assess-drain-frame")).toBeNull());
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        await waitFor(() => expect(presentsFor(s).length).toBe(sentBefore + 1));
+        expect(presentsFor(s).pop()![0]).toMatchObject({ drawId: "d1", outcome: "present", clientSessionId: s });
+        // a later drain saying the same queues nothing more
+        if (screen.queryByTestId("assess-drain-frame")) unknownDrain(s);
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        expect(presentsFor(s).length).toBe(sentBefore + 1);
+      });
+
+      it("OFF (default): nothing is re-sent", async () => {
+        await openList();
+        const s = await startChild();
+        saDone(s);
+        await screen.findByTestId("assess-child-d1");
+        const sentBefore = presentsFor(s).length;
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        await screen.findByTestId("assess-drain-frame");
+        unknownDrain(s);
+        await waitFor(() => expect(screen.queryByTestId("assess-drain-frame")).toBeNull());
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        expect(presentsFor(s).length).toBe(sentBefore);
+      });
+    });
+
     it("End visit while anything waits: the drain frame runs again, the summary says how many and offers 'Send later'", async () => {
       await openList();
       const s = await startChild();
