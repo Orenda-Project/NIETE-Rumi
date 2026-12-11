@@ -59,4 +59,93 @@ describe('shipped FLN data', () => {
   test('no set is signed by its author: checked_by is empty or a panel string', () => {
     for (const f of files) for (const s of f.data.sets || [f.data]) expect(s.review === undefined || typeof s.review.checked_by === 'string').toBe(true);
   });
+  test('an aspirate letter in a teacher answer list is labelled as a sound, never bare', () => {
+    // House pattern from the exam scripts: "پھ: آواز جیسے پھول میں". A bare "پھ: جیسے" reads as a missing name.
+    const bare = /(^|[^\u0600-\u06FF])[\u0600-\u06FF]ھ: جیسے /;
+    for (const f of files.filter((x) => x.lang === 'ur')) expect([f.name, bare.test(JSON.stringify(f.data))]).toEqual([f.name, false]);
+  });
+  test('shopkeeper is spelt one way in every set: دکاندار, never دکان دار', () => {
+    // A child who meets two spellings across forms is marked on the spelling, not the reading.
+    for (const f of files) expect([f.name, JSON.stringify(f.data).includes('دکان دار')]).toEqual([f.name, false]);
+  });
+  test('G1-2 form A Q4 asks for the event just before, so an earlier true answer is not marked wrong', () => {
+    // "پہلے" alone makes "باغ میں کھیلنے گئی" correct too, and it is in neither list.
+    const ur = files.find((x) => x.lang === 'ur' && x.name === 'g1-2.json');
+    const q = ur.data.sets[0].examJson._oral.content[0].items[3];
+    expect(q.ask).toBe('لکڑی اٹھانے سے ٹھیک پہلے مینا نے کیا کیا؟');
+  });
+
+  test('G3 R4-1 letter row never puts ر right before ا, which reads as a syllable', () => {
+    const p = files.find((x) => x.lang === 'ur' && x.name === 'g3.practice.json').data.pieces.find((x) => x.id === 'ur-g3-p-R4-1');
+    const row = p.child_text.split('\n')[0].split(/\s+/).filter(Boolean);
+    const pairs = row.slice(1).map((b, i) => row[i] + b);
+    expect(pairs).not.toContain('را');
+  });
+
+  test('G1-2 R4-1 sets an aspirate beside its plain letter, labelled as a sound', () => {
+    const p = files.find((x) => x.lang === 'ur' && x.name === 'g1-2.practice.json').data.pieces.find((x) => x.id === 'ur-g1-2-p-R4-1');
+    const lines = p.child_text.split('\n').map((l) => l.split(/\s+/).filter(Boolean));
+    const row = lines[0];
+    const asp = lines.flat().filter((t) => t.length === 2 && t.endsWith('ھ') && row.includes(t[0]));
+    expect(asp.length).toBeGreaterThan(0);
+    asp.forEach((a) => expect(p.teacher_note).toContain(`${a}: آواز جیسے`));
+    expect(p.teacher_note).toContain('ہتھیلی');
+  });
+
+  test('practice notes hold four timed activities, one task each in We do, You do and Quick check', () => {
+    const EN = ['Goal:', 'I do (5 min):', 'We do (10 min):', 'You do (10 min):', 'Quick check (5 min):', 'Answers:', 'The rest of the class:'];
+    const UR = ['مقصد', 'میں کروں', 'ہم کریں', 'آپ کریں', 'فوری جانچ', 'جوابات', 'باقی کلاس'];
+    const bad = [];
+    for (const f of files.filter((x) => x.kind === 'practice')) {
+      for (const p of f.data.pieces) {
+        const note = p.teacher_note;
+        if (note.includes('..')) bad.push(`${p.id}: ..`);
+        let segs;
+        if (f.lang === 'ur') {
+          segs = note.split('\n').filter((l) => l.trim()).map((l) => {
+            const label = UR.find((u) => l.startsWith(u));
+            if (!label) bad.push(`${p.id}: extra line ${l.slice(0, 20)}`);
+            return [label, l];
+          });
+        } else {
+          const re = new RegExp(`(${EN.map((e) => e.replace(/[()]/g, '\\$&')).join('|')})`);
+          const parts = note.split(re).filter((x) => x.trim());
+          segs = [];
+          for (let i = 0; i < parts.length; i += 2) segs.push([parts[i], parts[i + 1] || '']);
+          segs.filter(([l]) => !EN.includes(l)).forEach(([l]) => bad.push(`${p.id}: unlabelled ${l.slice(0, 20)}`));
+        }
+        for (const [label, text] of segs) {
+          const oneTask = ['We do (10 min):', 'You do (10 min):', 'Quick check (5 min):', 'ہم کریں', 'آپ کریں', 'فوری جانچ'];
+          if (!oneTask.includes(label)) continue;
+          if (/\bthen\b/i.test(text) || text.includes('پھر') || text.includes('اور بتائے')) bad.push(`${p.id}: ${label} chains tasks`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test('every reading set stores the metrics its R1 passage measures (passage-gate, mean to 2 places)', () => {
+    const G = require('../../bot/shared/services/child-test/passage-gate');
+    const bad = [];
+    for (const f of files.filter((x) => x.kind === 'placement' && x.lang !== 'ma')) {
+      for (const s of f.data.sets) {
+        const script = s.examJson._oral.content.find((c) => c.rung === 'R1').script;
+        const toks = G.tokenise(script, f.lang);
+        const want = { tokens: toks.length, mean_sent_len: +(toks.length / G.sentences(script).length).toFixed(2), max_word_len: Math.max(...toks.map((w) => G.letters(w, f.lang))) };
+        if (JSON.stringify(s.metrics) !== JSON.stringify(want)) bad.push(`${s.id}: ${JSON.stringify(s.metrics)} != ${JSON.stringify(want)}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test('every shipped task says how it is scored, so nothing rests on the runtime default', () => {
+    const bad = [];
+    for (const f of files.filter((x) => x.kind === 'placement' || x.kind === 'maths')) {
+      for (const s of f.data.sets) {
+        const tasks = f.kind === 'maths' ? Object.values(s.examJson.unseen).flatMap((d) => Object.values(d).flat()) : s.examJson._oral.tasks;
+        tasks.filter((t) => !t.scoring).forEach((t) => bad.push(`${s.id}: ${t.id || t.item_no}`));
+      }
+    }
+    expect(bad).toEqual([]);
+  });
 });

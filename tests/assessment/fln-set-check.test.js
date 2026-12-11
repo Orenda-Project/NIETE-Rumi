@@ -7,7 +7,7 @@ const U = require('../../bot/shared/services/assessment/fln-set-check.urdu');
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const T = {
-  ur: { s1: 'علی کے پاس ایک بڑی گیند ہے\nوہ روز سکول جاتا ہے', s2: 'علی کتاب پڑھتا ہے', words: ['دل', 'گھر', 'پھول', 'کتاب', 'چاند'], a: 'ب جیسے بلی میں', ah: 'بھ جیسے بھائی میں', ans: 'گیند' },
+  ur: { s1: 'علی کے پاس ایک بڑی گیند ہے\nوہ روز سکول جاتا ہے', s2: 'علی کتاب پڑھتا ہے', words: ['دل', 'گھر', 'پھول', 'آم', 'چاند'], a: 'ب جیسے بلی میں', ah: 'بھ جیسے بھائی میں', ans: 'گیند' },
   en: { s1: 'Sam has a red ball\nHe plays at school', s2: 'Sam reads a book', words: ['sun', 'cat', 'dog', 'hat', 'pen'], a: 'b as in ball', ah: 'b as in bat', ans: 'ball' },
 };
 const task = (id, rung, label) => ({ id, kind: 'read_aloud', label_en: label, label_ur: label, instruction_en: 'Read', instruction_ur: 'Read', marks: 1, scoring: 'each', rubric: [{ marks: 1, en: 'x', ur: 'x' }] });
@@ -112,8 +112,36 @@ describe('placement forms: Urdu text rules reach the data', () => {
   test('English sets are not held to the Urdu rules', () => { const s = litSet('en', 'G3'); contentOf(s, 't3').items[0].ask = 'ملک'; expect(has(lit(s, 'en', 'G3'), 'homograph')).toBe(false); });
 });
 
+describe('placement forms: one script per round (bd-zf49au.9)', () => {
+  test.each([
+    ['Latin in an Urdu script', (s) => { contentOf(s, 't1').script += ' (Graduate)'; }],
+    ['Latin in an Urdu ask', (s) => { contentOf(s, 't2').items[0].ask = 'علی book پڑھتا ہے'; }],
+    ['Latin in an Urdu accept', (s) => { contentOf(s, 't1').items[0].accept.push('ball'); }],
+  ])('%s', (_n, mutate) => { const s = clone(litSet()); mutate(s); expect(has(lit(s), 'round-mixed-script')).toBe(true); });
+  test.each([
+    ['Urdu in an English ask', (s) => { contentOf(s, 't3').items[0].ask = 'گیند'; }],
+    ['Urdu in an English answer', (s) => { contentOf(s, 't3').items[0].answer = 'گیند'; }],
+    ['Urdu in an English script', (s) => { contentOf(s, 't1').script += ' گیند'; }],
+  ])('%s', (_n, mutate) => { const s = clone(litSet('en', 'G3')); mutate(s); expect(has(lit(s, 'en', 'G3'), 'round-mixed-script')).toBe(true); });
+  test('clean sets pass, and the English oral title and note stay exempt', () => {
+    expect(lit(litSet())).toEqual([]);
+    const s = litSet(); oralOf(s).note_en = 'Teacher note'; oralOf(s).title_en = 'Oral reading';
+    expect(has(lit(s), 'round-mixed-script')).toBe(false);
+    expect(lit(litSet('en', 'G3'), 'en', 'G3')).toEqual([]);
+  });
+});
+
+describe('Urdu teacher script: level names in Urdu only (bd-zf49au.8)', () => {
+  test('a Latin level label in an Urdu teacher script is flagged; placeholders are not', () => {
+    const s = litSet(); oralOf(s).teacher_script = 'گریجویٹ \u2066(Graduate)\u2069 {R1_STOP} {Q_PASS}';
+    expect(has(lit(s), 'teacher-script-latin')).toBe(true);
+    const ok = litSet(); oralOf(ok).teacher_script = 'گریجویٹ {R1_STOP} {Q_PASS} {R4_EARLY}';
+    expect(has(lit(ok), 'teacher-script-latin')).toBe(false);
+  });
+});
+
 describe('practice files and word lists', () => {
-  const pieces = () => ['R1', 'R2', 'R3', 'R4'].flatMap((r, i) => [1, 2].map((k) => ({ id: `ur-g1-2-p-${r}-${k}`, rung: r, group: ['Green', 'Blue', 'Yellow', 'Orange'][i], title: 'کہانی', teacher_note: 'note', child_text: `بچہ ${k} کتاب پڑھتا ہے`, questions: [{ ask: 'کون پڑھتا ہے؟', answer: 'بچہ' }], review: { checked_by: '', date: '', open: [] } })));
+  const pieces = () => ['R1', 'R2', 'R3', 'R4'].flatMap((r, i) => [1, 2].map((k) => ({ id: `ur-g1-2-p-${r}-${k}`, rung: r, group: ['Green', 'Blue', 'Yellow', 'Orange'][i], title: 'کہانی', teacher_note: 'note', child_text: r === 'R4' ? ['ب  پ  ت', 'ژ  ث  ڈ'][k - 1] : `بچہ ${k} کتاب پڑھتا ہے`, questions: [{ ask: 'کون پڑھتا ہے؟', answer: 'بچہ' }], review: { checked_by: '', date: '', open: [] } })));
   const prac = (p) => ({ version: 'fln-v1', lang: 'ur', band: 'G1-2', pieces: p, review: { checked_by: '', date: '' } });
   const run = (f, ctx = {}) => C.checkFile(f, { lang: 'ur', ...ctx });
   test('a clean file passes; eight pieces, two per rung, group names only', () => {
@@ -179,5 +207,25 @@ describe('exposure blocklist is injectable', () => {
     const block = U.buildBlocklist(['علی کے پاس ایک بڑی گیند']);
     expect(has(C.checkFile({ version: 'fln-v1', lang: 'ur', band: 'G1-2', sets: [litSet()] }, { lang: 'ur', band: 'G1-2', blocklist: block }), 'exposure-4gram')).toBe(true);
     expect(C.checkFile({ version: 'fln-v1', lang: 'ur', band: 'G1-2', sets: [litSet()] }, { lang: 'ur', band: 'G1-2', blocklist: U.buildBlocklist(['کچھ اور ہی بات ہے']) })).toEqual([]);
+  });
+});
+
+describe('practice file: no next-level notes, R4 pieces differ', () => {
+  const R4 = ['s  a  p  i  n  d', 'c  o  g  k  a  t'];
+  const piece = (rung, i) => ({ id: `en-p-${rung}-${i}`, rung, group: C.GROUPS[rung], title: 'Practice', teacher_note: 'Point to each one.', child_text: rung === 'R4' ? R4[i - 1] : 'Sam has a red ball', questions: [] });
+  const pfile = () => ({ version: 'fln-v1', lang: 'en', grade: 'G1-2', band: 'G1-2', pieces: C.RUNGS.flatMap((r) => [piece(r, 1), piece(r, 2)]), review: { checked_by: 'x', date: '2026-12-11', open: [] } });
+  const run = (f) => C.practiceProblems(f, { lang: 'en' });
+  test('a clean file passes the two new rules', () => {
+    const p = run(pfile());
+    expect(has(p, 'teacher-note-next-rung')).toBe(false);
+    expect(has(p, 'r4-pieces-share-graphemes')).toBe(false);
+  });
+  test.each([['(next rung: words)'], ['(اگلا قدم: کہانی)']])('a teacher note saying %s is flagged', (note) => {
+    const f = pfile(); f.pieces[0].teacher_note += ` ${note}`;
+    expect(has(run(f), 'teacher-note-next-rung')).toBe(true);
+  });
+  test('two R4 pieces sharing more than one grapheme are flagged', () => {
+    const f = pfile(); f.pieces.find((x) => x.id === 'en-p-R4-2').child_text = 's  a  p  k  o  g';
+    expect(has(run(f), 'r4-pieces-share-graphemes')).toBe(true);
   });
 });

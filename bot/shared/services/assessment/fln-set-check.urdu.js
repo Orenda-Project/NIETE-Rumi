@@ -16,8 +16,10 @@ const BANNED = new Set(['ك', 'ي', 'ى', 'ه', 'ۀ', 'ة']);
 // Banned in R1-R3 and word lists (U3); the two function words are fine in R1/R2 sentences.
 const HOMOGRAPHS = new Set(['ملک', 'علم', 'قدر', 'حکم', 'عرض', 'شعر', 'کل', 'گل', 'بل', 'اس', 'ان', 'بنا', 'ملا', 'مل', 'پل', 'کھلا', 'سنا', 'دکھ']);
 const FUNCTION_WORDS = new Set(['اس', 'ان']);
+// Bare words that read two ways with no sentence around them (ہنس: laugh / swan). Word lists only; passages fix the meaning.
+const WORDLIST_HOMOGRAPHS = new Set(['ہنس']);
 // The rejected variants of the pinned-spelling table (U3), plus the joined compound verbs.
-const REJECTED_SPELLING = ['کیونکہ', 'کیلئے', 'کے لئے', 'اسلئے', 'انہیں', 'تمہیں', 'تمہارا', 'ذمہداری'];
+const REJECTED_SPELLING = ['کیونکہ', 'کیلئے', 'کے لئے', 'اسلئے', 'انہیں', 'تمہیں', 'تمہارا', 'ذمہداری','توتا'];
 const JOINED_PAIRS = new Set(['کھالیا', 'چلاگیا', 'دیکھلیا']);
 // Words whose gol-he must not be written as do-chashmi (U6), and the real aspirate words that look like them.
 const GOL_HE = new Set(['کہا', 'کہانی', 'یہ', 'وہ', 'کہاں', 'یہاں', 'وہاں', 'پہلے', 'کہنا', 'رہنا', 'بہت', 'مہینہ', 'شہر', 'دوپہر']);
@@ -118,4 +120,4 @@ function mathsTermProblems(text) {
   return LOAN_TERMS.filter((w) => (w.includes(' ') ? s.includes(w) : t.has(w))).map((w) => `non-glossary-term:${w}`);
 }
 
-module.exports = { urduProblems, letterCount, isAspirate, golHeListProblems, aspirateListProblems, normalise, buildBlocklist, exposureProblems, mathsBidiProblems, mathsTermProblems, tokens, GOL_HE, ASPIRATE_OK };
+module.exports = { urduProblems, letterCount, isAspirate, golHeListProblems, aspirateListProblems, normalise, buildBlocklist, exposureProblems, mathsBidiProblems, mathsTermProblems, tokens, GOL_HE, ASPIRATE_OK, WORDLIST_HOMOGRAPHS };
