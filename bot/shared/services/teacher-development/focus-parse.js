@@ -48,4 +48,20 @@ function parseFocusMap(value) {
   return out;
 }
 
-module.exports = { KEY, TTL_MS, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, DEFAULT_VERSION, norm, parseFocusMap };
+/**
+ * A COACH visit (HITL) scored on FICO17 v6, in either shape: /observe (the coach's review of the DC's read: no
+ * indicator_set, analysis.fico17_v6_review, rows carrying the coach's final levels and the text the coach submitted) or
+ * /observe2 (analysis.observe2 with rubric fico17_v6 and the coach's final_levels). Pure; v5 visits and FDE visits are not.
+ */
+function isCoachVisit(analysis) {
+  if (!analysis || typeof analysis !== 'object') return false;
+  if (analysis.observe2) return analysis.observe2.rubric === v6.RUBRIC_KEY;
+  return Boolean(analysis.fico17_v6_review) && analysis.framework === v6.RUBRIC_KEY;
+}
+
+/** A teacher's own FICO17 v6 recording of the 11 (indicator_set 'dc11', no /observe2 record): the DC report's analysis. */
+function isDcRecording(analysis) {
+  return Boolean(analysis) && analysis.indicator_set === 'dc11' && !analysis.observe2;
+}
+
+module.exports = { isCoachVisit, isDcRecording, KEY, TTL_MS, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, DEFAULT_VERSION, norm, parseFocusMap };

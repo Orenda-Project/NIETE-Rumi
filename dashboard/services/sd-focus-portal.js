@@ -12,11 +12,11 @@
  */
 
 const { readFlagRow } = require('../lib/feature-flags');
-const { KEY, parseFocusMap, norm } = require('../../bot/shared/services/teacher-development/focus-parse');
+const { KEY, parseFocusMap, norm, isCoachVisit, isDcRecording } = require('../../bot/shared/services/teacher-development/focus-parse');
 
-/** Only a teacher's own FICO17 v6 recording of the 11 can be focused; coach visits (observe2) and FDE visits never are. */
+/** A teacher's own FICO17 v6 recording of the 11, or a coach visit (HITL) scored on FICO17 v6; never V3/v5 or FDE visits. */
 function eligible(analysis) {
-  return Boolean(analysis) && analysis.indicator_set === 'dc11' && !analysis.observe2;
+  return isDcRecording(analysis) || isCoachVisit(analysis);
 }
 
 /** The focus ({indicator, reportVersion, debriefVersion}) for this teacher and this session, or null. Fails closed. */
