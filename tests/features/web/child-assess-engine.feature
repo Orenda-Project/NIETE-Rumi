@@ -132,8 +132,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
 
   # section in RDF auto too (sa_r20_auto_end_section). @no-mock-driver: the rule runs on the child's page, not the WhatsApp bot.
   # Covered by dashboard/tests/sa-r20-auto-stop.service.test.js (the real runner and engine) and AssessEngineSlot.r20.test.tsx.
-  @CT180 @e2e @wip @draft @config-gated @P1
+  @CT180 @e2e @config-gated @P1
   Scenario Outline: RDF auto, silent letter or word parts in a row end the subject
+    # Verified on web (2026-12-11, run 20261211-161940-child-assess-engine, commit 7917746) — promoted by promote-auto
     Given sa_r20_silence_stop is <n>, sa_silence_repeat and sa_incomplete_move_on are on, and a child is taking RDF auto with a working microphone
     When the Urdu letter and word parts run in the pattern "<pattern>" (each silent part after its one reminder and repeat)
     Then <outcome>
