@@ -506,8 +506,9 @@ Feature: Teacher lesson plans
   # Proof: portal/src/portal/teacher/lessons/shelf/*.test.tsx, tests/lp612/own-approval.test.js,
   # tests/portal/lp612-shelf-route.test.js, tests/lp612/own-library-rule.test.js. Carry this block over on a regenerate.
 
-  @SHF04 @draft @config-gated
+  @SHF04 @config-gated
   Scenario: An AI-passed plan is listed with no person's approval
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given portal_lp_own_shelf is on for demo teacher 03000000939 and lp_own_library_rule is unset
     And a teacher's own plan on a chapter's lesson passed the AI reviewer and nobody has approved or rejected it
     When she opens that chapter's lesson plans
@@ -536,8 +537,9 @@ Feature: Teacher lesson plans
     When she writes a reason and sends it
     Then the card reads "Rejected" and the plan does not appear under "Made by a teacher"
 
-  @SHF03 @draft @config-gated
+  @SHF03 @config-gated
   Scenario: Someone not listed cannot reach the check
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given portal_lp_own_reviewers does not list demo teacher 03000000911
     When she opens /portal/teacher/lessons/check
     Then she is redirected to Lesson Plans, and the review API answers status 404
@@ -586,8 +588,9 @@ Feature: Teacher lesson plans
     Then she sees "Thank you. Your rating is saved."
     And her own plan's row holds rating 4, her words and when she rated it
 
-  @RATE02 @draft @config-gated @negative
+  @RATE02 @config-gated @negative
   Scenario: A shelf plan or a ready-made plan has no rating card
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given the teacher app v2 and "portal_lp_make_own" are on for her
     When she opens a ready-made plan, or another teacher's plan from the shelf
     Then none of them shows a "How good was this plan?" card
@@ -605,8 +608,9 @@ Feature: Teacher lesson plans
 
   # bd-snkn32.22 (q462) — the same plan reopened by its key or from a lesson row carries what the viewer needs, as Home's
   # card does (bd-snkn32.21). Component proof: own/openOwn.test.tsx.
-  @OWNCH02 @draft @config-gated
+  @OWNCH02 @config-gated
   Scenario: Her own plan reopened from Recent or a lesson row still offers "Change this plan"
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given the teacher app v2 and "portal_lp_make_own" are on for her
     And she has a finished plan of her own with 1 change left
     When she taps it in Recent Lesson Plans, or in its lesson's row
@@ -787,15 +791,17 @@ Feature: Teacher lesson plans
 
   # bd-snkn32.58.3, queue #155 C — a goal plan is checked (facts + goal) before it is shown; one fix, then refused.
   # Component proof: PreparingPage.goal.test.tsx; worker: tests/lp612/own-goal-check.test.js (seeded wrong fact fixed / refused).
-  @GOAL11 @draft @config-gated
+  @GOAL11 @config-gated
   Scenario: A goal plan says it is being checked, and opens with her goal at the top
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she picks a Grade 3 Maths learning goal and makes a plan from it
     Then the Preparing page says "Checking it matches your goal…"
     And when it is ready the plan opens with her official goal at the top
 
-  @GOAL12 @draft @config-gated @negative
+  @GOAL12 @config-gated @negative
   Scenario: A goal plan the check refuses shows a calm refusal, not Try again
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given a goal plan whose check found problems the one fix did not clear
     When the Preparing page learns it failed with OWN_GOAL_UNSURE
     Then she sees "We could not make a plan we are sure of for this goal." with "Select another goal" and "From a textbook chapter"
@@ -803,8 +809,9 @@ Feature: Teacher lesson plans
 
   # bd-m8zwt1.1 (queue #164 testing): every grades 1-5 goal plan whose first check failed crashed on its one fix
   # ("k5EditMessages: unknown part undefined") and ended "Couldn't make it". Pinned by tests/lp612/own-goal-k5-fix.test.js.
-  @GOAL13 @draft @config-gated
+  @GOAL13 @config-gated
   Scenario: A grades 1-5 goal plan the check asks to fix gets its one fix, and ends ready or with the calm refusal
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given a Grade 3 Maths goal plan whose first goal check found a problem
     When the worker makes its one fix
     Then the plan's status ends ready with her goal at the top, or with "We could not make a plan we are sure of for this goal."
@@ -834,8 +841,9 @@ Feature: Teacher lesson plans
     And it does not teach the 3-step dictionary method
     And she does not see "We could not make a plan we are sure of for this goal."
 
-  @GOAL19 @draft @config-gated
+  @GOAL19 @config-gated
   Scenario: A Grade 3 Maths subtraction goal is not refused over a small tip
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     When she picks and makes a plan from the Grade 3 Maths goal "Subtract up to 4-digit numbers with and without regrouping in written form."
     Then the plan opens with her goal at the top and teaches subtraction
@@ -843,8 +851,9 @@ Feature: Teacher lesson plans
 
   # bd-snkn32.58.17 (queue #381, staging 27 Nov): a plan for a class with no board said so ("بورڈ دستیاب نہیں") and the
   # board gate read that as a board use. Pinned by tests/lp612/own-board-negation.test.js.
-  @GOAL20 @draft @config-gated
+  @GOAL20 @config-gated
   Scenario: A Grade 4 Urdu goal plan that says the board is not there is not refused for using a board
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     And she has not ticked Board in her resources
     When she picks the Grade 4 Urdu goal about hard everyday words and makes a plan from it
@@ -852,8 +861,9 @@ Feature: Teacher lesson plans
     And she does not see "لیسن پلان بار بار بورڈ استعمال کرتا رہا۔"
 
   # bd-m8zwt1.2: the check screen printed the subject KEY from the class picker ("Grade 3 · math").
-  @GOAL14 @draft @config-gated
+  @GOAL14 @config-gated
   Scenario: Make my own's check screen names the subject, not its key
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given the demo teacher is in Make my own
     When she picks Grade 3 Maths and a learning goal and reaches "Your plan"
     Then the line under her goal reads "Grade 3 · Math", never "math"
@@ -1214,8 +1224,9 @@ Feature: Teacher lesson plans
     When she taps it
     Then New lesson plan opens with the Grade and subject picker already open
 
-  @LPF03 @draft @config-gated @negative
+  @LPF03 @config-gated @negative
   Scenario: With portal_lp_fln_picker off the lesson plan pages look exactly as before
+    # Verified on web (2026-12-11, run 20261211-182604-teacher-lessons, commit a9621fb) — promoted by promote-auto
     Given portal_lp_fln_picker does not list the demo teacher
     When they open /portal/teacher/lessons/new and tap "Select grade and subject"
     Then the Reading Hour & Numeracy band shows under the picker and the picker has no FLN subjects
