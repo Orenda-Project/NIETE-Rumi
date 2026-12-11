@@ -79,11 +79,15 @@ function withinOneEdit(a, b) {
   return edits + (la - i) + (lb - j) <= 1;
 }
 
+/** A school a test number added through the registration Flow: marked is_probable_test, shown only to other test numbers. */
+const isTestMade = (row) => row.is_probable_test === true && row.source_system === 'teacher_created';
+const visibleTo = (ix, includeTest) => !ix.testMade || includeTest === true;
+
 function indexRow(row) {
   const nameWords = words(row.name);
   const spelled = PREFIXES[nameWords[0]] || '';
   const all = [...nameWords, ...words(spelled), ...words(row.region)];
-  return { row, words: all, text: compact([row.name, spelled, row.region].join(' ')), emis: String(row.emis == null ? '' : row.emis).trim() };
+  return { row, words: all, text: compact([row.name, spelled, row.region].join(' ')), emis: String(row.emis == null ? '' : row.emis).trim(), testMade: isTestMade(row) };
 }
 
 async function loadRows() {
@@ -94,7 +98,7 @@ async function loadRows() {
     logToFile('⚠️ school search: could not read schools', { error: error.message }, 'error');
     return cache.rows || [];
   }
-  const rows = (data || []).filter((r) => r && r.id && r.name && r.is_probable_test !== true && !r.merged_into_id).map(indexRow);
+  const rows = (data || []).filter((r) => r && r.id && r.name && (r.is_probable_test !== true || isTestMade(r)) && !r.merged_into_id).map(indexRow);
   cache = { at: Date.now(), rows };
   return rows;
 }
@@ -123,12 +127,12 @@ function scoreRow(ix, queryWords, queryCompact) {
  * @param {{limit?: number}} [opts]
  * @returns {Promise<Array<{id:string,name:string,region:?string,emis:?string}>>}
  */
-async function searchSchools(query, { limit = DEFAULT_LIMIT } = {}) {
+async function searchSchools(query, { limit = DEFAULT_LIMIT, includeTest = false } = {}) {
   const queryWords = words(query).filter((w) => !STOPWORDS.has(w));
   const queryCompact = compact(query);
   if (!queryWords.length || queryCompact.length < 2) return [];
   const need = Math.max(1, Math.ceil(queryWords.length * 0.6));
-  const rows = await loadRows();
+  const rows = (await loadRows()).filter((ix) => visibleTo(ix, includeTest));
   return rows
     .map((ix) => ({ ix, ...scoreRow(ix, queryWords, queryCompact) }))
     .filter((r) => r.score > 0 && (r.score >= 1000 || r.matched >= need))
@@ -138,17 +142,18 @@ async function searchSchools(query, { limit = DEFAULT_LIMIT } = {}) {
 }
 
 /** The school with this id if it is a real (non-test) school she may pick, else null. Never trusts the client. */
-async function findPickableSchool(id) {
+async function findPickableSchool(id, { includeTest = false } = {}) {
   const key = String(id == null ? '' : id).trim();
   if (!key) return null;
   const rows = await loadRows();
-  const hit = rows.find((ix) => String(ix.row.id) === key);
+  const hit = rows.find((ix) => String(ix.row.id) === key && visibleTo(ix, includeTest));
   if (hit) return { id: hit.row.id, name: hit.row.name, region: hit.row.region || null, emis: hit.row.emis || null };
   // Not in this process's copy: a school another teacher added in the last ten minutes. Ask the table.
   try {
     const supabase = require('../../config/supabase');
     const { data, error } = await supabase.from('schools').select(COLUMNS).eq('id', key).maybeSingle();
-    if (error || !data || !data.name || data.is_probable_test === true || data.merged_into_id) return null;
+    if (error || !data || !data.name || data.merged_into_id) return null;
+    if (data.is_probable_test === true && !(includeTest && isTestMade(data))) return null;
     return { id: data.id, name: data.name, region: data.region || null, emis: data.emis || null };
   } catch (_) {
     return null;
@@ -164,12 +169,12 @@ async function findPickableSchool(id) {
  * @param {{limit?:number, area?:{region:?string,district:?string}, maxAgeMs?:number}} [opts]
  * @returns {Promise<Array<{id,name,region,district,emis,teacherCreated:boolean,schoolType:?string}>>}
  */
-async function searchSchoolsInArea(query, { limit = DEFAULT_LIMIT, area = null, maxAgeMs = 20 * 1000 } = {}) {
+async function searchSchoolsInArea(query, { limit = DEFAULT_LIMIT, area = null, maxAgeMs = 20 * 1000, includeTest = false } = {}) {
   const queryWords = words(query).filter((w) => !STOPWORDS.has(w));
   const queryCompact = compact(query);
   const qTokens = Match.tokens(query);
   if ((!queryWords.length || queryCompact.length < 2) && !qTokens.length) return [];
-  const rows = (await loadRowsFresh(maxAgeMs)).filter((ix) => !area
+  const rows = (await loadRowsFresh(maxAgeMs)).filter((ix) => visibleTo(ix, includeTest)).filter((ix) => !area
     || ((ix.row.region || null) === (area.region || null) && (!area.district || (ix.row.district || null) === area.district)));
   const needLatin = Math.max(1, Math.ceil(queryWords.length * 0.6));
   const needSkel = Math.max(1, Math.ceil(qTokens.length * 0.6));
@@ -193,8 +198,8 @@ async function searchSchoolsInArea(query, { limit = DEFAULT_LIMIT, area = null, 
 }
 
 /** Every pickable school of one area, by name: the "show all schools in my area" list (a Flow dropdown holds up to 200). */
-async function listSchoolsInArea(area, { maxAgeMs = 20 * 1000 } = {}) {
-  const rows = (await loadRowsFresh(maxAgeMs)).filter((ix) => (ix.row.region || null) === ((area && area.region) || null)
+async function listSchoolsInArea(area, { maxAgeMs = 20 * 1000, includeTest = false } = {}) {
+  const rows = (await loadRowsFresh(maxAgeMs)).filter((ix) => visibleTo(ix, includeTest)).filter((ix) => (ix.row.region || null) === ((area && area.region) || null)
     && (!area || !area.district || (ix.row.district || null) === area.district));
   return rows.map((ix) => ({
     id: ix.row.id, name: ix.row.name, region: ix.row.region || null, district: ix.row.district || null, emis: ix.row.emis || null,

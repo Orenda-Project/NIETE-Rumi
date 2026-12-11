@@ -45,6 +45,14 @@ that sign-up, so flipping the switch never changes the screens under someone mid
 Undo, fastest first: set `school_create_in_flow` to `false` and clear `_phones` (the v7 Flow then behaves as v6);
 point `REGISTRATION_FLOW_ID` back at the v6 Flow; roll back the migration (only if nothing has been created).
 
+## Test numbers (`users.is_test_user`)
+
+A school a test number adds is written with `is_probable_test = true`, so no real teacher, dashboard or coach ever sees it.
+So that the new flow can be tested with test numbers, a test number (and only a test number) is duplicate-checked against,
+searched among, shown and joined to the schools other test numbers added; an invite code for such a school still lands for
+whoever holds it. A real teacher never meets a test-made school, and a roster row flagged as a test stays hidden from everyone.
+To test the duplicate gate or the invite, use two test numbers (or two numbers that are both not flagged).
+
 ## Review queue (internal API, `x-api-key`)
 
 `GET /api/internal/schools/review-queue` · `POST /api/internal/schools/:id/reviewed` · `/:id/edit` ·

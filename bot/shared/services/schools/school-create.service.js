@@ -30,6 +30,9 @@ let areasCache = { at: 0, areas: null };
 
 const cut = (s, n) => { const a = [...String(s || '')]; return a.length <= n ? a.join('') : `${a.slice(0, n - 1).join('')}…`; };
 
+// A school a test number added is marked is_probable_test; another test number's duplicate gate still has to see it.
+const testMade = (r) => r && r.is_probable_test === true && r.source_system === SOURCE;
+
 const realRow = (r) => r && r.name && r.is_active !== false && r.is_probable_test !== true && !r.merged_into_id
   && !/^NFE - /.test(r.name) && r.source_system !== 'rumi_qa';
 
@@ -85,25 +88,25 @@ function validate({ name, emis, nfe } = {}) {
 }
 
 /** Fresh rows of one area (and, for Gilgit-Baltistan, one district): what a duplicate is compared with. */
-async function rowsInArea(area) {
+async function rowsInArea(area, { includeTest = false } = {}) {
   let q = supabase.from('schools').select(COLUMNS).eq('region', area.region);
   if (area.district) q = q.eq('district', area.district);
   const { data, error } = await q;
   if (error) throw new Error(error.message || 'schools read failed');
-  return (data || []).filter(realRow);
+  return (data || []).filter((r) => realRow(r) || (includeTest && testMade(r) && r.is_active !== false && !r.merged_into_id));
 }
 
 /**
  * The duplicate gate. { kind:'emis'|'similar'|'none', school?, others? }.
  * Throws when the table cannot be read: the caller must not create a school it could not compare.
  */
-async function checkDuplicate({ name, emis, area }) {
-  const rows = await rowsInArea(area);
+async function checkDuplicate({ name, emis, area, includeTest = false }) {
+  const rows = await rowsInArea(area, { includeTest });
   const digits = Match.digitsOf(emis);
   if (digits) {
     const { data, error } = await supabase.from('schools').select(COLUMNS).eq('emis', digits);
     if (error) throw new Error(error.message || 'schools read failed');
-    const hit = (data || []).find((r) => r.is_probable_test !== true && !r.merged_into_id);
+    const hit = (data || []).find((r) => (r.is_probable_test !== true || (includeTest && testMade(r))) && !r.merged_into_id);
     if (hit) return { kind: 'emis', school: hit };
   }
   return Match.findDuplicate(rows, { name, emis: '' });
