@@ -131,6 +131,15 @@ describe('placement forms: one script per round (bd-zf49au.9)', () => {
   });
 });
 
+describe('Urdu teacher script: level names in Urdu only (bd-zf49au.8)', () => {
+  test('a Latin level label in an Urdu teacher script is flagged; placeholders are not', () => {
+    const s = litSet(); oralOf(s).teacher_script = 'گریجویٹ \u2066(Graduate)\u2069 {R1_STOP} {Q_PASS}';
+    expect(has(lit(s), 'teacher-script-latin')).toBe(true);
+    const ok = litSet(); oralOf(ok).teacher_script = 'گریجویٹ {R1_STOP} {Q_PASS} {R4_EARLY}';
+    expect(has(lit(ok), 'teacher-script-latin')).toBe(false);
+  });
+});
+
 describe('practice files and word lists', () => {
   const pieces = () => ['R1', 'R2', 'R3', 'R4'].flatMap((r, i) => [1, 2].map((k) => ({ id: `ur-g1-2-p-${r}-${k}`, rung: r, group: ['Green', 'Blue', 'Yellow', 'Orange'][i], title: 'کہانی', teacher_note: 'note', child_text: `بچہ ${k} کتاب پڑھتا ہے`, questions: [{ ask: 'کون پڑھتا ہے؟', answer: 'بچہ' }], review: { checked_by: '', date: '', open: [] } })));
   const prac = (p) => ({ version: 'fln-v1', lang: 'ur', band: 'G1-2', pieces: p, review: { checked_by: '', date: '' } });

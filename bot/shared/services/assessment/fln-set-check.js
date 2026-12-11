@@ -98,6 +98,7 @@ function literacySetProblems(set, { lang, band }) {
   if (set.questionCount !== 4) p('questionCount-not-4');
   if (oral.cardClass !== KIND_CLASS[lang]) p('cardClass-wrong');
   if (oral.cardSize !== BANDS[band]) p('cardSize-wrong');
+  if (lang === 'ur' && isStr(oral.teacher_script) && /[A-Za-z]/.test(oral.teacher_script.replace(/\{[A-Z0-9_]+\}/g, ''))) p('teacher-script-latin');
   const tasks = oral.tasks || [];
   if (tasks.map((t) => t.id).join() !== 't1,t2,t3,t4') p('task-ids-not-t1-t4');
   tasks.forEach((t) => { if (t.kind !== 'read_aloud') p(`${t.id} kind-not-read_aloud`); });
