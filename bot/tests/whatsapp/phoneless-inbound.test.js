@@ -33,10 +33,16 @@ function webhookBody({ from, userId = BSUID, waId, body = 'Hi' } = {}) {
 describe('validateWebhookMessage: the sender of a username user', () => {
   const { validateWebhookMessage } = require('../../shared/utils/validators');
 
-  test('no phone in the webhook: from is empty and the business-scoped id is carried', () => {
+  test('no phone in the webhook: the business-scoped id is the sender (bd-quza0g)', () => {
     const v = validateWebhookMessage({ body: webhookBody() });
-    expect(v.from).toBeUndefined();
+    expect(v.from).toBe(BSUID);
     expect(v.fromUserId).toBe(BSUID);
+  });
+
+  test('neither phone nor id: from is empty', () => {
+    const v = validateWebhookMessage({ body: webhookBody({ userId: null }) });
+    expect(v.from).toBeUndefined();
+    expect(v.fromUserId).toBeNull();
   });
 
   test('messages[].from absent but contacts[].wa_id present: the phone is taken from the contact', () => {
@@ -128,75 +134,40 @@ describe('describeLookupFailure: the log names the real state', () => {
   });
 });
 
-describe('the phoneless door (switch whatsapp_bsuid_reply)', () => {
-  function load(switchValue) {
+describe('the phoneless door: a message with no identity at all', () => {
+  function load() {
     jest.resetModules();
     const logs = [];
-    const sends = [];
-    jest.doMock('../../shared/config/supabase', () => ({
-      from: () => ({ select: () => ({ eq: async () => ({ data: switchValue === undefined ? [] : [{ key: 'whatsapp_bsuid_reply', value: switchValue }], error: null }) }) }),
-    }));
     jest.doMock('../../shared/utils/logger', () => ({
       logToFile: (m, d) => logs.push({ level: 'info', m, d }),
       logError: (m, d) => logs.push({ level: 'error', m, d }),
     }));
-    const wa = { sendTextToUserId: jest.fn(async (id, text) => { sends.push({ id, text }); return true; }) };
     const door = require('../../shared/services/phoneless-inbound');
-    return { door, wa, logs, sends };
+    return { door, logs };
   }
 
-  test('OFF (absent): handled — no lookup, no reply, one honest log line', async () => {
-    const { door, wa, logs } = load(undefined);
-    const handled = await door.handlePhonelessInbound({ from: undefined, fromUserId: BSUID, messageType: 'text' }, { WhatsAppService: wa });
-    expect(handled).toBe(true);
-    expect(wa.sendTextToUserId).not.toHaveBeenCalled();
+  test('no phone and no id: handled — no lookup, no reply possible, one honest log line', async () => {
+    const { door, logs } = load();
+    expect(await door.handlePhonelessInbound({ from: undefined, fromUserId: null, messageType: 'text' })).toBe(true);
     expect(logs.map((l) => l.m).join(' ')).toMatch(/no phone number/);
     expect(logs.map((l) => l.m).join(' ')).not.toMatch(/database unreachable/);
-    expect(JSON.stringify(logs)).not.toContain(BSUID);   // the id is never logged whole
   });
 
-  test('ON: ONE reply addressed to the business-scoped id, in Urdu and English', async () => {
-    const { door, wa, sends } = load(true);
-    await door.handlePhonelessInbound({ from: undefined, fromUserId: BSUID, messageType: 'text' }, { WhatsAppService: wa });
-    expect(sends).toHaveLength(1);
-    expect(sends[0].id).toBe(BSUID);
-    expect(sends[0].text).toMatch(/[؀-ۿ]/);
-    expect(sends[0].text).toMatch(/send your message again/i);
-    expect(sends[0].text.length).toBeLessThan(1024);
-  });
-
-  test('a webhook with a phone is not this door', async () => {
-    const { door, wa } = load(true);
-    expect(await door.handlePhonelessInbound({ from: KE_PHONE, fromUserId: BSUID }, { WhatsAppService: wa })).toBe(false);
-    expect(wa.sendTextToUserId).not.toHaveBeenCalled();
-  });
-});
-
-describe('WhatsAppService.sendTextToUserId', () => {
-  test('posts `recipient` (the business-scoped id) and no `to`', async () => {
-    jest.resetModules();
-    jest.dontMock('../../shared/utils/logger');
-    const calls = [];
-    const real = globalThis.fetch;
-    globalThis.fetch = jest.fn(async (url, init) => { calls.push({ url, body: JSON.parse(init.body) }); return { ok: true, status: 200, json: async () => ({ messages: [{ id: 'wamid.out' }] }) }; });
-    try {
-      const WA = require('../../shared/services/whatsapp.service');
-      expect(await WA.sendTextToUserId(BSUID, 'hello')).toBe(true);
-      const sent = calls.find((c) => /\/messages$/.test(c.url));
-      expect(sent.body).toMatchObject({ messaging_product: 'whatsapp', recipient: BSUID, type: 'text', text: { body: 'hello' } });
-      expect(sent.body).not.toHaveProperty('to');
-    } finally { globalThis.fetch = real; }
+  test('a sender with a phone or a business-scoped id is not this door', async () => {
+    const { door } = load();
+    expect(await door.handlePhonelessInbound({ from: KE_PHONE, fromUserId: BSUID })).toBe(false);
+    expect(await door.handlePhonelessInbound({ from: BSUID, fromUserId: BSUID })).toBe(false);
   });
 });
 
 describe('the real webhook (POST /webhook), edges doubled', () => {
   jest.setTimeout(120000);   // boots the whole bot
 
-  async function boot({ users = [], switchOn = false } = {}) {
+  async function boot({ users = [] } = {}) {
     jest.resetModules();
     jest.dontMock('../../shared/utils/logger');
     const { tableDouble } = require('../helpers/table-double');
-    const store = tableDouble({ users, app_settings: switchOn ? [{ key: 'whatsapp_bsuid_reply', value: true }] : [] });
+    const store = tableDouble({ users, app_settings: [] });
     const sent = [];
     const works = [];
     const lookups = [];
@@ -208,7 +179,7 @@ describe('the real webhook (POST /webhook), edges doubled', () => {
       installWebDrain: () => {}, inFlightCount: () => 0, waitForIdle: async () => true,
     }));
     jest.doMock('../../shared/services/whatsapp.service', () => ({
-      sendMessage: rec('text'), sendTextToUserId: rec('to_user_id'), sendInteractiveButtons: rec('buttons'), sendInteractiveMessage: rec('list'),
+      sendMessage: rec('text'), sendInteractiveButtons: rec('buttons'), sendInteractiveMessage: rec('list'),
       sendFlow: rec('flow'), sendCtaUrl: rec('cta'), sendTemplate: jest.fn(async () => true), sendReaction: jest.fn(async () => true),
       showTypingIndicator: jest.fn(async () => true), startContinuousTypingIndicator: jest.fn(() => ({ stop: jest.fn() })),
       markAsRead: jest.fn(async () => true),
@@ -249,28 +220,28 @@ describe('the real webhook (POST /webhook), edges doubled', () => {
     return b;
   };
 
-  test('phoneless, switch OFF: no user lookup, nothing sent to an undefined number', async () => {
+  test('no phone and no id: no user lookup, nothing sent to an undefined number', async () => {
     const bot = await boot();
     try {
-      const out = await bot.post(payload({ body: '/menu' }));
+      const out = await bot.post(payload({ userId: null, body: '/menu' }));
       expect(bot.lookups).toHaveLength(0);
-      expect(out.filter((s) => s.to === undefined)).toHaveLength(0);
       expect(out).toHaveLength(0);
     } finally { await bot.close(); }
   });
 
-  test('phoneless, switch ON: ONE reply to the business-scoped id', async () => {
-    const bot = await boot({ switchOn: true });
+  test('a username sender (id only, no phone) is looked up by the id and ANSWERED at the id (bd-quza0g)', async () => {
+    const bot = await boot();
     try {
       const out = await bot.post(payload({ body: 'Hi' }));
-      expect(bot.lookups).toHaveLength(0);
-      expect(out).toEqual([expect.objectContaining({ kind: 'to_user_id', to: BSUID })]);
+      expect(bot.lookups).toEqual([BSUID]);
+      expect(out.length).toBeGreaterThan(0);
+      expect(out.every((s) => s.to === BSUID)).toBe(true);
     } finally { await bot.close(); }
   });
 
   test('control: the same +254 coach WITH a phone in the webhook is matched and answered by phone', async () => {
     const coach = { id: 'u-ke', phone_number: KE_PHONE, role: 'coach', name: 'Coach Testwala', registration_completed: true, preferred_language: 'en' };
-    const bot = await boot({ users: [coach], switchOn: true });
+    const bot = await boot({ users: [coach] });
     try {
       const out = await bot.post(payload({ from: KE_PHONE, body: '/menu' }));
       expect(bot.lookups[0]).toBe(KE_PHONE);
