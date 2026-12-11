@@ -594,6 +594,7 @@ app.post('/webhook', WebhookSignature.requireMetaSignature({ route: 'webhook', r
 
     logToFile(`Message received from ${from}`, {
       messageType: messageType,
+      identityKind: validation.identityKind,   // 'bsuid' = a username sender with no phone (bd-quza0g): count these in niete-logs
       messageId: message.id,
       timestamp: messageTimestamp,
       hasText: !!message.text,
@@ -666,9 +667,9 @@ app.post('/webhook', WebhookSignature.requireMetaSignature({ route: 'webhook', r
       type: messageType
     });
 
-    // A username user's message can arrive with no phone (business-scoped id only): no account can be matched,
-    // and nothing below can reply to an undefined number. Stopped here with a true log line (phoneless-inbound.js).
-    if (await require('./shared/services/phoneless-inbound').handlePhonelessInbound({ from, fromUserId: validation.fromUserId, messageType }, { WhatsAppService })) return;
+    // A message with neither a phone nor a business-scoped id (a username sender's id IS `from`, bd-quza0g):
+    // nothing below can reply to an undefined sender. Stopped here with a true log line (phoneless-inbound.js).
+    if (await require('./shared/services/phoneless-inbound').handlePhonelessInbound({ from, fromUserId: validation.fromUserId, messageType })) return;
 
     // bd-oak77.13 — Meta Conversational Components. With `enable_welcome_message`
     // set on the number, a teacher OPENING a brand-new chat posts a message of
