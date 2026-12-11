@@ -89,6 +89,8 @@ describe('an operator or blank next to Urdu digits must sit inside an isolate', 
     ['سوال ۳: ۴۵ ۶۷ کو جمع کریں', ['digits-split-outside-isolate']],
     [`${LRI}۸ ۲${PDI}`, []],
     ['۸ سیب', []],
+    [`${LRI}۵${PDI} < ${LRI}۷${PDI}`, ['operator-outside-isolate:<']],
+    ['۹ > ۳', ['operator-outside-isolate:>']],
   ])('%j -> %j', (text, want) => { expect(R.mathsIsolateProblems(text)).toEqual(want); });
   test('wired into an Urdu-digit maths set, not an English one', () => {
     const s = mathsSet({ digits: 'ur' });

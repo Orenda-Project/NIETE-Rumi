@@ -61,7 +61,7 @@ function practiceR4Problems(piece, { lang, formR4Rows = [] } = {}) {
   return out;
 }
 
-const OPS = '+-−×÷=';
+const OPS = '+-−×÷=<>';
 const DIGIT = /[0-9۰-۹]/;
 function mathsIsolateProblems(text) {
   const out = [];
