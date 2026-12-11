@@ -87,8 +87,8 @@ beforeEach(() => {
 describe('identity', () => {
   test("another coach's session, or a coach-recorded one, is not found", async () => {
     const deps = makeDeps();
-    expect(await Svc.saBattery({ userId: OTHER, sessionId: SESSION, lang: 'ur' }, deps)).toEqual({ status: 'not_found' });
-    expect(await Svc.saBatch({ userId: COACH, sessionId: PLAIN, seqFrom: 0, seqTo: 0, events: [], results: [] }, deps)).toEqual({ status: 'not_found' });
+    expect(await Svc.saBattery({ userId: OTHER, sessionId: SESSION, lang: 'ur' }, deps)).toEqual({ status: 'not_found', reason: 'not_yours' });
+    expect(await Svc.saBatch({ userId: COACH, sessionId: PLAIN, seqFrom: 0, seqTo: 0, events: [], results: [] }, deps)).toEqual({ status: 'not_found', reason: 'not_yours' });
     expect(deps.saStore.markSynced).not.toHaveBeenCalled();
   });
 });
@@ -266,7 +266,7 @@ describe("the phone's own session id (offline between children)", () => {
     const res = await Svc.saStatus({ userId: COACH, sessionId: CLIENT }, deps);
     expect(res.session.id).toBe(SESSION);
     expect(deps.saStore.summary).toHaveBeenCalledWith(SESSION);
-    expect(await Svc.saStatus({ userId: COACH, sessionId: '99999999-0000-4000-8000-000000000000' }, deps)).toEqual({ status: 'not_found' });
+    expect(await Svc.saStatus({ userId: COACH, sessionId: '99999999-0000-4000-8000-000000000000' }, deps)).toEqual({ status: 'not_found', reason: 'unknown_session' });
   });
 });
 
@@ -284,7 +284,7 @@ describe('another phone, by a link the coach shares (no coach sign-in on that ph
     // an hour at most: a photo of the coach's screen must not open a child's session for long
     expect(body.exp - Date.now() / 1000).toBeLessThanOrEqual(3600);
     expect(body.exp - Date.now() / 1000).toBeGreaterThan(3500);
-    expect(await Svc.saLink({ userId: OTHER, sessionId: SESSION }, deps)).toEqual({ status: 'not_found' });
+    expect(await Svc.saLink({ userId: OTHER, sessionId: SESSION }, deps)).toEqual({ status: 'not_found', reason: 'not_yours' });
   });
 
   test('the link reaches the sink as the coach, for that session only', async () => {
