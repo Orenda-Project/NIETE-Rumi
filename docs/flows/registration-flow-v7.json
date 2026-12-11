@@ -1,0 +1,1045 @@
+{
+  "_comment": "WhatsApp Flow: NIETE registration v7 (2026-12-11, bd-d2bdah). v6 plus add-your-school: an area dropdown and an always-visible \"My school isn't listed\" tick on ROLE_SCHOOL, a browse-all-in-area screen, ADD_SCHOOL (name, area, optional EMIS, NFE yes/no/not sure) and DUP_CHECK (the duplicate gate). Endpoint-driven (data_api_version 3.0, POST /api/flows/registration). `version` is Meta's Flow JSON schema version, not this asset's revision.",
+  "_notes": [
+    "WHY v7: a teacher from a school we do not have was stopped by a required school box and finished school-less (46% of new finishers, 14 days to 11 Dec 2026). v7 never needs an EMIS: she picks her area, types any spelling of the name, or ticks \"My school isn't listed\", and adds the school in the flow.",
+    "form_rev \"7\" rides on every payload from PERSONAL_INFO on. The endpoint serves the new screens only when the switch school_create_in_flow is on for her (app_settings; or her phone is on school_create_in_flow_phones). With it off, ROLE_SCHOOL hides the area and the tick and the text box stays required: v7 then behaves exactly like v6.",
+    "No screen returns to an earlier one (the routing model has no cycle) and none re-shows itself: the endpoint answers every submit with a screen further on. A wrong EMIS answer on DUP_CHECK creates the school without the EMIS and flags it for review.",
+    "An invite join (JOIN <code> in the chat) presets her school; PERSONAL_INFO then routes straight to TEACHING.",
+    "ROLLBACK: registration-flow-v6.json stays in the repo; republish it to go back."
+  ],
+  "version": "7.0",
+  "data_api_version": "3.0",
+  "routing_model": {
+    "PERSONAL_INFO": [
+      "ROLE_SCHOOL",
+      "TEACHING"
+    ],
+    "ROLE_SCHOOL": [
+      "SCHOOL_PICK",
+      "BROWSE_SCHOOLS",
+      "ADD_SCHOOL",
+      "TEACHING"
+    ],
+    "SCHOOL_PICK": [
+      "BROWSE_SCHOOLS",
+      "ADD_SCHOOL",
+      "IS_THIS_YOU",
+      "TEACHING"
+    ],
+    "BROWSE_SCHOOLS": [
+      "ADD_SCHOOL",
+      "IS_THIS_YOU",
+      "TEACHING"
+    ],
+    "ADD_SCHOOL": [
+      "DUP_CHECK",
+      "IS_THIS_YOU",
+      "TEACHING"
+    ],
+    "DUP_CHECK": [
+      "IS_THIS_YOU",
+      "TEACHING"
+    ],
+    "IS_THIS_YOU": [
+      "TEACHING"
+    ],
+    "TEACHING": [
+      "SUCCESS"
+    ],
+    "SUCCESS": []
+  },
+  "screens": [
+    {
+      "id": "PERSONAL_INFO",
+      "title": "Registration / رجسٹریشن",
+      "data": {
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "ur",
+              "title": "اردو"
+            },
+            {
+              "id": "en",
+              "title": "English"
+            }
+          ]
+        },
+        "init_language": {
+          "type": "string",
+          "__example__": "ur"
+        },
+        "init_full_name": {
+          "type": "string",
+          "__example__": "Ayesha Siddiqa"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "personal_form",
+            "init-values": {
+              "full_name": "${data.init_full_name}",
+              "language": "${data.init_language}"
+            },
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "Welcome to NIETE"
+              },
+              {
+                "type": "TextBody",
+                "text": "Tell us a little about you. It takes about a minute.\nاپنے بارے میں تھوڑا سا بتائیں۔ ایک منٹ لگے گا۔"
+              },
+              {
+                "type": "TextInput",
+                "name": "full_name",
+                "label": "Name / نام",
+                "input-type": "text",
+                "required": true,
+                "helper-text": "Your full name · آپ کا پورا نام"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "language",
+                "label": "Language / زبان",
+                "required": true,
+                "data-source": "${data.languages}"
+              },
+              {
+                "type": "Footer",
+                "label": "Next / آگے",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "full_name": "${form.full_name}",
+                    "language": "${form.language}",
+                    "form_rev": "7"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ROLE_SCHOOL",
+      "title": "Registration / رجسٹریشن",
+      "data": {
+        "t_heading": {
+          "type": "string",
+          "__example__": "Your role and school"
+        },
+        "t_role_label": {
+          "type": "string",
+          "__example__": "Your role"
+        },
+        "t_search_label": {
+          "type": "string",
+          "__example__": "School name"
+        },
+        "t_search_help": {
+          "type": "string",
+          "__example__": "Any spelling works. The EMIS code works too, if you know it."
+        },
+        "t_search": {
+          "type": "string",
+          "__example__": "Search"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "teacher",
+              "title": "Teacher"
+            },
+            {
+              "id": "principal",
+              "title": "Principal / Head Teacher"
+            }
+          ]
+        },
+        "show_role": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "init_role": {
+          "type": "string",
+          "__example__": "teacher"
+        },
+        "init_query": {
+          "type": "string",
+          "__example__": "IMSG G-9/1"
+        },
+        "t_area_label": {
+          "type": "string",
+          "__example__": "Area / sector"
+        },
+        "t_not_listed": {
+          "type": "string",
+          "__example__": "My school isn’t listed"
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "r:Nilore",
+              "title": "Nilore"
+            },
+            {
+              "id": "r:Tarnol",
+              "title": "Tarnol"
+            }
+          ]
+        },
+        "show_area": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "area_required": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "init_area": {
+          "type": "string",
+          "__example__": "r:Nilore"
+        },
+        "query_required": {
+          "type": "boolean",
+          "__example__": false
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "role_school_form",
+            "init-values": {
+              "role": "${data.init_role}",
+              "school_query": "${data.init_query}",
+              "area": "${data.init_area}"
+            },
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "${data.t_heading}"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "role",
+                "label": "${data.t_role_label}",
+                "required": false,
+                "visible": "${data.show_role}",
+                "data-source": "${data.roles}"
+              },
+              {
+                "type": "Dropdown",
+                "name": "area",
+                "label": "${data.t_area_label}",
+                "required": "${data.area_required}",
+                "visible": "${data.show_area}",
+                "data-source": "${data.areas}"
+              },
+              {
+                "type": "TextInput",
+                "name": "school_query",
+                "label": "${data.t_search_label}",
+                "input-type": "text",
+                "required": "${data.query_required}",
+                "helper-text": "${data.t_search_help}"
+              },
+              {
+                "type": "OptIn",
+                "name": "not_listed",
+                "label": "${data.t_not_listed}",
+                "visible": "${data.show_area}"
+              },
+              {
+                "type": "Footer",
+                "label": "${data.t_search}",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "role": "${form.role}",
+                    "school_query": "${form.school_query}",
+                    "area": "${form.area}",
+                    "not_listed": "${form.not_listed}",
+                    "form_rev": "7"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SCHOOL_PICK",
+      "title": "Registration / رجسٹریشن",
+      "data": {
+        "t_heading": {
+          "type": "string",
+          "__example__": "Pick your school"
+        },
+        "t_note": {
+          "type": "string",
+          "__example__": "Schools matching “G-9/1”. Not in the list? Go back and search again, or choose “My school isn’t here”."
+        },
+        "t_pick_label": {
+          "type": "string",
+          "__example__": "Your school"
+        },
+        "t_next": {
+          "type": "string",
+          "__example__": "Next"
+        },
+        "schools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "a1b2",
+              "title": "IMSG G-9/1",
+              "description": "IMSG(I-X) G-9/1 · Urban-II · EMIS 424"
+            },
+            {
+              "id": "none",
+              "title": "My school isn’t here"
+            }
+          ]
+        },
+        "init_school": {
+          "type": "string",
+          "__example__": "a1b2"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "school_pick_form",
+            "init-values": {
+              "school_id": "${data.init_school}"
+            },
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "${data.t_heading}"
+              },
+              {
+                "type": "TextBody",
+                "text": "${data.t_note}"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "school_id",
+                "label": "${data.t_pick_label}",
+                "required": true,
+                "data-source": "${data.schools}"
+              },
+              {
+                "type": "Footer",
+                "label": "${data.t_next}",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "school_id": "${form.school_id}",
+                    "form_rev": "7"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "BROWSE_SCHOOLS",
+      "title": "Registration / رجسٹریشن",
+      "data": {
+        "t_heading": {
+          "type": "string",
+          "__example__": "All schools in Nilore"
+        },
+        "t_note": {
+          "type": "string",
+          "__example__": "Find yours in the list. Not there? Choose “None of these”."
+        },
+        "t_pick_label": {
+          "type": "string",
+          "__example__": "Your school"
+        },
+        "t_next": {
+          "type": "string",
+          "__example__": "Next"
+        },
+        "schools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "a1b2",
+              "title": "Noor Model School"
+            },
+            {
+              "id": "add",
+              "title": "None of these: add my school"
+            }
+          ]
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "browse_form",
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "${data.t_heading}"
+              },
+              {
+                "type": "TextBody",
+                "text": "${data.t_note}"
+              },
+              {
+                "type": "Dropdown",
+                "name": "school_id",
+                "label": "${data.t_pick_label}",
+                "required": true,
+                "data-source": "${data.schools}"
+              },
+              {
+                "type": "Footer",
+                "label": "${data.t_next}",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "school_id": "${form.school_id}",
+                    "form_rev": "7"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD_SCHOOL",
+      "title": "Registration / رجسٹریشن",
+      "data": {
+        "t_heading": {
+          "type": "string",
+          "__example__": "Add your school"
+        },
+        "t_name_label": {
+          "type": "string",
+          "__example__": "School name"
+        },
+        "t_area_label": {
+          "type": "string",
+          "__example__": "Area / sector"
+        },
+        "t_emis_label": {
+          "type": "string",
+          "__example__": "EMIS code (optional)"
+        },
+        "t_emis_help": {
+          "type": "string",
+          "__example__": "Skip it if you are not sure."
+        },
+        "t_nfe_ask": {
+          "type": "string",
+          "__example__": "Is it a Non-formal Education (NFE) school?"
+        },
+        "t_nfe_label": {
+          "type": "string",
+          "__example__": "NFE school?"
+        },
+        "t_add": {
+          "type": "string",
+          "__example__": "Add school"
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "r:Nilore",
+              "title": "Nilore"
+            }
+          ]
+        },
+        "nfe_options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "yes",
+              "title": "Yes"
+            },
+            {
+              "id": "no",
+              "title": "No"
+            },
+            {
+              "id": "not_sure",
+              "title": "Not sure"
+            }
+          ]
+        },
+        "init_name": {
+          "type": "string",
+          "__example__": "Noor Community School"
+        },
+        "init_area": {
+          "type": "string",
+          "__example__": "r:Nilore"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "add_school_form",
+            "init-values": {
+              "school_name": "${data.init_name}",
+              "area": "${data.init_area}"
+            },
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "${data.t_heading}"
+              },
+              {
+                "type": "TextInput",
+                "name": "school_name",
+                "label": "${data.t_name_label}",
+                "input-type": "text",
+                "required": true,
+                "min-chars": 3,
+                "max-chars": 80
+              },
+              {
+                "type": "Dropdown",
+                "name": "area",
+                "label": "${data.t_area_label}",
+                "required": true,
+                "data-source": "${data.areas}"
+              },
+              {
+                "type": "TextInput",
+                "name": "emis",
+                "label": "${data.t_emis_label}",
+                "input-type": "number",
+                "required": false,
+                "max-chars": 12,
+                "helper-text": "${data.t_emis_help}"
+              },
+              {
+                "type": "TextBody",
+                "text": "${data.t_nfe_ask}"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "nfe",
+                "label": "${data.t_nfe_label}",
+                "required": true,
+                "data-source": "${data.nfe_options}"
+              },
+              {
+                "type": "Footer",
+                "label": "${data.t_add}",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "school_name": "${form.school_name}",
+                    "area": "${form.area}",
+                    "emis": "${form.emis}",
+                    "nfe": "${form.nfe}",
+                    "form_rev": "7"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "DUP_CHECK",
+      "title": "Registration / رجسٹریشن",
+      "data": {
+        "t_heading": {
+          "type": "string",
+          "__example__": "Already on the list?"
+        },
+        "t_body": {
+          "type": "string",
+          "__example__": "You typed “Noor Comunity School” in Nilore. A school like this is already here: Noor Community School."
+        },
+        "t_answer_label": {
+          "type": "string",
+          "__example__": "Your answer"
+        },
+        "t_next": {
+          "type": "string",
+          "__example__": "Continue"
+        },
+        "dup_options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "same",
+              "title": "Yes, this is my school"
+            },
+            {
+              "id": "different",
+              "title": "No, mine is a different school"
+            }
+          ]
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "dup_form",
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "${data.t_heading}"
+              },
+              {
+                "type": "TextBody",
+                "text": "${data.t_body}"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "dup_choice",
+                "label": "${data.t_answer_label}",
+                "required": true,
+                "data-source": "${data.dup_options}"
+              },
+              {
+                "type": "Footer",
+                "label": "${data.t_next}",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "dup_choice": "${form.dup_choice}",
+                    "form_rev": "7"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "IS_THIS_YOU",
+      "title": "Registration / رجسٹریشن",
+      "data": {
+        "t_heading": {
+          "type": "string",
+          "__example__": "Is this you?"
+        },
+        "t_body": {
+          "type": "string",
+          "__example__": "There’s already an account for Ayesha at IMSG G-9/1, made with a number ending in 47. Is it yours? If it is, I’ll link it to this number."
+        },
+        "t_answer_label": {
+          "type": "string",
+          "__example__": "Your answer"
+        },
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "yes",
+              "title": "Yes, it’s mine"
+            },
+            {
+              "id": "no",
+              "title": "No, it’s someone else’s"
+            },
+            {
+              "id": "not_sure",
+              "title": "I’m not sure"
+            }
+          ]
+        },
+        "t_next": {
+          "type": "string",
+          "__example__": "Next"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "is_this_you_form",
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "${data.t_heading}"
+              },
+              {
+                "type": "TextBody",
+                "text": "${data.t_body}"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "is_this_you",
+                "label": "${data.t_answer_label}",
+                "required": true,
+                "data-source": "${data.answers}"
+              },
+              {
+                "type": "Footer",
+                "label": "${data.t_next}",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "is_this_you": "${form.is_this_you}",
+                    "form_rev": "7"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "TEACHING",
+      "title": "Registration / رجسٹریشن",
+      "data": {
+        "t_heading": {
+          "type": "string",
+          "__example__": "Your grades and subjects"
+        },
+        "t_note": {
+          "type": "string",
+          "__example__": "Pick all that apply. No class of your own? Leave these empty."
+        },
+        "t_grades": {
+          "type": "string",
+          "__example__": "Grades"
+        },
+        "t_subjects": {
+          "type": "string",
+          "__example__": "Subjects"
+        },
+        "t_finish": {
+          "type": "string",
+          "__example__": "Finish"
+        },
+        "grades": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "grade_1",
+              "title": "Grade 1"
+            }
+          ]
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "maths",
+              "title": "Mathematics"
+            }
+          ]
+        },
+        "init_grades": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "__example__": [
+            "grade_1"
+          ]
+        },
+        "init_subjects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "__example__": [
+            "maths"
+          ]
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "teaching_form",
+            "init-values": {
+              "grade": "${data.init_grades}",
+              "subjects": "${data.init_subjects}"
+            },
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "${data.t_heading}"
+              },
+              {
+                "type": "TextBody",
+                "text": "${data.t_note}"
+              },
+              {
+                "type": "CheckboxGroup",
+                "name": "grade",
+                "label": "${data.t_grades}",
+                "required": false,
+                "data-source": "${data.grades}"
+              },
+              {
+                "type": "CheckboxGroup",
+                "name": "subjects",
+                "label": "${data.t_subjects}",
+                "required": false,
+                "data-source": "${data.subjects}"
+              },
+              {
+                "type": "Footer",
+                "label": "${data.t_finish}",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "grade": "${form.grade}",
+                    "subjects": "${form.subjects}",
+                    "form_rev": "7"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SUCCESS",
+      "title": "Registration / رجسٹریشن",
+      "terminal": true,
+      "data": {
+        "t_heading": {
+          "type": "string",
+          "__example__": "You’re registered"
+        },
+        "welcome_message": {
+          "type": "string",
+          "__example__": "Welcome, Ayesha! Tap Done and I’ll send your NIETE portal link in the chat."
+        },
+        "t_done": {
+          "type": "string",
+          "__example__": "Done"
+        },
+        "extension_message_response": {
+          "type": "object",
+          "properties": {
+            "params": {
+              "type": "object",
+              "properties": {
+                "registration_action": {
+                  "type": "string"
+                },
+                "flow_token": {
+                  "type": "string"
+                },
+                "full_name": {
+                  "type": "string"
+                },
+                "language": {
+                  "type": "string"
+                },
+                "school_linked": {
+                  "type": "string"
+                },
+                "identity": {
+                  "type": "string"
+                },
+                "created_school_id": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "__example__": {
+            "params": {
+              "registration_action": "complete",
+              "flow_token": "uuid:registration:1760000000000",
+              "full_name": "Ayesha Siddiqa",
+              "language": "ur",
+              "school_linked": "yes",
+              "identity": "none",
+              "created_school_id": ""
+            }
+          }
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextHeading",
+            "text": "${data.t_heading}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.welcome_message}"
+          },
+          {
+            "type": "Footer",
+            "label": "${data.t_done}",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "registration_action": "complete"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

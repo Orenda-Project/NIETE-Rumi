@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **A teacher can add her own school in the registration form** (Flow v7, bd-d2bdah), behind `school_create_in_flow` (off by
+  default; `school_create_in_flow_phones` for test numbers). Area and name search first, "my school isn't listed" up front,
+  EMIS optional, NFE yes / no / not sure stored as `schools.school_type`, a hard duplicate gate (similar name in the area,
+  same EMIS anywhere), a forwardable invite link (`JOIN <code>`, `/invite`) and a review queue with reversible merge
+  (internal API). Migration V1.10.19 is additive. See `docs/flows/registration-flow-v7.README.md`.
 - **FICO17 v6** observation rubric beside FICO V3, behind switches that are off by default (`fico_coach_rubric`,
   `fico_dc_rubric`, `OBSERVE_FICO17_V6_READY`). Coach visits reach v6 for grades 1-5 only. See `docs/fico17-v6.md`.
 - The six combined indicators (C3 C5 C7 D2 D3 D4) are coach-set and never carry a Digital Coach level. The DC reports

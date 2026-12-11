@@ -573,6 +573,19 @@ async function routeTextMessage(message, from, messageBody, user = null, turn = 
   turn.user = user;
   turn.lookupFailed = userLookupFailed;
 
+  // bd-d2bdah: "JOIN <code>" (a colleague's invite to her school) and /invite. Behind school_create_in_flow: switch off, or
+  // any other text, returns false and routing carries on exactly as before. After turn.user so the join has an account.
+  if (user?.id && messageBody && /^\s*(join\b|\/invite\s*$)/i.test(messageBody)) {
+    const SchoolInviteChat = require('../services/schools/school-invite.chat');
+    const language = user.preferred_language;
+    if (/^\s*\/invite\s*$/i.test(messageBody)
+      ? await SchoolInviteChat.handleInviteCommand({ user, phone: from, language })
+      : await SchoolInviteChat.tryJoinText({ user, phone: from, text: messageBody, language })) {
+      typingController.stop();
+      return;
+    }
+  }
+
   // STOP to the quiz reminder template (nudges/reminder-stop.js): after the quiz intercepts above, so a quiz's own
   // STOP wins. Only an exact STOP/«روکیں» does any I/O; switch absent or no template this week ⇒ false, as before.
   if (user?.id && messageBody && await require('../services/nudges/reminder-stop').handleReminderStop({ user, text: messageBody, to: from })) {

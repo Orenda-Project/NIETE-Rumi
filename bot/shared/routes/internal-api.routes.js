@@ -3534,4 +3534,7 @@ router.post('/coaching/observe/report/send', requireInternalKey, portalObserveRo
     ...(typeof b.note === 'string' ? { note: b.note } : {}), ...(typeof b.noteReason === 'string' ? { noteReason: b.noteReason } : {}),
   })));
 
+// bd-d2bdah: the review queue for schools teachers add (its own file; every route inside carries requireInternalKey).
+router.use('/schools', require('./school-review.routes'));
+
 module.exports = router;

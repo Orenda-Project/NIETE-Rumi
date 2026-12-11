@@ -800,6 +800,14 @@ app.post('/webhook', WebhookSignature.requireMetaSignature({ route: 'webhook', r
         if (await ConversationResume.handleResumeButton(user, from, buttonId)) return;
       }
 
+      // bd-d2bdah: the two buttons under "is this your school?" (a colleague's invite). false for any other id.
+      if (user && buttonId.startsWith('sjoin_')) {
+        const { getUserLanguage } = require('./shared/utils/language-cache');
+        let language;
+        try { language = await getUserLanguage(user.id); } catch (_) { language = undefined; }
+        if (await require('./shared/services/schools/school-invite.chat').handleJoinButton({ user, phone: from, buttonId, language })) return;
+      }
+
       // Queue #266 — "Continue on WhatsApp" (coach_app_wa:<kind>), the reply button that follows the app's button for a
       // coach on the portal's HITL switches (app-redirect 2h): a coach's tap starts today's WhatsApp /observe; anyone
       // else gets the app again, never the WhatsApp flow. false only for an id that is not this button.
