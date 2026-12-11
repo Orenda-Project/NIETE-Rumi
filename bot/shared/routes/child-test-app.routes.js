@@ -68,6 +68,17 @@ const ROUTES = {
     'taskId', 'itemId', 'mime', 'bytes', 'key'], 'sa-api.service'],
 };
 
+// a refusal names what it was about by these ids, each cut to 8 characters (never a name)
+const REFUSAL_IDS = ['sessionId', 'clientSessionId', 'drawId', 'visitId'];
+
+/** A refused call (4xx): its reason and its ids, so a save the phone keeps re-sending can be traced. */
+function logRefusal(path, code, result, args) {
+  const data = { route: path, http: code, status: result.status, reason: result.reason || 'none', userId: args.userId };
+  if (args.outcome) data.outcome = args.outcome;
+  for (const k of REFUSAL_IDS) if (args[k] != null) data[k] = String(args[k]).slice(0, 8);
+  logToFile('child_test.app.route_refused', data, 'warn');
+}
+
 function createChildTestAppRouter({ deps } = {}) {
   const router = express.Router();
   router.use(requireInternalKey);
@@ -82,6 +93,7 @@ function createChildTestAppRouter({ deps } = {}) {
         const result = (await Svc[fn](args, deps)) || { status: 'error' };
         const code = HTTP[result.status] || 500;
         if (code >= 500) logError('child_test.app.route_failed', { route: path, userId: args.userId, reason: result.reason });
+        else if (code >= 400) logRefusal(path, code, result, args);
         return res.status(code).json({ success: code < 400, ...result });
       } catch (error) {
         logError('child_test.app.route_threw', { route: path, userId: args.userId, error: error && error.message });
