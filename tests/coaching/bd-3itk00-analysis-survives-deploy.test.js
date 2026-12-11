@@ -20,6 +20,7 @@
  * The real processAnalysis, with only the network boundaries doubled (same harness as bd-pw1ccr.11).
  */
 
+jest.mock('../../bot/shared/services/coaching/frameworks/fico17-v6/shadow', () => require('./_helpers/no-v6-shadow')); // bd-zjj69d: not about the rubric; see _helpers/no-v6-shadow.js
 const mockUpdates = [];
 jest.mock('../../bot/shared/config/supabase', () => {
   const builder = {

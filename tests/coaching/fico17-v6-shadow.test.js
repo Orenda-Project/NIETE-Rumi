@@ -117,67 +117,25 @@ async function runWith(dc) {
   return global.__PERSISTED;
 }
 
-describe('DC rubric switch on the self-recording pipeline', () => {
-  test("'v3' (default): no v6 call, and analysis_data is exactly today's", async () => {
-    const off = await runWith('v3');
-    expect(v6Calls()).toHaveLength(0);
-    expect(off.shadow).toBeUndefined();
-    expect(off.framework).toBe('fico');
-    expect(Object.keys(off)).not.toContain('shadow');
-    expect(off.domains.high_leverage_practices.indicators[0]).toEqual({ id: 'C1', score: 2 });
-  });
-
-  test('default off costs no extra lookup: no region read when no switch value is set', async () => {
-    const sw = require('../../bot/shared/services/coaching/fico-rubric-switch');
-    sw.regionOfUser.mockClear();
-    sw.dcRubric.mockClear();
-    await runWith('v3');
-    expect(sw.regionOfUser).not.toHaveBeenCalled();
-    expect(sw.dcRubric).not.toHaveBeenCalled();
-  });
-
-  test("'shadow': v6 stored under analysis_data.shadow.fico17_v6, stamped; V3 unchanged", async () => {
-    const off = JSON.parse(JSON.stringify(await runWith('v3')));
-    const on = await runWith('shadow');
+describe('DC rubric switch on the self-recording pipeline (bd-zjj69d: the switch can no longer choose V3)', () => {
+  test.each(['v3', 'shadow', undefined, 'v6'])("switch %p: a v6 call is made, and the report is the v6 one", async (mode) => {
+    const on = await runWith(mode);
     expect(v6Calls()).toHaveLength(1);
-    const s = on.shadow.fico17_v6;
-    expect(s.status).toBe('ok');
-    expect(s.rubric).toBe('fico17_v6');
-    // Queue #282: a self-recording is read with the 11-only prompt, whatever the mode.
-    expect(s.prompt_version).toBe(require('../../bot/shared/services/coaching/frameworks/fico17-v6-framework').DC11_PROMPT_VERSION);
-    expect(s.indicator_set).toBe('dc11');
-    expect(s.combined_evidence).toBeUndefined();
-    expect(s.levels.C1.result).toBe(3);
-    expect(s.scores.overall_max_marks).toBe(44);
-    const { shadow, ...v3Only } = on;
-    expect(JSON.parse(JSON.stringify(v3Only))).toEqual(off);
-    // the v6 call never carries the classroom photos
-    const meta = v6Calls()[0][1];
-    expect(meta.photo).toBeUndefined();
-  });
-
-  test("'v6': an ok read moves the report to v6 (bd-ra8xu.52), the read still stored, V3 kept under v3_fico", async () => {
-    const off = JSON.parse(JSON.stringify(await runWith('v3')));
-    const on = await runWith('v6');
+    expect(on.framework).toBe('fico17_v6');
     expect(on.shadow.fico17_v6.status).toBe('ok');
     expect(on.shadow.fico17_v6.mode).toBe('v6');
-    // operator 14 Nov ~01:10 ("Yes", Qurat's DC report on v6): the report's analysis is v6; fico17-v6-dc-report-on-v6.test.js
-    expect(on.framework).toBe('fico17_v6');
-    expect(on.scores.rubric).toBe('fico17_v6');
-    expect(JSON.parse(JSON.stringify(on.v3_fico.scores))).toEqual(off.scores);
+    expect(on.v3_fico).toBeDefined();
+    // the v6 call never carries the classroom photos
+    expect(v6Calls()[0][1].photo).toBeUndefined();
   });
 
-  test('a v6 failure leaves V3 intact and records the failure, never a default level', async () => {
+  test('a v6 failure is never a V3 report: V6_NOT_OK, nothing written (bd-ss99is, bd-zjj69d)', async () => {
     global.__V6_FAIL = true;
-    const off = JSON.parse(JSON.stringify(await runWith('v3')));
-    const on = await runWith('shadow');
-    expect(on.shadow.fico17_v6.status).toBe('failed');
-    expect(on.shadow.fico17_v6.levels).toBeUndefined();
-    const { shadow, ...v3Only } = on;
-    expect(JSON.parse(JSON.stringify(v3Only))).toEqual(off);
+    await expect(runWith('v6')).rejects.toMatchObject({ code: 'V6_NOT_OK' });
+    expect(global.__PERSISTED).toBeUndefined();
   });
 
-  test('a coach visit (leader_observation) is never shadow-scored by the DC switch', async () => {
+  test('a coach visit (leader_observation) is never scored by the DC rubric', async () => {
     global.__SESSION.observation_type = 'leader_observation';
     jest.doMock('../../bot/shared/services/observe/observe-draft.service', () => ({ onAnalysisReady: jest.fn(() => Promise.resolve()) }));
     global.__DC = 'shadow';

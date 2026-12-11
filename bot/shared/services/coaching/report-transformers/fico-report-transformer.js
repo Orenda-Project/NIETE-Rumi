@@ -23,6 +23,7 @@
  */
 
 const ficoFramework = require('../frameworks/fico-framework');
+const { visibleIndicators } = require('../frameworks/fico-v3-retired-rows');
 const { formatDate, extractFidelity, buildPartialNote } = require('./_shared');
 const { coachRoleLabelForRegion } = require('../../../config/region-config');
 
@@ -62,7 +63,8 @@ function transformFICOToReportData(session, teacherName, analysis) {
       title: SECTION_TITLES[sectionKey] || sectionDef.displayName,
       score: section.domain_score || 0,
       maxScore: section.domain_max || (sectionDef.indicatorCount * SCALE_MAX),
-      criteria: (section.indicators || []).filter((ind) => !(v6 && ind && ind.applicable === false)).map(ind => ({
+      // bd-zjj69d: the retired V3 rows (C10, B7, B8) are not printed on a stored V3 report; stored totals stay.
+      criteria: visibleIndicators(analysis, sectionKey, section.indicators).filter((ind) => !(v6 && ind && ind.applicable === false)).map(ind => ({
         // Prepend the FICO indicator code (B1, C2, D3, F8…) so trainers can
         // cross-reference the printed rubric.
         name: ind.id ? `${ind.id} ${ind.name}` : ind.name,
