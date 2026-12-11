@@ -1,0 +1,2 @@
+{"ts":"2026-12-11T05:48:40Z","hook":"post-commit","event":"armed","switch":"","detail":"features=coaching,observe spec_sync=true","sha":"8ec549bd9d06","branch":"bd-n9p6w1.2-67680","user":""}
+{"ts":"2026-12-11T05:49:03Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: coaching,observe owe their Gherkin","sha":"8ec549bd9d06","branch":"bd-n9p6w1.2-67680","user":""}
