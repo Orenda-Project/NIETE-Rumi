@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import { coach } from "../../services/api";
-import type { CoachTeacher, CoachVisit, LastVisit } from "../types";
+import type { CoachTeacher, CoachVisit, LastVisit, VisitBrief } from "../types";
 import type { FeatureCounts } from "../card/types";
 import { observationPath, REPORTS_PATH, type ObservationScreen } from "../reports/paths";
 
@@ -47,6 +47,12 @@ export interface ObserveRoutes {
   visitActions: boolean;
   /** bd-33wxxi.9.3 — the visit page's own read, when it needs more than loadVisit. Absent: loadVisit. */
   loadVisitPage?: (id: string) => Promise<VisitPageData>;
+  /**
+   * bd-jphyet (queue #474) — the pre-visit brief for the teacher on the visit page. The coach app has it (the WhatsApp
+   * Flow's BRIEF, now that coaches are app-only). Absent: no brief card (the principal app, for now: she still has it on
+   * WhatsApp /observe).
+   */
+  loadBrief?: (teacherExtId: string, schoolExtId?: string | null) => Promise<VisitBrief>;
   /** bd-33wxxi.9.3 — where the visit page's Back goes (the coach: her schedule, or Observe's pick when opened from there). */
   visitBack: (fromObserve: boolean) => string;
   record: (id: string) => string;
@@ -69,6 +75,7 @@ export const COACH_OBSERVE_ROUTES: ObserveRoutes = {
   loadVisit: (id) => coach.getVisit(id),
   visit: (id) => `/portal/coach/visit/${id}`,
   visitActions: true,
+  loadBrief: (teacher, school) => coach.getBrief(teacher, school).then((r) => r.brief),
   visitBack: (fromObserve) => (fromObserve ? "/portal/coach/observe/pick" : "/portal/coach/schedule"),
   record: (id) => `/portal/coach/visit/${id}/record`,
   attach: (id) => `/portal/coach/visit/${id}/attach`,
