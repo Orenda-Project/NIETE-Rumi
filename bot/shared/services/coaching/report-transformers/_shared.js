@@ -72,7 +72,10 @@ function extractFidelity(analysis) {
   const lp = analysis.lp_fidelity;
   if (lp && lp.status) {
     if (lp.recording_unusable || (lp.status === 'ok' && lp.fidelity_pct == null)) {
-      return { score: null, maxScore: 100, note: 'Lesson-plan fidelity was not assessed from this recording.', commentary: '', phaseBar: [], perAction: [], strengths: [], gaps: [] };
+      const note = lp.unusable_guard === 'plan_incomplete'
+        ? 'Lesson-plan fidelity was not assessed: the plan shared covers only part of the lesson.'
+        : 'Lesson-plan fidelity was not assessed from this recording.';
+      return { score: null, maxScore: 100, note, commentary: '', phaseBar: [], perAction: [], strengths: [], gaps: [] };
     }
     if (lp.status === 'ok') return buildLpFidelitySection(lp);
     return null; // lp_absent / fidelity_unavailable → no fidelity block
