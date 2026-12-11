@@ -24,8 +24,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # (bd-2wgr3d.22.1): the app link is the only on/off.
 
   # @T973 was @T1178 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T973 @quiz @config-gated @wip @draft @P1
+  @T973 @quiz @config-gated @P1
   Scenario: "Create Quick Quiz" on a Digital Coach report makes the quiz for that lesson, not a list of past sessions
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given app_settings "quiz_teacher_home_one_lesson" is true
     And I am a registered teacher on the portal, on the ready report of a lesson I recorded ("Plants")
     When I tap "Create Quick Quiz" (Urdu «فوری جانچ بنائیں»)
@@ -39,16 +40,18 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # lesson shows at once. Unit: bot/tests/first-touch/teacher-home.one-lesson.test.js, teacher-home.page-run.test.js.
 
   # @T974 was @T1179 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T974 @quiz @config-gated @wip @draft @P2
+  @T974 @quiz @config-gated @P2
   Scenario: With the one-lesson switch off, the report's "Create Quick Quiz" opens the quiz home as before
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given app_settings "quiz_teacher_home_one_lesson" is false
     And I am a registered teacher on the portal, on the ready report of a lesson I recorded
     When I tap "Create Quick Quiz"
     Then my quiz home opens with its list of my lessons, exactly as before, and no quiz is started on its own
 
   # @T975 was @T1180 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T975 @quiz @config-gated @wip @draft @P2
+  @T975 @quiz @config-gated @P2
   Scenario: A quiz-home link carrying another teacher's lesson makes nothing
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given app_settings "quiz_teacher_home_one_lesson" is true
     And my quiz-home link carries the id of a lesson another teacher recorded
     When the page opens
@@ -77,8 +80,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # be made: "Quiz this" asks that when tapped. Every read logs teacher_home.lesson_title {named, ms, reads}.
 
   # @T945 was @T1244 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T945 @e2e @quiz @copy @wip @draft @P2
+  @T945 @e2e @quiz @copy @P2
   Scenario: The quiz message I send again from my quiz home is in one language, the quiz's
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given the NIETE bot chat is open, my quiz home is in Urdu, and I made a quiz in English
     When I send that quiz again to my class from my quiz home, or tap its one-tap link from a WhatsApp message
     Then the whole message my class reads is in English, including its last line "Any day: send “quiz” to this number"
@@ -89,8 +93,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # message's language").
 
   # @T996 was @T1177 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T996 @web @quiz @config-gated @wip @draft @P1
+  @T996 @web @quiz @config-gated @P1
   Scenario: With web_quiz_practice_play on, a registered teacher who taps "I want to play" plays the class's grade
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given app_settings "web_quiz_practice_play" is true
     And I am a registered teacher
     When I send "quiz", open the link and tap "I want to play"
@@ -124,8 +129,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
   # on the mock lane. Executed with the bot route and the portal wired together in
   # tests/qfix-offers/report-page-make.test.js (describes 'failure words', 'a closed quiz is shown as closed',
   # 'the edit form and an Urdu quiz on an English page').
-  @T113 @e2e @quiz @web @config-gated @wip @draft @P1
+  @T113 @e2e @quiz @web @config-gated @P1
   Scenario: When making my quiz in the page fails for a fault on our side, I can try again
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given I tapped "Make a quiz" in the page my coaching report opens
     And making it failed because the model or a check on its answers failed
     When I open the page again
@@ -140,8 +146,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # moves the row back to held only while its status is unchanged, queues quiz_offer {page, remakes}, and
     # processOffer carries page_remakes onto the revived row. Event transcript_quiz.page_make_tap {retry: true}.
 
-  @T114 @e2e @quiz @web @config-gated @wip @draft @negative @P1
+  @T114 @e2e @quiz @web @config-gated @negative @P1
   Scenario: After two more tries, or when the lesson itself is the reason, the page offers no "Try again"
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given I made my quiz in the page and it failed for a fault on our side after I had already tried again twice
     When I open the page
     Then it says it tried a few times and could not make a quiz from this lesson
@@ -152,8 +159,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # capped: meta.page_remakes >= 2, the /quiz door as for a lesson cause (bd-kjpdq1). Lesson causes (subject_not_allowed, transcript too short, ...) keep
     # qfix_offers_cq_failed_subject / qfix_offers_cq_failed and the /quiz door.
 
-  @T115 @e2e @quiz @web @config-gated @wip @draft @P2
+  @T115 @e2e @quiz @web @config-gated @P2
   Scenario: A quiz whose children's code has closed is shown as closed, with its questions and PDF kept
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given I made a quiz in the page and its children's code has since been switched off or has expired
     When I open the page
     Then it says the quiz is now closed to children and its questions are below
@@ -164,8 +172,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # stateOf ready + quiz_share_codes.active false or expires_at past -> closed: true; /cq/:t/try 404s when closed.
     # A failed read of the code counts as open, as before.
 
-  @T116 @e2e @quiz @web @config-gated @wip @draft @P3
+  @T116 @e2e @quiz @web @config-gated @P3
   Scenario: An Urdu quiz on an English page reads in Nastaliq, and each answer row is one large tap target
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given my page is in English and the quiz I made is in Urdu
     When I open the quiz's questions, or its edit form
     Then the class message and the questions are marked as Urdu and shown in Nastaliq
@@ -223,8 +232,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And on an English quiz's table or league shown in Urdu, the class label is in Urdu words and digits, the league's Play stays on screen at the bottom, and every chip and fold row is at least 48 px
     # wq.js warmBoard/boardGet/moveLine; T.movedUp/movedNow/samePlace. unit: dashboard/tests/web-quiz-class-doors.service.test.js. @wip.
 
-  @T195 @api @quiz @web @wip @draft @P1
+  @T195 @api @quiz @web @P1
   Scenario: The things a child counts or matches on my web quiz are colour pictures
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given my quiz asks "How many apples are in the picture?" with a drawing of 12 apples
     When a child plays it on the web page
     Then the apples are drawn as colour pictures a child can count on a small phone
@@ -232,16 +242,18 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And a row the question coloured on purpose ("the red row and the blue row") keeps its colour
     # web-quiz-figure draw() withColour -> vendor pictogram withPainter + pictures/color_glyphs.json (Fluent Emoji Flat, MIT). Unit: bot/tests/quiz/web-quiz/web-quiz-pictures.test.js. @wip.
 
-  @T196 @api @quiz @web @wip @draft @P1
+  @T196 @api @quiz @web @P1
   Scenario: A picture question whose options are emoji shows big picture tiles on my web quiz
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given my quiz asks "Look at the pictures. Which one is a LEAF?" with the options 🌸 🍃 🌰 🥕
     When a child plays it on the web page, in English or in Urdu
     Then each option is a large colour picture tile, with no word under it that gives the answer away
     And options that are signs such as "=", "<" and ">" stay as they are
     # web-quiz.service questionPayload (pictures.emojiNoun -> pic {kind:pictogram, unnamed}). Unit: bot/tests/quiz/web-quiz/web-quiz-pictures.test.js. @wip.
 
-  @T197 @api @quiz @web @wip @draft @P1
+  @T197 @api @quiz @web @P1
   Scenario: A question with picture options does not show the options twice on my web quiz
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given my video quiz has a question whose two options are pictures
     And on WhatsApp the child also gets one collage of both pictures with their words written in
     When a child plays it on the web page
@@ -249,8 +261,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And a question that has its own picture to compare with ("Which picture goes with this one?") still shows that picture
     # web-quiz.service questionImageOf (grid never the question picture when option_images exist). Unit: bot/tests/quiz/web-quiz/web-quiz-pictures.test.js. @wip.
 
-  @T198 @api @quiz @web @wip @draft @P2
+  @T198 @api @quiz @web @P2
   Scenario: Pictures on my web quiz are big enough on a small phone
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given my quiz has a one-bar fraction picture and a picture question with three options
     When a child plays it on a phone 360 pixels wide
     Then the fraction bar is drawn tall enough to count its parts
@@ -258,8 +271,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And the button that makes a picture bigger is a small icon at the side of the picture, never covering it
     # web-quiz-figure forPage (fraction_bar barHeight); wq.js figureHtml zoom icon, wq.css .wq-pgrid odd tile. Unit: web-quiz-pictures.test.js, dashboard/tests/web-quiz-page-pictures.service.test.js. @wip.
 
-  @T228 @api @quiz @web @wip @draft @P1
+  @T228 @api @quiz @web @P1
   Scenario: Picture options that look almost the same are shown close up on my web quiz
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given my video quiz asks "Which picture goes with this one?" with three pictures of the same grey bin
     And the bins differ only in what is piled on top: glass, food scraps, plastic bags
     When a child plays it on a phone 360 pixels wide
@@ -267,15 +281,17 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And pictures that differ as wholes, and a question about size or how many, are shown whole
     # web-quiz-picture-zoom differenceBox/zoomFor/crop; web-quiz.service questionPayload (&z=1) + media(z); wq.js picHtml img.wq-z. Unit: bot/tests/quiz/web-quiz/web-quiz-picture-zoom.test.js, dashboard/tests/web-quiz-page-pictures.service.test.js. @wip.
 
-  @T199 @api @quiz @web @wip @draft @P2
+  @T199 @api @quiz @web @P2
   Scenario: Pictures on my web quiz wear my organisation's colours
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given my organisation's web quiz is set to its own brand colours
     When a child plays a question with a drawn picture, such as a fraction bar or a clock
     Then the picture's main colour and its lines use the brand's colours, and the marks for right and not yet keep their usual colours
     # wq.css .wq-svg svg (--amber/--amber-soft/--navy -> --brand/--brand-l/--brand-ink, !important over the inline palette). Unit: dashboard/tests/web-quiz-page-figure-theme.service.test.js. @wip.
 
-  @T201 @api @quiz @web @wip @draft @P2
+  @T201 @api @quiz @web @P2
   Scenario: Graphs and place-value blocks on my web quiz are big enough for a child to read on a phone
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a quiz question with a drawn graph or a place-value mat of hundreds, tens and ones blocks
     When a child plays it on the web page on a phone
     Then the graph's numbers and labels are big enough to read without zooming
@@ -283,8 +299,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And the WhatsApp picture and the lesson plan drawing stay as they were
     # web-quiz-figure forPage (graph width 380; base_ten blocks stack:true, vendor SYNC.md 3.32), draw() falls back to the stored spec. Unit: bot/tests/quiz/web-quiz/web-quiz-figure-phone.test.js. @wip.
 
-  @T202 @api @quiz @web @wip @draft @P1
+  @T202 @api @quiz @web @P1
   Scenario: A matching question on my web quiz lets the child join each pair
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a quiz question that asks the child to match animals to their sounds, written for WhatsApp with answers like "A-1, B-2, C-3"
     When a child plays it on the web page
     Then the child sees each animal's picture with its letter and taps it, then taps its sound
@@ -292,8 +309,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And the WhatsApp quiz still asks it with the lettered picture and the coded answers
     # web-quiz-figure matchItem (decodes the coded options + key from media.figure match); web-quiz-items webOf fallback (E2 + grader); figureFor null for it; wq.js left tile picture. Unit: bot/tests/quiz/web-quiz/web-quiz-match-codes.test.js, dashboard/tests/web-quiz-page-match-pictures.service.test.js. @wip.
 
-  @T240 @api @quiz @web @wip @draft @P2
+  @T240 @api @quiz @web @P2
   Scenario: English words inside my Urdu web quiz keep normal spacing
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given an Urdu quiz whose "more videos" list has an English lesson title like "Life Cycle of a Hen"
     When a child opens the list, or types their name in English letters in the Urdu name box
     Then the English words sit at their usual distance apart, with no wide gaps between them
@@ -308,8 +326,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     Then the roll number keys, the typed number and every count and score use the digits 0-9, as the register does
     # wq.js digitsFor() returns 0-9 on every page (it was the only screen with Urdu digits). Unit: dashboard/tests/web-quiz-roll.service.test.js. @wip.
 
-  @T242 @api @quiz @web @wip @draft @P1
+  @T242 @api @quiz @web @P1
   Scenario: My Urdu web quiz names a child the same way on every screen
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given an Urdu quiz for a class whose list has the child's name in Urdu as well as in English letters
     When the child confirms who they are, finishes, and opens the class league
     Then "Are you...?", the scorecard, the league and a friend's challenge all show the Urdu spelling from the list
@@ -317,8 +336,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # web-quiz.service shownNames (Roster.displayName: student_name_urdu on an Urdu quiz) on the session child (start + resume), E5 card, E6 rows, challengeOf. Unit: bot/tests/quiz/web-quiz/web-quiz-urdu-name.test.js. @wip.
 
   # @T990 was @T108 (duplicate of @T108 (line 1860 keeps it)); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T990 @api @quiz @web @wip @draft @P1
+  @T990 @api @quiz @web @P1
   Scenario: A child plays picture, listen, order and match questions on the web
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a web quiz whose questions carry web items
     When the page loads the quiz
     Then each question shows its type, its own options (pictures with spoken names where it has them) and what the voice reads
@@ -327,8 +347,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     Then the answer is right only in that order, and the review shows the order
     # web-quiz.service questionPayload (WebItems.webPayload), recordAnswers (WebItems.isCorrect), finishSession (keyFor). @wip.
 
-  @T178 @api @quiz @web @wip @draft @P2
+  @T178 @api @quiz @web @P2
   Scenario: Jugnu comes alive only at the moments that matter, so a child's data goes on the quiz
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a web quiz open on a child's phone
     When the landing hello, the child's first right answer or the results celebration appears
     Then Jugnu's still pose shows at once and a short looping animation of that pose takes over about a second later
@@ -345,8 +366,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # Unit: dashboard/tests/web-quiz-mascot.service.test.js, dashboard/tests/web-quiz-page-mascot-diet.service.test.js. @wip.
 
   # @T992 was @T202 (duplicate of @T202 (line 2034 keeps it)); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T992 @api @quiz @web @wip @draft @P1
+  @T992 @api @quiz @web @P1
   Scenario: No Urdu line sits on another on any quiz screen
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a web quiz in Urdu with long questions, numbers, fractions and English words in its questions and reasons
     When the child plays it to the end on a small phone and on a large phone
     Then no line of Urdu touches the line above or below it, and no letter, badge or animal spills out of its button, chip or card
@@ -354,8 +376,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # wq.css html[lang=ur] rules (word-spacing on body and buttons, line-heights, emoji/icon line boxes, feedback width).
     # Unit: dashboard/tests/web-quiz-urdu-font.service.test.js; screen-by-screen measure in the PR. @wip.
 
-  @T161 @api @quiz @web @wip @draft @P2
+  @T161 @api @quiz @web @P2
   Scenario: A tap anywhere on the lesson video starts it, and a video with no poster is not a dark box
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a web quiz with a lesson video
     When the child sees the video screen
     Then the video box shows Jugnu and a big play button when the video has no poster, or the poster when it has one
@@ -363,8 +386,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     Then the video starts, the cover goes away and the video's own controls take over
     # wq.js video() .wq-vcover. Unit: dashboard/tests/web-quiz-page-video.service.test.js. @wip.
 
-  @T190 @api @quiz @web @wip @draft @P1
+  @T190 @api @quiz @web @P1
   Scenario: The phone's Back button inside WhatsApp's browser never throws a child out of the quiz by accident
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a child is playing the web quiz in WhatsApp's in-app browser
     When the child presses Back on a side screen (who is playing, the share screen, the league table, history, today)
     Then the page goes back to the screen the child came from
@@ -373,8 +397,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And on the landing, the results and the scorecard Back leaves the page as before
     # wq.js navArm/navBack (one history entry, added on a tap). Unit: dashboard/tests/web-quiz-page-inapp.service.test.js. @wip.
 
-  @T191 @api @quiz @web @wip @draft @P1
+  @T191 @api @quiz @web @P1
   Scenario: Sharing the scorecard to the class group keeps classmates in the teacher's report
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a child has finished the web quiz and sees the scorecard in a browser with no share menu
     When the child taps "Share to class group"
     Then WhatsApp opens with the score line and the CLASS link, in the same view
@@ -382,16 +407,18 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     Then WhatsApp opens with the child's own challenge link, and "Copy the message" is there if WhatsApp does not open
     # wq.js card() classUrl vs chalUrl. Unit: dashboard/tests/web-quiz-page-inapp.service.test.js. @wip.
 
-  @T192 @api @quiz @web @wip @draft @P2
+  @T192 @api @quiz @web @P2
   Scenario: A reload in the middle of the lesson video carries on where it was
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a child is watching the lesson video on the web quiz
     When the page reloads (or the child comes back to the link)
     Then "Continue" takes the child back to the video at the point it reached, with no name to pick again
     And a video the child skipped or finished does not come back; the questions do
     # wq.js video() S.vt/S.vdone + resume(). Unit: dashboard/tests/web-quiz-page-inapp.service.test.js. @wip.
 
-  @T193 @api @quiz @web @wip @draft @P1
+  @T193 @api @quiz @web @P1
   Scenario: After the quiz, a child watches another lesson video and takes its quiz without leaving the page
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a child has finished a web quiz whose class has a grade
     When the child taps "Watch another video" on the results, the scorecard or the "today" screen
     Then the page lists up to 8 lessons of the class's grade, the quiz's subject first, each with its title, minutes and size, a poster or a subject picture, and "Done" on lessons the child already finished
@@ -403,8 +430,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # Unit: bot/tests/quiz/web-quiz/web-quiz-videos.test.js, dashboard/tests/web-quiz-page-more.service.test.js.
 
   # Web lane: web-quiz-child-page @WQ052 (teacher.cjs) and @WQ047 (identity.cjs). Driven by .claude/qa/web/features/web-quiz-child-page.cjs.
-  @T211 @api @quiz @web @wip @draft @P2
+  @T211 @api @quiz @web @P2
   Scenario: A child's practice round never shows a score the class league does not keep
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a child already finished my quiz once
     When the child plays it again, on this phone or another, and finishes
     Then the child's card says it is a practice round and shows the first score, which is the one my report and the league keep
@@ -413,8 +441,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
 
   # ── Training on the web, opened from WhatsApp (/t/<token>) ────────────────────────────────────────────────────────
 
-  @T248 @e2e @web @config-gated @wip @draft @P1
+  @T248 @e2e @web @config-gated @P1
   Scenario: With web training on for me, Training opens the portal's training pages inside WhatsApp
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given app_settings "web_training_enabled" is true and "web_training_teachers" lists me or is "all"
     When I open Teacher Training from the menu or with /training
     Then I get the "training_open_v1" template in my language, with an "Open training" button, instead of the Flow
@@ -427,8 +456,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # Unit: tests/training/web-training-link.test.js, tests/training/web-training-portal-link.test.js,
     # portal PortalLayout.trainingLink.test.tsx. Log: web_link.open (area, ua, x-requested-with, iab). @wip.
 
-  @T250 @e2e @web @negative @wip @draft @P2
+  @T250 @e2e @web @negative @P2
   Scenario: An expired or altered training link starts nothing and tells me how to get a new one
+    # Verified on web (2026-12-11, run 20261211-102357-training-portal, commit a25a873) — promoted by promote-auto
     Given a training link older than 24 hours, or one that was altered
     When I open it
     Then no portal session is started
