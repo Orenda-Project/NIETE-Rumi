@@ -511,7 +511,7 @@ Feature: Teacher lesson plans
     Given portal_lp_own_shelf is on for demo teacher 03000000939 and lp_own_library_rule is unset
     And a teacher's own plan on a chapter's lesson passed the AI reviewer and nobody has approved or rejected it
     When she opens that chapter's lesson plans
-    Then "Made by a teacher" lists the plan by its lesson, never by who made it
+    Then the plan is listed under "Made by a teacher" by its lesson, never by who made it
 
   @SHF01 @config-gated
   Scenario: A reviewer approves an AI-passed plan, and it appears under "Made by a teacher"
@@ -540,7 +540,7 @@ Feature: Teacher lesson plans
   Scenario: Someone not listed cannot reach the check
     Given portal_lp_own_reviewers does not list demo teacher 03000000911
     When she opens /portal/teacher/lessons/check
-    Then she lands on Lesson Plans, and the review API answers 404
+    Then she is redirected to Lesson Plans, and the review API answers status 404
 
   # bd-zrdvmi.21 (18 Nov) — ICT Feedback sheet, GB tab rows 2-3 (14 Nov, portal).
   @GBS01 @draft @config-gated @obsolete
@@ -590,7 +590,7 @@ Feature: Teacher lesson plans
   Scenario: A shelf plan or a ready-made plan has no rating card
     Given the teacher app v2 and "portal_lp_make_own" are on for her
     When she opens a ready-made plan, or another teacher's plan from the shelf
-    Then no "How good was this plan?" card is shown
+    Then none of them shows a "How good was this plan?" card
 
   # bd-snkn32.2 (q462, 30 Nov) — a tester asked how to change her plan from the plan itself: "Change this plan" existed but
   # went away once the section cards loaded. Component proof: OwnSections.test.tsx ("keeps Change this plan first").
@@ -609,7 +609,7 @@ Feature: Teacher lesson plans
   Scenario: Her own plan reopened from Recent or a lesson row still offers "Change this plan"
     Given the teacher app v2 and "portal_lp_make_own" are on for her
     And she has a finished plan of her own with 1 change left
-    When she opens it from Recent Lesson Plans, or from its lesson's row
+    When she taps it in Recent Lesson Plans, or in its lesson's row
     Then the viewer shows "Change this plan (1 left)"
     When she opens an ordinary ready-made plan the same way
     Then no "Change this plan" is shown
@@ -790,7 +790,7 @@ Feature: Teacher lesson plans
   @GOAL11 @draft @config-gated
   Scenario: A goal plan says it is being checked, and opens with her goal at the top
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
-    When she makes a plan from a Grade 3 Maths learning goal
+    When she picks a Grade 3 Maths learning goal and makes a plan from it
     Then the Preparing page says "Checking it matches your goal…"
     And when it is ready the plan opens with her official goal at the top
 
@@ -799,7 +799,7 @@ Feature: Teacher lesson plans
     Given a goal plan whose check found problems the one fix did not clear
     When the Preparing page learns it failed with OWN_GOAL_UNSURE
     Then she sees "We could not make a plan we are sure of for this goal." with "Select another goal" and "From a textbook chapter"
-    And there is no "Try again"
+    And nothing on the page offers "Try again"
 
   # bd-m8zwt1.1 (queue #164 testing): every grades 1-5 goal plan whose first check failed crashed on its one fix
   # ("k5EditMessages: unknown part undefined") and ended "Couldn't make it". Pinned by tests/lp612/own-goal-k5-fix.test.js.
@@ -807,7 +807,7 @@ Feature: Teacher lesson plans
   Scenario: A grades 1-5 goal plan the check asks to fix gets its one fix, and ends ready or with the calm refusal
     Given a Grade 3 Maths goal plan whose first goal check found a problem
     When the worker makes its one fix
-    Then the plan ends ready with her goal at the top, or with "We could not make a plan we are sure of for this goal."
+    Then the plan's status ends ready with her goal at the top, or with "We could not make a plan we are sure of for this goal."
     And she never sees "Couldn't make it" for that reason
 
   # bd-snkn32.58.9 (queue #365): live 24-26 Nov, 15 of 35 goal plans refused. A formal-letter goal was written over the
@@ -837,7 +837,7 @@ Feature: Teacher lesson plans
   @GOAL19 @draft @config-gated
   Scenario: A Grade 3 Maths subtraction goal is not refused over a small tip
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
-    When she makes a plan from the Grade 3 Maths goal "Subtract up to 4-digit numbers with and without regrouping in written form."
+    When she picks and makes a plan from the Grade 3 Maths goal "Subtract up to 4-digit numbers with and without regrouping in written form."
     Then the plan opens with her goal at the top and teaches subtraction
     And she does not see "We could not make a plan we are sure of for this goal."
 
@@ -847,15 +847,15 @@ Feature: Teacher lesson plans
   Scenario: A Grade 4 Urdu goal plan that says the board is not there is not refused for using a board
     Given the teacher app v2, "portal_lp_make_own" and "portal_lp_own_goal_start" are on for her
     And she has not ticked Board in her resources
-    When she makes a plan from the Grade 4 Urdu goal about hard everyday words
+    When she picks the Grade 4 Urdu goal about hard everyday words and makes a plan from it
     Then the plan opens with her goal at the top
     And she does not see "لیسن پلان بار بار بورڈ استعمال کرتا رہا۔"
 
   # bd-m8zwt1.2: the check screen printed the subject KEY from the class picker ("Grade 3 · math").
   @GOAL14 @draft @config-gated
   Scenario: Make my own's check screen names the subject, not its key
-    Given the demo teacher picks Grade 3 Maths and a learning goal
-    When she reaches "Your plan"
+    Given the demo teacher is in Make my own
+    When she picks Grade 3 Maths and a learning goal and reaches "Your plan"
     Then the line under her goal reads "Grade 3 · Math", never "math"
     And in Urdu it reads "ریاضی"
 
@@ -1217,5 +1217,5 @@ Feature: Teacher lesson plans
   @LPF03 @draft @config-gated @negative
   Scenario: With portal_lp_fln_picker off the lesson plan pages look exactly as before
     Given portal_lp_fln_picker does not list the demo teacher
-    When they open /portal/teacher/lessons/new
+    When they open /portal/teacher/lessons/new and tap "Select grade and subject"
     Then the Reading Hour & Numeracy band shows under the picker and the picker has no FLN subjects
