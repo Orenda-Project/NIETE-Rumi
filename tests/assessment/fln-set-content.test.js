@@ -64,4 +64,8 @@ describe('shipped FLN data', () => {
     const bare = /(^|[^\u0600-\u06FF])[\u0600-\u06FF]ھ: جیسے /;
     for (const f of files.filter((x) => x.lang === 'ur')) expect([f.name, bare.test(JSON.stringify(f.data))]).toEqual([f.name, false]);
   });
+  test('shopkeeper is spelt one way in every set: دکاندار, never دکان دار', () => {
+    // A child who meets two spellings across forms is marked on the spelling, not the reading.
+    for (const f of files) expect([f.name, JSON.stringify(f.data).includes('دکان دار')]).toEqual([f.name, false]);
+  });
 });
