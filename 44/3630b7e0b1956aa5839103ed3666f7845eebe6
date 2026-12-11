@@ -2,3 +2,4 @@
 {"ts":"2026-12-11T11:54:39Z","hook":"e2e-autorun","event":"cleared-undeclared","switch":"","detail":"git-443630b7e0b1","sha":"443630b7e0b1","branch":"bd-kbo9h0.31.35-c","user":"Mah Noor"}
 {"ts":"2026-12-11T11:55:29Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=portal-smoke spec_sync=true","sha":"443630b7e0b1","branch":"bd-kbo9h0.31.35-c","user":"Mah Noor"}
 {"ts":"2026-12-11T11:55:36Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"portal-smoke=none-needed (spec-only tag change: one scenario loses @wip/@draft after passing on the web lane)","sha":"443630b7e0b1","branch":"bd-kbo9h0.31.35-c","user":"Mah Noor"}
+{"ts":"2026-12-11T11:55:53Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"a467cdad-ee1f-461b-a476-d7dc0fae6751","sha":"443630b7e0b1","branch":"bd-kbo9h0.31.35-c","user":"Mah Noor"}
