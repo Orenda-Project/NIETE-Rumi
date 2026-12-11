@@ -241,6 +241,7 @@ runs.T968 = async (page, ctx) => withKeys(ctx, { quiz_one_door: false, quiz_teac
   for (const [lessonId, vs, ch] of srcs) {
     const at = [L.q(lessonId), L.q(vs), L.q(ch)];
     let id = await L.one(ctx, "select id from niete_lp_assets where asset_kind = 'lesson' and lesson_id = " + at[0] + ' and version_stamp = ' + at[1] + ' and content_hash = ' + at[2] + ' limit 1');
+    if (!id) await ctx.sql("update niete_lp_assets set is_current = false where asset_kind = 'lesson' and lesson_id = " + at[0]);
     if (!id) id = await L.one(ctx, "insert into niete_lp_assets (lesson_id, version_stamp, content_hash, r2_key, bytes, asset_kind, is_current, created_at) values (" + at.join(', ') + ", " + L.q('e2e/' + lessonId + '.pdf') + ", 1, 'lesson', true, now() - interval '2 hours') returning id");
     else await ctx.sql("update niete_lp_assets set created_at = now() - interval '2 hours', is_current = true where id = " + L.q(id));
     pairs.push([lessonId, id, vs, ch]);

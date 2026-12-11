@@ -141,7 +141,8 @@ runs.T962 = async (page, ctx) => {
     // and a child's own check (their first play this month, the record), served before the same restart
     await CD.periodsSeeded(ctx);
     await F.switches(ctx, CD.RECORD);
-    const own = await CD.challengePage(page, ctx, 'Own' + Math.floor(Math.random() * 1e5));
+    const Ph = await L.newPhone(page);
+    const own = await CD.challengePage(Ph.page, ctx, 'Own' + Math.floor(Math.random() * 1e5)).finally(() => Ph.close());
     const serve = async (token) => { const r = await page.request.get(ctx.baseUrl + '/api/wq/ch/' + encodeURIComponent(token) + '/bigger?lang=en'); const j = await r.json().catch(() => ({})); expect(r.status() === 200 && j.ct, 'the bigger game was not served: ' + r.status()); return j; };
     const sj = await serve(tt);
     const oj = await serve(own.st);
@@ -194,12 +195,17 @@ runs.T870 = async (page, ctx) => {
     const next = trail.find((s) => s.id !== 'bigger');
     expect(next, 'no second game is next on the trail: ' + JSON.stringify(trail));
     // a child's own check outside the round: the sticker line and Home, as before
+    await CD.periodsSeeded(ctx);
     await F.switches(ctx, CD.RECORD);
-    const own = await CD.challengePage(page, ctx, 'Own' + Math.floor(Math.random() * 1e5));
-    await page.goto(ctx.baseUrl + '/c/' + encodeURIComponent(own.st), { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('.wqc[data-screen]', { state: 'attached', timeout: WAIT });
-    if (await page.$(S('help-ask'))) await page.click('#wqc-help-no');
-    const o = await playBiggerUi(page);
+    const Ph = await L.newPhone(page);
+    let o;
+    try {
+      const own = await CD.challengePage(Ph.page, ctx, 'Own' + Math.floor(Math.random() * 1e5));
+      await Ph.page.goto(ctx.baseUrl + '/c/' + encodeURIComponent(own.st), { waitUntil: 'domcontentloaded' });
+      await Ph.page.waitForSelector('.wqc[data-screen]', { state: 'attached', timeout: WAIT });
+      if (await Ph.page.$(S('help-ask'))) await Ph.page.click('#wqc-help-no');
+      o = await playBiggerUi(Ph.page);
+    } finally { await Ph.close(); }
     expect(o.end.sticker && /A sticker went into your Book\./.test(o.end.text), 'the own check\'s end card has no sticker line: ' + o.end.text.slice(0, 160));
     expect(o.end.home, 'the own check\'s end card has no Home: ' + JSON.stringify(o.end.buttons));
     return { end: g.end.buttons, sticker: g.end.sticker, home: g.end.home, handbackOpens: new URL(at).pathname.replace(/\/r\/[^/]+/, '/r/<token>'), trail: trail.map((s) => s.id + ':' + (s.badge || '')), tt: !!tt,
@@ -246,7 +252,7 @@ runs.T839 = async (page, ctx) => {
     await press(page, 'Give the phone back');
     const ticks = await page.$$eval('ol.kids li.done', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
     expect(ticks.length === 1 && /Done ✓/.test(ticks[0]), 'the teacher\'s list does not tick the child "Done ✓": ' + JSON.stringify(ticks));
-    const [ident] = await L.rows(ctx, "select coalesce(confirmed_by,''), (confirmed_at is not null)::text from child_identity where canonical_id in (" + L.q(sid) + ", (select canonical_id::text from web_quiz_challenge_runs where student_id = " + L.q(sid) + " and canonical_id is not null limit 1))");
+    const [ident] = await L.rows(ctx, "select coalesce(confirmed_by,''), (confirmed_at is not null)::text from child_identity where canonical_id::text in (" + L.q(sid) + ", (select canonical_id::text from web_quiz_challenge_runs where student_id = " + L.q(sid) + " and canonical_id is not null limit 1))");
     expect(ident && ident[0] === 'class_round' && ident[1] === 'true', 'the child\'s identity is not confirmed by the class round: ' + JSON.stringify(ident || 'no child_identity row'));
     return { offered, practiceBanner: g.practiceBanner, itemsSeen: g.items.length, runs: rows, position: pos.s, missing, tick: ticks[0], identity: ident };
   } finally { await off(ctx); }

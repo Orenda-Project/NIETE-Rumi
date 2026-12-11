@@ -55,7 +55,7 @@ runs.T988 = async (page, ctx) => {
     expect(!k1.some(([k, v]) => (k + v).includes(name)), 'the kept place carries the child\'s name');
     // the next visit, with the adventure look: one line over the table
     await page.goBack().catch(() => {}); await L.sleep(1000);
-    if (await screen(page) !== 'M9') { await page.reload(); await toScreen(page, 'M9'); }
+    if (!(await page.$('#wq-class'))) { await page.reload(); await page.waitForSelector('#wq-class', { state: 'visible', timeout: WAIT }); }
     await L.sleep(3500);
     const asks2 = asks.length;
     await page.click('#wq-class');
@@ -67,7 +67,7 @@ runs.T988 = async (page, ctx) => {
     expect(asks.length === asks2, 'the second tap asked again although the warm answer was fresh');
     // an older answer: idle past 60 s, the tap asks again
     await page.goBack().catch(() => {}); await L.sleep(1000);
-    if (await screen(page) !== 'M9') { await page.reload(); await toScreen(page, 'M9'); }
+    if (!(await page.$('#wq-class'))) { await page.reload(); await page.waitForSelector('#wq-class', { state: 'visible', timeout: WAIT }); }
     await L.sleep(62000);
     const asks3 = asks.length;
     await page.click('#wq-class');
@@ -77,7 +77,7 @@ runs.T988 = async (page, ctx) => {
     await page.goBack().catch(() => {}); await L.sleep(500);
     let failOnce = true;
     await page.route(/\/api\/wq\/board\//, (route) => { if (failOnce) { failOnce = false; return route.abort(); } return route.continue(); });
-    await page.reload(); await toScreen(page, 'M9'); await L.sleep(3500);
+    await page.reload(); await page.waitForSelector('#wq-class', { state: 'visible', timeout: WAIT }); await L.sleep(3500);
     const asks4 = asks.length;
     await page.click('#wq-class');
     await toScreen(page, 'M11');
