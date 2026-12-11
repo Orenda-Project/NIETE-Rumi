@@ -55,6 +55,8 @@ const { pageCapsFor } = require('../vendor/lp-v9/render_lp.js');
 // drift apart (bd-jpfww). The reuse lane never calls `lint`, which is how a pre-shape body reached
 // a teacher's phone; it asks the same function instead.
 const { oneScreenShapeDefects, overlayChromeGaps } = require('../vendor/lp-v9/lint_lp.js');
+const { readingStepDefects } = require('../shared/services/lp612-reading-step');
+const { poemParaphraseDefects } = require('../shared/services/lp612-poem-paraphrase');
 const { refsFromDoc, stageFigures } = require('../shared/services/lp612-pagetruth.service');
 const Serving = require('../shared/services/lp612-serving.service');
 const Lp612Lifecycle = require('../shared/services/lp612-lifecycle.service');
@@ -934,6 +936,30 @@ async function process(payload) {
         logToFile('LP 6-12 worker: stored lesson refused for reuse — the Urdu overlay has no title', {
           renderId, segmentId, lang, fromVersion: prev, toVersion: templateVersion,
           missing: chromeGaps, correlationId,
+        });
+        continue;
+      }
+
+      // bd-zrdvmi.75 (ICT sheet rows 528/535). The ladder refuses a reading lesson with no timed
+      // reading step and a poem lesson with no in-class paraphrase; this lane runs before the ladder,
+      // so a stored plan written before those checks came back for every teacher after a bump.
+      const contentDefects = [
+        ...readingStepDefects(lpDoc, segment.skill_type),
+        ...poemParaphraseDefects(lpDoc, segment.skill_type, segment.subtopic_title),
+      ];
+      if (contentDefects.length) {
+        logEvent('lp612.render.reuse_rejected', {
+          renderId,
+          segmentId,
+          correlationId: correlationId || null,
+          lang,
+          fromVersion: prev,
+          toVersion: templateVersion,
+          reason: 'content_lint',
+          defects: contentDefects.map((d) => d.split(':')[0]),
+        });
+        logToFile('LP 6-12 worker: stored lesson refused for reuse — fails a content check', {
+          renderId, segmentId, lang, fromVersion: prev, toVersion: templateVersion, correlationId,
         });
         continue;
       }
