@@ -505,7 +505,9 @@ OWNCH.push(
         await L.goFor(page, ctx, '/portal/teacher/lessons/new', FLN_ME, 'the New lesson plan page');
         await L.seeText(page, /Select grade and subject/, 'the New lesson plan page');
         await page.waitForTimeout(1500);
-        L.expect(!(await page.locator('section.fln-band').count()), 'a separate Reading Hour & Numeracy band is under the picker');
+        // bd-zuz9oz (operator, 11 Dec, task 466): the separate Reading Hour & Numeracy box stays under the picker
+        await page.locator('section.fln-band').first().waitFor({ timeout: 15000 });
+        L.expect(!!(await page.locator('section.fln-band').count()), 'the separate Reading Hour & Numeracy band is missing under the picker');
         await page.getByText('Select grade and subject', { exact: true }).first().click();
         await L.gradeTile(page, 2).click();
         await page.waitForSelector('a[href^="/portal/fln/list/"]', { timeout: 15000 });

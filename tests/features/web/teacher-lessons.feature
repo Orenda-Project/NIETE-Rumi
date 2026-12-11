@@ -1202,14 +1202,14 @@ Feature: Teacher lesson plans
     When they open a Grade 4 lesson's page under Lesson Plans
     Then there is no "اردو" button
 
-  # bd-4b0l9b (ICT review, 7 Dec): FLN is a subject in the one picker, not a second picker.
+  # bd-4b0l9b (ICT review, 7 Dec): FLN is also a subject in the one picker; the separate box stays (operator 11 Dec, bd-zuz9oz).
   # covered by portal/src/portal/fln/tests/onePicker.page.test.tsx until a web driver exists
   @LPF01 @config-gated
   Scenario: With portal_lp_fln_picker on, Reading Hour and Numeracy sit inside the one Grade and subject picker
     # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
     Given portal_lp_fln_picker lists the demo teacher and FLN lessons are on for her
     When they open /portal/teacher/lessons/new
-    Then there is no separate Reading Hour & Numeracy band under the picker
+    Then the separate Reading Hour & Numeracy band is still under the picker
     When she opens the picker and taps Grade 2
     Then beside the usual subjects she sees Reading Hour · English, Reading Hour · Urdu and Numeracy, each tagged "New"
     When she taps Numeracy
