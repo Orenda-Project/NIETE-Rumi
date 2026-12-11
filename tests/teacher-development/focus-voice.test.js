@@ -155,7 +155,7 @@ describe('everyone else\'s voice note is the live one', () => {
 describe('on a branch without voice-grounding (staging and main until it is promoted)', () => {
   test('the focus voice still builds its script, with no grounding check', async () => {
     jest.resetModules();
-    jest.doMock('../../bot/shared/services/coaching/voice-grounding', () => { throw new Error("Cannot find module '../../voice-grounding'"); });
+    jest.doMock('../../bot/shared/services/coaching/voice-grounding', () => { throw new Error("Cannot find module '../../voice-grounding'"); }, { virtual: true });
     const { focusVoiceScript } = require('../../bot/shared/services/coaching/report-v2/focus-report/voice');
     mockCreate.mockResolvedValueOnce(parts(FOCUS_SCRIPT));
     const script = await focusVoiceScript({ userId: U, coachingSessionId: 'cs-1', analysis: dc11(2), transcript: TRANSCRIPT, language: 'en' });

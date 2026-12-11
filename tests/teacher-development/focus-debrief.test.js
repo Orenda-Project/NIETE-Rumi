@@ -149,6 +149,63 @@ describe('the moment time of the targeted notes (operator 11 Dec: "(00:00)" for 
   });
 });
 
+describe('the notes open with who is working on what, since when (operator 11 Dec)', () => {
+  const NAME = 'Quality of Questions Asked by the Teacher';
+  const session = { id: 's1', user_id: U, transcript_text: 'x', analysis_data: dc11Analysis(2) };
+  const run = async (language, focus, model = GOOD) => {
+    jest.doMock('../../bot/shared/services/gpt5-mini.service', () => ({ completeJson: async () => { if (model === 'fail') throw new Error('down'); return { result: model }; } }));
+    const { buildFocusGuide } = require(`${DIR}`);
+    return buildFocusGuide(session, language, { indicator: 'C1', debriefVersion: 'v1', ...focus });
+  };
+  const SINCE = { since: '2026-12-09', sinceSource: 'row_created' };
+
+  test('English: the first line the coach reads is "<Skill> since <date>", whatever the model wrote', async () => {
+    const guide = await run('en', SINCE);
+    expect(guide.intro).toBe(`This teacher has been working on ${NAME} since 9 Dec 2026.`);
+    const S = require('../../bot/shared/services/observe/observe-strings').observeStrings('en');
+    expect(require('../../bot/shared/services/observe/observe-debrief-guide').renderGuideMessage(guide, S)).toContain(`🌱 This teacher has been working on ${NAME} since 9 Dec 2026.`);
+    expect(guide.focus).toEqual({ indicator: 'C1', prompt_id: 'sd_focus_debrief_v1', since: '2026-12-09', since_source: 'row_created' });
+  });
+
+  test('Urdu: the same line in Urdu, naming the skill and the date, passing the live gates', async () => {
+    const guide = await run('ur', SINCE, 'fail'); // the rubric-built notes in Urdu
+    const urName = require('../../bot/shared/services/coaching/frameworks/fico17-v6').indicatorText('C1', 'ur').name;
+    expect(guide.intro).toContain(urName);
+    expect(guide.intro).toContain('2026');
+    expect(guide.intro).toMatch(/ٹیچر/);
+    const S = require('../../bot/shared/services/observe/observe-strings').observeStrings('ur');
+    expect(require('../../bot/shared/services/observe/observe-debrief-guide').validateGuide(guide, S, 'ur')).toBe(true);
+  });
+
+  test('the rubric-built notes (model down) open the same way', async () => {
+    const guide = await run('en', SINCE, 'fail');
+    expect(guide.intro).toBe(`This teacher has been working on ${NAME} since 9 Dec 2026.`);
+  });
+
+  test('with no date known the line still names the skill, and invents no date', async () => {
+    const guide = await run('en', {});
+    expect(guide.intro).toBe(`This teacher is working on ${NAME}.`);
+    expect(guide.focus).toEqual({ indicator: 'C1', prompt_id: 'sd_focus_debrief_v1' });
+  });
+
+  test('through buildDebriefGuide: the date is the sd_focus row\'s created_at when the entry has none; the entry\'s own "since" wins', async () => {
+    jest.resetModules();
+    const rowsWith = (value) => [{ key: 'sd_focus', value, created_at: '2026-12-09T13:30:14.498382+00:00' }];
+    const build = async (value) => {
+      jest.resetModules();
+      jest.doMock('../../bot/shared/config/supabase', () => ({
+        from: jest.fn(() => { const b = { select: () => b, eq: () => b, in: () => b, order: () => b, limit: () => b, maybeSingle: async () => ({ data: null }), single: async () => ({ data: null }), then: (r) => r({ data: rowsWith(value), error: null }) }; return b; }),
+      }));
+      jest.doMock('../../bot/shared/services/whatsapp.service', () => ({}));
+      jest.doMock('../../bot/shared/services/gpt5-mini.service', () => ({ completeJson: async () => ({ result: GOOD }) }));
+      const { buildDebriefGuide } = require('../../bot/shared/services/observe/observe-debrief.service');
+      return buildDebriefGuide({ id: 's1', user_id: U, transcript_text: 'x', analysis_data: dc11Analysis(2) }, 'en');
+    };
+    expect((await build({ [`user:${U}`]: true })).intro).toBe(`This teacher has been working on ${NAME} since 9 Dec 2026.`);
+    expect((await build({ [`user:${U}`]: { indicator: 'C1', since: '2026-12-01' } })).focus).toMatchObject({ since: '2026-12-01', since_source: 'entry' });
+  });
+});
+
 describe('buildDebriefGuide and the skill-focus switch', () => {
   let rows; let prompts;
   beforeEach(() => {
