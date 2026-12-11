@@ -71,7 +71,7 @@ function strings(lang) {
 
 /**
  * The lesson's plan as the check found it. Pure.
- * @returns {{state:'no_plan'}|{state:'not_assessed', reason:'mismatch'|'recording'|'unavailable'}|
+ * @returns {{state:'no_plan'}|{state:'not_assessed', reason:'mismatch'|'plan_incomplete'|'recording'|'unavailable'}|
  *   {state:'ok', done:number, total:number, steps:object[], asPlanned:object|null, mostMissed:object|null}}
  */
 function planState(analysis) {
@@ -80,6 +80,7 @@ function planState(analysis) {
   if (lf.status !== 'ok' || !Array.isArray(lf.moves) || !lf.moves.length) return { state: 'not_assessed', reason: 'unavailable' };
   const note = lf.moderators && lf.moderators.note;
   if (note === 'lesson_mismatch') return { state: 'not_assessed', reason: 'mismatch' };
+  if (note === 'plan_incomplete') return { state: 'not_assessed', reason: 'plan_incomplete' };
   if (note === 'recording_unusable' || lf.recording_unusable === true) return { state: 'not_assessed', reason: 'recording' };
 
   const byStep = new Map(STEPS.map((k) => [k, []]));

@@ -118,6 +118,10 @@ async function gradeLpFidelity(input = {}, deps = {}) {
   const extractUploadedLp = deps.extractUploadedLp || require('./lp-upload-extractor').extractUploadedLp;
   const analyzeFidelity = deps.analyzeFidelity || require('./fidelity-analyzer').analyzeFidelity;
   const scoreFidelity = deps.scoreFidelity || require('./fidelity-scorer').scoreFidelity;
+  const planGuard = require('./plan-incomplete-guard');
+  const guardOn = async () => {
+    try { return (await (deps.isPlanIncompleteGuardOn || planGuard.isPlanIncompleteGuardOn)()) === true; } catch (_) { return false; }
+  };
 
   if (!input || !input.transcript) return null; // nothing to grade against
 
@@ -174,6 +178,12 @@ async function gradeLpFidelity(input = {}, deps = {}) {
     const photos = isPhotoEvidenceOn() ? normalisePhotoEvidence(input.photoEvidence) : [];
     const graderOpts = photos.length ? { photoEvidence: photos } : {};
     const runsRequested = input.runs != null ? normaliseRuns(input.runs) : fidelityRuns();
+
+    // An uploaded plan that covers only part of the lesson is not scored (plan-incomplete-guard.js), behind its switch.
+    if (source === 'uploaded' && planGuard.isPlanIncomplete(moves) && await guardOn()) {
+      log('[lp-fidelity] uploaded plan too short to score — not scored, grader not called', { moves: moves.length });
+      return planGuard.planIncompleteBlob({ moves, scoreFidelity, meta, uploadHash, recording, runsRequested });
+    }
 
     // bd-b3pop.31 (Eval 12 §4/§8) — a transcript with no [MM:SS] stamps is decided HERE, not by the model. Every verdict
     // above not_done must quote a stamped span, so such a recording cannot be adjudicated move by move (D19: "not
