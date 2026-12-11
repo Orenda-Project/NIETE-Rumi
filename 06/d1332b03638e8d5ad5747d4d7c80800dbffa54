@@ -1,3 +1,4 @@
 {"ts":"2026-12-11T09:40:30Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"06d1332b0363","branch":"bd-kbo9h0.31.35-74591","user":"Mah Noor"}
 {"ts":"2026-12-11T09:41:18Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=portal-smoke spec_sync=true","sha":"06d1332b0363","branch":"bd-kbo9h0.31.35-74591","user":"Mah Noor"}
 {"ts":"2026-12-11T09:41:27Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"portal-smoke=none-needed (spec-only tag change: three scenarios lose @wip/@draft after passing on the web lane; no portal code)","sha":"06d1332b0363","branch":"bd-kbo9h0.31.35-74591","user":"Mah Noor"}
+{"ts":"2026-12-11T09:42:20Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"a467cdad-ee1f-461b-a476-d7dc0fae6751","sha":"06d1332b0363","branch":"bd-kbo9h0.31.35-74591","user":"Mah Noor"}
