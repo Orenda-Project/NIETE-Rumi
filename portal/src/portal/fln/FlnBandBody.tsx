@@ -29,6 +29,7 @@ import { FLN_SUBJECTS, listUrl, rowsCount } from './listShared';
 import { useLang } from '../teacher/i18n';
 import { loadGradeSubjects, type GradeSubject } from '../lib/gradeSubjects';
 import { useLoad } from '../newui/lessons/shared';
+import { useLpNewTags } from '../lib/lpNewTags';
 import './fln.css';
 
 const GRADES = [1, 2, 3, 4, 5];
@@ -91,6 +92,7 @@ export function FlnBandBody({ leader = false }: { leader?: boolean } = {}) {
   const [picked, setPicked] = useState<number | null>(null);
   const [cats, setCats] = useState<CatsState>({ k: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const tag = useLpNewTags().fln;
 
 
   const combosDone = combos.status === 'ok' || combos.status === 'error';
@@ -146,10 +148,11 @@ export function FlnBandBody({ leader = false }: { leader?: boolean } = {}) {
   };
 
   return (
-    <section className="fln-band" lang={lang} dir={FLN_DIR[lang]} aria-labelledby="fln-band-title">
+    <section className={tag === 'new' ? 'fln-band fln-band-new' : tag === 'used' ? 'fln-band fln-band-used' : 'fln-band'} lang={lang} dir={FLN_DIR[lang]} aria-labelledby="fln-band-title">
       <h2 id="fln-band-title" className="fln-band-title">
         <span aria-hidden="true">★ </span>
         <span>{s.band.title}</span>
+        {tag === 'new' ? <span className="fln-new-tag">{s.band.newTag}</span> : null}
       </h2>
       <p className="fln-band-sub">{s.band.sub}</p>
 

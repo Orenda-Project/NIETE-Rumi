@@ -23,6 +23,12 @@ describe("subjectIcon: subject → icon, first match wins", () => {
   });
 });
 
+it("FLN \"Numeracy\" is drawn as maths: calculator icon, Math / ریاضی, maths family", () => {
+  expect(subjectIcon("Numeracy")).toBe("calc");
+  expect(subjectShort("Numeracy", "ur")).toBe("ریاضی");
+  expect(subjectFamily("Numeracy")).toBe("maths");
+});
+
 describe("subjectShort: the D6.5 lead's subject half (operator, 9 Oct: \"short form without a period, e.g. SST/Sci/Math\")", () => {
   it.each([
     ["English", "Eng"], ["Urdu", "Urdu"], ["اردو", "Urdu"], ["Math", "Math"], ["Maths", "Math"], ["Mathematics", "Math"],
@@ -30,6 +36,8 @@ describe("subjectShort: the D6.5 lead's subject half (operator, 9 Oct: \"short f
     ["Agricultural Education (Zarai Taleem)", "Agri"], ["General Knowledge", "GK"], ["General Science", "Sci"],
     ["Science", "Sci"], ["Religious Studies", "Rel"], ["Pakistan Studies", "Pak St"], ["Social Studies", "SST"],
     ["Islamiat", "Isl"], ["Islamiyat", "Isl"], ["Geography", "Geo"], ["History", "Hist"],
+    // FLN numeracy is maths: the FLN plan page hands its subject to Digital Coaching as "Numeracy".
+    ["Numeracy", "Math"],
     // Anything else: its first word, cut to 4 letters.
     ["Art", "Art"], ["Calligraphy", "Call"], ["Environmental Studies", "Envi"], ["  Drawing  ", "Draw"], ["", ""],
   ])("%j → %j", (subject, shown) => {
