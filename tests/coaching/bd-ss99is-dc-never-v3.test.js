@@ -63,10 +63,10 @@ jest.mock('../../bot/shared/services/coaching/fidelity/fidelity-orchestrator', (
   isPhotoEvidenceOn: jest.fn(() => false),
 }));
 jest.mock('../../bot/shared/services/coaching/fico-rubric-switch', () => ({
-  dcRubric: jest.fn(() => Promise.resolve(global.__DC)),
+  dcRubric: jest.fn(() => (global.__DC === 'throws' ? Promise.reject(new Error('settings read failed')) : Promise.resolve(global.__DC))),
   coachRubric: jest.fn(() => Promise.resolve('current')),
   regionOfUser: jest.fn(() => Promise.resolve(null)),
-  isAnySet: jest.fn(() => Promise.resolve(global.__DC !== 'v3' && global.__DC !== undefined)),
+  isAnySet: jest.fn(() => (global.__DC === 'throws' ? Promise.reject(new Error('settings read failed')) : Promise.resolve(global.__DC !== 'v3' && global.__DC !== undefined))),
 }));
 
 const fico = require('../../bot/shared/services/coaching/frameworks/fico-framework');
@@ -166,12 +166,12 @@ describe("a v6 read that fails its checks is asked for once more", () => {
     expect(v6Calls()).toBe(1);
   });
 
-  test("'shadow' never re-asks: nothing it reads is sent", async () => {
-    global.__V6_SEQ = ['bad'];
+  test("a stale 'shadow' value is v6 now (bd-zjj69d: the switch no longer picks V3), so it re-asks like v6", async () => {
+    global.__V6_SEQ = ['bad', 'ok'];
     const { data, error } = await run('shadow');
     expect(error).toBeUndefined();
-    expect(v6Calls()).toBe(1);
-    expect(data.framework).toBe('fico');
+    expect(v6Calls()).toBe(2);
+    expect(data.framework).toBe('fico17_v6');
   });
 });
 
@@ -214,15 +214,20 @@ describe("a v6 read that is still not ok never becomes a V3 report", () => {
   });
 });
 
-describe("what does not change", () => {
-  test("'v3' and 'shadow' still write the V3 report whatever the v6 read does", async () => {
+describe("bd-zjj69d: the switch can no longer put a teacher on V3 (operator, 11 Dec: 'never send v3. only v6. no fallback to v3.')", () => {
+  test.each(['v3', 'shadow', undefined, 'garbage', 'throws'])("switch says %p: the report is still v6", async (mode) => {
+    const { data, patch, error } = await run(mode);
+    expect(error).toBeUndefined();
+    expect(v6Calls()).toBe(1);
+    expect(patch.framework).toBe('fico17_v6');
+    expect(data.framework).toBe('fico17_v6');
+  });
+
+  test("no switch value anywhere and a v6 read that is not ok: V6_NOT_OK, never a V3 write", async () => {
     global.__V6_SEQ = ['bad'];
-    for (const mode of ['v3', 'shadow']) {
-      const { data, patch, error } = await run(mode);
-      expect(error).toBeUndefined();
-      expect(patch.framework).toBe('fico');
-      expect(data.framework).toBe('fico');
-    }
+    const { error, data } = await run('v3', { receiveCount: 1, messageId: 'm1' });
+    expect(error && error.code).toBe('V6_NOT_OK');
+    expect(data).toBeUndefined();
   });
 
   test('an ok v6 read is the report, as before', async () => {

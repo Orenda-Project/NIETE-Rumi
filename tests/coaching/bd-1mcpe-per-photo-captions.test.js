@@ -19,6 +19,7 @@
  *   C7  no description for a frame → no caption on that frame (and no descriptions → strip unchanged)
  *   C8  processAnalysis labels descriptions by ORIGINAL photo index when an earlier photo fails
  */
+jest.mock('../../bot/shared/services/coaching/frameworks/fico17-v6/shadow', () => require('./_helpers/no-v6-shadow')); // bd-zjj69d: not about the rubric; see _helpers/no-v6-shadow.js
 const persisted = [];
 jest.mock('../../bot/shared/config/supabase', () => {
   const builder = {

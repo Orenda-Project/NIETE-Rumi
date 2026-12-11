@@ -589,7 +589,10 @@ class AnalysisProcessorService {
         logToFile('[fico17-v6] DC report on FICO17 v6 for this teacher (fico_dc_rubric v6); V3 kept under v3_fico', {
           coachingSessionId, overall: v6Report.scores && v6Report.scores.overall_marks, max: v6Report.scores && v6Report.scores.overall_max_marks,
         });
-      } else if (v6Shadow && v6Shadow.mode === 'v6') {
+      } else if ((v6Shadow && v6Shadow.mode === 'v6') || (await ficoV6Shadow.modeFor(session, frameworkKey)) === 'v6') {
+        // bd-zjj69d (operator, 11 Dec: "never send v3. only v6. no fallback to v3."): a DC self-recording that reaches
+        // here with no v6 report is never written as V3, whatever the switch or the read said, even with no read at all
+        // (v6Shadow null): the same hand-back / failure below.
         // (operator, 10 Dec: "it should have been retired") V3 is no longer a teacher's DC report. A v6 read
         // that is still not ok after its own retry is a failed analysis, not a V3 report: nothing is written, and
         // handleAnalysisError hands the job back while the queue has attempts left, else fails it as any analysis fails.

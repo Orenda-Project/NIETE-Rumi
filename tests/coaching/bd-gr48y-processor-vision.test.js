@@ -4,6 +4,7 @@
  * labelled as photo-sourced. No photos → no photoAnalysis (unchanged).
  */
 
+jest.mock('../../bot/shared/services/coaching/frameworks/fico17-v6/shadow', () => require('./_helpers/no-v6-shadow')); // bd-zjj69d: not about the rubric; see _helpers/no-v6-shadow.js
 jest.mock('../../bot/shared/config/supabase', () => {
   const builder = {
     select: jest.fn(() => builder),

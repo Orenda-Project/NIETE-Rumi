@@ -54,7 +54,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockTick = 0;
   mockFake = createFakeSupabase({});
-  global.__DC = 'shadow';
+  global.__DC = 'v6';
   // The v6 read: a reply that will not validate is enough here (status 'invalid' is a real, stored result).
   // bd-ss99is: in 'v6' mode an invalid read is asked for once more; only the FIRST call is the slow, gated one.
   let calls = 0;
@@ -65,7 +65,7 @@ beforeEach(() => {
   });
 });
 
-async function lateRun({ mode = 'shadow' } = {}) {
+async function lateRun({ mode = 'v6' } = {}) {
   global.__DC = mode;
   const task = Shadow.start({ session: { id: 'sess-1', user_id: 'u1', users: { region: 'Sihala' } }, metadata: { duration: 2400 }, frameworkKey: 'fico', transcript: TRANSCRIPT });
   const timedOut = await Shadow.settle(task, 5); // the grace runs out before the reply
@@ -73,19 +73,19 @@ async function lateRun({ mode = 'shadow' } = {}) {
 }
 
 describe('a DC v6 read slower than the grace', () => {
-  test("'shadow': the real result replaces the timeout blob in shadow.fico17_v6; V3 is byte-identical", async () => {
+  test("a late result replaces the timeout blob in dc.fico17_v6; the rest of the analysis is byte-identical", async () => {
     const { task, timedOut } = await lateRun();
-    expect(timedOut).toMatchObject({ status: 'timeout', mode: 'shadow' });
+    expect(timedOut).toMatchObject({ status: 'timeout', mode: 'v6' });
     const before = analysed(timedOut);
     release();
     const res = await Shadow.storeLate(task, timedOut, 'sess-1', noWait);
     expect(res).toMatchObject({ ok: true, written: true });
     const ad = session().analysis_data;
-    expect(ad.shadow.fico17_v6).toMatchObject({ status: 'invalid', rubric: 'fico17_v6', mode: 'shadow', late: true });
-    const { shadow: _s, ...v3 } = copy(ad);
-    const { shadow: _b, ...v3Before } = before;
-    expect(JSON.stringify(v3)).toBe(JSON.stringify(v3Before));
-    expect(ad).not.toHaveProperty('dc');
+    expect(ad.dc.fico17_v6).toMatchObject({ status: 'invalid', rubric: 'fico17_v6', mode: 'v6', late: true });
+    const { dc: _s, ...rest } = copy(ad);
+    const { dc: _b, ...restBefore } = before;
+    expect(JSON.stringify(rest)).toBe(JSON.stringify(restBefore));
+    expect(ad).not.toHaveProperty('shadow');
     expect(session().status).toBe('analysis_complete');
   });
 
@@ -101,7 +101,7 @@ describe('a DC v6 read slower than the grace', () => {
   test('a newer result in that place (a re-analysis) is left as it is', async () => {
     const { task, timedOut } = await lateRun();
     analysed(timedOut);
-    session().analysis_data.shadow.fico17_v6 = { status: 'ok', at: '2026-11-11T16:30:00.000Z', mode: 'shadow' };
+    session().analysis_data.dc.fico17_v6 = { status: 'ok', at: '2026-11-11T16:30:00.000Z', mode: 'v6' };
     const kept = copy(session());
     release();
     const res = await Shadow.storeLate(task, timedOut, 'sess-1', noWait);
@@ -142,8 +142,7 @@ describe('anything that did not time out: nothing to do', () => {
     expect(mockFake.__calls).toHaveLength(0);
   });
 
-  test('the switch was off: the task resolves null, nothing is written', async () => {
-    global.__DC = 'v3';
+  test('a task that resolved null (not a DC recording): nothing is written', async () => {
     const timedOut = { status: 'timeout', at: 'x' };
     expect(await Shadow.storeLate(Promise.resolve(null), timedOut, 'sess-1', noWait)).toMatchObject({ started: true, ok: false });
     expect(mockFake.__calls).toHaveLength(0);

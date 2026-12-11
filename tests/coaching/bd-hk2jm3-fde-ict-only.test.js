@@ -251,7 +251,7 @@ describe('HITL v6 (decideVisitFramework): a GB visit is v6 at every grade; ICT k
   });
 
   test('DC is untouched: fico_dc_rubric is a separate switch (V3 unless an account is named)', async () => {
-    await expect(FicoSwitch.dcRubric({ userId: GB_COACH, region: 'Gilgit-Baltistan' })).resolves.toBe('v3');
+    await expect(FicoSwitch.dcRubric({ userId: GB_COACH, region: 'Gilgit-Baltistan' })).resolves.toBe('v6'); // bd-zjj69d: the DC is v6 with no row
   });
 });
 

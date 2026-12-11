@@ -3,7 +3,9 @@
 /**
  * bd-ra8xu.38 — FICO17 v6 scored in the background on a teacher's self-recording (deploy spec §4.2 'shadow').
  *
- * The fico_dc_rubric switch (coaching/fico-rubric-switch.js) decides, per region or per test account:
+ * bd-zjj69d (operator, 11 Dec: "never send v3. only v6. no fallback to v3."): modeFor() no longer reads the
+ * fico_dc_rubric switch or the grade gate: every teacher's own recording is 'v6'. The history below is how it was:
+ * The fico_dc_rubric switch (coaching/fico-rubric-switch.js) decided, per region or per test account:
  *   'v3'      (default, and on any failure) nothing here runs: no model call, nothing stored. Byte-identical to before.
  *   'shadow'  V3 scores the recording and drives everything the teacher sees, exactly as today; this module runs the
  *             v6 prompt on the same transcript, at the same time, and the result is stored under
@@ -38,21 +40,16 @@ const RETRY_ON = /JSON pars/i; // GPT5MiniService.analyzePedagogy: 'JSON parsing
 const stampNow = () => ({ ...v6.stamp('dc'), at: new Date().toISOString() });
 
 /**
- * Which DC rubric this session's teacher is on. 'v3' for anything that is not an ICT FICO self-recording.
- * Queue #282: 'v6' reaches a recording of grades 1-5 only, unless fico_dc_grades opens 6-12 for her (fico17-v6/dc-grade.js);
- * any other recording stays 'v3' (no v6 call). 'shadow' is stored only, never sent, so it is not grade gated.
+ * Which DC rubric this session's teacher is on. bd-zjj69d (operator, 11 Dec: "never send v3. only v6. no fallback to
+ * v3."): a teacher's own recording on the V3 key is ALWAYS 'v6'. Neither the fico_dc_rubric switch (no row, a failed
+ * read, an unknown or an old 'v3'/'shadow' value) nor the grade gate (fico_dc_grades, dc-grade.js) can send it to V3
+ * any more: a recording that cannot be read on v6 is retried or fails (analysis-processor), it is never a V3 report.
+ * 'v3' stays the answer for what is not a DC self-recording on that key (a coach visit, another rubric): no v6 call.
  */
-async function modeFor(session, frameworkKey, metadata = {}) {
+async function modeFor(session, frameworkKey) {
   if (frameworkKey !== 'fico') return 'v3';
   if (!session || session.observation_type === 'leader_observation') return 'v3';
-  const sw = require('../../fico-rubric-switch');
-  // Default off: no switch value anywhere means no region lookup and no model call.
-  if (!(await sw.isAnySet('dc'))) return 'v3';
-  const region = (session.users && session.users.region) || await sw.regionOfUser(session.user_id);
-  const mode = await sw.dcRubric({ userId: session.user_id, region });
-  if (mode !== 'v6') return mode;
-  const grade = metadata && metadata.grade;
-  return (await require('./dc-grade').allowsV6({ grade, userId: session.user_id, region })) ? 'v6' : 'v3';
+  return 'v6';
 }
 
 /** Queue #282: a teacher's own recording is scored on the 11 only, whatever the mode ('shadow' or 'v6'). */
@@ -173,12 +170,7 @@ const knownOf = (state) => ({
 function start({ session, metadata, frameworkKey, transcript }) {
   const state = { mode: null, quality: null };
   const task = (async () => {
-    let mode = 'v3';
-    try {
-      mode = await modeFor(session, frameworkKey, metadata);
-    } catch (_) {
-      return null;
-    }
+    const mode = await modeFor(session, frameworkKey);
     if (mode !== 'shadow' && mode !== 'v6') return null;
     state.mode = mode;
     if (mode === 'v6') {

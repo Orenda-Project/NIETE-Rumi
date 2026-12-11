@@ -15,6 +15,7 @@
  *   P6  a framework other than FICO → today's pass, even with COACHING_PHOTO_VISION=v2
  *   P7  the photo readings get 90 seconds; a photo not started by then is skipped, not read
  */
+jest.mock('../../bot/shared/services/coaching/frameworks/fico17-v6/shadow', () => require('./_helpers/no-v6-shadow')); // bd-zjj69d: not about the rubric; see _helpers/no-v6-shadow.js
 const mockPersisted = [];
 jest.mock('../../bot/shared/config/supabase', () => {
   const builder = {
