@@ -204,6 +204,7 @@ function wordlistProblems(file, { lang }) {
   for (const w of pr) if (ts.has(U.normalise(w))) out.push(`file test-practice-overlap:${w}`);
   if (lang === 'ur') {
     for (const w of [...t, ...pr]) out.push(...U.urduProblems(w, { izafat: true }).map((x) => `word ${w} ${x}`));
+    for (const w of [...t, ...pr]) if (U.WORDLIST_HOMOGRAPHS.has(w)) out.push(`word ${w} homograph:${w}`);
     if (Array.isArray(file.gol_he)) out.push(...U.golHeListProblems(file.gol_he).map((x) => `file ${x}`));
     if (Array.isArray(file.aspirate)) out.push(...U.aspirateListProblems(file.aspirate).map((x) => `file ${x}`));
   }

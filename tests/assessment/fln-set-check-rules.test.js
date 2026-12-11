@@ -132,3 +132,16 @@ describe('U2 grid rules on an Urdu R4 row (spec 10.6)', () => {
     expect(C.literacySetProblems(s, { lang: 'ur', band: 'G1-2' })).toContain(`set ${s.id} t4 r4-same-family-adjacent:س ش`);
   });
 });
+
+describe('Urdu word lists: bare words that need a sentence to read (bd-zf49au.8)', () => {
+  const U = require('../../bot/shared/services/assessment/fln-set-check.urdu');
+  test('ہنس on a word list is a homograph (laugh / swan); in a passage it is fine', () => {
+    const probs = C.wordlistProblems({ test: [], practice: ['ہنس'] }, { lang: 'ur' });
+    expect(probs).toContain('word ہنس homograph:ہنس');
+    expect(U.urduProblems('وہ ہنس دی۔').filter((p) => p.startsWith('homograph'))).toEqual([]);
+  });
+  test('توتا is a rejected spelling; طوطا is the standard one', () => {
+    expect(U.urduProblems('توتا')).toContain('rejected-spelling:توتا');
+    expect(U.urduProblems('طوطا')).toEqual([]);
+  });
+});
