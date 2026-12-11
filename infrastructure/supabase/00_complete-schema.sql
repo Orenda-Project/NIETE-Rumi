@@ -10703,4 +10703,114 @@ CREATE TABLE IF NOT EXISTS school_merges (
 );
 ALTER TABLE school_merges ENABLE ROW LEVEL SECURITY;
 
+-- ── Teacher development engine (queue #325): tables read by the pre-visit brief (bd-jphyet). Source: scripts/migrations/2026-12-03-tde-config.sql on sandbox ──
+CREATE TABLE IF NOT EXISTS tde_config_versions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  version text NOT NULL UNIQUE CHECK (version ~ '^[a-z0-9._-]{1,32}$'),
+  active boolean NOT NULL DEFAULT false,
+  note text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS tde_config_versions_one_active ON tde_config_versions (active) WHERE active;
+ALTER TABLE tde_config_versions ENABLE ROW LEVEL SECURITY;
+COMMENT ON TABLE tde_config_versions IS 'Config versions. One row is active; every other tde_ row carries a config_version. | owner: ICT / Teacher development (Rumi team) | steward: Hataf Atif | sensitivity: Internal';
+COMMENT ON COLUMN tde_config_versions.id IS '[Internal] Row id (uuid v4).';
+COMMENT ON COLUMN tde_config_versions.version IS '[Internal] Version label, e.g. v1.';
+COMMENT ON COLUMN tde_config_versions.active IS '[Internal] At most one active row (partial unique index).';
+COMMENT ON COLUMN tde_config_versions.note IS '[Internal] What this version changes.';
+COMMENT ON COLUMN tde_config_versions.created_at IS '[Internal] Row created (UTC).';
+COMMENT ON COLUMN tde_config_versions.updated_at IS '[Internal] Row last updated (UTC).';
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'update_updated_at_column') AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'tde_config_versions_set_updated_at') THEN CREATE TRIGGER tde_config_versions_set_updated_at BEFORE UPDATE ON tde_config_versions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column(); END IF; END $$;
+
+CREATE TABLE IF NOT EXISTS tde_skills (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  config_version text NOT NULL REFERENCES tde_config_versions(version) ON UPDATE CASCADE,
+  code text NOT NULL CHECK (code ~ '^[A-Z][0-9]*(\.[0-9]+)*$'),
+  name_en text NOT NULL,
+  name_ur text,
+  description text,
+  rank integer NOT NULL CHECK (rank > 0),
+  parent_code text,
+  is_proposal boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (config_version, code),
+  FOREIGN KEY (config_version, parent_code) REFERENCES tde_skills (config_version, code)
+);
+ALTER TABLE tde_skills ENABLE ROW LEVEL SECURITY;
+COMMENT ON TABLE tde_skills IS 'The tracked skills (A-G now; sub-skills later through parent_code). | owner: ICT / Teacher development (Rumi team) | steward: Hataf Atif | sensitivity: Internal';
+COMMENT ON COLUMN tde_skills.id IS '[Internal] Row id (uuid v4).';
+COMMENT ON COLUMN tde_skills.config_version IS '[Internal] Config version this row belongs to (e.g. v1).';
+COMMENT ON COLUMN tde_skills.code IS '[Internal] Skill code: A-G now, A1, A1.2 later.';
+COMMENT ON COLUMN tde_skills.name_en IS '[Internal] Skill name, English.';
+COMMENT ON COLUMN tde_skills.name_ur IS '[Internal] Skill name, Urdu (empty until the final list; nothing is shown to teachers).';
+COMMENT ON COLUMN tde_skills.description IS '[Internal] Plain description.';
+COMMENT ON COLUMN tde_skills.rank IS '[Internal] Hierarchy: 1 is worked on first; breaks ties in the engine.';
+COMMENT ON COLUMN tde_skills.parent_code IS '[Internal] Parent skill code in the same config_version; null for A-G.';
+COMMENT ON COLUMN tde_skills.is_proposal IS '[Internal] True while the skill or its rank is ours, not the final list.';
+COMMENT ON COLUMN tde_skills.created_at IS '[Internal] Row created (UTC).';
+COMMENT ON COLUMN tde_skills.updated_at IS '[Internal] Row last updated (UTC).';
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'update_updated_at_column') AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'tde_skills_set_updated_at') THEN CREATE TRIGGER tde_skills_set_updated_at BEFORE UPDATE ON tde_skills FOR EACH ROW EXECUTE FUNCTION update_updated_at_column(); END IF; END $$;
+
+CREATE TABLE IF NOT EXISTS tde_indicator_skill_map (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  config_version text NOT NULL REFERENCES tde_config_versions(version) ON UPDATE CASCADE,
+  rubric text NOT NULL CHECK (rubric IN ('fico_v6','fico_legacy','fico_s_mh')),
+  indicator text NOT NULL,
+  skill_code text NOT NULL,
+  weight numeric(6,3) NOT NULL DEFAULT 1 CHECK (weight >= 0),
+  confidence text NOT NULL CHECK (confidence IN ('H','M','L')),
+  note text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (config_version, rubric, indicator, skill_code),
+  FOREIGN KEY (config_version, skill_code) REFERENCES tde_skills (config_version, code)
+);
+ALTER TABLE tde_indicator_skill_map ENABLE ROW LEVEL SECURITY;
+COMMENT ON TABLE tde_indicator_skill_map IS 'FICO indicator to skill, per rubric (the same code means different things in different rubrics). | owner: ICT / Teacher development (Rumi team) | steward: Hataf Atif | sensitivity: Internal';
+COMMENT ON COLUMN tde_indicator_skill_map.id IS '[Internal] Row id (uuid v4).';
+COMMENT ON COLUMN tde_indicator_skill_map.config_version IS '[Internal] Config version this row belongs to (e.g. v1).';
+COMMENT ON COLUMN tde_indicator_skill_map.rubric IS '[Internal] fico_v6 (G1-5, 17 ind.), fico_legacy (FICO V3, 37 ind.), fico_s_mh (G6-12, 23 ind.).';
+COMMENT ON COLUMN tde_indicator_skill_map.indicator IS '[Internal] Indicator code in that rubric, e.g. C1.';
+COMMENT ON COLUMN tde_indicator_skill_map.skill_code IS '[Internal] Skill code A-G (FK with config_version to tde_skills).';
+COMMENT ON COLUMN tde_indicator_skill_map.weight IS '[Internal] Weight of this indicator inside the skill average.';
+COMMENT ON COLUMN tde_indicator_skill_map.confidence IS '[Internal] How sure the mapping is (H wording read from source, M judgement, L inferred).';
+COMMENT ON COLUMN tde_indicator_skill_map.note IS '[Internal] Why, and which sub-skills.';
+COMMENT ON COLUMN tde_indicator_skill_map.created_at IS '[Internal] Row created (UTC).';
+COMMENT ON COLUMN tde_indicator_skill_map.updated_at IS '[Internal] Row last updated (UTC).';
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'update_updated_at_column') AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'tde_indicator_skill_map_set_updated_at') THEN CREATE TRIGGER tde_indicator_skill_map_set_updated_at BEFORE UPDATE ON tde_indicator_skill_map FOR EACH ROW EXECUTE FUNCTION update_updated_at_column(); END IF; END $$;
+
+CREATE TABLE IF NOT EXISTS tde_focus (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  config_version text NOT NULL REFERENCES tde_config_versions(version) ON UPDATE CASCADE,
+  teacher_id uuid NOT NULL,
+  skill_code text,
+  level_at_start integer,
+  since timestamptz,
+  sessions_since integer NOT NULL DEFAULT 0 CHECK (sessions_since >= 0),
+  return_queue jsonb NOT NULL DEFAULT '[]'::jsonb,
+  state jsonb NOT NULL DEFAULT '{}'::jsonb,
+  run_id text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (config_version, teacher_id),
+  FOREIGN KEY (config_version, skill_code) REFERENCES tde_skills (config_version, code)
+);
+ALTER TABLE tde_focus ENABLE ROW LEVEL SECURITY;
+COMMENT ON TABLE tde_focus IS 'OUTPUT. The engine''s current focus skill per teacher, and the queue of regressions to return to. | owner: ICT / Teacher development (Rumi team) | steward: Hataf Atif | sensitivity: PII (teacher_id)';
+COMMENT ON COLUMN tde_focus.id IS '[Internal] Row id (uuid v4).';
+COMMENT ON COLUMN tde_focus.config_version IS '[Internal] Config version this row belongs to (e.g. v1).';
+COMMENT ON COLUMN tde_focus.teacher_id IS '[PII] users.id of the teacher (pseudonymous uuid; never a name or phone). Soft reference: no FK into users, so nothing here can lock or slow a live table.';
+COMMENT ON COLUMN tde_focus.skill_code IS '[Internal] Current focus skill; null = no focus (no skill needs work, or too few reports).';
+COMMENT ON COLUMN tde_focus.level_at_start IS '[Internal] Skill level when this focus began.';
+COMMENT ON COLUMN tde_focus.since IS '[Internal] When this focus began (UTC).';
+COMMENT ON COLUMN tde_focus.sessions_since IS '[Internal] Reports since the focus began.';
+COMMENT ON COLUMN tde_focus.return_queue IS '[Internal] Skill codes queued after a regression, in order.';
+COMMENT ON COLUMN tde_focus.state IS '[Internal] Engine scratch state (cleared skills, rise counters, last nudge, last escalation).';
+COMMENT ON COLUMN tde_focus.run_id IS '[Internal] Which job run wrote the row.';
+COMMENT ON COLUMN tde_focus.created_at IS '[Internal] Row created (UTC).';
+COMMENT ON COLUMN tde_focus.updated_at IS '[Internal] Row last updated (UTC).';
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'update_updated_at_column') AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'tde_focus_set_updated_at') THEN CREATE TRIGGER tde_focus_set_updated_at BEFORE UPDATE ON tde_focus FOR EACH ROW EXECUTE FUNCTION update_updated_at_column(); END IF; END $$;
+
 NOTIFY pgrst, 'reload schema';

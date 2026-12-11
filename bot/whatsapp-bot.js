@@ -79,6 +79,8 @@ app.use('/api/flows', WebhookSignature.requireMetaSignature({ route: 'flows', re
 // first so its paths never fall into the general internal router.
 app.use('/api/internal/wq', require('./shared/routes/web-quiz-internal.routes'));
 // The teacher's web quiz report (portal /t/<token> -> bot), same x-api-key check.
+// The coach app's pre-visit brief (portal visit page -> bot), same x-api-key check. bd-jphyet (queue #474).
+app.use('/api/internal/observe', require('./shared/routes/observe-brief-internal.routes'));
 app.use('/api/internal/tr', require('./shared/routes/teacher-report-internal.routes'));
 // A teacher sends a storybook to the class (portal /api/teacher/stories, /api/teacher/story/share), same x-api-key check.
 app.use('/api/internal/ts', require('./shared/routes/story-teacher-internal.routes'));

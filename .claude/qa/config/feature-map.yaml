@@ -260,6 +260,7 @@ features:
     - bot/shared/routes/observe-mewaka-endpoint.js
     - bot/shared/routes/observe2-form-endpoint.js       # observe2's live field form (the parts, the seal, CONTINUE)
     - bot/shared/routes/observe2-check-endpoint.js      # observe2's check Flow + the brief (sandbox)
+    - bot/shared/routes/observe-brief-internal.routes.js # bd-jphyet: the coach app's pre-visit brief (portal -> bot)
     - bot/docs/flows/observe-*.json
     - bot/shared/templates/observe-*.js
     - bot/shared/templates/observation-report.template.js
