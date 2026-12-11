@@ -91,4 +91,36 @@ describe('shipped FLN data', () => {
     asp.forEach((a) => expect(p.teacher_note).toContain(`${a}: آواز جیسے`));
     expect(p.teacher_note).toContain('ہتھیلی');
   });
+
+  test('practice notes hold four timed activities, one task each in We do, You do and Quick check', () => {
+    const EN = ['Goal:', 'I do (5 min):', 'We do (10 min):', 'You do (10 min):', 'Quick check (5 min):', 'Answers:', 'The rest of the class:'];
+    const UR = ['مقصد', 'میں کروں', 'ہم کریں', 'آپ کریں', 'فوری جانچ', 'جوابات', 'باقی کلاس'];
+    const bad = [];
+    for (const f of files.filter((x) => x.kind === 'practice')) {
+      for (const p of f.data.pieces) {
+        const note = p.teacher_note;
+        if (note.includes('..')) bad.push(`${p.id}: ..`);
+        let segs;
+        if (f.lang === 'ur') {
+          segs = note.split('\n').filter((l) => l.trim()).map((l) => {
+            const label = UR.find((u) => l.startsWith(u));
+            if (!label) bad.push(`${p.id}: extra line ${l.slice(0, 20)}`);
+            return [label, l];
+          });
+        } else {
+          const re = new RegExp(`(${EN.map((e) => e.replace(/[()]/g, '\\$&')).join('|')})`);
+          const parts = note.split(re).filter((x) => x.trim());
+          segs = [];
+          for (let i = 0; i < parts.length; i += 2) segs.push([parts[i], parts[i + 1] || '']);
+          segs.filter(([l]) => !EN.includes(l)).forEach(([l]) => bad.push(`${p.id}: unlabelled ${l.slice(0, 20)}`));
+        }
+        for (const [label, text] of segs) {
+          const oneTask = ['We do (10 min):', 'You do (10 min):', 'Quick check (5 min):', 'ہم کریں', 'آپ کریں', 'فوری جانچ'];
+          if (!oneTask.includes(label)) continue;
+          if (/\bthen\b/i.test(text) || text.includes('پھر') || text.includes('اور بتائے')) bad.push(`${p.id}: ${label} chains tasks`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
 });
