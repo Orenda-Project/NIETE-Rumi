@@ -165,10 +165,11 @@ Feature: NIETE (ICT) Teacher Training
     # module exams ONLY, but a module exam now opens only after that module's sessions are passed, so
     # "units left" can no longer reach the exam. @wip — needs an I-SAPS level seeded 8/9 on the throwaway.
 
-  @e2e @wip @draft @flow @P1 @T85
+  @e2e @flow @P1 @T85
   Scenario: In I-SAPS, any module can be opened, but its sessions open one at a time
+    # Verified on mock (2026-12-11, run 20261211-2001-training-s38, commit b9264e6) — promoted by promote-auto
     Given the NIETE bot chat is open on a teacher in the I-SAPS programme with nothing completed
-    When I open Module 5
+    When I pick Module 5
     Then its first session is open and its second session is locked
     And Module 1's first session is open as well
     # bd-vej4h: module_unlock_logic = chain_per_course — one next-up session per module.
@@ -687,11 +688,12 @@ Feature: NIETE (ICT) Teacher Training
     # flagged, left by the last rewrite, and shipped as a recorded soft fault. Proven in
     # tests/quiz/transcript-quiz-child-address-forms.test.js. @wip — the author's wording cannot be forced live.
 
-  @e2e @quiz @i18n @wip @draft @P2 @T76
+  @e2e @quiz @i18n @P2 @T76
   Scenario: An Urdu quiz on a lesson plan with an English title keeps the title in reading order
+    # Verified on mock (2026-12-11, run 20261211-2001-training-s38, commit b9264e6) — promoted by promote-auto
     Given the NIETE bot chat is open and I made an Urdu quiz on a maths or science lesson plan whose English title has a dash in it, like "Divisibility — apply the rules"
     When the quiz PDF arrives, and later the class report
-    Then the English title reads left to right in one piece on both documents — "Divisibility — apply the rules", never "apply the rules — Divisibility"
+    Then the English title reads left to right in one piece on both the quiz PDF and the class report — "Divisibility — apply the rules", never "apply the rules — Divisibility"
     # latin-runs.js: "—", "–" and "→" between two Latin words join them into one left-to-right isolate, as
     # "&" and "·" already did. The lesson-plan quiz is named by the catalog title verbatim, and 330 of the
     # catalog's 1,390 English titles carry a dash or an arrow. The coaching hero report and card use the
@@ -829,10 +831,11 @@ Feature: NIETE (ICT) Teacher Training
     # class only when the report spans more than one class. The text fallback and the /quiz Flow lesson
     # screen (transcript-quiz-flow-endpoint resultsText/studentLine) follow the same rule. @wip.
 
-  @e2e @quiz @wip @draft @P3 @T44
+  @e2e @quiz @P3 @T44
   Scenario: The class report never calls me "your teacher"
+    # Verified on mock (2026-12-11, run 20261211-2001-training-s38, commit b9264e6) — promoted by promote-auto
     Given the NIETE bot chat is open and my account has no name on record, and children have finished a class quiz I shared
-    When I ask for the report from that quiz's row in /quiz
+    When I choose Generate report on that quiz's row in /quiz
     Then the report's header under the topic shows the class alone, such as "جماعت 4" or "Class 4"
     And nowhere does the report call me "آپ کے استاد" or "Your teacher"
     But the children who open my link are still greeted with "آپ کے استاد" / "Your teacher" in place of my name
