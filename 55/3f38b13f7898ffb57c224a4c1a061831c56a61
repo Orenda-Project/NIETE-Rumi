@@ -2,3 +2,5 @@
 {"ts":"2026-12-11T09:20:35Z","hook":"post-commit","event":"armed","switch":"","detail":"features=leader-portal,portal-smoke spec_sync=true","sha":"553f38b13f78","branch":"bd-ehz254.37-78797","user":""}
 {"ts":"2026-12-11T09:20:47Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=leader-portal,portal-smoke spec_sync=true","sha":"553f38b13f78","branch":"bd-ehz254.37-78797","user":""}
 {"ts":"2026-12-11T09:21:11Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: leader-portal,portal-smoke owe their Gherkin","sha":"553f38b13f78","branch":"bd-ehz254.37-78797","user":""}
+{"ts":"2026-12-11T09:21:56Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=leader-portal,portal-smoke spec_sync=true","sha":"553f38b13f78","branch":"bd-ehz254.37-78797","user":""}
+{"ts":"2026-12-11T09:23:08Z","hook":"e2e-autorun","event":"cleared-gone","switch":"","detail":"3a1bcc08-d213-4509-af03-6e013a87e27b","sha":"553f38b13f78","branch":"bd-ehz254.37-78797","user":""}
