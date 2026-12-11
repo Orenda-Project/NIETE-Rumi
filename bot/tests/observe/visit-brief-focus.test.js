@@ -13,6 +13,8 @@ const SD_ROW = {
   created_at: '2026-12-09T13:30:14.498382+00:00',
 };
 
+const ACTIVE = [{ version: 'v1', active: true }];
+
 /** A tiny supabase double: tables → rows, with .select().eq().in().order().limit() chains that filter by eq/is-not-null. */
 function fakeDb(tables) {
   const q = (name) => {
@@ -72,7 +74,7 @@ describe('readBriefFocus — who is on a focus, which skill, since when', () => 
 
   test('on sd_focus with a Skill Engine focus row → the engine skill and its start date (source engine)', async () => {
     const db = fakeDb({
-      app_settings: [SD_ROW],
+      app_settings: [SD_ROW], tde_config_versions: ACTIVE,
       tde_focus: [{ teacher_id: TEACHER, skill_code: 'B', since: '2026-12-01T05:00:00Z', config_version: 'v1' }],
       tde_skills: [{ config_version: 'v1', code: 'B', name_en: 'Explain and model', name_ur: null }],
     });
@@ -82,7 +84,7 @@ describe('readBriefFocus — who is on a focus, which skill, since when', () => 
 
   test('on sd_focus, Skill Engine has no focus row → skill from the indicator map, date = the day the sd_focus row was created, as the debrief notes say (source sd_focus_row)', async () => {
     const db = fakeDb({
-      app_settings: [SD_ROW],
+      app_settings: [SD_ROW], tde_config_versions: ACTIVE,
       tde_focus: [],
       tde_indicator_skill_map: [{ config_version: 'v1', rubric: 'fico_v6', indicator: 'C1', skill_code: 'C' }],
       tde_skills: [{ config_version: 'v1', code: 'C', name_en: 'Ask, listen and respond', name_ur: null }],
@@ -94,11 +96,21 @@ describe('readBriefFocus — who is on a focus, which skill, since when', () => 
   test('an entry that carries its own `since` wins over the row date', async () => {
     const row = { ...SD_ROW, value: { [`user:${TEACHER}`]: { indicator: 'C1', since: '2026-12-02' } } };
     const db = fakeDb({
-      app_settings: [row], tde_focus: [],
+      app_settings: [row], tde_config_versions: ACTIVE, tde_focus: [],
       tde_indicator_skill_map: [{ config_version: 'v1', rubric: 'fico_v6', indicator: 'C1', skill_code: 'C' }],
       tde_skills: [{ config_version: 'v1', code: 'C', name_en: 'Ask, listen and respond' }],
     });
     expect((await readBriefFocus(db, TEACHER)).since).toBe('2026-12-02');
+  });
+
+  test('rows of a config version that is not the active one are ignored', async () => {
+    const db = fakeDb({
+      app_settings: [SD_ROW], tde_config_versions: ACTIVE,
+      tde_focus: [{ teacher_id: TEACHER, skill_code: 'B', since: '2026-11-01T05:00:00Z', config_version: 'v0' }],
+      tde_indicator_skill_map: [{ config_version: 'v1', rubric: 'fico_v6', indicator: 'C1', skill_code: 'C' }],
+      tde_skills: [{ config_version: 'v0', code: 'B', name_en: 'Old' }, { config_version: 'v1', code: 'C', name_en: 'Ask, listen and respond' }],
+    });
+    expect(await readBriefFocus(db, TEACHER)).toMatchObject({ skillName: 'Ask, listen and respond', source: 'sd_focus_row' });
   });
 
   test('any read failure → null (the brief simply has no focus line)', async () => {
