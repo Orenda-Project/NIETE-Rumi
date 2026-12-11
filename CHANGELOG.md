@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Add-your-school, test numbers** (bd-d2bdah): a test number now sees, is duplicate-checked against and can be invited to the schools other test numbers added (they stay hidden from real teachers), so the new flow can be tested end to end with test numbers.
 - **A teacher can add her own school in the registration form** (Flow v7, bd-d2bdah), behind `school_create_in_flow` (off by
   default; `school_create_in_flow_phones` for test numbers). Area and name search first, "my school isn't listed" up front,
   EMIS optional, NFE yes / no / not sure stored as `schools.school_type`, a hard duplicate gate (similar name in the area,

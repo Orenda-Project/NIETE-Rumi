@@ -837,8 +837,15 @@ async function areaFrom(id) {
 
 const asBool = (v) => v === true || v === 'true' || v === 1 || v === '1';
 
+/**
+ * A test number (users.is_test_user) sees, and is duplicate-checked against, the schools other test numbers added: those
+ * rows are marked is_probable_test so no real teacher, dashboard or coach ever sees them, and the operator tests with such
+ * numbers. A real teacher passes false and never meets one.
+ */
+const testCohort = (user) => ({ includeTest: Boolean(user && user.is_test_user === true) });
+
 async function roleSchoolResponse(userId, user, language, stored = {}) {
-  const current = user && user.school_id ? await findPickableSchool(user.school_id) : null;
+  const current = user && user.school_id ? await findPickableSchool(user.school_id, testCohort(user)) : null;
   const rev7 = stored && stored.rev7 === true;
   const create = rev7 && stored.create === true;
   const { roles, ...copy } = screenCopy('ROLE_SCHOOL', language, { v7: rev7 });
@@ -934,7 +941,7 @@ async function handleRoleSchoolSubmit(userId, screenData, flowToken) {
     }
     await storeRegData(flowToken, { ...base, area: area.id });
     if (asBool(screenData.not_listed)) return addSchoolResponse(language, { ...base, area: area.id }, area);
-    if (!query) return browseResponse(userId, language, area);
+    if (!query) return browseResponse(userId, language, area, user);
     return schoolPickResponseV7(userId, user, language, query, area);
   }
   await storeRegData(flowToken, base);
@@ -944,7 +951,7 @@ async function handleRoleSchoolSubmit(userId, screenData, flowToken) {
 /** SCHOOL_PICK for a v7 form: the matches inside her area, then "all schools in {area}" and "add my school". */
 async function schoolPickResponseV7(userId, user, language, query, area) {
   let results = [];
-  try { results = await searchSchoolsInArea(query, { limit: SCHOOL_RESULTS, area }); } catch (e) {
+  try { results = await searchSchoolsInArea(query, { limit: SCHOOL_RESULTS, area, ...testCohort(user) }); } catch (e) {
     logToFile('⚠️ registration: area search failed — offering browse and add only', { userId, error: e.message }, 'warn');
   }
   logToFile('🔎 registration: school search (area)', { userId, query, area: area.id, results: results.length });
@@ -960,9 +967,9 @@ async function schoolPickResponseV7(userId, user, language, query, area) {
 }
 
 /** BROWSE_SCHOOLS: every pickable school of her area (the cap leaves room for the "add" row). */
-async function browseResponse(userId, language, area) {
+async function browseResponse(userId, language, area, user = null) {
   let all = [];
-  try { all = await listSchoolsInArea(area); } catch (e) {
+  try { all = await listSchoolsInArea(area, testCohort(user)); } catch (e) {
     logToFile('⚠️ registration: area list failed — offering add only', { userId, error: e.message }, 'warn');
   }
   const schools = [...all.slice(0, BROWSE_MAX).map((s) => schoolOption(s, language)), { id: ADD, title: ux('regFormPickAdd', language) }];
@@ -1040,7 +1047,7 @@ async function handleSchoolPickSubmit(userId, screenData, flowToken) {
   const picked = String(screenData.school_id || '').trim();
   const area = stored.create === true ? await areaFrom(stored.area) : null;
   // bd-d2bdah: the two extra rows of a v7 pick list. Only meaningful for a sign-up that may add a school.
-  if (area && picked === BROWSE) return browseResponse(userId, language, area);
+  if (area && picked === BROWSE) return browseResponse(userId, language, area, user);
   if (area && picked === ADD) return addSchoolResponse(language, stored, area);
   return chooseSchool({ userId, user, stored, flowToken, language, picked, formRev: screenData.form_rev });
 }
@@ -1054,7 +1061,7 @@ async function chooseSchool({ userId, user, stored, flowToken, language, picked,
   let school = null;
   if (picked && picked !== NONE) {
     // Never trust the id the phone sends: it must be a real, non-test school.
-    school = await findPickableSchool(picked);
+    school = await findPickableSchool(picked, testCohort(user));
     if (school) {
       schoolId = school.id;
       // The school's sector is what every school-scoped read expects in users.region (bd-z8p96),
@@ -1131,7 +1138,7 @@ async function handleAddSchoolSubmit(userId, screenData, flowToken) {
 
   let dup;
   try {
-    dup = await SchoolCreate().checkDuplicate({ name: v.name, emis: v.emis, area });
+    dup = await SchoolCreate().checkDuplicate({ name: v.name, emis: v.emis, area, ...testCohort(user) });
   } catch (e) {
     logToFile('⚠️ registration: duplicate check failed — nothing created, finishing without a school', { userId, error: e.message }, 'warn');
     return teachingResponse(user, language);
@@ -1228,7 +1235,8 @@ async function handleIsThisYouSubmit(userId, screenData, flowToken) {
 
 /** After a claim: what she told the earlier screens, onto the account she claimed. Same guards as those screens. */
 async function carryAnswers(ownerId, owner, stored) {
-  const school = stored.school_id ? await findPickableSchool(stored.school_id) : null;
+  // stored.school_id was validated when she picked it; a test number's school is still hers when she claims an account.
+  const school = stored.school_id ? await findPickableSchool(stored.school_id, { includeTest: true }) : null;
   await persistToUser(ownerId, {
     name: stored.full_name || undefined,
     region: school ? school.region || undefined : undefined,              // the school's sector, as SCHOOL_PICK writes it

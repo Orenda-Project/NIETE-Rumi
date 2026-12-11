@@ -24,7 +24,7 @@ const MAX_USES = 40;
 const MAX_JOINS_PER_PHONE_PER_DAY = 3;
 const DAY_MS = 24 * 3600 * 1000;
 const GB_REGION = 'Gilgit-Baltistan';
-const SCHOOL_COLUMNS = 'id, name, region, district, is_active, is_probable_test, merged_into_id';
+const SCHOOL_COLUMNS = 'id, name, region, district, is_active, is_probable_test, merged_into_id, source_system';
 const JOIN_RE = /^\s*join[\s:_-]*([a-z0-9]{6})\s*$/i;
 
 function generateCode() {
@@ -43,7 +43,10 @@ function parseJoinText(text) {
 
 const firstName = (s) => String(s || '').trim().split(/\s+/)[0] || '';
 const areaLabelOf = (school) => (school.region === GB_REGION && school.district ? `GB · ${school.district}` : school.region || '');
-const pickable = (s) => Boolean(s && s.name && s.is_active !== false && s.is_probable_test !== true && !s.merged_into_id);
+// A school a test number added is marked is_probable_test but is still joinable by whoever holds its code: only its
+// creator can mint one, and only a test number's creator would hand it to anyone. A roster row flagged as a test is not.
+const pickable = (s) => Boolean(s && s.name && s.is_active !== false && !s.merged_into_id
+  && (s.is_probable_test !== true || s.source_system === 'teacher_created'));
 
 async function readSchool(id) {
   const { data, error } = await supabase.from('schools').select(SCHOOL_COLUMNS).eq('id', id).maybeSingle();
