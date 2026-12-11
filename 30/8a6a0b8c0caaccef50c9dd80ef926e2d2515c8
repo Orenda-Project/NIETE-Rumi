@@ -2,3 +2,5 @@
 {"ts":"2026-12-11T14:30:01Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"308a6a0b8c0c","branch":"bd-ehz254.38-99275","user":""}
 {"ts":"2026-12-11T14:30:15Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"308a6a0b8c0c","branch":"bd-ehz254.38-99275","user":""}
 {"ts":"2026-12-11T14:30:15Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training owe their Gherkin","sha":"308a6a0b8c0c","branch":"bd-ehz254.38-99275","user":""}
+{"ts":"2026-12-11T14:30:27Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training spec_sync=true","sha":"308a6a0b8c0c","branch":"bd-ehz254.38-99275","user":""}
+{"ts":"2026-12-11T14:31:01Z","hook":"e2e-autorun","event":"cleared-gone","switch":"","detail":"4f94ab3e-4b8b-4f9c-8c1b-1f256975dbce","sha":"308a6a0b8c0c","branch":"bd-ehz254.38-99275","user":""}
