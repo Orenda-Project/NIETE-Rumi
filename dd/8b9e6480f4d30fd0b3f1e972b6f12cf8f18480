@@ -1,0 +1,2 @@
+{"ts":"2026-12-11T06:45:53Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"dd8b9e6480f4","branch":"bd-kbo9h0.31.34-68225","user":"Mah Noor"}
+{"ts":"2026-12-11T06:45:54Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"portal-smoke=none-needed (this commit only promotes training-portal scenarios and changes web-lane driver code; no portal or bot code changed)","sha":"dd8b9e6480f4","branch":"bd-kbo9h0.31.34-68225","user":"Mah Noor"}
