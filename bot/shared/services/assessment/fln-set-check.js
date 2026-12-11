@@ -177,6 +177,7 @@ function practiceProblems(file, { lang, testWords = new Set(), formTexts = [], f
     if (pc.review !== undefined || !file.review) out.push(...reviewProblems(pc.review, where));
     if (!isStr(pc.id) || !isStr(pc.title) || !isStr(pc.child_text) || !isStr(pc.teacher_note)) out.push(`${where} field-missing`);
     if (pc.group !== GROUPS[pc.rung]) out.push(`${where} group-wrong:${pc.group}`);
+    if (/\((next rung|اگلا قدم):/i.test(pc.teacher_note || '')) out.push(`${where} teacher-note-next-rung`);
     out.push(...R.practiceR4Problems(pc, { lang, formR4Rows }).map((x) => `${where} ${x}`));
     const texts = [pc.title, pc.child_text, ...(pc.questions || []).map((q) => q.ask)].filter(isStr);
     for (const q of pc.questions || []) if (!isStr(q.ask) || !isStr(q.answer)) out.push(`${where} question-ask-or-answer-missing`);
@@ -186,6 +187,10 @@ function practiceProblems(file, { lang, testWords = new Set(), formTexts = [], f
       for (const w of U.tokens(U.normalise(t))) if (testWords.has(w)) out.push(`${where} uses-test-word:${w}`);
       if (gramsOf(t).some((g) => formGrams.has(g))) out.push(`${where} shares-4gram-with-a-form`);
     }
+  }
+  const r4 = pieces.filter((x) => x.rung === 'R4' && isStr(x.child_text)).map((x) => [x.id, new Set(U.tokens(U.normalise(x.child_text)))]);
+  for (let i = 0; i < r4.length; i++) for (let j = i + 1; j < r4.length; j++) {
+    if ([...r4[i][1]].filter((t) => r4[j][1].has(t)).length > 1) out.push(`file r4-pieces-share-graphemes:${r4[i][0]},${r4[j][0]}`);
   }
   return file.review === undefined ? out : [...out, ...reviewProblems(file.review, 'file')];
 }
