@@ -25,7 +25,10 @@ ${PRONOUN_RULE}`;
 function buildFocusReportPrompt({ view, transcript = '', language = 'en', teacherName = 'Teacher' }) {
   const lang = language === 'ur' ? 'ur' : 'en';
   const seen = (view.evidence || []).map((e) => `- ${e.time ? `[${e.time}] ` : ''}"${e.quote}"`).join('\n');
-  const where = view.status === 'levelled'
+  // A coach visit (view.source 'coach'): the level and the words are the coach's. The coach's visit ends the lesson; Rumi's own read is not shown.
+  const where = view.status === 'levelled' && view.source === 'coach'
+    ? `The coach who visited her class put her at "${view.levelName}" on this skill.${view.because ? ` The coach's words: ${view.because}` : ''}${seen ? `\nWhat the coach confirmed was seen:\n${seen}` : ''}\nWrite "heard" from what the coach wrote and the transcript, as what the coach saw.`
+    : view.status === 'levelled'
     ? `In this lesson she is at "${view.levelName}" on this skill.${view.because ? ` Why: ${view.because}` : ''}${seen ? `\nWhat was seen:\n${seen}` : ''}`
     : 'This lesson did not cover this skill (the recording did not show it), so say nothing about how well she did it.';
   const next = view.status !== 'levelled' ? 'There is no next step to name: "try_this" is one way to make this skill show up in a lesson.'
