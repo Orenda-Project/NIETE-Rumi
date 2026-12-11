@@ -145,3 +145,23 @@ describe('Urdu word lists: bare words that need a sentence to read (bd-zf49au.8)
     expect(U.urduProblems('طوطا')).toEqual([]);
   });
 });
+
+describe('R4: parallel forms in one round share no reading-order pair (bd-zf49au.8)', () => {
+  const withRow = (form, row) => { const s = litSet({ form }); s.examJson._oral.content[3].items = row.map((ask) => ({ ask })); return s; };
+  test('A and B in round 1 sharing ن ج flag', () => {
+    expect(R.r4CrossFormPairProblems([withRow('A', ['ت', 'ن', 'ج']), withRow('B', ['ن', 'ج', 'م'])])).toEqual(['r4-forms-share-pair:A,B:ن ج']);
+  });
+  test('a reversed pair counts too', () => {
+    expect(R.r4CrossFormPairProblems([withRow('A', ['ک', 'د']), withRow('B', ['د', 'ک'])])).toEqual(['r4-forms-share-pair:A,B:ک د']);
+  });
+  test('forms in different rounds may share', () => {
+    expect(R.r4CrossFormPairProblems([withRow('A', ['ک', 'د']), withRow('C', ['ک', 'د'])])).toEqual([]);
+  });
+  test('no shared pair is clean', () => {
+    expect(R.r4CrossFormPairProblems([withRow('A', ['ک', 'د', 'ش']), withRow('B', ['د', 'ش'.replace('ش', 'ن'), 'ک'])])).toEqual([]);
+  });
+  test('wired into checkFile for Urdu', () => {
+    const probs = C.checkFile({ version: 'fln-v1', lang: 'ur', band: 'G1-2', sets: [litSet({ form: 'A' }), litSet({ form: 'B' })] });
+    expect(probs.some((p) => p.startsWith('file r4-forms-share-pair:A,B:'))).toBe(true);
+  });
+});

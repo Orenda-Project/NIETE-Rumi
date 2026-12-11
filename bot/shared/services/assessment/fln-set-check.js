@@ -221,7 +221,10 @@ function checkFile(file, ctx = {}) {
   if (file.pieces) out = practiceProblems(file, ctx);
   else if (Array.isArray(file.test)) out = wordlistProblems(file, ctx);
   else if (file.subject === 'maths') out = [...sets(file, mathsSetProblems, { grade: file.grade }), ...(file.sets?.length ? pairProblems(file) : [])];
-  else out = sets(file, literacySetProblems, { lang: ctx.lang || file.lang, band: ctx.band || file.band });
+  else {
+    out = sets(file, literacySetProblems, { lang: ctx.lang || file.lang, band: ctx.band || file.band });
+    if ((ctx.lang || file.lang) === 'ur' && file.sets) out.push(...R.r4CrossFormPairProblems(file.sets).map((p) => `file ${p}`));
+  }
   if (ctx.blocklist) {
     const texts = JSON.stringify(file).match(/"[^"]{6,}"/g) || [];
     for (const t of texts) out.push(...U.exposureProblems(JSON.parse(`[${t}]`)[0].replace(/\\n/g, ' '), ctx.blocklist).map((x) => `exposure ${x}`));

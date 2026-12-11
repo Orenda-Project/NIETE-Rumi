@@ -618,16 +618,16 @@
                   "anchor": "ناک"
                 },
                 {
-                  "ask": "ج",
+                  "ask": "س",
                   "kind": "letter",
-                  "answer": "ج: جیم، یا آواز جیسے جوتا میں",
-                  "anchor": "جوتا"
+                  "answer": "س: سین، یا آواز جیسے سیب میں",
+                  "anchor": "سیب"
                 },
                 {
-                  "ask": "ر",
+                  "ask": "ل",
                   "kind": "letter",
-                  "answer": "ر: رے، یا آواز جیسے رسی میں",
-                  "anchor": "رسی"
+                  "answer": "ل: لام، یا آواز جیسے لال میں",
+                  "anchor": "لال"
                 },
                 {
                   "ask": "م",
@@ -648,16 +648,10 @@
                   "anchor": "تارا"
                 },
                 {
-                  "ask": "س",
+                  "ask": "ج",
                   "kind": "letter",
-                  "answer": "س: سین، یا آواز جیسے سیب میں",
-                  "anchor": "سیب"
-                },
-                {
-                  "ask": "پھ",
-                  "kind": "aspirate",
-                  "answer": "پھ: آواز جیسے پھول میں",
-                  "anchor": "پھول"
+                  "answer": "ج: جیم، یا آواز جیسے جوتا میں",
+                  "anchor": "جوتا"
                 },
                 {
                   "ask": "چھ",
@@ -670,6 +664,12 @@
                   "kind": "aspirate",
                   "answer": "کھ: آواز جیسے کھلونا میں",
                   "anchor": "کھلونا"
+                },
+                {
+                  "ask": "پھ",
+                  "kind": "aspirate",
+                  "answer": "پھ: آواز جیسے پھول میں",
+                  "anchor": "پھول"
                 },
                 {
                   "ask": "بھ",
@@ -699,7 +699,7 @@
           "Exposure screen of every test word against the hidden FDE, Jugnu, r28 bank and check-pool lists is not done (no access to those lists)",
           "Within-child equivalence pilot of forms A-D (SPEC I-9) still to run; the parallel-form metric gaps can only be settled with child data",
           "Dialect and homograph check of passage and question wording by a native speaker, including whether the accept lists cover the regional answers children will give",
-          "A native speaker should check the reading-order pairs in the R4 row: نج، جر، رم، مک، کت، تس"
+          "A native speaker should check the reading-order pairs in the R4 row: نس، سل، لم، مک، کت، تج (ر was replaced by ل so this form shares no reading-order pair with form A)"
         ]
       }
     },
@@ -1315,22 +1315,16 @@
                   "anchor": "سیب"
                 },
                 {
-                  "ask": "ہ",
-                  "kind": "letter",
-                  "answer": "ہ: ہے، گول ہ یا چھوٹی ہ، یا آواز جیسے ہرن میں",
-                  "anchor": "ہرن"
-                },
-                {
-                  "ask": "ش",
-                  "kind": "letter",
-                  "answer": "ش: شین، یا آواز جیسے شیر میں",
-                  "anchor": "شیر"
-                },
-                {
                   "ask": "د",
                   "kind": "letter",
                   "answer": "د: دال، یا آواز جیسے دروازہ میں",
                   "anchor": "دروازہ"
+                },
+                {
+                  "ask": "ہ",
+                  "kind": "letter",
+                  "answer": "ہ: ہے، گول ہ یا چھوٹی ہ، یا آواز جیسے ہرن میں",
+                  "anchor": "ہرن"
                 },
                 {
                   "ask": "ک",
@@ -1345,6 +1339,12 @@
                   "anchor": "جوتا"
                 },
                 {
+                  "ask": "ش",
+                  "kind": "letter",
+                  "answer": "ش: شین، یا آواز جیسے شیر میں",
+                  "anchor": "شیر"
+                },
+                {
                   "ask": "ر",
                   "kind": "letter",
                   "answer": "ر: رے، یا آواز جیسے رسی میں",
@@ -1357,6 +1357,12 @@
                   "anchor": "پھول"
                 },
                 {
+                  "ask": "بھ",
+                  "kind": "aspirate",
+                  "answer": "بھ: آواز جیسے بھائی میں",
+                  "anchor": "بھائی"
+                },
+                {
                   "ask": "کھ",
                   "kind": "aspirate",
                   "answer": "کھ: آواز جیسے کھلونا میں",
@@ -1367,12 +1373,6 @@
                   "kind": "aspirate",
                   "answer": "چھ: آواز جیسے چھتری میں",
                   "anchor": "چھتری"
-                },
-                {
-                  "ask": "بھ",
-                  "kind": "aspirate",
-                  "answer": "بھ: آواز جیسے بھائی میں",
-                  "anchor": "بھائی"
                 }
               ]
             }
@@ -1397,7 +1397,7 @@
           "Exposure screen of every test word against the hidden FDE, Jugnu, r28 bank and check-pool lists is not done (no access to those lists)",
           "Within-child equivalence pilot of forms A-D (SPEC I-9) still to run; the parallel-form metric gaps can only be settled with child data",
           "Dialect and homograph check of passage and question wording by a native speaker, including whether the accept lists cover the regional answers children will give",
-          "A native speaker should check the reading-order pairs in the R4 row: سہ، ہش، شد، دک، کج، جر",
+          "A native speaker should check the reading-order pairs in the R4 row: سد، دہ، ہک، کج، جش، شر",
           "Round 2 letter ب was replaced by ہ (spec 10.2): every other letter followed by ب spells a word. Check ہ against the August FDE page image"
         ]
       }

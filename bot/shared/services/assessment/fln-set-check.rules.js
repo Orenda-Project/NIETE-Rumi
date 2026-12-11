@@ -89,4 +89,27 @@ function mathsIsolateProblems(text) {
   return out;
 }
 
-module.exports = { U2_WORDS, r4PairProblems, r4GridProblems, practiceR4Problems, mathsIsolateProblems };
+/** Two forms of one round share no adjacent R4 pair, in either order (bd-zf49au.8). Shown in the first form's order. */
+function r4CrossFormPairProblems(sets) {
+  const pairs = (s) => {
+    const c = s.examJson?._oral?.content?.find((x) => x.rung === 'R4');
+    const l = (c?.items || []).map((i) => i.ask);
+    const m = new Map();
+    for (let i = 1; i < l.length; i += 1) {
+      const k = [l[i - 1], l[i]].sort().join(' ');
+      if (!m.has(k)) m.set(k, `${l[i - 1]} ${l[i]}`);
+    }
+    return m;
+  };
+  const out = [];
+  for (let i = 0; i < sets.length; i += 1) {
+    for (let j = i + 1; j < sets.length; j += 1) {
+      if (sets[i].round !== sets[j].round) continue;
+      const b = pairs(sets[j]);
+      for (const [k, shown] of pairs(sets[i])) if (b.has(k)) out.push(`r4-forms-share-pair:${sets[i].form},${sets[j].form}:${shown}`);
+    }
+  }
+  return out;
+}
+
+module.exports = { U2_WORDS, r4PairProblems, r4GridProblems, r4CrossFormPairProblems, practiceR4Problems, mathsIsolateProblems };
