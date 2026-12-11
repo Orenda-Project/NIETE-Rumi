@@ -89,6 +89,9 @@ const SKIP_REASONS = Object.freeze([
   // A held topic-end nudge (bd-pw1ccr.26): she tapped the portal card, or made the paper herself.
   'card_used',
   'made_paper',
+  // New quiz builds are switched off (app_settings quiz_new_builds, config/quiz-build-switch), so the LP quiz offer
+  // is not sent: a yes could only end in "could not start" (bd-x0339t).
+  'builds_off',
 ]);
 
 /** What a teacher can have answered. `class:<key>` is the list-row pick. */

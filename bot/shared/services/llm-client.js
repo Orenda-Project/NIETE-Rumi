@@ -222,17 +222,26 @@ function resolveJobFallback(job) {
 }
 
 /**
- * The two failures a SECOND SUPPLIER can actually answer.
+ * OpenRouter's answer for a model it has withdrawn, word for word as production received it on
+ * 1 Dec 2026 (after the status and the model id). Matched whole, with a 404 only: other 404s, such
+ * as a wrong model id or an account setting, are ours to fix, and a fallback would hide them.
+ */
+const WITHDRAWN_MODEL_TEXT = 'is no longer available on OpenRouter: no provider serves this model anymore';
+
+/**
+ * The failures ANOTHER MODEL can actually answer.
  *
  * Deliberately not "any error". A 400 is our own bad request and retrying it elsewhere just
- * breaks twice, more slowly. A timeout is already the SDK's retry budget. What a different
- * supplier genuinely fixes is: this account cannot spend, or this supplier is down.
+ * breaks twice, more slowly. A timeout is already the SDK's retry budget. What a fallback
+ * genuinely fixes is: this account cannot spend, this supplier is down, or this model has been
+ * withdrawn (bd-r6p6sc).
  */
 function isSupplierUnusableError(e) {
   if (!e) return false;
   const status = e.status != null ? e.status : e.statusCode;
   if (status === 401 || status === 402 || status === 429) return true;   // cannot spend
   if (status === 502 || status === 503 || status === 504) return true;   // supplier is down
+  if (status === 404 && String(e.message || '').includes(WITHDRAWN_MODEL_TEXT)) return true;   // model withdrawn
   return false;
 }
 

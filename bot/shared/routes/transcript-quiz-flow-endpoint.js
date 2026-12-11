@@ -422,6 +422,8 @@ const TRANSCRIPT_FLOW_FAILURE_RESULT = {
   validator_failed: 'tqFlowResultsFailedAuthor',
   key_conflict: 'tqFlowResultsFailedAuthor',
   key_disagreement: 'tqFlowResultsFailedKeys',
+  // New builds were switched off: never started, ours.
+  builds_off: 'tqFlowResultsFailedStart',
 };
 
 /**
@@ -439,6 +441,8 @@ const LP_FLOW_FAILURE_RESULT = {
   queue_failed: 'tqFlowResultsFailedLpStart',
   // The 6-12 source was off where the quiz is written: never started, ours.
   source_off: 'tqFlowResultsFailedLpStart',
+  // New builds were switched off (every source): never started, ours.
+  builds_off: 'tqFlowResultsFailedLpStart',
 };
 function lpFailedResults(quiz, language) {
   const reason = failureReasonOf(quiz.meta);
