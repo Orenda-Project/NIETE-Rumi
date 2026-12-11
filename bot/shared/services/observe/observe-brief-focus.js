@@ -7,8 +7,9 @@
  *
  *   skill   tde_focus (the Skill Engine's current focus for the teacher) → tde_skills.name_en; with no engine row, the
  *           sd_focus indicator → tde_indicator_skill_map (fico_v6) → tde_skills.name_en
- *   since   tde_focus.since; else the entry's own `since`; else the sd_focus row's updated_at (the day the experiment row
- *           was last set: the honest fallback while the engine is a dry run and tde_focus is empty on production)
+ *   since   tde_focus.since; else the sd_focus entry's own `since`; else the day the sd_focus row was created: the SAME
+ *           date the targeted debrief notes say (focus-parse sinceSource 'entry' | 'row_created'), the honest fallback while
+ *           the engine is a dry run and tde_focus is empty on production
  *   source  'engine' | 'sd_focus_row', returned so the caller can say which
  *
  * The returned `indicator` is the hook for #472 (pin the brief's moves to the focus skill for sd_focus teachers). Nothing
@@ -35,26 +36,23 @@ async function skillName(db, version, code) {
 async function readBriefFocus(db, teacherId) {
   try {
     if (!db || !teacherId) return null;
-    const row = await first(db.from('app_settings').select('key,value,updated_at').eq('key', KEY).limit(1));
+    const row = await first(db.from('app_settings').select('key,value,created_at').eq('key', KEY).limit(1));
     if (!row) return null;
-    const entry = parseFocusMap(row.value).get(norm(String(teacherId)));
+    const entry = parseFocusMap(row.value, { rowDate: row.created_at }).get(norm(String(teacherId)));
     if (!entry) return null;
-    let raw = row.value;
-    if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (_) { raw = null; } }
-    const own = raw && typeof raw === 'object' ? raw[`user:${String(teacherId)}`] || raw[`user:${norm(String(teacherId))}`] : null;
-    const ownSince = own && typeof own === 'object' && own.since ? String(own.since) : null;
+    const ownSince = entry.since || null;
 
     const live = await first(db.from('tde_focus').select('skill_code,since,config_version').eq('teacher_id', teacherId).not('skill_code', 'is', null).order('updated_at', { ascending: false }).limit(1));
     if (live && live.skill_code) {
       const n = await skillName(db, live.config_version, live.skill_code);
-      if (n && n.en) return { skillName: n.en, skillNameUr: n.ur, since: live.since || ownSince || row.updated_at || null, source: 'engine', indicator: entry.indicator };
+      if (n && n.en) return { skillName: n.en, skillNameUr: n.ur, since: live.since || ownSince, source: 'engine', indicator: entry.indicator };
     }
 
     const map = await first(db.from('tde_indicator_skill_map').select('config_version,skill_code').eq('rubric', 'fico_v6').eq('indicator', entry.indicator).limit(1));
     if (!map) return null;
     const n = await skillName(db, map.config_version, map.skill_code);
     if (!n || !n.en) return null;
-    return { skillName: n.en, skillNameUr: n.ur, since: ownSince || row.updated_at || null, source: 'sd_focus_row', indicator: entry.indicator };
+    return { skillName: n.en, skillNameUr: n.ur, since: ownSince, source: 'sd_focus_row', indicator: entry.indicator };
   } catch (_) {
     return null;
   }

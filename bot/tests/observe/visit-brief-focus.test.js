@@ -10,7 +10,7 @@ const TEACHER = '60530046-7ac3-4ea3-a976-b43c37c23213';
 const SD_ROW = {
   key: 'sd_focus',
   value: { [`user:${TEACHER}`]: { report: 'v1', debrief: 'v1', indicator: 'C1' } },
-  updated_at: '2026-12-09T13:30:14.498382+00:00',
+  created_at: '2026-12-09T13:30:14.498382+00:00',
 };
 
 /** A tiny supabase double: tables → rows, with .select().eq().in().order().limit() chains that filter by eq/is-not-null. */
@@ -80,7 +80,7 @@ describe('readBriefFocus — who is on a focus, which skill, since when', () => 
     expect(out).toMatchObject({ skillName: 'Explain and model', since: '2026-12-01T05:00:00Z', source: 'engine', indicator: 'C1' });
   });
 
-  test('on sd_focus, Skill Engine has no focus row → skill from the indicator map, date from the sd_focus row (source sd_focus_row)', async () => {
+  test('on sd_focus, Skill Engine has no focus row → skill from the indicator map, date = the day the sd_focus row was created, as the debrief notes say (source sd_focus_row)', async () => {
     const db = fakeDb({
       app_settings: [SD_ROW],
       tde_focus: [],
@@ -88,7 +88,7 @@ describe('readBriefFocus — who is on a focus, which skill, since when', () => 
       tde_skills: [{ config_version: 'v1', code: 'C', name_en: 'Ask, listen and respond', name_ur: null }],
     });
     const out = await readBriefFocus(db, TEACHER);
-    expect(out).toMatchObject({ skillName: 'Ask, listen and respond', since: SD_ROW.updated_at, source: 'sd_focus_row' });
+    expect(out).toMatchObject({ skillName: 'Ask, listen and respond', since: '2026-12-09', source: 'sd_focus_row' });
   });
 
   test('an entry that carries its own `since` wins over the row date', async () => {
