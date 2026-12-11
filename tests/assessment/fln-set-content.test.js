@@ -74,4 +74,11 @@ describe('shipped FLN data', () => {
     const q = ur.data.sets[0].examJson._oral.content[0].items[3];
     expect(q.ask).toBe('لکڑی اٹھانے سے ٹھیک پہلے مینا نے کیا کیا؟');
   });
+
+  test('G3 R4-1 letter row never puts ر right before ا, which reads as a syllable', () => {
+    const p = files.find((x) => x.lang === 'ur' && x.name === 'g3.practice.json').data.pieces.find((x) => x.id === 'ur-g3-p-R4-1');
+    const row = p.child_text.split('\n')[0].split(/\s+/).filter(Boolean);
+    const pairs = row.slice(1).map((b, i) => row[i] + b);
+    expect(pairs).not.toContain('را');
+  });
 });
