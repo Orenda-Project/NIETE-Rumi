@@ -1,0 +1,2 @@
+{"ts":"2026-12-11T11:38:47Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"d96ca716d888","branch":"bd-kbo9h0.31.35-74591","user":"Mah Noor"}
+{"ts":"2026-12-11T11:38:48Z","hook":"e2e-autorun","event":"cleared-undeclared","switch":"","detail":"git-d96ca716d888","sha":"d96ca716d888","branch":"bd-kbo9h0.31.35-74591","user":"Mah Noor"}
