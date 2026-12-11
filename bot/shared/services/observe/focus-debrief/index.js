@@ -42,6 +42,42 @@ const FALLBACK = {
   },
 };
 
+// mm:ss, zero-padded, so "0:10" and "00:10" are one time. '' when it is not a time.
+function clock(t) {
+  const m = /^\s*(\d{1,3}):(\d{2})\s*$/.exec(String(t == null ? '' : t));
+  return m ? `${m[1].padStart(2, '0')}:${m[2]}` : '';
+}
+const words = (s) => String(s || '').toLowerCase().replace(/[\p{P}\p{S}]+/gu, ' ').split(/\s+/).filter(Boolean);
+// True when the two texts share a run of three words: the moment quotes (or paraphrases closely) that line.
+function sharesRun(a, b) {
+  const grams = new Set();
+  const wa = words(a);
+  for (let i = 0; i + 3 <= wa.length; i += 1) grams.add(wa.slice(i, i + 3).join(' '));
+  const wb = words(b);
+  for (let i = 0; i + 3 <= wb.length; i += 1) if (grams.has(wb.slice(i, i + 3).join(' '))) return true;
+  return false;
+}
+
+/**
+ * The moment's time for the targeted notes (operator 11 Dec: "A moment to raise (00:00)" for a moment at about 0:10).
+ * The live check (groundMomentTime) keeps a time that appears ANYWHERE in the record, so a "00:00" from a range or a first
+ * moment passed it. Here the time is the time of a line the record gives for THIS skill: kept when the model named one, or
+ * taken from the line the moment quotes; otherwise null. A zero time is never a moment's time.
+ */
+function groundFocusMomentTime(guide, view) {
+  const m = guide && guide.moment;
+  if (!m) return guide;
+  const lines = (view.evidence || []).map((e) => ({ time: clock(e.time), quote: e.quote })).filter((e) => e.time && e.time !== '00:00');
+  const named = clock(m.time);
+  let time = null;
+  if (named && lines.some((l) => l.time === named)) time = named;
+  else {
+    const hit = lines.find((l) => sharesRun(m.text, l.quote));
+    if (hit) time = hit.time;
+  }
+  return { ...guide, moment: { ...m, time } };
+}
+
 /** The notes from the rubric's own words and the record alone: no model. */
 function rubricGuide(view, language) {
   const F = FALLBACK[language];
@@ -73,7 +109,7 @@ async function buildFocusGuide(session, language, focus) {
     const prompt = version.prompt.buildFocusDebriefPrompt({ view, transcript: session.transcript_text, language });
     const { result } = await GPT5MiniService.completeJson(prompt, { maxTokens: 6000, label: 'observeDebriefGuide', job: 'coaching.observeDebrief' });
     Guide.validateGuide(result, S, language);
-    guide = Guide.normaliseMomentAnswer(Guide.plainCodeNames(Guide.groundMomentTime(result, v2), v2));
+    guide = Guide.normaliseMomentAnswer(Guide.plainCodeNames(groundFocusMomentTime(result, view), v2));
   } catch (err) {
     logToFile('⚠️ focus debrief: model guide failed/invalid — using the rubric-built notes', { sessionId: session.id, error: err.message });
     guide = rubricGuide(view, language);
@@ -83,4 +119,4 @@ async function buildFocusGuide(session, language, focus) {
   return guide;
 }
 
-module.exports = { buildFocusGuide, rubricGuide };
+module.exports = { buildFocusGuide, rubricGuide, groundFocusMomentTime };

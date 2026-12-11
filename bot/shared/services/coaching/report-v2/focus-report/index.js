@@ -92,7 +92,7 @@ async function generateFocusReport(session, analysis, opts = {}, focus) {
 
   await persistFocusReport(session.id, {
     prompt_id: version.id, version: focus.reportVersion, indicator: focus.indicator, level: view.level, status: view.status,
-    written_by_model: written, content, generated_at: new Date().toISOString(),
+    written_by_model: written, ...(view.source ? { source: view.source } : {}), content, generated_at: new Date().toISOString(),
   });
   logToFile('[sd-focus] focused DC report rendered', { coachingSessionId: session.id, indicator: focus.indicator, version: version.id, level: view.level, written });
   return { png, caption: version.template.buildFocusCaption(vm), narrative: null, partialNote: null, focus: { indicator: focus.indicator, prompt_id: version.id } };
