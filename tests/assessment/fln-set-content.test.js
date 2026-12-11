@@ -68,4 +68,10 @@ describe('shipped FLN data', () => {
     // A child who meets two spellings across forms is marked on the spelling, not the reading.
     for (const f of files) expect([f.name, JSON.stringify(f.data).includes('دکان دار')]).toEqual([f.name, false]);
   });
+  test('G1-2 form A Q4 asks for the event just before, so an earlier true answer is not marked wrong', () => {
+    // "پہلے" alone makes "باغ میں کھیلنے گئی" correct too, and it is in neither list.
+    const ur = files.find((x) => x.lang === 'ur' && x.name === 'g1-2.json');
+    const q = ur.data.sets[0].examJson._oral.content[0].items[3];
+    expect(q.ask).toBe('لکڑی اٹھانے سے ٹھیک پہلے مینا نے کیا کیا؟');
+  });
 });
