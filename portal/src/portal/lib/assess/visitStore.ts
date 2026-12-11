@@ -29,9 +29,10 @@ export type VisitMemory = {
   outcomes: Record<string, { outcome: SaOutcome; name: string }>;
   /**
    * drawId → the session id minted on this phone, the child's block, whether Present was sent or queued, the server's
-   * id once known, and noMic when the coach chose to go on without a microphone (sa_mic_required).
+   * id once known, noMic when the coach chose to go on without a microphone (sa_mic_required), and resent once its
+   * Present was queued again because the server never made the session (sa_resend_unknown, lib/assess/resendUnknown.ts).
    */
-  sessions: Record<string, { id: string; block: Block; sent: boolean; serverId?: string; noMic?: boolean; restart?: boolean }>;
+  sessions: Record<string, { id: string; block: Block; sent: boolean; serverId?: string; noMic?: boolean; restart?: boolean; resent?: boolean }>;
   /** Outcomes not yet accepted by the server, oldest first. */
   queue: QueuedOutcome[];
   /** Queued outcomes the server turned down (kept for the record). */
