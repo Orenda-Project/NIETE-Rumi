@@ -82,7 +82,8 @@ describe('GET /config — the flag reads run together', () => {
     // per-person rows (portal_observe_upload_only_on / _off), read at once with it.
     // bd-nr8mrm.4: + assessment_page_fit; bd-5ctcm4: + portal_observe_lp_first.
     // bd-zrdvmi.108: + portal_lp612_urdu_open.
-    expect(started).toBe(43);
+    // bd-4b0l9b: + portal_lp_fln_picker.
+    expect(started).toBe(44);
     expect(payload.features).toMatchObject({
       assessmentGenerator: true,
       assessmentEditing: true,

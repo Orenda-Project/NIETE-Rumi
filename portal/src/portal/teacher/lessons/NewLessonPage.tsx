@@ -6,11 +6,14 @@ import { lessonPlans } from '../../newui/lessons/lessonPlansApi';
 import { dataOf, useLoad } from '../../newui/lessons/shared';
 import { ClassPicker, type ClassPick, type GradeSubjectPair, type SubjectsByGrade } from '../ui';
 import { LESSONS } from './copy';
-import { useCopy } from '../i18n';
+import { useCopy, useLang } from '../i18n';
 import TeacherPage from '../TeacherPage';
 import { LESSONS_HOME, lessonsUrl } from './paths';
 import { Steps } from './Steps';
 import { FlnBand } from '../../fln/FlnBand';
+import { flnPickerExtras, useFlnOnePicker } from '../../fln/onePicker';
+import { flnStrings } from '../../fln/strings';
+import { useLpNewTags } from '../../lib/lpNewTags';
 import { OWN } from './own/copy';
 import { OWN_PICK, OWN_START, ownUrl } from './own/state';
 import { useLpOwnGoalStart } from './own/goalApi';
@@ -62,6 +65,12 @@ export function NewLessonPage() {
     ? Object.fromEntries(Object.entries(catalogue.byGrade).map(([g, list]) => [g, list.map((s) => s.name)]))
     : NO_SUBJECTS), [catalogue]);
   const busy = useRef(false);
+  // bd-4b0l9b (TASK-398) — portal_lp_fln_picker on: the FLN subjects sit in this one picker (Grades 1–5, New until
+  // she has opened an FLN plan) and the separate band goes. Off or still reading: today's band under the picker.
+  const flnOne = useFlnOnePicker();
+  const flnTag = useLpNewTags().fln;
+  const flnS = flnStrings(useLang());
+  const extras = flnOne === true && !own ? (g: number) => flnPickerExtras(g, flnS, flnTag !== 'used') : undefined;
 
   // Only her classes the lesson-plan catalogue has: a class with none would be a dead end.
   const mine = useMemo(
@@ -110,8 +119,10 @@ export function NewLessonPage() {
         subjectsByGrade={byGrade}
         to={toChapters}
         onChange={(v, pick) => { void openOther(v, pick); }}
+        extras={extras}
+        defaultOpen={!own && query.get('open') === '1'}
       />
-      <FlnBand />
+      {flnOne === false ? <FlnBand /> : null}
       </>)}
     </TeacherPage>
   );

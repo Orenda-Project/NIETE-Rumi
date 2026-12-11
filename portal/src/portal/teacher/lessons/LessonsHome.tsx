@@ -11,6 +11,8 @@ import { LESSONS_ALL } from './paths';
 import { recentGroups } from './recent';
 import { useLessonsLeader } from './audience';
 import { FlnBand } from '../../fln/FlnBand';
+import { FlnHomeCard } from '../../fln/FlnHomeCard';
+import { useFlnOnePicker } from '../../fln/onePicker';
 import { RegionCard } from './RegionCard';
 import { RecentOwnPlans } from './own/RecentOwnPlans';
 import { StartChoice } from './StartChoice';
@@ -33,6 +35,7 @@ import { StartChoice } from './StartChoice';
 export function LessonsHomePage() {
   const C = useCopy(LESSONS);
   const leader = useLessonsLeader();
+  const flnOne = useFlnOnePicker();
   const [recent] = useLoad(leader ? null : () => loadRecentLessonPlans(), leader ? 'recent:none' : 'recent');
   const plans = useMemo(() => dataOf(recent) ?? [], [recent]);
 
@@ -46,7 +49,10 @@ export function LessonsHomePage() {
     <TeacherPage feature="lessons" crumb={leader ? undefined : C.home} title={C.title} backTo={leader ? undefined : teacherPath('home')} help="lessons">
       {/* bd-snkn32.39 — ready-made or Make my own, two separate choices (today's single card when own is off). */}
       <StartChoice />
-      {leader ? <FlnBand /> : null}
+      {/* bd-4b0l9b (TASK-398) — portal_lp_fln_picker on: a Reading Hour & Numeracy card into the one picker, for a
+          leader instead of the band. Off: a leader's band, as before. */}
+      <FlnHomeCard />
+      {leader && flnOne === false ? <FlnBand /> : null}
 
       {/* bd-rj6w0n.14.2: asks once, only when nothing names her region (dark unless LP_GB_K5_ENABLED). */}
       {leader ? null : <RegionCard />}
