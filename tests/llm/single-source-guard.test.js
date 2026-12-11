@@ -148,8 +148,10 @@ const TODAY = {
   'helper.capabilityDetect': () => 'gpt-6-luna',
   'helper.capabilityGuidance': () => 'gpt-6-luna',
   'helper.capabilityDefault': () => 'gpt-6-luna',
-  'helper.guidance': () => 'gpt-4o',
-  'helper.stuckRecovery': () => 'gpt-4o-mini',
+  // bd-lk7e3f.32.13.8: off gpt-4o / gpt-4o-mini before their 14 Jan 2027 retirement; no traffic, so unchecked on own
+  // inputs (tests/llm/no-traffic-defaults-gpt54mini-bd-lk7e3f.32.13.8.test.js).
+  'helper.guidance': () => 'gpt-5.4-mini',
+  'helper.stuckRecovery': () => 'gpt-5.4-mini',
   // bd-lk7e3f.31.7 (held for a product decision): off gpt-5-mini, at low reasoning effort (gpt5-mini-replacement.test.js).
   'coaching.pedagogy': () => 'gpt-5.4-mini',
   // bd-lk7e3f.31.5: off gpt-5-mini before its 11 Dec 2026 shutdown (tests/llm/gpt5-mini-replacement.test.js).
@@ -162,7 +164,7 @@ const TODAY = {
   // (tests/llm/fidelity-fallback-luna-bd-lk7e3f.32.12.1.test.js).
   'coaching.fidelityFallback': () => 'gpt-6-luna',
   'coaching.enhance': () => 'gpt-6-luna',
-  'coaching.reflectiveQuestion': () => 'gpt-4o',
+  'coaching.reflectiveQuestion': () => 'gpt-5.4-mini', // bd-lk7e3f.32.13.8
   'coaching.inferTopic': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
   'coaching.inferSubject': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
   'coaching.priorFeedback': () => 'gpt-5.4-mini', // bd-lk7e3f.32.2

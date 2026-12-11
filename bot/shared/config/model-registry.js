@@ -220,8 +220,12 @@ const JOBS = {
   'helper.capabilityDetect': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
   'helper.capabilityGuidance': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
   'helper.capabilityDefault': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
-  'helper.guidance': { env: null, default: 'gpt-4o', site: 'shared/services/helper-agent.service.js' },
-  'helper.stuckRecovery': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
+  // bd-lk7e3f.32.13.8: off gpt-4o / gpt-4o-mini, which OpenAI retires on 14 Jan 2027. No call in the 60 days to
+  // 10 Dec 2026, so none was checked on its own inputs: moved by analogy with the main bot's helpers, with that bar
+  // written down. gpt-5.4-mini, not gpt-6-luna: luna reasons inside the call's limit and was empty at limits this
+  // small; gpt-5.4-mini spends none by default and takes the call's temperature, so each request is unchanged.
+  'helper.guidance': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/helper-agent.service.js' },
+  'helper.stuckRecovery': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/helper-agent.service.js' },
   // bd-lk7e3f.31.5: OpenAI shuts gpt-5-mini down on 11 Dec 2026, and a settings row cannot save a job from that: a moved
   // job keeps this default behind the row, and the kill switch puts every job back on it. So five defaults below move
   // (completeJson, observeDebrief, enhance, acknowledgement, narrative), each to the cheaper of OpenAI's two named
@@ -283,7 +287,8 @@ const JOBS = {
   'coaching.fidelityFallback': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
   // gpt-6-luna: as good as gpt-5-mini on every count; gpt-6.1-terra left two debrief criteria null on every lesson.
   'coaching.enhance': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
-  'coaching.reflectiveQuestion': { env: null, default: 'gpt-4o', site: 'shared/services/gpt5-mini.service.js' },
+  // bd-lk7e3f.32.13.8: off gpt-4o (retires 14 Jan 2027); no call in 60 days, unchecked on own inputs (see helper.guidance).
+  'coaching.reflectiveQuestion': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
   // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
   'coaching.inferTopic': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
   // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
