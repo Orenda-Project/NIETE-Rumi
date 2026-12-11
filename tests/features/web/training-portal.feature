@@ -61,8 +61,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     # token's teacher (user_id) → not_found → 404. Unit: teacher-home.one-lesson.test.js ("another teacher").
 
   # @T976 was @T1246 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T976 @quiz @config-gated @wip @draft @P2
+  @T976 @quiz @config-gated @P2
   Scenario: The quiz home opened for one lesson plan names that lesson under "Quiz from this lesson"
+    # Verified on web (2026-12-11, run 20261211-112103-training-portal, commit 63a0180) — promoted by promote-auto
     Given app_settings "quiz_teacher_home_one_lesson" is true
     And a lesson plan "All About Me: Key Words" was sent to me on WhatsApp, or I read it in the app
     When I open my quiz home from a link that carries that lesson plan
@@ -506,8 +507,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And once their round games are stored they are ticked "Done ✓" and their identity is confirmed by the class round
     # web-quiz-class-round.js entryOf/claimFor/gameStored; web-quiz-challenge.js round claim (cr); unit: class-round-challenge.test.js
 
-  @T856 @e2e @quiz @config-gated @wip @draft @P2
+  @T856 @e2e @quiz @config-gated @P2
   Scenario: A paused class round's card on my class tab says where it stopped
+    # Verified on web (2026-12-11, run 20261211-112103-training-portal, commit 63a0180) — promoted by promote-auto
     Given app_settings "web_quiz_class_round" is true
     And my class's round is paused with 3 of its 9 positions played
     When I open my class tab
@@ -517,8 +519,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And with the round not started, running, resumed or closed the card is exactly as before
     # web-quiz-class-round.js cardFor/pausedOf; class-round.page.js renderCard/pausedLine; unit: class-round-paused-card.test.js, class-round-paused-continue.test.js
 
-  @T962 @e2e @quiz @config-gated @wip @draft @P2
+  @T962 @e2e @quiz @config-gated @P2
   Scenario: My Urdu round list keeps each name whole, and a round turn is never counted, even across a restart
+    # Verified on web (2026-12-11, run 20261211-113548-training-portal, commit badc7b4) — promoted by promote-auto
     Given app_settings "web_quiz_class_round" and "web_quiz_challenge_v2" are true
     And my class's round lists two children who share a first name, shown as "Bilal T." and "Bilal A."
     When I open the round in Urdu
@@ -527,8 +530,9 @@ Feature: Training's portal pages: the quiz home, the report page's quiz, the chi
     And a child's own check that straddled the same restart is still its record
     # class-round.page.js renderRound (Urdu name isolate); web-quiz-challenge.js provenance + submit (the served row's mode); unit: class-round-paused-continue.test.js, challenge-counted-meta.test.js
 
-  @T870 @e2e @quiz @config-gated @wip @draft @P1
+  @T870 @e2e @quiz @config-gated @P1
   Scenario: A child's round game ends with the phone handed back, and a resumed turn shows the game played done
+    # Verified on web (2026-12-11, run 20261211-113548-training-portal, commit badc7b4) — promoted by promote-auto
     Given app_settings "web_quiz_class_round", "web_quiz_challenge_v2" and "web_quiz_challenge" are true
     And I have opened the class round on my phone and called the next child
     When the child finishes or stops their first round game
