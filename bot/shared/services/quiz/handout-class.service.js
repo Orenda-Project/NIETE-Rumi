@@ -28,6 +28,7 @@ const WhatsAppService = require('../whatsapp.service');
 const { logToFile } = require('../../utils/logger');
 const { logEvent } = require('../../utils/structured-logger');
 const { resolveUx, clampLanguage } = require('../../config/ux-strings');
+const { classTitles } = require('./handout-class-titles');
 
 // Never `vq_<x>_<digits>`: that shape is a quiz answer to render.parseAnswer,
 // and handleAnswer is the catch-all of the vq_ chain. Uuids carry hyphens.
@@ -147,7 +148,10 @@ async function askAfterHandout(phone, { shareCodeId, quizId, userId, language },
     const lang = clampLanguage(language);
     const all = [...classes].sort(byLabel);
     const shape = all.length <= MAX_BUTTON_CLASSES ? 'buttons' : 'list';
-    const shown = shape === 'buttons' ? all : all.slice(0, MAX_LIST_CLASSES);
+    // Equal labels ("2-A" at two schools) would make WhatsApp refuse the whole message (bd-ehz254.38).
+    const shown = await classTitles(shape === 'buttons' ? all : all.slice(0, MAX_LIST_CLASSES),
+      shape === 'buttons' ? BUTTON_MAX : ROW_TITLE_MAX,
+      { logWarn: (err) => logToFile('⚠️ hand-out class: school names unread — numbering equal classes', { quizId, error: err.message }, 'warn') });
     await redisService.set(ASK_KEY(shareCodeId), {
       phone: stripPlus(phone), classes: shown.map((c) => ({ id: c.id, label: c.label })),
       quizId, userId, language: lang, askedAt: Date.now(),
@@ -159,7 +163,7 @@ async function askAfterHandout(phone, { shareCodeId, quizId, userId, language },
       ok = await WhatsAppService.sendInteractiveButtons(phone, {
         body,
         buttons: [
-          ...shown.map((c) => ({ id: tapId(shareCodeId, c.id), title: clampCp(c.label, BUTTON_MAX) })),
+          ...shown.map((c) => ({ id: tapId(shareCodeId, c.id), title: c.title })),
           { id: tapId(shareCodeId, ANY), title: ux('vqWhichClassAny', lang) },
         ],
       });
@@ -170,7 +174,7 @@ async function askAfterHandout(phone, { shareCodeId, quizId, userId, language },
           button: ux('vqWhichClassPick', lang),
           sections: [{
             rows: [
-              ...shown.map((c) => ({ id: tapId(shareCodeId, c.id), title: clampCp(c.label, ROW_TITLE_MAX) })),
+              ...shown.map((c) => ({ id: tapId(shareCodeId, c.id), title: c.title })),
               { id: tapId(shareCodeId, ANY), title: clampCp(ux('vqWhichClassAny', lang), ROW_TITLE_MAX) },
             ],
           }],
