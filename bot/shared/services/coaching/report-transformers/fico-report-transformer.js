@@ -23,6 +23,7 @@
  */
 
 const ficoFramework = require('../frameworks/fico-framework');
+const { visibleIndicators } = require('../frameworks/fico-v3-retired-rows');
 const { formatDate, extractFidelity, buildPartialNote } = require('./_shared');
 const { coachRoleLabelForRegion } = require('../../../config/region-config');
 const V6 = require('../frameworks/fico17-v6');
@@ -77,7 +78,8 @@ function transformFICOToReportData(session, teacherName, analysis) {
     const rubricSection = v6 && RUBRIC_SECTIONS.has(sectionKey);
     if (rubricSection && held) continue;
 
-    let indicators = section.indicators || [];
+    // bd-zjj69d: the retired V3 rows (C10, B7, B8) are not printed on a stored V3 report; stored totals stay.
+    let indicators = visibleIndicators(analysis, sectionKey, section.indicators);
     if (rubricSection && !broken) {
       for (const ind of indicators) {
         if (ind && String(finals[ind.id]) === 'IE') recordingGaps.push({ name: ind.name, line: S.v6_report_ie || REPORT_IE });

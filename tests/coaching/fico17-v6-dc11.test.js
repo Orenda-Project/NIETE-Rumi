@@ -178,7 +178,7 @@ describe('shadow — every self-recording read goes through the 11-only scorer',
   });
 });
 
-describe('grade gate — v6 for grades 1-5; grades 6-12 wait for the operator', () => {
+describe('no grade gate and no switch (bd-zjj69d, operator 11 Dec: never V3): every grade, every band, every switch value is v6', () => {
   const S = (uid) => ({ id: 's1', user_id: uid, observation_type: null, users: { region: 'Sihala' } });
   beforeEach(() => {
     mockUsers = {
@@ -191,12 +191,12 @@ describe('grade gate — v6 for grades 1-5; grades 6-12 wait for the operator', 
   test.each([
     ['grade 1', 'u-mid', '1', 'v6'],
     ['grade 5', 'u-mid', '5', 'v6'],
-    ['grade 6', 'u-prim', '6', 'v3'],
-    ['grade 8', 'u-prim', '8', 'v3'],
-    ['grade 10', 'u-prim', '10', 'v3'],
+    ['grade 6', 'u-prim', '6', 'v6'],
+    ['grade 8', 'u-prim', '8', 'v6'],
+    ['grade 10', 'u-prim', '10', 'v6'],
     ['unknown grade, PRIMARY-only teacher', 'u-prim', null, 'v6'],
-    ['unknown grade, PRIMARY+MIDDLE teacher', 'u-mid', null, 'v3'],
-    ['unknown grade, no band', 'u-none', null, 'v3'],
+    ['unknown grade, PRIMARY+MIDDLE teacher', 'u-mid', null, 'v6'],
+    ['unknown grade, no band', 'u-none', null, 'v6'],
     ['ECE written in Urdu (not a number), PRIMARY-only teacher', 'u-prim', 'ای سی ڈی', 'v6'],
   ])('%s → %s', async (_l, uid, grade, want) => {
     mockSettings = { fico_dc_rubric: { '*': 'v6' } };
@@ -206,16 +206,16 @@ describe('grade gate — v6 for grades 1-5; grades 6-12 wait for the operator', 
   test("fico_dc_grades 'all' lets grades 6-12 through (for that key only)", async () => {
     mockSettings = { fico_dc_rubric: { '*': 'v6' }, fico_dc_grades: { 'user:u-prim': 'all' } };
     expect(await shadow.modeFor(S('u-prim'), 'fico', { grade: '7' })).toBe('v6');
-    expect(await shadow.modeFor(S('u-mid'), 'fico', { grade: '7' })).toBe('v3');
+    expect(await shadow.modeFor(S('u-mid'), 'fico', { grade: '7' })).toBe('v6'); // bd-zjj69d: not gated at all now
   });
 
-  test("'shadow' is not grade gated (stored only, never sent)", async () => {
+  test("a stale 'shadow' switch value is v6 (nothing is stored-only any more)", async () => {
     mockSettings = { fico_dc_rubric: { '*': 'shadow' } };
-    expect(await shadow.modeFor(S('u-prim'), 'fico', { grade: '8' })).toBe('shadow');
+    expect(await shadow.modeFor(S('u-prim'), 'fico', { grade: '8' })).toBe('v6');
   });
 
-  test('switch off: v3 with no user read at all', async () => {
-    expect(await shadow.modeFor(S('u-prim'), 'fico', { grade: '3' })).toBe('v3');
+  test('no switch row at all: v6', async () => {
+    expect(await shadow.modeFor(S('u-prim'), 'fico', { grade: '3' })).toBe('v6');
   });
 
   test('a coach visit is never this switch\'s business', async () => {

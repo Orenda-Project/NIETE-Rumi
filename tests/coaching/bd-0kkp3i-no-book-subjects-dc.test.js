@@ -7,6 +7,7 @@
  * pick (high confidence), and nothing about the rubric or the prompt changes (no subject group: the three
  * subject-tagged FICO rows stay out, as for Islamiat). Same seam as bd-fmf24g.9-teacher-class-reaches-analyser.test.js.
  */
+jest.mock('../../bot/shared/services/coaching/frameworks/fico17-v6/shadow', () => require('./_helpers/no-v6-shadow')); // bd-zjj69d: not about the rubric; see _helpers/no-v6-shadow.js
 const persisted = [];
 let mockDownloadRows = [];
 const tablesQueried = [];
