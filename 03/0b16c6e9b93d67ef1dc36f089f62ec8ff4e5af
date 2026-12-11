@@ -1,2 +1,3 @@
 {"ts":"2026-12-11T13:36:35Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"030b16c6e9b9","branch":"bd-zrdvmi.111-staging-x","user":""}
 {"ts":"2026-12-11T13:36:35Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"030b16c6e9b9","branch":"bd-zrdvmi.111-staging-x","user":""}
+{"ts":"2026-12-11T13:36:36Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.12.1","sha":"030b16c6e9b9","branch":"bd-zrdvmi.111-staging-x","user":""}
