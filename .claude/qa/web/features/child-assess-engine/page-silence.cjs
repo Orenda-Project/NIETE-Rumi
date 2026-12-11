@@ -8,7 +8,7 @@ const P = require('./_probe412.cjs');
 
 const VOICE = 0.3; // the probe's tone at about -15 dBFS rms: a child answering out loud
 const LIVE = { sa_rdf_w3_forms: true, sa_one_at_a_time: true, sa_cell_next_only: true, sa_silence_repeat: true, sa_incomplete_move_on: true,
-  sa_r8_counts: false, sa_r28_ceiling: false, sa_r28_letter_pick: false };
+  sa_r8_counts: false, sa_r28_ceiling: false, sa_r28_letter_pick: false, sa_r28_mcq: false };  // the run's seed has sa_r28_mcq on: its story tasks are round 28's
 const servedFor = (n) => (b) => (b.ui || {}).silence_repeat === true && (b.ui || {}).incomplete_move_on === true && (b.ui || {}).cell_next_only === true
   && (n == null ? !('r20_silence_stop' in (b.ui || {})) : (b.ui || {}).r20_silence_stop === n) && !b.tasks.some((t) => t.r28 || 'base_n' in t);
 
