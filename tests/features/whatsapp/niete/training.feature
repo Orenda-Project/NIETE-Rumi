@@ -168,7 +168,7 @@ Feature: NIETE (ICT) Teacher Training
   @e2e @wip @draft @flow @P1 @T85
   Scenario: In I-SAPS, any module can be opened, but its sessions open one at a time
     Given the NIETE bot chat is open on a teacher in the I-SAPS programme with nothing completed
-    When I open Module 5
+    When I pick Module 5
     Then its first session is open and its second session is locked
     And Module 1's first session is open as well
     # bd-vej4h: module_unlock_logic = chain_per_course — one next-up session per module.
@@ -691,7 +691,7 @@ Feature: NIETE (ICT) Teacher Training
   Scenario: An Urdu quiz on a lesson plan with an English title keeps the title in reading order
     Given the NIETE bot chat is open and I made an Urdu quiz on a maths or science lesson plan whose English title has a dash in it, like "Divisibility — apply the rules"
     When the quiz PDF arrives, and later the class report
-    Then the English title reads left to right in one piece on both documents — "Divisibility — apply the rules", never "apply the rules — Divisibility"
+    Then the English title reads left to right in one piece on both the quiz PDF and the class report — "Divisibility — apply the rules", never "apply the rules — Divisibility"
     # latin-runs.js: "—", "–" and "→" between two Latin words join them into one left-to-right isolate, as
     # "&" and "·" already did. The lesson-plan quiz is named by the catalog title verbatim, and 330 of the
     # catalog's 1,390 English titles carry a dash or an arrow. The coaching hero report and card use the
@@ -832,7 +832,7 @@ Feature: NIETE (ICT) Teacher Training
   @e2e @quiz @wip @draft @P3 @T44
   Scenario: The class report never calls me "your teacher"
     Given the NIETE bot chat is open and my account has no name on record, and children have finished a class quiz I shared
-    When I ask for the report from that quiz's row in /quiz
+    When I choose Generate report on that quiz's row in /quiz
     Then the report's header under the topic shows the class alone, such as "جماعت 4" or "Class 4"
     And nowhere does the report call me "آپ کے استاد" or "Your teacher"
     But the children who open my link are still greeted with "آپ کے استاد" / "Your teacher" in place of my name
