@@ -1,3 +1,4 @@
 {"ts":"2026-12-11T16:15:17Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"a0a62652cf2f","branch":"bd-kbo9h0.31.37-00140","user":"Mah Noor"}
 {"ts":"2026-12-11T16:15:35Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training spec_sync=true","sha":"a0a62652cf2f","branch":"bd-kbo9h0.31.37-00140","user":"Mah Noor"}
 {"ts":"2026-12-11T16:15:43Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (tag removal only: T44 T76 T85 just passed 3/3 at the parent commit 3538ade)","sha":"a0a62652cf2f","branch":"bd-kbo9h0.31.37-00140","user":"Mah Noor"}
+{"ts":"2026-12-11T16:16:35Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"a467cdad-ee1f-461b-a476-d7dc0fae6751","sha":"a0a62652cf2f","branch":"bd-kbo9h0.31.37-00140","user":"Mah Noor"}
