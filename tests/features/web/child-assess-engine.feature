@@ -97,9 +97,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then no microphone is open while he speaks
     And the microphone opens when a recording starts and closes when it ends
 
-  @CT151 @e2e @wip @draft @config-gated @P1
+  @CT151 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the switch-off recorder is asserted in dashboard/tests/sa-r9-audio.service.test.js.
   Scenario: With sa_r9_audio off, the microphone stays open for the whole battery as today
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
     Given sa_r9_audio is off
     When a child records two parts in a row and presses Next after each
     Then the microphone is asked for once and kept open until the battery ends
@@ -319,10 +320,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the fold opens only when the coach taps it and is folded again on the next item
     And on the child's own run there is no such line
 
-  @CT260 @e2e @wip @draft @config-gated @P1
+  @CT260 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("round 28 A5: …": "ur/en:
   # the open fold on every live item …", "served batteries …", "practice P2: the glyph may show …").
   Scenario: With sa_r28_letter_pick on, coach-led, the open fold never shows the letter being asked for
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
     Given sa_r28_letter_pick is on and the battery is coach-led (RDF manual)
     When the coach taps to open the fold on a scored letter-sound item
     Then the fold shows the sound button and no letter, so the child never sees the answer's shape before choosing
@@ -958,15 +960,17 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And an arrow under the story shows while more is below, and goes at the end
 
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT105 @e2e @wip @draft @config-gated @P1
+  @CT105 @e2e @config-gated @P1
   Scenario: Missing number (typed): the instructions say to press the tick
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
     Given sa_tick_prompt is on and a Grade 4 or 5 child reaches the missing-number part
     When Jugnu plays the part's instruction
     Then the instructions say and show "Type the number, then press the tick ✓"
 
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT106 @e2e @wip @draft @config-gated @P1
+  @CT106 @e2e @config-gated @P1
   Scenario: The English letter sound of T is "ta"
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
     Given sa_t_sound_ta is on
     When the child taps the letter Jugnu says on each English letter sound until T is asked
     Then Jugnu says "ta" for T in the English letter sounds, on the English and the Urdu page
