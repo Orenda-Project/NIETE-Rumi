@@ -182,7 +182,7 @@ const scenarios = [
       }
     }) },
 
-  { id: 'FLN05', title: 'A sound plays on tap, one at a time, and tapping it again restarts it',
+  { id: 'FLN05', title: 'A sound plays on tap, one at a time; tapping it again stops it, and the next tap plays it from the start',
     run: async (page, ctx) => L.withSettings(ctx, { ...L.modeSettings('teacherV2'), ...FLN_ON }, async () => {
       await L.asRole(page, ctx, 'teacher');
       const why = await corpusOr(page, ctx, '');
@@ -206,14 +206,21 @@ const scenarios = [
       const all1 = await states();
       L.expect(s1 === 'playing', 'the second sound did not play (its tile reads ' + s1 + ')');
       L.expect(all1.filter((x) => x === 'playing').length === 1 && all1[0] !== 'playing', 'more than one sound plays, or the first did not stop: ' + JSON.stringify(all1));
-      const pre = (await states())[1];
+      // a tap on the sound that is playing stops it (FlnPlayer.toggle), and nothing plays
       await tiles.nth(1).click();
-      await page.waitForTimeout(150);
-      const s2 = await waitState(1, ['playing', 'error', 'failed'], 3000);
+      const stopped = await waitState(1, ['idle'], 3000);
+      const allStop = await states();
+      L.expect(stopped === 'idle' && !allStop.includes('playing'), 'tapping the playing sound did not stop it: ' + JSON.stringify(allStop));
+      L.expect(await tiles.nth(1).getAttribute('aria-pressed') !== 'true', 'the stopped tile still shows it is playing');
+      // the next tap plays it from the start
+      await tiles.nth(1).click();
+      const s2 = await waitState(1, ['playing', 'error', 'failed']);
       const all2 = await states();
-      L.expect(s2 === 'playing', 'tapping the sound again while it was ' + pre + ' left it ' + s2 + ', not playing again from the start (FlnPlayer.toggle stops a playing clip)');
-      L.expect(all2.filter((x) => x === 'playing').length === 1, 'after the second tap more than one sound plays: ' + JSON.stringify(all2));
-      return { states: [s0, all1, all2] };
+      const t = await page.evaluate(() => { const a = [...document.querySelectorAll('audio')].find((x) => !x.paused); return a ? a.currentTime : null; });
+      L.expect(s2 === 'playing', 'the tap after the stop left the sound ' + s2 + ', not playing');
+      L.expect(t != null && t < 2, 'the sound did not play from the start (playing at ' + t + ' s)');
+      L.expect(all2.filter((x) => x === 'playing').length === 1, 'after the tap more than one sound plays: ' + JSON.stringify(all2));
+      return { states: [s0, all1, allStop, all2], restart_at_s: t };
     }) },
 
   { id: 'FLN07', title: 'The plan opens with every section closed; a tap opens one in place',
