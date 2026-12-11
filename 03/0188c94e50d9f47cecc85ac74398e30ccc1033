@@ -1,0 +1,2 @@
+{"ts":"2026-12-11T09:03:29Z","hook":"post-commit","event":"armed","switch":"","detail":"features=registration,menu,training,lesson-plan,coaching,language,status,observe,attendance,child-test,fde-board-pattern spec_sync=true","sha":"030188c94e50","branch":"bd-quza0g-78798","user":""}
+{"ts":"2026-12-11T09:03:56Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: registration,menu,training,lesson-plan,coaching,language,status,observe,attendance,child-test,fde-board-pattern owe their Gherkin","sha":"030188c94e50","branch":"bd-quza0g-78798","user":""}
