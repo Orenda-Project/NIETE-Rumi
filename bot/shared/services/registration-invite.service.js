@@ -30,7 +30,7 @@ const { logToFile, logError } = require('../utils/logger');
 const { resolveUx, clampLanguage } = require('../config/ux-strings');
 const { isRegistered, needsRegistrationForm } = require('../utils/registration-status');
 
-const VARIANTS = Object.freeze(['new', 'update', 'school']);
+const VARIANTS = Object.freeze(['new', 'update', 'school', 'joined']);
 
 const IDENTITY_COLUMNS = 'id, name, role, school_id, registration_completed, registration_state, registration_started_at';
 
@@ -40,6 +40,8 @@ const COPY_KEYS = {
   new: { headerKey: 'registrationInviteNewHeader', bodyKey: 'registrationInviteNewBody', buttonKey: 'registrationInviteButton' },
   update: { headerKey: 'registrationInviteUpdateHeader', bodyKey: 'registrationInviteUpdateBody', buttonKey: 'registrationInviteUpdateButton' },
   school: { headerKey: 'registrationInviteSchoolHeader', bodyKey: 'registrationInviteSchoolBody', buttonKey: 'registrationInviteButton' },
+  // bd-d2bdah: a colleague who joined a school from a peer's invite: her school is set, the form asks name + classes.
+  joined: { headerKey: 'schoolJoinWelcomeHeader', bodyKey: 'schoolJoinWelcomeBody', buttonKey: 'registrationInviteButton' },
 };
 
 /** The registration Flow's token. Every sender builds it here. */
@@ -84,6 +86,8 @@ function variantFor(account, reason) {
   // A school door asks for the school whoever she is — a registered teacher with no school
   // included: "update your details" would not say why the form came.
   if (reason === 'school_feature') return 'school';
+  // bd-d2bdah: she joined a school from a colleague's invite (school-invite.chat): her school is set, the form asks the rest.
+  if (reason === 'school_join') return 'joined';
   return isRegistered(account) ? 'update' : 'new';
 }
 
