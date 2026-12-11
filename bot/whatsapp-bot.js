@@ -583,6 +583,7 @@ app.post('/webhook', WebhookSignature.requireMetaSignature({ route: 'webhook', r
 
     logToFile(`Message received from ${from}`, {
       messageType: messageType,
+      identityKind: validation.identityKind,   // 'bsuid' = a username sender with no phone (bd-quza0g): count these in niete-logs
       messageId: message.id,
       timestamp: messageTimestamp,
       hasText: !!message.text,
@@ -655,6 +656,10 @@ app.post('/webhook', WebhookSignature.requireMetaSignature({ route: 'webhook', r
       type: messageType
     });
 
+    // A message with neither a phone nor a business-scoped id (a username sender's id IS `from`, bd-quza0g):
+    // nothing below can reply to an undefined sender. Stopped here with a true log line (phoneless-inbound.js).
+    if (await require('./shared/services/phoneless-inbound').handlePhonelessInbound({ from, fromUserId: validation.fromUserId, messageType })) return;
+
     // bd-oak77.13 — Meta Conversational Components. With `enable_welcome_message`
     // set on the number, a teacher OPENING a brand-new chat posts a message of
     // `type: "request_welcome"` with no body, before she has typed anything.
@@ -684,7 +689,7 @@ app.post('/webhook', WebhookSignature.requireMetaSignature({ route: 'webhook', r
       require('./shared/utils/structured-logger').setCorrelationUser?.(user.id);
     } catch (error) {
       // `error`, not `info` — an outage, not a routine miss. Downstream handlers must not read the null as "no account".
-      logError('❌ User lookup failed — database unreachable', { phoneNumber: from, error: error.message });
+      logError(`❌ User lookup failed — ${require('./shared/services/phoneless-inbound').describeLookupFailure(error)}`, { phoneNumber: from, error: error.message, code: error.code || null });
     }
 
     // WHO IS HOLDING THIS HANDSET — decided once, here, for every message type
