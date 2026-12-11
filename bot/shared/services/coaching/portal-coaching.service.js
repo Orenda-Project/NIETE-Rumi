@@ -274,6 +274,10 @@ function libraryPick(lessonPlan) {
   if (only('segmentId', 'lang') && ['en', 'ur'].includes(lessonPlan.lang)) {
     return { pick: { segmentId: lessonPlan.segmentId, lang: lessonPlan.lang } };
   }
+  // bd-4b0l9b.1 — an FLN plan, already resolved to its text by the portal (the bot does not hold that corpus).
+  if (only('flnId', 'text') && /^\d{1,9}$/.test(lessonPlan.flnId) && lessonPlan.text.length <= 20000) {
+    return { pick: { flnId: lessonPlan.flnId, text: lessonPlan.text } };
+  }
   return { bad: true };
 }
 
@@ -381,7 +385,9 @@ async function startPortalSession({ userId, key, lessonPlanKey = null, lessonPla
   // (pick another, or photograph hers), never a session analysed without it.
   let libraryAsset = null;
   let libraryPdfKey = null;
-  if (pick && pick.segmentId) {
+  if (pick && pick.flnId) {
+    // bd-4b0l9b.1 — nothing to look up: the text came with the pick.
+  } else if (pick && pick.segmentId) {
     const render = await d.library.readyRender(pick);
     if (!render) return { status: 'invalid', reason: 'plan_not_ready' };
     libraryPdfKey = render.r2Key;
@@ -410,7 +416,18 @@ async function startPortalSession({ userId, key, lessonPlanKey = null, lessonPla
   // asset starts as "none" here: the linker writes the link below, exactly as
   // it does for a WhatsApp list tap.
   const planKey = lessonPlanKey || libraryPdfKey;
-  const lessonPlan = planKey
+  // bd-4b0l9b.1 — an FLN plan is text, written as lesson-plan-processor writes a pasted plan.
+  const flnText = !planKey && pick && pick.flnId ? pick.text : null;
+  const lessonPlan = flnText
+    ? {
+      has_lesson_plan: true,
+      lesson_plan_text: flnText,
+      lesson_plan_format: 'text',
+      lesson_plan_link_method: 'pasted',
+      lesson_plan_extraction_status: 'pending',
+      lesson_plan_extraction_error: null,
+    }
+    : planKey
     ? {
       has_lesson_plan: true,
       lesson_plan_url: d.r2.buildR2PublicUrl(planKey),
@@ -506,6 +523,16 @@ async function afterTranscription(session, coachingSessionId, from, deps) {
     await d.queue.queueLessonPlanExtraction(coachingSessionId, {
       r2Key: session.lesson_plan_r2_key,
       fileType: session.lesson_plan_format,
+      userId: session.user_id,
+    });
+    await d.queue.queueAnalysis(coachingSessionId, { from, lpUploaded: true });
+    return { action: 'lesson_plan_then_analysis' };
+  }
+  // bd-4b0l9b.1 — a text plan (an FLN pick): extracted as a pasted plan, then analysed against it.
+  if (session && session.has_lesson_plan && session.lesson_plan_format === 'text' && session.lesson_plan_text) {
+    await d.queue.queueLessonPlanExtraction(coachingSessionId, {
+      pastedText: session.lesson_plan_text,
+      fileType: 'text',
       userId: session.user_id,
     });
     await d.queue.queueAnalysis(coachingSessionId, { from, lpUploaded: true });

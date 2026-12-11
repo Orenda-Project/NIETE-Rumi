@@ -132,7 +132,7 @@ async function answerClassCheck({ userId, coachingSessionId, answer }, deps = {}
 
   const { data: row } = await supabase
     .from('coaching_sessions')
-    .select('id, user_id, audio_url, observation_type, status, has_lesson_plan, lesson_plan_r2_key, lesson_plan_format, analysis_data')
+    .select('id, user_id, audio_url, observation_type, status, has_lesson_plan, lesson_plan_r2_key, lesson_plan_format, lesson_plan_text, analysis_data')
     .eq('id', coachingSessionId)
     .maybeSingle();
   // One answer for "not hers", "not a portal session" and "does not exist".

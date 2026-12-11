@@ -492,3 +492,45 @@ describe('FlnBand: a classes read that never answers (bd-4tsjcr S1)', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+/** portal_lp_new_tags — the band stays loud with "New" until she has opened an FLN plan; then it stays, dimmed. */
+describe('FlnBand — New until used', () => {
+  const TAGS = '/api/portal/lp/new-tags';
+  const base = { '/me': { status: 200, body: ME_TEACHER }, '/catalogue': catalogueFor };
+  const band = () => document.querySelector('section.fln-band') as HTMLElement;
+
+  it('never opened one → New in the title, the new edge', async () => {
+    stubFetch({ ...base, [TAGS]: { status: 200, body: { success: true, fln: { used: false }, own: { used: true } } } });
+    renderBand();
+    await screen.findAllByRole('link');
+    await waitFor(() => expect(band().classList.contains('fln-band-new')).toBe(true));
+    expect(within(screen.getByRole('heading', { level: 2 })).getByText(EN.band.newTag)).toBeInTheDocument();
+    expect(band().classList.contains('fln-band-used')).toBe(false);
+  });
+
+  it('opened one → the band stays, dimmed, no New', async () => {
+    stubFetch({ ...base, [TAGS]: { status: 200, body: { success: true, fln: { used: true }, own: { used: false } } } });
+    renderBand();
+    await screen.findAllByRole('link');
+    await waitFor(() => expect(band().classList.contains('fln-band-used')).toBe(true));
+    expect(screen.queryByText(EN.band.newTag)).toBeNull();
+  });
+
+  it('switch off (404) or a failed read → today\'s band, unchanged', async () => {
+    for (const a of [{ status: 404, body: {} }, { status: 500, body: {} }]) {
+      cleanup();
+      const f = stubFetch({ ...base, [TAGS]: a });
+      renderBand();
+      await screen.findAllByRole('link');
+      await waitFor(() => expect(f.mock.calls.some(([u]) => String(u).includes('new-tags'))).toBe(true));
+      await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+      expect(band().className).toBe('fln-band');
+      expect(screen.queryByText(EN.band.newTag)).toBeNull();
+    }
+  });
+
+  it('Urdu: the New word is Urdu', () => {
+    expect(flnStrings('ur').band.newTag).toBe('نیا');
+    expect(EN.band.newTag).toBe('New');
+  });
+});

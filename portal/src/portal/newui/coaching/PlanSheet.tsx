@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { sameSubjectName } from '../../lib/classKey';
 import { BookOpen, Camera, CircleAlert, FileText, Library } from 'lucide-react';
 import { acceptFor } from '../../lib/coachingUpload';
 import type { LessonPlanUsed } from '../home/progressApi';
 import { Sheet } from '../Sheet';
 import { List, Row, SectionLabel } from '../List';
 import { Chip } from '../Chip';
-import { getRecentPlans, pickOf, planChips } from './coachingApi';
+import { getRecentPlans, pickOf, planChips, plansForClass } from './coachingApi';
 import type { Picked } from './LibraryStep';
 import { PICKER_WORDS_EN, type PickerWords } from './pickerWords';
 
@@ -35,7 +34,7 @@ export function PlanSheet({ open, onClose, onPick, onLibrary, onFile, problem, w
   problem: 'not_a_plan' | null;
   words?: PickerWords;
   /** The class she picked (Digital Coaching's one screen, bd-fgj73x.5): Recent are that class's plans only. */
-  forClass?: { grade: number; subject: string } | null;
+  forClass?: { grade: number; subject: string; featureKey?: string | null } | null;
 }) {
   const W = words ?? PICKER_WORDS_EN;
   const [recent, setRecent] = useState<LessonPlanUsed[]>([]);
@@ -43,19 +42,18 @@ export function PlanSheet({ open, onClose, onPick, onLibrary, onFile, problem, w
   const fileInput = useRef<HTMLInputElement>(null);
   const classGrade = forClass?.grade ?? null;
   const classSubject = forClass?.subject ?? null;
+  // A class picked as an FLN subject carries featureKey 'fln:<subject>' (teacher/coaching/flnClass).
+  const flnKey = forClass?.featureKey?.startsWith('fln:') ? forClass.featureKey.slice(4) : null;
 
   useEffect(() => {
     if (!open) return undefined;
     let live = true;
     getRecentPlans(classSubject != null ? 20 : 3).then((plans) => {
       if (!live) return;
-      setRecent(classSubject != null
-        // bd-1p5nkt: names compared in any script; an Urdu class no longer matches every Urdu-named plan.
-        ? plans.filter((p) => p.grade === classGrade && sameSubjectName(p.subject, classSubject)).slice(0, 3)
-        : plans);
+      setRecent(classSubject != null ? plansForClass(plans, classGrade, classSubject, flnKey) : plans);
     });
     return () => { live = false; };
-  }, [open, classGrade, classSubject]);
+  }, [open, classGrade, classSubject, flnKey]);
 
   const chosen = (file: File | undefined, asPhoto: boolean) => { if (onFile(file, asPhoto)) onClose(); };
 

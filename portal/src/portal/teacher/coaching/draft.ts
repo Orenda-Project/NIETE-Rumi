@@ -64,6 +64,8 @@ export type Prefill = {
   grade: number | null; subjectKey: string | null; plan: string | null; pick: LibraryPick | null;
   /** bd-fgj73x.10 — the plan's subject as the lesson catalogue keys it (lessons pages), or by name (Recent / All). */
   lpSubject: string | null; subjectName: string | null;
+  /** The plan's title, when the page that opened this knows it (an FLN plan: it is in no recent-plans list). */
+  title: string | null;
 };
 
 export function readPrefill(search: string): Prefill {
@@ -75,11 +77,14 @@ export function readPrefill(search: string): Prefill {
   let pick: LibraryPick | null = null;
   const k5 = raw.match(/^k5:(.+)$/);
   const g612 = raw.match(/^g612:(.+)$/);
+  const fln = raw.match(/^fln:(\d{1,9})$/);
   if (k5) pick = { lessonId: k5[1] };
   else if (g612) pick = { segmentId: g612[1], lang: q.get('lang') === 'ur' ? 'ur' : 'en' };
+  else if (fln) pick = { flnId: fln[1] };
   const lpSubject = (q.get('lpSubject') || '').trim() || null;
   const subjectName = (q.get('subjectName') || '').trim() || null;
-  return { grade, subjectKey, plan: pick ? raw : null, pick, lpSubject, subjectName };
+  const title = (q.get('title') || '').trim().slice(0, 200) || null;
+  return { grade, subjectKey, plan: pick ? raw : null, pick, lpSubject, subjectName, title };
 }
 
 /** A pick's key as GET /lesson-plans/recent spells it, to name it from her recent plans. */

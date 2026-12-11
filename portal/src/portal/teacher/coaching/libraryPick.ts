@@ -19,16 +19,20 @@ export const DC_PICK = 'dc';
 export const PICK_DEPTH = { chapters: 1, lessons: 2, viewer: 3 } as const;
 
 export type PickTarget = {
-  lesson: Pick<LpLesson, 'id' | 'lane' | 'title'>;
+  /** A Lesson Plans lesson, or an FLN plan (Reading Hour, Numeracy) chosen from its lesson list. */
+  lesson: Pick<LpLesson, 'id' | 'title'> & { lane: LpLesson['lane'] | 'fln' };
   grade: number;
   /** The subject's name ("General Science") and her cross-feature key, for a draft the page lost (a reload). */
   subject: string;
   subjectKey: string | null;
+  /** An FLN class's `fln:<subject>`, so a rebuilt draft still opens the FLN list. */
+  featureKey?: string | null;
   chips: string[];
 };
 
 export function libraryPlan(t: PickTarget): DraftPlan {
-  const pick = t.lesson.lane === 'g612' ? { segmentId: t.lesson.id, lang: 'en' as const } : { lessonId: t.lesson.id };
+  const pick = t.lesson.lane === 'g612' ? { segmentId: t.lesson.id, lang: 'en' as const }
+    : t.lesson.lane === 'fln' ? { flnId: t.lesson.id } : { lessonId: t.lesson.id };
   return { kind: 'library', pick, title: t.lesson.title, chips: t.chips };
 }
 
@@ -38,7 +42,7 @@ export function attachToDc(navigate: NavigateFunction, t: PickTarget, depth: num
   holdDraft({
     audio: d?.audio ?? null,
     photos: d?.photos ?? [],
-    cls: d?.cls ?? { grade: t.grade, subject: t.subject, subjectKey: t.subjectKey },
+    cls: d?.cls ?? { grade: t.grade, subject: t.subject, subjectKey: t.subjectKey, featureKey: t.featureKey ?? null },
     plan: libraryPlan(t),
   });
   if (hasHistory) navigate(-depth);

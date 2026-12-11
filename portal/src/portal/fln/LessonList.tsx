@@ -10,9 +10,11 @@
  *   Next           a thin marker on the first unopened numbered row, scrolled into view on first load — unless the
  *                  teacher is coming back from a plan, when the saved scroll position is restored instead
  *   Back           always the New-lesson page (FlnRoutes replaces a 6–12 list URL before this page renders, bd-elc1qz)
+ *   pick=dc        opened by Digital Coaching's From the library for an FLN class: a tap CHOOSES the plan (it goes on her
+ *                  held draft and she is back on the one screen); no guide (not a lesson); Back is the one screen
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useFln } from './FlnContext';
 import { FlnNotAvailable, FlnUnavailable } from './FlnGate';
 import { bdiRuns } from './Bdi';
@@ -20,6 +22,8 @@ import { Chrome } from './plan/text';
 import { levelForGrade, num, type FlnSubjectKey, type Strand } from './strings';
 import type { FlnChapter, FlnRow } from './types';
 import { LEVEL_GRADE, NEW_LESSON, TopBar, isGuideRow, listUrl, planUrl, useCatalogue } from './listShared';
+import { attachToDc, DC_PICK } from '../teacher/coaching/libraryPick';
+import { COACHING_NEW } from '../teacher/coaching/paths';
 
 const SCROLL_KEY = 'fln:list-scroll:';
 
@@ -52,7 +56,10 @@ function arrange(chapters: FlnChapter[]): FlnChapter[] {
 export function LessonList({ subject, grade, level }: { subject: FlnSubjectKey; grade: number; level?: number | null }) {
   const { s, lang, dir } = useFln();
   const rtl = dir === 'rtl';
-  const { pathname, search } = useLocation();
+  const location = useLocation();
+  const { pathname, search } = location;
+  const navigate = useNavigate();
+  const dcPick = new URLSearchParams(search).get('pick') === DC_PICK;
   // FLN is Grades 1–5 (bd-elc1qz): FlnRoutes only renders this page for grades 1–5.
   const own = levelForGrade(grade) ?? 1;
   const want: 1 | 2 | 3 = level === 1 || level === 2 || level === 3 ? level : own;
@@ -72,7 +79,10 @@ export function LessonList({ subject, grade, level }: { subject: FlnSubjectKey; 
   const cat = state.k === 'ok' ? state.cat : null;
   const strands = cat?.strands ?? [];
   const active = strands.find((b) => b.strand === strand) ?? strands[0] ?? null;
-  const chapters = useMemo(() => (active ? arrange(active.chapters) : []), [active]);
+  const chapters = useMemo(() => {
+    const all = active ? arrange(active.chapters) : [];
+    return dcPick ? all.map((c) => ({ ...c, plans: c.plans.filter((r) => !isGuide(r)) })).filter((c) => c.plans.length) : all;
+  }, [active, dcPick]);
   const rows = chapters.flatMap((c) => c.plans);
   const nextRow = rows.find((r) => !isGuide(r) && !r.opened) ?? null;
   const lvl = (cat?.level ?? want) as 1 | 2 | 3;
@@ -87,8 +97,14 @@ export function LessonList({ subject, grade, level }: { subject: FlnSubjectKey; 
     if (nextRow) rowRefs.current.get(nextRow.id)?.scrollIntoView?.({ block: 'center' });
   }, [cat, nextRow, pathname, search]);
 
-  const back = NEW_LESSON;
-  const top = <TopBar back={back} backLabel={s.back} title={s.subject[subject]} rtl={rtl} />;
+  const back = dcPick ? COACHING_NEW : NEW_LESSON;
+  const top = <TopBar back={back} backState={dcPick ? { keep: true } : undefined} backLabel={s.back} title={s.subject[subject]} rtl={rtl} />;
+  // Choosing for Digital Coaching: the plan goes on her draft and she steps back to the one screen (1 step; the level
+  // links replace this page, so it stays 1).
+  const choose = (r: FlnRow) => attachToDc(navigate, {
+    lesson: { id: String(r.id), lane: 'fln', title: r.title },
+    grade, subject: s.subject[subject], subjectKey: null, featureKey: `fln:${subject}`, chips: [s.subject[subject]],
+  }, 1, location.key !== 'default');
 
   if (state.k === 'off') return <div className="fln-page">{top}<FlnNotAvailable lang={lang} /></div>;
   if (state.k === 'error') return <div className="fln-page">{top}<FlnUnavailable lang={lang} onRetry={retry} /></div>;
@@ -130,7 +146,7 @@ export function LessonList({ subject, grade, level }: { subject: FlnSubjectKey; 
       {others && (
         <div className="fln-levels">
           {([1, 2, 3] as const).map((n) => (
-            <Link key={n} to={listUrl(subject, grade, n)} className={`fln-chip${n === lvl ? ' on' : ''}`} aria-current={n === lvl ? 'page' : undefined}>
+            <Link key={n} to={dcPick ? `${listUrl(subject, grade, n)}&pick=${DC_PICK}` : listUrl(subject, grade, n)} replace={dcPick} className={`fln-chip${n === lvl ? ' on' : ''}`} aria-current={n === lvl ? 'page' : undefined}>
               {s.level(n)}{s.sep}{s.levelGrades[n]}
             </Link>
           ))}
@@ -170,7 +186,7 @@ export function LessonList({ subject, grade, level }: { subject: FlnSubjectKey; 
                     className={`fln-li${isNext ? ' fln-li-next' : ''}`}
                     data-fln-row={r.id}
                     ref={(el) => { if (el) rowRefs.current.set(r.id, el); else rowRefs.current.delete(r.id); }}
-                    onClick={() => saveScroll(pathname + search)}
+                    onClick={(e) => { if (dcPick) { e.preventDefault(); choose(r); } else saveScroll(pathname + search); }}
                   >
                     {guide
                       ? <span className="fln-no fln-no-guide" aria-hidden="true">★</span>

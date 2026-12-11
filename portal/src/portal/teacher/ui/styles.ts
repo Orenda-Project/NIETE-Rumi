@@ -27,6 +27,13 @@ export const CHIP_TONE: Record<ChipTone, string> = {
 /** A tappable white card: 1px edge, 16px corners, the soft shadow. */
 export const CARD = 'rounded-2xl border border-[#e5e7eb] bg-white shadow-[0_1px_3px_rgba(16,24,40,0.08)]';
 
+/**
+ * A tappable card for something NEW she has not used yet: the card's shape with a 2px edge in the done green (green
+ * means new/done, never selection; indigo stays for selected). Paired with a done-tone "New" chip. Once used, the
+ * card goes back to CARD.
+ */
+export const CARD_NEW = 'rounded-2xl border-2 border-[#2f7a52] bg-white shadow-[0_2px_8px_rgba(47,122,82,0.16)]';
+
 /** A selected card: 2px indigo edge on the light indigo tint, lifted. */
 export const CARD_SELECTED = 'rounded-2xl border-2 border-[#33374a] bg-[#f4f5f8] shadow-[0_4px_12px_rgba(51,55,74,0.14)]';
 

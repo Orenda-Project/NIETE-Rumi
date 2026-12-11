@@ -12,7 +12,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
  *   Home "Lesson plans used" row  → opens /portal/fln/p/<id>
  *   Recent lesson plans           → listed, opens /portal/fln/p/<id>
  *   "All lesson plans" row        → links /portal/fln/p/<id>
- *   Coaching's recent-plan pick   → FLN left out (no FLN coaching yet, SPEC_v2 §6 row 24)
+ *   Coaching's recent-plan pick   → FLN left out while the FLN picker switch is off (coachingApi.test.ts: on)
  */
 
 vi.mock("../../components/PortalLayout", () => ({
@@ -114,7 +114,7 @@ describe("All lesson plans", () => {
 });
 
 describe("Coaching — recent plans to record against", () => {
-  it("leaves FLN plans out (there is no FLN coaching yet)", async () => {
+  it("leaves FLN plans out while the FLN picker switch is off", async () => {
     vi.mocked(api.get).mockResolvedValue({ data: { plans: [FLN_ROW, K5_ROW] } });
     await waitFor(async () => {
       const plans = await getRecentPlans(20);

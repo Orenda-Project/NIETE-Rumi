@@ -20,6 +20,8 @@ vi.mock('../../../services/api', () => ({ default: { get: vi.fn(), post: vi.fn()
 const who = vi.hoisted(() => ({ on: true as boolean | null, leader: false }));
 vi.mock('./flag', () => ({ useLpMakeOwn: () => who.on }));
 vi.mock('../audience', () => ({ useLessonsLeader: () => who.leader }));
+const tags = vi.hoisted(() => ({ own: null as 'new' | 'used' | null }));
+vi.mock('../../../lib/lpNewTags', () => ({ useLpNewTags: () => ({ fln: null, own: tags.own }) }));
 
 import api from '../../../services/api';
 import { resetLessonPlans } from '../../../newui/lessons/lessonPlansApi';
@@ -30,6 +32,7 @@ import { LESSONS_NEW, lessonsUrl } from '../paths';
 import { LESSONS_V2_COPY as L } from '../copy';
 import { OWN_COPY as C } from './copy';
 import { OWN_PICK, OWN_START, ownUrl } from './state';
+import { TEACHER_UI } from '../../ui/copy';
 
 const http = api as unknown as { get: ReturnType<typeof vi.fn> };
 const answers: Record<string, () => unknown> = {
@@ -48,6 +51,7 @@ beforeEach(() => {
   resetLessonPlans();
   who.on = true;
   who.leader = false;
+  tags.own = null;
   http.get.mockImplementation(async (url: string) => {
     const hit = answers[url];
     if (!hit) throw Object.assign(new Error(`404 ${url}`), { response: { status: 404 } });
@@ -78,6 +82,27 @@ describe('the Make my own card on the main page', () => {
       Object.assign(who, s);
       render(<MemoryRouter><OwnHomeCard /></MemoryRouter>);
       expect(screen.queryByTestId('own-home')).toBeNull();
+    }
+  });
+});
+
+describe('the Make my own card stays loud until she has made one (portal_lp_new_tags)', () => {
+  it('never made one: the card carries New', () => {
+    tags.own = 'new';
+    render(<MemoryRouter><OwnHomeCard /></MemoryRouter>);
+    const card = screen.getByRole('link', { name: new RegExp(C.makeMyOwn) });
+    expect(card.getAttribute('data-new')).toBe('true');
+    expect(within(card).getByText(TEACHER_UI.en.newItem)).toBeTruthy();
+  });
+
+  it('made one, switch off or not read yet: the card stays, plain', () => {
+    for (const t of ['used', null] as const) {
+      cleanup();
+      tags.own = t;
+      render(<MemoryRouter><OwnHomeCard /></MemoryRouter>);
+      const card = screen.getByRole('link', { name: new RegExp(C.makeMyOwn) });
+      expect(card.getAttribute('data-new')).toBeNull();
+      expect(within(card).queryByText(TEACHER_UI.en.newItem)).toBeNull();
     }
   });
 });
