@@ -1134,6 +1134,105 @@ const UX_STRINGS = {
   regFormPickLabel: { en: 'Your school', ur: 'آپ کا اسکول' },
   regFormPickNone: { en: 'My school isn’t here', ur: 'میرا اسکول یہاں نہیں' },
   regFormNext: { en: 'Next', ur: 'آگے' },
+
+  // ─── add your school in the registration Flow, v7 (bd-d2bdah) ──────────────────────────────────────────────
+  // Same rules as v5/v6 above: Meta's caps in code points (input label 20, radio/option/checkbox label 30, OptIn label 30,
+  // helper 80, footer 35, heading 80), imperatives and noun phrases so nothing guesses her gender, a Latin atom inside
+  // Urdu isolated with FSI..PDI. The Urdu below is a DRAFT for a native read before it reaches a teacher
+  // (docs/flows/registration-flow-v7.README.md lists every string to read).
+  regFormAreaLabel: { en: 'Area / sector', ur: 'علاقہ / سیکٹر' },
+  regFormNameLabel: { en: 'School name', ur: 'اسکول کا نام' },
+  regFormNameHelp: {
+    en: 'Any spelling works. The EMIS code works too, if you know it.',
+    ur: 'کوئی بھی ہجے چلیں گے۔ ⁦EMIS⁩ کوڈ معلوم ہو تو وہ بھی چلے گا۔',
+  },
+  regFormNotListed: { en: 'My school isn’t listed', ur: 'میرا اسکول فہرست میں نہیں' },
+  regFormPickNoteV7: {
+    en: 'Schools in {area} that match “{query}”. Not yours? Choose “None of these”.',
+    ur: '⁨{area}⁩ کے وہ اسکول جو «⁨{query}⁩» سے ملتے ہیں۔ آپ کا نہیں؟ «ان میں نہیں» چنیں۔',
+  },
+  regFormPickNothingV7: {
+    en: 'No school in {area} matched “{query}”. Look at all schools in {area}, or add yours.',
+    ur: '⁨{area}⁩ میں «⁨{query}⁩» سے کوئی اسکول نہیں ملا۔ اس علاقے کے سب اسکول دیکھیں، یا اپنا اسکول شامل کریں۔',
+  },
+  regFormPickAllNote: {
+    en: 'All schools in {area}. Not there? Choose “None of these”.',
+    ur: '⁨{area}⁩ کے تمام اسکول۔ نہیں ملا؟ «ان میں نہیں» چنیں۔',
+  },
+  regFormPickBrowse: { en: 'All schools in {area}', ur: 'تمام اسکول: ⁨{area}⁩' },
+  regFormPickAdd: { en: 'None of these: add my school', ur: 'ان میں نہیں: اسکول شامل کریں' },
+  regFormTeacherAdded: { en: 'added by a teacher', ur: 'ٹیچر نے شامل کیا' },
+  regFormBrowseHeading: { en: 'All schools in {area}', ur: 'تمام اسکول: ⁨{area}⁩' },
+  regFormAddHeading: { en: 'Add your school', ur: 'اپنا اسکول شامل کریں' },
+  regFormEmisLabel: { en: 'EMIS code (optional)', ur: 'کوڈ ⁦EMIS⁩ (اختیاری)' },
+  regFormEmisHelp: { en: 'Skip it if you are not sure.', ur: 'یقین نہ ہو تو چھوڑ دیں۔' },
+  regFormNfeAsk: { en: 'Is it a Non-formal Education (NFE) school?', ur: 'کیا یہ غیر رسمی تعلیم (⁦NFE⁩) کا اسکول ہے؟' },
+  regFormNfeLabel: { en: 'NFE school?', ur: 'کیا ⁦NFE⁩ اسکول ہے؟' },
+  regFormNfeYes: { en: 'Yes', ur: 'جی ہاں' },
+  regFormNfeNo: { en: 'No', ur: 'نہیں' },
+  regFormNfeNotSure: { en: 'Not sure', ur: 'یقین نہیں' },
+  regFormAddButton: { en: 'Add school', ur: 'اسکول شامل کریں' },
+  regFormDupHeading: { en: 'Already on the list?', ur: 'کیا پہلے سے فہرست میں ہے؟' },
+  regFormDupBodySimilar: {
+    en: 'You typed “{typed}” in {area}. A school like this is already here: {school}{by}.',
+    ur: 'آپ نے ⁨{area}⁩ میں «⁨{typed}⁩» لکھا۔ ایسا اسکول پہلے سے موجود ہے: ⁨{school}⁩{by}۔',
+  },
+  regFormDupBodyEmis: {
+    en: 'This EMIS code belongs to {school} in {area}. Is that your school?',
+    ur: 'یہ ⁦EMIS⁩ کوڈ ⁨{area}⁩ کے اسکول ⁨{school}⁩ کا ہے۔ کیا یہ آپ کا اسکول ہے؟',
+  },
+  regFormDupBy: { en: ', added by a teacher', ur: '، جسے ایک ٹیچر نے شامل کیا' },
+  regFormDupSame: { en: 'Yes, this is my school', ur: 'جی ہاں، یہی میرا اسکول ہے' },
+  regFormDupDifferent: { en: 'No, mine is a different school', ur: 'نہیں، میرا اسکول مختلف ہے' },
+  regFormDupWrongEmis: { en: 'No, I typed the wrong EMIS', ur: 'نہیں، ⁦EMIS⁩ غلط لکھا تھا' },
+  regFormContinue: { en: 'Continue', ur: 'جاری رکھیں' },
+
+  // The chat around it: the invite a teacher forwards, and what a colleague sees (bd-d2bdah).
+  schoolInviteAdded: {
+    en: 'Done. {school} ({area}) is added and your account is linked to it. Other teachers at your school? Send them this invite: they land straight on your school, no searching.',
+    ur: 'ہو گیا۔ ⁨{school}⁩ (⁨{area}⁩) شامل ہو گیا اور آپ کا اکاؤنٹ اس سے جڑ گیا۔ اسکول کے دوسرے اساتذہ کو یہ دعوت بھیجیں: وہ سیدھے آپ کے اسکول پر پہنچیں گے، تلاش کی ضرورت نہیں۔',
+  },
+  schoolInviteShareBody: {
+    en: 'Send this invite to the teachers at your school. They land straight on {school} ({area}), no searching.',
+    ur: 'اپنے اسکول کے اساتذہ کو یہ دعوت بھیجیں۔ وہ سیدھے ⁨{school}⁩ (⁨{area}⁩) پر پہنچیں گے، تلاش کی ضرورت نہیں۔',
+  },
+  schoolInviteButton: { en: 'Invite colleagues', ur: 'ساتھیوں کو دعوت دیں' },
+  schoolInviteText: {
+    en: '{inviter} invited you to NIETE, the teaching assistant for ICT teachers. Join {school} ({area}): {link}',
+    ur: '⁨{inviter}⁩ نے آپ کو ⁦NIETE⁩ پر بلایا ہے، آئی سی ٹی کے اساتذہ کا ٹیچنگ اسسٹنٹ۔ ⁨{school}⁩ (⁨{area}⁩) میں شامل ہوں: {link}',
+  },
+  schoolInviteInviterFallback: { en: 'A teacher', ur: 'ایک ٹیچر' },
+  schoolJoinAsk: {
+    en: '{inviter} invited you to join {school} ({area}). Is this your school?',
+    ur: '⁨{inviter}⁩ نے آپ کو ⁨{school}⁩ (⁨{area}⁩) میں شامل ہونے کی دعوت دی ہے۔ کیا یہ آپ کا اسکول ہے؟',
+  },
+  schoolJoinYes: { en: 'Yes, join', ur: 'جی ہاں، شامل ہوں' },
+  schoolJoinNo: { en: 'Different school', ur: 'دوسرا اسکول' },
+  schoolJoinedRegistered: {
+    en: 'Done. You are now at {school} ({area}).',
+    ur: 'ہو گیا۔ اب آپ ⁨{school}⁩ (⁨{area}⁩) میں ہیں۔',
+  },
+  schoolJoinInvalid: {
+    en: 'That invite is no longer valid. You can still pick your school in this form.',
+    ur: 'یہ دعوت اب درست نہیں رہی۔ اس فارم میں اپنا اسکول چنا جا سکتا ہے۔',
+  },
+  schoolJoinTooMany: {
+    en: 'Too many invites today. Please try again tomorrow, or send /register.',
+    ur: 'آج بہت زیادہ دعوتیں استعمال ہو چکی ہیں۔ کل دوبارہ کوشش کریں، یا ⁦/register⁩ بھیجیں۔',
+  },
+  schoolJoinWelcomeHeader: { en: 'Welcome to NIETE', ur: '‏⁦NIETE⁩ میں خوش آمدید' },
+  schoolJoinWelcomeBody: {
+    en: 'Two quick steps: your name and your classes. Your school is already set.',
+    ur: 'دو مختصر مرحلے: آپ کا نام اور جماعتیں۔ آپ کا اسکول پہلے سے طے ہے۔',
+  },
+  schoolJoinNoAck: {
+    en: 'OK. You can pick or add your school any time: send /register.',
+    ur: 'ٹھیک ہے۔ اسکول کسی بھی وقت چنا یا شامل کیا جا سکتا ہے: ⁦/register⁩ بھیجیں۔',
+  },
+  schoolInviteNone: {
+    en: 'I can send an invite once your school is set. Send /register to pick or add it.',
+    ur: 'اسکول طے ہونے کے بعد میں دعوت بھیج سکتی ہوں۔ اسکول چننے یا شامل کرنے کے لیے ⁦/register⁩ بھیجیں۔',
+  },
   regFormTeachHeading: { en: 'Your grades and subjects', ur: 'آپ کی جماعتیں اور مضامین' },
   regFormTeachNote: {
     en: 'Pick all that apply. No class of your own? Leave these empty.',
