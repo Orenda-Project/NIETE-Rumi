@@ -1066,7 +1066,12 @@ const scenarios = [
       const [curId, curHash, curStamp] = cur.split('|');
       const has = await ctx.sql('select count(*) from niete_lp_asset_sources where lesson_id = ' + L.q(day)
         + ' and content_hash = ' + L.q(curHash) + ' and version_stamp = ' + L.q(curStamp));
-      L.expect(Number(has) > 0, day + '\'s current version has no stored plan script, so it cannot stand in for the older version');
+      // the seed keeps every lesson version but only some stored scripts (#6503): when the current version already has
+      // none and an older one has, the run database IS the Given; only when the current one has a script is a re-print made
+      const older = await ctx.sql('select count(*) from niete_lp_asset_sources s join niete_lp_assets a on a.lesson_id = s.lesson_id'
+        + ' and a.content_hash = s.content_hash and a.version_stamp = s.version_stamp where s.lesson_id = ' + L.q(day) + ' and not a.is_current');
+      const reprint = Number(has) > 0;
+      L.expect(reprint || Number(older) > 0, day + ' has no version with a stored plan script in the run database');
       // a day where NO version has a stored script: another day of the same chapter, listed by the catalogue
       const list = await (await page.request.get(ctx.baseUrl + '/api/portal/curriculum/lps?grade=4&subject=math&chapter_number=5')).json().catch(() => ({}));
       const ids = ((list && list.lessons) || []).map((l) => l.lesson_id || l.id).filter((x) => x && x !== day);
@@ -1077,8 +1082,8 @@ const scenarios = [
       L.expect(bare, 'every other Grade 4 Math chapter 5 day has a stored plan script: ' + JSON.stringify(ids));
       let newId = null;
       try {
-        await ctx.sql('update niete_lp_assets set is_current = false where id = ' + L.q(curId));
-        newId = await ctx.sql("insert into niete_lp_assets (lesson_id, version_stamp, content_hash, r2_key, bytes, asset_kind, is_current) values ("
+        if (reprint) await ctx.sql('update niete_lp_assets set is_current = false where id = ' + L.q(curId));
+        if (reprint) newId = await ctx.sql("insert into niete_lp_assets (lesson_id, version_stamp, content_hash, r2_key, bytes, asset_kind, is_current) values ("
           + L.q(day) + ", 'qa-own17-phone-reprint', 'qa-own17-" + Date.now() + "', 'qa/own17/reprint.pdf', 1, 'lesson', true) returning id");
         // the re-printed day: accepted, and Preparing opens (before bd-9ebg86 POST /lp612/own answered 404 here)
         await L.go(page, ctx, G4_DAY1);
@@ -1096,12 +1101,12 @@ const scenarios = [
         const none = await makePlan(page);
         L.expect(!none.preparing, 'a day with no stored script (' + bare + ') opened Preparing');
         await L.seeText(page, /Couldn.t make it/, 'Make my plan on ' + bare + ' (no stored script)');
-        const res = { reprint: made.status, noScript: { day: bare, status: none.status } };
+        const res = { reprint: made.status, made_reprint: reprint, noScript: { day: bare, status: none.status } };
         if (plan && plan.blocked) return { blocked: plan.blocked + '; and a day with no stored script in any version (' + bare + ') still shows "Couldn\'t make it" (' + none.status + ')', ...res };
         return res;
       } finally {
         if (newId) await ctx.sql('delete from niete_lp_assets where id = ' + L.q(newId));
-        await ctx.sql('update niete_lp_assets set is_current = true where id = ' + L.q(curId));
+        if (reprint) await ctx.sql('update niete_lp_assets set is_current = true where id = ' + L.q(curId));
       }
     }) },
 
