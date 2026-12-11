@@ -1974,7 +1974,11 @@ class ReportGeneratorService {
       const voice = _projectAnalysisForVoice(enhancedAnalysis);
       const fidelity = _voiceFidelity(enhancedAnalysis, voice.notAssessed);
 
-      const voiceScript = await GPT5MiniService.summarizeForVoiceDebrief(
+      // Queue #444 (bd-edo026): a teacher on the skill focus hears a voice note about that skill only, the focused report's
+      // content. Null for everyone else (and on any lookup failure): the live voice note below, untouched.
+      const voiceScript = (await require('./report-v2/focus-report/voice').focusVoiceScript({
+        userId: session.user_id, coachingSessionId, analysis: enhancedAnalysis, transcript: session.transcript_text, language: outputLanguage,
+      })) || await GPT5MiniService.summarizeForVoiceDebrief(
         {
           analysis: voice.analysis,
           conversation: session.conversation_state,
