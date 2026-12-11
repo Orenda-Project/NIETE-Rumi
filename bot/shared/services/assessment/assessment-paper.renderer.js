@@ -360,6 +360,10 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
   const lineMm = lineHeightMm(grade);
   const questions = collectQuestions(examJson);
   const rtl = isRtl(subject);
+  const Fln = require('./fln-paper');
+  if (Fln.isFlnPaper(examJson, questions.length)) {
+    return Fln.renderFlnPaper({ oral: examJson._oral, grade, schoolName, rtl, esc, fontFaces });
+  }
   // bd-nr8mrm: the fit step stored on the paper, so a re-print lays out the same.
   const fit = examJson?._print?.fit || null;
   // bd-mkrqoe: a G1-5 Urdu-medium paper reads its chrome in Urdu; a view, the stored paper is unchanged.
