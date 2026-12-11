@@ -1,0 +1,3 @@
+{"ts":"2026-12-11T09:04:00Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test spec_sync=true","sha":"bc6e41ddca3f","branch":"bd-ehz254.37-78797","user":""}
+{"ts":"2026-12-11T09:04:28Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test spec_sync=true","sha":"bc6e41ddca3f","branch":"bd-ehz254.37-78797","user":""}
+{"ts":"2026-12-11T09:04:30Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: child-test owe their Gherkin","sha":"bc6e41ddca3f","branch":"bd-ehz254.37-78797","user":""}
