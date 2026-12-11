@@ -62,7 +62,7 @@ describe('the report voice note of a teacher on the skill focus', () => {
   test('is written from the focus skill only: the model is shown that skill, its ladder step, what was heard and the one step', async () => {
     mockCreate.mockResolvedValueOnce(parts(FOCUS_SCRIPT));
     const live = jest.spyOn(GPT5MiniService, 'summarizeForVoiceDebrief');
-    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2), { stepAnnounced: true });
+    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2));
     expect(live).not.toHaveBeenCalled();
     expect(mockCreate).toHaveBeenCalledTimes(1);
     const req = mockCreate.mock.calls[0][0];
@@ -81,7 +81,7 @@ describe('the report voice note of a teacher on the skill focus', () => {
   test('what is spoken is that script, through the same TTS call as the live note, and it is sent', async () => {
     mockCreate.mockResolvedValueOnce(parts(FOCUS_SCRIPT));
     const whatsapp = require('../../bot/shared/services/whatsapp.service');
-    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2), { stepAnnounced: true });
+    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2));
     expect(tts.synthesize).toHaveBeenCalledTimes(1);
     expect(tts.synthesize.mock.calls[0][0]).toMatchObject({ language: 'en', useCase: 'coaching', site: 'report_voicenote' });
     expect(tts.synthesize.mock.calls[0][0].text).toContain('ask one why question');
@@ -91,7 +91,7 @@ describe('the report voice note of a teacher on the skill focus', () => {
   test('Urdu: the same, in Urdu, with the live voice rules (female first person, gender-neutral to the teacher)', async () => {
     mockLang = 'ur';
     mockCreate.mockResolvedValueOnce(parts({ greeting: 'السلام علیکم۔', strength: 'سوال پوچھنے میں آپ ابھی Developing پر ہیں۔', growth: 'اگلی بار ایک why سوال پوچھیں۔', closing: 'شاباش۔' }));
-    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2), { stepAnnounced: true });
+    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2));
     const prompt = mockCreate.mock.calls[0][0].messages[0].content;
     expect(prompt).toMatch(/Urdu/);
     expect(prompt).toContain(V6.indicatorText('C1', 'ur').name);
@@ -102,7 +102,7 @@ describe('the report voice note of a teacher on the skill focus', () => {
   test('a model that fails still gives a focus-only voice note, from the rubric words, never the all-skills one', async () => {
     mockCreate.mockRejectedValue(new Error('down'));
     const live = jest.spyOn(GPT5MiniService, 'summarizeForVoiceDebrief');
-    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2), { stepAnnounced: true });
+    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2));
     expect(live).not.toHaveBeenCalled();
     const spoken = tts.synthesize.mock.calls[0][0].text;
     expect(spoken).toContain('Quality of Questions Asked by the Teacher');
@@ -112,7 +112,7 @@ describe('the report voice note of a teacher on the skill focus', () => {
 
   test('the report image and the voice agree: no score or percentage is spoken', async () => {
     mockCreate.mockResolvedValueOnce(parts(FOCUS_SCRIPT));
-    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2), { stepAnnounced: true });
+    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2));
     expect(tts.synthesize.mock.calls[0][0].text).not.toMatch(/\d+\s*(%|percent|out of)/i);
   });
 });
@@ -121,7 +121,7 @@ describe('everyone else\'s voice note is the live one', () => {
   test('another teacher: the live summarizeForVoiceDebrief runs, with the live prompt (no focus text), and no focus voice is built', async () => {
     mockCreate.mockResolvedValueOnce(parts(FOCUS_SCRIPT));
     const live = jest.spyOn(GPT5MiniService, 'summarizeForVoiceDebrief');
-    await ReportGenerator.generateAndSendVoiceDebrief(session('someone-else'), '920000000000', 'cs-1', dc11(2), { stepAnnounced: true });
+    await ReportGenerator.generateAndSendVoiceDebrief(session('someone-else'), '920000000000', 'cs-1', dc11(2));
     expect(live).toHaveBeenCalledTimes(1);
     const prompt = mockCreate.mock.calls[0][0].messages[0].content;
     expect(prompt).toMatch(/Create a 90-second voice message script summarizing this classroom observation/);
@@ -134,7 +134,7 @@ describe('everyone else\'s voice note is the live one', () => {
     if (focusCache && focusCache.reset) focusCache.reset();
     mockCreate.mockResolvedValueOnce(parts(FOCUS_SCRIPT));
     const live = jest.spyOn(GPT5MiniService, 'summarizeForVoiceDebrief');
-    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2), { stepAnnounced: true });
+    await ReportGenerator.generateAndSendVoiceDebrief(session(U), '920000000000', 'cs-1', dc11(2));
     expect(live).toHaveBeenCalledTimes(1);
     live.mockRestore();
   });
@@ -142,12 +142,25 @@ describe('everyone else\'s voice note is the live one', () => {
   test('the live voice prompt is byte-identical with and without the sd_focus row for another teacher', async () => {
     const run = async () => {
       mockCreate.mockClear(); mockCreate.mockResolvedValueOnce(parts(FOCUS_SCRIPT));
-      await ReportGenerator.generateAndSendVoiceDebrief(session('someone-else'), '920000000000', 'cs-1', dc11(2), { stepAnnounced: true });
+      await ReportGenerator.generateAndSendVoiceDebrief(session('someone-else'), '920000000000', 'cs-1', dc11(2));
       return mockCreate.mock.calls[0][0].messages[0].content;
     };
     const withRow = await run();
     mockRows = []; if (focusCache && focusCache.reset) focusCache.reset();
     const without = await run();
     expect(withRow).toBe(without);
+  });
+});
+
+describe('on a branch without voice-grounding (staging and main until it is promoted)', () => {
+  test('the focus voice still builds its script, with no grounding check', async () => {
+    jest.resetModules();
+    jest.doMock('../../bot/shared/services/coaching/voice-grounding', () => { throw new Error("Cannot find module '../../voice-grounding'"); });
+    const { focusVoiceScript } = require('../../bot/shared/services/coaching/report-v2/focus-report/voice');
+    mockCreate.mockResolvedValueOnce(parts(FOCUS_SCRIPT));
+    const script = await focusVoiceScript({ userId: U, coachingSessionId: 'cs-1', analysis: dc11(2), transcript: TRANSCRIPT, language: 'en' });
+    expect(script).toContain('ask one why question');
+    expect(script.split('\n\n')).toHaveLength(4);
+    jest.dontMock('../../bot/shared/services/coaching/voice-grounding');
   });
 });
