@@ -165,3 +165,21 @@ describe('R4: parallel forms in one round share no reading-order pair (bd-zf49au
     expect(probs.some((p) => p.startsWith('file r4-forms-share-pair:A,B:'))).toBe(true);
   });
 });
+
+describe('R3: an Urdu word-reading item is not already in the same form (bd-zf49au.8)', () => {
+  const setWith = (r3) => { const s = litSet({ form: 'A' }); s.examJson._oral.content[2].items = r3.map((ask) => ({ ask })); return s.examJson._oral.content; };
+  test('a word from the R1 passage is flagged', () => {
+    expect(R.r3ReuseProblems(setWith(['گیند', 'دل']))).toEqual(['r3-word-in-form:گیند']);
+  });
+  test('a word from an R2 sentence is flagged', () => {
+    expect(R.r3ReuseProblems(setWith(['پڑھتا']))).toEqual(['r3-word-in-form:پڑھتا']);
+  });
+  test('fresh words are clean', () => {
+    expect(R.r3ReuseProblems(setWith(['دل', 'آم']))).toEqual([]);
+  });
+  test('wired into checkFile for Urdu', () => {
+    const s = litSet({ form: 'A' }); s.examJson._oral.content[2].items = [{ ask: 'گیند' }];
+    const probs = C.checkFile({ version: 'fln-v1', lang: 'ur', band: 'G1-2', sets: [s] });
+    expect(probs.some((p) => p.includes('r3-word-in-form:گیند'))).toBe(true);
+  });
+});

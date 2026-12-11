@@ -7,7 +7,7 @@ const U = require('../../bot/shared/services/assessment/fln-set-check.urdu');
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const T = {
-  ur: { s1: 'علی کے پاس ایک بڑی گیند ہے\nوہ روز سکول جاتا ہے', s2: 'علی کتاب پڑھتا ہے', words: ['دل', 'گھر', 'پھول', 'کتاب', 'چاند'], a: 'ب جیسے بلی میں', ah: 'بھ جیسے بھائی میں', ans: 'گیند' },
+  ur: { s1: 'علی کے پاس ایک بڑی گیند ہے\nوہ روز سکول جاتا ہے', s2: 'علی کتاب پڑھتا ہے', words: ['دل', 'گھر', 'پھول', 'آم', 'چاند'], a: 'ب جیسے بلی میں', ah: 'بھ جیسے بھائی میں', ans: 'گیند' },
   en: { s1: 'Sam has a red ball\nHe plays at school', s2: 'Sam reads a book', words: ['sun', 'cat', 'dog', 'hat', 'pen'], a: 'b as in ball', ah: 'b as in bat', ans: 'ball' },
 };
 const task = (id, rung, label) => ({ id, kind: 'read_aloud', label_en: label, label_ur: label, instruction_en: 'Read', instruction_ur: 'Read', marks: 1, scoring: 'each', rubric: [{ marks: 1, en: 'x', ur: 'x' }] });

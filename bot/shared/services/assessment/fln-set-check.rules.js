@@ -9,6 +9,8 @@
  *   practiceR4Problems   a practice R4 piece: U2 per line (Urdu), and at most 1 letter shared with any form R4 row.
  *   mathsIsolateProblems an operator or blank run next to a digit, outside a U+2066..U+2069 isolate (same line).
  *                        Also two bare numbers split only by spaces (bd-zf49au.9).
+ *   r3ReuseProblems      an Urdu R3 word that also appears in the same form's R1 passage or R1/R2 items: the child
+ *                        has just read it, so it no longer tests word reading (bd-zf49au.8).
  */
 const U = require('./fln-set-check.urdu');
 
@@ -112,4 +114,16 @@ function r4CrossFormPairProblems(sets) {
   return out;
 }
 
-module.exports = { U2_WORDS, r4PairProblems, r4GridProblems, r4CrossFormPairProblems, practiceR4Problems, mathsIsolateProblems };
+function r3ReuseProblems(content) {
+  const seen = new Set();
+  const add = (v) => [].concat(v || []).forEach((t) => String(t).match(/[\u0600-\u06FF]+/g)?.forEach((w) => seen.add(w)));
+  for (const c of content || []) {
+    if (c.rung !== 'R1' && c.rung !== 'R2') continue;
+    add(c.script);
+    for (const i of c.items || []) { add(i.ask); add(i.answer); add(i.accept); }
+  }
+  const r3 = (content || []).find((c) => c.rung === 'R3');
+  return r3 ? (r3.items || []).map((i) => i.ask).filter((w) => seen.has(w)).map((w) => `r3-word-in-form:${w}`) : [];
+}
+
+module.exports = { U2_WORDS, r3ReuseProblems, r4PairProblems, r4GridProblems, r4CrossFormPairProblems, practiceR4Problems, mathsIsolateProblems };

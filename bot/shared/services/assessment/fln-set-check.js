@@ -114,6 +114,7 @@ function literacySetProblems(set, { lang, band }) {
   const r4 = lang === 'ur' && content.find((c) => c.rung === 'R4');
   const row = r4 ? (r4.items || []).map((i) => i.ask) : [];
   if (r4) out.push(...[...R.r4PairProblems(row), ...R.r4GridProblems(row)].map((x) => `${where} ${r4.id} ${x}`));
+  if (lang === 'ur') R.r3ReuseProblems(content).forEach(p);
   return [...out, ...reviewProblems(set.review, where)];
 }
 
