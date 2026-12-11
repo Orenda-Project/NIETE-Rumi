@@ -50,8 +50,10 @@ Feature: Teacher lesson plans
     And the plan's title, its minutes and its section bands are shown
     And one open is recorded for the plan with kind fln
 
+  # UPDATED 2026-12-11 (bd-kbo9h0.31.36): a tap on the sound that is playing stops it, and the next tap plays it from the start
+  # (FlnPlayer.toggle; portal/src/portal/fln/tests/player.test.ts "toggle while playing stops it", "a new tap restarts from 0").
   @FLN05 @draft @config-gated
-  Scenario: A sound plays on tap, one at a time, and tapping it again restarts it
+  Scenario: A sound plays on tap, one at a time; tapping it again stops it, and the next tap plays it from the start
     Given portal_fln_lessons is true
     And the demo teacher is signed in
     And they are on the plan page of a Reading Hour English grade 1 plan with a sound grid
@@ -59,8 +61,10 @@ Feature: Teacher lesson plans
     Then that sound plays and its tile shows it is playing
     When they tap the second sound while the first is playing
     Then the first sound stops and only the second plays
-    When they tap the second sound again
-    Then it plays again from the start, and still only one sound plays
+    When they tap the second sound again while it plays
+    Then it stops and no sound plays
+    When they tap it once more
+    Then it plays from the start, and still only one sound plays
 
   @FLN07 @config-gated
   Scenario: The plan opens with every section closed; a tap opens one in place
