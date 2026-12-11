@@ -93,4 +93,26 @@ describe('the part helpers', () => {
     await expect(R._withFault(ctx, 'guard', async () => { throw new Error('boom'); })()).rejects.toThrow('boom');
     expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toEqual([]);
   });
+
+  // A bot module that requires config/supabase (quiz-forward.js, @T945) aborts the whole runner (exit 78, no results.json)
+  // when the runner has no SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (run parallel-20261209-221909-training-portal).
+  // botModule gives the runner the run's own local database, read from <run>/portal/.env, before it requires.
+  test('botModule loads a module that needs the database env, from the run portal\'s own .env', () => {
+    const { botModule } = require(path.join(PARTS, 'lib.cjs'));
+    const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-botmodule-'));
+    fs.mkdirSync(path.join(runDir, 'portal'));
+    fs.writeFileSync(path.join(runDir, 'portal', '.env'), '# local run\nSUPABASE_URL=http://127.0.0.1:59999\nSUPABASE_SERVICE_ROLE_KEY=local-run-key\nPORT=4106\n');
+    fs.mkdirSync(path.join(runDir, 'src', 'bot', 'shared'), { recursive: true });
+    fs.writeFileSync(path.join(runDir, 'src', 'bot', 'shared', 'probe.js'),
+      "if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) throw new Error('boot aborted');\n"
+      + 'module.exports = { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_SERVICE_ROLE_KEY };\n');
+    const saved = { u: process.env.SUPABASE_URL, k: process.env.SUPABASE_SERVICE_ROLE_KEY };
+    delete process.env.SUPABASE_URL; delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    try {
+      expect(botModule({ runDir }, 'shared/probe.js')).toEqual({ url: 'http://127.0.0.1:59999', key: 'local-run-key' });
+    } finally {
+      if (saved.u === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = saved.u;
+      if (saved.k === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = saved.k;
+    }
+  });
 });
