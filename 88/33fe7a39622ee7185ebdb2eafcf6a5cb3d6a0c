@@ -19,3 +19,4 @@
 {"ts":"2026-12-11T12:31:22Z","hook":"pre-push","event":"switch-soft","switch":"QA_HOOKS_SOFT","detail":"origin","sha":"8833fe7a3962","branch":"promo/fln-picker-staging","user":""}
 {"ts":"2026-12-11T12:31:33Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"promo/fln-picker-staging: coaching spec: NOT UPDATED e2e: missing (the author's hooks ran on these commits but never set up a run for coaching)","sha":"8833fe7a3962","branch":"promo/fln-picker-staging","user":""}
 {"ts":"2026-12-11T12:31:33Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.12.1 in: impact.py hook_notes.py","sha":"8833fe7a3962","branch":"promo/fln-picker-staging","user":""}
+{"ts":"2026-12-11T12:31:35Z","hook":"pre-push","event":"switch-soft","switch":"QA_HOOKS_SOFT","detail":"origin","sha":"8833fe7a3962","branch":"promo/fln-picker-staging","user":""}
