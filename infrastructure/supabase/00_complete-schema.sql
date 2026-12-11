@@ -9470,4 +9470,47 @@ CREATE INDEX IF NOT EXISTS quiz_attempts_quiz_idx ON quiz_attempts (quiz_id, cre
 CREATE INDEX IF NOT EXISTS quiz_attempts_student_idx ON quiz_attempts (student_id, created_at);
 ALTER TABLE quiz_attempts ENABLE ROW LEVEL SECURITY;
 
+-- ─── school_create_in_flow (migration V1.10.19) — a teacher adds her school in the registration Flow, and invites peers ──
+-- Mirrors infrastructure/supabase/migrations/V1.10.19__school_create_in_flow.sql: five nullable schools columns, the
+-- invite code tables and the merge log. No foreign key onto users. Written only behind app_settings school_create_in_flow.
+ALTER TABLE schools ADD COLUMN IF NOT EXISTS school_type            TEXT CHECK (school_type IN ('nfe', 'formal'));
+ALTER TABLE schools ADD COLUMN IF NOT EXISTS created_by_user_id     UUID;
+ALTER TABLE schools ADD COLUMN IF NOT EXISTS reviewed_at            TIMESTAMPTZ;
+ALTER TABLE schools ADD COLUMN IF NOT EXISTS merged_into_id         UUID;
+ALTER TABLE schools ADD COLUMN IF NOT EXISTS possible_duplicate_of  UUID;
+CREATE TABLE IF NOT EXISTS school_invites (
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  code             TEXT NOT NULL UNIQUE CHECK (code ~ '^[A-HJ-NP-Z2-9]{6}$'),
+  school_id        UUID NOT NULL REFERENCES schools (id),
+  inviter_user_id  UUID NOT NULL,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at       TIMESTAMPTZ NOT NULL,
+  max_uses         INTEGER NOT NULL DEFAULT 40 CHECK (max_uses > 0),
+  revoked_at       TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS school_invites_school_idx ON school_invites (school_id);
+CREATE INDEX IF NOT EXISTS school_invites_inviter_idx ON school_invites (inviter_user_id);
+ALTER TABLE school_invites ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS school_invite_joins (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  invite_id  UUID NOT NULL REFERENCES school_invites (id),
+  user_id    UUID NOT NULL,
+  joined_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (invite_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS school_invite_joins_user_idx ON school_invite_joins (user_id, joined_at);
+ALTER TABLE school_invite_joins ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS school_merges (
+  id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  from_school_id     UUID NOT NULL REFERENCES schools (id),
+  into_school_id     UUID NOT NULL REFERENCES schools (id),
+  moved_user_ids     UUID[] NOT NULL DEFAULT '{}',
+  moved_leader_ids   UUID[] NOT NULL DEFAULT '{}',
+  moved_invite_ids   UUID[] NOT NULL DEFAULT '{}',
+  merged_by          TEXT,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reverted_at        TIMESTAMPTZ
+);
+ALTER TABLE school_merges ENABLE ROW LEVEL SECURITY;
+
 NOTIFY pgrst, 'reload schema';

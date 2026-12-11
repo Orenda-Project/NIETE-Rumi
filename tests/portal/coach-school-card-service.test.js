@@ -228,7 +228,7 @@ function fakeDb(t) {
         const [coach, emis] = params;
         const rows = [];
         for (const ls of t.leaderSchools.filter((x) => x.leader_user_id === coach && (x.emis === emis || (!x.emis && x.school_ext_id === `niete:${emis}`)))) {
-          for (const s of t.schools) if (ls.school_id === s.id || ls.school_ext_id === `niete:${s.emis}`) rows.push({ id: s.id, name: s.name, emis: s.emis, region: s.region, school_name: ls.school_name });
+          for (const s of t.schools) if (ls.school_id === s.id || ls.school_ext_id === `niete:${s.emis}`) rows.push({ id: s.id, name: s.name, emis: s.emis, region: s.region, school_name: ls.school_name, school_type: s.school_type, source_system: s.source_system, reviewed_at: s.reviewed_at });
         }
         return { rows };
       }
@@ -1692,5 +1692,30 @@ describe('queue #282 / bd-ra8xu.64.2: a v6 self-recording counts as Digital Coac
     expect(out.practices.map((p) => p.id)).toEqual(['C1', 'C2', 'C4', 'C6', 'C8', 'D1', 'D5', 'F1', 'F2', 'F3', 'F4']);
     expect(out.practices.find((p) => p.id === 'C1')).toEqual({ id: 'C1', name: 'Name of C1', section: 'C', score: 3, scaleMax: 4 });
     expect(out.practices.find((p) => p.id === 'D1').score).toBeNull();
+  });
+});
+
+
+// ── bd-d2bdah: a school a teacher added says so, and the NFE flag shows ─────────────────────────────────────────────
+describe('the school a teacher added (bd-d2bdah)', () => {
+  test('a normal school carries no flag', async () => {
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', opts());
+    expect(out.school).not.toHaveProperty('schoolType');
+    expect(out.school).not.toHaveProperty('addedByTeacher');
+  });
+  test('an unreviewed teacher-created school is tagged; an NFE one says nfe', async () => {
+    tables.schools[0] = { ...tables.schools[0], source_system: 'teacher_created', school_type: 'nfe', reviewed_at: null };
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', opts());
+    expect(out.school).toMatchObject({ schoolType: 'nfe', addedByTeacher: true });
+  });
+  test('once reviewed, the "added by a teacher" tag goes; the type stays', async () => {
+    tables.schools[0] = { ...tables.schools[0], source_system: 'teacher_created', school_type: 'formal', reviewed_at: '2026-12-11T00:00:00Z' };
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', opts());
+    expect(out.school).toMatchObject({ schoolType: 'formal' });
+    expect(out.school).not.toHaveProperty('addedByTeacher');
+  });
+  test('a type that is neither nfe nor formal reads as unknown', async () => {
+    tables.schools[0] = { ...tables.schools[0], school_type: 'whatever' };
+    expect((await Card.getSchoolCard(db, 'coach-1', '901', opts())).school).not.toHaveProperty('schoolType');
   });
 });
