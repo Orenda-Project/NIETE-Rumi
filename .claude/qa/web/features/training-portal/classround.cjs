@@ -8,7 +8,7 @@ const TV = require('../web-quiz-child-page/trailv2.cjs');
 const CD = require('../web-quiz-child-page/challengedraw.cjs');
 const runs = {};
 const WAIT = 30000;
-const ROUND = { ...TV.V2, web_quiz_class_round: true };
+const ROUND = { ...TV.V2, web_quiz_class_round: true, web_quiz_identity_canon: true };
 const off = (ctx) => F.switches(ctx, { web_quiz_class_round: null, web_quiz_challenge_v2: null, web_quiz_challenge: null, web_quiz_challenge_period: null, web_quiz_identity_canon: null });
 // a run's stored record fields: mode, meta.counted, status
 const lastRun = async (ctx, studentId) => { const [r] = await L.rows(ctx, "select coalesce(mode,''), coalesce(meta->>'counted',''), status from web_quiz_challenge_runs where student_id = " + L.q(studentId) + " and exercise = 'bigger' order by created_at desc limit 1"); return r ? { mode: r[0], counted: r[1], status: r[2] } : null; };
@@ -67,7 +67,7 @@ async function playBiggerUi(page, { stopAfter = null } = {}) {
   await L.sleep(1500);
   seen.end = await page.$eval('.wqc[data-screen]', (e) => ({ screen: e.getAttribute('data-screen'), text: e.innerText.replace(/\s+/g, ' ').trim(),
     buttons: [...e.querySelectorAll('button, a.wq-btn, a[role=button]')].map((b) => b.innerText.trim()).filter(Boolean),
-    sticker: !!document.getElementById('wqc-sticker'), home: !!document.getElementById('wqc-home') }));
+    sticker: !!document.getElementById('wqc-sticker'), home: !!document.getElementById('wqc-home') || [...e.querySelectorAll('button, a')].some((b) => b.innerText.trim() === 'Home') }));
   return seen;
 }
 
@@ -139,6 +139,7 @@ runs.T962 = async (page, ctx) => {
     expect(tt, 'the hold called no child');
     const sid = JSON.parse(Buffer.from(String(tt).split('.')[0], 'base64url').toString()).sid;
     // and a child's own check (their first play this month, the record), served before the same restart
+    await CD.periodsSeeded(ctx);
     await F.switches(ctx, CD.RECORD);
     const own = await CD.challengePage(page, ctx, 'Own' + Math.floor(Math.random() * 1e5));
     const serve = async (token) => { const r = await page.request.get(ctx.baseUrl + '/api/wq/ch/' + encodeURIComponent(token) + '/bigger?lang=en'); const j = await r.json().catch(() => ({})); expect(r.status() === 200 && j.ct, 'the bigger game was not served: ' + r.status()); return j; };
@@ -245,7 +246,7 @@ runs.T839 = async (page, ctx) => {
     await press(page, 'Give the phone back');
     const ticks = await page.$$eval('ol.kids li.done', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
     expect(ticks.length === 1 && /Done ✓/.test(ticks[0]), 'the teacher\'s list does not tick the child "Done ✓": ' + JSON.stringify(ticks));
-    const [ident] = await L.rows(ctx, "select coalesce(confirmed_by,''), (confirmed_at is not null)::text from child_identity where canonical_id = " + L.q(sid));
+    const [ident] = await L.rows(ctx, "select coalesce(confirmed_by,''), (confirmed_at is not null)::text from child_identity where canonical_id in (" + L.q(sid) + ", (select canonical_id::text from web_quiz_challenge_runs where student_id = " + L.q(sid) + " and canonical_id is not null limit 1))");
     expect(ident && ident[0] === 'class_round' && ident[1] === 'true', 'the child\'s identity is not confirmed by the class round: ' + JSON.stringify(ident || 'no child_identity row'));
     return { offered, practiceBanner: g.practiceBanner, itemsSeen: g.items.length, runs: rows, position: pos.s, missing, tick: ticks[0], identity: ident };
   } finally { await off(ctx); }

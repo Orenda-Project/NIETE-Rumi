@@ -237,12 +237,20 @@ runs.T117 = async (page, ctx) => QH.withKeys(ctx, { ...SWITCH, quiz_portal_repor
   await page.waitForSelector('#quiz form[action*="/make"] button', { timeout: 30000 });
   // the steps the screen shows, read off the page as it moves, from the tap to the ready quiz
   const steps = [];
+  let asked = false;
   await page.click('#quiz form[action*="/make"] button');
   for (const end = Date.now() + 240000; Date.now() < end;) {
     const t = await page.$eval('#quiz', (e) => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');
     if (t && steps[steps.length - 1] !== t) steps.push(t);
     const st = await stateOf(page, ctx, token);
     if (st === 'ready' || st === 'sent' || st === 'failed') break;
+    // the quiz's language asked on the screen: the teacher taps English, as on WhatsApp
+    if (st === 'ask') {
+      const en = await page.$('#quiz form[action*="/lang"] button[value="en"], #quiz form[action*="/lang"] button:has-text("English")');
+      if (en) await Promise.all([page.waitForLoadState('domcontentloaded'), en.click()]).catch(() => {});
+      else await page.request.post(ctx.baseUrl + '/cq/' + token + '/lang', { headers: { accept: 'application/json' }, data: { language: 'en' } });
+      asked = true;
+    }
     await L.sleep(2000);
     if (!(await page.$('#quiz'))) await page.goto(ctx.baseUrl + '/cq/' + token, { waitUntil: 'domcontentloaded' });
   }
@@ -261,7 +269,7 @@ runs.T117 = async (page, ctx) => QH.withKeys(ctx, { ...SWITCH, quiz_portal_repor
   expect(n === 1, 'the offer coming due made a second quiz (' + n + ' for the lesson)');
   const waOffer = await outboxSince(ctx, wa0);
   expect(!waOffer.length, 'the offer coming due sent WhatsApp messages: ' + waOffer.map((x) => x.type + ':' + String(x.txt || '').slice(0, 40)).join(' | '));
-  return { card, steps: steps.map((s) => s.slice(0, 70)), final, quizzes: n, whatsapp: 0, offerJob: 'ran, no second quiz' };
+  return { card, steps: steps.map((s) => s.slice(0, 70)), languageAsked: asked, final, quizzes: n, whatsapp: 0, offerJob: 'ran, no second quiz' };
 });
 
 module.exports = { runs, _withFault: withFault };

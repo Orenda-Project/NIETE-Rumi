@@ -233,10 +233,18 @@ runs.T945 = async (page, ctx) => withKeys(ctx, { quiz_teacher_home: true }, asyn
 runs.T968 = async (page, ctx) => withKeys(ctx, { quiz_one_door: false, quiz_teacher_home: false }, async () => {
   const phone = e164(base.DEMO.teacher);
   const me = await uidOf(ctx, base.DEMO.teacher);
-  // two Grade 1-5 lessons that can take a quiz: a current lesson asset with its ingested slide script
-  const pairs = await L.rows(ctx, "select a.lesson_id, a.id, a.version_stamp, a.content_hash from niete_lp_assets a join niete_lp_asset_sources s on s.lesson_id = a.lesson_id and s.version_stamp = a.version_stamp and s.content_hash = a.content_hash "
-    + "where a.asset_kind = 'lesson' and coalesce(a.is_current, true) and a.lesson_id ~ '^grade_[1-5]_' and a.lesson_id !~ '^grade_[1-5]_urdu_ch[1-3]_' and a.lesson_id !~ 'islamiat' order by a.lesson_id limit 2");
-  if (pairs.length < 2) return { blocked: 'the run database has fewer than two Grade 1-5 lesson assets with an ingested slide script (niete_lp_asset_sources)' };
+  // two Grade 1-5 lessons that can take a quiz: an ingested slide script (niete_lp_asset_sources) and a lesson asset at that
+  // exact version — added to this run's own database when the seed's current asset is a later version than its script
+  const srcs = await L.rows(ctx, "select lesson_id, version_stamp, content_hash from niete_lp_asset_sources where lesson_id ~ '^grade_[1-5]_' and lesson_id !~ '^grade_[1-5]_urdu_ch[1-3]_' and lesson_id !~ 'islamiat' order by lesson_id limit 2");
+  if (srcs.length < 2) return { blocked: 'the run database has fewer than two Grade 1-5 lessons with an ingested slide script (niete_lp_asset_sources: ' + srcs.length + ')' };
+  const pairs = [];
+  for (const [lessonId, vs, ch] of srcs) {
+    const at = [L.q(lessonId), L.q(vs), L.q(ch)];
+    let id = await L.one(ctx, "select id from niete_lp_assets where asset_kind = 'lesson' and lesson_id = " + at[0] + ' and version_stamp = ' + at[1] + ' and content_hash = ' + at[2] + ' limit 1');
+    if (!id) id = await L.one(ctx, "insert into niete_lp_assets (lesson_id, version_stamp, content_hash, r2_key, bytes, asset_kind, is_current, created_at) values (" + at.join(', ') + ", " + L.q('e2e/' + lessonId + '.pdf') + ", 1, 'lesson', true, now() - interval '2 hours') returning id");
+    else await ctx.sql("update niete_lp_assets set created_at = now() - interval '2 hours', is_current = true where id = " + L.q(id));
+    pairs.push([lessonId, id, vs, ch]);
+  }
   const [readRow, sentRow] = pairs;
   await ctx.sql("delete from quizzes where teacher_id = " + L.q(me) + " and quiz_source = 'lp_v8'");
   const openId = await L.one(ctx, "insert into niete_lp_opens (user_id, plan_kind, plan_ref, lang, source, opened_at) values (" + [L.q(me), "'k5'", L.q(readRow[0]), "'en'", "'viewer'", "now() - interval '1 hour'"].join(', ') + ') returning id');

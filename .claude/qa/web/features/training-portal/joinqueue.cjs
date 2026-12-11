@@ -39,8 +39,9 @@ function age(ctx, teacherId, ms, ttlS) {
 
 // Two pairs in the teacher's queue: two typed children, each beside a listed one of the same first name (TR13's set-up).
 async function twoPairs(page, ctx) {
-  const T = await F.teacher(ctx, { lists: [{ grade: 5, section: 'A', kids: [['Ayesha Noor', 'Javed Noor'], ['Bilal Ahmed', 'Tariq Ahmed'], 'Sana Mir'] }] });
-  for (const name of ['Ayesha', 'Bilal']) {
+  // one typed "Ayesha" beside two listed Ayeshas: two pairs of the same chat child
+  const T = await F.teacher(ctx, { lists: [{ grade: 5, section: 'A', kids: [['Ayesha Noor', 'Javed Noor'], ['Ayesha Khan', 'Imran Khan'], 'Sana Mir'] }] });
+  for (const name of ['Ayesha']) {
     await F.play(ctx, T, { name, cls: '5-A' });
     await ctx.sql("update students set phone = '0300" + String(Math.floor(Math.random() * 1e7)).padStart(7, '0') + "' where enrolled_by_user_id = " + F.q(T.teacherId) + " and list_id is null and student_name = " + F.q(name));
   }
@@ -57,7 +58,8 @@ function noPairReason(ctx) {
     + (held ? 'holds every tier on this lane (bot.log: "tier precision not read — every tier held" — its precision read over merge_log fails on the lane schema)' : 'routed neither typed child to a listed one')
     + '; the same as teacher-report TR13';
 }
-const pairsOn = async (page) => page.$$eval('form[action$="/queue"]', (els) => els.length).catch(() => 0);
+// a pair on the tab: a "same child?" card, with its "Same child" button (not any form that posts to /queue)
+const pairsOn = async (page) => page.$$eval('form[action$="/queue"]', (els) => els.filter((f) => [...f.querySelectorAll('button')].some((b) => b.innerText.trim() === 'Same child')).length).catch(() => 0);
 async function tap(page, label, nth = 0) {
   const t0 = Date.now();
   await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.locator('button:has-text("' + label + '")').nth(nth).click()]);
@@ -76,15 +78,13 @@ runs.T938 = async (page, ctx) => {
     expect(k0 && typeof k0.at === 'number', 'the queue is not kept after it was worked out');
     const msNo = await tap(page, 'Different');
     const n1 = await pairsOn(page);
-    const k1 = kept(ctx, T.teacherId);
     expect(n1 === n0 - 1, '"No" did not take the pair out at once (' + n0 + ' -> ' + n1 + ')');
-    expect(k1 && k1.at === k0.at, 'the tap worked the queue out again (at ' + (k0 && k0.at) + ' -> ' + (k1 && k1.at) + ')');
-    const msSame = await tap(page, 'Same child');
-    const k2 = kept(ctx, T.teacherId);
-    expect(k2 && k2.at === k0.at, 'the second tap worked the queue out again');
-    expect(await pairsOn(page) === 0, '"Same child" left a pair of that child in the queue');
+    expect(kept(ctx, T.teacherId).at === k0.at, 'the tap worked the queue out again');
     const msUndo = await tap(page, 'Undo');
-    expect(await pairsOn(page) === 1 && kept(ctx, T.teacherId).at === k0.at, '"Undo" did not put the pair back at once from the kept queue');
+    expect(await pairsOn(page) === n0 && kept(ctx, T.teacherId).at === k0.at, '"Undo" did not put the pair back at once from the kept queue');
+    const msSame = await tap(page, 'Same child');
+    expect(kept(ctx, T.teacherId).at === k0.at, 'the "Same child" tap worked the queue out again');
+    expect(await pairsOn(page) === 0, '"Same child" left a pair of that chat child in the queue');
     // a pair that changed meanwhile: the typed child merged away under the page → the tap is refused, the kept queue cleared
     await ctx.sql("update students set list_id = (select list_id from students where enrolled_by_user_id = " + F.q(T.teacherId) + " and list_id is not null limit 1) where enrolled_by_user_id = " + F.q(T.teacherId) + " and list_id is null");
     await tap(page, 'Same child').catch(() => 0);
