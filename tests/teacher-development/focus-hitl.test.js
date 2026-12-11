@@ -148,6 +148,19 @@ describe('generateHeroReport for a coach visit and the skill-focus switch', () =
     });
   });
 
+  test('layout: a coach visit\'s report is the same page as the DC recording\'s focused report (same template: style, cards, ladder)', async () => {
+    const fw = require('../../bot/shared/services/coaching/frameworks/fico17-v6-framework');
+    const V6 = require('../../bot/shared/services/coaching/frameworks/fico17-v6');
+    const lv = {};
+    for (const c of V6.DC_CODES) lv[c] = { result: 3, because: 'asked open questions', evidence: [{ time: '00:15', quote: 'Why does a plant need water?' }] };
+    const dc = { ...fw.dc11Variant().computeScores({ levels: lv, topic: 'Plants', subject: 'science' }, false), framework: 'fico17_v6' };
+    const dcOut = (await generateHeroReport(session(U), dc, { language: 'en', teacherName: 'Hataf' })).png.toString();
+    const visitOut = (await generateHeroReport(session(U), reviewedAnalysis(), { language: 'en', teacherName: 'Hataf' })).png.toString();
+    const skeleton = (h) => h.replace(/<style>[\s\S]*?<\/style>/, (m) => m).replace(/>[^<]+</g, '><');
+    expect(skeleton(visitOut)).toBe(skeleton(dcOut));
+    expect(visitOut.match(/<style>[\s\S]*?<\/style>/)[0]).toBe(dcOut.match(/<style>[\s\S]*?<\/style>/)[0]);
+  });
+
   test('a coach visit on v5 (not FICO17 v6) is the normal report even for a focused teacher', async () => {
     const out = await generateHeroReport(session(U), observe2Analysis('fico-ict-17-2026-09'), { language: 'en', teacherName: 'Hataf' });
     expect(out.focus).toBeUndefined();
