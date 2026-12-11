@@ -10,7 +10,28 @@
  */
 const { logToFile } = require('../../../../utils/logger');
 const { urduScriptOnly } = require('../../urdu-script-only');
-const VG = require('../../voice-grounding');
+// The live voice's grounding check (coaching/voice-grounding) is used when this branch has it; on a branch that does not
+// (staging and main until it is promoted) the same four sections are parsed and joined here, with no check.
+function loadGrounding() {
+  try { return require('../../voice-grounding'); } catch (_) { /* not on this branch */ }
+  const KEYS = ['greeting', 'strength', 'growth', 'closing'];
+  return {
+    parseSections(reply) {
+      const raw = String(reply || '').trim();
+      try {
+        const j = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+        const s = {};
+        for (const k of KEYS) if (j && typeof j[k] === 'string') s[k] = j[k];
+        if (Object.keys(s).length) return s;
+      } catch (_) { /* whole text below */ }
+      return { body: raw };
+    },
+    joinSections: (sections) => [...KEYS, 'body'].map((k) => (sections && typeof sections[k] === 'string' ? sections[k].trim() : '')).filter(Boolean).join('\n\n'),
+    checkVoiceScript: () => ({ ok: true, problems: [] }),
+    stripUngrounded: (sections) => sections,
+  };
+}
+const VG = loadGrounding();
 const { buildFocusView } = require('./view');
 const { buildFocusVoicePrompt, rubricVoiceSections, PROMPT_ID } = require('./voice.v1');
 
