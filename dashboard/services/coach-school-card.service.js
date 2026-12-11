@@ -114,7 +114,8 @@ const ROSTER = `u.role IN ${ROSTER_ROLES} AND u.is_test_user IS NOT TRUE AND u.d
 const SQL = Object.freeze({
   // The access check for a school: her leader_schools row for this EMIS, and the schools rows it covers.
   school: `/* sc:school */
-    SELECT DISTINCT sch.id, sch.name, sch.emis, sch.region, lsch.school_name
+    SELECT DISTINCT sch.id, sch.name, sch.emis, sch.region, lsch.school_name,
+           sch.school_type, sch.source_system, sch.reviewed_at
       FROM leader_schools lsch
       JOIN schools sch ON lsch.school_id = sch.id OR 'niete:' || sch.emis = lsch.school_ext_id
      WHERE lsch.leader_user_id = $1
@@ -783,7 +784,13 @@ async function contextOf(query, schools, emis, rawLevel, { withTest = false, pri
   const level = levelOf(rawLevel);
   const levels = Object.fromEntries(VALID_LEVELS.map((l) => [l, staff.filter((t) => t.levels.includes(l)).length]));
   return {
-    school: { emis, name: text(schools[0].school_name) || text(schools[0].name), ids },
+    school: {
+      emis, name: text(schools[0].school_name) || text(schools[0].name), ids,
+      // bd-d2bdah: what a coach should know about a school a teacher added. Undefined columns (an older schema, a school
+      // read that does not select them) read as "formal-or-unknown, not teacher-added", so nothing shows that is not known.
+      schoolType: schools[0].school_type === 'nfe' || schools[0].school_type === 'formal' ? schools[0].school_type : null,
+      addedByTeacher: schools.some((s) => s.source_system === 'teacher_created' && !s.reviewed_at),
+    },
     teachers: level ? staff.filter((t) => t.levels.includes(level)) : staff,
     principals,
     principalsInStaff,
@@ -1051,6 +1058,9 @@ async function cardOf(query, ctx, opts) {
       principals: principalsOut(ctx),
       // bd-e6gbqj: only where principals teach (the region's switch is on); absent otherwise, so the answer is as it was.
       ...(ctx.principalsInStaff > 0 ? { principalsInStaff: ctx.principalsInStaff } : {}),
+      // bd-d2bdah: only where there is something to say, so an ordinary school's answer is exactly as it was.
+      ...(ctx.school.schoolType ? { schoolType: ctx.school.schoolType } : {}),
+      ...(ctx.school.addedByTeacher ? { addedByTeacher: true } : {}),
       lastVisitDaysAgo: daysAgo(schoolLast, period.today),
     },
     period: P.publicPeriod(period),

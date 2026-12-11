@@ -591,6 +591,13 @@ async function handleRegistrationFlow(message, phoneNumber, userId) {
     // v6: what "Is this you?" did at Finish. Only the two known values add a line; anything else is today's welcome.
     const identity = ['claimed', 'review'].includes(responseJson.identity) ? responseJson.identity : null;
     await sendRegistrationWelcome({ userId, phoneNumber, language: registrationLanguage, name: greetName, schoolLinked, identity });
+    // bd-d2bdah: she added her own school in the form → one more message, to her, with the link to forward to colleagues.
+    // The Flow's word is checked against the database; a failure here never touches her registration.
+    if (isV5 && responseJson.created_school_id) {
+      await require('../services/schools/school-invite.chat')
+        .offerIfCreator({ userId, phone: phoneNumber, language: registrationLanguage, claimedSchoolId: responseJson.created_school_id })
+        .catch(() => false);
+    }
 
     logToFile('✅ Registration completed via flow', { userId, version: isV5 ? 5 : 4, role, country, organization: resolvedOrg });
     return true;

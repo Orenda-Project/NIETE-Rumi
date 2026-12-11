@@ -30,7 +30,7 @@ const { logToFile, logError } = require('../utils/logger');
 const { resolveUx, clampLanguage } = require('../config/ux-strings');
 const { isRegistered, needsRegistrationForm } = require('../utils/registration-status');
 
-const VARIANTS = Object.freeze(['new', 'update', 'school', 'welcome', 'followup']);
+const VARIANTS = Object.freeze(['new', 'update', 'school', 'welcome', 'followup', 'joined']);
 
 const IDENTITY_COLUMNS = 'id, name, role, school_id, registration_completed, registration_state, registration_started_at';
 
@@ -42,6 +42,8 @@ const COPY_KEYS = {
   school: { headerKey: 'registrationInviteSchoolHeader', bodyKey: 'registrationInviteSchoolBody', buttonKey: 'registrationInviteButton' },
   welcome: { headerKey: 'registrationInviteWelcomeHeader', bodyKey: 'registrationInviteWelcomeBody', buttonKey: 'registrationInviteButton' },
   followup: { headerKey: 'registrationInviteFollowupHeader', bodyKey: 'registrationInviteFollowupBody', buttonKey: 'registrationInviteButton' },
+  // bd-d2bdah: a colleague who joined a school from a peer's invite: her school is set, the form asks name + classes.
+  joined: { headerKey: 'schoolJoinWelcomeHeader', bodyKey: 'schoolJoinWelcomeBody', buttonKey: 'registrationInviteButton' },
 };
 
 // Which copy each door sends. The rule behind it (sandbox, 2026-10-19 — a new person who said
@@ -53,6 +55,7 @@ const VARIANT_BY_REASON = Object.freeze({
   after_first_feature: 'followup',  // after a lesson plan / video / reading result
   name_question: 'followup',        // the legacy after-feature trigger
   school_feature: 'school',         // a school door: says why the form came
+  school_join: 'joined',            // she joined a school from a colleague's invite (school-invite.chat)
 });
 
 /** The registration Flow's token. Every sender builds it here. */
