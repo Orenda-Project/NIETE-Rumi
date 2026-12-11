@@ -24,7 +24,8 @@ const { JOBS, modelFor } = require('../../config/model-registry');
 
 // bd-gr4fy.8: the registry holds this job's model; the export stays for its readers.
 const DEFAULT_MODEL = JOBS['quiz.transcript'].default;
-const REASONING_RE = /(^|\/)(gpt-5|o[1-9]|gemini-3\.5-flash$|gemini-3-flash|claude|deepseek)/i;
+// bd-ehz254.27: every gemini-3.x flash (not -lite); 3.7-flash was missed and cut off 78 times on 2 Dec.
+const REASONING_RE = /(^|\/)(gpt-5|o[1-9]|gemini-3(\.\d+)?-flash(-preview)?$|claude|deepseek)/i;
 
 function modelId() {
   return modelFor('quiz.transcript');
