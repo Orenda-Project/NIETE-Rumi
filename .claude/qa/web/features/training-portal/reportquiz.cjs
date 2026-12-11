@@ -255,7 +255,8 @@ runs.T117 = async (page, ctx) => QH.withKeys(ctx, { ...SWITCH, quiz_portal_repor
     if (!(await page.$('#quiz'))) await page.goto(ctx.baseUrl + '/cq/' + token, { waitUntil: 'domcontentloaded' });
   }
   const final = await stateOf(page, ctx, token);
-  if (final === 'failed' && /E2E_CASSETTE_MISS/.test(L.workerLog(ctx))) {
+  const workerRaw = (() => { try { return fs.readFileSync(path.join(ctx.runDir, 'worker.log'), 'utf8'); } catch (_) { return ''; } })();
+  if (final === 'failed' && /E2E_CASSETTE_MISS/.test(workerRaw)) {
     return { blocked: 'the quiz made from the report screen runs the offer job, whose model call (the transcript digest) has no recorded answer on this lane (worker: E2E_CASSETTE_MISS, replay-strict); record it once with E2E_CASSETTE=record. Proved before it: the card reads "' + card + '", the tap opens the quiz page and starts the make, no WhatsApp message' };
   }
   expect(final === 'ready' || final === 'sent', 'the quiz was not made: the page is ' + final + ' (' + (steps[steps.length - 1] || '').slice(0, 120) + ')');
