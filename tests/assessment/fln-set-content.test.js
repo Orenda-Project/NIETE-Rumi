@@ -123,4 +123,29 @@ describe('shipped FLN data', () => {
     }
     expect(bad).toEqual([]);
   });
+
+  test('every reading set stores the metrics its R1 passage measures (passage-gate, mean to 2 places)', () => {
+    const G = require('../../bot/shared/services/child-test/passage-gate');
+    const bad = [];
+    for (const f of files.filter((x) => x.kind === 'placement' && x.lang !== 'ma')) {
+      for (const s of f.data.sets) {
+        const script = s.examJson._oral.content.find((c) => c.rung === 'R1').script;
+        const toks = G.tokenise(script, f.lang);
+        const want = { tokens: toks.length, mean_sent_len: +(toks.length / G.sentences(script).length).toFixed(2), max_word_len: Math.max(...toks.map((w) => G.letters(w, f.lang))) };
+        if (JSON.stringify(s.metrics) !== JSON.stringify(want)) bad.push(`${s.id}: ${JSON.stringify(s.metrics)} != ${JSON.stringify(want)}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test('every shipped task says how it is scored, so nothing rests on the runtime default', () => {
+    const bad = [];
+    for (const f of files.filter((x) => x.kind === 'placement' || x.kind === 'maths')) {
+      for (const s of f.data.sets) {
+        const tasks = f.kind === 'maths' ? Object.values(s.examJson.unseen).flatMap((d) => Object.values(d).flat()) : s.examJson._oral.tasks;
+        tasks.filter((t) => !t.scoring).forEach((t) => bad.push(`${s.id}: ${t.id || t.item_no}`));
+      }
+    }
+    expect(bad).toEqual([]);
+  });
 });

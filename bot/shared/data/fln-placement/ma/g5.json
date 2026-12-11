@@ -34,7 +34,8 @@
                 "marks": 1,
                 "answer": "صدواں",
                 "slo": "NCP22-23 M-05-A-20 to 27 | NNCP none (stops at 2 dp)",
-                "item_no": 1
+                "item_no": 1,
+                "scoring": "each"
               }
             ],
             "round_to_100": [
@@ -43,7 +44,8 @@
                 "marks": 1,
                 "answer": "⁦۶۳۶۰۰⁩",
                 "slo": "NCP22-23 TBC | NNCP none",
-                "item_no": 2
+                "item_no": 2,
+                "scoring": "each"
               }
             ],
             "sub_decimals_2dp": [
@@ -52,7 +54,8 @@
                 "marks": 1,
                 "answer": "⁦۴۴.۷۷⁩",
                 "slo": "NCP22-23 M-05-A-20 to 27 | NNCP G5 B6-09 p54",
-                "item_no": 3
+                "item_no": 3,
+                "scoring": "each"
               }
             ]
           },
@@ -63,7 +66,8 @@
                 "marks": 1,
                 "answer": "⁦۴۵۲۴۸۴⁩",
                 "slo": "NCP22-23 M-05-A-01 to 03 | NNCP none",
-                "item_no": 4
+                "item_no": 4,
+                "scoring": "each"
               }
             ],
             "sub_5d_4d_borrow": [
@@ -72,7 +76,8 @@
                 "marks": 1,
                 "answer": "⁦۴۴۴۷۶⁩",
                 "slo": "NCP22-23 M-05-A-01 to 03 | NNCP none",
-                "item_no": 5
+                "item_no": 5,
+                "scoring": "each"
               }
             ]
           },
@@ -83,7 +88,8 @@
                 "marks": 1,
                 "answer": "⁦۹۰۲۲⁩",
                 "slo": "NCP22-23 M-05-A-07 | NNCP G5 B4-01 p51",
-                "item_no": 6
+                "item_no": 6,
+                "scoring": "each"
               }
             ],
             "div_3d_1d_exact": [
@@ -92,7 +98,8 @@
                 "marks": 1,
                 "answer": "⁦۱۱۹⁩",
                 "slo": "NCP22-23 TBC | NNCP G5 B4-03 p52",
-                "item_no": 7
+                "item_no": 7,
+                "scoring": "each"
               }
             ],
             "div_4d_2d_remainder_word": [
@@ -101,7 +108,8 @@
                 "marks": 1,
                 "answer": "⁦۲۸۹⁩",
                 "slo": "NCP22-23 TBC | NNCP G5 B4-03 p52 (to 3 digits)",
-                "item_no": 8
+                "item_no": 8,
+                "scoring": "each"
               }
             ]
           },
@@ -112,7 +120,8 @@
                 "marks": 1,
                 "answer": "⁦۴ ۲/۹⁩",
                 "slo": "NCP22-23 TBC | NNCP G4 B6-06 p48",
-                "item_no": 9
+                "item_no": 9,
+                "scoring": "each"
               }
             ],
             "divide_fraction_by_whole": [
@@ -121,7 +130,8 @@
                 "marks": 1,
                 "answer": "⁦۲/۷⁩",
                 "slo": "NCP22-23 TBC | NNCP G5 B6-07 p53",
-                "item_no": 10
+                "item_no": 10,
+                "scoring": "each"
               }
             ]
           }
@@ -198,7 +208,8 @@
                 "marks": 1,
                 "answer": "hundredths",
                 "slo": "NCP22-23 M-05-A-20 to 27 | NNCP none (stops at 2 dp)",
-                "item_no": 1
+                "item_no": 1,
+                "scoring": "each"
               }
             ],
             "round_to_100": [
@@ -207,7 +218,8 @@
                 "marks": 1,
                 "answer": "63600",
                 "slo": "NCP22-23 TBC | NNCP none",
-                "item_no": 2
+                "item_no": 2,
+                "scoring": "each"
               }
             ],
             "sub_decimals_2dp": [
@@ -216,7 +228,8 @@
                 "marks": 1,
                 "answer": "44.77",
                 "slo": "NCP22-23 M-05-A-20 to 27 | NNCP G5 B6-09 p54",
-                "item_no": 3
+                "item_no": 3,
+                "scoring": "each"
               }
             ]
           },
@@ -227,7 +240,8 @@
                 "marks": 1,
                 "answer": "452484",
                 "slo": "NCP22-23 M-05-A-01 to 03 | NNCP none",
-                "item_no": 4
+                "item_no": 4,
+                "scoring": "each"
               }
             ],
             "sub_5d_4d_borrow": [
@@ -236,7 +250,8 @@
                 "marks": 1,
                 "answer": "44476",
                 "slo": "NCP22-23 M-05-A-01 to 03 | NNCP none",
-                "item_no": 5
+                "item_no": 5,
+                "scoring": "each"
               }
             ]
           },
@@ -247,7 +262,8 @@
                 "marks": 1,
                 "answer": "9022",
                 "slo": "NCP22-23 M-05-A-07 | NNCP G5 B4-01 p51",
-                "item_no": 6
+                "item_no": 6,
+                "scoring": "each"
               }
             ],
             "div_3d_1d_exact": [
@@ -256,7 +272,8 @@
                 "marks": 1,
                 "answer": "119",
                 "slo": "NCP22-23 TBC | NNCP G5 B4-03 p52",
-                "item_no": 7
+                "item_no": 7,
+                "scoring": "each"
               }
             ],
             "div_4d_2d_remainder_word": [
@@ -265,7 +282,8 @@
                 "marks": 1,
                 "answer": "289",
                 "slo": "NCP22-23 TBC | NNCP G5 B4-03 p52 (to 3 digits)",
-                "item_no": 8
+                "item_no": 8,
+                "scoring": "each"
               }
             ]
           },
@@ -276,7 +294,8 @@
                 "marks": 1,
                 "answer": "4 2/9",
                 "slo": "NCP22-23 TBC | NNCP G4 B6-06 p48",
-                "item_no": 9
+                "item_no": 9,
+                "scoring": "each"
               }
             ],
             "divide_fraction_by_whole": [
@@ -285,7 +304,8 @@
                 "marks": 1,
                 "answer": "2/7",
                 "slo": "NCP22-23 TBC | NNCP G5 B6-07 p53",
-                "item_no": 10
+                "item_no": 10,
+                "scoring": "each"
               }
             ]
           }

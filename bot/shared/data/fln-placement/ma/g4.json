@@ -34,7 +34,8 @@
                 "marks": 1,
                 "answer": "ہزار (یہ بھی درست: ہزار کا مقام، ہزاروں)",
                 "slo": "NCP22-23 M-04-A-01 | NNCP G4 B1-03 p45",
-                "item_no": 1
+                "item_no": 1,
+                "scoring": "each"
               }
             ],
             "round_to_1000": [
@@ -43,7 +44,8 @@
                 "marks": 1,
                 "answer": "⁦۷۰۰۰⁩",
                 "slo": "NCP22-23 M-04-A-06 | NNCP G4 B1-06 p45",
-                "item_no": 2
+                "item_no": 2,
+                "scoring": "each"
               }
             ]
           },
@@ -54,7 +56,8 @@
                 "marks": 1,
                 "answer": "⁦۴۱۳۰⁩",
                 "slo": "NCP22-23 TBC | NNCP none (G3 range 1000)",
-                "item_no": 3
+                "item_no": 3,
+                "scoring": "each"
               }
             ],
             "sub_4d_4d_borrow": [
@@ -63,7 +66,8 @@
                 "marks": 1,
                 "answer": "⁦۴۴۶۲⁩",
                 "slo": "NCP22-23 TBC | NNCP none",
-                "item_no": 4
+                "item_no": 4,
+                "scoring": "each"
               }
             ],
             "add_5d_4d_word": [
@@ -72,7 +76,8 @@
                 "marks": 1,
                 "answer": "⁦۳۲۰۳۵⁩",
                 "slo": "NCP22-23 TBC | NNCP none",
-                "item_no": 5
+                "item_no": 5,
+                "scoring": "each"
               }
             ]
           },
@@ -83,7 +88,8 @@
                 "marks": 1,
                 "answer": "⁦۱۴۸۸⁩",
                 "slo": "NCP22-23 M-04-A-11 | NNCP G4 B4-02 p46",
-                "item_no": 6
+                "item_no": 6,
+                "scoring": "each"
               }
             ],
             "mult_2d_2d": [
@@ -92,7 +98,8 @@
                 "marks": 1,
                 "answer": "⁦۵۴۶⁩",
                 "slo": "NCP22-23 M-04-A-11 | NNCP G5 B4-01 p51",
-                "item_no": 7
+                "item_no": 7,
+                "scoring": "each"
               }
             ],
             "div_2d_1d_remainder": [
@@ -101,7 +108,8 @@
                 "marks": 1,
                 "answer": "⁦۱۳⁩ باقی ⁦۵⁩",
                 "slo": "NCP22-23 M-04-A-13 | NNCP G4 B4-05 p46",
-                "item_no": 8
+                "item_no": 8,
+                "scoring": "each"
               }
             ]
           },
@@ -112,7 +120,8 @@
                 "marks": 1,
                 "answer": "⁦۲/۵⁩",
                 "slo": "NCP22-23 TBC | NNCP G4 B6-05 p48",
-                "item_no": 9
+                "item_no": 9,
+                "scoring": "each"
               }
             ],
             "mixed_number_from_model": [
@@ -121,7 +130,8 @@
                 "marks": 1,
                 "answer": "⁦۲ ۳/۵⁩",
                 "slo": "NCP22-23 TBC | NNCP G4 B6-04 p47",
-                "item_no": 10
+                "item_no": 10,
+                "scoring": "each"
               }
             ]
           }
@@ -196,7 +206,8 @@
                 "marks": 1,
                 "answer": "thousands (also correct: thousand, the thousands place)",
                 "slo": "NCP22-23 M-04-A-01 | NNCP G4 B1-03 p45",
-                "item_no": 1
+                "item_no": 1,
+                "scoring": "each"
               }
             ],
             "round_to_1000": [
@@ -205,7 +216,8 @@
                 "marks": 1,
                 "answer": "7000",
                 "slo": "NCP22-23 M-04-A-06 | NNCP G4 B1-06 p45",
-                "item_no": 2
+                "item_no": 2,
+                "scoring": "each"
               }
             ]
           },
@@ -216,7 +228,8 @@
                 "marks": 1,
                 "answer": "4130",
                 "slo": "NCP22-23 TBC | NNCP none (G3 range 1000)",
-                "item_no": 3
+                "item_no": 3,
+                "scoring": "each"
               }
             ],
             "sub_4d_4d_borrow": [
@@ -225,7 +238,8 @@
                 "marks": 1,
                 "answer": "4462",
                 "slo": "NCP22-23 TBC | NNCP none",
-                "item_no": 4
+                "item_no": 4,
+                "scoring": "each"
               }
             ],
             "add_5d_4d_word": [
@@ -234,7 +248,8 @@
                 "marks": 1,
                 "answer": "32035",
                 "slo": "NCP22-23 TBC | NNCP none",
-                "item_no": 5
+                "item_no": 5,
+                "scoring": "each"
               }
             ]
           },
@@ -245,7 +260,8 @@
                 "marks": 1,
                 "answer": "1488",
                 "slo": "NCP22-23 M-04-A-11 | NNCP G4 B4-02 p46",
-                "item_no": 6
+                "item_no": 6,
+                "scoring": "each"
               }
             ],
             "mult_2d_2d": [
@@ -254,7 +270,8 @@
                 "marks": 1,
                 "answer": "546",
                 "slo": "NCP22-23 M-04-A-11 | NNCP G5 B4-01 p51",
-                "item_no": 7
+                "item_no": 7,
+                "scoring": "each"
               }
             ],
             "div_2d_1d_remainder": [
@@ -263,7 +280,8 @@
                 "marks": 1,
                 "answer": "13 r 5",
                 "slo": "NCP22-23 M-04-A-13 | NNCP G4 B4-05 p46",
-                "item_no": 8
+                "item_no": 8,
+                "scoring": "each"
               }
             ]
           },
@@ -274,7 +292,8 @@
                 "marks": 1,
                 "answer": "2/5",
                 "slo": "NCP22-23 TBC | NNCP G4 B6-05 p48",
-                "item_no": 9
+                "item_no": 9,
+                "scoring": "each"
               }
             ],
             "mixed_number_from_model": [
@@ -283,7 +302,8 @@
                 "marks": 1,
                 "answer": "2 3/5",
                 "slo": "NCP22-23 TBC | NNCP G4 B6-04 p47",
-                "item_no": 10
+                "item_no": 10,
+                "scoring": "each"
               }
             ]
           }
