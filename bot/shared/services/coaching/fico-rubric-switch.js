@@ -55,7 +55,9 @@ const TTL_MS = 30 * 1000;
 const COACH_VALUES = ['current', 'v6'];
 const DC_VALUES = ['v3', 'shadow', 'v6'];
 const COACH_OFF = 'current';
-const DC_OFF = 'v3';
+// bd-zjj69d (operator, 11 Dec: "never send v3. only v6. no fallback to v3."): the DC's OFF is v6. No row, an unknown value
+// and a failed read all read as v6; frameworks/fico17-v6/shadow.js modeFor no longer lets this switch choose V3 at all.
+const DC_OFF = 'v6';
 
 const ORG_ALIASES = { niete: ['niete', 'ict'], moawin: ['moawin', 'gb'] };
 const ORG_KEYS = ['niete', 'ict', 'moawin', 'gb'];
@@ -190,7 +192,7 @@ async function coachRubric(who = {}, now = Date.now()) {
   }
 }
 
-/** @returns {Promise<'v3'|'shadow'|'v6'>}  never throws; OFF on any failure */
+/** @returns {Promise<'v3'|'shadow'|'v6'>}  never throws; v6 (DC_OFF) on any failure, no row or unknown value */
 async function dcRubric(who = {}, now = Date.now()) {
   try {
     const { dc } = await cache.get(now);

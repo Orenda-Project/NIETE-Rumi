@@ -63,7 +63,7 @@ describe('resolve (pure)', () => {
 describe('coachRubric / dcRubric read app_settings', () => {
   test('no rows → current / v3', async () => {
     await expect(sw.coachRubric({ userId: USER, region: 'Sihala' })).resolves.toBe('current');
-    await expect(sw.dcRubric({ userId: USER, region: 'Sihala' })).resolves.toBe('v3');
+    await expect(sw.dcRubric({ userId: USER, region: 'Sihala' })).resolves.toBe('v6'); // bd-zjj69d: no row = v6
   });
   test('rows per key, with the organization looked up for an ict key', async () => {
     global.__ROWS = [
@@ -73,11 +73,11 @@ describe('coachRubric / dcRubric read app_settings', () => {
     await expect(sw.coachRubric({ region: 'Tarnol' })).resolves.toBe('v6');
     await expect(sw.coachRubric({ region: 'Gilgit-Baltistan' })).resolves.toBe('current');
     await expect(sw.dcRubric({ userId: USER, region: 'Tarnol' })).resolves.toBe('shadow');
-    await expect(sw.dcRubric({ userId: 'other', region: 'Tarnol' })).resolves.toBe('v3');
+    await expect(sw.dcRubric({ userId: 'other', region: 'Tarnol' })).resolves.toBe('v6'); // bd-zjj69d
   });
   test('a failed read is off and never throws', async () => {
     global.__ERR = 'boom';
     await expect(sw.coachRubric({ region: 'Sihala' })).resolves.toBe('current');
-    await expect(sw.dcRubric({ region: 'Sihala' })).resolves.toBe('v3');
+    await expect(sw.dcRubric({ region: 'Sihala' })).resolves.toBe('v6'); // bd-zjj69d: a failed read = v6
   });
 });
