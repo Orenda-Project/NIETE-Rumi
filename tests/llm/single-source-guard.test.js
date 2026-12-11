@@ -142,7 +142,9 @@ const TODAY = {
   // (tests/llm/lp-extract-text-luna-bd-lk7e3f.32.13.4.test.js).
   'lp.extractText': () => 'gpt-6-luna',
   'attendance.voiceExtract': () => process.env.LLM_MODEL || 'openai/gpt-4o',
-  'training.capstoneScore': () => process.env.LLM_MODEL || 'openai/gpt-4o',
+  // bd-lk7e3f.32.12.2: off the platform default (gpt-4o) before its 14 Jan 2027 retirement, with v100's missed bars
+  // written down (tests/llm/capstone-score-luna-bd-lk7e3f.32.12.2.test.js).
+  'training.capstoneScore': () => 'gpt-6-luna',
   'helper.capabilityDetect': () => 'gpt-6-luna',
   'helper.capabilityGuidance': () => 'gpt-6-luna',
   'helper.capabilityDefault': () => 'gpt-6-luna',

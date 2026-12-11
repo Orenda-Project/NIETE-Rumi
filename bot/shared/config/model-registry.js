@@ -206,9 +206,16 @@ const JOBS = {
   // after unblinding, the cited omissions that held were 1 for luna against 27 for gpt-4o-mini. Moved with those bars
   // written down (the user, 11 Dec 2026: "all nine"). Its call gives it the room (the site).
   'lp.extractText': { env: null, default: 'gpt-6-luna', site: 'workers/lesson-plan-extraction.worker.js' },
-  // These two ran getDefaultModel(), i.e. the platform default: `default: null` keeps exactly that.
+  // This one ran getDefaultModel(), i.e. the platform default: `default: null` keeps exactly that.
   'attendance.voiceExtract': { env: null, default: null, site: 'shared/services/voice-attendance.service.js' },
-  'training.capstoneScore': { env: null, default: null, site: 'shared/services/training/capstone-delivery.service.js' },
+  // bd-lk7e3f.32.12.2 (v100): capstone marking rode the platform default (LLM_MODEL, openai/gpt-4o in production), which
+  // OpenAI retires on 14 Jan 2027. On 200 real marked answers x 2 runs no candidate cleared every gate; gpt-6-luna with
+  // room to think ("lunaroom") is the only one that passed every safety gate and stayed steady. Moved with its missed bars
+  // written down (the user, 11 Dec 2026): Q1 the stored mark equals production's on 56.5% (bar 76.3) and false passes
+  // 30.8% of the answers production failed (bar 15.4; weighted to production's mix the pass rate moves -0.6 to -1.0
+  // points, the changes running both ways). Its own default now, so a change of LLM_MODEL no longer moves it. Its call
+  // gives it the room (the site).
+  'training.capstoneScore': { env: null, default: 'gpt-6-luna', site: 'shared/services/training/capstone-delivery.service.js' },
   // bd-lk7e3f.32.6 (v93): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna passed every gate on all three.
   'helper.capabilityDetect': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
   'helper.capabilityGuidance': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
