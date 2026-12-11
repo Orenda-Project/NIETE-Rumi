@@ -2,6 +2,7 @@
  * The scoring call receives the teacher's prior action record ONLY when the
  * loop is enabled. RED FIRST — metadata.priorAction does not exist yet.
  */
+jest.mock('../../bot/shared/services/coaching/frameworks/fico17-v6/shadow', () => require('./_helpers/no-v6-shadow')); // bd-zjj69d: not about the rubric; see _helpers/no-v6-shadow.js
 jest.mock('../../bot/shared/config/supabase', () => {
   const builder = {
     select: jest.fn(() => builder), update: jest.fn(() => builder), eq: jest.fn(() => builder), not: jest.fn(() => builder), // .not: the terminal guard's predicate (bd-n9832)

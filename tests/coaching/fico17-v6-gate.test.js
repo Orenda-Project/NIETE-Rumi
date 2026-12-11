@@ -166,7 +166,7 @@ describe('every stored blob carries transcript_quality', () => {
     const out = await shadow.start({ session: { id: 's', user_id: 'u' }, metadata: META, frameworkKey: 'fico', transcript: BROKEN });
     expect(mockAnalyze).not.toHaveBeenCalled();
     expect(out.status).toBe('broken');
-    expect(out.mode).toBe('shadow');
+    expect(out.mode).toBe('v6'); // bd-zjj69d: a stale 'shadow' switch value is v6 now
   });
 });
 

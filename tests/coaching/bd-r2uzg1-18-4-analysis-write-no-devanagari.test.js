@@ -12,6 +12,7 @@
  * processor's own build-and-persist runs for real. Strings are made up, shaped like the prod samples.
  */
 
+jest.mock('../../bot/shared/services/coaching/frameworks/fico17-v6/shadow', () => require('./_helpers/no-v6-shadow')); // bd-zjj69d: not about the rubric; see _helpers/no-v6-shadow.js
 const persisted = [];
 
 jest.mock('../../bot/shared/config/supabase', () => {
