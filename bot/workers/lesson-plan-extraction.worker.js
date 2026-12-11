@@ -663,7 +663,9 @@ Return JSON with these fields:
         job: 'lp.extractText',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.3,
-        max_tokens: 1200
+        // bd-lk7e3f.32.13.4: gpt-6-luna (the registry default) reasons inside this limit before it writes; at 1,200 it
+        // was cut off on 20 of 24 real plans, at 4,000 on 1 of 24 (v101 Amendment 1).
+        max_tokens: 4000
       });
 
       const content = response.choices[0].message.content;
