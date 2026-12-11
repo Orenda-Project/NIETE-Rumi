@@ -13,6 +13,24 @@ const { observeStrings } = require('../observe-strings');
 const { buildFocusView } = require('../../coaching/report-v2/focus-report/view');
 const { versionFor } = require('./versions');
 
+const MONTHS = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  ur: ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'],
+};
+
+/**
+ * The first line of the targeted notes (operator 11 Dec: "start with explicitly that this teacher is working on <Skill>
+ * since <Date>"). Written here, not by the model, so it is always there and always right: the skill's own name and the day
+ * the focus began (focus.since: the entry's own date, else the day the sd_focus row was created). No date known: no date said.
+ */
+function openingLine(view, focus, language) {
+  const m = focus && /^(\d{4})-(\d{2})-(\d{2})$/.exec(focus.since || '');
+  const date = m ? `${Number(m[3])} ${MONTHS[language][Number(m[2]) - 1]} ${m[1]}` : '';
+  // Urdu: no gendered verb (the teacher may be a man or a woman): "since <date>, this teacher's focus skill is <Skill>".
+  if (language === 'ur') return date ? `${date} سے اس ٹیچر کی توجہ کی مہارت ${view.name} ہے۔` : `اس ٹیچر کی توجہ کی مہارت ${view.name} ہے۔`;
+  return date ? `This teacher has been working on ${view.name} since ${date}.` : `This teacher is working on ${view.name}.`;
+}
+
 const FALLBACK = {
   en: {
     intro: (n) => `Notes for your talk about one skill: ${n}.`,
@@ -108,14 +126,16 @@ async function buildFocusGuide(session, language, focus) {
     const GPT5MiniService = require('../../gpt5-mini.service');
     const prompt = version.prompt.buildFocusDebriefPrompt({ view, transcript: session.transcript_text, language });
     const { result } = await GPT5MiniService.completeJson(prompt, { maxTokens: 6000, label: 'observeDebriefGuide', job: 'coaching.observeDebrief' });
+    result.intro = openingLine(view, focus, language);
     Guide.validateGuide(result, S, language);
     guide = Guide.normaliseMomentAnswer(Guide.plainCodeNames(groundFocusMomentTime(result, view), v2));
   } catch (err) {
     logToFile('⚠️ focus debrief: model guide failed/invalid — using the rubric-built notes', { sessionId: session.id, error: err.message });
     guide = rubricGuide(view, language);
+    guide.intro = openingLine(view, focus, language);
     Guide.validateGuide(guide, S, language);
   }
-  guide.focus = { indicator: focus.indicator, prompt_id: version.id };
+  guide.focus = { indicator: focus.indicator, prompt_id: version.id, ...(focus.since ? { since: focus.since, since_source: focus.sinceSource } : {}) };
   return guide;
 }
 
