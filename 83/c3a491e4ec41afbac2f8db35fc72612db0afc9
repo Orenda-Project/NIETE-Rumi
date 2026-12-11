@@ -1,2 +1,4 @@
 {"ts":"2026-12-11T13:30:54Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"83c3a491e4ec","branch":"bd-kbo9h0.31.36-94719","user":"Mah Noor"}
 {"ts":"2026-12-11T13:30:55Z","hook":"e2e-autorun","event":"cleared-undeclared","switch":"","detail":"git-83c3a491e4ec","sha":"83c3a491e4ec","branch":"bd-kbo9h0.31.36-94719","user":"Mah Noor"}
+{"ts":"2026-12-11T13:31:08Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=teacher-lessons spec_sync=true","sha":"83c3a491e4ec","branch":"bd-kbo9h0.31.36-94719","user":"Mah Noor"}
+{"ts":"2026-12-11T13:31:15Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"teacher-lessons=none-needed (tag removal only: these 11 scenarios just passed 11/11 at the parent commit a9621fb)","sha":"83c3a491e4ec","branch":"bd-kbo9h0.31.36-94719","user":"Mah Noor"}
