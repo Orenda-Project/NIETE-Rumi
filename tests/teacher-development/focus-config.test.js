@@ -23,6 +23,24 @@ const cfg = () => require('../../bot/shared/services/teacher-development/focus-c
 
 beforeEach(() => { jest.resetModules(); mockRead.mockReset(); });
 
+describe('parseFocusMap: since when the teacher has been on the focus (operator 11 Dec)', () => {
+  test('the entry\'s own "since" date wins, and says so', () => {
+    const m = cfg().parseFocusMap({ [`user:${U}`]: { indicator: 'C1', since: '2026-12-01' } }, { rowDate: '2026-12-09T13:30:14.498382+00:00' });
+    expect(m.get(U)).toMatchObject({ since: '2026-12-01', sinceSource: 'entry' });
+  });
+  test('without one, the date the sd_focus row was created, and says so', () => {
+    const m = cfg().parseFocusMap({ [`user:${U}`]: true }, { rowDate: '2026-12-09T13:30:14.498382+00:00' });
+    expect(m.get(U)).toMatchObject({ since: '2026-12-09', sinceSource: 'row_created' });
+  });
+  test('an unusable "since" is ignored; with no date anywhere there is none', () => {
+    expect(cfg().parseFocusMap({ [`user:${U}`]: { since: 'yesterday' } }, { rowDate: '2026-12-09T13:30:14+00:00' }).get(U)).toMatchObject({ since: '2026-12-09', sinceSource: 'row_created' });
+    expect(cfg().parseFocusMap({ [`user:${U}`]: true }).get(U)).not.toHaveProperty('since');
+  });
+  test('the entries without a date are exactly as before (no extra keys)', () => {
+    expect(cfg().parseFocusMap({ [`user:${U}`]: { indicator: 'C1' } }).get(U)).toEqual({ indicator: 'C1', reportVersion: 'v1', debriefVersion: 'v1' });
+  });
+});
+
 describe('parseFocusMap (pure)', () => {
   test('an entry with an indicator, report and debrief version', () => {
     const m = cfg().parseFocusMap({ [`user:${U}`]: { indicator: 'C1', report: 'v1', debrief: 'v1' } });
