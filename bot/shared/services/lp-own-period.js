@@ -86,6 +86,25 @@ function loadLine(size) {
   ].join(' ');
 }
 
+/**
+ * bd-ehz254.29 — the grades 6–12 load line. The 1–5 line caps "opening questions" at 1–2, but a 6–12 plan's warm-up is
+ * three gated items (lint_lp WARMUP: a scaffold first, a prerequisite, a spaced review), so that cap made 50 of 56
+ * refused first rewrites on live (26 Nov–3 Dec) drop warm-up items, and 13 of 77 own plans failed. The warm-up is kept
+ * whole, and every diagram keeps its kind (VISUAL V6 was the next refusal); the rest still shrinks with her class.
+ */
+function loadLine612(size) {
+  const c = LOAD[size] || LOAD.up30;
+  const one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  return [
+    `Fit her class size into ONE period: one activity in each part; I Do at most ${IDO_STEPS} steps; We Do and You Do at most ${c.steps} steps each;`,
+    `You Do at most ${one(c.problems, 'question')}; at most ${one(c.checks, 'exit check')}; at most ${one(c.homework, 'homework task')}.`,
+    'Keep the warm-up exactly as it is: its three items stay, in order (scaffold first, then prerequisite, then spaced), each keeping its kind tag and its answer; you may reword them for her class.',
+    'A bigger class gets fewer activities, not just less time: cut activities and words to fit, never a diagram or picture. Keep every diagram and its kind (a mindmap stays a mindmap, a timeline a timeline).',
+    'Checks are whole-class: choral answers, fingers or thumbs, children holding up the book; never check, mark or hear each child one by one.',
+    'The children write in the book or their copies.',
+  ].join(' ');
+}
+
 /** Reasons a part carries more activities than her class size allows; [] passes. */
 function overLoad(script, size) {
   const c = LOAD[size];
@@ -144,4 +163,4 @@ const perChildChecks = (script) => inParts(script, PER_CHILD);
 /** Slates: ICT classes work in the book. */
 const slates = (script) => inParts(script, [SLATE]);
 
-module.exports = { LOAD, IDO_STEPS, SECTIONS, SLATE, periodOf, timingLine, timingProblems, loadLine, overLoad, perChildChecks, slates, together };
+module.exports = { LOAD, IDO_STEPS, SECTIONS, SLATE, periodOf, timingLine, timingProblems, loadLine, loadLine612, overLoad, perChildChecks, slates, together };
