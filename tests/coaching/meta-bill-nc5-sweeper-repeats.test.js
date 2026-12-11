@@ -18,6 +18,7 @@
  *   N1-13  the reflective question is asked once per (session, question) even when
  *          the analysis job runs twice; "Continue Now" may still re-ask it.
  */
+jest.mock('../../bot/shared/services/coaching/frameworks/fico17-v6/shadow', () => require('./_helpers/no-v6-shadow')); // bd-zjj69d: not about the rubric; see _helpers/no-v6-shadow.js
 const { createFakeSupabase } = require('../fixtures/fake-supabase');
 
 const HOUR = 60 * 60 * 1000;

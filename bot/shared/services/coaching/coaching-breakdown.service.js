@@ -29,6 +29,7 @@
 const { buildScoreViewModel } = require('./report-v2/score-adapter.service');
 const { resolveReportLanguage } = require('./report-v2/report-language');
 const { logToFile } = require('../../utils/logger');
+const { visibleIndicators } = require('./frameworks/fico-v3-retired-rows');
 
 /**
  * Domain display order.
@@ -93,8 +94,9 @@ function extraGroup(domainKey, d) {
   };
 }
 
-function indicatorsFor(domain) {
-  return (domain.indicators || []).map((i) => ({
+function indicatorsFor(domain, analysis, domainKey) {
+  // bd-zjj69d: the retired V3 rows (C10, B7, B8) are never listed, on a stored V3 report.
+  return visibleIndicators(analysis, domainKey, domain.indicators).map((i) => ({
     id: i.id || null,
     name: i.name || null,
     score: typeof i.score === 'number' ? i.score : null,
@@ -185,7 +187,7 @@ function buildBreakdown(analysisData, language = 'en') {
     // Strongest first. The caller opens the last one.
     groups: byStrength(groups).map((g) => ({
       ...g,
-      indicators: indicatorsFor(domains[g.domainKey] || {}),
+      indicators: indicatorsFor(domains[g.domainKey] || {}, analysisData, g.domainKey),
     })),
   };
 }

@@ -119,7 +119,7 @@ describe('fico_coach_rubric: every coach is v6, whatever the rows say', () => {
   });
 
   test('the Digital Coach switch (self-recordings) is untouched', async () => {
-    await expect(Switch.dcRubric({ userId: NEW_COACH, role: 'coach', region: 'ICT' })).resolves.toBe('v3');
+    await expect(Switch.dcRubric({ userId: NEW_COACH, role: 'coach', region: 'ICT' })).resolves.toBe('v6'); // bd-zjj69d: the DC is v6 with no row
   });
 });
 

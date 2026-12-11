@@ -12,6 +12,7 @@
  *   T7  one download fails → 2 images, still 'both'; all fail → 'text' (desc exists) / 'off'
  *   T9  flag unset → today's behaviour: no images, photo_mode 'note', description still made
  */
+jest.mock('../../bot/shared/services/coaching/frameworks/fico17-v6/shadow', () => require('./_helpers/no-v6-shadow')); // bd-zjj69d: not about the rubric; see _helpers/no-v6-shadow.js
 const persisted = [];
 jest.mock('../../bot/shared/config/supabase', () => {
   const builder = {

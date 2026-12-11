@@ -4,6 +4,7 @@
  * processor's metadata block (the changed line) runs for real. Switch UNSPLIT_SPEAKER_NOTE: off → nothing new reaches
  * the model; on → metadata.speakerSplit is the verdict, and the real FICO prompt carries the note.
  */
+jest.mock('../../bot/shared/services/coaching/frameworks/fico17-v6/shadow', () => require('./_helpers/no-v6-shadow')); // bd-zjj69d: not about the rubric; see _helpers/no-v6-shadow.js
 const persisted = [];
 let mockDownloadRows = [];
 const tablesQueried = [];
