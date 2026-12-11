@@ -416,13 +416,15 @@ Feature: Teacher lesson plans
   # above; the web driver has no code for them yet (@draft): the demo stack carries no 6–12 catalogue to walk.
   # Pinned by OwnPage.test.tsx (portal) and tests/lp612/own-ways.test.js (bot). Carry this block over on a regenerate.
 
-  @MKO01 @draft @config-gated
+  # UPDATED 2026-12-11 (bd-kbo9h0.31.36): "Teach new" comes picked, so OK is on at once (469f47ea40, the one Make my own flow, 10 Nov).
+  @MKO01 @config-gated
   Scenario: A Grade 8 teacher says what the lesson is for, and gets ways for a subject lesson
+    # Verified on web (2026-12-11, run 20261211-184317-teacher-lessons, commit 8e577fc) — promoted by promote-auto
     Given portal_teacher_v2 and portal_lp_make_own are true
     And demo teacher 03000000911 is signed in
     When she opens Make my own on a Grade 8 Science chapter and answers pages, children, what she has and her class
     Then "What is this lesson for?" offers Teach new, Revise and Re-teach, and no Board exam practice
-    And OK stays off until she picks one
+    And Teach new comes picked, so OK is on at once
     When she picks Revise
     Then the teaching ways start with "Demonstration or practical", marked suggested
     And none of the grades 1–5 ways is offered (Teach at each child's level, Things → pictures → numbers, Sounds first)
@@ -439,13 +441,15 @@ Feature: Teacher lesson plans
     When she picks Board exam practice
     Then "Past-paper practice" is the first teaching way, marked suggested
 
-  @MKO03 @draft @config-gated
+  # UPDATED 2026-12-11 (bd-kbo9h0.31.36): the outcomes step follows what the lesson is for and counts each side's outcomes (469f47ea40, 10 Nov).
+  @MKO03 @config-gated
   Scenario: A Grade 10 lesson whose SLOs are mixed asks which outcomes come first; one that is not mixed does not
+    # Verified on web (2026-12-11, run 20261211-184317-teacher-lessons, commit 8e577fc) — promoted by promote-auto
     Given portal_teacher_v2 and portal_lp_make_own are true
     And demo teacher 03000000911 is signed in
     And GET /lp612/own/slo/<segment> says the lesson mixes Summative and Formative SLOs
-    When she answers through the teaching way and taps OK
-    Then "Which outcomes first?" offers Board exam (Summative) and Classroom (Formative), each with its SLO codes
+    When she answers her pages and what the lesson is for and taps OK
+    Then "Which outcomes first?" comes next, offering Board exam (Summative) and Classroom (Formative), each with how many outcomes it holds
     When she picks Board exam (Summative) and taps Make my plan
     Then POST /lp612/own carries focus summative
     When she makes her own plan on a lesson that is not mixed
@@ -473,14 +477,17 @@ Feature: Teacher lesson plans
   # Re-running the generator rewrites this file — carry this block over when it does.
 
   # @OWN15 was a second @OWN02 (bd-q8wt5e.6.6: ids are never reused)
-  @OWN15 @draft @config-gated
+  # UPDATED 2026-12-11 (bd-kbo9h0.31.36): the offer and the check screen name the next lesson by its pages, and there is no "No, just these pages" choice: the two ways show once her pages reach the next lesson (469f47ea40, 10 Nov).
+  @OWN15 @config-gated
   Scenario: Make my own offers the next lesson's pages, and the plan she asks for covers both lessons
+    # Verified on web (2026-12-11, run 20261211-184317-teacher-lessons, commit 8e577fc) — promoted by promote-auto
     Given portal_lp_make_own is on for demo teacher 03000000911
     And she opens Make my own on a Grades 6–12 chapter and picks a lesson that is not the chapter's last
-    Then "Add the next lesson's pages" is shown under the lessons, naming the next lesson, with "No, just these pages" chosen
-    And it offers "Cover more in one period" and "Double period"
+    Then "Add the next lesson's pages" is shown under her lesson with the next lesson's pages
+    When she taps it
+    Then it offers "Cover more in one period" and "Double period"
     When she picks "Double period" and answers the rest
-    Then the check screen shows "Next lesson" as "Double period" with the next lesson's name
+    Then the check screen shows "Next lesson" as "Double period" with the next lesson's pages
     When she makes the plan
     Then her plan is made from both lessons' pages, at two periods' length
 
@@ -492,12 +499,14 @@ Feature: Teacher lesson plans
     When she opens Make my own on a Grades 6–12 chapter and picks its last lesson
     Then "Add the next lesson's pages" is not shown, and the plan she makes covers that lesson's pages only
 
-  @OWN04 @draft @config-gated
+  # UPDATED 2026-12-11 (bd-kbo9h0.31.36): there is no "No, just these pages" choice since the one Make my own flow (469f47ea40, 10 Nov); the two ways show only once her pages reach the next lesson.
+  @OWN04 @config-gated
   Scenario: Changing the lesson clears the next-lesson choice
+    # Verified on web (2026-12-11, run 20261211-184317-teacher-lessons, commit 8e577fc) — promoted by promote-auto
     Given portal_lp_make_own is on for demo teacher 03000000911
     And she has picked a lesson and "Cover more in one period"
     When she picks a different lesson
-    Then "No, just these pages" is chosen again, so a choice made for one lesson never rides on another
+    Then the two ways are gone and nothing of the choice is carried, so a choice made for one lesson never rides on another
 
   # bd-snkn32.42 — "Made by a teacher": a teacher's own plan is listed for others when the AI reviewer passed it
   # (bd-snkn32.46: app_settings `lp_own_library_rule`, default 'ai'; a person can still Reject, which takes it off;
