@@ -85,6 +85,8 @@ export const SCHOOL_CARD_EN = {
   // bd-17v39c.4.13 — Rifat's School view: the overview, the teacher table, the coach-observations table
   /** "7 of 12" (teachers), big. */
   nOfM: (a: number, b: number) => `${a} of ${b}`,
+  /** bd-e6gbqj — under the teacher count, only where principals teach (GB): how many of the teachers are principals. */
+  inclPrincipals: (n: number) => `incl. ${n} ${plural(n, "principal", "principals")}`,
   usedNiete: { today: "teachers used NIETE today", week: "teachers used NIETE this week", month: "teachers used NIETE this month" },
   usedBefore: {
     today: (a: number, b: number) => `Yesterday: ${a} of ${b}`,
@@ -288,6 +290,8 @@ export const SCHOOL_CARD_UR: SchoolCardCopy = {
   countsSpoken: (lp, dc, training, papers) => `لیسن پلان ${lp}، ڈیجیٹل کوچنگ مشاہدات ${dc}، ماڈیول مکمل ${training}، پرچے ${papers}`,
 
   nOfM: (a, b) => `${b} میں سے ${a}`,
+  // bd-e6gbqj — machine-drafted, NATIVE-CHECK (ہیڈ ٹیچر = Principal per the ontology, as principalKey above).
+  inclPrincipals: (n) => `${n} ہیڈ ٹیچر شامل`,
   usedNiete: { today: "ٹیچرز نے آج NIETE استعمال کیا", week: "ٹیچرز نے اس ہفتے NIETE استعمال کیا", month: "ٹیچرز نے اس مہینے NIETE استعمال کیا" },
   usedBefore: {
     today: (a, b) => `کل: ${b} میں سے ${a}`,

@@ -182,6 +182,8 @@ describe('the browser class is the SERVER\'s call from the user agent (in-app-br
   const IOS_SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
   const IOS_WEBVIEW = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
   const IOS_CHROME = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/118.0 Mobile/15E148 Safari/604.1';
+  // WhatsApp's browser on an iPhone: Safari's own tokens, then its tag in brackets
+  const IOS_WA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_3_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.3.1 Mobile/15E148 Safari/604.1 [WAiOS/2.26.47]';
   const one = async (headers, b = 'browser') => {
     emitted.length = 0;
     await post(await app(), batch([{ k: 'view', r: '/portal/teacher' }], { b }), { headers });
@@ -190,6 +192,7 @@ describe('the browser class is the SERVER\'s call from the user agent (in-app-br
   test.each([
     ['WhatsApp on Android (WA4A token)', { 'User-Agent': ANDROID_WA }, 'whatsapp-iab'],
     ['X-Requested-With com.whatsapp', { 'User-Agent': ANDROID_CHROME, 'X-Requested-With': 'com.whatsapp' }, 'whatsapp-iab'],
+    ['WhatsApp on iPhone (WAiOS token, Safari\'s tokens too)', { 'User-Agent': IOS_WA }, 'whatsapp-iab'],
     ['another app\'s WebView on Android (wv but not WhatsApp)', { 'User-Agent': ANDROID_WV }, 'webview'],
     ['Chrome on Android', { 'User-Agent': ANDROID_CHROME }, 'browser'],
     ['Safari on iPhone', { 'User-Agent': IOS_SAFARI }, 'browser'],
@@ -207,6 +210,8 @@ describe('the browser class is the SERVER\'s call from the user agent (in-app-br
   test('the user agent itself is never logged', async () => {
     await one({ 'User-Agent': ANDROID_WA });
     expect(JSON.stringify(rows())).not.toMatch(/Mozilla|SM-A135F|WA4A/);
+    await one({ 'User-Agent': IOS_WA });
+    expect(JSON.stringify(rows())).not.toMatch(/Mozilla|iPhone|WAiOS/);
   });
 });
 

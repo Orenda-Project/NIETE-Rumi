@@ -29,6 +29,8 @@ function v5Keys() {
     Object.values(x).forEach(walk);
   };
   for (const n of NAMES) walk(JSON.parse(fs.readFileSync(path.join(BATTERIES, n), 'utf8')));
+  // the lines a switch adds at serve time (sa_r28_mcq_practice_first: the example's how-to and its lead into the story)
+  walk(require('../routes/sa-r28-practice-first').LINES);
   return out;
 }
 

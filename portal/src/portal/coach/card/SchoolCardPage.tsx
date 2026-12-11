@@ -106,7 +106,7 @@ export default function SchoolCardPage() {
       {!data && !failed && <Loading />}
       {data && (
         <>
-          <OverviewCard ov={data.overview} scores={data.scores} period={period} link={(kind) => schoolPage(`${base}/feature/${kind}`)} />
+          <OverviewCard ov={data.overview} scores={data.scores} period={period} link={(kind) => schoolPage(`${base}/feature/${kind}`)} principals={data.school.principalsInStaff} />
 
           {/* bd-33wxxi.3 — the Teachers section is one shared piece (a principal's My school draws it too). */}
           <SchoolTeachers teachers={teachers} period={period} level={level} linkOf={teacherLink} state={linkState} />

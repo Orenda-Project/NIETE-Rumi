@@ -64,6 +64,20 @@ function debriefDueDay(visitDay, schoolDays = DEBRIEF_SCHOOL_DAYS) {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * bd-o15qnr.55 (queue #363) — a Feedback Form (step `draft`) stays in Needs you 7 CALENDAR days after the visit, then it
+ * leaves (the operator, 3 Dec: "1 week"). It stays in History and still opens. Production had 145 Forms by 61 observers,
+ * the oldest 51 days, because nothing aged a Form out.
+ */
+const FORM_DAYS = 7;
+
+/** The visit's day (YYYY-MM-DD) → the last day its Form is in Needs you (YYYY-MM-DD). */
+function formDueDay(visitDay, days = FORM_DAYS) {
+  const d = new Date(`${visitDay}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 /** The Pakistan day (YYYY-MM-DD) of a timestamp; null when unknown. */
 function pkDayOf(value) {
   if (!value) return null;
@@ -94,6 +108,13 @@ function debriefPastDue(r, step, today) {
   if (step !== 'talk') return false;
   const visitDay = pkDayOf(r.created_at);
   return !!visitDay && today > debriefDueDay(visitDay);
+}
+
+/** bd-o15qnr.55 — a Feedback Form past its 7 days: it leaves Needs you, stays in History and still opens. */
+function formPastDue(r, step, today) {
+  if (step !== 'draft') return false;
+  const visitDay = pkDayOf(r.created_at);
+  return !!visitDay && today > formDueDay(visitDay);
 }
 
 /**
@@ -146,6 +167,7 @@ function staleRules(liveRows, patch, today) {
     const step = stepOf(r);
     const why = debriefPastDue(r, step, today) ? 'debrief_past_due'
       : reportPastDue(r, step, today) ? 'report_past_due'
+        : formPastDue(r, step, today) ? 'form_past_due'
         : stoppedLeaves(r, step, today, liveRows);
     if (why) { withheld.push({ id: r.id, reason: why }); late.add(r.id); }
   }
@@ -1107,4 +1129,7 @@ module.exports = {
   // bd-o15qnr.30 — the debrief's due day (the portal's debriefDue.ts twin).
   DEBRIEF_SCHOOL_DAYS,
   debriefDueDay,
+  // bd-o15qnr.55 — a Feedback Form's last day in Needs you (7 calendar days after the visit).
+  FORM_DAYS,
+  formDueDay,
 };

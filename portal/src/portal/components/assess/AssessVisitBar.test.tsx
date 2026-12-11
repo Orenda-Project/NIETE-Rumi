@@ -30,9 +30,20 @@ describe("AssessVisitBar: the time limit", () => {
     expect(clock().className).toContain("text-red-700");
   });
 
-  it("Urdu: the 60-minute limit in Urdu digits", () => {
+  // The Urdu zero «۰» reads as a dot on a clock (ICT content owner, 9 Dec): the visit clock is in English digits in
+  // both languages; the rest of the bar keeps its Urdu digits.
+  it("Urdu: the 60-minute limit in English digits, 00:00 / 60:00, never Urdu or Arabic-Indic", () => {
     render(<AssessVisitBar copy={COPY.ur} done={0} total={3} kids={3} startedAt={null} limitMs={60 * MIN} sync={[]} />);
-    expect(clock()).toHaveTextContent("⁦۰۰:۰۰ / ۶۰:۰۰⁩");
+    expect(clock()).toHaveTextContent("⁦00:00 / 60:00⁩");
+    expect(clock().textContent).not.toMatch(/[۰-۹٠-٩]/);
+    expect(label()).toHaveTextContent("(⁦۳⁩");
+  });
+
+  it("Urdu: the clock reads left to right inside the right-to-left page", () => {
+    render(<div dir="rtl"><AssessVisitBar copy={COPY.ur} done={0} total={3} kids={3} startedAt={Date.now() - 12 * MIN} limitMs={60 * MIN} sync={[]} /></div>);
+    const ltr = clock().querySelector('[dir="ltr"]');
+    expect(ltr).not.toBeNull();
+    expect(ltr?.textContent).toMatch(/^⁦12:0\d \/ 60:00⁩$/);
   });
 });
 

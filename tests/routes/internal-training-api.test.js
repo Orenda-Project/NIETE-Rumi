@@ -307,6 +307,7 @@ describe('bd-te5lae — /training/capstone-score marks one written answer with t
   beforeEach(() => {
     scoreAnswer = jest.fn().mockResolvedValue({ score: 3, feedback: 'Specific.' });
     jest.doMock('../../bot/shared/services/training/capstone-delivery.service', () => ({ scoreAnswer }));
+    jest.doMock('../../bot/shared/services/training/quiz-delivery.service', () => ({ loadQuestionForGrading: async q => q }));
   });
 
   it('rejects a call without the key', async () => {
@@ -330,6 +331,20 @@ describe('bd-te5lae — /training/capstone-score marks one written answer with t
     expect(statusCode).toBe(200);
     expect(payload).toEqual({ success: true, score: 3, feedback: 'Specific.' });
     expect(scoreAnswer).toHaveBeenCalledWith(QUESTION, 'We group by level.', undefined);
+  });
+
+  it('bd-rxwtrd: marks against the rubric it looks up by question id, never one the caller sent', async () => {
+    const RUBRIC = { total_marks: 10, criteria: [{ name: 'A', marks: 10 }] };
+    const loadQuestionForGrading = jest.fn(async q => ({ ...q, question_text: 'Stored text', rubric: RUBRIC }));
+    jest.doMock('../../bot/shared/services/training/quiz-delivery.service', () => ({ loadQuestionForGrading }));
+    const { statusCode } = await invoke('/training/capstone-score', {
+      headers: auth, body: { question: { ...QUESTION, rubric: { forged: true } }, answerText: 'We group by level.' },
+    });
+    expect(statusCode).toBe(200);
+    expect(loadQuestionForGrading).toHaveBeenCalledWith(expect.objectContaining({ id: 900 }));
+    expect(scoreAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 900, question_text: 'Stored text', rubric: RUBRIC }), 'We group by level.', undefined,
+    );
   });
 
   it('fails closed when marking throws: a 5xx, and no score at all', async () => {

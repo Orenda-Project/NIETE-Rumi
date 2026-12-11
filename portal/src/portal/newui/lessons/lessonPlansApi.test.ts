@@ -39,10 +39,10 @@ beforeEach(() => {
       { chapter_key: "c02", chapter_number: 2, chapter_title: "Motion", book_stem: "phy9", lesson_count: 3 },
     ] }),
     "/curriculum/lps": () => ({ lessons: [
-      { lesson_id: "g4_sci_ch2_seg1", segment_index: 1, lp_type: "content", day_label: "Day 1", section: "Plants", topic: "Parts of a plant", pages_label: "p.14-15", downloaded: true },
-      { lesson_id: "g4_sci_ch2_seg4a", segment_index: 4, lp_type: "content", day_label: "Day 4 · part 1", section: "Plants", topic: "Flowers and seeds", pages_label: "p.21", downloaded: false },
-      { lesson_id: "g4_sci_ch2_seg995", segment_index: 995, lp_type: "assessment", day_label: "Worksheet", section: "Assessment", topic: "Chapter 2 Assessment Worksheet", pages_label: "p.26", downloaded: false },
-      { lesson_id: "g4_sci_ch2_seg990", segment_index: 990, lp_type: "revision", day_label: "Revision", section: "Chapter Review", topic: "Plants review", pages_label: "p.26-27", downloaded: false },
+      { lesson_id: "g4_sci_ch2_seg1", segment_index: 1, lp_type: "content", day_label: "Day 1", section: "Plants", topic: "Parts of a plant", pages_label: "p.14-15", downloaded: true, answer_key: true },
+      { lesson_id: "g4_sci_ch2_seg4a", segment_index: 4, lp_type: "content", day_label: "Day 4 · part 1", section: "Plants", topic: "Flowers and seeds", pages_label: "p.21", downloaded: false, answer_key: true },
+      { lesson_id: "g4_sci_ch2_seg995", segment_index: 995, lp_type: "assessment", day_label: "Worksheet", section: "Assessment", topic: "Chapter 2 Assessment Worksheet", pages_label: "p.26", downloaded: false, answer_key: true },
+      { lesson_id: "g4_sci_ch2_seg990", segment_index: 990, lp_type: "revision", day_label: "Revision", section: "Chapter Review", topic: "Plants review", pages_label: "p.26-27", downloaded: false, answer_key: true },
       { lesson_id: "g4_sci_ch2_seg7", segment_index: 7, lp_type: "content", day_label: null, section: "Plants", topic: null, pages_label: null, downloaded: false },
     ] }),
     "/lp612/lessons": () => ({ lessons: [
@@ -105,7 +105,7 @@ describe("subjects, chapters, lessons — the lane is read off the grade list", 
       { id: "g4_sci_ch2_seg995", kind: "worksheet", number: null, part: null, title: "Chapter 2 Assessment Worksheet", pages: "p.26", sent: false, answerKey: true },
       { id: "g4_sci_ch2_seg990", kind: "revision", number: null, part: null, title: "Plants review", pages: "p.26-27", sent: false, answerKey: true },
       // No topic, no day: still a row, named by its section.
-      { id: "g4_sci_ch2_seg7", kind: "day", number: null, part: null, title: "Plants", pages: null, sent: false, answerKey: true },
+      { id: "g4_sci_ch2_seg7", kind: "day", number: null, part: null, title: "Plants", pages: null, sent: false, answerKey: false },
     ]);
   });
 
@@ -172,7 +172,7 @@ describe("open — one call, whichever grade", () => {
   it("a grades 1–5 plan is always written: it opens straight away, with nothing asked", async () => {
     const lp = createLessonPlansApi();
     const [day1] = await lp.lessons(4, "general_science", "2");
-    expect(await lp.open(day1)).toEqual({ state: "ready", source: { lane: "k5", lessonId: "g4_sci_ch2_seg1", assetKind: "lesson" } });
+    expect(await lp.open(day1)).toEqual({ state: "ready", source: { lane: "k5", lessonId: "g4_sci_ch2_seg1", assetKind: "lesson", answerKey: true } });
     expect(http.post).not.toHaveBeenCalled();
     expect(lp.answerKey(day1)).toEqual({ lane: "k5", lessonId: "g4_sci_ch2_seg1", assetKind: "answer_key" });
   });

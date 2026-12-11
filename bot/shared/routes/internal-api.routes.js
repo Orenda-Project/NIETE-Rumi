@@ -339,7 +339,8 @@ router.post('/training/exam-verdict', requireInternalKey, async (req, res) => {
 
 /**
  * POST /api/internal/training/capstone-score
- * Body { question: { question_text, rubric? }, answerText, maxPoints? } -> { success, score, feedback }
+ * Body { question: { id, question_text }, answerText, maxPoints? } -> { success, score, feedback }
+ * The rubric is read from training_questions by id (bd-rxwtrd); a sent one is ignored.
  *
  * bd-te5lae — marks ONE written capstone answer with the bot's own grader, the same
  * scoreAnswer WhatsApp uses. The portal called scoreAnswer in-process, and its deps()
@@ -356,7 +357,13 @@ router.post('/training/capstone-score', requireInternalKey, async (req, res) => 
 
   try {
     const Capstone = require('../services/training/capstone-delivery.service');
-    const { score, feedback } = await Capstone.scoreAnswer(question, answerText, maxPoints);
+    // bd-rxwtrd — the rubric comes from the question's own row, read here at marking
+    // time: the portal never selects it (bd-bos0ki keeps it out of every client path),
+    // and a caller-sent rubric is never trusted.
+    const { rubric: _ignored, ...asked } = question;
+    const { loadQuestionForGrading } = require('../services/training/quiz-delivery.service');
+    const graded = await loadQuestionForGrading(asked);
+    const { score, feedback } = await Capstone.scoreAnswer(graded, answerText, maxPoints);
     return res.json({ success: true, score, feedback });
   } catch (error) {
     // Fail CLOSED: no score at all, never a made-up one.
@@ -1088,9 +1095,11 @@ router.post('/classes/create', requireInternalKey, async (req, res) => {
     });
 
     if (result.error || !result.class) {
-      const BAD_INPUT = ['unknown_grade', 'unknown_session', 'unknown_section', 'unknown_shift'];
+      const BAD_INPUT = ['unknown_grade', 'unknown_session', 'unknown_section', 'unknown_shift', 'section_required'];
       const status = BAD_INPUT.includes(result.error) ? 400 : 500;
-      return res.status(status).json({ success: false, error: result.error || 'create_failed' });
+      const body = { success: false, error: result.error || 'create_failed' };
+      if (result.sections) body.sections = result.sections; // bd-3hvng.7: which sections to pick from
+      return res.status(status).json(body);
     }
 
     const assigned = await ClassService.assignTeacher({

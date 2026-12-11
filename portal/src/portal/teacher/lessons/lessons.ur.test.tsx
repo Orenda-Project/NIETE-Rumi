@@ -43,8 +43,8 @@ beforeEach(async () => {
       "/curriculum/subjects": { subjects: [{ subject_key: "math", subject: "Math", lesson_count: 80 }] },
       "/curriculum/chapters": { chapters: [{ chapter_number: 1, chapter_title: "Numbers", pages_label: "p.1-12", lesson_count: 9 }] },
       "/curriculum/lps": { lessons: [
-        { lesson_id: "a", lp_type: "content", day_label: "Day 1", topic: "Counting", pages_label: "p.2", downloaded: true },
-        { lesson_id: "w", lp_type: "assessment", day_label: null, topic: "Worksheet", downloaded: false },
+        { lesson_id: "a", lp_type: "content", day_label: "Day 1", topic: "Counting", pages_label: "p.2", downloaded: true, answer_key: true },
+        { lesson_id: "w", lp_type: "assessment", day_label: null, topic: "Worksheet", downloaded: false, answer_key: true },
       ] },
       "/me/grade-subjects": { success: true, combos: [] },
       "/lesson-plans/recent": { plans: [] },
@@ -106,7 +106,7 @@ describe("Lesson Plans in Urdu", () => {
 
   it("the viewer: Start DC observation, Answer key and Open in another app in Urdu", () => {
     renderAt(LESSONS_VIEWER, <ViewerPage />, {
-      lessonPlan: { source: { lane: "k5", lessonId: "a", assetKind: "lesson" }, title: "Counting" }, dc: null,
+      lessonPlan: { source: { lane: "k5", lessonId: "a", assetKind: "lesson", answerKey: true }, title: "Counting" }, dc: null,
     });
     expect(screen.getByRole("link", { name: new RegExp(U.startDc) })).toBeTruthy();
     expect(screen.getByRole("button", { name: U.answerKey })).toBeTruthy();

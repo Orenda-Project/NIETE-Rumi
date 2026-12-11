@@ -21,6 +21,7 @@ const { logToFile } = require('../utils/logger');
 const AttendanceRegister = require('./attendance-register.service');
 const { loadStaffRoster } = require('./attendance-write.service');
 const { rosterLabel } = require('./classes/roster-label');
+const { todayNames, nameLines } = require('./attendance-caption-names');
 // Logs carry the teacher's keyed reference, never the raw id (tests/setup/log-raw-ids).
 const logKey = (userId) => { try { return require('./quiz/web-quiz-kid').tk(userId); } catch (_) { return null; } };
 
@@ -126,6 +127,13 @@ async function loadRoster(subject, targetId, userId) {
   return { people, label: rosterLabel(list) };
 }
 
+/** The day's counts plus who was away (bd-zrdvmi.105); no tally, no names. */
+function withNames(todayTally, people, records, date) {
+  if (!todayTally) return todayTally;
+  const { absent, leave } = todayNames(people, records, date);
+  return { ...todayTally, absentNames: absent, leaveNames: leave };
+}
+
 /** What they read above the attachment. */
 function buildCaption(label, bounds, date, todayTally, subject = 'teacher') {
   const monthName = AttendanceRegister.MONTH_NAMES[bounds.month - 1];
@@ -142,6 +150,7 @@ function buildCaption(label, bounds, date, todayTally, subject = 'teacher') {
       `✅ Present: ${todayTally.present}`,
       `❌ Absent: ${todayTally.absent}`,
       `🟡 On leave: ${todayTally.leave}`,
+      ...nameLines(todayTally),
     );
   }
 
@@ -259,7 +268,7 @@ async function deliverRegister({
         // That is NOT a delivery (bd-fmf24g.36): the portal showed "Sent on WhatsApp" for a file that never arrived.
         sendFree: async () => (await WhatsAppService.sendDocument(
           recipient.phone_number, tempPath, fileName,
-          buildCaption(label, bounds, date, todayTally, resolvedSubject),
+          buildCaption(label, bounds, date, withNames(todayTally, people, records, date), resolvedSubject),
         )) !== false,
       });
       sentOk = outcome.route === 'free' && outcome.sent;

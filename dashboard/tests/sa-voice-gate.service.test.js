@@ -45,7 +45,7 @@ describe('(a) the service worker\'s fetches', () => {
   });
 
   test('the worker\'s version moved on (sa-4)', () => {
-    expect(sw.CORE).toBe('sa-core-sa-52'); // sa-52: the English letter-sound picker's j in place of d (SESSION v36)
+    expect(sw.CORE).toBe('sa-core-sa-57'); // sa-57: sa-core.js + sa-engine.js + sa-ui.js, the story's read-on (sa_r29_story_read_on), SESSION v39
   });
 });
 

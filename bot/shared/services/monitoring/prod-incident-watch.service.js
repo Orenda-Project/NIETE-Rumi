@@ -80,6 +80,7 @@ const DEFAULTS = Object.freeze({
   // the busiest deploy day (80 boots in 30 min on 25 Nov, 9 deploys in an hour) counts.
   crashWindowMin: 30, crashRestartsMin: 5, workerReplicas: 10, crashBootsFallbackMin: 120,
   clearChecks: 2,
+  restartBootsMin: 3,
   updateEveryMin: 30,
   // A problem back within this long of its all-clear continues the old thread (broadcast), not a new post.
   reopenWithinMin: 60,
@@ -160,6 +161,17 @@ function aplFor({ env, dataset }) {
     baseline: `${keyed} | summarize c = count() by bin(_time, 15m), k`,
     boots: `${P} | where msg == ${q(BOOT_LINE)} | extend d = parse_json(data_json) `
       + '| project _time, service, dep = tostring(d.deploymentId), rep = tostring(d.replicaId) | take 5000',
+    // The lines behind a firing rule, grouped by signature, for its "Cause:" line. `families` are the rule keys
+    // to read ('error', 'refusal' = every refusal kind, 'job_failed', 'portal_5xx', 'rate_429'). `sn` is a
+    // snippet matched against the cause table and never posted.
+    causes: (families) => {
+      const ks = families.flatMap((f) => (f === 'refusal' ? REFUSALS.map(([k]) => k) : [f]));
+      return `${keyed} | where k in (${ks.map(q).join(', ')}) | extend d = parse_json(data_json) `
+        + "| extend mc = extract(@'\"code\":(\\d{6})', 1, tostring(data_json)), "
+        + `sig = case(msg == ${q(JOB_FAILED)}, strcat('job ', tostring(d.jobType), ' failed: ', substring(tostring(d.error), 0, 60)), `
+        + "k == 'portal_5xx', strcat('5xx ', tostring(path)), substring(msg, 0, 90)) "
+        + '| summarize c = count(), sn = any(substring(s, 0, 300)) by service, k, mc, sig | order by c desc | take 12';
+    },
   };
 }
 
@@ -476,21 +488,30 @@ function ruleLine(rule, ev, { incident = null, cfg = DEFAULTS, axiomOrg = null, 
   }
 }
 
-const buildOpen = (rule, ev, ctx) => ({ text: ruleLine(rule, ev, ctx) });
-const buildAlso = (rule, ev, ctx) => ({ text: ruleLine(rule, ev, ctx) });
-const buildReopen = (rule, ev, ctx) => ({ text: `🔁 Back: ${ruleLine(rule, ev, ctx)}` });
+/** The line a message ends with: "Cause: <= 5 words" (nothing when the cause is not known). */
+const causeLine = (cause) => (cause ? `\nCause: ${cause}` : '');
+
+const buildOpen = (rule, ev, ctx) => ({ text: ruleLine(rule, ev, ctx) + causeLine(ctx && ctx.cause) });
+const buildAlso = (rule, ev, ctx) => ({ text: ruleLine(rule, ev, ctx) + causeLine(ctx && ctx.cause) });
+const buildReopen = (rule, ev, ctx) => ({ text: `🔁 Back: ${ruleLine(rule, ev, ctx)}${causeLine(ctx && ctx.cause)}` });
 
 const SHORT = { refusal: 'refusals', job_failed: 'failed jobs', error: 'errors', portal_5xx: '5xx', rate_429: '429s' };
 
-/** "Still on: 204 refusals, 122 failed jobs" — the joined rules' counts so far. */
-function buildUpdate(incident, evals) {
+/** "Still on: 204 refusals, 122 failed jobs" + the cause — the joined rules' counts so far. */
+function buildUpdate(incident, evals, cause = null) {
   const active = Object.entries(incident.rules).filter(([, s]) => s.active).map(([r]) => r);
   const fams = [...new Set(Object.keys(incident.rules).map((r) => FAMILY_OF_RULE[r]).filter(Boolean))];
   const parts = fams.filter((f) => num(incident.totals[f]) > 0).map((f) => `${num(incident.totals[f])} ${SHORT[f]}`);
   if (active.includes('health_down')) parts.push(...((evals.health_down && evals.health_down.targets) || []).map((t) => `${t.name} down`));
   if (active.includes('crash_loop')) parts.push('still restarting');
-  return { text: `Still on: ${parts.join(', ') || active.join(', ')}` };
+  return { text: `Still on: ${parts.join(', ') || active.join(', ')}${causeLine(cause)}` };
 }
+
+const CLEARED_NAME = {
+  provider_refusal: 'refusals', crash_loop: 'restart loop', job_failures: 'failed jobs', error_rate: 'errors', portal_5xx: 'portal 5xx', rate_limited: '429s',
+};
+/** What cleared, in plain words: "refusals + failed jobs", "portal down". */
+const clearedNames = (incident) => [...new Set(Object.entries(incident.rules).map(([r, st]) => (r === 'health_down' ? st.label || 'service down' : CLEARED_NAME[r])).filter(Boolean))].join(' + ');
 
 /** "✅ Resolved after 47 min" — first event to last. */
 function buildClear(incident) {
@@ -499,8 +520,133 @@ function buildClear(incident) {
   const last = lastLog.length ? Math.max(...lastLog) : Date.parse(incident.lastBadAt);
   const firstLog = fams.map((f) => incident.first[f]).filter(Boolean).map((x) => Date.parse(x));
   const first = firstLog.length ? Math.min(...firstLog) : Date.parse(incident.openedAt);
-  return { text: `✅ Resolved after ${Math.max(1, Math.round((last - first) / MIN) + 1)} min` };
+  const what = clearedNames(incident);
+  return { text: `✅ Resolved after ${Math.max(1, Math.round((last - first) / MIN) + 1)} min${what ? ` · ${what} cleared` : ''}` };
 }
+
+// ─── the cause: "Cause: <= 5 words", no model ─────────────────────────────────
+//
+// Operator, 4 Dec 2026: "also give a one liner (5 or so words max) on the cause as well so we know what went
+// wrong." A known-cause table first (matched on the window's log signatures, never posted), then the top error
+// signature of the same Axiom window, trimmed to 5 words. Unknown stays unsaid: no rows, no Cause line.
+
+const MAX_CAUSE_WORDS = 5;
+
+/** A log line as it may appear in Slack: no ids, emails, links or phone-like numbers. */
+function scrubLine(t) {
+  return String(t || '')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ':id')
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '')
+    .replace(/\+?\d[\d\s-]{6,}\d/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** A portal path with ids and tokens folded, so the busiest path groups and never carries a link token. */
+function normPath(pth) {
+  return String(pth || '').split('?')[0].split('/').map((seg) => {
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(seg)) return ':id';
+    if (/^\d+$/.test(seg)) return ':id';
+    if (seg.length >= 16 && /\d/.test(seg) && /^[A-Za-z0-9_.~-]+$/.test(seg)) return ':id';
+    return seg;
+  }).join('/');
+}
+
+const META_CODES = {
+  131056: 'Meta pair rate limit', 130429: 'Meta throughput limit', 131048: 'Meta spam rate limit',
+  131047: 'Meta 24h window closed', 131026: 'Meta: number unreachable',
+};
+const REFUSAL_CAUSE = {
+  key_limit: 'OpenRouter key limit reached', credits: 'OpenRouter out of credits',
+  quota: 'Provider quota used up', bad_key: 'Provider rejected API key',
+};
+// What a restart makes worse: the cause is real either way, "after restart" says when it began.
+const AFTER_RESTART = new Set(['sweep_race', 'db_down', 'db_pool', 'db_timeout']);
+
+/** The cause-table key for one signature row, or null (the row is its own fallback group). */
+function classifyRow(r) {
+  if (String(r.k).startsWith('refusal:')) return { key: String(r.k).slice('refusal:'.length) };
+  const text = `${r.sig || ''} ${r.sn || ''}`;
+  if (/sweep/i.test(text) && /(could not (mark|claim)|claim(ed)? failed|row (claim )?failed|not sending it this tick|already claimed)/i.test(text)) {
+    const m = /([A-Za-z_]+)\s+sweep/i.exec(String(r.sig || ''));
+    const word = m ? m[1].split('_').filter(Boolean).pop() : '';
+    return { key: 'sweep_race', label: `${word ? `${cap(word.toLowerCase())} ` : ''}${word ? 'sweep' : 'Sweep'} race` };
+  }
+  if (/database unreachable|ECONNREFUSED.*(5432|postgres)|could not connect to server|connection terminated unexpectedly/i.test(text)) return { key: 'db_down', label: 'Database unreachable' };
+  if (/remaining connection slots|too many connections|pool/i.test(text) && /connection|pool/i.test(text) && /(slots|too many|exhaust|timeout|acquir)/i.test(text)) return { key: 'db_pool', label: 'DB connection pool exhausted' };
+  if (/statement timeout|canceling statement|query (read )?timeout|ETIMEDOUT.*(postgres|supabase|5432)/i.test(text)) return { key: 'db_timeout', label: 'Database timeouts' };
+  if (r.mc && /whatsapp|meta|rate_limited/i.test(String(r.sig || ''))) return { key: `meta_${r.mc}`, label: META_CODES[r.mc] || `Meta refusal ${r.mc}` };
+  if (/429 Provider returned error|rate limit exceeded|RESOURCE_EXHAUSTED/i.test(text)) return { key: 'provider_429', label: 'Provider rate limiting' };
+  if (/(502|503|504|529).*Provider returned error|Provider returned error.*(502|503|504|529)|overloaded_error/i.test(text)) return { key: 'provider_5xx', label: 'Model provider server errors' };
+  if (/Error downloading from R2|R2 .*(download|upload) failed/i.test(text)) return { key: 'r2', label: 'R2 storage download failures' };
+  if (r.k === 'portal_5xx' && r.sig) return { key: `path:${normPath(String(r.sig).replace(/^5xx\s*/, ''))}`, label: null };
+  return null;
+}
+
+const trimWords = (t, n = MAX_CAUSE_WORDS) => t.split(' ').filter(Boolean).slice(0, n).join(' ');
+
+/**
+ * The cause of a firing rule, at most 5 words, or null. Pure.
+ * rows: the causes query rows [{service, k, mc, sig, sn, c}] · boots: worker boot rows (a restart burst is
+ * cfg.restartBootsMin or more in the last 30 min).
+ */
+function causeOf(rule, ev, { rows = [], boots = [], now = new Date(), cfg = DEFAULTS } = {}) {
+  const e = ev || {};
+  if (rule === 'provider_refusal') return REFUSAL_CAUSE[e.sub] || null;
+  if (rule === 'health_down') {
+    const t = (e.targets || [])[0];
+    if (!t) return null;
+    return t.status ? `Returning ${t.status} errors` : 'Not answering (timed out)';
+  }
+  let list = Array.isArray(rows) ? rows : [];
+  if (rule === 'portal_5xx') list = list.filter((r) => r.service === 'portal');
+  if (rule === 'crash_loop' && e.service) list = list.filter((r) => r.service === e.service);
+  if (!list.length) return null;
+
+  const groups = new Map();
+  for (const r of list) {
+    const cls = classifyRow(r);
+    const key = cls ? cls.key : `sig:${r.service}:${scrubLine(r.sig)}`;
+    const g = groups.get(key) || { c: 0, cls, row: r };
+    g.c += num(r.c);
+    groups.set(key, g);
+  }
+  const top = [...groups.entries()].sort((a, b) => b[1].c - a[1].c)[0];
+  const [key, g] = top;
+
+  let base;
+  if (key.startsWith('path:')) {
+    base = `5xx mostly on ${key.slice(5)}`;
+  } else if (REFUSAL_CAUSE[key]) {
+    base = REFUSAL_CAUSE[key];
+  } else if (g.cls && g.cls.label) {
+    base = g.cls.label;
+  } else {
+    const sig = scrubLine(g.row.sig).replace(/^[^A-Za-z[]+/, '').replace(/\s[—–-]+\s/g, ' ');
+    if (!sig) return null;
+    return trimWords(`${g.row.service ? `${g.row.service} ` : ''}${sig}`);
+  }
+
+  const bursts = (boots || []).filter((b) => {
+    const t = toMillis(b._time);
+    return t !== null && t <= now.getTime() && t >= now.getTime() - 30 * MIN;
+  }).length;
+  if (AFTER_RESTART.has(key) && bursts >= cfg.restartBootsMin) {
+    const withRestart = `${base} after restart`;
+    if (withRestart.split(' ').length <= MAX_CAUSE_WORDS) return withRestart;
+  }
+  return trimWords(base);
+}
+
+/** Which rule keys a rule's cause reads, and how far back (the rule's own window). */
+const CAUSE_SOURCE = (cfg) => ({
+  job_failures: { families: ['error', 'refusal', 'rate_429'], windowMin: cfg.jobFailWindowMin },
+  error_rate: { families: ['error', 'refusal'], windowMin: cfg.errorWindowMin },
+  portal_5xx: { families: ['portal_5xx', 'error'], windowMin: cfg.portal5xxWindowMin },
+  rate_limited: { families: ['rate_429'], windowMin: cfg.rate429WindowMin },
+  crash_loop: { families: ['error'], windowMin: cfg.crashWindowMin },
+});
 
 // ─── one check ───────────────────────────────────────────────────────────────
 
@@ -540,7 +686,7 @@ function linkAplFor(rule, { env, dataset, sub = null }) {
  */
 async function tick({
   now = new Date(), cfg = DEFAULTS, query, store, post, checkHealth = null,
-  env = 'production', dataset = 'niete-logs', stateKey = STATE_KEY, axiomOrg = null, mention = '',
+  env = 'production', dataset = 'niete-logs', stateKey = STATE_KEY, axiomOrg = null, mention = '', cause: wantCause = true,
 }) {
   const apl = aplFor({ env, dataset });
   const failed = [];
@@ -593,17 +739,41 @@ async function tick({
   const incident = r.state.incident || (closing && closing.incident) || null;
   accumulate(incident, bins, end, cfg);
 
+  // The cause of each rule that opens or joins now: the table, then the window's top signature. Best effort:
+  // a failed query leaves the line out. It is stored on the incident so thread updates repeat it without
+  // asking Axiom again.
+  const causes = {};
+  const source = CAUSE_SOURCE(cfg);
+  for (const a of r.actions) {
+    if (!['open', 'reopen', 'also'].includes(a.type) || a.rule in causes) continue;
+    let rows = [];
+    if (source[a.rule]) rows = (await ask('causes', apl.causes(source[a.rule].families), end - source[a.rule].windowMin * MIN, t)) || [];
+    try { causes[a.rule] = wantCause ? causeOf(a.rule, evals[a.rule], { rows, boots, now, cfg }) : null; } catch { causes[a.rule] = null; }
+    const st = incident && incident.rules && incident.rules[a.rule];
+    if (st) {
+      if (causes[a.rule]) st.cause = causes[a.rule];
+      if (a.rule === 'health_down') {
+        const tg = (evals.health_down.targets || [])[0];
+        if (tg) st.label = `${tg.name} down`;
+      }
+    }
+  }
   const next = { ...r.state, health: healthState };
   const ctx = (rule) => ({
-    incident, cfg, axiomOrg, linkApl: linkAplFor(rule, { env, dataset, sub: evals.provider_refusal.sub }),
+    incident, cfg, axiomOrg, linkApl: linkAplFor(rule, { env, dataset, sub: evals.provider_refusal.sub }), cause: causes[rule] || null,
   });
+  const leadCause = () => {
+    const rules = (incident && incident.rules) || {};
+    const lead = RULES.find((x) => rules[x] && rules[x].active && rules[x].cause);
+    return lead ? rules[lead].cause : null;
+  };
   let posted = 0;
   for (const a of r.actions) {
     let msg;
     if (a.type === 'open') msg = buildOpen(a.rule, evals[a.rule], ctx(a.rule));
     else if (a.type === 'reopen') msg = buildReopen(a.rule, evals[a.rule], ctx(a.rule));
     else if (a.type === 'also') msg = buildAlso(a.rule, evals[a.rule], ctx(a.rule));
-    else if (a.type === 'update') msg = buildUpdate(incident, evals);
+    else if (a.type === 'update') msg = buildUpdate(incident, evals, leadCause());
     else msg = buildClear(a.incident);
 
     if (a.type === 'open') {
@@ -842,7 +1012,7 @@ async function run({
 module.exports = {
   DEFAULTS, RULES, TICK_KEY, STATE_KEY, BASELINE_KEY, KEY_TICK_KEY,
   config, mentionsFrom, aplFor, buildBaseline, evaluate, step, tick, run,
-  ruleLine, buildOpen, buildReopen, buildAlso, buildUpdate, buildClear,
+  ruleLine, causeOf, scrubLine, normPath, buildOpen, buildReopen, buildAlso, buildUpdate, buildClear,
   readKeyBudget, keyBudgetVerdict, buildKeyBudget, keyBudgetCheck,
   healthTargets, makeHealthCheck,
 };

@@ -69,10 +69,15 @@ function maxReceives() {
  * @param {{receiveCount?: number}} [job]  how many times SQS has delivered this message (unknown → null)
  */
 function retryReason(err, job = {}) {
+  const count = Number(job && job.receiveCount);
+  const attemptsLeft = Number.isInteger(count) && count > 0 && count < maxReceives();
+  // a DC analysis whose v6 read was not ok (analysis-processor throws V6_NOT_OK rather than send V3) gets
+  // another run while the queue has attempts left; the last attempt fails as any failed analysis does. A recording
+  // the transcript gate calls broken (v6Retry false) is not retried.
+  if (err && err.code === 'V6_NOT_OK') return err.v6Retry !== false && attemptsLeft ? 'v6_unread' : null;
   if (!isTransportAbort(err)) return null;
   if (isShuttingDown()) return 'shutdown';
-  const count = Number(job && job.receiveCount);
-  if (Number.isInteger(count) && count > 0 && count < maxReceives()) return 'transport';
+  if (attemptsLeft) return 'transport';
   return null;
 }
 

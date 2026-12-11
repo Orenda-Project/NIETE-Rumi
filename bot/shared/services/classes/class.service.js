@@ -151,9 +151,19 @@ async function createClass({
     return { error: 'lookup_failed' };
   }
 
-  const existing = (candidates || []).find(
-    (c) => (c.section || null) === normalizedSection,
-  );
+  const rows = candidates || [];
+  let existing = rows.find((c) => (c.section || null) === normalizedSection);
+
+  // bd-3hvng.7 — a request with no section never forks a grade that already has
+  // sectioned classes: with one section it IS that class; with several we cannot
+  // guess which, so ask rather than insert a section-less duplicate.
+  if (!existing && !normalizedSection) {
+    const sectioned = rows.filter((c) => c.section);
+    if (sectioned.length === 1) [existing] = sectioned;
+    else if (sectioned.length > 1) {
+      return { error: 'section_required', sections: sectioned.map((c) => c.section).sort() };
+    }
+  }
 
   let classRow = existing;
   let created = false;

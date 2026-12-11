@@ -116,8 +116,11 @@ export function ViewerPage() {
   if (!view) return <Navigate to={teacherPath('lessons')} replace />;
 
   const source = view.source;
-  const answerKey = source.lane === 'k5' && source.assetKind === 'lesson'
-    ? { lane: 'k5' as const, lessonId: source.lessonId, assetKind: 'answer_key' as const }
+  // A grades 1-5 plan (not its answer key): the strip's thing to try is read for it.
+  const k5Plan = source.lane === 'k5' && source.assetKind === 'lesson' ? source : null;
+  // bd-83qvad.1 — Answer key only where the list said the plan has one (233 of 3,289 do): every other tap was "not ready".
+  const answerKey = k5Plan && k5Plan.answerKey === true
+    ? { lane: 'k5' as const, lessonId: k5Plan.lessonId, assetKind: 'answer_key' as const }
     : null;
 
   const act = cn('flex min-h-[56px] items-center gap-2 rounded-2xl border border-[#e5e7eb] bg-white px-4 text-[15px] font-semibold text-[#33374a]', FOCUS);
@@ -135,9 +138,9 @@ export function ViewerPage() {
     </button>
   ) : null;
   const ownSections = teacherActions && state?.own ? <OwnSections at={state.own} /> : null;
-  const thingToTry = answerKey && !leader ? (
+  const thingToTry = k5Plan && !leader ? (
     <ThingToTryStrip
-      lessonId={answerKey.lessonId}
+      lessonId={k5Plan.lessonId}
       onStep={(index) => setStep({ key, index, jump: 0 })}
       onShowStep={() => setStep((s) => ({ ...s, jump: s.jump + 1 }))}
     />

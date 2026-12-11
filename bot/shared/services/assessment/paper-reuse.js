@@ -13,6 +13,7 @@
  */
 const crypto = require('crypto');
 const { pageTarget } = require('./page-fit');
+const { sanitizePaper } = require('./paper-sanitize');
 
 const MAX_AGE_DAYS = 30;
 const MAX_DONORS = 10;
@@ -57,9 +58,13 @@ function stamp(examJson, { key, from, pageReference }) {
   return { ...examJson, _reuse: reuse };
 }
 
-/** The donor's exam_json without its own stamp or the page counts its own render wrote. */
+/**
+ * The donor's exam_json without its own stamp or the page counts its own render wrote, and without the
+ * teacher-facing tags a paper written before bd-firpy.5 still carries (bd-o4anj2). The donor is not touched.
+ */
 function _clean(examJson) {
-  const { _reuse, ...paper } = examJson; // eslint-disable-line no-unused-vars
+  const { _reuse, ...paper } = structuredClone(examJson); // eslint-disable-line no-unused-vars
+  sanitizePaper(paper);
   if (!paper._layout) return paper;
   const { pages, frame_pages, ...layout } = paper._layout; // eslint-disable-line no-unused-vars, camelcase
   return { ...paper, _layout: layout };

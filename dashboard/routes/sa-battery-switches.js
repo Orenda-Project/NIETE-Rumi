@@ -73,6 +73,8 @@
  *                           the measure) keeps its timings.
  *   sa_r9_comp_text         item 6: the story's questions are written on the screen as well as spoken.
  *   sa_r9_scroll_cue        item 7: a screen whose content runs past the bottom shows a scroll cue until the end is in view.
+ *   sa_r9_comp_per_answer   bd-k6f5jw.5: with sa_section_recording, a comprehension task records one clip per question
+ *                           (after Jugnu asks it), so his questions never play into an open mic.
  *   sa_r9_skip_instructions item 3: coach-led (RDF manual), the coach can skip a part's instructions (never the part);
  *                           one skip_instructions event on the session.
  *
@@ -139,6 +141,22 @@
  *                           a pass needs a level above the floor), and only the coach's "go on without" skips
  *                           (sa-engine.js micState, sa-ui.js sMicCheck, sa-mic.js).
  *
+ *   Round 28, the story questions' practice example (content only, no ui flag):
+ *   sa_r28_mcq_practice_first  ON: the spoken story questions' practice item (its own one-line story and question) runs
+ *                           BEFORE the story, in an example task of its own (<lang>.story_howto_w3, howto: true: Jugnu
+ *                           says how to answer, the example, then the lead into the story; never scored or synced), placed
+ *                           right before <lang>.story_w3 in tasks and the RDF lists; the questions keep everything but
+ *                           their practice ([]). Nothing with its own story follows the story (sa-r28-practice-first.js).
+ *                           OFF: never applied, the battery as before. Turn ON only where VERSION sa-56 or later is live
+ *                           (an older engine refuses a tap task with no items).
+ *
+ *   Round 29 (the content owner, 9 Dec):
+ *   sa_r29_story_read_on    battery.ui.r29_story_read_on = the story's read-on total in seconds: true is 180 (the default
+ *                           total), a whole number 61-600 (or its digits) is that total; anything else, or no row: OFF. The
+ *                           story keeps its one-minute mark for fluency; after it the child reads on, unrecorded, until
+ *                           Done, the coach's End or the total, then the questions (sa-core.js read_on_s; the coach's
+ *                           battery only). The tasks are untouched.
+ *
  * Pure: applySwitches(battery, on) never changes its input.
  */
 const SWITCHES = {
@@ -165,6 +183,7 @@ const SWITCHES = {
   r9Audio: 'sa_r9_audio',
   r9QuestionTime: 'sa_r9_question_time', r9CompText: 'sa_r9_comp_text', r9ScrollCue: 'sa_r9_scroll_cue',
   r9SkipInstructions: 'sa_r9_skip_instructions',
+  r9CompPerAnswer: 'sa_r9_comp_per_answer', // bd-k6f5jw.5
   // round 10
   r10HintOnce: 'sa_r10_hint_once', r10PracticeNext: 'sa_r10_practice_next', r10UrduFit: 'sa_r10_urdu_fit',
   r10NumberFit: 'sa_r10_number_fit',
@@ -192,6 +211,10 @@ const SWITCHES = {
   r28EndTaskCopy: 'sa_r28_end_task_copy',
   // round 28, O-115: an unknown microphone in coach mode is tried, never taken as none (sa-engine.js, sa-ui.js)
   r28MicUnknown: 'sa_r28_mic_unknown',
+  // round 28: the story questions' practice example before the story, not after it (sa-r28-practice-first.js)
+  r28McqPracticeFirst: 'sa_r28_mcq_practice_first',
+  // round 29: the story's read-on after its minute; the value is the total in seconds (readOnSeconds)
+  r29StoryReadOn: 'sa_r29_story_read_on',
 };
 /** sa_r13_whole_stop's value → which reader is ON (anything else: both OFF). */
 const R13_ALL = (v) => v === true || v === 'all';
@@ -201,9 +224,20 @@ const ORAL_N = [2, 3, 4, 5];
 const oralIs = (n) => (v) => v === n || v === String(n);
 /** sa_r20_silence_stop's value → ON for exactly N (a whole number 1..3, or its string). */
 const SILENCE_N = [1, 2, 3];
+/** sa_r29_story_read_on: the read-on total when the row says true, and the totals a row may set (seconds). */
+const READ_ON_DEFAULT_S = 180;
+const READ_ON_MIN_S = 61;
+const READ_ON_MAX_S = 600;
+/** sa_r29_story_read_on's value → the total in seconds (true: the default; a whole number 61-600 or its digits), else null. */
+function readOnSeconds(v) {
+  if (v === true) return READ_ON_DEFAULT_S;
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : NaN);
+  return Number.isInteger(n) && n >= READ_ON_MIN_S && n <= READ_ON_MAX_S ? n : null;
+}
 const MATCH = { r13WholeStopAll: R13_ALL, r13WholeStopEarly: R13_EARLY,
   ...Object.fromEntries(ORAL_N.map((n) => [`r13OralRule${n}`, oralIs(n)])),
-  ...Object.fromEntries(SILENCE_N.map((n) => [`r20SilenceStop${n}`, oralIs(n)])) };
+  ...Object.fromEntries(SILENCE_N.map((n) => [`r20SilenceStop${n}`, oralIs(n)])),
+  r29StoryReadOn: (v) => readOnSeconds(v) !== null };
 const UI = { oneAtATime: 'one_at_a_time', passagePunct: 'passage_punct', rdfManual: 'rdf_manual', voiceGateV2: 'voice_gate_v2',
   compAllQuestions: 'comp_all_questions', cellPace: 'cell_pace',
   sectionRecording: 'section_recording', coachLastWord: 'coach_last_word', cellNextOnly: 'cell_next_only',
@@ -217,7 +251,7 @@ const UI = { oneAtATime: 'one_at_a_time', passagePunct: 'passage_punct', rdfManu
   r8ReadingPosition: 'r8_reading_position', r8TimeupContinue: 'r8_timeup_continue', r8Counts: 'r8_counts',
   r8IosMic: 'r8_ios_mic', r9Audio: 'r9_audio',
   r9QuestionTime: 'r9_question_time', r9CompText: 'r9_comp_text', r9ScrollCue: 'r9_scroll_cue',
-  r9SkipInstructions: 'r9_skip_instructions',
+  r9SkipInstructions: 'r9_skip_instructions', r9CompPerAnswer: 'r9_comp_per_answer',
   r10HintOnce: 'r10_hint_once', r10PracticeNext: 'r10_practice_next', r10UrduFit: 'r10_urdu_fit', r10NumberFit: 'r10_number_fit',
   r10BiggerAudio: 'r10_bigger_audio', r10PracticeGap: 'r10_practice_gap', r12IntroOnce: 'r12_intro_once',
   r20AutoEndSection: 'r20_auto_end_section',
@@ -225,6 +259,7 @@ const UI = { oneAtATime: 'one_at_a_time', passagePunct: 'passage_punct', rdfManu
   r28CueGuard: 'r28_cue_guard', r28ToggleFit: 'r28_toggle_fit', r28CheckFit: 'r28_check_fit',
   r28EndTaskCopy: 'r28_end_task_copy', r28MicUnknown: 'r28_mic_unknown' };
 const { applyR7a } = require('./sa-r7a-content');
+const { withPracticeFirst } = require('./sa-r28-practice-first');
 const { withCounts } = require('../../bot/shared/services/child-test/sa/counts');
 const { COMMON } = require('../../bot/shared/services/child-test/sa/scripts');
 
@@ -343,7 +378,9 @@ function applySwitches(input, on = {}) {
   const r28 = withR28(input, on);
   const w3 = on.rdfW3Forms ? r28 : withoutW3(r28);
   // round 8, sa_r8_counts: the RDF forms' counts (only W3 tasks carry them, so nothing changes without sa_rdf_w3_forms)
-  const battery = on.r8Counts === true ? withCounts(w3) : w3;
+  const counted = on.r8Counts === true ? withCounts(w3) : w3;
+  // round 28, sa_r28_mcq_practice_first: the story questions' practice example before the story (only a real true)
+  const battery = on.r28McqPracticeFirst === true ? withPracticeFirst(counted) : counted;
   const fluencyOff = (t) => (on.r10FluencyNoPractice === true ? withoutFluencyPractice(t) : t);
   const introOnce = (t) => (on.r12IntroOnce === true ? withIntroOnce(t, battery.lang) : t);
   const tasks = battery.tasks.map((t) => {
@@ -370,12 +407,15 @@ function applySwitches(input, on = {}) {
   // round 20: how many silent letter/word parts in a row end the subject (the smallest N read ON)
   const silenceN = SILENCE_N.find((n) => on[`r20SilenceStop${n}`] === true) || null;
   if (silenceN) ui.push('r20SilenceStop');
+  // round 29: the story's read-on total (seconds); the route passes the stored value (null when the row is OFF)
+  const readOn = readOnSeconds(on.r29StoryReadOn);
+  if (readOn) ui.push('r29StoryReadOn');
   // round 7b, the child's screens: the lines and the T clip their switches add (sa-r7a-content.js); none when OFF
   if (!ui.length) return applyR7a({ ...battery, tasks }, on);
   // round 7b, sa_silence_repeat: Jugnu's reminder line in the battery's own language
   const line = on.silenceRepeat === true ? SILENCE_LINE[battery.lang] : null;
   const lines = line ? { ...(battery.lines || {}), silence_repeat: { ...line } } : null;
-  return applyR7a({ ...battery, tasks, ...(lines ? { lines } : {}), ui: { ...(battery.ui || {}), ...Object.fromEntries(ui.map((k) => (k === 'r13WholeStop' ? ['r13_whole_stop', r13] : k === 'r13OralRule' ? ['r13_oral_rule', oralN] : k === 'r20SilenceStop' ? ['r20_silence_stop', silenceN] : [UI[k], true]))) } }, on);
+  return applyR7a({ ...battery, tasks, ...(lines ? { lines } : {}), ui: { ...(battery.ui || {}), ...Object.fromEntries(ui.map((k) => (k === 'r13WholeStop' ? ['r13_whole_stop', r13] : k === 'r13OralRule' ? ['r13_oral_rule', oralN] : k === 'r20SilenceStop' ? ['r20_silence_stop', silenceN] : k === 'r29StoryReadOn' ? ['r29_story_read_on', readOn] : [UI[k], true]))) } }, on);
 }
 
-module.exports = { SWITCHES, MATCH, R13_ALL, R13_EARLY, applySwitches };
+module.exports = { SWITCHES, MATCH, R13_ALL, R13_EARLY, READ_ON_DEFAULT_S, readOnSeconds, applySwitches };

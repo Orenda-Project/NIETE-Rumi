@@ -1165,7 +1165,7 @@ async function processStuckMidFlightSessions() {
   const { data: stuck, error } = await supabase
     .from('coaching_sessions')
     .select('id, user_id, status, created_at, updated_at, audio_id, audio_url, observation_type, observer_user_id, watchdog:analysis_data->watchdog, users!inner(name, phone_number, preferred_language)')
-    .in('status', ['transcribing', 'transcription_complete', 'analyzing', 'analysis_started', 'analysis_complete', 'generating_report'])
+    .in('status', ['confirmed', 'transcribing', 'transcription_complete', 'analyzing', 'analysis_started', 'analysis_complete', 'generating_report'])
     .lt('updated_at', staleBefore)
     .gt('updated_at', tooOldBefore)
     .order('updated_at', { ascending: true })
@@ -1212,12 +1212,17 @@ async function processStuckMidFlightSessions() {
           updated_at: new Date().toISOString(),
         }).eq('id', session.id).eq('updated_at', session.updated_at).select();
         if (!claimed || !claimed.length) { skipped += 1; continue; }   // another replica won
+        // bd-s8iuo6: the dead job's Redis key (1 h) and SQS FIFO dedup id (5 min) would swallow an identical
+        // enqueue, and the sweep's first tick lands inside that hour. A nonce per stuck stamp makes this enqueue
+        // its own job through both layers (the debrief and teacher-report queues do the same); one stamp, one nonce.
+        const dedupNonce = require('crypto').createHash('sha1')
+          .update(`watchdog:${session.id}:${session.updated_at}`).digest('hex').slice(0, 16);
         if (decision.queue === 'transcription') {
-          await CoachingJobQueueService.queueTranscription(session.id, { from: phone, audioId: session.audio_id });
+          await CoachingJobQueueService.queueTranscription(session.id, { from: phone, audioId: session.audio_id, dedupNonce });
         } else if (decision.queue === 'analysis') {
-          await CoachingJobQueueService.queueAnalysis(session.id, { from: phone });
+          await CoachingJobQueueService.queueAnalysis(session.id, { from: phone, dedupNonce });
         } else {
-          await CoachingJobQueueService.queueReport(session.id, { from: phone });
+          await CoachingJobQueueService.queueReport(session.id, { from: phone, dedupNonce });
         }
         retried += 1;
         logToFile('🔁 Mid-flight watchdog: retried a dead session', {

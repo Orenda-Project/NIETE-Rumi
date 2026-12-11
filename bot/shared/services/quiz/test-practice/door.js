@@ -5,13 +5,15 @@
  * (arm.js) and that child's arm. `field(body, out)` is the finish screen's `{practice_door}`: arm B, under the day's
  * cap. Switch off → `{}` and nothing past the switch is read.
  *
- * Arm: QA's force_b list → B. Else the arm the ledger holds. Else a draw by phone group (assignArm, launch gate G1),
+ * Arm: QA's force_b list → B. Else the arm the ledger (the local copy of the draw) holds; if it cannot be read, the
+ * card's default_arm from ab/registry.json, with no draw and no write (ab-local-arm.js). Else, on no row, a draw by phone group (assignArm, launch gate G1),
  * recorded only once the test is in ab/registry.json, so no child is pinned to the control arm before the test
  * starts. A child whose phone already carries a drawn child joins that child's group and arm; otherwise the group
  * key is the phone binding, else the phone they play on (device_ref); with neither, their own id (logged, no ids).
  */
 const path = require('path');
 const AB = require('../../ab-assign.service');
+const LocalArm = require('../../ab-local-arm');
 const T = require('../web-quiz-token');
 const Bindings = require('../child-phone-bindings.repo');
 const { logToFile } = require('../../../utils/logger');
@@ -35,8 +37,10 @@ function registered() {
 
 async function armOf(flag, studentId) {
   if (flag.forceB.has(studentId)) return 'b';
-  const held = await Ledger.readArm(studentId);
-  if (held === 'a' || held === 'b') return held;
+  // The local copy of the draw decides; unreadable → the card's default arm, no draw, nothing written (bd-b32z56.3).
+  const local = await LocalArm.localArm({ testId: Arm.TEST_ID, unitId: studentId, registry: AB.readRegistry(REPO_ROOT), fallback: Arm.CONTROL });
+  if (local.source === 'local' && (local.arm === 'a' || local.arm === 'b')) return local.arm;
+  if (local.why === 'read_failed') return local.arm === 'b' ? 'b' : Arm.CONTROL;
   const devices = await Pool.devicesOf(studentId);
   const joined = Arm.inherit(await Ledger.readArmsOf(await Pool.childrenOn(devices, studentId)));
   if (joined && joined.meet) warn('groups meet: children drawn into different arms share a phone');

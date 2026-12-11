@@ -1552,6 +1552,12 @@ function scoreMissing(items, answers, { stopAfter = 4 } = {}) {
 
 // The endings that are the child's own: a reading ended this way is never a words-per-minute.
 const ENDED_BY_CHILD = new Set(['stuck', 'home', 'hidden']);
+// The page's own finish rules (wq-liveread shouldFinish): the last word heard, or most of the story then a quiet. Such a
+// reading is finished, not short of the minute: with the scorer's words covering PAGE_FINISH_SHARE of the story it is a
+// words-per-minute over the time read (bd-safqef.1: Urdu readings ended 'quiet' at 45-56 of 60 words were stored
+// incomplete, no score).
+const ENDED_BY_PAGE = new Set(['last_word', 'quiet']);
+const PAGE_FINISH_SHARE = 0.7;
 // the noise floor: a counted read whose numbers cannot be believed — the question is whether SPEECH WAS ALIGNED AT ALL.
 //   no_speech              the speech service heard no word, yet the model (given the printed text) credited the passage
 //   low_stt_support        the speech service heard a quarter or less of what the count credits (stt_words < 0.25 × correct)
@@ -1646,7 +1652,10 @@ async function scoreRead(run, key, ext, ms, { Bank, media, scoreTask }, rules = 
     // a scorer can claim a finished story on audio that has no reading in it (seen: 60 of 60 "correct" on a
     // 21-s tone); otherwise the audio's own length, with the story unfinished, is the evidence.
     const childEnded = ENDED_BY_CHILD.has(ctx.ended);
-    if (rules.record && !stopped && (childEnded || (!score.finished_early && durationSec < READ_SECS - 5))) {
+    const pageFinished = rules.record && !stopped && !score.finished_early && ENDED_BY_PAGE.has(ctx.ended)
+      && tokensN > 0 && score.attempted >= PAGE_FINISH_SHARE * tokensN;
+    if (pageFinished) score.time_left = Math.max(0, Math.round((READ_SECS - durationSec) * 10) / 10);
+    if (rules.record && !stopped && !pageFinished && (childEnded || (!score.finished_early && durationSec < READ_SECS - 5))) {
       const reason = durationSec < 15 ? 'abandoned' : 'incomplete';
       return { failed: true, reason, words: score.correct, meta: { cost_usd: cost, seconds: m.meta && m.meta.seconds, duration_s: durationS, flags: m.flags || [], ...extra, words: score.correct } };
     }

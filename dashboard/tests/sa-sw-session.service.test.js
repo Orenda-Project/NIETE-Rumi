@@ -29,16 +29,16 @@ function bootWorker(existing) {
   return { listeners, kept, deleted };
 }
 
-test('the session cache is sa-session-v36 (the English letter-sound picker\'s j in place of d)', () => {
-  expect(require('../sa/sw').SESSION).toBe('sa-session-v36');
+test('the session cache is sa-session-v39 (bumped with sa-57, the story\'s read-on; no clip changed)', () => {
+  expect(require('../sa/sw').SESSION).toBe('sa-session-v39');
 });
 
-test('activate deletes every older sa-session cache (v1 to v35) and keeps v36, the current core and other caches', async () => {
+test('activate deletes every older sa-session cache (v1 to v38) and keeps v39, the current core and other caches', async () => {
   const { CORE } = require('../sa/sw');
-  const w = bootWorker(['sa-session-v1', 'sa-session-v2', 'sa-session-v3', 'sa-session-v4', 'sa-session-v5', 'sa-session-v6', 'sa-session-v7', 'sa-session-v8', 'sa-session-v9', 'sa-session-v10', 'sa-session-v11', 'sa-session-v12', 'sa-session-v13', 'sa-session-v14', 'sa-session-v15', 'sa-session-v16', 'sa-session-v17', 'sa-session-v18', 'sa-session-v19', 'sa-session-v20', 'sa-session-v21', 'sa-session-v22', 'sa-session-v23', 'sa-session-v24', 'sa-session-v25', 'sa-session-v26', 'sa-session-v27', 'sa-session-v28', 'sa-session-v29', 'sa-session-v30', 'sa-session-v31', 'sa-session-v32', 'sa-session-v33', 'sa-session-v34', 'sa-session-v35', 'sa-session-v36', CORE, 'sa-core-sa-3', 'sa-core-sa-4', 'sa-core-sa-5', 'sa-core-sa-14', 'wq-cache']);
+  const w = bootWorker(['sa-session-v1', 'sa-session-v2', 'sa-session-v3', 'sa-session-v4', 'sa-session-v5', 'sa-session-v6', 'sa-session-v7', 'sa-session-v8', 'sa-session-v9', 'sa-session-v10', 'sa-session-v11', 'sa-session-v12', 'sa-session-v13', 'sa-session-v14', 'sa-session-v15', 'sa-session-v16', 'sa-session-v17', 'sa-session-v18', 'sa-session-v19', 'sa-session-v20', 'sa-session-v21', 'sa-session-v22', 'sa-session-v23', 'sa-session-v24', 'sa-session-v25', 'sa-session-v26', 'sa-session-v27', 'sa-session-v28', 'sa-session-v29', 'sa-session-v30', 'sa-session-v31', 'sa-session-v32', 'sa-session-v33', 'sa-session-v34', 'sa-session-v35', 'sa-session-v36', 'sa-session-v37', 'sa-session-v38', 'sa-session-v39', CORE, 'sa-core-sa-3', 'sa-core-sa-4', 'sa-core-sa-5', 'sa-core-sa-14', 'wq-cache']);
   let done;
   w.listeners.activate({ waitUntil: (p) => { done = p; } });
   await done;
-  expect(w.deleted.sort()).toEqual(['sa-core-sa-14', 'sa-core-sa-3', 'sa-core-sa-4', 'sa-core-sa-5', 'sa-session-v1', 'sa-session-v2', 'sa-session-v3', 'sa-session-v4', 'sa-session-v5', 'sa-session-v6', 'sa-session-v7', 'sa-session-v8', 'sa-session-v9', 'sa-session-v10', 'sa-session-v11', 'sa-session-v12', 'sa-session-v13', 'sa-session-v14', 'sa-session-v15', 'sa-session-v16', 'sa-session-v17', 'sa-session-v18', 'sa-session-v19', 'sa-session-v20', 'sa-session-v21', 'sa-session-v22', 'sa-session-v23', 'sa-session-v24', 'sa-session-v25', 'sa-session-v26', 'sa-session-v27', 'sa-session-v28', 'sa-session-v29', 'sa-session-v30', 'sa-session-v31', 'sa-session-v32', 'sa-session-v33', 'sa-session-v34', 'sa-session-v35'].sort());
-  expect([...w.kept].sort()).toEqual([CORE, 'sa-session-v36', 'wq-cache'].sort());
+  expect(w.deleted.sort()).toEqual(['sa-core-sa-14', 'sa-core-sa-3', 'sa-core-sa-4', 'sa-core-sa-5', 'sa-session-v1', 'sa-session-v2', 'sa-session-v3', 'sa-session-v4', 'sa-session-v5', 'sa-session-v6', 'sa-session-v7', 'sa-session-v8', 'sa-session-v9', 'sa-session-v10', 'sa-session-v11', 'sa-session-v12', 'sa-session-v13', 'sa-session-v14', 'sa-session-v15', 'sa-session-v16', 'sa-session-v17', 'sa-session-v18', 'sa-session-v19', 'sa-session-v20', 'sa-session-v21', 'sa-session-v22', 'sa-session-v23', 'sa-session-v24', 'sa-session-v25', 'sa-session-v26', 'sa-session-v27', 'sa-session-v28', 'sa-session-v29', 'sa-session-v30', 'sa-session-v31', 'sa-session-v32', 'sa-session-v33', 'sa-session-v34', 'sa-session-v35', 'sa-session-v36', 'sa-session-v37', 'sa-session-v38'].sort());
+  expect([...w.kept].sort()).toEqual([CORE, 'sa-session-v39', 'wq-cache'].sort());
 });

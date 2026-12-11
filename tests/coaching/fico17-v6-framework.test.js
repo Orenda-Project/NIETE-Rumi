@@ -109,11 +109,20 @@ describe('validate (spec §5.5)', () => {
     expect(fw.validate(a, TRANSCRIPT).ok).toBe(false);
   });
 
-  test('a malformed time or a time outside the lesson fails', () => {
+  // bd-ss99is round 2: a bad evidence time no longer fails the read (53 of 53 prod failures 3-10 Dec were this). The item's
+  // quote is looked up: found, the time becomes its line's; not found, the item is dropped. Full contract:
+  // bd-ss99is-r2-validate-salvage.test.js.
+  test('a malformed time or a time outside the lesson is repaired from the quote, or the item dropped', () => {
     const a = goodReply(); a.levels.C6.evidence = [{ time: 'twelve', quote: 'Five.' }];
-    expect(fw.validate(a, TRANSCRIPT).ok).toBe(false);
-    const b = goodReply(); b.levels.C6.evidence = [{ time: '99:00', quote: 'Five.' }];
-    expect(fw.validate(b, TRANSCRIPT).ok).toBe(false);
+    const ra = fw.validate(a, TRANSCRIPT);
+    expect(ra.ok).toBe(true);
+    expect(ra.repaired).toBe(1);
+    expect(a.levels.C6.evidence).toEqual([{ time: '00:15', quote: 'Five.' }]);
+    const b = goodReply(); b.levels.C6.evidence = [{ time: '99:00', quote: 'Something nobody said.' }];
+    const rb = fw.validate(b, TRANSCRIPT);
+    expect(rb.ok).toBe(true);
+    expect(rb.dropped).toBe(1);
+    expect(b.levels.C6.evidence).toEqual([]);
   });
 
   test('evidence whose quote is not in the transcript near its time is dropped, and counted', () => {

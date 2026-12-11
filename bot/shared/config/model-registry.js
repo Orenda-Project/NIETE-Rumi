@@ -60,8 +60,11 @@ const JOBS = {
     env: 'LP_EXTRACTION_VISION_MODEL', default: 'google/gemini-3.1-flash-lite', // bd-0wxqmc: 2.5-flash withdrawn 1 Dec; matches prod llm_per_job
     site: 'shared/services/lp-vision-ocr.service.js:21',
   },
+  // bd-lk7e3f.32.6 (v93): OpenAI retires the old model on 14 Jan 2027. gpt-6-luna passed every gate on 19 real photos
+  // (the v2 JSON reading and the v1 description); gpt-5.4-mini passed too and copied more of each photo's text,
+  // but the rule takes luna first (v93 RESULTS.md).
   'vision.analyse': {
-    env: 'VISION_MODEL', default: 'gpt-4.1-mini',
+    env: 'VISION_MODEL', default: 'gpt-6-luna',
     site: 'shared/services/vision.service.js',
     settingsAtSite: true,
   },
@@ -179,23 +182,32 @@ const JOBS = {
   // model is written. `env: null` = the job never had a variable of its own, and none is invented:
   // the `llm_per_job` settings row (or LLM_JOB_MODELS) moves it with no deploy, with this model
   // behind it, and `llm_kill_switch` puts it back.
-  'chat.respond': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/openai.service.js' },
-  'chat.intent': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/openai.service.js' },
-  'chat.topic': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/openai.service.js' },
+  // bd-lk7e3f.32.5 (v87, the user's decision 8 Dec 2026): OpenAI retires the old model on 14 Jan 2027. gpt-5.4-mini missed
+  // v87's bar by one (it cut off 5 of 15 long voice replies, gpt-4.1-mini 3, the rule allowed 4); moved anyway, written down.
+  'chat.respond': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/openai.service.js' },
+  // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
+  'chat.intent': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/openai.service.js' },
+  // bd-lk7e3f.32.6 (v93): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty or cut off on 9 of 12
+  // at this 50-token limit, so gpt-5.4-mini.
+  'chat.topic': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/openai.service.js' },
   // createChatCompletion's default: video slides and the two video topic prompts.
   'chat.completion': { env: null, default: 'gpt-4o-mini', site: 'shared/services/openai.service.js' },
-  'lang.detect': { env: null, default: 'gpt-4o-mini', site: 'shared/services/language-detector.service.js' },
+  // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
+  'lang.detect': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/language-detector.service.js' },
+  // bd-lk7e3f.32.6 (v93): OpenAI retires the old model on 14 Jan 2027; its request turns thinking off, and gpt-6-luna
+  // passed every gate there.
   'lp.editIntent': {
-    env: 'LP612_EDIT_INTENT_MODEL', default: 'openai/gpt-4.1-mini',
+    env: 'LP612_EDIT_INTENT_MODEL', default: 'openai/gpt-6-luna',
     site: 'shared/services/lp612-edit-intent.service.js',
   },
   'lp.extractText': { env: null, default: 'gpt-4o-mini', site: 'workers/lesson-plan-extraction.worker.js' },
   // These two ran getDefaultModel(), i.e. the platform default: `default: null` keeps exactly that.
   'attendance.voiceExtract': { env: null, default: null, site: 'shared/services/voice-attendance.service.js' },
   'training.capstoneScore': { env: null, default: null, site: 'shared/services/training/capstone-delivery.service.js' },
-  'helper.capabilityDetect': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
-  'helper.capabilityGuidance': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
-  'helper.capabilityDefault': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
+  // bd-lk7e3f.32.6 (v93): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna passed every gate on all three.
+  'helper.capabilityDetect': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
+  'helper.capabilityGuidance': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
+  'helper.capabilityDefault': { env: null, default: 'gpt-6-luna', site: 'shared/services/helper-agent.service.js' },
   'helper.guidance': { env: null, default: 'gpt-4o', site: 'shared/services/helper-agent.service.js' },
   'helper.stuckRecovery': { env: null, default: 'gpt-4o-mini', site: 'shared/services/helper-agent.service.js' },
   // bd-lk7e3f.31.5: OpenAI shuts gpt-5-mini down on 11 Dec 2026, and a settings row cannot save a job from that: a moved
@@ -236,7 +248,13 @@ const JOBS = {
   'observe2.moments': { env: null, default: 'gpt-6-luna', site: 'shared/services/observe/observe2/moments.js' }, // NOT CHECKED (31.9)
   // bd-aqotzx: "does this portal recording sound like a class being taught?" — one small call after transcription,
   // through completeJson's `job` option. gpt-4.1-mini is the model the 4,760-session dry run measured.
-  'coaching.classCheck': { env: null, default: 'gpt-4.1-mini', site: 'shared/services/coaching/portal-class-check.js' },
+  // bd-lk7e3f.32.1 (v87): OpenAI retires gpt-4.1-mini on 14 Jan 2027; gpt-6-luna answered all 14 checks as gpt-4.1-mini did.
+  'coaching.classCheck': { env: null, default: 'gpt-6-luna', site: 'shared/services/coaching/portal-class-check.js' },
+  // bd-k10vyi (queue #423): who is the coach in a debrief, named from what is said, behind app_settings debrief_role_pass.
+  // gpt-6-luna with the always-guess prompt named the coach right in 39 of 40 (the word-count rule 16 of 40, 15 swapped);
+  // Claude Haiku 5.5 behind it did the same, 39 of 40. Both ran through completeJson's `job` option.
+  'coaching.debriefRolePass': { env: null, default: 'gpt-6-luna', site: 'shared/services/observe/debrief-role-pass.js' },
+  'coaching.debriefRolePassFallback': { env: null, default: 'anthropic/claude-haiku-5.5', site: 'shared/services/observe/debrief-role-pass.js' },
   // bd-gzfdu9: the training-video picker (one call per coaching report, behind VIDEO_RECO_ENABLED), through
   // completeJson's `job` option under its own name, so it can be moved or priced apart from the other consumers.
   // `reasoning`: a 6-way choice with a fixed quote needs no long hidden reasoning (evals 18:47Z: 2,000–2,800 tokens, 22–33 s at the default).
@@ -249,10 +267,17 @@ const JOBS = {
   // gpt-6-luna: as good as gpt-5-mini on every count; gpt-6.1-terra left two debrief criteria null on every lesson.
   'coaching.enhance': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
   'coaching.reflectiveQuestion': { env: null, default: 'gpt-4o', site: 'shared/services/gpt5-mini.service.js' },
-  'coaching.inferTopic': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
-  'coaching.inferSubject': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
-  'coaching.priorFeedback': { env: null, default: 'gpt-4o-mini', site: 'shared/services/gpt5-mini.service.js' },
-  'coaching.voiceDebrief': { env: null, default: 'gpt-4o', site: 'shared/services/gpt5-mini.service.js' },
+  // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
+  'coaching.inferTopic': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
+  // bd-lk7e3f.32.1 (v87): OpenAI retires the old model on 14 Jan 2027; gpt-6-luna came back empty at this small limit, so gpt-5.4-mini.
+  'coaching.inferSubject': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
+  // bd-lk7e3f.32.2 (v88): OpenAI retires gpt-4o-mini on 14 Jan 2027; gpt-5.4-mini delivered 25 of 25 summaries, gpt-6-luna was cut
+  // off on 12 of 25 at the call's 500-token limit. The job's own model, and the one a Claude Haiku 5.5 row would keep behind it.
+  'coaching.priorFeedback': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/gpt5-mini.service.js' },
+  // bd-lk7e3f.32.15 (v97): OpenAI retires gpt-4o on 14 Jan 2027. gpt-6-luna passed every gate on 32 real debriefs x 2 but
+  // one, by one script (Urdu scripts with a digit, 4 against gpt-4o's 3, each the plan figure this prompt asks for
+  // exactly); moved by the user's decision, 10 Dec 2026, with that bar missed. Its call gives it room to think (the site).
+  'coaching.voiceDebrief': { env: null, default: 'gpt-6-luna', site: 'shared/services/gpt5-mini.service.js' },
   // gpt-6-luna, NOT CHECKED. In the week looked at (19-26 Nov 2026) this ran once on gpt-5-mini, a hand-back with no
   // correlation or user id, so no input could be shown to be this site's own request and nothing was run on it. Chosen
   // as the cheaper successor; watch its hand-backs after the move.
@@ -335,7 +360,7 @@ const FALLBACK = {
   'lp.author':        null,  // already Anthropic; no validated OpenAI predecessor
   'lp.fidelity':      null,  // already OpenAI, the floor
   'lp.extractVision': 'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn; differs from the default on purpose
-  'vision.analyse':   'openai/gpt-4.1-mini',
+  'vision.analyse':   'openai/gpt-6-luna',  // bd-lk7e3f.32.6: its new default; gpt-4.1-mini retires on 14 Jan 2027
   'roster.extract':   'google/gemini-3.1-flash-lite-preview',
   'quiz.transcript':  'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn; differs from the default on purpose
   // New job, no validated predecessor: a supplier outage fails the solve, and the solve
@@ -462,6 +487,8 @@ const JSON_REPAIRED_BY_CALLER = Object.freeze({
   'observe2.moments': 'whole',           // gpt5-mini.service.js completeJson: _safeJsonParse(content)
   'coaching.classCheck': 'whole',        // gpt5-mini.service.js completeJson: _safeJsonParse(content)
   'coaching.videoReco': 'whole',         // gpt5-mini.service.js completeJson: _safeJsonParse(content) (bd-gzfdu9)
+  'coaching.debriefRolePass': 'whole',          // gpt5-mini.service.js completeJson: _safeJsonParse(content) (bd-k10vyi)
+  'coaching.debriefRolePassFallback': 'whole',  // same (bd-k10vyi)
   'coaching.questionRouter': 'whole',    // gpt5-mini.service.js _generateReflectiveQuestionV12: _safeJsonParse(content)
   'coaching.reflectiveCorpus': 'whole',  // gpt5-mini.service.js extractReflectiveCorpus: _safeJsonParse(content)
   'lp.extractUpload': 'whole',           // coaching/fidelity/lp-upload-extractor.js safeJsonParse

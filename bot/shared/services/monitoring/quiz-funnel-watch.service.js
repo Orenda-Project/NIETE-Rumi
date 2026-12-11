@@ -9,7 +9,7 @@
  * 2 hours a quick summarized status view of the funnel and whether it's flowing
  * correctly." So this sends two things, and nothing else:
  *
- *   SUMMARY  at the even PKT hours 08:00–22:00 (the 08:00 one covers the night):
+ *   SUMMARY  at 08:00 and 16:00 PKT (08:00 covers the night, 16:00 the school day):
  *            per stream — quizzes from recordings, quizzes from lesson plans —
  *            offers → yes/no → made → sent → children joined → finished →
  *            scorecards → class cards → reports, with a verdict (flowing /
@@ -157,16 +157,18 @@ const pktHours = (date) => { const p = pktParts(date); return p.h + p.mi / 60; }
 const hhmm = (date) => { const p = pktParts(date); return `${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}`; };
 
 /**
- * The summary slot a moment belongs to: the latest even PKT hour from 08 to 22 at
- * or before it, with the window it reports (the 08:00 slot covers 22:00–08:00).
- * null from 00:00 to 07:59 PKT — the night is quiet.
+ * The summary slot a moment belongs to: 08 (08:00–15:59 PKT) or 16 (16:00–23:59), with the window it
+ * reports — the 08:00 slot covers 16:00 yesterday→08:00, the 16:00 slot covers the school day
+ * 08:00→16:00. null from 00:00 to 07:59 PKT — the night is quiet. Two summaries a day.
  */
 function slotFor(now) {
   const p = pktParts(now);
   if (p.h < 8) return null;
-  const hour = Math.min(22, p.h - (p.h % 2));
+  // Two summaries a day: 08:00 (covers since 16:00 yesterday) and 16:00 (the school day 08:00–16:00).
+  // Liveness — a watcher that has died — is the fleet monitor's push heartbeat (bd-5lbqf), not this cadence.
+  const hour = p.h < 16 ? 8 : 16;
   const end = pktDate(p.y, p.mo, p.d, hour);
-  const start = hour === 8 ? pktDate(p.y, p.mo, p.d - 1, 22) : pktDate(p.y, p.mo, p.d, hour - 2);
+  const start = hour === 8 ? pktDate(p.y, p.mo, p.d - 1, 16) : pktDate(p.y, p.mo, p.d, 8);
   const hh = String(hour).padStart(2, '0');
   const day = `${p.y}-${String(p.mo + 1).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
   return { hour: hh, key: `${day}T${hh}`, start, end, label: `${hhmm(start)}–${hhmm(end)} PKT` };
@@ -338,6 +340,14 @@ function verdictFor(counts, incidents = [], stream) {
 
 const STREAM_NAME = { transcript: 'Recordings', lp: 'Lesson plans' };
 const short = (id) => String(id).slice(0, 8);
+/**
+ * A send that failed ONLY because her 24h WhatsApp window was shut (reason `window_closed`) is an
+ * expected constraint for an inactive teacher, not an incident — it still shows in the summary's
+ * "link not delivered" count. True iff there are reasons and every one is window_closed; an empty
+ * or unknown reason set is treated as a real failure and still alerts.
+ */
+const onlyWindowClosed = (reasons = []) =>
+  reasons.length > 0 && reasons.every((r) => String(r).split(':')[0] === 'window_closed');
 function idList(ids, cfg) {
   const shown = ids.slice(0, cfg.idsShown).map(short).join(', ');
   return ids.length > cfg.idsShown ? `${shown} +${ids.length - cfg.idsShown} more` : shown;
@@ -431,7 +441,8 @@ function findIncidents(data = {}, now = new Date(), cfg = DEFAULTS) {
     });
   }
 
-  const sendFailed = quizzes.filter((e) => e.last.send_failed >= lookback);
+  const sendFailed = quizzes.filter((e) => e.last.send_failed >= lookback
+    && !onlyWindowClosed(e.reasons.send_failed));
   for (const [stream, list] of Object.entries(groupByStream(sendFailed))) {
     const reasons = [...new Set(list.flatMap((e) => e.reasons.send_failed || []))].join(', ') || 'unknown';
     out.push({

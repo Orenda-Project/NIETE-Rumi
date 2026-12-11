@@ -43,7 +43,8 @@ const recorder = vi.hoisted(() => ({
 }));
 vi.mock("../../lib/lessonRecorder", () => ({ LessonRecorder: vi.fn(function LessonRecorder() { return recorder; }) }));
 
-import api from "../../services/api";
+import api, { portal } from "../../services/api";
+import { forgetConfig } from "../../lib/useNewUi";
 import { loadPdfjs } from "../../lib/pdfjs";
 import { RecordingSessionProvider, useRecordingSession } from "../../lib/recordingSession";
 import NewLessonPlans from "./NewLessonPlans";
@@ -100,11 +101,11 @@ beforeEach(() => {
       { chapter_number: 2, chapter_title: "Plants", pages_label: "p.14-27", lesson_count: 9 },
     ] }),
     "/curriculum/lps": () => ({ lessons: [
-      { lesson_id: "g4s_d1", segment_index: 1, lp_type: "content", day_label: "Day 1", topic: "Parts of a plant", pages_label: "p.14-15", downloaded: true },
-      { lesson_id: "g4s_d3", segment_index: 3, lp_type: "content", day_label: "Day 3", topic: "Leaves make food", pages_label: "p.18-20", downloaded: false },
-      { lesson_id: "g4s_d4a", segment_index: 4, part: 1, lp_type: "content", day_label: "Day 4 · part 1", topic: "Flowers and seeds", pages_label: "p.21", downloaded: false },
-      { lesson_id: "g4s_ws", segment_index: 995, lp_type: "assessment", day_label: "Worksheet", topic: "Chapter 2 Assessment Worksheet", pages_label: "p.26", downloaded: false },
-      { lesson_id: "g4s_rv", segment_index: 990, lp_type: "revision", day_label: "Revision", topic: "Plants review", pages_label: "p.26-27", downloaded: false },
+      { lesson_id: "g4s_d1", segment_index: 1, lp_type: "content", day_label: "Day 1", topic: "Parts of a plant", pages_label: "p.14-15", downloaded: true, answer_key: true },
+      { lesson_id: "g4s_d3", segment_index: 3, lp_type: "content", day_label: "Day 3", topic: "Leaves make food", pages_label: "p.18-20", downloaded: false, answer_key: true },
+      { lesson_id: "g4s_d4a", segment_index: 4, part: 1, lp_type: "content", day_label: "Day 4 · part 1", topic: "Flowers and seeds", pages_label: "p.21", downloaded: false, answer_key: true },
+      { lesson_id: "g4s_ws", segment_index: 995, lp_type: "assessment", day_label: "Worksheet", topic: "Chapter 2 Assessment Worksheet", pages_label: "p.26", downloaded: false, answer_key: true },
+      { lesson_id: "g4s_rv", segment_index: 990, lp_type: "revision", day_label: "Revision", topic: "Plants review", pages_label: "p.26-27", downloaded: false, answer_key: true },
     ] }),
     "/lp612/subjects": () => ({ subjects: [{ subject: "Physics", lesson_count: 40 }] }),
     "/lp612/chapters": () => ({ chapters: [{ chapter_key: "c02", chapter_number: 2, chapter_title: "Motion", book_stem: "p9", lesson_count: 2 }] }),
@@ -466,7 +467,7 @@ describe("open — a plan that exists opens in the portal's own viewer", () => {
   });
 
   it("'open in another app' is a small action on the bar, through today's link route", async () => {
-    renderAt({ pathname: "/portal/curriculum", state: { lessonPlan: { source: { lane: "k5", lessonId: "g4s_d1", assetKind: "lesson" }, title: "Parts of a plant" } } });
+    renderAt({ pathname: "/portal/curriculum", state: { lessonPlan: { source: { lane: "k5", lessonId: "g4s_d1", assetKind: "lesson", answerKey: true }, title: "Parts of a plant" } } });
     await screen.findByTestId("lesson-plan-viewer");
     expect(crumb()).toBe("Lesson Plans");
     const outside = within(screen.getByTestId("newui-inner-bar")).getByRole("button", { name: "Open in another app" });
@@ -499,8 +500,40 @@ describe("open — a plan that exists opens in the portal's own viewer", () => {
     await waitFor(() => expect(gets("/lp612/file/R1")).toHaveLength(1));
   });
 
+  it("bd-zrdvmi.108 — grade 9 with the Urdu switch on: an اردو button asks the same plan in Urdu", async () => {
+    forgetConfig();
+    vi.mocked(portal.getConfig).mockResolvedValue({ features: { lp612UrduOpen: true } } as never);
+    posts.push({ state: "ready", renderId: "R1" });
+    renderAt("/portal/curriculum?view=lesson&grade=9&subject=Physics&chapter=c02&lesson=g9p_speed");
+    await screen.findByTestId("lp-ready");
+    fireEvent.click(await screen.findByTestId("lp-open-ur"));
+    await screen.findByTestId("lesson-plan-viewer");
+    expect(http.post).toHaveBeenCalledWith("/lp612/request", { segment_id: "g9p_speed", lang: "ur" });
+    forgetConfig();
+  });
+
+  it("bd-zrdvmi.108 — switch off: no اردو button on a grade 9 lesson", async () => {
+    forgetConfig();
+    vi.mocked(portal.getConfig).mockResolvedValue({ features: {} } as never);
+    renderAt("/portal/curriculum?view=lesson&grade=9&subject=Physics&chapter=c02&lesson=g9p_speed");
+    await screen.findByTestId("lp-ready");
+    await waitFor(() => expect(portal.getConfig).toHaveBeenCalled());
+    expect(screen.queryByTestId("lp-open-ur")).toBeNull();
+    forgetConfig();
+  });
+
+  it("bd-zrdvmi.108 — grades 1-5 never get the اردو button, even with the switch on", async () => {
+    forgetConfig();
+    vi.mocked(portal.getConfig).mockResolvedValue({ features: { lp612UrduOpen: true } } as never);
+    renderAt("/portal/curriculum?view=lesson&grade=4&subject=general_science&chapter=2&lesson=g4s_d1");
+    await screen.findByTestId("lp-ready");
+    await waitFor(() => expect(portal.getConfig).toHaveBeenCalled());
+    expect(screen.queryByTestId("lp-open-ur")).toBeNull();
+    forgetConfig();
+  });
+
   it("while a lesson records: 'Recording continues', and nothing hands the plan to another app", async () => {
-    renderAt({ pathname: "/portal/curriculum", state: { lessonPlan: { source: { lane: "k5", lessonId: "g4s_d1", assetKind: "lesson" }, title: "Parts of a plant" } } });
+    renderAt({ pathname: "/portal/curriculum", state: { lessonPlan: { source: { lane: "k5", lessonId: "g4s_d1", assetKind: "lesson", answerKey: true }, title: "Parts of a plant" } } });
     fireEvent.click(screen.getByRole("button", { name: /test: start recording/ }));
     await screen.findByRole("button", { name: "test: start recording (on)" });
     await screen.findByTestId("lesson-plan-viewer");

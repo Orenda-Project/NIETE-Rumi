@@ -130,18 +130,20 @@ describe('one place holds every in-scope model', () => {
  * runs bot/tests in CI, so the in-scope jobs are pinned here, where the gate runs.)
  */
 const TODAY = {
-  'chat.respond': () => 'gpt-4.1-mini',
-  'chat.intent': () => 'gpt-4.1-mini',
-  'chat.topic': () => 'gpt-4.1-mini',
+  // bd-lk7e3f.32.5: the user's decision, 8 Dec 2026, with v87's bar missed (tests/llm/backups-off-retiring-models.test.js).
+  'chat.respond': () => 'gpt-5.4-mini',
+  // bd-lk7e3f.32.1: off gpt-4.1-mini / gpt-4o-mini before their 14 Jan 2027 retirement (tests/llm/backups-off-retiring-models.test.js).
+  'chat.intent': () => 'gpt-5.4-mini',
+  'chat.topic': () => 'gpt-5.4-mini', // bd-lk7e3f.32.6 (v93), and the five below on gpt-6-luna
   'chat.completion': () => 'gpt-4o-mini',
-  'lang.detect': () => 'gpt-4o-mini',
-  'lp.editIntent': () => process.env.LP612_EDIT_INTENT_MODEL || 'openai/gpt-4.1-mini',
+  'lang.detect': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
+  'lp.editIntent': () => process.env.LP612_EDIT_INTENT_MODEL || 'openai/gpt-6-luna',
   'lp.extractText': () => 'gpt-4o-mini',
   'attendance.voiceExtract': () => process.env.LLM_MODEL || 'openai/gpt-4o',
   'training.capstoneScore': () => process.env.LLM_MODEL || 'openai/gpt-4o',
-  'helper.capabilityDetect': () => 'gpt-4o-mini',
-  'helper.capabilityGuidance': () => 'gpt-4o-mini',
-  'helper.capabilityDefault': () => 'gpt-4o-mini',
+  'helper.capabilityDetect': () => 'gpt-6-luna',
+  'helper.capabilityGuidance': () => 'gpt-6-luna',
+  'helper.capabilityDefault': () => 'gpt-6-luna',
   'helper.guidance': () => 'gpt-4o',
   'helper.stuckRecovery': () => 'gpt-4o-mini',
   // bd-lk7e3f.31.7 (held for a product decision): off gpt-5-mini, at low reasoning effort (gpt5-mini-replacement.test.js).
@@ -155,10 +157,12 @@ const TODAY = {
   'coaching.fidelityFallback': () => 'gpt-4o-mini',
   'coaching.enhance': () => 'gpt-6-luna',
   'coaching.reflectiveQuestion': () => 'gpt-4o',
-  'coaching.inferTopic': () => 'gpt-4o-mini',
-  'coaching.inferSubject': () => 'gpt-4o-mini',
-  'coaching.priorFeedback': () => 'gpt-4o-mini',
-  'coaching.voiceDebrief': () => 'gpt-4o',
+  'coaching.inferTopic': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
+  'coaching.inferSubject': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
+  'coaching.priorFeedback': () => 'gpt-5.4-mini', // bd-lk7e3f.32.2
+  // bd-lk7e3f.32.15: off gpt-4o before its 14 Jan 2027 retirement, the user's decision with v97's bar missed
+  // (tests/llm/voice-debrief-luna-bd-lk7e3f.32.15.test.js).
+  'coaching.voiceDebrief': () => 'gpt-6-luna',
   'coaching.acknowledgement': () => 'gpt-6-luna',
   'coaching.narrative': () => 'gpt-6.1-terra',
   // bd-lk7e3f.31.9: off gpt-5-mini before its 11 Dec 2026 shutdown (tests/llm/gpt5-mini-replacement.test.js).
@@ -178,7 +182,7 @@ const TODAY = {
   'quiz.session': () => 'gpt-4o-mini',
   'quiz.videoReport': () => 'gpt-5.4-mini',
   'lp.author': () => (process.env.LP_AUTHOR_MODEL || '').trim() || 'anthropic/claude-sonnet-5',
-  'vision.analyse': () => process.env.VISION_MODEL || 'gpt-4.1-mini',
+  'vision.analyse': () => process.env.VISION_MODEL || 'gpt-6-luna', // bd-lk7e3f.32.6
   'assessment.generate': () => process.env.ASSESSMENT_GEN_MODEL || 'google/gemini-3.1-pro-preview',
 };
 // The question router's own retry, after its primary model has failed twice.

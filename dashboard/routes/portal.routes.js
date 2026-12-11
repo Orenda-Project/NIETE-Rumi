@@ -133,6 +133,7 @@ const {
   isRoleSwitchUser,
   ROLE_SWITCH_ROLES,
 } = require('../lib/feature-flags');
+const { readPrincipalRegions } = require('../lib/coach-card-principals'); // bd-e6gbqj
 // The lesson plan in the app and the activity Home (each off by default; see the file).
 const LpAppSwitches = require('../lib/lp-app-switches');
 // bd-2434 — Leader Portal (NIETE port of upstream bd-2385..2388):
@@ -2503,6 +2504,8 @@ router.use(require('./coach-school-card.routes').createCoachSchoolCardRouter({
   levelStates: (userId) => TrainingRules.getLevelStates(userId),
   // bd-8sr958 (queue #320): a lesson whose damaged file the team is recovering shows on her card (recording_repair).
   recordingRepairOn: () => isFlagEnabled(supabase, RECORDING_REPAIR_KEY),
+  // bd-e6gbqj (queue #383): the regions whose principals count as teachers on the card (GB). List-only, fail-closed to none.
+  principalRegions: () => readPrincipalRegions(supabase),
 }));
 // bd-33wxxi.2: the principal app's school API — her OWN school's card, counts only (portal_principal_app; off → 404).
 router.use(require('./portal-principal.routes').createPrincipalRouter({
@@ -4493,6 +4496,15 @@ router.post('/classes', requirePortalAuth, async (req, res) => {
     if (data.error === 'unknown_shift') {
       return res.status(400).json({ success: false, error: 'Please choose a shift.' });
     }
+    if (data.error === 'section_required') {
+      // bd-3hvng.7 — this grade already has several sections; a blank one would fork it.
+      return res.status(400).json({
+        success: false,
+        code: 'section_required',
+        sections: Array.isArray(data.sections) ? data.sections : [],
+        error: 'This class already has sections at your school. Please choose your section.',
+      });
+    }
 
     console.error('portal/classes create: bot returned failure', { status: botRes.status, data });
     return res.status(502).json({ success: false, error: 'Could not save the class. Please try again.' });
@@ -5544,6 +5556,8 @@ function _reportImageRawUrl(session) {
 
 // bd-s42dye.1 — defined in lib/media-url.js so the Training Library presigns the same way.
 const { resolveMediaUrl: _resolveMediaUrl, isPdfSourceUrl: _isPdfSourceUrl } = require('../lib/media-url');
+// bd-lbqlym (#425) — adaptive-bitrate (HLS) training videos, per-video switch app_settings.training_video_abr.
+const { abrFieldsFor: _abrFieldsFor, createFileHandler: _createAbrFileHandler } = require('../lib/training-abr');
 
 /**
  * bd-2480 — the level gate, answered by the bot.
@@ -5870,6 +5884,10 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
       _resolveMediaUrl(pdfSource, 3600),
     ]);
 
+    // bd-lbqlym — HLS + a 360p fallback, ONLY when app_settings.training_video_abr names this module; {} otherwise,
+    // so the response is exactly what it was. The original video_url stays as the player's last fallback.
+    const abrFields = await _abrFieldsFor(supabase, m);
+
     // Whether this module has an active quiz — the frontend uses this to
     // decide between "complete via quiz" (quiz submit marks progress) and
     // the explicit "Mark complete" control for quiz-less modules. Only a
@@ -5889,6 +5907,7 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
         title: m.title,
         content_html: m.content_html || '',
         video_url: videoUrl,
+        ...abrFields,
         audio_url: audioUrl,
         pdf_url: pdfUrl,
         has_questions: (activeQuestions || []).length > 0,
@@ -5904,6 +5923,19 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
     res.status(500).json({ success: false, error: 'Failed to load module' });
   }
 });
+
+/**
+ * GET /api/portal/training/abr/:token/:file — the adaptive-bitrate playlists and media (bd-lbqlym, #425).
+ * NO login: a <video>/hls.js request carries no auth header, so the HMAC token minted by GET /training/module/:id is
+ * the gate (it names one folder under training/abr/ and expires). See lib/training-abr.js.
+ */
+router.get('/training/abr/:token/:file', _createAbrFileHandler({
+  r2: {
+    presignKey: (...a) => require('../services/r2.service').presignKey(...a),
+    getText: (...a) => require('../services/r2.service').getObjectText(...a),
+    openRange: (...a) => require('../services/r2.service').openRange(...a),
+  },
+}));
 
 /**
  * GET /api/portal/training/module/:id/attempts
@@ -8090,8 +8122,16 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
     // route read `scores.percentage`, absent from all 500 sampled production
     // sessions, so every percentage printed here was the `|| 0`. It also drops
     // the `|| 118` max, wrong for every FICO session.
-    const { points: overallMarks, maxPoints: maxMarks, percentage } =
-      getOverall(session.analysis_data);
+    // Queue #444 (bd-edo026): a teacher on the skill focus sees her one skill here, as in her WhatsApp report. forSession is
+    // null for everyone not named in app_settings.sd_focus (and on any failure), so every other response is unchanged.
+    const SdFocusPortal = require('../services/sd-focus-portal');
+    const sdFocus = await SdFocusPortal.forSession(supabase, userId, session);
+    const sdLanguage = (session.analysis_data && session.analysis_data.report_narrative && session.analysis_data.report_narrative._language)
+      || session.voice_debrief_language || session.transcript_language || 'en';
+    const sdView = sdFocus ? SdFocusPortal.focusView(session.analysis_data, sdFocus, sdLanguage === 'ur' ? 'ur' : 'en') : null;
+    const { points: overallMarks, maxPoints: maxMarks, percentage } = sdView
+      ? { points: sdView.overall.points, maxPoints: sdView.overall.max, percentage: sdView.overall.percentage }
+      : getOverall(session.analysis_data);
 
     // The score breakdown comes from the BOT, which dispatches five frameworks
     // through the same adapter that renders her WhatsApp report image. This
@@ -8108,7 +8148,7 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
       || session.voice_debrief_language || session.transcript_language || 'en';
     // bd-pni007 — an FDE visit: its own block; the FICO breakdown would draw 0% from an adapter that knows no obs612 id.
     const obs612 = TeacherObservation.isObservation(session) ? obs612Summary(session.analysis_data) : null;
-    const breakdown = obs612 ? null : await CoachingBreakdown.breakdown(session.analysis_data, reportLanguage);
+    const breakdown = obs612 ? null : (sdView ? sdView.breakdown : await CoachingBreakdown.breakdown(session.analysis_data, reportLanguage));
 
     // bd-z3cadk — a repeat recording, the original report's date, and "Last time we asked" (ICT IAB row 23).
     const extras = await reportExtras(session, reportLanguage === 'ur' ? 'ur' : 'en', async (id) => {
@@ -8121,15 +8161,15 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
     const videoRecommendation = await VideoRecoPortal.fieldFor(supabase, sessionId, userId, reportLanguage === 'ur' ? 'ur' : 'en');
 
     // Extract narrative arrays from analysis_data
-    const strengthsArray = session.analysis_data?.strengths?.map(s =>
+    const strengthsArray = sdView ? [] : session.analysis_data?.strengths?.map(s =>
       typeof s === 'string' ? s : s.title || s.analysis || 'Strength identified'
     ) || [];
 
-    const growthArray = session.analysis_data?.growth_opportunities?.map(g =>
+    const growthArray = sdView ? [] : session.analysis_data?.growth_opportunities?.map(g =>
       typeof g === 'string' ? g : g.area || g.rationale || 'Growth area identified'
     ) || [];
 
-    const recommendationsArray = session.analysis_data?.recommendations || [];
+    const recommendationsArray = sdView ? [] : (session.analysis_data?.recommendations || []);
 
     // Every artifact is presigned, through the same helper the training and
     // video endpoints already use. Coaching is the one that never got it: the
@@ -8224,7 +8264,10 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
 
         // bd-fmf24g.10: the report's written part (headline, moments, strength, horizon, the per-section
         // "why" lines) as the bot stored it when it rendered her report; null on a session that has none.
-        reportNarrative: narrativeView(session.analysis_data),
+        reportNarrative: sdView ? null : narrativeView(session.analysis_data),
+        // Queue #444 — present only for a teacher on the skill focus: the one skill her page is about, and the focused
+        // report's own words as stored. The key is absent for everyone else.
+        ...(sdView ? { focus: sdView.focus, focusReport: (session.analysis_data && session.analysis_data.sd_focus_report) || null } : {}),
         // bd-z3cadk — the same recording sent again (the bot reused the earlier report), the date of the report shown,
         // and the image's "Last time we asked" block.
         duplicate: extras.duplicate,
@@ -8254,11 +8297,11 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
             max_points: maxMarks,
             percentage
           },
-          executive_summary: session.analysis_data?.executive_summary || null,
+          executive_summary: sdView ? null : (session.analysis_data?.executive_summary || null),
           strengths: strengthsArray,
           growth_opportunities: growthArray,
           recommendations: recommendationsArray,
-          notable_moments: session.analysis_data?.notable_moments || [],
+          notable_moments: sdView ? [] : (session.analysis_data?.notable_moments || []),
           // `{ status: 'lp_absent' }` when she attached no plan — an honest
           // answer, not a gap. 'ok' on 56% of sessions.
           lp_fidelity: session.analysis_data?.lp_fidelity || null,
@@ -9736,6 +9779,7 @@ router.get('/config', async (req, res) => {
       observeLpFirstRaw,
       recordingRepairRaw,
       assessmentPageFit,
+      lp612UrduOpenRaw,
     ] = await Promise.all([
       isAssessmentGeneratorEnabled(supabase),
       isPortalAssessmentEditingEnabled(supabase),
@@ -9812,6 +9856,8 @@ router.get('/config', async (req, res) => {
       isFlagEnabled(supabase, RECORDING_REPAIR_KEY),
       // bd-nr8mrm.4 — the Pages box on a new paper; the same app-wide switch the bot's build reads.
       isFlagEnabled(supabase, ASSESSMENT_PAGE_FIT_KEY),
+      // bd-zrdvmi.108 — the Grade 6-12 lesson page's "In Urdu" button; per user, fail-closed.
+      isFlagEnabledForUser(supabase, 'portal_lp612_urdu_open', userId),
     ]);
     // bd-w0zbbe (production 16 Nov): a principal saw "Record your Teacher's Lesson" (portal_coach_observation and
     // portal_coach_v2 are true for everyone) while the API admits a principal only on the principal app, so every
@@ -9883,6 +9929,8 @@ router.get('/config', async (req, res) => {
         observeLpFirst: observeLpFirstRaw === true && lessonPlanOpen === true,
         // bd-q261rec (queue #261) — the recording is sent in pieces that resume after a drop (portal_upload_pieces).
         uploadPieces,
+        // bd-zrdvmi.108 — a Grade 6-12 plan can be opened in Urdu from its lesson page (portal_lp612_urdu_open).
+        lp612UrduOpen: lp612UrduOpenRaw === true,
       },
     });
   } catch (error) {
@@ -9930,6 +9978,7 @@ router.get('/config', async (req, res) => {
         recordingRepair: false,
         observeLpFirst: false,
         uploadPieces: false,
+        lp612UrduOpen: false,
         assessmentPageFit: false,
       },
       roleSwitchRoles: [],
