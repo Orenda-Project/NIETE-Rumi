@@ -200,7 +200,12 @@ const JOBS = {
     env: 'LP612_EDIT_INTENT_MODEL', default: 'openai/gpt-6-luna',
     site: 'shared/services/lp612-edit-intent.service.js',
   },
-  'lp.extractText': { env: null, default: 'gpt-4o-mini', site: 'workers/lesson-plan-extraction.worker.js' },
+  // bd-lk7e3f.32.13.4 (v101): OpenAI retires gpt-4o-mini on 14 Jan 2027. On 24 real uploaded plans, gpt-6-luna with the
+  // call's limit raised to 4,000 (it reasons first; at 1,200 it was cut off on 20 of 24) passed T1-T4 and T6 but missed
+  // T5, word overlap with production's own gpt-4o-mini parse (0.41 against 0.67), and the blind read was inconclusive;
+  // after unblinding, the cited omissions that held were 1 for luna against 27 for gpt-4o-mini. Moved with those bars
+  // written down (the user, 11 Dec 2026: "all nine"). Its call gives it the room (the site).
+  'lp.extractText': { env: null, default: 'gpt-6-luna', site: 'workers/lesson-plan-extraction.worker.js' },
   // These two ran getDefaultModel(), i.e. the platform default: `default: null` keeps exactly that.
   'attendance.voiceExtract': { env: null, default: null, site: 'shared/services/voice-attendance.service.js' },
   'training.capstoneScore': { env: null, default: null, site: 'shared/services/training/capstone-delivery.service.js' },

@@ -138,7 +138,9 @@ const TODAY = {
   'chat.completion': () => 'gpt-4o-mini',
   'lang.detect': () => 'gpt-5.4-mini', // bd-lk7e3f.32.1
   'lp.editIntent': () => process.env.LP612_EDIT_INTENT_MODEL || 'openai/gpt-6-luna',
-  'lp.extractText': () => 'gpt-4o-mini',
+  // bd-lk7e3f.32.13.4: off gpt-4o-mini before its 14 Jan 2027 retirement, with v101's missed bars written down
+  // (tests/llm/lp-extract-text-luna-bd-lk7e3f.32.13.4.test.js).
+  'lp.extractText': () => 'gpt-6-luna',
   'attendance.voiceExtract': () => process.env.LLM_MODEL || 'openai/gpt-4o',
   'training.capstoneScore': () => process.env.LLM_MODEL || 'openai/gpt-4o',
   'helper.capabilityDetect': () => 'gpt-6-luna',
