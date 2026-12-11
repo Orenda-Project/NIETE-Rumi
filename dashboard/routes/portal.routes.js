@@ -2510,6 +2510,11 @@ router.use(require('./coach-school-card.routes').createCoachSchoolCardRouter({
   // bd-e6gbqj (queue #383): the regions whose principals count as teachers on the card (GB). List-only, fail-closed to none.
   principalRegions: () => readPrincipalRegions(supabase),
 }));
+// bd-jphyet (queue #474): the pre-visit brief on the coach's visit page (the WhatsApp Flow's BRIEF, built by the bot).
+router.use(require('./coach-brief.routes').createCoachBriefRouter({
+  guards: coachV2,
+  brief: (args) => require('../services/visit-brief.client').getBrief(args),
+}));
 // bd-33wxxi.2: the principal app's school API — her OWN school's card, counts only (portal_principal_app; off → 404).
 router.use(require('./portal-principal.routes').createPrincipalRouter({
   guards: [requirePortalAuth],

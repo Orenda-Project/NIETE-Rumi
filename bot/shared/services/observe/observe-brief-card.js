@@ -100,6 +100,14 @@ const BRIEF_STRINGS = {
     sw: 'Huu ni mwongozo wa kusaidia ziara yako — si daraja wala orodha ya ushindani.',
     ar: 'هذا إرشاد لدعم زيارتك — وليس درجة أو ترتيباً.',
   },
+  // bd-jphyet: the focus line, FOCUS PATH ONLY (never built without a focus). {skill} {date} are filled by focusLine().
+  focus_working_since: {
+    en: 'Working on {skill} since {date}', ur: '{date} سے {skill} پر کام جاری ہے',
+    sw: 'Anafanyia kazi {skill} tangu {date}', ar: 'يعمل على {skill} منذ {date}',
+  },
+  focus_working: {
+    en: 'Working on {skill}', ur: '{skill} پر کام جاری ہے', sw: 'Anafanyia kazi {skill}', ar: 'يعمل على {skill}',
+  },
   first_visit: {
     en: 'First visit with this teacher on Rumi. Start by getting to know the class — say hello, watch a lesson, and use the moves above to open the conversation.',
     ur: 'رومی پر اس استاد کے ساتھ پہلا دورہ۔ کلاس کو جاننے سے آغاز کریں — سلام کریں، ایک سبق دیکھیں، اور بات چیت شروع کرنے کے لیے اوپر دیے گئے طریقے استعمال کریں۔',
@@ -139,6 +147,25 @@ function bandKeyOf(pt) {
   return 'developing';
 }
 
+const KARACHI = 'Asia/Karachi';
+const LOCALE = { en: 'en-GB', ur: 'ur-PK', sw: 'sw-TZ', ar: 'ar' };
+
+/** "9 Dec" — the day and month in Pakistan time, in the brief's language. '' when the date is missing or unreadable. */
+function shortDay(iso, lang) {
+  const d = new Date(String(iso || '').length === 10 ? `${iso}T12:00:00Z` : iso);
+  if (!iso || Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat(LOCALE[lang] || 'en-GB', { day: 'numeric', month: 'short', timeZone: KARACHI }).format(d);
+}
+
+/** bd-jphyet — "Working on <Skill> since <Date>"; '' without a focus. The skill name is already in the right language. */
+function focusLine(focus, lang) {
+  if (!focus || !focus.skillName) return '';
+  const name = (lang === 'ur' && focus.skillNameUr) || focus.skillName;
+  const date = shortDay(focus.since, lang);
+  const key = date ? 'focus_working_since' : 'focus_working';
+  return s(key, lang).replace('{skill}', String(name)).replace('{date}', date);
+}
+
 /**
  * @param {Object} args
  * @param {Object} args.teacher   { teacher_name/name, school_name, preferred_language, grade }
@@ -148,9 +175,11 @@ function bandKeyOf(pt) {
  * @param {Array}  [args.moves]    [{areaKey,text}] from observe-support-moves (or opening tips)
  * @param {boolean} [args.noData]  FIX-3: no AI-coaching history — render the honest
  *   opening-tips variant (no asserted strength/growth/area), first-visit trend copy.
+ * @param {{skillName:string, since:string|null}} [args.focus] bd-jphyet: a teacher on the Skills Development focus →
+ *   `focus_text` "Working on <Skill> since <Date>". Null/absent (every Flow call, every other teacher) → '' and nothing else changes.
  * @returns {Object} pure view model with native-text fields (never throws)
  */
-function buildBriefViewModel({ teacher = {}, trend = [], strength = null, growth = null, moves = [], noData = false } = {}) {
+function buildBriefViewModel({ teacher = {}, trend = [], strength = null, growth = null, moves = [], noData = false, focus = null } = {}) {
   const lang = resolveLang(teacher);
   const rtl = lang === 'ur' || lang === 'ar';
   const points = Array.isArray(trend) ? trend : [];
@@ -202,6 +231,7 @@ function buildBriefViewModel({ teacher = {}, trend = [], strength = null, growth
     moves_intro: s('moves_intro', lang),
     moves_text,
     trend_text,
+    focus_text: focusLine(focus, lang),
     debrief_reminder: s('debrief_reminder', lang),
     // ALWAYS present (test + invariant): guidance, not a grade.
     guidance_text: s('guidance_footnote', lang),
