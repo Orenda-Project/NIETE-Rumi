@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/core/schema/stryker-schema.json",
+  "testRunner": "jest",
+  "mutate": [
+    "bot/shared/services/assessment/fln-set-check.js",
+    "bot/shared/services/assessment/fln-set-check.rules.js",
+    "bot/shared/services/assessment/fln-set-check.urdu.js"
+  ],
+  "ignorePatterns": [
+    "/*",
+    "!/bot",
+    "/bot/*",
+    "!/bot/scripts",
+    "/bot/scripts/*",
+    "!/bot/package.json",
+    "!/bot/shared",
+    "!/bot/shared/data/fln-placement",
+    "!/bot/tests",
+    "/bot/tests/*",
+    "!/bot/tests/setup-loopback.js",
+    "!/tests",
+    "/tests/*",
+    "!/tests/assessment",
+    "/tests/assessment/*",
+    "!/tests/assessment/helpers",
+    "!/tests/assessment/fln-*.test.js",
+    "!/tests/__mocks__",
+    "!/tests/jest.config.js",
+    "!/tests/setup.js",
+    "!/package.json",
+    "!/infrastructure",
+    "/infrastructure/*",
+    "!/infrastructure/supabase",
+    "/infrastructure/supabase/*",
+    "!/infrastructure/supabase/migrations",
+    "!/bot/vendor",
+    "!/docs",
+    "/docs/*",
+    "!/docs/flows"
+  ],
+  "jest": {
+    "projectType": "custom",
+    "configFile": "tests/jest.config.js",
+    "config": {
+      "testMatch": [
+        "<rootDir>/tests/assessment/fln-*.test.js"
+      ]
+    },
+    "enableFindRelatedTests": false
+  },
+  "coverageAnalysis": "perTest",
+  "reporters": [
+    "clear-text",
+    "progress"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 80
+  },
+  "tempDirName": ".stryker-tmp-fln",
+  "cleanTempDir": true
+}
