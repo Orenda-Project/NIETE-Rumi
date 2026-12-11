@@ -123,14 +123,13 @@ runs.T962 = async (page, ctx) => {
     const { T, rep, classId } = await started(page, ctx, ['Bilal Tariq', 'Bilal Ahmed', 'Sana Mir']);
     await page.goto(rep.url + '/round?lang=ur', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('ol.kids li', { timeout: WAIT });
-    const names = await page.$$eval('ol.kids li .nm', (els) => els.map((e) => {
-      const iso = e.querySelector('bdi') || e;
-      const dir = iso.getAttribute('dir') || getComputedStyle(iso).unicodeBidi;
-      return { text: e.innerText.trim(), isolate: iso.tagName === 'BDI' || /isolate|plaintext/.test(getComputedStyle(iso).unicodeBidi), dir };
-    }));
-    const bilals = names.filter((n) => /^Bilal [TA]\.$/.test(n.text));
-    expect(bilals.length === 2, 'the two Bilals are not "Bilal T." and "Bilal A.": ' + JSON.stringify(names));
-    expect(bilals.every((n) => n.isolate), 'a name on the Urdu list is not an isolate (its full stop can jump sides): ' + JSON.stringify(bilals));
+    // each name a first-strong isolate: FSI (U+2068) … PDI (U+2069) around the whole name, its initial's full stop inside
+    const names = await page.$$eval('ol.kids li .nm', (els) => els.map((e) => e.textContent.trim()));
+    const whole = (n) => n.startsWith('\u2068') && n.endsWith('\u2069');
+    const bare = (n) => n.replace(/[\u2066-\u2069]/g, '');
+    const bilals = names.filter((n) => /^Bilal [TA]\.$/.test(bare(n)));
+    expect(bilals.length === 2, 'the two Bilals are not "Bilal T." and "Bilal A.": ' + JSON.stringify(names.map(bare)));
+    expect(bilals.every((n) => whole(n) && /\.\u2069$/.test(n)), 'a name on the Urdu list is not one isolate with its full stop inside: ' + JSON.stringify(bilals.map((n) => [...n].map((c) => c.charCodeAt(0).toString(16)).join(' '))));
     const count = await page.$eval('.count', (e) => e.innerText.trim()).catch(() => '');
     expect(/[۰-۹]/.test(count) && !/[0-9]/.test(count), 'the Urdu count is not in Urdu digits: ' + count);
     // a round turn served, the bot restarted, then finished: not counted
@@ -153,7 +152,7 @@ runs.T962 = async (page, ctx) => {
     const round = await lastRun(ctx, sid), mine = await lastRun(ctx, own.kid);
     expect(round && round.status === 'scored' && round.counted === 'false', 'the round turn across the restart was stored ' + JSON.stringify(round));
     expect(mine && mine.status === 'scored' && mine.counted === 'true' && mine.mode === 'check', 'the child\'s own check across the restart is not its record: ' + JSON.stringify(mine));
-    return { list: names.map((n) => n.text), count, roundTurnAcrossRestart: round, ownCheckAcrossRestart: mine };
+    return { list: names.map(bare), isolates: 'FSI…PDI', count, roundTurnAcrossRestart: round, ownCheckAcrossRestart: mine };
   } finally { await off(ctx); }
 };
 
@@ -230,8 +229,14 @@ runs.T839 = async (page, ctx) => {
     expect(g.items.length && g.items.every((t) => t.includes('Not sure? That\'s fine. Tap the arrow.')), 'an item lacks "Not sure? That\'s fine. Tap the arrow.": ' + JSON.stringify(g.items.slice(0, 2)));
     const rows = await L.rows(ctx, "select exercise, coalesce(via,''), coalesce(class_id::text,''), coalesce(mode,'') from web_quiz_challenge_runs where student_id = " + L.q(sid) + ' order by created_at');
     expect(rows.length && rows.every((r) => r[1] === 'class_round' && r[2] === classId && r[3] === 'class_round'), 'the runs stored for the child: ' + JSON.stringify(rows));
-    // the rest of the round games through the Challenge's API, then the teacher's list ticks the child
-    await TV.playRoundGames(page, ctx, tt).catch(() => null);
+    // the round's other game ("Missing number", when it is on) through the Challenge's API, every answer right
+    const m = await page.request.get(ctx.baseUrl + '/api/wq/ch/' + encodeURIComponent(tt) + '/missing?lang=en');
+    const mj = await m.json().catch(() => ({}));
+    let missing = 'not served (' + m.status() + ')';
+    if (m.status() === 200 && mj.ct) {
+      missing = (await page.request.post(ctx.baseUrl + '/api/wq/ch/result', { data: { ct: mj.ct, answers: mj.items.map((x, i) => ({ i, value: x.answer, ms: 2000, first_key_ms: 800, keys: String(x.answer).length })), ms: 2000 * mj.items.length } })).status();
+    }
+    await L.sleep(1500);
     const st = await stateOf(ctx, classId);
     const pos = st.order.find((p) => p.id === sid);
     expect(pos && pos.s === 'done', 'the child is not done once their round games are stored: ' + JSON.stringify(pos));
@@ -242,7 +247,7 @@ runs.T839 = async (page, ctx) => {
     expect(ticks.length === 1 && /Done ✓/.test(ticks[0]), 'the teacher\'s list does not tick the child "Done ✓": ' + JSON.stringify(ticks));
     const [ident] = await L.rows(ctx, "select coalesce(confirmed_by,''), (confirmed_at is not null)::text from child_identity where canonical_id = " + L.q(sid));
     expect(ident && ident[0] === 'class_round' && ident[1] === 'true', 'the child\'s identity is not confirmed by the class round: ' + JSON.stringify(ident || 'no child_identity row'));
-    return { offered, practiceBanner: g.practiceBanner, itemsSeen: g.items.length, runs: rows, position: pos.s, tick: ticks[0], identity: ident };
+    return { offered, practiceBanner: g.practiceBanner, itemsSeen: g.items.length, runs: rows, position: pos.s, missing, tick: ticks[0], identity: ident };
   } finally { await off(ctx); }
 };
 

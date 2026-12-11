@@ -227,6 +227,71 @@ runs.T945 = async (page, ctx) => withKeys(ctx, { quiz_teacher_home: true }, asyn
   return { englishFromUrduHome: last, urduFromEnglishHome: lastUr, noLanguage: none.trim().split('\n').pop().slice(0, 40), oneTap: text.trim().split('\n').pop().slice(0, 60) };
 });
 
+// @T968 — "quiz" on WhatsApp lists a Grade 1-5 plan the teacher READ in the teacher app this week (a niete_lp_opens row,
+// never delivered) with "From lesson plan", like a delivered one; its row's tap makes its quiz exactly as a delivered
+// plan's: the two picked from the same list, side by side (quiz source, how it was made, its path to sent).
+runs.T968 = async (page, ctx) => withKeys(ctx, { quiz_one_door: false, quiz_teacher_home: false }, async () => {
+  const phone = e164(base.DEMO.teacher);
+  const me = await uidOf(ctx, base.DEMO.teacher);
+  // two Grade 1-5 lessons that can take a quiz: a current lesson asset with its ingested slide script
+  const pairs = await L.rows(ctx, "select a.lesson_id, a.id, a.version_stamp, a.content_hash from niete_lp_assets a join niete_lp_asset_sources s on s.lesson_id = a.lesson_id and s.version_stamp = a.version_stamp and s.content_hash = a.content_hash "
+    + "where a.asset_kind = 'lesson' and coalesce(a.is_current, true) and a.lesson_id ~ '^grade_[1-5]_' and a.lesson_id !~ '^grade_[1-5]_urdu_ch[1-3]_' and a.lesson_id !~ 'islamiat' order by a.lesson_id limit 2");
+  if (pairs.length < 2) return { blocked: 'the run database has fewer than two Grade 1-5 lesson assets with an ingested slide script (niete_lp_asset_sources)' };
+  const [readRow, sentRow] = pairs;
+  await ctx.sql("delete from quizzes where teacher_id = " + L.q(me) + " and quiz_source = 'lp_v8'");
+  const openId = await L.one(ctx, "insert into niete_lp_opens (user_id, plan_kind, plan_ref, lang, source, opened_at) values (" + [L.q(me), "'k5'", L.q(readRow[0]), "'en'", "'viewer'", "now() - interval '1 hour'"].join(', ') + ') returning id');
+  const g = (id) => Number((/^grade_(\d)/.exec(id) || [])[1]);
+  await ctx.sql("insert into niete_lp_downloads (user_id, lesson_id, asset_id, version_stamp, content_hash, status, grade, created_at) values ("
+    + [L.q(me), L.q(sentRow[0]), L.q(sentRow[1]), L.q(sentRow[2]), L.q(sentRow[3]), "'sent'", String(g(sentRow[0])), "now() - interval '1 hour'"].join(', ') + ')');
+  const list = async () => {
+    for (const end = Date.now() + 60000; Date.now() < end;) {
+      const { last } = await base.mock(ctx, 'GET', '/outbox?to=' + phone);
+      await base.mock(ctx, 'POST', '/inject', { kind: 'text', from: phone, text: 'quiz' });
+      for (const until = Date.now() + 10000; Date.now() < until;) {
+        const { items } = await base.mock(ctx, 'GET', '/outbox?to=' + phone + '&after=' + last);
+        const it = (items || []).find((x) => x.interactive && x.interactive.type === 'list');
+        if (it) return it;
+        await L.sleep(500);
+      }
+    }
+    throw new Error('"quiz" brought no list');
+  };
+  const rowsOf = (it) => [].concat(...((it.interactive.action || {}).sections || []).map((s) => s.rows || []));
+  const it = await list();
+  const rows = rowsOf(it);
+  const readKey = 'lsn_lp_v8_' + openId;
+  const readListed = rows.find((r) => String(r.id).endsWith(readKey) || String(r.id).includes(openId));
+  const sentListed = rows.find((r) => r !== readListed && /From lesson plan/.test(r.description || '') && !String(r.id).includes(openId));
+  expect(readListed, 'the plan read in the app is not listed: ' + JSON.stringify(rows.map((r) => [r.id, r.title, r.description])));
+  expect(/From lesson plan/.test(readListed.description || ''), 'the app-read plan\'s row does not say "From lesson plan": ' + JSON.stringify(readListed));
+  expect(sentListed, 'the delivered plan is not listed beside it: ' + JSON.stringify(rows.map((r) => [r.id, r.title, r.description])));
+  // each row tapped; each quiz followed to the end of its making
+  const made = async (row, lessonId) => {
+    const { last } = await base.mock(ctx, 'GET', '/outbox?to=' + phone);
+    await base.mock(ctx, 'POST', '/inject', { kind: 'list', from: phone, id: row.id, title: row.title });
+    const qid = await (async () => { for (const end = Date.now() + 30000; Date.now() < end;) { const q = await L.one(ctx, "select id from quizzes where teacher_id = " + L.q(me) + " and quiz_source = 'lp_v8' and meta::text like " + L.q('%' + lessonId + '%') + ' order by created_at desc limit 1'); if (q) return q; await L.sleep(1000); } return null; })();
+    expect(qid, 'the tap on "' + row.title + '" made no quiz');
+    let r = null;
+    for (const end = Date.now() + 240000; Date.now() < end;) {
+      // a language question first: answered with the first button, as a teacher would
+      const { items } = await base.mock(ctx, 'GET', '/outbox?to=' + phone + '&after=' + last);
+      const ask = (items || []).find((x) => x.interactive && x.interactive.type === 'button' && !x._answered);
+      if (ask) { ask._answered = true; const b = ask.interactive.action.buttons[0].reply; await base.mock(ctx, 'POST', '/inject', { kind: 'button', from: phone, id: b.id, title: b.title }); }
+      const [[status, src, how]] = await L.rows(ctx, "select status, quiz_source, coalesce(meta->>'source','') from quizzes where id = " + L.q(qid));
+      r = { status, src, how };
+      if (['sent', 'failed', 'skipped'].includes(status)) break;
+      await L.sleep(3000);
+    }
+    return r;
+  };
+  const viaRead = await made(readListed, readRow[0]);
+  const viaSent = await made(sentListed, sentRow[0]);
+  expect(viaRead.src === 'lp_v8' && viaRead.src === viaSent.src && viaRead.how === viaSent.how && viaRead.status === viaSent.status,
+    'the app-read plan\'s quiz is not made as the delivered one\'s: ' + JSON.stringify({ read: viaRead, delivered: viaSent }));
+  expect(viaRead.status === 'sent', 'the quiz was not made: ' + JSON.stringify(viaRead));
+  return { listed: { read: [readListed.title, readListed.description], delivered: [sentListed.title, sentListed.description] }, read: viaRead, delivered: viaSent };
+});
+
 // @T976 — the one-lesson page opened for a lesson PLAN (?lesson=lsn_lp_v8_<delivery id>) names it under "Quiz from this
 // lesson", as the K-5 catalog names it, in the boot the page arrives with. Another teacher's lesson, one under religious review
 // (Islamiyat) and a name read slower than the page's 400 ms wait (the delivery table held by a lock from a second session)
