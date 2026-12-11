@@ -1,2 +1,3 @@
 {"ts":"2026-12-11T13:00:01Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"71c589f76803","branch":"promo/fln-picker-main","user":""}
 {"ts":"2026-12-11T13:00:01Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"71c589f76803","branch":"promo/fln-picker-main","user":""}
+{"ts":"2026-12-11T13:02:46Z","hook":"pre-push","event":"switch-soft","switch":"QA_HOOKS_SOFT","detail":"origin","sha":"71c589f76803","branch":"promo/fln-picker-main","user":""}
