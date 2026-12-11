@@ -248,6 +248,22 @@ describe('SCHOOL_PICK / BROWSE_SCHOOLS answers', () => {
 describe('ADD_SCHOOL: the hard duplicate gate, then create', () => {
   const add = (extra = {}) => send('ADD_SCHOOL', { school_name: 'Al Huda School', area: 'r:Nilore', emis: '', nfe: 'no', form_rev: '7', ...extra });
 
+  test('a TEST number is gated, searched and shown the schools other test numbers added; a real teacher is not', async () => {
+    await first(); await step2({ not_listed: true });
+    await add();
+    expect(mockCreate.checkDuplicate.mock.calls.pop()[0]).toMatchObject({ includeTest: false });
+
+    mockUsers.set(UID, { ...mockUsers.get(UID), is_test_user: true });
+    mockRedisStore.clear();
+    await first(); await step2({ not_listed: true });
+    await add();
+    expect(mockCreate.checkDuplicate.mock.calls.pop()[0]).toMatchObject({ includeTest: true });
+    await send('ROLE_SCHOOL', { role: 'teacher', school_query: 'noor', area: 'r:Nilore', not_listed: false, form_rev: '7' });
+    expect(mockSearch.searchSchoolsInArea.mock.calls.pop()[1]).toMatchObject({ includeTest: true });
+    await send('SCHOOL_PICK', { school_id: NOOR.id, form_rev: '7' });
+    expect(mockSearch.findPickableSchool.mock.calls.pop()[1]).toMatchObject({ includeTest: true });
+  });
+
   test('no duplicate → the school is created (author, type, no flag), written to her row, then TEACHING', async () => {
     await first(); await step2({ not_listed: true });
     const r = await add({ nfe: 'yes' });
