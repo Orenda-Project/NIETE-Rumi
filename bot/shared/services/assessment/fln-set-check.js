@@ -16,6 +16,8 @@ const WORDLIST_SIZE = { ur: [44, 36], en: [40, 40] };
 const MATHS_BANDS = [[0, 4], [5, 6], [7, 8], [9, 10]];
 const RUNG_NAME = /\bR[1-4]\b|\brungs?\b|\bladder\b/i;
 const URDU_LETTER = /[ء-يٮ-ۓ]/;
+// One script per round: no Latin in an Urdu round, no Urdu in an English one (bd-zf49au.9).
+const mixedScript = (f, lang) => isStr(f) && (lang === 'ur' ? /[A-Za-z]/.test(f) : URDU_LETTER.test(f));
 
 const isStr = (s) => typeof s === 'string' && s.trim().length > 0;
 const words = (s) => String(s).split(/\s+/).filter(Boolean);
@@ -67,6 +69,7 @@ function taskProblems(c, t, where, lang) {
     if (c.rung === 'R2' && it.tol !== (words(it.ask).length <= 7 ? 1 : 2)) out.push(`${w} tol-wrong:${it.tol}`);
     if (it.kind === 'aspirate' && lang === 'ur' && !U.isAspirate(it.ask)) out.push(`${w} aspirate-not-letter-plus-do-chashmi:${it.ask}`);
     for (const f of [it.ask, it.answer, ...(it.accept || [])]) if (isStr(f)) out.push(...textProblems(f, c.rung, lang).map((x) => `${w} ${x}`));
+    if ([it.ask, ...(lang === 'ur' ? [] : [it.answer]), ...(it.accept || [])].some((f) => mixedScript(f, lang))) out.push(`${w} round-mixed-script`);
   });
   if (c.rung === 'R1') {
     if (c.q_n !== items.length) p('q_n-not-items');
@@ -76,6 +79,7 @@ function taskProblems(c, t, where, lang) {
     if (n !== words(c.script || '').length) p(`n-not-script-words:${n}`);
   } else if (n !== items.length) p(`n-not-items:${n}/${items.length}`);
   if (isStr(c.script)) out.push(...textProblems(c.script, c.rung, lang).map((x) => `${where} script ${x}`));
+  if (mixedScript(c.script, lang)) out.push(`${where} script round-mixed-script`);
   return out;
 }
 

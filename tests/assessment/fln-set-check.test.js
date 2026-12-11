@@ -112,6 +112,25 @@ describe('placement forms: Urdu text rules reach the data', () => {
   test('English sets are not held to the Urdu rules', () => { const s = litSet('en', 'G3'); contentOf(s, 't3').items[0].ask = 'ملک'; expect(has(lit(s, 'en', 'G3'), 'homograph')).toBe(false); });
 });
 
+describe('placement forms: one script per round (bd-zf49au.9)', () => {
+  test.each([
+    ['Latin in an Urdu script', (s) => { contentOf(s, 't1').script += ' (Graduate)'; }],
+    ['Latin in an Urdu ask', (s) => { contentOf(s, 't2').items[0].ask = 'علی book پڑھتا ہے'; }],
+    ['Latin in an Urdu accept', (s) => { contentOf(s, 't1').items[0].accept.push('ball'); }],
+  ])('%s', (_n, mutate) => { const s = clone(litSet()); mutate(s); expect(has(lit(s), 'round-mixed-script')).toBe(true); });
+  test.each([
+    ['Urdu in an English ask', (s) => { contentOf(s, 't3').items[0].ask = 'گیند'; }],
+    ['Urdu in an English answer', (s) => { contentOf(s, 't3').items[0].answer = 'گیند'; }],
+    ['Urdu in an English script', (s) => { contentOf(s, 't1').script += ' گیند'; }],
+  ])('%s', (_n, mutate) => { const s = clone(litSet('en', 'G3')); mutate(s); expect(has(lit(s, 'en', 'G3'), 'round-mixed-script')).toBe(true); });
+  test('clean sets pass, and the English oral title and note stay exempt', () => {
+    expect(lit(litSet())).toEqual([]);
+    const s = litSet(); oralOf(s).note_en = 'Teacher note'; oralOf(s).title_en = 'Oral reading';
+    expect(has(lit(s), 'round-mixed-script')).toBe(false);
+    expect(lit(litSet('en', 'G3'), 'en', 'G3')).toEqual([]);
+  });
+});
+
 describe('practice files and word lists', () => {
   const pieces = () => ['R1', 'R2', 'R3', 'R4'].flatMap((r, i) => [1, 2].map((k) => ({ id: `ur-g1-2-p-${r}-${k}`, rung: r, group: ['Green', 'Blue', 'Yellow', 'Orange'][i], title: 'کہانی', teacher_note: 'note', child_text: `بچہ ${k} کتاب پڑھتا ہے`, questions: [{ ask: 'کون پڑھتا ہے؟', answer: 'بچہ' }], review: { checked_by: '', date: '', open: [] } })));
   const prac = (p) => ({ version: 'fln-v1', lang: 'ur', band: 'G1-2', pieces: p, review: { checked_by: '', date: '' } });
