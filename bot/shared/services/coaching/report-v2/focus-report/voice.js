@@ -13,7 +13,7 @@ const { urduScriptOnly } = require('../../urdu-script-only');
 // The live voice's grounding check (coaching/voice-grounding) is used when this branch has it; on a branch that does not
 // (staging and main until it is promoted) the same four sections are parsed and joined here, with no check.
 function loadGrounding() {
-  try { return require('../../voice-grounding'); } catch (_) { /* not on this branch */ }
+  try { return require('../../voice-grounding'); /* optional-require: absent on staging and main; the catch below parses the sections itself */ } catch (_) { /* not on this branch */ }
   const KEYS = ['greeting', 'strength', 'growth', 'closing'];
   return {
     parseSections(reply) {
