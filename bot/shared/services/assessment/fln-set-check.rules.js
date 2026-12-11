@@ -11,6 +11,8 @@
  *                        Also two bare numbers split only by spaces (bd-zf49au.9).
  *   r3ReuseProblems      an Urdu R3 word that also appears in the same form's R1 passage or R1/R2 items: the child
  *                        has just read it, so it no longer tests word reading (bd-zf49au.8).
+ *   r4CrossFormRunProblems no two forms of a band share a 4-letter R4 run, in any round: a child re-tested on
+ *                        the next form must not meet the same row (bd-zf49au.8).
  */
 const U = require('./fln-set-check.urdu');
 
@@ -114,6 +116,28 @@ function r4CrossFormPairProblems(sets) {
   return out;
 }
 
+/** No two forms of a band share a 4-letter R4 run, in any round: a child re-tested on the next form must not meet the same row (bd-zf49au.8). */
+function r4CrossFormRunProblems(sets) {
+  const runs = (s) => {
+    const c = s.examJson?._oral?.content?.find((x) => x.rung === 'R4');
+    const l = (c?.items || []).map((i) => i.ask);
+    const r = new Set();
+    for (let i = 3; i < l.length; i += 1) r.add(l.slice(i - 3, i + 1).join(' '));
+    return r;
+  };
+  const out = [];
+  for (let i = 0; i < sets.length; i += 1) {
+    for (let j = i + 1; j < sets.length; j += 1) {
+      const b = runs(sets[j]);
+      for (const k of runs(sets[i])) {
+        const p = `r4-forms-share-run:${sets[i].form},${sets[j].form}:${k}`;
+        if (b.has(k) && !out.includes(p)) out.push(p);
+      }
+    }
+  }
+  return out;
+}
+
 function r3ReuseProblems(content) {
   const seen = new Set();
   const add = (v) => [].concat(v || []).forEach((t) => String(t).match(/[\u0600-\u06FF]+/g)?.forEach((w) => seen.add(w)));
@@ -126,4 +150,4 @@ function r3ReuseProblems(content) {
   return r3 ? (r3.items || []).map((i) => i.ask).filter((w) => seen.has(w)).map((w) => `r3-word-in-form:${w}`) : [];
 }
 
-module.exports = { U2_WORDS, r3ReuseProblems, r4PairProblems, r4GridProblems, r4CrossFormPairProblems, practiceR4Problems, mathsIsolateProblems };
+module.exports = { U2_WORDS, r3ReuseProblems, r4PairProblems, r4GridProblems, r4CrossFormPairProblems, r4CrossFormRunProblems, practiceR4Problems, mathsIsolateProblems };

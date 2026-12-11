@@ -166,6 +166,21 @@ describe('R4: parallel forms in one round share no reading-order pair (bd-zf49au
   });
 });
 
+describe('R4: no two forms of a band share a 4-letter run, any round (bd-zf49au.8)', () => {
+  const withRow = (form, row) => { const s = litSet({ form }); s.examJson._oral.content[3].items = row.map((ask) => ({ ask })); return s; };
+  test('B and C sharing a 4-letter run across rounds flag', () => {
+    expect(R.r4CrossFormRunProblems([withRow('B', ['د', 'چھ', 'ڑھ', 'بھ', 'کھ']), withRow('C', ['م', 'چھ', 'ڑھ', 'بھ', 'کھ'])])).toEqual(['r4-forms-share-run:B,C:چھ ڑھ بھ کھ']);
+  });
+  test('a 3-letter overlap is clean', () => {
+    expect(R.r4CrossFormRunProblems([withRow('A', ['د', 'چھ', 'ڑھ', 'بھ']), withRow('C', ['م', 'چھ', 'ڑھ', 'بھ'])])).toEqual([]);
+  });
+  test('wired into checkFile for Urdu', () => {
+    const sets = [withRow('B', ['د', 'چھ', 'ڑھ', 'بھ', 'کھ']), withRow('C', ['م', 'چھ', 'ڑھ', 'بھ', 'کھ'])];
+    const probs = C.checkFile({ version: 'fln-v1', lang: 'ur', band: 'G1-2', sets });
+    expect(probs).toContain('file r4-forms-share-run:B,C:چھ ڑھ بھ کھ');
+  });
+});
+
 describe('R3: an Urdu word-reading item is not already in the same form (bd-zf49au.8)', () => {
   const setWith = (r3) => { const s = litSet({ form: 'A' }); s.examJson._oral.content[2].items = r3.map((ask) => ({ ask })); return s.examJson._oral.content; };
   test('a word from the R1 passage is flagged', () => {

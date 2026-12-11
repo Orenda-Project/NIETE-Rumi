@@ -225,6 +225,7 @@ function checkFile(file, ctx = {}) {
   else {
     out = sets(file, literacySetProblems, { lang: ctx.lang || file.lang, band: ctx.band || file.band });
     if ((ctx.lang || file.lang) === 'ur' && file.sets) out.push(...R.r4CrossFormPairProblems(file.sets).map((p) => `file ${p}`));
+    if ((ctx.lang || file.lang) === 'ur' && file.sets) out.push(...R.r4CrossFormRunProblems(file.sets).map((p) => `file ${p}`));
   }
   if (ctx.blocklist) {
     const texts = JSON.stringify(file).match(/"[^"]{6,}"/g) || [];
