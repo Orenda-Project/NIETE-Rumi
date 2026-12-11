@@ -58,6 +58,8 @@ export const OBSERVE_COPY = {
   keepVisit: 'Keep visit',
   teacher: 'Teacher',
   teacherProfile: 'Teacher profile',
+  /** bd-jphyet (queue #474): the pre-visit brief's heading on the visit page. The lines under it come from the bot, already in her language. */
+  beforeYouGoIn: 'Before you go in',
   hitl: 'Observations',
   dc: 'Digital Coaching',
   avgHitl: 'Coach score (avg.)',
@@ -280,6 +282,7 @@ export const OBSERVE_COPY_UR: Words<typeof OBSERVE_COPY> = {
   keepVisit: 'دورہ رہنے دیں',
   teacher: 'ٹیچر',
   teacherProfile: 'ٹیچر پروفائل',
+  beforeYouGoIn: 'جانے سے پہلے',
   hitl: 'مشاہدات',
   dc: 'ڈیجیٹل کوچنگ',
   avgHitl: 'کوچ اسکور (اوسط)',

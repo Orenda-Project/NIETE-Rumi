@@ -215,3 +215,29 @@ Feature: Coach app
     When she opens /portal/leader/observe/new
     Then /portal/leader/observe/new settles on /portal/coach
     And no page error or 5xx happened
+
+  @CPB01 @draft
+  Scenario: Coach app v2: the visit page shows the pre-visit brief before she records (bd-jphyet, queue #474)
+    Given the teacher app v2 is off and the coach app v2 is on
+    And demo coach 03000000901 is signed in and has a visit booked for today
+    When she opens that visit
+    Then "Before you go in" shows what is working, where her support helps most, the moves to watch and the band trend
+    And the brief shows bands and never a number
+    And "Start recording" is still on the page
+    And no page error or 5xx happened
+
+  @CPB02 @draft
+  Scenario: Coach app v2: for a teacher on the Skills Development focus the brief opens with the skill and the date
+    Given the teacher app v2 is off and the coach app v2 is on
+    And demo coach 03000000901 is signed in and her booked teacher is named in the sd_focus setting
+    When she opens that teacher's visit
+    Then the first line of "Before you go in" reads "Working on <Skill> since <Date>"
+    And another teacher's brief has no such line
+
+  @CPB03 @draft
+  Scenario: Coach app v2: a brief that cannot be loaded draws no card and the visit still works
+    Given the teacher app v2 is off and the coach app v2 is on
+    And demo coach 03000000901 is signed in and the bot's brief answers an error
+    When she opens a booked visit
+    Then there is no "Before you go in" card
+    And "Start recording" and "Upload recording" are on the page
