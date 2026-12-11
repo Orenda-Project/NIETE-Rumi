@@ -22,24 +22,31 @@ const supabase = require('../../config/supabase');
 const { logToFile } = require('../../utils/logger');
 const { cachedSwitch } = require('../settings/switch-cache');
 
+const tde = require('./tde-gate');
 const { KEY, TTL_MS, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, norm, parseFocusMap, isCoachVisit } = require('./focus-parse');
 
 const cache = cachedSwitch({
   ttlMs: TTL_MS,
   off: () => new Map(),
   read: async () => {
-    const { data, error } = await supabase.from('app_settings').select('key,value').eq('key', KEY);
+    const { data, error } = await supabase.from('app_settings').select('key,value,created_at').eq('key', KEY);
     if (error) throw new Error(error.message || 'app_settings read failed');
     const row = (data || []).find((r) => r && r.key === KEY);
-    return parseFocusMap(row ? row.value : null);
+    return parseFocusMap(row ? row.value : null, { rowDate: row ? row.created_at : null });
   },
   log: (err) => logToFile('sd focus switch: settings lookup failed — treating as no focus', { error: err.message }, 'error'),
 });
 
-/** The focus a teacher is on ({indicator, reportVersion, debriefVersion}), or null: no row, not on it, or any failure. */
+/**
+ * The focus a teacher is on ({indicator, reportVersion, debriefVersion[, since, sinceSource]}), or null: no row, not on it,
+ * or any failure. Queue #382: a teacher enrolled in the Teacher Development Engine (tde_live on) gets TDE's focus instead
+ * (tde-gate.js; a skill with no or several indicators is refused = null); everyone else takes the sd_focus path below.
+ */
 async function focusFor(userId) {
   if (!userId) return null;
   try {
+    const fromTde = await tde.lookup(userId);
+    if (fromTde !== undefined) return fromTde;
     const map = await cache.get();
     return (map && map.get(norm(String(userId)))) || null;
   } catch (_) {
@@ -68,5 +75,5 @@ async function focusForCoachVisit(userId, analysis) {
 
 module.exports = {
   KEY, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, parseFocusMap, focusFor, focusForAnalysis, focusForCoachVisit,
-  _cache: cache,
+  tde, _cache: cache,
 };

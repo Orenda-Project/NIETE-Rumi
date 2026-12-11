@@ -11,7 +11,7 @@ import type { ReadingAssessment, ReadingAssessmentDetail, ReadingStats } from '.
 import type { MyAnalyticsResponse, ClassesResponse, CreateClassPayload, CreateClassResponse, RosterStudent, AddStudentsResponse, CoachingProgress } from '../types/portal';
 import type { AnalyticsScope, CoachingAnalyticsResponse, SchoolsAnalyticsResponse } from '../types/portal';
 import type { LpBand, LpEngagementResponse } from '../types/portal';
-import type { CoachHomeData, CoachScheduleData, TeamData, PeopleData, SchoolData, TeacherData, VisitData, ReportsData, ObservationReport, SchoolHit, TeacherPlan } from '../coach/types';
+import type { CoachHomeData, CoachScheduleData, TeamData, PeopleData, SchoolData, TeacherData, VisitData, ReportsData, ObservationReport, SchoolHit, TeacherPlan, VisitBrief } from '../coach/types';
 
 // On the web, frontend and backend share a domain, so a relative URL avoids
 // CORS and third-party cookies entirely. In the Capacitor app there is no
@@ -1634,6 +1634,11 @@ export const coach = {
   },
   getVisit: async (id: string): Promise<{ success: boolean } & VisitData> => {
     const response = await api.get(`/coach/visit/${encodeURIComponent(id)}`, { params: { today: coachDay() } });
+    return response.data;
+  },
+  /** bd-jphyet (queue #474) — the pre-visit brief for one teacher (the WhatsApp Flow's BRIEF, built by the bot). */
+  getBrief: async (teacherExtId: string, schoolExtId?: string | null): Promise<{ success: boolean; brief: VisitBrief }> => {
+    const response = await api.get('/coach/brief', { params: { teacher: teacherExtId, school: schoolExtId || '' } });
     return response.data;
   },
   /** bd-o15qnr.21 — what waits on her (Feedback Form, Debrief): the pending banner. */

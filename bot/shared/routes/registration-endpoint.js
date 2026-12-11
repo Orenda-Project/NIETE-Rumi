@@ -93,7 +93,10 @@ const REDIS_TTL = 3600; // 1 hour
 // registration-roles.js roleToWrite(): teacher or principal, and never over a coach or AEO an
 // admin set. An unknown/empty value → null (users.role is then left as it is).
 const { roleToWrite, formRole, isAdminRole } = require('../config/registration-roles');
-const { searchSchools, findPickableSchool } = require('../services/schools/school-search.service');
+const { searchSchools, findPickableSchool, searchSchoolsInArea, listSchoolsInArea } = require('../services/schools/school-search.service');
+// bd-d2bdah: add-your-school in the Flow (v7). Lazy, so importing this module stays side-effect free.
+const SchoolCreate = () => require('../services/schools/school-create.service');
+const SchoolCreateFlags = () => require('../services/schools/school-create.flags');
 const { resolveUx, gradeLabelFor, subjectLabelFor } = require('../config/ux-strings');
 
 /** The bits of her row the form pre-fills from and guards on. null when it cannot be read. */
@@ -102,7 +105,7 @@ async function readUser(userId) {
   try {
     const supabase = require('../config/supabase');   // lazy: importing this module must stay side-effect-free
     const { data, error } = await supabase.from('users')
-      .select('id, name, role, preferred_language, language_locked, school_id, organization, grades_taught, subjects_taught')
+      .select('id, name, role, preferred_language, language_locked, school_id, organization, grades_taught, subjects_taught, phone_number, is_test_user')
       .eq('id', userId)
       .maybeSingle();
     if (error) {
@@ -252,6 +255,18 @@ async function handleRegistrationDataExchange(userId, screen, screenData, flowTo
 
   if (screen === 'SCHOOL_PICK') {
     return await handleSchoolPickSubmit(userId, screenData || {}, flowToken);
+  }
+
+  if (screen === 'BROWSE_SCHOOLS') {
+    return await handleBrowseSubmit(userId, screenData || {}, flowToken);
+  }
+
+  if (screen === 'ADD_SCHOOL') {
+    return await handleAddSchoolSubmit(userId, screenData || {}, flowToken);
+  }
+
+  if (screen === 'DUP_CHECK') {
+    return await handleDupCheckSubmit(userId, screenData || {}, flowToken);
   }
 
   if (screen === 'IS_THIS_YOU') {
@@ -588,14 +603,21 @@ async function handleRegistrationBack(userId, screen, flowToken) {
   // v5 screens step back to the screen before them, with that screen's declared data.
   // (The v5 Flow sets no refresh_on_back, so the client normally goes back on its own; this is
   // the answer if a BACK ever reaches the endpoint.)
-  if (screen === 'ROLE_SCHOOL' || screen === 'SCHOOL_PICK' || screen === 'IS_THIS_YOU' || screen === 'TEACHING') {
+  if (['ROLE_SCHOOL', 'SCHOOL_PICK', 'IS_THIS_YOU', 'TEACHING', 'BROWSE_SCHOOLS', 'ADD_SCHOOL', 'DUP_CHECK'].includes(screen)) {
     const stored = await getRegData(flowToken);
     const user = await readUser(userId);
     const language = await screenLanguage(stored, user);
     if (screen === 'ROLE_SCHOOL') {
       return { screen: 'PERSONAL_INFO', data: v5PersonalInfoData(user, language) };
     }
-    if (screen === 'SCHOOL_PICK') return roleSchoolResponse(userId, user, language);
+    // bd-d2bdah: the v7 screens all step back to the one that asked the role and area.
+    if (screen === 'SCHOOL_PICK' || screen === 'BROWSE_SCHOOLS' || screen === 'ADD_SCHOOL' || screen === 'DUP_CHECK') {
+      return roleSchoolResponse(userId, user, language, stored);
+    }
+    if (stored.create === true) {
+      const area = await areaFrom(stored.area);
+      if (area) return schoolPickResponseV7(userId, user, language, stored.school_query || '', area);
+    }
     return schoolPickResponse(userId, user, language, stored.school_query || '');
   }
 
@@ -617,6 +639,11 @@ async function handleRegistrationBack(userId, screen, flowToken) {
 const SCHOOL_RESULTS = 10;
 const NONE = 'none';
 const FORM_REV = '6';                          // v6 sends it from SCHOOL_PICK, IS_THIS_YOU and TEACHING
+const FORM_REV_V7 = '7';                       // v7 (bd-d2bdah) sends it from every screen after the first and is a superset of v6
+const isV6Plus = (rev) => rev === FORM_REV || rev === FORM_REV_V7;
+const BROWSE = 'browse';                       // SCHOOL_PICK answer: "all schools in {area}"
+const ADD = 'add';                             // SCHOOL_PICK / BROWSE_SCHOOLS answer: "none of these — add my school"
+const BROWSE_MAX = 198;                        // a Flow dropdown holds 200 options: the list, plus the "add" row, plus room
 const ITU_ANSWERS = ['yes', 'no', 'not_sure'];
 const IsThisYou = () => require('../services/identity/is-this-you');   // lazy: importing stays side-effect free
 
@@ -661,20 +688,23 @@ function roleOptions(language) {
  * name, the sector and the EMIS. School names are Latin, so the description is safe from the
  * Urdu-script list-chrome defect.
  */
-function schoolOption(s) {
+function schoolOption(s, language) {
   const short = String(s.name).replace(/\(\s*[ivxlc]+\s*-\s*[ivxlc]+\s*\)/gi, ' ').replace(/\s+/g, ' ').trim() || s.name;
+  // bd-d2bdah: a school a teacher added says so, in her language (only when the caller passes one: v6 rows never do).
+  const added = language && isTeacherCreated(s) ? ux('regFormTeacherAdded', language) : null;
   return {
     id: String(s.id),
     title: cut(short, 30),
-    description: cut([s.name, s.region, s.emis ? `EMIS ${s.emis}` : null].filter(Boolean).join(' · '), 300),
+    description: cut([s.name, s.region, s.emis ? `EMIS ${s.emis}` : null, added].filter(Boolean).join(' · '), 300),
   };
 }
+const isTeacherCreated = (s) => Boolean(s && (s.teacherCreated === true || s.source_system === 'teacher_created'));
 
 /**
  * The words a v5 screen shows, in her language. Exported so the caps test can measure every string
  * the endpoint can serve, in both languages, without standing up a Flow.
  */
-function screenCopy(screen, language, { query = '', name = '', count = 0, school = '', last2 = null, check = false } = {}) {
+function screenCopy(screen, language, { query = '', name = '', count = 0, school = '', last2 = null, check = false, area = '', typed = '', kind = 'similar', teacherCreated = false, v7 = false } = {}) {
   const lang = clampLanguage(language);
   if (screen === 'ROLE_SCHOOL') {
     return {
@@ -684,12 +714,58 @@ function screenCopy(screen, language, { query = '', name = '', count = 0, school
       t_search_help: ux('regFormSearchHelp', lang),
       t_search: ux('regFormSearchButton', lang),
       roles: roleOptions(lang),
+      // bd-d2bdah: only a v7 form declares these (roleSchoolResponse adds them for it).
+      ...(v7 ? { t_area_label: ux('regFormAreaLabel', lang), t_not_listed: ux('regFormNotListed', lang) } : {}),
+    };
+  }
+  if (screen === 'BROWSE_SCHOOLS') {
+    return {
+      t_heading: ux('regFormBrowseHeading', lang, { area: cut(area, 30) }),
+      t_note: ux('regFormPickAllNote', lang, { area: cut(area, 30) }),
+      t_pick_label: ux('regFormPickLabel', lang),
+      t_next: ux('regFormNext', lang),
+    };
+  }
+  if (screen === 'ADD_SCHOOL') {
+    return {
+      t_heading: ux('regFormAddHeading', lang),
+      t_name_label: ux('regFormNameLabel', lang),
+      t_area_label: ux('regFormAreaLabel', lang),
+      t_emis_label: ux('regFormEmisLabel', lang),
+      t_emis_help: ux('regFormEmisHelp', lang),
+      t_nfe_ask: ux('regFormNfeAsk', lang),
+      t_nfe_label: ux('regFormNfeLabel', lang),
+      t_add: ux('regFormAddButton', lang),
+      nfe_options: [
+        { id: 'yes', title: ux('regFormNfeYes', lang) },
+        { id: 'no', title: ux('regFormNfeNo', lang) },
+        { id: 'not_sure', title: ux('regFormNfeNotSure', lang) },
+      ],
+    };
+  }
+  if (screen === 'DUP_CHECK') {
+    const emis = kind === 'emis';
+    return {
+      t_heading: ux('regFormDupHeading', lang),
+      t_body: emis
+        ? ux('regFormDupBodyEmis', lang, { school: cut(school, 60), area: cut(area, 30) })
+        : ux('regFormDupBodySimilar', lang, {
+          typed: cut(typed, 60), area: cut(area, 30), school: cut(school, 60), by: teacherCreated ? ux('regFormDupBy', lang) : '',
+        }),
+      t_answer_label: ux('regFormItuLabel', lang),
+      t_next: ux('regFormContinue', lang),
+      dup_options: [
+        { id: 'same', title: ux('regFormDupSame', lang) },
+        { id: 'different', title: ux(emis ? 'regFormDupWrongEmis' : 'regFormDupDifferent', lang) },
+      ],
     };
   }
   if (screen === 'SCHOOL_PICK') {
     return {
       t_heading: ux('regFormPickHeading', lang),
-      t_note: ux(count > 0 ? 'regFormPickNote' : 'regFormPickNothing', lang, { query: cut(query, 40) }),
+      t_note: v7
+        ? ux(count > 0 ? 'regFormPickNoteV7' : 'regFormPickNothingV7', lang, { query: cut(query, 40), area: cut(area, 30) })
+        : ux(count > 0 ? 'regFormPickNote' : 'regFormPickNothing', lang, { query: cut(query, 40) }),
       t_pick_label: ux('regFormPickLabel', lang),
       t_next: ux('regFormNext', lang),
       none_option: [{ id: NONE, title: ux('regFormPickNone', lang) }],
@@ -741,9 +817,50 @@ async function screenLanguage(stored, user) {
   return clampLanguage((user && user.language_locked && user.preferred_language) || offerDefaultLanguage());
 }
 
-async function roleSchoolResponse(userId, user, language) {
-  const current = user && user.school_id ? await findPickableSchool(user.school_id) : null;
-  const { roles, ...copy } = screenCopy('ROLE_SCHOOL', language);
+// A hidden Dropdown still needs a non-empty source: this is what a v7 form gets when the switch is off for her.
+const PLACEHOLDER_AREAS = [{ id: '-', title: '-' }];
+
+/** The switch for her phone, read once at the first screen and remembered in her state. Never throws. */
+async function createEnabledFor(user) {
+  try { return (await SchoolCreateFlags().enabledFor(user && user.phone_number)) === true; } catch (_) { return false; }
+}
+
+/** Has she joined a school through a colleague's invite? false on any read failure. */
+async function hasInviteJoin(userId) {
+  try { return (await require('../services/schools/school-invite.service').hasJoin(userId)) === true; } catch (_) { return false; }
+}
+
+/** An area from the phone, looked up (never trusted). null when it is not one of ours or the read fails. */
+async function areaFrom(id) {
+  try { return await SchoolCreate().areaById(id); } catch (_) { return null; }
+}
+
+const asBool = (v) => v === true || v === 'true' || v === 1 || v === '1';
+
+/**
+ * A test number (users.is_test_user) sees, and is duplicate-checked against, the schools other test numbers added: those
+ * rows are marked is_probable_test so no real teacher, dashboard or coach ever sees them, and the operator tests with such
+ * numbers. A real teacher passes false and never meets one.
+ */
+const testCohort = (user) => ({ includeTest: Boolean(user && user.is_test_user === true) });
+
+async function roleSchoolResponse(userId, user, language, stored = {}) {
+  const current = user && user.school_id ? await findPickableSchool(user.school_id, testCohort(user)) : null;
+  const rev7 = stored && stored.rev7 === true;
+  const create = rev7 && stored.create === true;
+  const { roles, ...copy } = screenCopy('ROLE_SCHOOL', language, { v7: rev7 });
+  let v7Data = {};
+  if (rev7) {
+    let areas = PLACEHOLDER_AREAS;
+    if (create) {
+      try { areas = await SchoolCreate().listAreas(); } catch (_) { areas = []; }
+      if (!areas.length) areas = PLACEHOLDER_AREAS;
+    }
+    v7Data = {
+      show_area: create, area_required: create, query_required: !create, areas,
+      ...(create && stored.area ? { init_area: String(stored.area) } : {}),
+    };
+  }
   return {
     screen: 'ROLE_SCHOOL',
     data: {
@@ -755,6 +872,7 @@ async function roleSchoolResponse(userId, user, language) {
       // A school already on her row is searched for her, so confirming it is one tap. An initial
       // value is SENT only when there is one — the shape production v4 already runs on.
       ...(current ? { init_query: current.name } : {}),
+      ...v7Data,
     },
   };
 }
@@ -782,8 +900,19 @@ async function handlePersonalInfoV5(userId, fullName, screenData, flowToken) {
     logToFile('⚠️ registration: language write threw', { userId, language, error: e.message }, 'warn');
   }
 
-  await storeRegData(flowToken, { v: 5, full_name: fullName, language, org_defaulted: orgDefaulted });
-  const response = await roleSchoolResponse(userId, user, language);
+  // bd-d2bdah: a v7 form is told, for this one sign-up, whether she may add her own school. Decided here, once, so the
+  // switch flipping half-way never changes the screens under her.
+  const rev7 = screenData.form_rev === FORM_REV_V7;
+  const create = rev7 ? await createEnabledFor(user) : false;
+  const state = { v: 5, full_name: fullName, language, org_defaulted: orgDefaulted, ...(rev7 ? { rev7: true, create } : {}) };
+  // A colleague who joined her school from a peer's invite already has it on her row: ask only her classes.
+  if (create && user && user.school_id && await hasInviteJoin(userId)) {
+    await storeRegData(flowToken, { ...state, school_id: user.school_id, joined: true });
+    logToFile('📤 PERSONAL_INFO → TEACHING (joined from an invite)', { userId, language });
+    return teachingResponse(user, language);
+  }
+  await storeRegData(flowToken, state);
+  const response = await roleSchoolResponse(userId, user, language, state);
   logToFile('📤 PERSONAL_INFO → ROLE_SCHOOL (v5)', { userId, language, showRole: response.data.show_role });
   return response;
 }
@@ -799,8 +928,68 @@ async function handleRoleSchoolSubmit(userId, screenData, flowToken) {
   else if (screenData.role) logToFile('📝 registration: role not written', { userId, submitted: String(screenData.role).slice(0, 20), existing: user && user.role });
 
   const query = String(screenData.school_query || '').trim().slice(0, 80);
-  await storeRegData(flowToken, { ...stored, role: role || stored.role || null, school_query: query });
+  const base = { ...stored, role: role || stored.role || null, school_query: query };
+
+  // bd-d2bdah (v7): search by name INSIDE her area, "my school isn't listed" up front, no EMIS gate anywhere.
+  if (stored.create === true && screenData.form_rev === FORM_REV_V7) {
+    const area = await areaFrom(screenData.area);
+    if (!area) {
+      // A required field the phone could not have left empty: an id we do not know. Nothing to search, nothing to write.
+      logToFile('⚠️ registration: v7 area not recognised — finishing without a school', { userId, area: String(screenData.area || '').slice(0, 40) }, 'warn');
+      await storeRegData(flowToken, { ...base, area: null, school_id: null });
+      return teachingResponse(user, language);
+    }
+    await storeRegData(flowToken, { ...base, area: area.id });
+    if (asBool(screenData.not_listed)) return addSchoolResponse(language, { ...base, area: area.id }, area);
+    if (!query) return browseResponse(userId, language, area, user);
+    return schoolPickResponseV7(userId, user, language, query, area);
+  }
+  await storeRegData(flowToken, base);
   return schoolPickResponse(userId, user, language, query);
+}
+
+/** SCHOOL_PICK for a v7 form: the matches inside her area, then "all schools in {area}" and "add my school". */
+async function schoolPickResponseV7(userId, user, language, query, area) {
+  let results = [];
+  try { results = await searchSchoolsInArea(query, { limit: SCHOOL_RESULTS, area, ...testCohort(user) }); } catch (e) {
+    logToFile('⚠️ registration: area search failed — offering browse and add only', { userId, error: e.message }, 'warn');
+  }
+  logToFile('🔎 registration: school search (area)', { userId, query, area: area.id, results: results.length });
+  const copy = screenCopy('SCHOOL_PICK', language, { query, count: results.length, area: area.title, v7: true });
+  const { none_option: _drop, ...rest } = copy;
+  const schools = [
+    ...results.map((s) => schoolOption(s, language)),
+    { id: BROWSE, title: ux('regFormPickBrowse', language, { area: cut(area.title, 14) }) },
+    { id: ADD, title: ux('regFormPickAdd', language) },
+  ];
+  const mine = user && user.school_id && results.some((s) => String(s.id) === String(user.school_id));
+  return { screen: 'SCHOOL_PICK', data: { ...rest, schools, ...(mine ? { init_school: String(user.school_id) } : {}) } };
+}
+
+/** BROWSE_SCHOOLS: every pickable school of her area (the cap leaves room for the "add" row). */
+async function browseResponse(userId, language, area, user = null) {
+  let all = [];
+  try { all = await listSchoolsInArea(area, testCohort(user)); } catch (e) {
+    logToFile('⚠️ registration: area list failed — offering add only', { userId, error: e.message }, 'warn');
+  }
+  const schools = [...all.slice(0, BROWSE_MAX).map((s) => schoolOption(s, language)), { id: ADD, title: ux('regFormPickAdd', language) }];
+  return { screen: 'BROWSE_SCHOOLS', data: { ...screenCopy('BROWSE_SCHOOLS', language, { area: area.title }), schools } };
+}
+
+/** ADD_SCHOOL, with her area (and any name she typed) carried over. */
+async function addSchoolResponse(language, stored, area) {
+  let areas = [];
+  try { areas = await SchoolCreate().listAreas(); } catch (_) { areas = []; }
+  if (!areas.length) areas = [{ id: area.id, title: area.title }];
+  return {
+    screen: 'ADD_SCHOOL',
+    data: {
+      ...screenCopy('ADD_SCHOOL', language),
+      areas,
+      init_area: area.id,
+      ...(stored.school_query ? { init_name: String(stored.school_query).slice(0, 80) } : {}),
+    },
+  };
 }
 
 async function schoolPickResponse(userId, user, language, query) {
@@ -856,11 +1045,23 @@ async function handleSchoolPickSubmit(userId, screenData, flowToken) {
   const language = await screenLanguage(stored, user);
 
   const picked = String(screenData.school_id || '').trim();
+  const area = stored.create === true ? await areaFrom(stored.area) : null;
+  // bd-d2bdah: the two extra rows of a v7 pick list. Only meaningful for a sign-up that may add a school.
+  if (area && picked === BROWSE) return browseResponse(userId, language, area, user);
+  if (area && picked === ADD) return addSchoolResponse(language, stored, area);
+  return chooseSchool({ userId, user, stored, flowToken, language, picked, formRev: screenData.form_rev });
+}
+
+/**
+ * She picked (or declined) a school from a list: write it to her row, then "is this you?" (a v6+ form, a real school)
+ * or TEACHING. Shared by SCHOOL_PICK, BROWSE_SCHOOLS and "yes, that one" on DUP_CHECK.
+ */
+async function chooseSchool({ userId, user, stored, flowToken, language, picked, formRev }) {
   let schoolId = null;
   let school = null;
   if (picked && picked !== NONE) {
     // Never trust the id the phone sends: it must be a real, non-test school.
-    school = await findPickableSchool(picked);
+    school = await findPickableSchool(picked, testCohort(user));
     if (school) {
       schoolId = school.id;
       // The school's sector is what every school-scoped read expects in users.region (bd-z8p96),
@@ -871,14 +1072,14 @@ async function handleSchoolPickSubmit(userId, screenData, flowToken) {
         organization: await organizationForPickedSchool(userId, user, stored, school),
       });
     } else {
-      logToFile('⚠️ registration: picked school is not pickable — nothing stored', { userId, picked: picked.slice(0, 40) }, 'warn');
+      logToFile('⚠️ registration: picked school is not pickable — nothing stored', { userId, picked: String(picked).slice(0, 40) }, 'warn');
     }
   }
-  const nextState = { ...stored, school_id: schoolId || (picked === NONE ? null : stored.school_id || null), itu: null };
+  const nextState = { ...stored, school_id: schoolId || (picked === NONE ? null : stored.school_id || null), itu: null, pending: null };
   await storeRegData(flowToken, nextState);
 
-  // "Is this you?": only a v6 form has the screen, and only a real school can have a match.
-  if (screenData.form_rev === FORM_REV && school) {
+  // "Is this you?": only a v6+ form has the screen, and only a real school can have a match.
+  if (isV6Plus(formRev) && school) {
     const fullName = stored.full_name || (user && user.name) || '';
     const offer = await IsThisYou().offer({ userId, schoolId: school.id, fullName });   // never throws
     if (offer.ask) {
@@ -894,6 +1095,111 @@ async function handleSchoolPickSubmit(userId, screenData, flowToken) {
       };
     }
   }
+  return teachingResponse(user, language);
+}
+
+// --- v7 (bd-d2bdah): browse, add your school, the duplicate gate ---
+
+/** BROWSE_SCHOOLS answer: a school of her area, or "add". */
+async function handleBrowseSubmit(userId, screenData, flowToken) {
+  const stored = await getRegData(flowToken);
+  const user = await readUser(userId);
+  const language = await screenLanguage(stored, user);
+  const picked = String(screenData.school_id || '').trim();
+  if (stored.create !== true) return teachingResponse(user, language);
+  if (picked === ADD) {
+    const area = await areaFrom(stored.area);
+    if (area) return addSchoolResponse(language, stored, area);
+    return teachingResponse(user, language);
+  }
+  return chooseSchool({ userId, user, stored, flowToken, language, picked, formRev: screenData.form_rev });
+}
+
+/**
+ * ADD_SCHOOL answer: clean what she typed, run the HARD duplicate gate, then either create the school or ask "is it
+ * one of these?". Every failure here finishes her sign-up without a school (as "none of these" always has): a broken
+ * add-a-school path must never be a reason a teacher cannot register.
+ */
+async function handleAddSchoolSubmit(userId, screenData, flowToken) {
+  const stored = await getRegData(flowToken);
+  const user = await readUser(userId);
+  const language = await screenLanguage(stored, user);
+  if (stored.create !== true || !user) return teachingResponse(user, language);
+
+  const area = await areaFrom(screenData.area);
+  const nfe = ['yes', 'no', 'not_sure'].includes(screenData.nfe) ? screenData.nfe : 'not_sure';
+  let v = SchoolCreate().validate({ name: screenData.school_name, emis: screenData.emis, nfe });
+  // An EMIS that is not digits is dropped, not an error: EMIS is optional and never a gate.
+  if (!v.ok && v.field === 'emis') v = SchoolCreate().validate({ name: screenData.school_name, emis: '', nfe });
+  if (!area || !v.ok) {
+    logToFile('⚠️ registration: add-school answer not usable — finishing without a school', { userId, field: !area ? 'area' : v.field }, 'warn');
+    return teachingResponse(user, language);
+  }
+
+  let dup;
+  try {
+    dup = await SchoolCreate().checkDuplicate({ name: v.name, emis: v.emis, area, ...testCohort(user) });
+  } catch (e) {
+    logToFile('⚠️ registration: duplicate check failed — nothing created, finishing without a school', { userId, error: e.message }, 'warn');
+    return teachingResponse(user, language);
+  }
+  const pending = { name: v.name, emis: v.emis, nfe, areaId: area.id };
+  if (dup && (dup.kind === 'similar' || dup.kind === 'emis') && dup.school) {
+    await storeRegData(flowToken, {
+      ...stored, area: area.id,
+      pending: { ...pending, dupKind: dup.kind, dupSchoolId: dup.school.id },
+    });
+    return {
+      screen: 'DUP_CHECK',
+      data: screenCopy('DUP_CHECK', language, {
+        kind: dup.kind, typed: v.name, area: area.title, school: dup.school.name, teacherCreated: isTeacherCreated(dup.school),
+      }),
+    };
+  }
+  return createAndContinue({ userId, user, stored: { ...stored, area: area.id }, flowToken, language, pending, area, possibleDuplicateOf: null });
+}
+
+/** DUP_CHECK answer: "yes, that one" joins it; "no" creates hers, flagged as a possible copy for a reviewer. */
+async function handleDupCheckSubmit(userId, screenData, flowToken) {
+  const stored = await getRegData(flowToken);
+  const user = await readUser(userId);
+  const language = await screenLanguage(stored, user);
+  const pending = stored.pending;
+  if (stored.create !== true || !pending || !user) return teachingResponse(user, language);
+
+  if (screenData.dup_choice === 'same') {
+    return chooseSchool({ userId, user, stored, flowToken, language, picked: pending.dupSchoolId, formRev: screenData.form_rev });
+  }
+  const area = await areaFrom(pending.areaId);
+  if (!area) return teachingResponse(user, language);
+  // The wrong-EMIS case: the number she typed is another school's, so hers is created without it.
+  const kept = pending.dupKind === 'emis' ? { ...pending, emis: null } : pending;
+  return createAndContinue({ userId, user, stored, flowToken, language, pending: kept, area, possibleDuplicateOf: pending.dupSchoolId || null });
+}
+
+/** Create the school she described and write it to her row. Any failure → TEACHING without a school. */
+async function createAndContinue({ userId, user, stored, flowToken, language, pending, area, possibleDuplicateOf }) {
+  let res;
+  try {
+    res = await SchoolCreate().createSchool({ user, name: pending.name, emis: pending.emis, nfe: pending.nfe, area, possibleDuplicateOf });
+  } catch (e) {
+    logToFile('⚠️ registration: school create threw — finishing without a school', { userId, error: e.message }, 'warn');
+    res = { ok: false, reason: 'error' };
+  }
+  // A teacher who added the same name a moment earlier won the table's unique key: hers is that row.
+  const school = res && (res.ok || res.reason === 'exists') ? res.school : null;
+  if (!school) {
+    await storeRegData(flowToken, { ...stored, pending: null });
+    return teachingResponse(user, language);
+  }
+  await persistToUser(userId, {
+    school_id: school.id,
+    region: school.region || area.region || undefined,
+    organization: await organizationForPickedSchool(userId, user, stored, { region: school.region || area.region }),
+  });
+  await storeRegData(flowToken, {
+    ...stored, school_id: school.id, created_school_id: res.ok ? school.id : null, itu: null, pending: null,
+  });
   return teachingResponse(user, language);
 }
 
@@ -929,7 +1235,8 @@ async function handleIsThisYouSubmit(userId, screenData, flowToken) {
 
 /** After a claim: what she told the earlier screens, onto the account she claimed. Same guards as those screens. */
 async function carryAnswers(ownerId, owner, stored) {
-  const school = stored.school_id ? await findPickableSchool(stored.school_id) : null;
+  // stored.school_id was validated when she picked it; a test number's school is still hers when she claims an account.
+  const school = stored.school_id ? await findPickableSchool(stored.school_id, { includeTest: true }) : null;
   await persistToUser(ownerId, {
     name: stored.full_name || undefined,
     region: school ? school.region || undefined : undefined,              // the school's sector, as SCHOOL_PICK writes it
@@ -949,7 +1256,7 @@ async function carryAnswers(ownerId, owner, stored) {
 async function handleTeachingSubmit(userId, screenData, flowToken, { signatureOk = false } = {}) {
   const startedAt = Date.now();
   const stored = await getRegData(flowToken);
-  const v6 = screenData.form_rev === FORM_REV;
+  const v6 = isV6Plus(screenData.form_rev);
   // "Is this you?": a Yes may move her number onto the matched account; the rest of the sign-up then writes there.
   const settled = v6 ? await IsThisYou().settle({ userId, stored, signatureOk, startedAt })
     : { ownerId: userId, identity: 'none', why: null };
@@ -989,6 +1296,8 @@ async function handleTeachingSubmit(userId, screenData, flowToken, { signatureOk
           language: String(language || ''),
           school_linked: schoolLinked ? 'yes' : 'no',
           ...(v6 ? { identity: String(settled.identity || 'none') } : {}),   // v5.1 does not declare it
+          // bd-d2bdah: set only when SHE created her school, so the chat can offer to invite colleagues to it.
+          ...(stored.created_school_id ? { created_school_id: String(stored.created_school_id) } : {}),
         },
       },
     },

@@ -21,8 +21,22 @@ function parse(v) {
 
 const norm = (s) => (typeof s === 'string' ? s.trim().toLowerCase() : '');
 
-/** Pure: the stored row as Map<users.id, {indicator, reportVersion, debriefVersion}>. Anything malformed is skipped. */
-function parseFocusMap(value) {
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** 'YYYY-MM-DD' for a real calendar day in an ISO date or timestamp string, else null. */
+function dayOf(v) {
+  const m = DAY.exec(typeof v === 'string' ? v.trim().slice(0, 10) : '');
+  if (!m) return null;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]) ? m[0] : null;
+}
+
+/**
+ * Pure: the stored row as Map<users.id, {indicator, reportVersion, debriefVersion[, since, sinceSource]}>. Anything
+ * malformed is skipped. `since` (operator 11 Dec: the debrief notes say "working on <skill> since <date>") is the entry's own
+ * "since" (YYYY-MM-DD; sinceSource 'entry'), else the day the row was created (opts.rowDate, sinceSource 'row_created').
+ * The skill engine's own start date (tde_focus, bd-epxj54) is not live in production (a dry-run replay only), so it is not used.
+ */
+function parseFocusMap(value, opts = {}) {
   const out = new Map();
   const v = parse(value);
   if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
@@ -39,10 +53,14 @@ function parseFocusMap(value) {
     if (!v6.DC_CODES.includes(indicator)) continue;
     const report = norm(entry.report);
     const debrief = norm(entry.debrief);
+    const own = dayOf(entry.since);
+    const rowDay = dayOf(opts.rowDate);
+    const since = own ? { since: own, sinceSource: 'entry' } : rowDay ? { since: rowDay, sinceSource: 'row_created' } : {};
     out.set(id, {
       indicator,
       reportVersion: REPORT_VERSIONS.includes(report) ? report : DEFAULT_VERSION,
       debriefVersion: DEBRIEF_VERSIONS.includes(debrief) ? debrief : DEFAULT_VERSION,
+      ...since,
     });
   }
   return out;
@@ -64,4 +82,4 @@ function isDcRecording(analysis) {
   return Boolean(analysis) && analysis.indicator_set === 'dc11' && !analysis.observe2;
 }
 
-module.exports = { isCoachVisit, isDcRecording, KEY, TTL_MS, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, DEFAULT_VERSION, norm, parseFocusMap };
+module.exports = { dayOf, isCoachVisit, isDcRecording, KEY, TTL_MS, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, DEFAULT_VERSION, norm, parseFocusMap };

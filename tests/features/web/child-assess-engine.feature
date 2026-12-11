@@ -97,10 +97,12 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then no microphone is open while he speaks
     And the microphone opens when a recording starts and closes when it ends
 
-  @CT151 @e2e @wip @draft @config-gated @P1
+  @CT151 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the switch-off recorder is asserted in dashboard/tests/sa-r9-audio.service.test.js.
   Scenario: With sa_r9_audio off, the microphone stays open for the whole battery as today
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
     Given sa_r9_audio is off
+    When a child records two parts in a row and presses Next after each
     Then the microphone is asked for once and kept open until the battery ends
 
   @CT171 @e2e @wip @draft @config-gated @P1
@@ -318,12 +320,13 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the fold opens only when the coach taps it and is folded again on the next item
     And on the child's own run there is no such line
 
-  @CT260 @e2e @wip @draft @config-gated @P1
+  @CT260 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("round 28 A5: …": "ur/en:
   # the open fold on every live item …", "served batteries …", "practice P2: the glyph may show …").
   Scenario: With sa_r28_letter_pick on, coach-led, the open fold never shows the letter being asked for
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
     Given sa_r28_letter_pick is on and the battery is coach-led (RDF manual)
-    When the coach opens the fold on a scored letter-sound item
+    When the coach taps to open the fold on a scored letter-sound item
     Then the fold shows the sound button and no letter, so the child never sees the answer's shape before choosing
     And on the practice item the fold still shows the sound and its letter
 
@@ -642,9 +645,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the coach's line reads "Jugnu reads the question and all four answers. Do not read, translate or give the answer. Let the child tap the answer." and in Urdu «جگنو سوال اور چاروں جواب خود پڑھے گا۔ آپ نہ پڑھیں، نہ ترجمہ کریں، نہ جواب بتائیں۔ بچے کو خود جواب دبانے دیں۔»
     And with sa_r28_mcq off neither that line nor the old one shows
 
-  @CT254 @e2e @wip @draft @config-gated @P1
+  @CT254 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js.
   Scenario: With sa_r28_mcq on, every story and story-question result names the version of the story the child had
+    # Verified on web (2026-12-11, run 20261211-123707-child-assess-engine, commit 6b06ae0) — promoted by promote-auto
     Given sa_r28_mcq is on and the battery rotates between versions of the story
     When a child reads the story and answers its questions
     Then the story's result and the questions' result both name the version this phone showed, the same one
@@ -662,9 +666,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And an answer on an item where no fold closed keeps since_fold_ms null, as does every answer in RDF auto
     And practice answers do not carry it, and with sa_r28_letter_pick off the answer has no since_fold_ms
 
-  @CT280 @e2e @wip @draft @config-gated @P1
+  @CT280 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT279. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("since_fold_ms: ...").
   Scenario: With sa_r28_mcq on, each scored story-question answer says how long after the coach's fold closed it came
+    # Verified on web (2026-12-11, run 20261211-123707-child-assess-engine, commit 6b06ae0) — promoted by promote-auto
     Given sa_r28_mcq is on and the test is coach-led
     When the coach closes the fold on a question and the child's answer that stands is tapped about 400 ms later
     Then that answer keeps since_fold_ms of about 400
@@ -955,15 +960,19 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And an arrow under the story shows while more is below, and goes at the end
 
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT105 @e2e @wip @draft @config-gated @P1
+  @CT105 @e2e @config-gated @P1
   Scenario: Missing number (typed): the instructions say to press the tick
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
     Given sa_tick_prompt is on and a Grade 4 or 5 child reaches the missing-number part
+    When Jugnu plays the part's instruction
     Then the instructions say and show "Type the number, then press the tick ✓"
 
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT106 @e2e @wip @draft @config-gated @P1
+  @CT106 @e2e @config-gated @P1
   Scenario: The English letter sound of T is "ta"
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
     Given sa_t_sound_ta is on
+    When the child taps the letter Jugnu says on each English letter sound until T is asked
     Then Jugnu says "ta" for T in the English letter sounds, on the English and the Urdu page
 
   # ── Round 7b · B · the coach's controls and the auto stop-checks ─────────────────────────────────────────
@@ -1018,8 +1027,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
       | maths spoken questions     | a question ran out of time with no answer           | time_up         |
 
   # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
-  @CT114 @e2e @wip @draft @negative @config-gated @P1
+  @CT114 @e2e @negative @config-gated @P1
   Scenario: RDF auto, a finished part, a coach's stop, or the switch off: no move-on
+    # Verified on web (2026-12-11, run 20261211-123707-child-assess-engine, commit 6b06ae0) — promoted by promote-auto
     Given a child is taking RDF auto
     When a part is finished (every item reached, right or wrong; or "I'm done" on the story with no last-word step)
     Then the next part of the same subject follows and no incomplete_move_on event is kept

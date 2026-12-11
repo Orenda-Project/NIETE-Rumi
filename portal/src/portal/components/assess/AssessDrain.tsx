@@ -15,15 +15,19 @@ export const DRAIN_MAX_MS = 10 * 60_000;
  * of an upload sent), or at 10 minutes. A slow upload that is moving is not cut. Until the frame first reports
  * progress the cap stays 60 s, so this page is safe beside an engine that does not report it.
  */
-export type Drained = { s: string; pending: number }[];
+/** unknown: the server never made that session (unknown_session), so its Present may be re-sent (sa_resend_unknown). */
+export type DrainedSession = { s: string; pending: number; unknown?: true };
+export type Drained = DrainedSession[];
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
 /** One session of the engine's answer: rows (events, results) and recordings still on the phone. */
-function pendingOf(x: unknown): { s: string; pending: number } | null {
-  const o = x as { s?: unknown; pending?: unknown; pending_events?: unknown; pending_audio?: unknown } | null;
+function pendingOf(x: unknown): DrainedSession | null {
+  const o = x as { s?: unknown; pending?: unknown; pending_events?: unknown; pending_audio?: unknown; unknown?: unknown } | null;
   if (!o || typeof o.s !== 'string') return null;
-  return { s: o.s, pending: typeof o.pending === 'number' ? o.pending : num(o.pending_events) + num(o.pending_audio) };
+  const out: DrainedSession = { s: o.s, pending: typeof o.pending === 'number' ? o.pending : num(o.pending_events) + num(o.pending_audio) };
+  if (o.unknown === true) out.unknown = true;
+  return out;
 }
 
 /** onDone(sessions, answered): answered false when the page's own clock ended it (no sa:drained), so what the phone
@@ -45,7 +49,7 @@ export default function AssessDrain({ onDone }: { onDone: (sessions: Drained, an
       }
       if (d.type !== 'sa:drained') return;
       const list = Array.isArray(d.sessions) ? d.sessions : [];
-      end(list.map(pendingOf).filter((x): x is { s: string; pending: number } => x !== null), true);
+      end(list.map(pendingOf).filter((x): x is DrainedSession => x !== null), true);
     };
     window.addEventListener('message', onMessage);
     const t = window.setTimeout(() => end(), DRAIN_MAX_MS);
