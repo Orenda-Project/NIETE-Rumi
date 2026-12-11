@@ -349,8 +349,9 @@ Feature: Teacher lesson plans
   # bd-9ebg86 — 27-29 Nov re-prints (phone pages) became a day's current version with no stored plan script, so Make my
   # own answered 404 and the portal showed the could-not-make screen. Written by hand like the blocks above (@draft:
   # the demo stack cannot turn portal_lp_make_own on). Pinned by tests/lp612/own-k5-source.test.js.
-  @OWN17 @draft @config-gated
+  @OWN17 @config-gated
   Scenario: Make my own for grades 1–5 works on a day whose ready plan was re-printed for phones
+    # Verified on web (2026-12-11, run 20261211-194604-teacher-lessons, commit 433a1c9) — promoted by promote-auto
     Given Make my own is on for demo teacher 03000000911
     And she is signed in
     And a grade 1–5 day's current ready plan is a phone re-print with no stored plan script, and an older version has one
