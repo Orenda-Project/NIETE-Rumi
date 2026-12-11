@@ -8,6 +8,7 @@
  *                        put an aspirate next to its own plain letter (spec 10.6).
  *   practiceR4Problems   a practice R4 piece: U2 per line (Urdu), and at most 1 letter shared with any form R4 row.
  *   mathsIsolateProblems an operator or blank run next to a digit, outside a U+2066..U+2069 isolate (same line).
+ *                        Also two bare numbers split only by spaces (bd-zf49au.9).
  */
 const U = require('./fln-set-check.urdu');
 
@@ -16,7 +17,7 @@ const U = require('./fln-set-check.urdu');
 const U2_WORDS = new Set([
   ...'تم من کس سن تر رش کش کی جپ نم سب اب تب جب کب دم ہم دن رس بس گم نر پر سر در کر مت تک نک لب رب اس ان پل دل مل چل کل گل'.split(' '),
   ...'شک بر بل بن تن جن گن چن کم غم جم ڈر گر مر چپ گپ سچ بچ دب شب کے سے نے ہے کو تو جو دو رو سو یہ وہ نہ جا لا با پا آپ'.split(' '),
-  ...'بھی کھا پھر گھر تھا تھی دھن ہر کہ رہ دس جس رک'.split(' '),
+  ...'بھی کھا پھر گھر تھا تھی دھن ہر کہ رہ دس جس رک رن سم'.split(' '),
 ]);
 
 function r4PairProblems(letters) {
@@ -76,6 +77,11 @@ function mathsIsolateProblems(text) {
       if (DIGIT.test((cells[i - 1] || {}).ch || '') || DIGIT.test((cells[j] || {}).ch || '')) {
         for (const ch of run) if (OPS.includes(ch)) add(`operator-outside-isolate:${ch}`);
         if (run.includes('_')) add('blank-outside-isolate');
+        // Only spaces between two bare numbers: the two numbers swap places in a right-to-left line.
+        const prev = cells[i - 1]; const next = cells[j];
+        if (!/[^ \t]/.test(run) && prev && next && prev.free && next.free && DIGIT.test(prev.ch) && DIGIT.test(next.ch)) {
+          add('digits-split-outside-isolate');
+        }
       }
       i = j - 1;
     }

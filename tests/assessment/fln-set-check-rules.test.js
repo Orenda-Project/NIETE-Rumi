@@ -18,6 +18,12 @@ describe('U2: adjacent letters in an Urdu R4 row', () => {
       expect(R.U2_WORDS.has(w)).toBe(true);
     }
   });
+  test('the panel words رن and سم are on the list, so a row reading ر then ن fails (bd-zf49au.9)', () => {
+    expect(R.U2_WORDS.has('رن')).toBe(true);
+    expect(R.U2_WORDS.has('سم')).toBe(true);
+    expect(R.r4PairProblems(['ر', 'ن'])).toEqual(['r4-pair-spells-word:رن']);
+    expect(R.r4PairProblems(['س', 'م'])).toEqual(['r4-pair-spells-word:سم']);
+  });
   test('a pair that spells a word in reading order fails; the reverse order does not (spec 10.1)', () => {
     expect(R.r4PairProblems(['ک', 'ش', 'د'])).toEqual(['r4-pair-spells-word:کش']);
     expect(R.r4PairProblems(['ش', 'ک'])).toEqual(['r4-pair-spells-word:شک']);
@@ -78,6 +84,11 @@ describe('an operator or blank next to Urdu digits must sit inside an isolate', 
     [`${LRI}۹${PDI} ÷ ${LRI}۳${PDI}`, ['operator-outside-isolate:÷']],
     [`${LRI}۹${PDI} - ${LRI}۳${PDI}`, ['operator-outside-isolate:-']],
     [`${LRI}۲۰${PDI} ____`, ['blank-outside-isolate']],
+    // bd-zf49au.9: only spaces between two bare numbers still flips them in a right-to-left line.
+    ['۸ ۲', ['digits-split-outside-isolate']],
+    ['سوال ۳: ۴۵ ۶۷ کو جمع کریں', ['digits-split-outside-isolate']],
+    [`${LRI}۸ ۲${PDI}`, []],
+    ['۸ سیب', []],
   ])('%j -> %j', (text, want) => { expect(R.mathsIsolateProblems(text)).toEqual(want); });
   test('wired into an Urdu-digit maths set, not an English one', () => {
     const s = mathsSet({ digits: 'ur' });
