@@ -22,7 +22,7 @@ const supabase = require('../../config/supabase');
 const { logToFile } = require('../../utils/logger');
 const { cachedSwitch } = require('../settings/switch-cache');
 
-const { KEY, TTL_MS, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, norm, parseFocusMap } = require('./focus-parse');
+const { KEY, TTL_MS, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, norm, parseFocusMap, isCoachVisit } = require('./focus-parse');
 
 const cache = cachedSwitch({
   ttlMs: TTL_MS,
@@ -56,7 +56,17 @@ async function focusForAnalysis(userId, analysis) {
   return focusFor(userId);
 }
 
+/**
+ * The focus for ONE coach visit (HITL, FICO17 v6, /observe or /observe2): the report the teacher is sent when the coach's
+ * visit ends (operator 11 Dec: "the hitl's end report to send to the teacher ... needs to be the focused one as well").
+ * Null for any other analysis (a DC recording is focusForAnalysis's, V3/v5 and FDE visits are never focused).
+ */
+async function focusForCoachVisit(userId, analysis) {
+  if (!isCoachVisit(analysis)) return null;
+  return focusFor(userId);
+}
+
 module.exports = {
-  KEY, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, parseFocusMap, focusFor, focusForAnalysis,
+  KEY, DEFAULT_INDICATOR, REPORT_VERSIONS, DEBRIEF_VERSIONS, parseFocusMap, focusFor, focusForAnalysis, focusForCoachVisit,
   _cache: cache,
 };
