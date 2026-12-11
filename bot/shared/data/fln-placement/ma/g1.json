@@ -34,7 +34,8 @@
                 "marks": 1,
                 "answer": "⁦۱۶⁩",
                 "slo": "NCP22-23 M-01-A-01 | NNCP G1 B1-04 p29",
-                "item_no": 1
+                "item_no": 1,
+                "scoring": "each"
               }
             ],
             "digit_place": [
@@ -43,7 +44,8 @@
                 "marks": 1,
                 "answer": "⁦۷⁩",
                 "slo": "NCP22-23 M-01-A-01 | NNCP G1 B1-05 p29",
-                "item_no": 2
+                "item_no": 2,
+                "scoring": "each"
               }
             ]
           },
@@ -54,7 +56,8 @@
                 "marks": 1,
                 "answer": "⁦۷⁩",
                 "slo": "NCP22-23 M-01-A-07 | NNCP G1 B3-02 p30",
-                "item_no": 3
+                "item_no": 3,
+                "scoring": "each"
               }
             ],
             "sub_facts": [
@@ -63,7 +66,8 @@
                 "marks": 1,
                 "answer": "⁦۵⁩",
                 "slo": "NCP22-23 M-01-A-08 | NNCP G1 B3-03 p31",
-                "item_no": 4
+                "item_no": 4,
+                "scoring": "each"
               }
             ],
             "picture_story_add": [
@@ -72,7 +76,8 @@
                 "marks": 1,
                 "answer": "⁦۱۳⁩",
                 "slo": "NCP22-23 M-01-A-09/10 | NNCP G1 B3-01 p30",
-                "item_no": 5
+                "item_no": 5,
+                "scoring": "each"
               }
             ],
             "number_line_back": [
@@ -81,7 +86,8 @@
                 "marks": 1,
                 "answer": "⁦۱۲⁩",
                 "slo": "NCP22-23 M-01-A-11 | NNCP G1 B3-03 p31",
-                "item_no": 6
+                "item_no": 6,
+                "scoring": "each"
               }
             ]
           },
@@ -92,7 +98,8 @@
                 "marks": 1,
                 "answer": "⁦۱۲⁩",
                 "slo": "NCP22-23 M-01-A-14/16 | NNCP none (moved to G3)",
-                "item_no": 7
+                "item_no": 7,
+                "scoring": "each"
               }
             ],
             "equal_groups_5": [
@@ -101,7 +108,8 @@
                 "marks": 1,
                 "answer": "⁦۳۰⁩",
                 "slo": "NCP22-23 M-01-A-15 | NNCP none",
-                "item_no": 8
+                "item_no": 8,
+                "scoring": "each"
               }
             ],
             "share_into_2": [
@@ -110,7 +118,8 @@
                 "marks": 1,
                 "answer": "⁦۵⁩",
                 "slo": "NCP22-23 M-01-A-18 | NNCP none",
-                "item_no": 9
+                "item_no": 9,
+                "scoring": "each"
               }
             ],
             "share_into_3": [
@@ -119,7 +128,8 @@
                 "marks": 1,
                 "answer": "⁦۶⁩",
                 "slo": "NCP22-23 M-01-A-19 | NNCP none",
-                "item_no": 10
+                "item_no": 10,
+                "scoring": "each"
               }
             ]
           }
@@ -194,7 +204,8 @@
                 "marks": 1,
                 "answer": "16",
                 "slo": "NCP22-23 M-01-A-01 | NNCP G1 B1-04 p29",
-                "item_no": 1
+                "item_no": 1,
+                "scoring": "each"
               }
             ],
             "digit_place": [
@@ -203,7 +214,8 @@
                 "marks": 1,
                 "answer": "7",
                 "slo": "NCP22-23 M-01-A-01 | NNCP G1 B1-05 p29",
-                "item_no": 2
+                "item_no": 2,
+                "scoring": "each"
               }
             ]
           },
@@ -214,7 +226,8 @@
                 "marks": 1,
                 "answer": "7",
                 "slo": "NCP22-23 M-01-A-07 | NNCP G1 B3-02 p30",
-                "item_no": 3
+                "item_no": 3,
+                "scoring": "each"
               }
             ],
             "sub_facts": [
@@ -223,7 +236,8 @@
                 "marks": 1,
                 "answer": "5",
                 "slo": "NCP22-23 M-01-A-08 | NNCP G1 B3-03 p31",
-                "item_no": 4
+                "item_no": 4,
+                "scoring": "each"
               }
             ],
             "picture_story_add": [
@@ -232,7 +246,8 @@
                 "marks": 1,
                 "answer": "13",
                 "slo": "NCP22-23 M-01-A-09/10 | NNCP G1 B3-01 p30",
-                "item_no": 5
+                "item_no": 5,
+                "scoring": "each"
               }
             ],
             "number_line_back": [
@@ -241,7 +256,8 @@
                 "marks": 1,
                 "answer": "12",
                 "slo": "NCP22-23 M-01-A-11 | NNCP G1 B3-03 p31",
-                "item_no": 6
+                "item_no": 6,
+                "scoring": "each"
               }
             ]
           },
@@ -252,7 +268,8 @@
                 "marks": 1,
                 "answer": "12",
                 "slo": "NCP22-23 M-01-A-14/16 | NNCP none (moved to G3)",
-                "item_no": 7
+                "item_no": 7,
+                "scoring": "each"
               }
             ],
             "equal_groups_5": [
@@ -261,7 +278,8 @@
                 "marks": 1,
                 "answer": "30",
                 "slo": "NCP22-23 M-01-A-15 | NNCP none",
-                "item_no": 8
+                "item_no": 8,
+                "scoring": "each"
               }
             ],
             "share_into_2": [
@@ -270,7 +288,8 @@
                 "marks": 1,
                 "answer": "5",
                 "slo": "NCP22-23 M-01-A-18 | NNCP none",
-                "item_no": 9
+                "item_no": 9,
+                "scoring": "each"
               }
             ],
             "share_into_3": [
@@ -279,7 +298,8 @@
                 "marks": 1,
                 "answer": "6",
                 "slo": "NCP22-23 M-01-A-19 | NNCP none",
-                "item_no": 10
+                "item_no": 10,
+                "scoring": "each"
               }
             ]
           }

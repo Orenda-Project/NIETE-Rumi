@@ -16,6 +16,9 @@ const WORDLIST_SIZE = { ur: [44, 36], en: [40, 40] };
 const MATHS_BANDS = [[0, 4], [5, 6], [7, 8], [9, 10]];
 const RUNG_NAME = /\bR[1-4]\b|\brungs?\b|\bladder\b/i;
 const URDU_LETTER = /[ء-يٮ-ۓ]/;
+// One script per round: no Latin in an Urdu round, no Urdu in an English one (bd-zf49au.9).
+const FOREIGN_SCRIPT = { ur: /[A-Za-z]/ };
+const mixedScript = (f, lang) => isStr(f) && (FOREIGN_SCRIPT[lang] || URDU_LETTER).test(f);
 
 const isStr = (s) => typeof s === 'string' && s.trim().length > 0;
 const words = (s) => String(s).split(/\s+/).filter(Boolean);
@@ -67,6 +70,7 @@ function taskProblems(c, t, where, lang) {
     if (c.rung === 'R2' && it.tol !== (words(it.ask).length <= 7 ? 1 : 2)) out.push(`${w} tol-wrong:${it.tol}`);
     if (it.kind === 'aspirate' && lang === 'ur' && !U.isAspirate(it.ask)) out.push(`${w} aspirate-not-letter-plus-do-chashmi:${it.ask}`);
     for (const f of [it.ask, it.answer, ...(it.accept || [])]) if (isStr(f)) out.push(...textProblems(f, c.rung, lang).map((x) => `${w} ${x}`));
+    if ([it.ask, ...[it.answer].filter(() => lang !== 'ur'), ...(it.accept || [])].some((f) => mixedScript(f, lang))) out.push(`${w} round-mixed-script`);
   });
   if (c.rung === 'R1') {
     if (c.q_n !== items.length) p('q_n-not-items');
@@ -76,6 +80,7 @@ function taskProblems(c, t, where, lang) {
     if (n !== words(c.script || '').length) p(`n-not-script-words:${n}`);
   } else if (n !== items.length) p(`n-not-items:${n}/${items.length}`);
   if (isStr(c.script)) out.push(...textProblems(c.script, c.rung, lang).map((x) => `${where} script ${x}`));
+  if (mixedScript(c.script, lang)) out.push(`${where} script round-mixed-script`);
   return out;
 }
 
@@ -94,6 +99,7 @@ function literacySetProblems(set, { lang, band }) {
   if (set.questionCount !== 4) p('questionCount-not-4');
   if (oral.cardClass !== KIND_CLASS[lang]) p('cardClass-wrong');
   if (oral.cardSize !== BANDS[band]) p('cardSize-wrong');
+  if (lang === 'ur' && isStr(oral.teacher_script) && /[A-Za-z]/.test(oral.teacher_script.replace(/\{[A-Z0-9_]+\}/g, ''))) p('teacher-script-latin');
   const tasks = oral.tasks || [];
   if (tasks.map((t) => t.id).join() !== 't1,t2,t3,t4') p('task-ids-not-t1-t4');
   tasks.forEach((t) => { if (t.kind !== 'read_aloud') p(`${t.id} kind-not-read_aloud`); });
@@ -109,6 +115,7 @@ function literacySetProblems(set, { lang, band }) {
   const r4 = lang === 'ur' && content.find((c) => c.rung === 'R4');
   const row = r4 ? (r4.items || []).map((i) => i.ask) : [];
   if (r4) out.push(...[...R.r4PairProblems(row), ...R.r4GridProblems(row)].map((x) => `${where} ${r4.id} ${x}`));
+  if (lang === 'ur') R.r3ReuseProblems(content).forEach(p);
   return [...out, ...reviewProblems(set.review, where)];
 }
 
@@ -172,6 +179,7 @@ function practiceProblems(file, { lang, testWords = new Set(), formTexts = [], f
     if (pc.review !== undefined || !file.review) out.push(...reviewProblems(pc.review, where));
     if (!isStr(pc.id) || !isStr(pc.title) || !isStr(pc.child_text) || !isStr(pc.teacher_note)) out.push(`${where} field-missing`);
     if (pc.group !== GROUPS[pc.rung]) out.push(`${where} group-wrong:${pc.group}`);
+    if (/\((next rung|اگلا قدم):/i.test(pc.teacher_note || '')) out.push(`${where} teacher-note-next-rung`);
     out.push(...R.practiceR4Problems(pc, { lang, formR4Rows }).map((x) => `${where} ${x}`));
     const texts = [pc.title, pc.child_text, ...(pc.questions || []).map((q) => q.ask)].filter(isStr);
     for (const q of pc.questions || []) if (!isStr(q.ask) || !isStr(q.answer)) out.push(`${where} question-ask-or-answer-missing`);
@@ -181,6 +189,10 @@ function practiceProblems(file, { lang, testWords = new Set(), formTexts = [], f
       for (const w of U.tokens(U.normalise(t))) if (testWords.has(w)) out.push(`${where} uses-test-word:${w}`);
       if (gramsOf(t).some((g) => formGrams.has(g))) out.push(`${where} shares-4gram-with-a-form`);
     }
+  }
+  const r4 = pieces.filter((x) => x.rung === 'R4' && isStr(x.child_text)).map((x) => [x.id, new Set(U.tokens(U.normalise(x.child_text)))]);
+  for (let i = 0; i < r4.length; i++) for (let j = i + 1; j < r4.length; j++) {
+    if ([...r4[i][1]].filter((t) => r4[j][1].has(t)).length > 1) out.push(`file r4-pieces-share-graphemes:${r4[i][0]},${r4[j][0]}`);
   }
   return file.review === undefined ? out : [...out, ...reviewProblems(file.review, 'file')];
 }
@@ -194,6 +206,7 @@ function wordlistProblems(file, { lang }) {
   for (const w of pr) if (ts.has(U.normalise(w))) out.push(`file test-practice-overlap:${w}`);
   if (lang === 'ur') {
     for (const w of [...t, ...pr]) out.push(...U.urduProblems(w, { izafat: true }).map((x) => `word ${w} ${x}`));
+    for (const w of [...t, ...pr]) if (U.WORDLIST_HOMOGRAPHS.has(w)) out.push(`word ${w} homograph:${w}`);
     if (Array.isArray(file.gol_he)) out.push(...U.golHeListProblems(file.gol_he).map((x) => `file ${x}`));
     if (Array.isArray(file.aspirate)) out.push(...U.aspirateListProblems(file.aspirate).map((x) => `file ${x}`));
   }
@@ -210,7 +223,11 @@ function checkFile(file, ctx = {}) {
   if (file.pieces) out = practiceProblems(file, ctx);
   else if (Array.isArray(file.test)) out = wordlistProblems(file, ctx);
   else if (file.subject === 'maths') out = [...sets(file, mathsSetProblems, { grade: file.grade }), ...(file.sets?.length ? pairProblems(file) : [])];
-  else out = sets(file, literacySetProblems, { lang: ctx.lang || file.lang, band: ctx.band || file.band });
+  else {
+    out = sets(file, literacySetProblems, { lang: ctx.lang || file.lang, band: ctx.band || file.band });
+    if ((ctx.lang || file.lang) === 'ur' && file.sets) out.push(...R.r4CrossFormPairProblems(file.sets).map((p) => `file ${p}`));
+    if ((ctx.lang || file.lang) === 'ur' && file.sets) out.push(...R.r4CrossFormRunProblems(file.sets).map((p) => `file ${p}`));
+  }
   if (ctx.blocklist) {
     const texts = JSON.stringify(file).match(/"[^"]{6,}"/g) || [];
     for (const t of texts) out.push(...U.exposureProblems(JSON.parse(`[${t}]`)[0].replace(/\\n/g, ' '), ctx.blocklist).map((x) => `exposure ${x}`));

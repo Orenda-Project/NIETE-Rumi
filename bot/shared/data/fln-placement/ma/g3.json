@@ -34,7 +34,8 @@
                 "marks": 1,
                 "answer": "⁦۵۶۸⁩",
                 "slo": "NCP22-23 M-03-A-01 | NNCP G3 B1-03 p38",
-                "item_no": 1
+                "item_no": 1,
+                "scoring": "each"
               }
             ],
             "round_to_10": [
@@ -43,7 +44,8 @@
                 "marks": 1,
                 "answer": "⁦۴۹۰⁩",
                 "slo": "NCP22-23 TBC | NNCP G3 B1-06 p38",
-                "item_no": 2
+                "item_no": 2,
+                "scoring": "each"
               }
             ]
           },
@@ -54,7 +56,8 @@
                 "marks": 1,
                 "answer": "⁦۳۷۹⁩",
                 "slo": "NCP22-23 TBC | NNCP G3 B3-01 p39",
-                "item_no": 3
+                "item_no": 3,
+                "scoring": "each"
               }
             ],
             "add_3d_3d_carry_word": [
@@ -63,7 +66,8 @@
                 "marks": 1,
                 "answer": "⁦۵۷۴⁩",
                 "slo": "NCP22-23 TBC | NNCP G3 B3-01 p39",
-                "item_no": 4
+                "item_no": 4,
+                "scoring": "each"
               }
             ],
             "sub_3d_2d_borrow": [
@@ -72,7 +76,8 @@
                 "marks": 1,
                 "answer": "⁦۳۲۵⁩",
                 "slo": "NCP22-23 TBC | NNCP G3 B3-02 p39",
-                "item_no": 5
+                "item_no": 5,
+                "scoring": "each"
               }
             ],
             "sub_3d_3d_borrow": [
@@ -81,7 +86,8 @@
                 "marks": 1,
                 "answer": "⁦۴۲۹⁩",
                 "slo": "NCP22-23 TBC | NNCP G3 B3-02 p39",
-                "item_no": 6
+                "item_no": 6,
+                "scoring": "each"
               }
             ]
           },
@@ -92,7 +98,8 @@
                 "marks": 1,
                 "answer": "⁦۸۶⁩",
                 "slo": "NCP22-23 M-03-A-13 | NNCP G4 B4-02 p46",
-                "item_no": 7
+                "item_no": 7,
+                "scoring": "each"
               }
             ],
             "division_fact": [
@@ -101,7 +108,8 @@
                 "marks": 1,
                 "answer": "⁦۸⁩",
                 "slo": "NCP22-23 M-03-A-11 | NNCP G4 B4-05 p46",
-                "item_no": 8
+                "item_no": 8,
+                "scoring": "each"
               }
             ]
           },
@@ -112,7 +120,8 @@
                 "marks": 1,
                 "answer": "⁦۷/۴⁩",
                 "slo": "NCP22-23 M-03-A-20 | NNCP G3 B6-03 p41",
-                "item_no": 9
+                "item_no": 9,
+                "scoring": "each"
               }
             ],
             "add_like_fractions": [
@@ -121,7 +130,8 @@
                 "marks": 1,
                 "answer": "⁦۷/۹⁩",
                 "slo": "NCP22-23 M-03-A-24 | NNCP G4 B6-05 p48",
-                "item_no": 10
+                "item_no": 10,
+                "scoring": "each"
               }
             ]
           }
@@ -197,7 +207,8 @@
                 "marks": 1,
                 "answer": "568",
                 "slo": "NCP22-23 M-03-A-01 | NNCP G3 B1-03 p38",
-                "item_no": 1
+                "item_no": 1,
+                "scoring": "each"
               }
             ],
             "round_to_10": [
@@ -206,7 +217,8 @@
                 "marks": 1,
                 "answer": "490",
                 "slo": "NCP22-23 TBC | NNCP G3 B1-06 p38",
-                "item_no": 2
+                "item_no": 2,
+                "scoring": "each"
               }
             ]
           },
@@ -217,7 +229,8 @@
                 "marks": 1,
                 "answer": "379",
                 "slo": "NCP22-23 TBC | NNCP G3 B3-01 p39",
-                "item_no": 3
+                "item_no": 3,
+                "scoring": "each"
               }
             ],
             "add_3d_3d_carry_word": [
@@ -226,7 +239,8 @@
                 "marks": 1,
                 "answer": "574",
                 "slo": "NCP22-23 TBC | NNCP G3 B3-01 p39",
-                "item_no": 4
+                "item_no": 4,
+                "scoring": "each"
               }
             ],
             "sub_3d_2d_borrow": [
@@ -235,7 +249,8 @@
                 "marks": 1,
                 "answer": "325",
                 "slo": "NCP22-23 TBC | NNCP G3 B3-02 p39",
-                "item_no": 5
+                "item_no": 5,
+                "scoring": "each"
               }
             ],
             "sub_3d_3d_borrow": [
@@ -244,7 +259,8 @@
                 "marks": 1,
                 "answer": "429",
                 "slo": "NCP22-23 TBC | NNCP G3 B3-02 p39",
-                "item_no": 6
+                "item_no": 6,
+                "scoring": "each"
               }
             ]
           },
@@ -255,7 +271,8 @@
                 "marks": 1,
                 "answer": "86",
                 "slo": "NCP22-23 M-03-A-13 | NNCP G4 B4-02 p46",
-                "item_no": 7
+                "item_no": 7,
+                "scoring": "each"
               }
             ],
             "division_fact": [
@@ -264,7 +281,8 @@
                 "marks": 1,
                 "answer": "8",
                 "slo": "NCP22-23 M-03-A-11 | NNCP G4 B4-05 p46",
-                "item_no": 8
+                "item_no": 8,
+                "scoring": "each"
               }
             ]
           },
@@ -275,7 +293,8 @@
                 "marks": 1,
                 "answer": "7/4",
                 "slo": "NCP22-23 M-03-A-20 | NNCP G3 B6-03 p41",
-                "item_no": 9
+                "item_no": 9,
+                "scoring": "each"
               }
             ],
             "add_like_fractions": [
@@ -284,7 +303,8 @@
                 "marks": 1,
                 "answer": "7/9",
                 "slo": "NCP22-23 M-03-A-24 | NNCP G4 B6-05 p48",
-                "item_no": 10
+                "item_no": 10,
+                "scoring": "each"
               }
             ]
           }
