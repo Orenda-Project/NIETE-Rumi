@@ -227,6 +227,70 @@ runs.T945 = async (page, ctx) => withKeys(ctx, { quiz_teacher_home: true }, asyn
   return { englishFromUrduHome: last, urduFromEnglishHome: lastUr, noLanguage: none.trim().split('\n').pop().slice(0, 40), oneTap: text.trim().split('\n').pop().slice(0, 60) };
 });
 
+// @T976 — the one-lesson page opened for a lesson PLAN (?lesson=lsn_lp_v8_<delivery id>) names it under "Quiz from this
+// lesson", as the K-5 catalog names it, in the boot the page arrives with. Another teacher's lesson, one under religious review
+// (Islamiyat) and a name read slower than the page's 400 ms wait (the delivery table held by a lock from a second session)
+// leave the page as it was, with no name line.
+runs.T976 = async (page, ctx) => withKeys(ctx, { quiz_teacher_home: true, quiz_teacher_home_one_lesson: true }, async () => {
+  const me = await uidOf(ctx, base.DEMO.teacher);
+  const other = await L.one(ctx, 'select id from users where id <> ' + L.q(me) + ' and deleted_at is null order by created_at limit 1');
+  const asset = await L.one(ctx, 'select id from niete_lp_assets limit 1');
+  if (!asset) return { blocked: 'the run database has no niete_lp_assets row for a sent delivery to point at' };
+  const sent = (uid, lessonId, subject, grade) => L.one(ctx, 'insert into niete_lp_downloads (user_id, lesson_id, asset_id, status, grade, subject) values ('
+    + [L.q(uid), L.q(lessonId), L.q(asset), "'sent'", String(grade), L.q(subject)].join(', ') + ') returning id');
+  const key = (id) => 'lsn_lp_v8_' + id;
+  const EN_NAME = 'All About Me: Key Words', UR_NAME = 'اپنا تعارف — نام، عمر اور جماعت';
+  const mine = await sent(me, 'grade_1_english_ch1_seg1', 'english', 1);
+  const urdu = await sent(me, 'grade_1_general_knowledge_ch1_seg1', 'general_knowledge', 1);
+  const held = await sent(me, 'grade_1_islamiat_ch2_seg1', 'islamiat', 1);
+  const theirs = await sent(other, 'grade_1_english_ch1_seg1', 'english', 1);
+  const open = async (lang, lessonKey) => {
+    const path = '/quiz/teacher/' + encodeURIComponent(homeToken(ctx, me, 'menu', lang)) + '?lesson=' + encodeURIComponent(lessonKey);
+    const html = await (await page.request.get(ctx.baseUrl + path)).text();
+    const seen = await home(page, ctx, path, { untilKind: 'one' });
+    const lines = await page.evaluate(() => {
+      const say = document.querySelector('#th-top .th-say');
+      const sub = say && say.nextElementSibling && say.nextElementSibling.classList.contains('th-sub') ? say.nextElementSibling : null;
+      return { say: say ? say.innerText.trim() : null, sub: sub ? sub.innerText.trim() : null };
+    });
+    return { ...seen, ...lines, html };
+  };
+  // a lock on the delivery table from a second session: the bot's name read waits it out (or not) behind it
+  const holdTable = (ms) => new Promise((resolve) => {
+    const { spawn } = require('child_process');
+    const p = spawn(process.env.WEB_PSQL || 'psql', ['-h', '127.0.0.1', '-p', process.env.WEB_PG_PORT, '-U', 'postgres', '-d', process.env.WEB_DB_NAME, '-qAtc',
+      'begin; lock table niete_lp_downloads in access exclusive mode; select pg_sleep(' + (ms / 1000) + '); commit;'], { stdio: 'ignore' });
+    setTimeout(() => resolve(p), 150);   // the lock is taken before the page is asked for
+  });
+
+  const en = await open('en', key(mine));
+  expect(en.kind === 'one', 'the page did not open on the one lesson (top card: ' + en.kind + ')');
+  expect(en.say === 'Quiz from this lesson', 'no "Quiz from this lesson": ' + en.say);
+  expect(en.sub === EN_NAME, 'the line under it is not the lesson\'s name: ' + JSON.stringify(en.sub));
+  expect(en.html.includes(JSON.stringify(EN_NAME).slice(1, -1)), 'the name is not in the page as it arrives (it was fetched after)');
+  const ur = await open('ur', key(mine));
+  expect(ur.say === 'اس سبق کا کوئز' && ur.sub === EN_NAME, 'the Urdu page does not say «اس سبق کا کوئز» over the name: ' + JSON.stringify([ur.say, ur.sub]));
+  const urOnEn = await open('en', key(urdu));
+  expect(urOnEn.sub === UR_NAME, 'an Urdu lesson on an English page is not named in Urdu script: ' + JSON.stringify(urOnEn.sub));
+  // a slow database, still inside the wait: the name comes with the page all the same
+  const lockShort = await holdTable(250);
+  const slow = await open('en', key(mine));
+  lockShort.kill();
+  expect(slow.sub === EN_NAME, 'on a slower database the name did not come with the page: ' + JSON.stringify(slow.sub));
+  // as before, with no name line: another teacher's lesson, a lesson under religious review, a name read too late
+  const plain = {};
+  for (const [label, k] of [['another teacher', key(theirs)], ['religious review', key(held)]]) {
+    const s = await open('en', k);
+    expect(s.sub === null, label + '\'s lesson is named: ' + JSON.stringify(s.sub));
+    plain[label] = s.say;
+  }
+  const lockLong = await holdTable(3000);
+  const late = await open('en', key(mine));
+  lockLong.kill();
+  expect(late.sub === null, 'a name read slower than the wait still shows: ' + JSON.stringify(late.sub));
+  return { en: [en.say, en.sub], ur: [ur.say, ur.sub], urduLessonOnEnglishPage: urOnEn.sub, slowWithinWait: slow.sub, noNameLine: { ...plain, tooLate: late.say } };
+});
+
 // @T996 — with web_quiz_practice_play on, a registered teacher who sends "quiz", opens the link and taps "I want to play"
 // gets the child home of her class's grade as a class preview (no child named, nothing written), whose Back returns to her
 // quiz home; with the switch off the server's answer wins and her quiz home opens.
