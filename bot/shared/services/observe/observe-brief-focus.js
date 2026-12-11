@@ -42,15 +42,20 @@ async function readBriefFocus(db, teacherId) {
     if (!entry) return null;
     const ownSince = entry.since || null;
 
-    const live = await first(db.from('tde_focus').select('skill_code,since,config_version').eq('teacher_id', teacherId).not('skill_code', 'is', null).order('updated_at', { ascending: false }).limit(1));
+    // The active config version: every other tde_ row is read inside it (a skill code means nothing across versions).
+    const active = await first(db.from('tde_config_versions').select('version').eq('active', true).limit(1));
+    if (!active || !active.version) return null;
+    const version = active.version;
+
+    const live = await first(db.from('tde_focus').select('skill_code,since,config_version').eq('config_version', version).eq('teacher_id', teacherId).not('skill_code', 'is', null).order('updated_at', { ascending: false }).limit(1));
     if (live && live.skill_code) {
-      const n = await skillName(db, live.config_version, live.skill_code);
+      const n = await skillName(db, version, live.skill_code);
       if (n && n.en) return { skillName: n.en, skillNameUr: n.ur, since: live.since || ownSince, source: 'engine', indicator: entry.indicator };
     }
 
-    const map = await first(db.from('tde_indicator_skill_map').select('config_version,skill_code').eq('rubric', 'fico_v6').eq('indicator', entry.indicator).limit(1));
+    const map = await first(db.from('tde_indicator_skill_map').select('skill_code').eq('config_version', version).eq('rubric', 'fico_v6').eq('indicator', entry.indicator).limit(1));
     if (!map) return null;
-    const n = await skillName(db, map.config_version, map.skill_code);
+    const n = await skillName(db, version, map.skill_code);
     if (!n || !n.en) return null;
     return { skillName: n.en, skillNameUr: n.ur, since: ownSince, source: 'sd_focus_row', indicator: entry.indicator };
   } catch (_) {

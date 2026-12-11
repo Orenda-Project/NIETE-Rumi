@@ -26,9 +26,9 @@ function get(path, deps, session = { portalUserId: COACH }) {
 
 test('asks the bot for the SESSION user\'s brief of the named teacher, and passes it through', async () => {
   const brief = jest.fn(async () => ({ strength_text: 's', focus_text: '' }));
-  const r = await get('/coach/brief?teacher=923331234567&school=niete:401', { brief });
+  const r = await get('/coach/brief?teacher=name:fixture-teacher&school=niete:401', { brief });
   expect(r.status).toBe(200);
-  expect(brief).toHaveBeenCalledWith({ leaderUserId: COACH, teacherExtId: '923331234567', schoolExtId: 'niete:401' });
+  expect(brief).toHaveBeenCalledWith({ leaderUserId: COACH, teacherExtId: 'name:fixture-teacher', schoolExtId: 'niete:401' });
   expect(r.json).toEqual({ success: true, brief: { strength_text: 's', focus_text: '' } });
   expect(r.cache).toMatch(/no-store/);
 });
