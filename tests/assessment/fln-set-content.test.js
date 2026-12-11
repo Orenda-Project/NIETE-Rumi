@@ -81,4 +81,14 @@ describe('shipped FLN data', () => {
     const pairs = row.slice(1).map((b, i) => row[i] + b);
     expect(pairs).not.toContain('را');
   });
+
+  test('G1-2 R4-1 sets an aspirate beside its plain letter, labelled as a sound', () => {
+    const p = files.find((x) => x.lang === 'ur' && x.name === 'g1-2.practice.json').data.pieces.find((x) => x.id === 'ur-g1-2-p-R4-1');
+    const lines = p.child_text.split('\n').map((l) => l.split(/\s+/).filter(Boolean));
+    const row = lines[0];
+    const asp = lines.flat().filter((t) => t.length === 2 && t.endsWith('ھ') && row.includes(t[0]));
+    expect(asp.length).toBeGreaterThan(0);
+    asp.forEach((a) => expect(p.teacher_note).toContain(`${a}: آواز جیسے`));
+    expect(p.teacher_note).toContain('ہتھیلی');
+  });
 });
