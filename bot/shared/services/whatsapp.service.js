@@ -92,6 +92,15 @@ const SendSource = require('./whatsapp-send-source');
 const InboundTyping = require('./inbound-typing');
 // Synthetic test phones only (WA_OUTBOUND_ECHO_TO): the sent payload is logged for the sandbox simulation's reply reader.
 const OutboundEcho = require('./outbound-echo');
+// bd-quza0g: a username sender's business-scoped id goes to Meta in `recipient`, never `to`. Applied to the WIRE body
+// only, in both transports below, so every send in this file is covered; pacing and logs still see `to`.
+const { applyRecipientAddressing } = require('../utils/wa-recipient');
+
+/** The fetch init with its JSON body addressed for Meta; the very same init when nothing changes. */
+function addressedInit(init, body) {
+  const wire = applyRecipientAddressing(body);
+  return wire === body ? init : { ...init, body: JSON.stringify(wire) };
+}
 
 /** What a caller of a paced transport sees for a send that was never attempted. */
 function pacingRefusal(local) {
@@ -113,7 +122,7 @@ const axios = {
     const kind = pacer.kindOf(body);
     return pacer.send({ to: body && body.to, kind, budget: gate.budget, site, source }, async () => {
       try {
-        return { value: await realAxios.post(url, body, config), code: null };
+        return { value: await realAxios.post(url, applyRecipientAddressing(body), config), code: null };
       } catch (error) {
         const code = pacer.metaErrorCodeOf(error);
         if (code === null) throw error; // no Meta verdict (network, timeout): never retried
@@ -173,7 +182,7 @@ function fetch(url, init, gate = {}) {
   return pacer.send(
     { to, kind, bestEffort: Boolean(gate.bestEffort) || !to, budget: gate.budget, site, source },
     async () => {
-      const response = await rawFetch(url, init);
+      const response = await rawFetch(url, addressedInit(init, body));
       if (!response || response.ok !== false) return { value: response, code: null };
       // Read Meta's verdict once, and hand the caller a response it can still read.
       let data = null;
@@ -280,38 +289,6 @@ class WhatsAppService {
     } catch (error) {
       logToFile('❌ Exception sending WhatsApp message', { error: error.message });
       WhatsAppService._reportSendError(opts, error);
-      return false;
-    }
-  }
-
-  /**
-   * Send a text message to a business-scoped user id (BSUID, "KE.…"), for a user whose webhook carried no phone.
-   * Meta takes the id in `recipient`, never in `to`. Not paced (the pacer is keyed by phone); one reply per inbound.
-   * @param {string} userId - the sender's business-scoped user id
-   * @param {string} message - Message text
-   * @returns {Promise<boolean>}
-   */
-  static async sendTextToUserId(userId, message) {
-    try {
-      const response = await fetch(`${GRAPH_API_BASE}/${PHONE_NUMBER_ID}/messages`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messaging_product: 'whatsapp',
-          recipient: userId,
-          type: 'text',
-          text: { body: this._removeEmotionTags(message) },
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        logToFile('❌ Error sending WhatsApp message to a user id', { responseData: data }, 'error');
-        return false;
-      }
-      logToFile('✅ WhatsApp message sent to a user id', { messageId: data?.messages?.[0]?.id });
-      return true;
-    } catch (error) {
-      logToFile('❌ Exception sending WhatsApp message to a user id', { error: error.message }, 'error');
       return false;
     }
   }
