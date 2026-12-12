@@ -1,1 +1,2 @@
 {"ts":"2026-12-11T03:40:39Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=mock-lane,switches warn=engine-current engine=2.11.0","sha":"c54b2710b1be","branch":"bd-zrdvmi.111-staging","user":""}
+{"ts":"2026-12-12T06:52:00Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.12.1","sha":"c54b2710b1be","branch":"bd-zrdvmi.111-staging","user":""}
