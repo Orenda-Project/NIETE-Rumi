@@ -121,6 +121,10 @@ export const SCHOOL_CARD_EN = {
   pctBefore: { today: (p: string) => `yesterday ${p}`, week: (p: string) => `last week ${p}`, month: (p: string) => `last month ${p}` },
   average: "average",
   coachAverage: "Coach average",
+  /** The Coach box when its average is FICO17 v6's own (a different scale from FICO V3, never mixed with it). */
+  coachAverageV6: "Coach average (FICO v6)",
+  /** Beside a V3 Coach average, the same period's v6 visits' own average. */
+  v6Beside: (p: string) => `FICO v6 ${p}`,
   tapTeacher: "Tap a teacher to see their details",
   /** A table head's icon, said to a screen reader. */
   featureName: { lp: "Lesson plans", dc: "DC observations", training: "Modules completed", papers: "Assessments" },
@@ -323,6 +327,8 @@ export const SCHOOL_CARD_UR: SchoolCardCopy = {
   pctBefore: { today: (p) => `کل \u2066${p}\u2069`, week: (p) => `پچھلا ہفتہ \u2066${p}\u2069`, month: (p) => `پچھلا مہینہ \u2066${p}\u2069` },
   average: "اوسط",
   coachAverage: "کوچ کی اوسط",
+  coachAverageV6: "اوسط (FICO v6)",
+  v6Beside: (p) => `FICO v6 \u2066${p}\u2069`,
   tapTeacher: "تفصیل کے لیے ٹیچر پر ٹیپ کریں",
   featureName: { lp: "لیسن پلان", dc: "ڈیجیٹل کوچنگ مشاہدات", training: "ماڈیول مکمل", papers: "پرچے" },
   showAll: (n) => `تمام ${n} ٹیچرز دکھائیں`,
