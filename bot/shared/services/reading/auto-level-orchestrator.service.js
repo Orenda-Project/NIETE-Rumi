@@ -408,14 +408,16 @@ class AutoLevelOrchestratorService {
 7. NO markdown, NO meta-commentary`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-6-luna',
       job: 'reading.levelWelcome',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.3,
-      max_tokens: 250
+      max_tokens: 4250 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
     });
 
-    return response.choices[0].message.content.trim();
+    const text = response.choices[0].message.content.trim();
+    if (!text) throw new Error('reading.levelWelcome: empty reply'); // v106: an empty reply takes the failure path, not a blank message
+    return text;
   }
 
   /**
@@ -434,14 +436,16 @@ class AutoLevelOrchestratorService {
 7. NO markdown`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-6-luna',
       job: 'reading.levelPassed',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.4,
-      max_tokens: 200
+      max_tokens: 4200 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
     });
 
-    return response.choices[0].message.content.trim();
+    const text = response.choices[0].message.content.trim();
+    if (!text) throw new Error('reading.levelPassed: empty reply'); // v106: an empty reply takes the failure path, not a blank message
+    return text;
   }
 
   /**
@@ -460,14 +464,16 @@ class AutoLevelOrchestratorService {
 7. NO markdown`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-6-luna',
       job: 'reading.levelRetry',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.3,
-      max_tokens: 150
+      max_tokens: 4150 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
     });
 
-    return response.choices[0].message.content.trim();
+    const text = response.choices[0].message.content.trim();
+    if (!text) throw new Error('reading.levelRetry: empty reply'); // v106: an empty reply takes the failure path, not a blank message
+    return text;
   }
 
   /**
@@ -487,14 +493,16 @@ class AutoLevelOrchestratorService {
 7. NO markdown`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-6-luna',
       job: 'reading.levelTransition',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.3,
-      max_tokens: 180
+      max_tokens: 4180 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
     });
 
-    return response.choices[0].message.content.trim();
+    const text = response.choices[0].message.content.trim();
+    if (!text) throw new Error('reading.levelTransition: empty reply'); // v106: an empty reply takes the failure path, not a blank message
+    return text;
   }
 
   /**
@@ -513,14 +521,16 @@ class AutoLevelOrchestratorService {
 7. NO markdown`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-6-luna',
       job: 'reading.levelLowest',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.3,
-      max_tokens: 180
+      max_tokens: 4180 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
     });
 
-    return response.choices[0].message.content.trim();
+    const text = response.choices[0].message.content.trim();
+    if (!text) throw new Error('reading.levelLowest: empty reply'); // v106: an empty reply takes the failure path, not a blank message
+    return text;
   }
 
   /**
