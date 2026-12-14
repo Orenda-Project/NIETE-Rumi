@@ -214,7 +214,9 @@ describe('bd-bos0ki (a) — WhatsApp CRQ is marked against its rubric', () => {
     expect(usr(llmCalls[0])).toContain(`Criterion A for ${qid}`);
     expect(usr(llmCalls[0])).toContain(`SECRET-BAND-4-${qid}`);
     expect(usr(llmCalls[0])).not.toMatch(/undefined/);
-    expect(llmCalls[0].max_tokens).toBe(700);
+    // bd-lk7e3f.32.12.2: the marker runs on gpt-6-luna, which reasons inside this limit; 700 left it no room on some
+    // answers in v100, so both prompts now get 4,000 (tests/llm/capstone-score-luna-bd-lk7e3f.32.12.2.test.js).
+    expect(llmCalls[0].max_tokens).toBe(4000);
   });
 
   test('the stored mark is the rubric total, on the 10-mark vendor scale', async () => {
