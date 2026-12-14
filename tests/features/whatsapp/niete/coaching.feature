@@ -651,8 +651,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
 
   # ADDED 2026-10-02 (Meta bill cut FX4, bd-w2daa.26): the survey's thank-yous are a free 🙏, as the
   # lesson-plan survey's are (FX1). The 👎 follow-up still ASKS, so it stays a message.
-  @e2e @wip @draft @P2 @COA72
+  @e2e @P2 @COA72
   Scenario: "Accurate" on the coaching-report survey is answered with a 🙏, not a message
+    # Verified on mock (2026-12-14, run 20261214-151235-b5594da-mock, commit b9b40f6) — promoted by promote-auto
     # UPDATED 2026-12-14 (bd-kbo9h0.31.39): the survey asks "What do you think of this report?" (Accurate / Not accurate) since bd-v0toag.79 (16 Oct).
     Given the NIETE bot chat is open
     And the "What do you think of this report?" survey is on screen
@@ -686,8 +687,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # ADDED 2026-10-02 (FX6, bd-w2daa.28 / bd-foiys): the reason window closes after ONE reason. It never closed
   # (redisService.del() does not exist; the TypeError was swallowed), so for 10 minutes every text — a pasted
   # lesson plan for a NEW session included — was stored as another 👎 reason and answered with 🙏.
-  @e2e @wip @draft @P1 @COA75
+  @e2e @P1 @COA75
   Scenario: After my "Not accurate" reason, my next message is not taken as another reason
+    # Verified on mock (2026-12-14, run 20261214-151235-b5594da-mock, commit b9b40f6) — promoted by promote-auto
     # UPDATED 2026-12-14 (bd-kbo9h0.31.39): the survey asks "What do you think of this report?" (Accurate / Not accurate) since bd-v0toag.79 (16 Oct).
     Given the NIETE bot chat is open
     And I tapped "Not accurate" on the coaching-report survey and typed my reason
@@ -1230,8 +1232,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # so it is not in the door registry; add-another.service settles the turn once the session is re-openable,
     # before its writes. Unit: fx7-reaction-only-taps.test.js (FX7-2).
 
-  @e2e @wip @draft @P2 @COA66
+  @e2e @P2 @COA66
   Scenario: Last time's commitment opens the photo question
+    # Verified on mock (2026-12-14, run 20261214-2017-coaching-s33, commit b9b40f6) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I said "Yes, I'll try!" to the commitment question after my previous coaching report
     When my next classroom recording has been transcribed
