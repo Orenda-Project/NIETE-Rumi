@@ -339,15 +339,15 @@ module.exports.run = async function runExt(ctx) {
     const iSurvey = idx(RX.survey, Math.max(iReport, 0)); const nSurvey = rows.filter((r) => RX.survey.test(r.txt || '')).length;
     const iComplete = idx(RX.complete, Math.max(iReport, 0));
     const iQuiz = idx(RX.quizOffer, Math.max(iReport, 0));
-    // The Then quotes the survey ("Was this coaching report useful to you?" with a yes and a no button): judged as written,
-    // so the copy bd-v0toag.79 brought in (Accurate / Not accurate) is a FAIL with the drift named, for the spec owner.
-    const SPEC_SURVEY = 'Was this coaching report useful to you?';
+    // The Then quotes the survey ("What do you think of this report?", Accurate / Not accurate, bd-v0toag.79): judged as
+    // written, so any other copy is a FAIL with the drift named, for the spec owner.
+    const SPEC_SURVEY = 'What do you think of this report?';
     const surveyCopy = iSurvey >= 0 && String(rows[iSurvey].txt || '').trim() === SPEC_SURVEY;
     set('COA31', ...(iSurvey >= 0 ? V(iDebrief >= 0 && iSurvey > iDebrief && (iComplete < 0 || iSurvey < iComplete) && nSurvey === 1 && surveyCopy,
         { reportIdx: iReport, debriefAudioIdx: iDebrief, surveyIdx: iSurvey, completeIdx: iComplete, surveyCount: nSurvey, survey: short(rows[iSurvey].txt, 120), btns: rows[iSurvey].btns,
           orderOk: iDebrief >= 0 && iSurvey > iDebrief && (iComplete < 0 || iSurvey < iComplete) && nSurvey === 1, surveyCopyAsSpec: surveyCopy,
           drift: surveyCopy ? undefined : 'the survey reads "' + short(rows[iSurvey].txt, 60) + '" (bd-v0toag.79, 16 Oct), not the spec\'s "' + SPEC_SURVEY + '"' })
-      : B('no "was this useful?" survey arrived in run 1', { rowsAfterReport: rows.slice(iReport).map((r) => short(r.txt, 60)) })));
+      : B('no "What do you think of this report?" survey arrived in run 1', { rowsAfterReport: rows.slice(iReport).map((r) => short(r.txt, 60)) })));
     const comp = iComplete >= 0 ? rows[iComplete] : null;
     const separateComplete = rows.filter((r) => RX.complete.test(r.txt || '') && !RX.commit.test(r.txt || '')).length;
     set('COA32', ...(comp ? V(RX.commit.test(comp.txt) && separateComplete === 0 && (iQuiz < 0 || iComplete < iQuiz) && latinOnly(comp.txt),
@@ -909,7 +909,9 @@ module.exports.run = async function runExt(ctx) {
     await cleanSlate();
     const action = 'Ask two children to explain how they got their answer';
     // her previous session, finished, "Yes, I'll try!" said — the newest session with a prioritized_action
-    const [prior] = await LS.insert('coaching_sessions', [Seed.priorCommitmentRow({ userId: uid, action, createdAt: Date.now() - 2 * 60000 })]);
+    // 1 s ago, not 2 min: priorActionReminder takes the newest row by created_at, and a session an earlier block of the
+    // same run opened (COA75's P4) is younger than 2 min, so its commitment was quoted instead (bd-kbo9h0.31.39)
+    const [prior] = await LS.insert('coaching_sessions', [Seed.priorCommitmentRow({ userId: uid, action, createdAt: Date.now() - 1000 })]);
     try {
       await fresh();
       const up = await api.upload(FX.classroom, 'Document', 180000);

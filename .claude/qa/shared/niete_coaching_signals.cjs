@@ -34,7 +34,7 @@ const PASTE_PLAN = 'Lesson Plan: Grade 5 Maths — Equivalent Fractions (40 minu
 const REASON = 'The scores felt too low for how the lesson went.';
 // The spec's own words (coaching.feature): the fallback text when the reaction cannot be sent.
 const SPEC = {
-  surveyYesText: 'Thanks — glad it was useful.',
+  surveyYesText: 'Thank you.',  // coachingSurveyThanks.en (bd-v0toag.79)
   card: { yes: ['✅', 'Noted — we will look for it in your next lesson. Good luck!'],
           later: ['👌', 'No problem — it will be here whenever you are ready.'],
           no: ['🙏', 'Thanks for telling us — we will suggest something different next time.'] },
