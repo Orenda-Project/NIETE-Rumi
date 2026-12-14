@@ -1,1 +1,4 @@
 {"ts":"2026-12-14T15:12:22Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.12.1","sha":"b5594da4abd4","branch":"bd-kbo9h0.31.39-46518","user":"Mah Noor"}
+{"ts":"2026-12-14T15:12:32Z","hook":"post-commit","event":"armed","switch":"","detail":"features=coaching spec_sync=true","sha":"b5594da4abd4","branch":"bd-kbo9h0.31.39-46518","user":"Mah Noor"}
+{"ts":"2026-12-14T15:12:50Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=coaching spec_sync=true","sha":"b5594da4abd4","branch":"bd-kbo9h0.31.39-46518","user":"Mah Noor"}
+{"ts":"2026-12-14T15:13:30Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"coaching=none-needed (this commit IS the spec sync, coaching.feature was updated in it and validates clean)","sha":"b5594da4abd4","branch":"bd-kbo9h0.31.39-46518","user":"Mah Noor"}
