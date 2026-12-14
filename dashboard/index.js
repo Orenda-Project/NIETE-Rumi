@@ -207,6 +207,9 @@ app.use(require('./routes/sa-engine.routes').createSaEngineRouter());
 // Latency logging middleware 
 // Tracks request duration and alerts on slow requests
 app.use(latencyLogger);
+// q586 — when the portal process itself freezes (>= 1 s in a 10 s window), say so in Axiom:
+// a frozen process makes every in-flight call look slow, the bot's and the database's alike.
+require('./lib/slow-call-log').startEventLoopMonitor({ emit: (e, d) => require('./services/telemetry.service').logEvent(e, d) });
 
 // Request timeout middleware 
 // Prevents hung requests from blocking workers indefinitely
