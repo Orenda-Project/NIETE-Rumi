@@ -57,7 +57,7 @@ ${Oral.childCard(sub, { medium, text: esc })}</div>`
 <style>
   @page { size: A4; margin: 14mm 12mm; }
   ${fontFaces()}
-  body { font-family: ${rtl ? "'PaperUrdu','PaperLatin',serif" : "'PaperLatin',Arial,sans-serif"};
+  body { font-family: ${rtl ? "'PaperUrdu','PaperLatin',serif" : "'PaperLatin','PaperUrdu',Arial,sans-serif"};
     color: #000; margin: 0; }
   .school { text-align: center; font-weight: 700; font-size: 13pt; }
   .class-line { text-align: center; font-size: 11.5pt; margin: 2px 0 10px; direction: ltr; unicode-bidi: isolate; }
