@@ -209,7 +209,7 @@ class GradingService {
     // For other types, use GPT-4o
     try {
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o',
+        model: 'gpt-6-luna',
         job: 'exam.grade',
         messages: [
           { role: 'system', content: GRADING_SYSTEM_PROMPT },
@@ -226,7 +226,7 @@ Student's Answer: ${studentAnswer}
 Maximum Marks: ${question.marks || 1}`
           }
         ],
-        max_tokens: 500,
+        max_tokens: 4500, // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
         temperature: 0.3,
         response_format: { type: 'json_object' }
       });

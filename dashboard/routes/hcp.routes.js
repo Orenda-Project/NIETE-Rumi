@@ -879,12 +879,12 @@ router.post('/generate-feedback', ...guard, async (req, res) => {
     // Lazy-require so tests can mock the module cleanly.
     let llmResponse;
     try {
-      const { getClient, getDefaultModel } = require('../../bot/shared/services/llm-client');
+      const { getClient } = require('../../bot/shared/services/llm-client');
       const client = getClient();
       llmResponse = await client.chat.completions.create({
-        model: process.env.HCP_FEEDBACK_MODEL || getDefaultModel(),
+        model: require('../../bot/shared/config/model-registry').modelFor('hcp.feedback'), // v106: HCP_FEEDBACK_MODEL first, else its own default
         messages: [{ role: 'user', content: prompt }],
-        max_tokens: 2000,
+        max_tokens: 6000, // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
     } catch (llmErr) {
       console.error('POST /generate-feedback llm error:', llmErr);

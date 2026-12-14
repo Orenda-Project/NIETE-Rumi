@@ -84,7 +84,7 @@ Example output format: word1, word2, word3, ...`;
     });
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o',
+      model: 'gpt-6-luna',
       job: 'reading.wordGrid',
       messages: [
         {
@@ -97,10 +97,11 @@ Example output format: word1, word2, word3, ...`;
         }
       ],
       temperature: 0.8, // Higher creativity for word variety
-      max_tokens: 500
+      max_tokens: 4500 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
     });
 
     const generatedText = response.choices[0].message.content.trim();
+    if (!generatedText) throw new Error('reading.wordGrid: empty reply'); // v106: an empty reply takes the failure path, not a blank message
 
     // Parse GPT response (comma-separated words)
     let words = generatedText

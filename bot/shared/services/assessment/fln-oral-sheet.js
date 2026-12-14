@@ -13,10 +13,28 @@ const CARD_OPEN = '<section class="oral-card">';
 
 const isFln = (oral) => Boolean(oral && CARD_LANG[oral.cardClass]);
 
+// The FLN class record is a level sheet, not a marks sheet: the script tells the teacher to tick a level.
+const LEVELS = {
+  en: { grid: 'Class record: reading level', child: 'Child', levels: ['Beginner', 'Intermediate', 'Advance', 'Graduate'], notes: 'Notes' },
+  ur: { grid: 'جماعت کا ریکارڈ: پڑھنے کی سطح', child: 'بچے کا نام', levels: ['بیگنر', 'انٹرمیڈیٹ', 'ایڈوانس', 'گریجویٹ'], notes: 'نوٹ' },
+};
+const GRID_RE = /<div class="oral-grid">[\s\S]*?<\/table><\/div>/;
+
+/** The engine's marks grid swapped for one tick column per level, keeping the engine's row count. */
+function levelGrid(html, ctx) {
+  const w = LEVELS[ctx.medium === 'ur' ? 'ur' : 'en'];
+  const rows = (html.match(GRID_RE)?.[0].match(/<tr class="child">/g) || []).length;
+  const head = [w.child, ...w.levels, w.notes].map((h) => `<th>${ctx.text(h)}</th>`).join('');
+  const blank = `<tr class="child">${'<td></td>'.repeat(w.levels.length + 2)}</tr>`;
+  return html.replace(GRID_RE, () => `<div class="oral-grid"><div class="k">${ctx.text(w.grid)}</div><table><tr>${head}</tr>${blank.repeat(rows)}</table></div>`);
+}
+
 /** The engine's teacher sheet, with the part's teacher script after the note (spec 9.1). */
 function oralSheet(oral, ctx) {
-  const html = Base.oralSheet(oral, ctx);
-  if (!html || !isFln(oral) || typeof oral.teacher_script !== 'string' || !oral.teacher_script.trim()) return html;
+  const base = Base.oralSheet(oral, ctx);
+  if (!base || !isFln(oral)) return base;
+  const html = levelGrid(base, ctx);
+  if (typeof oral.teacher_script !== 'string' || !oral.teacher_script.trim()) return html;
   const note = html.indexOf(NOTE_OPEN);
   const end = note < 0 ? -1 : html.indexOf('</div>', note);
   if (end < 0) throw new Error('fln-oral-sheet: no note on the oral sheet to put the teacher script after');
@@ -34,7 +52,7 @@ function childCard(oral, ctx) {
 
 // The FLN child card (SPEC-urdu-text U7), added to a page only for a part with a cardClass.
 const FLN_CSS = `
-  .oral-card.fln-ur { font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif; line-height: 2.4; word-spacing: 0.4em; white-space: pre-line; direction: rtl; }
+  .oral-card.fln-ur { font-family: 'PaperUrdu', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif; line-height: 2.4; word-spacing: 0.4em; white-space: pre-line; direction: rtl; }
   .oral-card.fln-ur.lg { font-size: 28pt; }
   .oral-card.fln-ur.md { font-size: 26pt; }
   .oral-card.fln-en { line-height: 1.8; word-spacing: 0.3em; white-space: pre-line; }

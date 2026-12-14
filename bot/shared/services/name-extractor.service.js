@@ -316,13 +316,13 @@ Return only the JSON, no explanation.`;
 
       // Call GPT-4o-mini
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-5.4-mini',
         messages: [
           { role: 'system', content: 'You are an attendance extraction assistant. Extract student names and their attendance status from roll call transcripts.' },
           { role: 'user', content: prompt }
         ],
         temperature: 0.1,
-        max_tokens: 2000
+        max_completion_tokens: 2000 // v106: the field every chat model takes; extraction at 0.1 on gpt-5.4-mini
       });
 
       const gptResponse = response.choices[0]?.message?.content || '';
