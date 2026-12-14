@@ -349,16 +349,18 @@ class AnalysisService {
 6. NO markdown`;
 
       const errorResponse = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         job: 'reading.analyse',
         messages: [{ role: 'user', content: errorPrompt }],
         temperature: 0.3,
-        max_tokens: 150
+        max_tokens: 4150 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
 
+      const replyText = errorResponse.choices[0].message.content.trim();
+      if (!replyText) throw new Error('reading.analyse: empty reply'); // v106: an empty reply takes the failure path, not a blank message
       await WhatsAppService.sendMessage(
         phoneNumber,
-        errorResponse.choices[0].message.content.trim()
+        replyText
       );
 
       throw error;
@@ -738,14 +740,16 @@ Generate a 3-4 sentence summary that:
 6. NO markdown formatting`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o',
+      model: 'gpt-6-luna',
       job: 'reading.diagnosticSummary',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.5,
-      max_tokens: 300
+      max_tokens: 4300 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
     });
 
-    return response.choices[0].message.content.trim();
+    const text = response.choices[0].message.content.trim();
+    if (!text) throw new Error('reading.diagnosticSummary: empty reply'); // v106: an empty reply takes the failure path, not a blank message
+    return text;
   }
 
   /**
@@ -842,13 +846,15 @@ Generate a 3-4 sentence summary that:
                                     assessment.language === 'es' ? 'Spanish' : 'this language';
                 const translatePrompt = `Translate this ${languageName} text to English. Just provide the translation, no explanations:\n\n${translatedStudentAnswer}`;
                 const translateResponse = await openai.chat.completions.create({
-                  model: 'gpt-4o-mini',
+                  model: 'gpt-6-luna',
                   job: 'reading.report',
                   messages: [{ role: 'user', content: translatePrompt }],
                   temperature: 0.3,
-                  max_tokens: 100
+                  max_tokens: 4100 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
                 });
-                translatedStudentAnswer = translateResponse.choices[0].message.content.trim();
+                const replyText = translateResponse.choices[0].message.content.trim();
+                if (!replyText) throw new Error('reading.report: empty reply'); // v106: an empty reply takes the failure path, not a blank message
+                translatedStudentAnswer = replyText;
 
                 logToFile('✓ Answer translated', {
                   from: assessment.language,
@@ -908,14 +914,16 @@ Output the complete enhanced summary (not just the new parts).`;
 
         try {
           const enhancedResponse = await openai.chat.completions.create({
-            model: 'gpt-4o',
+            model: 'gpt-6-luna',
             job: 'reading.reportEnhance',
             messages: [{ role: 'user', content: enhancedSummaryPrompt }],
             temperature: 0.5,
-            max_tokens: 400
+            max_tokens: 4400 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
           });
 
-          reportData.diagnosticSummary = enhancedResponse.choices[0].message.content.trim();
+          const replyText = enhancedResponse.choices[0].message.content.trim();
+          if (!replyText) throw new Error('reading.reportEnhance: empty reply'); // v106: an empty reply takes the failure path, not a blank message
+          reportData.diagnosticSummary = replyText;
 
           logToFile('✓ Diagnostic summary enhanced with comprehension', {
             assessmentId: assessment.id
@@ -1105,14 +1113,15 @@ Output the complete enhanced summary (not just the new parts).`;
 7. NO markdown, NO placeholders like [Recipient's Name]`;
 
       const completionResponse = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         job: 'reading.sendResults',
         messages: [{ role: 'user', content: completionPrompt }],
         temperature: 0.4,
-        max_tokens: 200
+        max_tokens: 4200 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
 
       const completionMessage = completionResponse.choices[0].message.content.trim();
+      if (!completionMessage) throw new Error('reading.sendResults: empty reply'); // v106: an empty reply takes the failure path, not a blank message
 
       await WhatsAppService.sendMessage(phoneNumber, completionMessage);
 
@@ -1206,14 +1215,15 @@ Output the complete enhanced summary (not just the new parts).`;
 6. NO markdown`;
 
       const introResponse = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         job: 'reading.comprehensionStart',
         messages: [{ role: 'user', content: introPrompt }],
         temperature: 0.5,
-        max_tokens: 100
+        max_tokens: 4100 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
 
       const introMessage = introResponse.choices[0].message.content.trim();
+      if (!introMessage) throw new Error('reading.comprehensionStart: empty reply'); // v106: an empty reply takes the failure path, not a blank message
       await WhatsAppService.sendMessage(phoneNumber, introMessage);
 
       // Set comprehension status BEFORE sending first question
@@ -1424,13 +1434,15 @@ Output the complete enhanced summary (not just the new parts).`;
                                     assessment.language === 'es' ? 'Spanish' : 'this language';
                 const translatePrompt = `Translate this ${languageName} text to English. Just provide the translation, no explanations:\n\n${translatedStudentAnswer}`;
                 const translateResponse = await openai.chat.completions.create({
-                  model: 'gpt-4o-mini',
+                  model: 'gpt-6-luna',
                   job: 'reading.combinedReport',
                   messages: [{ role: 'user', content: translatePrompt }],
                   temperature: 0.3,
-                  max_tokens: 100
+                  max_tokens: 4100 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
                 });
-                translatedStudentAnswer = translateResponse.choices[0].message.content.trim();
+                const replyText = translateResponse.choices[0].message.content.trim();
+                if (!replyText) throw new Error('reading.combinedReport: empty reply'); // v106: an empty reply takes the failure path, not a blank message
+                translatedStudentAnswer = replyText;
 
                 logToFile('✓ Answer translated for combined report', {
                   from: assessment.language,

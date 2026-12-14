@@ -457,14 +457,15 @@ class PassageGenerationService {
       }
 
       const instructionsResponse = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         job: 'reading.passageSend',
         messages: [{ role: 'user', content: instructionsPrompt }],
         temperature: 0.3,
-        max_tokens: 250
+        max_tokens: 4250 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
 
       const instructionsMessage = instructionsResponse.choices[0].message.content.trim();
+      if (!instructionsMessage) throw new Error('reading.passageSend: empty reply'); // v106: an empty reply takes the failure path, not a blank message
 
       await WhatsAppService.sendMessage(phoneNumber, instructionsMessage);
 
@@ -500,16 +501,18 @@ class PassageGenerationService {
 5. NO markdown`;
 
       const errorResponse = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         job: 'reading.passageSend',
         messages: [{ role: 'user', content: errorPrompt }],
         temperature: 0.3,
-        max_tokens: 100
+        max_tokens: 4100 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
 
+      const replyText = errorResponse.choices[0].message.content.trim();
+      if (!replyText) throw new Error('reading.passageSend: empty reply'); // v106: an empty reply takes the failure path, not a blank message
       await WhatsAppService.sendMessage(
         phoneNumber,
-        errorResponse.choices[0].message.content.trim()
+        replyText
       );
 
       throw error;
@@ -742,7 +745,7 @@ IMPORTANT: Return ONLY valid JSON in this exact format (no markdown, no code blo
     logToFile('Generating passage with GPT-4', { type, language, wordCount });
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o',
+      model: 'gpt-6-luna',
       job: 'reading.passageText',
       messages: [
         {
@@ -755,10 +758,11 @@ IMPORTANT: Return ONLY valid JSON in this exact format (no markdown, no code blo
         }
       ],
       temperature: 0.7,
-      max_tokens: wordCount * 4 // Allow room for generation
+      max_tokens: wordCount * 4 + 4000 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
     });
 
     let passageText = response.choices[0].message.content.trim();
+    if (!passageText) throw new Error('reading.passageText: empty reply'); // v106: an empty reply takes the failure path, not a blank message
     let passageTitle = null;
 
     // CRITICAL FIX: For paragraph and story types, extract title separately
