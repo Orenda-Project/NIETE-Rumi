@@ -28,7 +28,7 @@ describe('ORAL_CSS is untouched', () => {
 describe('FLN_CSS golden (SPEC-urdu-text U7)', () => {
   const css = () => Oral.FLN_CSS.replace(/\s+/g, ' ').trim();
   test('Urdu card: Nastaliq stack, wide word spacing, kept line breaks, right to left', () => {
-    expect(css()).toContain(".oral-card.fln-ur { font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif; line-height: 2.4; word-spacing: 0.4em; white-space: pre-line; direction: rtl; }");
+    expect(css()).toContain(".oral-card.fln-ur { font-family: 'PaperUrdu', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif; line-height: 2.4; word-spacing: 0.4em; white-space: pre-line; direction: rtl; }");
     expect(css()).toContain('.oral-card.fln-ur.lg { font-size: 28pt; }');
     expect(css()).toContain('.oral-card.fln-ur.md { font-size: 26pt; }');
   });
