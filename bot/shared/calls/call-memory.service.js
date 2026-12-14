@@ -16,7 +16,7 @@ const MAX_MEMORY_CHARS = 1200;
 // A 5-minute call is ~4-6k chars. The cap is a backstop against a pathological
 // transcript becoming a pathological bill, not a normal-path trim.
 const MAX_TRANSCRIPT_CHARS = 16000;
-const DEFAULT_MODEL = process.env.CALLS_MEMORY_MODEL || 'gpt-4o-mini';
+const DEFAULT_MODEL = process.env.CALLS_MEMORY_MODEL || 'gpt-6-luna'; // v106 (bd-lk7e3f.32.14.4): gpt-4o-mini retires 14 Jan 2027
 
 /**
  * Render the transcript the ENGINE hands us into text the summariser can read.
@@ -77,8 +77,7 @@ async function defaultLlm({ system, user, apiKey, model }) {
   const client = new OpenAI({ apiKey });
   const r = await client.chat.completions.create({
     model,
-    temperature: 0.2,
-    max_tokens: 500,
+    max_completion_tokens: 4500,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: user },

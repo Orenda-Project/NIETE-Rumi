@@ -141,7 +141,9 @@ const TODAY = {
   // bd-lk7e3f.32.13.4: off gpt-4o-mini before its 14 Jan 2027 retirement, with v101's missed bars written down
   // (tests/llm/lp-extract-text-luna-bd-lk7e3f.32.13.4.test.js).
   'lp.extractText': () => 'gpt-6-luna',
-  'attendance.voiceExtract': () => process.env.LLM_MODEL || 'openai/gpt-4o',
+  // bd-lk7e3f.32.14.4 (v106): off the platform default (gpt-4o) before its 14 Jan 2027 retirement, to a default of its own
+  // (tests/llm/other-teams-jobs-v106-bd-lk7e3f.32.14.4.test.js).
+  'attendance.voiceExtract': () => 'gpt-5.4-mini',
   // bd-lk7e3f.32.12.2: off the platform default (gpt-4o) before its 14 Jan 2027 retirement, with v100's missed bars
   // written down (tests/llm/capstone-score-luna-bd-lk7e3f.32.12.2.test.js).
   'training.capstoneScore': () => 'gpt-6-luna',
@@ -185,9 +187,11 @@ const TODAY = {
   'roster.extract': () => process.env.ROSTER_VISION_MODEL || 'google/gemini-3.1-flash-lite-preview',
   'quiz.transcript': () => (process.env.TRANSCRIPT_QUIZ_MODEL || '').trim() || 'google/gemini-3.7-flash',
   'quiz.keyVerify': () => (process.env.TRANSCRIPT_QUIZ_VERIFY_MODEL || '').trim() || 'anthropic/claude-sonnet-5',
-  'quiz.generate': () => 'gpt-4o',
-  'quiz.insight': () => 'gpt-4o-mini',
-  'quiz.session': () => 'gpt-4o-mini',
+  // bd-lk7e3f.32.14.4 (v106): off gpt-4o / gpt-4o-mini before their 14 Jan 2027 retirement
+  // (tests/llm/other-teams-jobs-v106-bd-lk7e3f.32.14.4.test.js).
+  'quiz.generate': () => 'gpt-5.4-mini',
+  'quiz.insight': () => 'gpt-6-luna',
+  'quiz.session': () => 'gpt-6-luna',
   'quiz.videoReport': () => 'gpt-5.4-mini',
   'lp.author': () => (process.env.LP_AUTHOR_MODEL || '').trim() || 'anthropic/claude-sonnet-5',
   'vision.analyse': () => process.env.VISION_MODEL || 'gpt-6-luna', // bd-lk7e3f.32.6
