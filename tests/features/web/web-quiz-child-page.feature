@@ -2406,8 +2406,9 @@ Feature: Web child quiz page on the portal
     # Unit: bot/tests/quiz/web-quiz/web-quiz-brand.test.js, bot/tests/quiz/web-quiz/web-quiz.service.test.js (E2 brand). @wip.
 
   # How the page draws (moved from training.feature, bd-q8wt5e.42): driver web-quiz-child-page/look.cjs
-  @T160 @api @quiz @web @wip @draft @P2
+  @T160 @api @quiz @web @P2
   Scenario: In Urdu, each child's animal sits inside its circle on "Whose turn is it?"
+    # Verified on web (2026-12-14, run 20261214-130112-web-quiz-child-page, commit 1a42a1f) — promoted by promote-auto
     Given a web quiz in Urdu, and names remembered on this phone and in the class
     When the child opens "Whose turn is it?", plays the quiz to the end, and opens the class league table
     Then every name chip shows its animal inside its round badge, as it does in English
@@ -2630,8 +2631,9 @@ Feature: Web child quiz page on the portal
     And the clips it did not record are counted as missing
 
   # A saved place on a family phone, and the class round outside its turn (moved from training.feature, bd-kbo9h0.31.27): driver web-quiz-child-page/challengedraw.cjs
-  @T757 @e2e @quiz @config-gated @wip @draft @P2
+  @T757 @e2e @quiz @config-gated @P2
   Scenario: A saved place on a family phone ends on the 31 March that closes its school year
+    # Verified on web (2026-12-14, run 20261214-130928-web-quiz-child-page, commit 1a42a1f) — promoted by promote-auto
     Given a child's place is saved on a family phone until 31 March, 23:59:59 Pakistan time
     When the daily job runs one second before that moment
     Then the place is still saved and the phone's /quiz still opens the child's page
@@ -2651,8 +2653,9 @@ Feature: Web child quiz page on the portal
 
   # The practice door A/B test (ab_quiz_practice_door, ict-quiz-practice-door-r2) (moved from training.feature, bd-kbo9h0.31.27): driver web-quiz-child-page/practicedoor.cjs
   # @T951 was @T1253 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
-  @T951 @quiz @config-gated @wip @draft @P2
+  @T951 @quiz @config-gated @P2
   Scenario: With the switch on, a child in arm A sees no door
+    # Verified on web (2026-12-14, run 20261214-130112-web-quiz-child-page, commit 1a42a1f) — promoted by promote-auto
     Given app_settings "ab_quiz_practice_door" is true
     And the child's phone group is drawn into arm A of "ict-quiz-practice-door-r2"
     When the child answers every question of a grade 3 English lesson-plan quiz from a teacher's link
