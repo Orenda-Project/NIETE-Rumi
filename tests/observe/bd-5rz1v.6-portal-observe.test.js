@@ -471,6 +471,53 @@ describe('the talk with the teacher', () => {
     expect(payload.dedupNonce).toMatch(/^[0-9a-f]{16}$/);
   });
 
+  // queue #477 — five coaches' visits sat on "Debrief: analysing" for days. The same recording was sent to /talk a
+  // second time (38 s to 3 min after the first) once the first job had already left its outcome on the row (too short,
+  // feedback failed, duplicate). startTalk's fresh-recording reset wiped that outcome, and the queue's own idempotency
+  // (same session + same upload key, one hour) dropped the new job: nothing running, nothing marked, no Try again.
+  describe('the same recording sent twice (q477)', () => {
+    const talkKey = `classroom_audio/${COACH}/2026-12/portal_same1.webm`;
+
+    test('the first send remembers which recording it attached', async () => {
+      const d = withRow({});
+      await Svc.startTalk({ userId: COACH, coachingSessionId: SID, key: talkKey }, d);
+      expect(d.debrief.mergeObserverDebrief).toHaveBeenCalledWith(SID, expect.objectContaining({ audio_r2_key: talkKey, talk_key: talkKey }));
+    });
+
+    test.each([
+      ['too short', { too_short_at: '2026-12-02T07:06:37.000Z' }],
+      ['feedback failed', { feedback_failed_at: '2026-12-08T15:59:27.000Z' }],
+      ['refused as a duplicate recording', { audio_r2_key: null, duplicate_refused_at: '2026-12-09T09:28:49.000Z' }],
+      ['still being coached', {}],
+    ])('a second send of the same recording (%s) changes nothing and queues nothing', async (_name, marker) => {
+      const d = withRow({ analysis_data: { observer_debrief: { audio_r2_key: talkKey, talk_key: talkKey, ...marker } } });
+      expect(await Svc.startTalk({ userId: COACH, coachingSessionId: SID, key: talkKey }, d)).toEqual({ status: 'ok' });
+      expect(d.debrief.mergeObserverDebrief).not.toHaveBeenCalled();
+      expect(d.queue.queueObserveDebrief).not.toHaveBeenCalled();
+    });
+
+    test('a different recording after a failure is still a fresh debrief', async () => {
+      const second = `classroom_audio/${COACH}/2026-12/portal_other2.webm`;
+      const d = withRow({ analysis_data: { observer_debrief: { audio_r2_key: talkKey, talk_key: talkKey, too_short_at: '2026-12-02T07:06:37.000Z' } } });
+      expect(await Svc.startTalk({ userId: COACH, coachingSessionId: SID, key: second }, d)).toEqual({ status: 'ok' });
+      expect(d.debrief.mergeObserverDebrief).toHaveBeenCalledWith(SID, expect.objectContaining({ audio_r2_key: second, talk_key: second, too_short_at: null }));
+      expect(d.queue.queueObserveDebrief).toHaveBeenCalledTimes(1);
+    });
+
+    test('a send the queue could not take forgets the key, so the same recording can be sent again', async () => {
+      const d = withRow({});
+      d.queue.queueObserveDebrief.mockRejectedValueOnce(new Error('sqs unreachable'));
+      expect(await Svc.startTalk({ userId: COACH, coachingSessionId: SID, key: talkKey }, d)).toEqual({ status: 'queue_failed', coachingSessionId: SID });
+      expect(d.debrief.mergeObserverDebrief).toHaveBeenLastCalledWith(SID, expect.objectContaining({ talk_key: null, failed_at: expect.any(String) }));
+    });
+
+    test('a row attached before this fix (no remembered key) is handled as it always was', async () => {
+      const d = withRow({ analysis_data: { observer_debrief: { audio_r2_key: talkKey } } });
+      expect(await Svc.startTalk({ userId: COACH, coachingSessionId: SID, key: talkKey }, d)).toEqual({ status: 'ok' });
+      expect(d.queue.queueObserveDebrief).toHaveBeenCalledTimes(1);
+    });
+  });
+
   test('startTalk refuses someone else\'s upload, and a talk already coached', async () => {
     const d = withRow({});
     expect(await Svc.startTalk({ userId: COACH, coachingSessionId: SID, key: `classroom_audio/${OTHER}/2026-10/portal_t.webm` }, d))
