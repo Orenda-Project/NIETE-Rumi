@@ -636,11 +636,12 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # A failed media-info read never refuses: the file goes on as before.
 
   @e2e @wip @draft @P2 @COA31
-  Scenario: The "was this useful?" survey comes right after the voice debrief
+  Scenario: The "What do you think of this report?" survey comes right after the voice debrief
+    # UPDATED 2026-12-14 (bd-kbo9h0.31.39): the survey asks "What do you think of this report?" (Accurate / Not accurate) since bd-v0toag.79 (16 Oct).
     Given the NIETE bot chat is open
     And I have finished the reflective questions of a coaching session
     When the voice debrief of my report arrives
-    Then the next message asks "Was this coaching report useful to you?" with a yes and a no button
+    Then the next message asks "What do you think of this report?" with an "Accurate" and a "Not accurate" button
     And it arrives before the message saying my coaching session is complete
     And it is asked only once for this session
     # DC feedback 2026-09-23. report-generator sends it inline right after
@@ -651,16 +652,17 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # ADDED 2026-10-02 (Meta bill cut FX4, bd-w2daa.26): the survey's thank-yous are a free 🙏, as the
   # lesson-plan survey's are (FX1). The 👎 follow-up still ASKS, so it stays a message.
   @e2e @wip @draft @P2 @COA72
-  Scenario: "👍 Yes" on the coaching-report survey is answered with a 🙏, not a message
+  Scenario: "Accurate" on the coaching-report survey is answered with a 🙏, not a message
+    # UPDATED 2026-12-14 (bd-kbo9h0.31.39): the survey asks "What do you think of this report?" (Accurate / Not accurate) since bd-v0toag.79 (16 Oct).
     Given the NIETE bot chat is open
-    And the "Was this coaching report useful to you?" survey is on screen
-    When I tap the yes button
+    And the "What do you think of this report?" survey is on screen
+    When I tap "Accurate"
     Then a 🙏 appears on my tap and no message is sent
     And the chat header does not show "typing…" before the 🙏, however long the answer takes to record
-    And my answer is recorded as useful
-    And when the 🙏 cannot be sent, the bot sends "Thanks — glad it was useful." in my selected language instead
+    And my answer is recorded as accurate
+    And when the 🙏 cannot be sent, the bot sends "Thank you." in my selected language instead
     # coaching-feedback.service handleFeedbackButton → ack-reaction reactOrSay (soleAck). Urdu fallback:
-    # «شکریہ — خوشی ہے کہ یہ کام آئی۔» Unit: tests/meta-bill-cut/fx4-round3.test.js (FX4-2).
+    # «شکریہ۔» (coachingSurveyThanks) Unit: tests/meta-bill-cut/fx4-round3.test.js (FX4-2).
     # UPDATED 2026-10-02 (FX7, bd-w2daa.31): reaction-only taps are settled at the webhook door
     # (reaction-only-taps.js) before the handler's writes — a 3 s write no longer puts "typing…" up first
     # (sandbox 18:03:56Z, TRIAGE #46). Axiom: inbound_typing.reaction_only_tap. Unit: fx7-reaction-only-taps.test.js.
@@ -685,10 +687,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # (redisService.del() does not exist; the TypeError was swallowed), so for 10 minutes every text — a pasted
   # lesson plan for a NEW session included — was stored as another 👎 reason and answered with 🙏.
   @e2e @wip @draft @P1 @COA75
-  Scenario: After my 👎 reason, my next message is not taken as another reason
+  Scenario: After my "Not accurate" reason, my next message is not taken as another reason
+    # UPDATED 2026-12-14 (bd-kbo9h0.31.39): the survey asks "What do you think of this report?" (Accurate / Not accurate) since bd-v0toag.79 (16 Oct).
     Given the NIETE bot chat is open
-    And I tapped "👎 Not really" on the coaching-report survey and typed my reason
-    When I start a new coaching session and paste my lesson plan into the chat within 10 minutes
+    And I tapped "Not accurate" on the coaching-report survey and typed my reason
+    When I start a new coaching session and send my lesson plan as a message within 10 minutes
     Then my lesson plan is attached to the new session and the bot moves on to "Step 2/5"
     And no 🙏 appears on my lesson plan
     # coaching-feedback.service handlePendingReason → redisService.delete(REDIS_REASON_KEY). Unit:

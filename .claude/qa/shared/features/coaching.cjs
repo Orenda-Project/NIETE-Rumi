@@ -658,7 +658,7 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   E('COA28', 'A screenshot sent as a classroom photo is kept out of both scorers');
   E('COA29', 'A grader answer that comes back empty is re-graded the same way, not on a more generous setting');
   E('COA30', 'A recording whose transcript carries no timestamps is "not scored", never 0%');
-  E('COA31', 'The "was this useful?" survey comes right after the voice debrief');
+  E('COA31', 'The "What do you think of this report?" survey comes right after the voice debrief');
   E('COA32', 'The commitment question opens by saying the coaching session is over');
   E('COA33', 'A lesson plan typed into the chat is attached to the waiting observation');
   E('COA35', 'Pasted text that is not a lesson plan gets the same rejection as a file');
@@ -737,10 +737,10 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   SIG('COA69', 'A session auto-completed after 12 hours says so on the report, not in a separate message');
   SIG('COA70', 'Each report piece arrives once even if the report job runs twice');
   SIG('COA71', 'The first AI-coaching request sends the intro film with its introducing line as the caption');
-  SIG('COA72', '"👍 Yes" on the coaching-report survey is answered with a 🙏, not a message');
+  SIG('COA72', '"Accurate" on the coaching-report survey is answered with a 🙏, not a message');
   SIG('COA73', 'The reason I type after "👎 Not really" is answered with a 🙏');
   SIG('COA74', 'After I paste my lesson plan as text, "typing…" shows until Step 2/5 arrives');
-  SIG('COA75', 'After my 👎 reason, my next message is not taken as another reason');
+  SIG('COA75', 'After my "Not accurate" reason, my next message is not taken as another reason');
   SIG('COA76', 'Each commitment-card answer gets its own reaction');
 
   // bd-x74wv (2026-10-05) — not drivable on any lane; replace BLOCKED with V(...) only if one can race two senders.
