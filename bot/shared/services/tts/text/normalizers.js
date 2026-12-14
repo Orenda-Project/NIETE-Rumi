@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Per-language text clean-up for the ElevenLabs and OpenAI voices.
+ * Per-language text clean-up for the ElevenLabs voice.
  *
  * Language is data, not code: which language gets which clean-up is this table,
  * so adding one (a Kiswahili or Arabic number normaliser, say) is a row here and
