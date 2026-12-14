@@ -27,11 +27,12 @@ const REQUIRED_VARS = [
 const FEATURES = [
   { name: 'Voice notes (speech-to-text, Soniox)', keys: ['SONIOX_API_KEY'] },
   // Every voice note goes through the voice gateway (bot/shared/services/tts),
-  // which can speak with ElevenLabs, Soniox or OpenAI — TTS_PROVIDER picks the
-  // first; the others are the fallback. Any one key makes spoken replies work.
+  // which can speak with ElevenLabs or Soniox — TTS_PROVIDER picks the first;
+  // the other is the fallback. Either key makes spoken replies work. (OpenAI's
+  // voice left before its 6 Jan 2027 shutdown: v106, bd-lk7e3f.32.14.10.)
   {
-    name: 'Spoken replies (text-to-speech: ElevenLabs, Soniox or OpenAI)',
-    keysAny: ['ELEVENLABS_API_KEY', 'SONIOX_API_KEY', 'OPENAI_API_KEY'],
+    name: 'Spoken replies (text-to-speech: ElevenLabs or Soniox)',
+    keysAny: ['ELEVENLABS_API_KEY', 'SONIOX_API_KEY'],
   },
   { name: 'Urdu / regional voices (Uplift)', keys: ['UPLIFT_API_KEY'] },
   { name: 'Lesson-plan generation (Gamma)', keys: ['GAMMA_API_KEY'] },
