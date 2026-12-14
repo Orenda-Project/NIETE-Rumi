@@ -1054,8 +1054,15 @@ async function startTalk({ userId, coachingSessionId, key }, deps) {
   const missing = await checkUploaded(d, [{ key, kind: 'audio' }]);
   if (missing) return missing;
 
-  const coach = await loadCoach(d, userId);
   const od = debriefOf(row);
+  // queue #477 — the SAME recording sent again (a second tap, or the page sending what it kept after the first send
+  // got through) is not a new debrief. Its job is already queued or has already left its outcome on the row (too short,
+  // feedback failed, refused as a duplicate), and the queue drops a second job for the same session and upload for an
+  // hour. The reset below would wipe that outcome and leave nothing running, nothing marked and no Try again: the visit
+  // sat on "Debrief: analysing" for good (five coaches, 1-10 Dec). A different recording is still a fresh debrief.
+  if (od.talk_key && od.talk_key === key) return { status: 'ok' };
+
+  const coach = await loadCoach(d, userId);
   const now = d.now().toISOString();
   await d.debrief.mergeObserverDebrief(coachingSessionId, {
     ...d.debrief.freshRecordingPatch({
@@ -1065,6 +1072,7 @@ async function startTalk({ userId, coachingSessionId, key }, deps) {
       recordedAt: now,
     }),
     audio_r2_key: key,
+    talk_key: key,
     too_short_at: null,
     feedback_failed_at: null,
     duplicate_refused_at: null,
@@ -1074,7 +1082,8 @@ async function startTalk({ userId, coachingSessionId, key }, deps) {
     await d.queue.queueObserveDebrief(coachingSessionId, { from: coach && coach.phone_number, dedupNonce: nonce(key) });
   } catch (err) {
     d.log('❌ portal observe: talk could not be queued', { coachingSessionId, error: err && err.message }, 'error');
-    await d.debrief.mergeObserverDebrief(coachingSessionId, { failed_at: now });
+    // Nothing was queued, so the same recording sent again must be allowed to try again (q477: talk_key stops a repeat).
+    await d.debrief.mergeObserverDebrief(coachingSessionId, { failed_at: now, talk_key: null });
     return { status: 'queue_failed', coachingSessionId };
   }
   await releaseWhatsAppStep(d, userId, coachingSessionId, 'talk');
