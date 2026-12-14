@@ -11,11 +11,16 @@ if (!supabaseUrl || !supabaseServiceRoleKey) {
   module.exports = null;
 } else {
   // Create Supabase client with service role key (for full database access)
+  // q586 — a REST call that is slow (>= 2 s) or throws leaves a db.call.* record in Axiom,
+  // by table only. Lazy require: the sink must not load before this module finishes.
+  const { timedFetch } = require('../lib/slow-call-log');
+  const emit = (event, data) => require('../services/telemetry.service').logEvent(event, data);
   const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false
-    }
+    },
+    global: { fetch: timedFetch((...args) => fetch(...args), { emit }) },
   });
 
   module.exports = supabase;

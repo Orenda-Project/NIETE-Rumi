@@ -4997,12 +4997,25 @@ router.get('/training/certificates/:code/download', requirePortalAuth, async (re
 });
 
 /**
+ * q586 — a failed training page leaves a record in Axiom. console.error alone
+ * never leaves the container, so ~15 timeouts a week carried no cause. Never throws.
+ */
+function _trainingFailed(route, started, error) {
+  try {
+    telemetry.logEvent('portal.training.failed', {
+      route, ms: Date.now() - started, error: error && error.message, code: (error && error.code) || null,
+    });
+  } catch (_) { /* instrumentation never breaks a response */ }
+}
+
+/**
  * GET /api/portal/training/levels
  * Returns the 4 training levels with per-level module counts, completion %,
  * AND lockdown state (mirrors WhatsApp Flow). A level is `locked` until the
  * teacher passes the previous level's grand quiz.
  */
 router.get('/training/levels', requirePortalAuth, async (req, res) => {
+  const started = Date.now();
   try {
     const userId = req.session.portalUserId;
 
@@ -5045,6 +5058,7 @@ router.get('/training/levels', requirePortalAuth, async (req, res) => {
     res.json({ success: true, levels: enriched });
   } catch (error) {
     console.error('training/levels error:', error);
+    _trainingFailed('/training/levels', started, error);
     res.status(500).json({ success: false, error: 'Failed to load levels' });
   }
 });
@@ -5793,6 +5807,7 @@ router.get('/training/modules', requirePortalAuth, async (req, res) => {
  * Returns a single module's full detail (content_html + presigned media URLs).
  */
 router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
+  const started = Date.now();
   try {
     const userId = req.session.portalUserId;
     const moduleId = req.params.id;
@@ -5889,6 +5904,7 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
     });
   } catch (error) {
     console.error('training/module/:id error:', error);
+    _trainingFailed('/training/module/:id', started, error);
     res.status(500).json({ success: false, error: 'Failed to load module' });
   }
 });
