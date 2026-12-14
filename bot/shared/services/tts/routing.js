@@ -11,7 +11,11 @@
  *   TTS_PROVIDER_<USE_CASE>          one use case       e.g. TTS_PROVIDER_CONVERSATION
  *   TTS_PROVIDER                     every voice note
  *   (nothing set)                    elevenlabs          — exactly the behaviour before the gateway
- *   TTS_FALLBACK                     the order behind the primary (default "elevenlabs,openai"; "none" = no fallback)
+ *   TTS_FALLBACK                     the order behind the primary (default "elevenlabs"; "none" = no fallback)
+ *
+ * OpenAI's voice (tts-1) left the chain before OpenAI shuts it down on 6 Jan 2027 (v106, bd-lk7e3f.32.14.10): it had
+ * spoken no NIETE voice note in the 30 days before. A fallback that still names it is skipped quietly (the old default
+ * named it, so a deployment may carry it written out); a primary set to it is reported like any unknown name.
  *
  * The first non-empty setting wins. Every value is read per call, so changing a
  * variable and restarting is the whole rollout — and unsetting it the whole
@@ -28,9 +32,10 @@ const USE_CASES = Object.freeze({
   video: { sites: ['narration'] },
 });
 
-const PROVIDERS = Object.freeze(['soniox', 'elevenlabs', 'openai']);
+const PROVIDERS = Object.freeze(['soniox', 'elevenlabs']);
+const RETIRED = Object.freeze(['openai']); // tts-1, shut down by OpenAI on 6 Jan 2027
 const DEFAULT_PRIMARY = 'elevenlabs';
-const DEFAULT_FALLBACK = ['elevenlabs', 'openai'];
+const DEFAULT_FALLBACK = ['elevenlabs'];
 
 function envName(...parts) {
   return ['TTS_PROVIDER', ...parts].filter(Boolean).join('_').toUpperCase();
@@ -74,7 +79,7 @@ function resolveChain({ useCase, site, env = process.env } = {}) {
     fallback = [];
     for (const name of rawFallback.split(',').map((s) => s.trim()).filter(Boolean)) {
       if (PROVIDERS.includes(name)) fallback.push(name);
-      else ignored.push(`TTS_FALLBACK=${name}`);
+      else if (!RETIRED.includes(name)) ignored.push(`TTS_FALLBACK=${name}`);
     }
   }
 
