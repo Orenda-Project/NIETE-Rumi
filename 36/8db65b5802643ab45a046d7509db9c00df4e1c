@@ -1,1 +1,4 @@
 {"ts":"2026-12-14T09:52:41Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.12.1","sha":"368db65b5802","branch":"bd-lk7e3f.32.14.4-staging","user":"tariqtaleemabad"}
+{"ts":"2026-12-14T09:53:03Z","hook":"post-commit","event":"armed","switch":"","detail":"features= spec_sync=true","sha":"368db65b5802","branch":"bd-lk7e3f.32.14.4-staging","user":"tariqtaleemabad"}
+{"ts":"2026-12-14T09:53:34Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features= spec_sync=true","sha":"368db65b5802","branch":"bd-lk7e3f.32.14.4-staging","user":"tariqtaleemabad"}
+{"ts":"2026-12-14T09:53:55Z","hook":"e2e-autorun","event":"cleared-undeclared","switch":"","detail":"ef0c9228-c7ba-4582-8c83-008676cb797e","sha":"368db65b5802","branch":"bd-lk7e3f.32.14.4-staging","user":"tariqtaleemabad"}
