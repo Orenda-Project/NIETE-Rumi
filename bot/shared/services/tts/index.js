@@ -22,13 +22,12 @@ const { resolveChain, USE_CASES } = require('./routing');
 const { checkComplete } = require('./ogg-opus');
 const { sonioxProvider } = require('./providers/soniox.provider');
 const { elevenLabsProvider } = require('./providers/elevenlabs.provider');
-const { openAiProvider } = require('./providers/openai.provider');
 const { logError, logWarn } = require('../../utils/logger');
 const { logEvent, getCurrentCorrelationId } = require('../../utils/structured-logger');
 const { DEFAULT_LANGUAGE } = require('../../config/languages');
 
-// Soniox bills about $0.722 per hour of audio; the other two by character and
-// are left to their own dashboards. A cost column that is summable in Axiom is
+// Soniox bills about $0.722 per hour of audio; ElevenLabs by character, left to
+// its own dashboard. A cost column that is summable in Axiom is
 // worth more than a perfect one that is not.
 const SONIOX_USD_PER_AUDIO_SECOND = 0.722 / 3600;
 
@@ -53,7 +52,8 @@ function describeFailure(provider, error) {
 }
 
 function createTtsGateway({
-  providers = { soniox: sonioxProvider, elevenlabs: elevenLabsProvider, openai: openAiProvider },
+  // OpenAI's voice (tts-1) left on 14 Dec 2026, before its 6 Jan 2027 shutdown (v106, bd-lk7e3f.32.14.10).
+  providers = { soniox: sonioxProvider, elevenlabs: elevenLabsProvider },
   env = process.env,
   cassette = () => require('../e2e-cassette'),
 } = {}) {

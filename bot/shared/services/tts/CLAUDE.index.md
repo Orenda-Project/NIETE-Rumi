@@ -6,7 +6,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 ## Children (all, generated)
 | path | purpose |
 |---|---|
-| `providers/` | Concrete TTS vendors: ElevenLabs, OpenAI and Soniox behind the gateway → `providers/CLAUDE.md` |
+| `providers/` | Concrete TTS vendors: ElevenLabs and Soniox behind the gateway → `providers/CLAUDE.md` |
 | `text/` | → (no door; 2 files) |
 | `index.js` | Voice gateway: the one entry (synthesize) any feature uses to get a voice note, routed by use case |
 | `ogg-opus.js` | Ogg Opus toolkit: parse, check completeness, measure duration and join clips for the TTS gateway |

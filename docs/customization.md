@@ -171,7 +171,8 @@ might want to change, it tells you **where** the seam is, **what kind** of chang
   back Ogg Opus (a WhatsApp voice message with a speed control) plus its true duration. Who speaks is
   configuration, resolved in [`bot/shared/services/tts/routing.js`](../bot/shared/services/tts/routing.js):
   `TTS_PROVIDER` moves every voice note; `TTS_PROVIDER_<USE_CASE>` (or `_<USE_CASE>_<SITE>`) moves one
-  use case; `TTS_FALLBACK` orders the providers behind it. Unset = ElevenLabs, then OpenAI.
+  use case; `TTS_FALLBACK` orders the providers behind it. Unset = ElevenLabs alone. The providers are Soniox and
+  ElevenLabs: OpenAI's voice (tts-1) left the chain before OpenAI shuts it down on 6 Jan 2027.
 - **Voices:** Soniox voices per language via `SONIOX_TTS_VOICE_<LANG>` (defaults in
   [`providers/soniox.provider.js`](../bot/shared/services/tts/providers/soniox.provider.js)); ElevenLabs
   voices via `VOICE_MODELS` in [`bot/shared/utils/constants.js`](../bot/shared/utils/constants.js).

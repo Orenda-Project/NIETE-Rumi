@@ -1,4 +1,4 @@
-# providers — Concrete TTS vendors: ElevenLabs, OpenAI and Soniox behind the gateway
+# providers — Concrete TTS vendors: ElevenLabs and Soniox behind the gateway
 
 <!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/tts/providers kg=938a134324f2 gen=86eb3a2b0e44 overflow=0 rendered=2026-10-29 kg.py=1.1.0 -->
 
@@ -12,11 +12,9 @@
 |---|---|
 | `soniox.provider.js` | Soniox TTS provider (TTS_PROVIDER=soniox): splits text, speaks parts in parallel, joins one Ogg Opus stream |
 | `elevenlabs.provider.js` | ElevenLabs TTS provider adapter, the pre-gateway voice and first fallback behind other providers |
-| `openai.provider.js` | OpenAI TTS provider, last voice in the default fallback chain, with Urdu digit clean-up |
 
 ## Who reads this (generated)
 - `elevenlabs.provider.js` ← imported by `bot/shared/services/tts/index.js:24:c75eac2d`
-- `openai.provider.js` ← imported by `bot/shared/services/tts/index.js:25:4ea35da4`
 - `soniox.provider.js` ← imported by `bot/shared/services/tts/index.js:23:f382144c`
 
 ## Never (human)
