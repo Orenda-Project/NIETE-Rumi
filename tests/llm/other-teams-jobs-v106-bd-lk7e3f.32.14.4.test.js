@@ -176,11 +176,11 @@ describe('v106: calls on OpenAI\'s own API take max_completion_tokens, and luna 
 });
 
 describe('v106: an empty luna reply takes the failure path, not a blank message', () => {
-  afterEach(() => { jest.resetModules(); jest.dontMock('../../bot/shared/services/llm-client'); });
+  afterEach(() => { jest.resetModules(); jest.dontMock('../../bot/shared/services/llm-client'); jest.dontMock('openai'); });
   function stubClient(content) {
-    jest.doMock('../../bot/shared/services/llm-client', () => ({
-      getClient: () => ({ chat: { completions: { create: async () => ({ choices: [{ message: { content } }] }) } } }),
-    }));
+    const client = { chat: { completions: { create: async () => ({ choices: [{ message: { content } }] }) } } };
+    jest.doMock('../../bot/shared/services/llm-client', () => ({ getClient: () => client, withSpendRecording: (c) => c }));
+    jest.doMock('openai', () => function OpenAI() { return client; });
   }
   test('the level welcome message rejects on an empty reply and passes a real one through', async () => {
     stubClient('   ');
@@ -197,5 +197,49 @@ describe('v106: an empty luna reply takes the failure path, not a blank message'
     jest.resetModules(); stubClient(' something ');
     Svc = require('../../bot/shared/services/reading/report.service');
     await expect(Svc._translateToEnglish('kuch')).resolves.toBe('something');
+  });
+});
+
+// Every other guard whose function can be called on its own: an empty reply rejects with the job's own error (the caller's
+// existing catch handles it), or, where the function already had a failure value, returns that value. The remaining
+// guards sit inside WhatsApp handlers and are covered by the static checks above.
+describe('v106: each guarded reading and quiz function fails on an empty reply instead of returning blank text', () => {
+  afterEach(() => { jest.resetModules(); jest.dontMock('../../bot/shared/services/llm-client'); jest.dontMock('openai'); });
+  function stubClient(content) {
+    const client = { chat: { completions: { create: async () => ({ choices: [{ message: { content } }] }) } } };
+    jest.doMock('../../bot/shared/services/llm-client', () => ({ getClient: () => client, withSpendRecording: (c) => c }));
+    jest.doMock('openai', () => function OpenAI() { return client; });
+  }
+  const R = '../../bot/shared/services/reading/';
+  const CASES = [
+    ['reading.levelPassed', R + 'auto-level-orchestrator.service', (m) => m.generatePassedMessage(2, 95, 'en')],
+    ['reading.levelRetry', R + 'auto-level-orchestrator.service', (m) => m.generateRetryMessage(2, 60, 1, 3, 'en')],
+    ['reading.levelTransition', R + 'auto-level-orchestrator.service', (m) => m.generateTransitionMessage(2, 1, 40, 'en')],
+    ['reading.levelLowest', R + 'auto-level-orchestrator.service', (m) => m.generateLowestLevelMessage(1, 30, 'en')],
+    ['reading.diagnosticSummary', R + 'analysis.service', (m) => m.generateDiagnosticSummary(
+      { grade_level: 3, language: 'en' }, { wcpm: 50, wordAccuracy: 90, pronunciationAccuracy: 85 }, {},
+      { benchmarkMin: 40, benchmarkMax: 60, status: 'on_track', percentile: 50 }, 'en')],
+    ['reading.comprehensionGuidance', R + 'comprehension.service', (m) => m.generateComprehensionGuidance(
+      { correctAnswers: 2, totalQuestions: 3, benchmarkStatus: { label: 'Developing' }, answers: [] }, 'en')],
+    ['reading.voiceFeedback', R + 'voice-feedback.service', (m) => m.generateFeedbackScript(
+      { grade_level: 3, wcpm: 50, accuracy_percentage: 90, grade_benchmark_min: 40, grade_benchmark_max: 60, on_track: true,
+        language: 'en', comprehension_score: null }, 'Ayesha', 'Ali', 'en')],
+    ['reading.passageText', R + 'passage-generation.service', (m) => m.generatePassageText('en', 'letters', 20, 1)],
+    ['reading.wordGrid', '../../bot/shared/utils/word-grid-generator', (m) => m.generateRandomWords(14, 1, 'en')],
+  ];
+  test.each(CASES)('%s rejects with its own error on an empty reply', async (job, mod, call) => {
+    stubClient('   ');
+    const m = require(mod);
+    await expect(call(m)).rejects.toThrow(new RegExp(`${job.replace('.', '\\.')}: empty reply`));
+  });
+  test('the quiz insight returns its existing null on an empty reply, and the tip on a real one', async () => {
+    stubClient('');
+    let Q = require('../../bot/shared/services/quiz/quiz-report.service');
+    const quiz = { topic: 'Plants', grade: 'Class 3' };
+    const stats = { avgScore: 70, masteredCount: 5, needsPracticeCount: 3 };
+    await expect(Q._generateInsightBody(quiz, stats, 'en')).resolves.toBeNull();
+    jest.resetModules(); stubClient(' Group the plants by need. ');
+    Q = require('../../bot/shared/services/quiz/quiz-report.service');
+    await expect(Q._generateInsightBody(quiz, stats, 'en')).resolves.toBe('Group the plants by need.');
   });
 });
