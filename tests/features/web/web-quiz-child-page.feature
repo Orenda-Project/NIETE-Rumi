@@ -2409,11 +2409,12 @@ Feature: Web child quiz page on the portal
   @T160 @api @quiz @web @wip @draft @P2
   Scenario: In Urdu, each child's animal sits inside its circle on "Whose turn is it?"
     Given a web quiz in Urdu, and names remembered on this phone and in the class
-    When the child opens "Whose turn is it?"
+    When the child opens "Whose turn is it?", plays the quiz to the end, and opens the class league table
     Then every name chip shows its animal inside its round badge, as it does in English
     And the animal sits in line with the name on the "Is this you?" card, the scorecard and the class league table
     # wq.js ani() wraps every animal in .wq-ani; wq.css .wq-ani keeps the system font and line-height 1.
     # Unit: dashboard/tests/web-quiz-page-badge.service.test.js. @wip.
+    # UPDATED 2026-12-14 (bd-kbo9h0.31.38): the When names the play and the league table the driver walks to.
 
   @T206 @api @quiz @web @P2
   Scenario: A mascot picture that does not load is never a broken-image box
@@ -2555,8 +2556,9 @@ Feature: Web child quiz page on the portal
     # unit: bot/tests/quiz/web-quiz/web-quiz.service.test.js, web-quiz-schools.test.js, dashboard/tests/web-quiz-class-doors.service.test.js. @wip.
 
   # The Challenge's content draw and monthly record (web_quiz_challenge_v2 / _period / _pool / _story) (moved from training.feature, bd-kbo9h0.31.27): driver web-quiz-child-page/challengedraw.cjs
-  @T810 @e2e @quiz @config-gated @wip @draft @P2
+  @T810 @e2e @quiz @config-gated @P2
   Scenario: With web_quiz_challenge_v2 and web_quiz_challenge_period on, a child's first play of a stop this month is the record
+    # Verified on web (2026-12-14, run 20261214-123553-web-quiz-child-page, commit e4e2cc8) — promoted by promote-auto
     Given web_quiz_challenge and web_quiz_challenge_v2 and web_quiz_challenge_period are on
     When a child opens a stop of the Challenge for the first time this month
     Then the run is written when it is served, saying it is this month's record
@@ -2572,8 +2574,9 @@ Feature: Web child quiz page on the portal
     And when every story at that level and the one below has been met, the child sees "A new story is on its way." and nothing is recorded
     # web-quiz-challenge-draw.js drawPassage; each draw logged in challenge_draws. Unit: challenge-draw.test.js. @wip.
 
-  @T855 @e2e @quiz @config-gated @wip @draft @P2
+  @T855 @e2e @quiz @config-gated @P2
   Scenario: With web_quiz_challenge_story on, a story tapped on the Story Time shelf is the story the child plays
+    # Verified on web (2026-12-14, run 20261214-123553-web-quiz-child-page, commit e4e2cc8) — promoted by promote-auto
     Given web_quiz_challenge_v2 and web_quiz_challenge_pool and web_quiz_challenge_story are on
     When a child taps a story on the Story Time shelf
     Then that story is served to read or to hear, as practice, and this month's record is left for the Trail
@@ -2582,22 +2585,25 @@ Feature: Web child quiz page on the portal
     # web-quiz-internal.routes.js room/pid; web-quiz-challenge.js serveV2; draw storyPassageFor. Unit: challenge-story-serve.test.js. @wip.
 
   # The Challenge clip warm job (web_quiz_challenge_clip_warm) (moved from training.feature, bd-kbo9h0.31.27): driver web-quiz-child-page/clipwarm.cjs
-  @T850 @e2e @quiz @config-gated @wip @draft @P2
+  @T850 @e2e @quiz @config-gated @P2
   Scenario: With web_quiz_challenge_clip_warm off, the queue service's sweep tick records no clip
+    # Verified on web (2026-12-14, run 20261214-123553-web-quiz-child-page, commit e4e2cc8) — promoted by promote-auto
     Given web_quiz_challenge_clip_warm is off
     When the queue service's hourly sweep tick runs
     Then no passage is read and no clip is recorded
     And the tick does exactly what it did before, apart from reading the one switch
 
-  @T851 @e2e @quiz @config-gated @wip @draft @P2
+  @T851 @e2e @quiz @config-gated @P2
   Scenario: With web_quiz_challenge_v2 off, the clip warm switch alone does nothing
+    # Verified on web (2026-12-14, run 20261214-123553-web-quiz-child-page, commit e4e2cc8) — promoted by promote-auto
     Given web_quiz_challenge_clip_warm is on
     But web_quiz_challenge_v2 is off
     When the clip warm job runs
     Then no passage is read and no clip is recorded
 
-  @T852 @e2e @quiz @config-gated @wip @draft @P2
+  @T852 @e2e @quiz @config-gated @P2
   Scenario: With web_quiz_challenge_clip_warm on, released passages and next week's are ready before a child taps
+    # Verified on web (2026-12-14, run 20261214-123553-web-quiz-child-page, commit e4e2cc8) — promoted by promote-auto
     Given web_quiz_challenge_clip_warm and web_quiz_challenge_v2 are on
     And two passages are released, one is released in three days and one in thirty days
     When the first sweep tick after boot runs
@@ -2605,16 +2611,18 @@ Feature: Web child quiz page on the portal
     And the passage released in thirty days is left for later
     And one clip warm count is logged with the clips asked for and the clips still missing
 
-  @T853 @e2e @quiz @config-gated @wip @draft @P2
+  @T853 @e2e @quiz @config-gated @P2
   Scenario: With web_quiz_challenge_clip_warm on, a clip already in the store is not made again
+    # Verified on web (2026-12-14, run 20261214-123553-web-quiz-child-page, commit e4e2cc8) — promoted by promote-auto
     Given web_quiz_challenge_clip_warm and web_quiz_challenge_v2 are on
     And a passage's story clip is already in the store
     When the clip warm job runs, and runs again
     Then that story is never sent to the voice again
     And a second run on the same Pakistan day from the sweep tick does nothing
 
-  @T854 @e2e @quiz @config-gated @wip @draft @P2
+  @T854 @e2e @quiz @config-gated @P2
   Scenario: With web_quiz_challenge_clip_warm on, the job never records more than a child's first taps could
+    # Verified on web (2026-12-14, run 20261214-123553-web-quiz-child-page, commit e4e2cc8) — promoted by promote-auto
     Given web_quiz_challenge_clip_warm and web_quiz_challenge_v2 are on
     And more passages are coming than the process may record clips for
     When the clip warm job runs
@@ -2633,8 +2641,9 @@ Feature: Web child quiz page on the portal
     And a place erased more than thirteen months ago is deleted for good
     And a stop finished as that child on that phone keeps the place until the next 31 March
 
-  @T840 @e2e @quiz @config-gated @negative @wip @draft @P1
+  @T840 @e2e @quiz @config-gated @negative @P1
   Scenario: Outside an open round turn a round link or claim stores nothing, and my phone stays practice
+    # Verified on web (2026-12-14, run 20261214-123553-web-quiz-child-page, commit e4e2cc8) — promoted by promote-auto
     Given the class round is off, not started, finished, or the turn on the phone is another child's or closed
     When a round turn link or a challenge token carrying a round claim is used
     Then the Challenge refuses it and no run is stored
@@ -2646,10 +2655,11 @@ Feature: Web child quiz page on the portal
   Scenario: With the switch on, a child in arm A sees no door
     Given app_settings "ab_quiz_practice_door" is true
     And the child's phone group is drawn into arm A of "ict-quiz-practice-door-r2"
-    When the child finishes a grade 3 English lesson-plan quiz from a teacher's link
+    When the child answers every question of a grade 3 English lesson-plan quiz from a teacher's link
     Then the result screen is today's, with no "Practise for your test" door
     And a maths or science quiz, a grade 6 quiz or a friend's challenge never shows the door either
     # ADDED 2026-11-27 (bd-ek4vxb.1). Unit: bot/tests/quiz/test-practice/arm.test.js, door-seam.test.js.
+    # UPDATED 2026-12-14 (bd-kbo9h0.31.38): "answers every question" is what the driver does to finish.
 
   # @T952 was @T1254 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
   @T952 @quiz @config-gated @data @wip @draft @P2
