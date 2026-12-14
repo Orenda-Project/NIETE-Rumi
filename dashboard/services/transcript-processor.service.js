@@ -633,13 +633,13 @@ REMEMBER:
       cacheContent,
       async () => {
         const response = await getOpenAI().chat.completions.create({
-          model: 'gpt-4o-mini-2024-07-18', // Specific model version supporting Structured Outputs
+          model: 'gpt-5.4-mini', // v106 (bd-lk7e3f.32.14.4): the dated gpt-4o-mini retires 14 Jan 2027; it supports Structured Outputs
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },
             { role: 'user', content: userPrompt }
           ],
           temperature: 0.1, // Lower temperature for JSON reliability
-          max_tokens: 16384,
+          max_completion_tokens: 16384,
           response_format: {
             type: "json_schema",
             json_schema: {
@@ -1037,7 +1037,7 @@ Your JSON response MUST include these top-level fields:
 
     try {
       const response = await getOpenAI().chat.completions.create({
-        model: 'gpt-4o-2024-11-20', // Use latest GPT-4o (GPT-5 class model)
+        model: 'gpt-5.4-mini', // v106 (bd-lk7e3f.32.14.4): the dated gpt-4o retires 14 Jan 2027; structured outputs at 0.1
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: userPrompt }

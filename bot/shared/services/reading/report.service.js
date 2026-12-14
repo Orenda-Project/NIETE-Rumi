@@ -62,7 +62,7 @@ class ReadingReportService {
   static async _translateToEnglish(text) {
     try {
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         job: 'reading.translate',
         messages: [
           {
@@ -75,9 +75,11 @@ class ReadingReportService {
           }
         ],
         temperature: 0.3,
-        max_tokens: 100
+        max_tokens: 4100 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
-      return response.choices[0].message.content.trim();
+      const translated = response.choices[0].message.content.trim();
+      if (!translated) throw new Error('reading.translate: empty reply'); // v106: an empty reply takes the failure path, not a blank message
+      return translated;
     } catch (error) {
       logToFile('⚠️ Translation failed, using original text', { text, error: error.message });
       return `[Non-Latin text: ${text.length} chars]`;

@@ -37,7 +37,8 @@ const TODAY = {
   // bd-rzjnjp.6 — G1-5 objective/maths plain papers: their own variable, else exactly assessment.generate.
   'assessment.generate.objective': () => process.env.ASSESSMENT_GEN_MODEL_OBJECTIVE || process.env.ASSESSMENT_GEN_MODEL || 'google/gemini-3.1-pro-preview',
   'assessment.review': () => process.env.ASSESSMENT_REVIEW_MODEL || 'anthropic/claude-sonnet-5',
-  'hcp.feedback':     () => process.env.HCP_FEEDBACK_MODEL || (process.env.LLM_MODEL || 'openai/gpt-4o'),
+  // bd-lk7e3f.32.14.4 (v106, 14 Dec 2026): a default of its own, off the platform default before gpt-4o retires on 14 Jan 2027.
+  'hcp.feedback':     () => process.env.HCP_FEEDBACK_MODEL || 'gpt-6-luna',
   'platform.default': () => process.env.LLM_MODEL || 'openai/gpt-4o',
 };
 
