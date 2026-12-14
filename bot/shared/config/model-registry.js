@@ -140,8 +140,9 @@ const JOBS = {
     site: 'shared/services/assessment/free-secondary.service.js',
   },
   'hcp.feedback': {
-    // falls through to the platform default today, which is why it has no literal of its own
-    env: 'HCP_FEEDBACK_MODEL', default: null,
+    // v106 (bd-lk7e3f.32.14.4): it rode the platform default (LLM_MODEL, openai/gpt-4o, retiring 14 Jan 2027); now a
+    // default of its own, gpt-6-luna, with room to reason in its call (the site)
+    env: 'HCP_FEEDBACK_MODEL', default: 'gpt-6-luna',
     site: 'dashboard/routes/hcp.routes.js',
   },
   // bd-s1oo0.5 — the child test's AI marking (EGRA/EGMA, ICT). The May 2026 study stack,
@@ -206,8 +207,9 @@ const JOBS = {
   // after unblinding, the cited omissions that held were 1 for luna against 27 for gpt-4o-mini. Moved with those bars
   // written down (the user, 11 Dec 2026: "all nine"). Its call gives it the room (the site).
   'lp.extractText': { env: null, default: 'gpt-6-luna', site: 'workers/lesson-plan-extraction.worker.js' },
-  // This one ran getDefaultModel(), i.e. the platform default: `default: null` keeps exactly that.
-  'attendance.voiceExtract': { env: null, default: null, site: 'shared/services/voice-attendance.service.js' },
+  // v106 (bd-lk7e3f.32.14.4): it ran getDefaultModel(), the platform default; now a default of its own, gpt-5.4-mini
+  // (extraction to JSON at temperature 0).
+  'attendance.voiceExtract': { env: null, default: 'gpt-5.4-mini', site: 'shared/services/voice-attendance.service.js' },
   // bd-lk7e3f.32.12.2 (v100): capstone marking rode the platform default (LLM_MODEL, openai/gpt-4o in production), which
   // OpenAI retires on 14 Jan 2027. On 200 real marked answers x 2 runs no candidate cleared every gate; gpt-6-luna with
   // room to think ("lunaroom") is the only one that passed every safety gate and stayed steady. Moved with its missed bars
@@ -340,9 +342,11 @@ const JOBS = {
   'lp.ownAccuracy': { env: null, default: 'anthropic/claude-sonnet-5', site: 'shared/services/lp612-own-accuracy.js' },
   // These four call api.openai.com directly on their own client, so their model must be one it serves:
   // a bare OpenAI id and no env var. Only the per-job override (which routes it) moves them elsewhere.
-  'quiz.generate': { env: null, default: 'gpt-4o', lane: 'openai-direct', site: 'shared/services/quiz/quiz-generation.service.js' },
-  'quiz.insight': { env: null, default: 'gpt-4o-mini', lane: 'openai-direct', site: 'shared/services/quiz/quiz-report.service.js' },
-  'quiz.session': { env: null, default: 'gpt-4o-mini', lane: 'openai-direct', site: 'shared/services/quiz/quiz-session.service.js' },
+  // v106 (bd-lk7e3f.32.14.4): the quiz jobs off the 14 Jan models; generation from a teacher's free text on gpt-5.4-mini
+  // (v104: gpt-6-luna asked back on 2 of 20), the insight and the post-quiz chat on gpt-6-luna with room.
+  'quiz.generate': { env: null, default: 'gpt-5.4-mini', lane: 'openai-direct', site: 'shared/services/quiz/quiz-generation.service.js' },
+  'quiz.insight': { env: null, default: 'gpt-6-luna', lane: 'openai-direct', site: 'shared/services/quiz/quiz-report.service.js' },
+  'quiz.session': { env: null, default: 'gpt-6-luna', lane: 'openai-direct', site: 'shared/services/quiz/quiz-session.service.js' },
   'quiz.videoReport': {
     env: null, default: 'gpt-5.4-mini', lane: 'openai-direct', site: 'shared/services/quiz/video-quiz-report.service.js',
   },

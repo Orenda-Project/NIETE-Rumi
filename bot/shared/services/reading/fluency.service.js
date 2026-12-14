@@ -550,11 +550,11 @@ Return a JSON object with:
 IMPORTANT: Return ONLY valid JSON, no explanations.`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o',
+      model: 'gpt-6-luna',
       job: 'reading.fluencyMatch',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.1,
-      max_tokens: 500
+      max_tokens: 4500 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
     });
 
     const responseText = response.choices[0]?.message?.content || '{}';

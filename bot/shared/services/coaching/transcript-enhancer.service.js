@@ -641,15 +641,14 @@ class TranscriptEnhancerService {
 
       // Call GPT-4o
       const response = await getOpenAI().chat.completions.create({
-        model: 'gpt-4o',
+        model: 'gpt-6-luna',
         messages: [
           {
             role: 'user',
             content: prompt
           }
         ],
-        temperature,
-        max_tokens: maxTokens,
+        max_completion_tokens: maxTokens + 4000, // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4); the direct API takes this field and no temperature for luna
         response_format: { type: 'json_object' }
       });
 
