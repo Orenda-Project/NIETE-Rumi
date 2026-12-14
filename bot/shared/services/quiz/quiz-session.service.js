@@ -773,8 +773,7 @@ class QuizSessionService {
           ...history,
           { role: 'user', content: message }
         ],
-        max_tokens: 250,
-        temperature: 0.7
+        max_completion_tokens: 4250, // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
 
       const reply = response.choices[0]?.message?.content || 'Hmm, I\'m not sure about that. Try asking another way!';

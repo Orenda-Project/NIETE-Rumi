@@ -277,10 +277,9 @@ Give ONE specific, actionable teaching tip based on these results. Keep it under
         model: modelFor('quiz.insight'),
         job: 'quiz.insight',
         messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7,
-        max_tokens: 150
+        max_completion_tokens: 4150 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
-      return response.choices[0].message.content;
+      const tip = (response.choices[0].message.content || '').trim(); if (!tip) throw new Error('quiz.insight: empty reply'); return tip; // v106: an empty reply takes the failure path
     } catch (err) {
       logToFile('⚠️ Error generating quiz insight', { error: err.message });
       return null;
