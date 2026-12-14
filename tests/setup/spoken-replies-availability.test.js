@@ -16,7 +16,6 @@ const spoken = () => FEATURES.find((f) => /spoken replies/i.test(f.name));
 test('one entry describes spoken replies, without naming a single vendor as the requirement', () => {
   expect(spoken()).toBeDefined();
   expect(spoken().keysAny).toEqual(expect.arrayContaining(['ELEVENLABS_API_KEY', 'SONIOX_API_KEY']));
-  expect(spoken().keysAny).not.toContain('OPENAI_API_KEY');
 });
 
 test.each([

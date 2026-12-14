@@ -15,9 +15,6 @@
 const fs = require('fs');
 const path = require('path');
 
-process.env.ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || 'test-dummy';
-process.env.OPENAI_API_KEY = process.env.OPENAI_API_KEY || 'test-dummy';
-
 jest.mock('axios');
 const mockSpeechCreate = jest.fn();
 jest.mock('openai', () => jest.fn().mockImplementation(() => ({ audio: { speech: { create: mockSpeechCreate } } })));
@@ -33,8 +30,9 @@ const TTS_DIR = path.join(ROOT, 'bot', 'shared', 'services', 'tts');
 const OTHER_OGG = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'tts', 'libopus-sine-1s.ogg'));
 const httpError = (status) => Object.assign(new Error(`HTTP ${status}`), { response: { status, data: Buffer.from('{"message":"x"}') } });
 
-const ENV_KEYS = ['TTS_PROVIDER', 'TTS_PROVIDER_COACHING', 'TTS_FALLBACK', 'SONIOX_API_KEY', 'SONIOX_TTS_API_KEY',
-  'E2E_CASSETTE', 'E2E_CASSETTE_DIR', 'SUPABASE_URL'];
+// No vendor key is set here: a provider with no key fails as not_configured, one with a key fails at the mocked network,
+// and either way it is named in the failures. The OpenAI SDK is mocked so a reached tts-1 would answer, not fail.
+const ENV_KEYS = ['TTS_PROVIDER', 'TTS_PROVIDER_COACHING', 'TTS_FALLBACK', 'E2E_CASSETTE', 'E2E_CASSETTE_DIR', 'SUPABASE_URL'];
 let saved;
 beforeEach(() => {
   saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
@@ -78,7 +76,6 @@ describe('v106: the chain is Soniox then ElevenLabs, with no OpenAI voice behind
 describe('v106: the gateway never reaches tts-1', () => {
   test('Soniox and ElevenLabs both failing takes the no-voice path, and the OpenAI voice is never called', async () => {
     process.env.TTS_PROVIDER = 'soniox';
-    process.env.SONIOX_API_KEY = 'sk-test';
     axios.post.mockImplementation(async () => { throw httpError(500); });
     mockSpeechCreate.mockResolvedValue({ arrayBuffer: async () => OTHER_OGG });
     await expect(tts.synthesize({ text: 'hello', language: 'en', useCase: 'reading', site: 'feedback' }))
