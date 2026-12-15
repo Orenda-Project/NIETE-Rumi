@@ -16,14 +16,14 @@
  *   region name lives here.
  *   Hide, never delete: assignments, progress, attempts and certificates stay in the database. Unlike the band
  *   gate, earned work does NOT bring a hidden provider back: the rule is "GB sees NIETE only".
- *   I-SAPS is not part of this rule (the operator was asked whether GB should lose it).
+ *   I-SAPS goes too (the operator, 15 Dec 2026: "Yeah isaps as well"): GB sees the NIETE trainings only.
  *
  * Pure: no requires, no I/O, so the portal, the coach card and the bot all use it in-process.
  */
 
 /** region answer ('ict' | 'gb') -> the training_vendors.key values that region does not see. */
 const HIDDEN_VENDORS_BY_REGION = Object.freeze({
-  gb: Object.freeze(['OXBRIDGE', 'BEACONHOUSE']),
+  gb: Object.freeze(['OXBRIDGE', 'BEACONHOUSE', 'ISAPS']),
 });
 
 /** The registry organizations -> region answers, and the GB import source: the same facts as region.service. */
