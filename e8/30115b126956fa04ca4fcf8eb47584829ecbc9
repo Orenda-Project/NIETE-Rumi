@@ -1,3 +1,4 @@
 {"ts":"2026-12-15T04:18:35Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,coaching,teacher-lessons spec_sync=true","sha":"e830115b1269","branch":"bd-ehz254.41-07497","user":""}
 {"ts":"2026-12-15T04:18:55Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,coaching,teacher-lessons spec_sync=true","sha":"e830115b1269","branch":"bd-ehz254.41-07497","user":""}
 {"ts":"2026-12-15T04:19:14Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan,coaching,teacher-lessons spec_sync=true","sha":"e830115b1269","branch":"bd-ehz254.41-07497","user":""}
+{"ts":"2026-12-15T04:33:01Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"coaching=none-needed (the coaching ask text, buttons and flow are unchanged; only a Meta 5xx/is_transient send failure now retries the row 10 min later instead of failing it)","sha":"e830115b1269","branch":"bd-ehz254.41-07497","user":""}
