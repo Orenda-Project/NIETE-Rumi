@@ -824,7 +824,13 @@ router.post('/training/certificates', requireInternalKey, async (req, res) => {
 
   try {
     const supabase = require('../config/supabase');
-    const certificates = await certificateService().listCertificates(supabase, userId);
+    const all = await certificateService().listCertificates(supabase, userId);
+    // A provider her region does not see (GB: Oxbridge, Beaconhouse) is left off her list. Hidden, never deleted:
+    // the certificate rows stay, and a failed region read keeps the full list.
+    const hidden = await require('../services/training/region-vendor-gate.service').hiddenVendorKeysForUser(supabase, userId);
+    const certificates = hidden.size
+      ? all.filter((c) => !hidden.has(String(c.vendor_key || '').trim().toUpperCase()))
+      : all;
     return res.json({ success: true, certificates });
   } catch (error) {
     logToFile('❌ Internal certificates list failed', { userId, error: error?.message });
