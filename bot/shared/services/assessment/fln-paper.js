@@ -8,6 +8,20 @@ const isFlnPaper = (examJson, writtenCount) =>
 const isFlnMaths = (examJson) =>
   Boolean(examJson && Array.isArray(examJson._bands) && examJson._bands.length && !examJson._layout);
 
+// bd-f5rbdn: an Urdu-digit pack reads right to left in the Urdu font.
+const URDU_DIGIT = /[\u06F0-\u06F9]/;
+const usesUrduDigits = (examJson) =>
+  Boolean(examJson) && URDU_DIGIT.test(JSON.stringify(examJson.unseen || examJson));
+
+// bd-f5rbdn: the skip note is said once to the child, not printed inside question 1.
+const SKIP_NOTES = ['جو سوال نہ آئے، اسے چھوڑ دیں، کوئی بات نہیں۔', 'If a question is hard, skip it. That is okay.'];
+function splitSkipNote(text) {
+  if (typeof text !== 'string') return { note: null, rest: text };
+  const [first, ...more] = text.split('\n');
+  const note = first.trim();
+  return SKIP_NOTES.includes(note) ? { note, rest: more.join('\n') } : { note: null, rest: text };
+}
+
 // 'picture_count' -> 'Picture count'
 const headingFor = (type) => {
   const s = String(type || '').replace(/_/g, ' ').trim();
@@ -73,4 +87,4 @@ ${cards}
 </body></html>`;
 }
 
-module.exports = { isFlnPaper, isFlnMaths, headingFor, formsOf, renderFlnPaper };
+module.exports = { isFlnPaper, isFlnMaths, usesUrduDigits, splitSkipNote, headingFor, formsOf, renderFlnPaper };
