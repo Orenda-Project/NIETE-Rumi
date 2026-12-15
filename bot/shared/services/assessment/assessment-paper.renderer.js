@@ -359,8 +359,9 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
   if (examJson && examJson._layout) return require('./assessment-paper-fde.renderer').renderPaper(arguments[0]);
   const lineMm = lineHeightMm(grade);
   const questions = collectQuestions(examJson);
-  const rtl = isRtl(subject);
   const Fln = require('./fln-paper');
+  const flnMaths = Fln.isFlnMaths(examJson);
+  const rtl = isRtl(subject) || (flnMaths && Fln.usesUrduDigits(examJson));
   if (Fln.isFlnPaper(examJson, questions.length)) {
     return Fln.renderFlnPaper({ oral: examJson._oral, grade, schoolName, rtl, esc, fontFaces });
   }
@@ -370,12 +371,19 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
   const chrome = Chrome.forPaper(examJson, { grade, rtl });
   const opts = { includeAnswerKey: false, answerLines, marksWord: Chrome.marksWord(chrome), rtl, columnHeads: Chrome.columnHeads(chrome),
     trimLines: fit?.trimLines === true };
-  // bd-luork8: an FLN maths pack prints no ruled lines and plain-word section heads.
-  const flnMaths = Fln.isFlnMaths(examJson);
+  // bd-luork8: an FLN maths pack prints no ruled lines; bd-f5rbdn: no section heads,
+  // and its skip note prints once on its own line, not inside question 1.
   if (flnMaths) opts.answerLines = false;
   const L = Chrome.labelsFor(chrome);
 
   const body = [];
+  if (flnMaths && questions.length) {
+    const { note, rest } = Fln.splitSkipNote(questions[0].question && questions[0].question.question);
+    if (note) {
+      questions[0] = { ...questions[0], question: { ...questions[0].question, question: rest } };
+      body.push(`<p class="fln-note">${esc(note)}</p>`);
+    }
+  }
   let number = 1;
   let lastType = null;
   let lastMain = null;
@@ -388,7 +396,7 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
       // The model's schema has a catch-all bucket, and questions land in it
       // legitimately. "OTHER" printed as a section heading on a child's paper
       // says nothing — the shared instruction under it already does the work.
-      const head = type && !GENERIC_TYPES.has(String(type).trim().toLowerCase()) ? (flnMaths ? Fln.headingFor(type) : Chrome.headingFor(chrome, type)) : '';
+      const head = !flnMaths && type && !GENERIC_TYPES.has(String(type).trim().toLowerCase()) ? Chrome.headingFor(chrome, type) : '';
       if (head) body.push(`<h3 class="type">${esc(head)}</h3>`);
       lastType = type;
       lastMain = null;
@@ -508,7 +516,14 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
   if (examJson && examJson._layout && examJson._layout.profile === 'board') return require('./assessment-scheme-board.renderer').renderBoardScheme(examJson);
   if (examJson && examJson._layout) return require('./assessment-paper-fde.renderer').renderMarkingScheme(arguments[0]);
   const questions = collectQuestions(examJson);
-  const rtl = isRtl(subject);
+  const Fln = require('./fln-paper');
+  const flnMaths = Fln.isFlnMaths(examJson);
+  const rtl = isRtl(subject) || (flnMaths && Fln.usesUrduDigits(examJson));
+  if (flnMaths && questions.length) {
+    // The skip note is for the child, so the key shows question 1 without it.
+    const { note, rest } = Fln.splitSkipNote(questions[0].question && questions[0].question.question);
+    if (note) questions[0] = { ...questions[0], question: { ...questions[0].question, question: rest } };
+  }
   const dash = '—';
   // A topic paper's key says which skill each answer tests, and sums the paper by topic.
   const byTopic = Array.isArray(topics) && topics.length > 0;
@@ -521,7 +536,7 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
   let lastType = null;
   for (const { type, question } of questions) {
     if (type !== lastType) {
-      if (type && !GENERIC_TYPES.has(String(type).trim().toLowerCase())) {
+      if (!flnMaths && type && !GENERIC_TYPES.has(String(type).trim().toLowerCase())) {
         rows.push(`<tr class="type"><td colspan="4">${esc(type)}</td></tr>`);
       }
       lastType = type;

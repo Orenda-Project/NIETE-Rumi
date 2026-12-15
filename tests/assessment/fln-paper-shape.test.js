@@ -1,7 +1,7 @@
 /**
  * bd-luork8 (TASK-399 re-walk): the FLN maths paper printed ruled answer lines and raw keys like
  * "picture_count" as headings; the Urdu reading paper ran to 8 pages with "(A)"/"(B)" on every card label.
- * Maths: no ruled lines, human headings. Urdu: one heading per form, page breaks only between forms.
+ * Maths: no ruled lines, and (bd-f5rbdn, Quratulain 14 Dec) no section headings at all. Urdu: one heading per form, page breaks only between forms.
  */
 const Renderer = require('../../bot/shared/services/assessment/assessment-paper.renderer');
 
@@ -22,12 +22,12 @@ const urduOral = () => ({
 });
 
 describe('FLN paper shape (bd-luork8)', () => {
-  test('maths: no ruled answer lines, human headings', () => {
+  test('maths: no ruled answer lines, no section headings', () => {
     const html = Renderer.renderPaper({ examJson: mathsJson(), grade: 1, subject: 'maths', chapterTitle: 'X' });
     expect(html).toContain('How many apples?');
     expect(html).not.toMatch(/class="answer-line"|class="rule"/);
     expect(html).not.toContain('picture_count');
-    expect(html).toContain('Picture count');
+    expect(html).not.toContain('Picture count');
   });
   test('urdu: no (A)/(B) labels, one heading per form, break between forms', () => {
     const html = Renderer.renderPaper({ examJson: { seen: {}, unseen: {}, _oral: urduOral() }, grade: 1, subject: 'urdu' });
