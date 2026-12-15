@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1354,16 +1371,16 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="rescard pc pc-z sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 223.52px), min(45%, 223.52px)) minmax(0, 1fr)"><div class="kr"><b>transitional words</b><span>Words that connect events and show their order, such as first, then, and finally.</span></div></div></div></div>
 <div data-atom class="blk board pc pc-a sp-2"><div class="lbl">Write on the board</div><div class="bd"><div class="btitle">PAST ADVENTURE PARAGRAPH</div><div class="bp"><span class="bn">1</span>
         <div>
-        <div class="bb"><span class="bk">FIRST</span><span class="bg">Fatima played cricket.</span></div></div></div></div></div>
+        <div class="bb"><span class="bk">FIRST</span><span class="bg">We picked up the papers.</span></div></div></div></div></div>
 <div data-atom class="blk board pc pc-m sp-0"><div class="bd"><div class="bcon">— then --&gt;</div><div class="bp"><span class="bn">2</span>
         <div>
-        <div class="bb"><span class="bk">THEN</span><span class="bg">Ahmed helped the team.</span></div></div></div></div></div>
+        <div class="bb"><span class="bk">THEN</span><span class="bg">Ali washed the board.</span></div></div></div></div></div>
 <div data-atom class="blk board pc pc-m sp-0"><div class="bd"><div class="bcon">— then --&gt;</div><div class="bp"><span class="bn">3</span>
         <div>
-        <div class="bb"><span class="bk">FINALLY</span><span class="bg">They planned the bridge.</span></div></div></div></div></div>
+        <div class="bb"><span class="bk">FINALLY</span><span class="bg">We arranged the desks.</span></div></div></div></div></div>
 <div data-atom class="blk board pc pc-z sp-0"><div class="bd"><div class="bp"><span class="bn">4</span>
         <div>
-        <div class="bb"><span class="bx">Past simple actions: played, helped, planned</span><span class="bx">Sequence words: first, then, finally</span></div></div></div></div></div><div class="foot"><div class="fl">Grade 4 English &middot; Ch.10 · Bridge Builder Unite &middot; pp. 117</div><div class="fr">page 1 of 5</div></div>
+        <div class="bb"><span class="bx">Add -ed: play → played, help → helped, clean → cleaned</span><span class="bx">Own past form: eat → ate, go → went, make → made</span><span class="bx">Sequence words: first, then, finally</span></div></div></div></div></div><div class="foot"><div class="fl">Grade 4 English &middot; Ch.10 · Bridge Builder Unite &middot; pp. 117</div><div class="fr">page 1 of 5</div></div>
     </div></div>
 <div class="page" id="t2" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Grammar: Past Simple (Past Adventure Paragraphs)</span><span class="cc">&middot; continued</span></div><div data-atom class="blk sp-2"><div class="lbl">The board at the end of the lesson</div><figure class="dg" style="--fig-h:104px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 381 86.45" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="13" aria-label="PAST ADVENTURE PARAGRAPH" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="381" height="86.45" fill="#FFFFFF"/><text x="190.5" y="15.3" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">PAST ADVENTURE PARAGRAPH</text><g transform="translate(0,31.45)"><line x1="114.5" y1="27" x2="132.85" y2="27" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="140.5,27 131.5,30 131.5,24" fill="var(--navy, #0B2545)"/><line x1="240.5" y1="27" x2="258.85" y2="27" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="266.5,27 257.5,30 257.5,24" fill="var(--navy, #0B2545)"/><rect x="18.5" y="4" width="92" height="46" rx="7" fill="#FFFFFF" stroke="var(--navy, #0B2545)" stroke-width="1.7"/><text x="64.5" y="29.66" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">First</text><rect x="144.5" y="4" width="92" height="46" rx="7" fill="#FFFFFF" stroke="var(--amber, #F2A20C)" stroke-width="1.7"/><text x="190.5" y="29.66" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">Then</text><rect x="270.5" y="4" width="92" height="46" rx="7" fill="#FFFFFF" stroke="var(--leaf, #1F7A4D)" stroke-width="1.7"/><text x="316.5" y="29.66" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">Finally</text></g></svg></figure></div>
@@ -1383,22 +1400,21 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
     <span class="badge">D</span><span class="nm">Explanation</span>
     <span class="mins">8 min</span><span class="mv">I Do</span></div>
-<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Read the p.117 definition and examples aloud.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Model how to turn the p.118 bridge-building plan into three connected past-simple sentences with first, then, and finally.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Point out that played and helped end in -ed, as stated on p.117.</span></div></div></div>
+<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Read the p.117 definition and its two examples aloud.</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Draw two columns on the board: 'Add -ed' and 'Own past form'. Fill them as you explain.</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Then model one past-simple paragraph about a day we worked as a team, with first, then and finally.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Page 117 says, 'The past simple tense is used to describe completed actions or events that occurred at a specific point in the past.'</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I can see the example, 'I played cricket yesterday.'</span></div></div></div><div class="foot"><div class="fl">Grade 4 English &middot; Ch.10 · Bridge Builder Unite &middot; pp. 117</div><div class="fr">page 2 of 5</div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Past simple means the action is finished. It happened yesterday, last week or this morning, and it is over now.</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Look at the example, 'I played cricket yesterday.' Yesterday is over, so play becomes played.</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Rule 1: most verbs add -ed. play → played, help → helped, clean → cleaned, walk → walked.</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">If the verb already ends in e, add only -d: bake → baked, use → used.</span></div></div></div><div class="foot"><div class="fl">Grade 4 English &middot; Ch.10 · Bridge Builder Unite &middot; pp. 117</div><div class="fr">page 2 of 5</div></div>
     </div></div>
 <div class="page" id="t3" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Grammar: Past Simple (Past Adventure Paragraphs)</span><span class="cc">&middot; continued</span></div><div class="bar s-d cont" data-sec="development">
-    <span class="badge">D</span><span class="nm">Explanation &middot; continued</span><span class="mv">I Do</span></div><div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">The action is finished, so I use played.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Page 118 gives us a bridge plan: 'First, we'd gather materials, then design the bridge, and finally, build it!'</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I am changing that plan into a past story.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I will write: 'First, Fatima played cricket.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Then, Ahmed helped the team.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Finally, they planned the bridge.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I chose first, then, and finally because they show the order.</span></div></div></div>
-<div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I chose played, helped, and planned because these actions are finished.</span></div></div><div class="cfu"><span class="cl">Ask this</span><ul class="kp"><li>Listen for two things: students must use a sequence word to order an event and a past-simple verb to show that the action finished.</li><li>If either is missing, return to the three-box board scaffold and rehearse orally before rewriting.</li></ul></div></div>
+    <span class="badge">D</span><span class="nm">Explanation &middot; continued</span><span class="mv">I Do</span></div><div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Rule 2: some verbs do not add -ed. They have their own past form. Page 117 says, 'She ate breakfast at 7 AM.' So eat → ate. Also go → went, make → made, write → wrote.</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Now I tell you about a day we worked as a team: 'Last Monday, our class cleaned the classroom. First, we picked up the papers. Then, Ali washed the board. Finally, we arranged the desks.'</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">First, then and finally show the order. Picked, washed and arranged end in -ed because those actions are finished.</span></div></div></div>
+<div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Check: Is the action finished? Then use the past form. Ask: does this verb add -ed, or does it have its own past form?</span></div></div><div class="cfu"><span class="cl">Ask this</span><ul class="kp"><li>Listen for two things: students must use a sequence word to order an event and a past-simple verb to show that the action finished.</li><li>If either is missing, return to the three-box board scaffold and rehearse orally before rewriting.</li></ul></div></div>
 <div data-atom class="blk sp-3"><div class="lbl g">Common mistakes and the question you ask back</div><div class="grid3"><div class="mis">
       
       <div class="v"><span class="lbl">&#10003; You ask</span><p>Explain that a paragraph is not only a list of actions: readers need transitional words to know the order, and finished past actions need past-simple forms such as played and helped.</p></div></div></div></div>
@@ -1419,12 +1435,12 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Together, say the final action.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Our story must begin, 'One sunny day in Taleemabad...'</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Let us make every action finished.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Say with me: 'One sunny day in Taleemabad, Zainab helped the team. Then, Bilal planned the bridge. Finally, they played cricket.'</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Now listen and write this from dictation, not by copying: 'First, we played cricket.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Then, we helped.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Check your partner's writing: circle played and helped, and underline First and Then.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">First, we planned the bridge. Then, we helped the team. Finally, we played cricket.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">I heard first, then, and finally. The past-simple action words are planned, helped, and played.</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Say with me: 'One sunny day in Taleemabad, we gathered sticks and string. Then, we designed the bridge. Finally, we built it together.'</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Gathered and designed add -ed. Build has its own past form: built.</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Now listen and write this from dictation, not by copying: 'First, we gathered sticks. Then, we designed the bridge.'</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Check your partner's writing: circle gathered and designed, and underline First and Then.</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">First, we gathered sticks and string. Then, we designed the bridge. Finally, we built it.</span></div></div></div>
+<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">I heard first, then and finally. Gathered and designed add -ed; built is the own past form of build.</span></div></div></div>
 <div data-atom id="v9-you" class="bar s-a sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">You Do</span>
     <span class="mins">12 min</span></div>
@@ -1433,12 +1449,12 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
             <span class="q">“Think about a day from your past where you worked as a team. Write a paragraph using past simple (like ‘played’ or ‘helped’) to describe a completed event or action from that day.”</span>
             <span class="ref">p.117 Time Travel / Past Simple</span>
             </div>
-            <div class="arow"><span class="al">Answer</span><span class="a">“First, Fatima helped the team. Then, Ahmed played cricket. Finally, they planned the bridge.” The paragraph uses past-simple actions helped, played, and planned, and sequence words First, Then, and Finally.</span></div></div></div></div>
+            <div class="arow"><span class="al">Answer</span><span class="a">“Last Friday, my group made a class chart. First, we collected pictures. Then, we pasted them on the chart. Finally, we hung the chart on the wall.” Collected and pasted add -ed; made and hung are own past forms; First, Then, Finally show the order.</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">2.</span>
             <span class="q">“Write another paragraph in past simple about a routine activity you often did, like ‘walked my dog’ or ‘ate cookies’.”</span>
             <span class="ref">p.118 Regular Action</span>
             </div>
-            <div class="arow"><span class="al">Answer</span><span class="a">“First, Zainab walked her dog. Then, Bilal ate cookies. Finally, they played cricket.” The paragraph uses past-simple actions walked, ate, and played, and sequence words First, Then, and Finally.</span></div></div></div></div><div class="foot"><div class="fl">Grade 4 English &middot; Ch.10 · Bridge Builder Unite &middot; pp. 117</div><div class="fr">page 4 of 5</div></div>
+            <div class="arow"><span class="al">Answer</span><span class="a">“Every morning last summer, I walked my dog. First, I filled his water bowl. Then, I walked him to the park. Finally, I ate my breakfast.” Walked and filled add -ed; ate is the own past form of eat.</span></div></div></div></div><div class="foot"><div class="fl">Grade 4 English &middot; Ch.10 · Bridge Builder Unite &middot; pp. 117</div><div class="fr">page 4 of 5</div></div>
     </div></div>
 <div class="page" id="t5" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Grammar: Past Simple (Past Adventure Paragraphs)</span><span class="cc">&middot; continued</span></div><div class="bar s-a cont" data-sec="activity">
@@ -1446,7 +1462,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
             <span class="q">Start with “One sunny day in Taleemabad...” and tell the bridge-building team story using first, then, and finally.</span>
             <span class="ref">p.118 Let’s Pretend and Tell a Story</span>
             </div>
-            <div class="arow"><span class="al">Answer</span><span class="a">“One sunny day in Taleemabad, Fatima planned the bridge. Then, Ahmed helped the team. Finally, they played cricket.” The paragraph starts with the required printed story starter, uses three transitional words, and uses finished past actions.</span></div></div></div></div>
+            <div class="arow"><span class="al">Answer</span><span class="a">“One sunny day in Taleemabad, we gathered sticks and string. Then, we designed the bridge. Finally, we built it across the stream.” It starts with the printed starter, uses three order words, and every action is finished.</span></div></div></div></div>
 <div data-atom class="blk sp-3"><div class="lbl g">Differentiation</div><div class="grid3"><div class="card"><span class="lbl">If stuck</span><ul class="kp"><li>Three-Box Sequence Scaffold: Students say one event into each board box before writing.</li></ul></div></div></div>
 <div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">If they finish early</span><ul class="kp"><li>Use first, next, and finally, and include at least three past-simple actions from the textbook examples and prompts, such as walked, ate, played, or helped.</li></ul></div></div>
 <div data-atom id="v9-check" class="bar s-c sp-4" data-sec="conclusion">
