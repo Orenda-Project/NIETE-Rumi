@@ -76,6 +76,8 @@ export interface TeacherUiCopy {
   saveFailed: string;
   /** bd-ma9jiy.3 — after Save to phone on a recording not sent: it is still to be sent, and the button that sends it. */
   savedNotSent: (send: string) => string;
+  /** Queue #470 — the player's line when this browser cannot decode the recording (Firefox on Linux has no AAC). */
+  cantPlay: string;
   /** bd-4404s7.1 — TimeStamp's AM/PM, and ChosenSoFar's group name. */
   am: string;
   pm: string;
@@ -270,6 +272,7 @@ export const TEACHER_UI_COPY: TeacherUiCopy = {
   saveLinkCopied: 'Link copied',
   saveFailed: 'Not saved',
   savedNotSent: (send = 'Send') => `Saved on your phone. It is not sent yet: tap ${send}.`,
+  cantPlay: "This browser can't play this recording. The recording is safe; open this page in Chrome, or on your phone, to listen.",
   am: 'AM',
   pm: 'PM',
   chosenSoFar: 'Chosen so far',
@@ -426,6 +429,8 @@ export const TEACHER_UI_UR: TeacherUiCopy = {
   saveFailed: 'محفوظ نہیں ہوئی',
   // bd-ma9jiy.3 — MACHINE-DRAFTED, awaiting a native check (NATIVE-CHECK).
   savedNotSent: (send = 'بھیجیں') => `آپ کے فون میں محفوظ ہو گئی، مگر ابھی بھیجی نہیں گئی: «${send}» دبائیں۔`,
+  // queue #470 — MACHINE-DRAFTED, awaiting a native check (NATIVE-CHECK).
+  cantPlay: 'یہ براؤزر یہ ریکارڈنگ نہیں چلا سکتا۔ ریکارڈنگ محفوظ ہے؛ سننے کے لیے یہ صفحہ کروم میں یا اپنے فون پر کھولیں۔',
   /** صبح (AM) as in the coach board's 8:30 صبح. PM is بعد دوپہر: شام is wrong for a 2:00 PM class (Urdu review, bd-fmf24g.13). */
   am: 'صبح',
   pm: 'بعد دوپہر',
@@ -533,7 +538,7 @@ export const COPY_ENTRY: CopyEntry = {
   // `share.sent`: the ontology's "Sent on WhatsApp" is five words in Urdu (واٹس ایپ is one name).
   // bd-ma9jiy.3 (queue #262): the operator's own sentences for a kept recording, word for word (26 Nov ~11:10 "With a text
   // on top: Your recording was paused abruptly."; #290: "Saved on your phone. It is not sent yet: tap Send.").
-  longOk: ['report.madeFor', 'report.eyebrow', 'report.lastAsked', 'notify.sending', 'share.sent', 'pausedAbruptly', 'notSentLine', 'savedNotSent'],
+  longOk: ['report.madeFor', 'report.eyebrow', 'report.lastAsked', 'notify.sending', 'share.sent', 'pausedAbruptly', 'notSentLine', 'savedNotSent', 'cantPlay'],
 };
 
 /** bd-fmf24g.16 — the history row lead's subject short forms (ui/subjects.ts), registered beside the kit's words. */
