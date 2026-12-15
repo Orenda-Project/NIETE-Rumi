@@ -1,0 +1,3 @@
+{"ts":"2026-12-15T10:12:10Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"1a6bdfa4bdc9","branch":"bd-6s5lsi-29268","user":""}
+{"ts":"2026-12-15T10:12:26Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"1a6bdfa4bdc9","branch":"bd-6s5lsi-29268","user":""}
+{"ts":"2026-12-15T10:12:38Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training spec_sync=true","sha":"1a6bdfa4bdc9","branch":"bd-6s5lsi-29268","user":""}
