@@ -44,7 +44,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t2",
@@ -61,7 +61,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t3",
@@ -78,7 +78,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t4",
@@ -95,7 +95,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             }
           ],
           "content": [
@@ -371,7 +371,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t2",
@@ -388,7 +388,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t3",
@@ -405,7 +405,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t4",
@@ -422,7 +422,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             }
           ],
           "content": [
@@ -696,7 +696,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t2",
@@ -713,7 +713,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t3",
@@ -730,7 +730,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t4",
@@ -747,7 +747,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             }
           ],
           "content": [
@@ -1023,7 +1023,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t2",
@@ -1040,7 +1040,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t3",
@@ -1057,7 +1057,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             },
             {
               "id": "t4",
@@ -1074,7 +1074,7 @@
                   "marks": 1
                 }
               ],
-              "scoring": "each"
+              "scoring": "placement"
             }
           ],
           "content": [
