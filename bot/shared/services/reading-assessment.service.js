@@ -179,14 +179,15 @@ class ReadingAssessmentService {
       const gradeLevelPrompt = `Generate a brief message in language code "${userLanguage}" asking the teacher to select the student's grade/reading level. Use 1-2 sentences. NO markdown.`;
 
       const gradeResponse = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         job: 'reading.assessLanguage',
         messages: [{ role: 'user', content: gradeLevelPrompt }],
         temperature: 0.3,
-        max_tokens: 100
+        max_tokens: 4100 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
 
       const gradeMessage = gradeResponse.choices[0].message.content.trim();
+      if (!gradeMessage) throw new Error('reading.assessLanguage: empty reply'); // v106: an empty reply takes the failure path, not a blank message
 
       await WhatsAppService.sendMessage(phoneNumber, gradeMessage);
 
@@ -348,14 +349,15 @@ class ReadingAssessmentService {
 4. NO markdown`;
 
       const generatingResponse = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         job: 'reading.assessGrade',
         messages: [{ role: 'user', content: generatingPrompt }],
         temperature: 0.3,
-        max_tokens: 80
+        max_tokens: 4080 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
 
       const generatingMessage = generatingResponse.choices[0].message.content.trim();
+      if (!generatingMessage) throw new Error('reading.assessGrade: empty reply'); // v106: an empty reply takes the failure path, not a blank message
 
       await WhatsAppService.sendMessage(phoneNumber, generatingMessage);
 
@@ -509,14 +511,15 @@ class ReadingAssessmentService {
 5. NO markdown`;
 
       const analyzingResponse = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         job: 'reading.assessAudio',
         messages: [{ role: 'user', content: analyzingPrompt }],
         temperature: 0.3,
-        max_tokens: 100
+        max_tokens: 4100 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
 
       const analyzingMessage = analyzingResponse.choices[0].message.content.trim();
+      if (!analyzingMessage) throw new Error('reading.assessAudio: empty reply'); // v106: an empty reply takes the failure path, not a blank message
 
       await WhatsAppService.sendMessage(phoneNumber, analyzingMessage);
 

@@ -134,7 +134,7 @@ ${passageText}
       const prompt = prompts[language] || prompts.en;
 
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o', // gpt-4 deprecated, use gpt-4o for JSON mode support
+        model: 'gpt-6-luna',
         job: 'reading.comprehensionQuestions',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.3,
@@ -201,7 +201,7 @@ Respond in JSON:
 }`;
 
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o',
+        model: 'gpt-6-luna',
         job: 'reading.evaluateText',
         messages: [{ role: 'user', content: evaluationPrompt }],
         temperature: 0.1,
@@ -298,7 +298,7 @@ Respond in JSON:
 }`;
 
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o', // gpt-4 deprecated, use gpt-4o for JSON mode support
+        model: 'gpt-6-luna',
         job: 'reading.evaluateAnswer',
         messages: [{ role: 'user', content: evaluationPrompt }],
         temperature: 0.1,  // Low temp for consistent evaluation
@@ -466,14 +466,15 @@ ${comprehensionAnalysis.answers.map(a =>
       const prompt = prompts[language] || prompts.en;
 
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o', // gpt-4 deprecated, use gpt-4o for consistency
+        model: 'gpt-6-luna',
         job: 'reading.comprehensionGuidance',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.5,
-        max_tokens: 300
+        max_tokens: 4300 // v106: gpt-6-luna reasons before it writes, so the old limit plus room for that (bd-lk7e3f.32.14.4)
       });
 
       const guidance = response.choices[0].message.content.trim();
+      if (!guidance) throw new Error('reading.comprehensionGuidance: empty reply'); // v106: an empty reply takes the failure path, not a blank message
 
       logToFile('✅ Comprehension guidance generated', {
         guidanceLength: guidance.length,
@@ -698,7 +699,7 @@ Return ONLY valid JSON, no markdown:
 }`;
 
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-5.4-mini',
         job: 'reading.wordCategories',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.1,
