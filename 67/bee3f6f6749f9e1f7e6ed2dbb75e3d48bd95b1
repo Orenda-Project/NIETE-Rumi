@@ -1,0 +1,3 @@
+{"ts":"2026-12-15T04:17:32Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,coaching,teacher-lessons spec_sync=true","sha":"67bee3f6f674","branch":"bd-ehz254.41-07497","user":""}
+{"ts":"2026-12-15T04:17:52Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,coaching,teacher-lessons spec_sync=true","sha":"67bee3f6f674","branch":"bd-ehz254.41-07497","user":""}
+{"ts":"2026-12-15T04:17:52Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: lesson-plan,coaching,teacher-lessons owe their Gherkin","sha":"67bee3f6f674","branch":"bd-ehz254.41-07497","user":""}
