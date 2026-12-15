@@ -140,7 +140,7 @@ function mathsSetProblems(set, { grade }) {
     if (/[^\n]\s+\(([a-d]|i{1,3})\)/.test(it.question || '')) out.push(`${w} subparts-not-on-own-lines`);
     const all = `${it.question}\n${it.answer}`;
     if (set.digits === 'ur') {
-      if (/[0-9]/.test(all)) out.push(`${w} western-digit-on-urdu-paper`);
+      if (/[\u06F0-\u06F9]/.test(all)) out.push(`${w} urdu-digit-on-maths-paper`);
       out.push(...U.mathsBidiProblems(all).filter((x) => x !== 'unisolated-digits' && x !== 'typed-fraction').map((x) => `${w} ${x}`));
       out.push(...U.urduProblems(it.question, { homographs: false, izafat: false }).map((x) => `${w} ${x}`));
       out.push(...U.mathsTermProblems(it.question).map((x) => `${w} ${x}`));
