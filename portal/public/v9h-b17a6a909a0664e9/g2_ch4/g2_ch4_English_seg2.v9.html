@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1356,10 +1373,10 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
         <div class="bb"><span class="bk">WHO</span><span class="bg">?</span><span class="bk">WHERE</span><span class="bg">?</span><span class="bk">WHY</span><span class="bg">?</span></div></div></div></div></div>
 <div data-atom class="blk board pc pc-z sp-0"><div class="bd"><div class="bp"><span class="bn">2</span>
         <div><div class="bhd">Word family</div>
-        <div class="bb"><span class="bk">-ove</span><span class="bg">love</span><span class="bk">-ook</span><span class="bg">?</span></div></div></div></div></div><div class="foot"><div class="fl">Grade 2 English &middot; Ch.4 · Heroes of History &middot; pp. 42</div><div class="fr">page 1 of 5</div></div>
+        <div class="bb"><span class="bk">-ove</span><span class="bg">love</span><span class="bk">p.43: _un__</span><span class="bg">?</span></div></div></div></div></div><div class="foot"><div class="fl">Grade 2 English &middot; Ch.4 · Heroes of History &middot; pp. 42</div><div class="fr">page 1 of 5</div></div>
     </div></div>
 <div class="page" id="t2" data-part="teach"><div class="pad">
-      <div class="contstrip"><span class="ct">Reading: Heroes of History (Journey through the text)</span><span class="cc">&middot; continued</span></div><div data-atom class="blk sp-2"><div class="lbl">The board at the end of the lesson</div><figure class="dg" style="--fig-h:214px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 381 178.7" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="13" aria-label="WHO / WHERE / WHY" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="381" height="178.7" fill="#FFFFFF"/><text x="190.5" y="15.3" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">WHO / WHERE / WHY</text><text x="190.5" y="169.25" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="var(--mut, #6D6D6D)">WHO hunts for names; the -ove clue is love.</text><g transform="translate(0,31.45)"><rect x="3" y="3" width="179.5" height="111.55" rx="6" fill="#FCFCFD" stroke="var(--navy, #0B2545)" stroke-width="1.6"/><text x="92.75" y="25.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">Question words</text><text x="92.75" y="52.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">WHO: names</text><text x="92.75" y="75.41" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">WHERE: ?</text><text x="92.75" y="98.31" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">WHY: ?</text><rect x="198.5" y="3" width="179.5" height="111.55" rx="6" fill="#FCFCFD" stroke="var(--amber, #F2A20C)" stroke-width="1.6"/><text x="288.25" y="25.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--amber, #F2A20C)">Word family</text><text x="288.25" y="52.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">-ove: love, lovely</text><text x="288.25" y="75.41" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">-ook: book, looked</text></g></svg></figure></div>
+      <div class="contstrip"><span class="ct">Reading: Heroes of History (Journey through the text)</span><span class="cc">&middot; continued</span></div><div data-atom class="blk sp-2"><div class="lbl">The board at the end of the lesson</div><figure class="dg" style="--fig-h:214px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 381 178.7" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="13" aria-label="WHO / WHERE / WHY" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="381" height="178.7" fill="#FFFFFF"/><text x="190.5" y="15.3" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">WHO / WHERE / WHY</text><text x="190.5" y="169.25" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="var(--mut, #6D6D6D)">WHO hunts for names; the -ove clue is love.</text><g transform="translate(0,31.45)"><rect x="3" y="3" width="179.5" height="111.55" rx="6" fill="#FCFCFD" stroke="var(--navy, #0B2545)" stroke-width="1.6"/><text x="92.75" y="25.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">Question words</text><text x="92.75" y="52.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">WHO: names</text><text x="92.75" y="75.41" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">WHERE: ?</text><text x="92.75" y="98.31" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">WHY: ?</text><rect x="198.5" y="3" width="179.5" height="111.55" rx="6" fill="#FCFCFD" stroke="var(--amber, #F2A20C)" stroke-width="1.6"/><text x="288.25" y="25.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--amber, #F2A20C)">Word family</text><text x="288.25" y="52.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">-ove: love, lovely</text><text x="288.25" y="75.41" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">p.43: sunny, Pakistan,</text><text x="288.25" y="92.31" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">pink</text></g></svg></figure></div>
 <div data-atom id="v9-open" class="bar s-i sp-4" data-sec="introduction">
     <span class="badge">I</span><span class="nm">Opening</span>
     <span class="mins">4 min</span></div>
@@ -1377,19 +1394,19 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
     <span class="badge">D</span><span class="nm">Explanation</span>
     <span class="mins">9 min</span><span class="mv">I Do</span></div>
-<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Read page 42 aloud once, smoothly and with expression, modelling fluent reading; then think aloud to answer the WHO question using the text's own first sentence.</span></div></div></div><div class="foot"><div class="fl">Grade 2 English &middot; Ch.4 · Heroes of History &middot; pp. 42</div><div class="fr">page 2 of 5</div></div>
+<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Read page 42 aloud once, smoothly and with expression, modelling fluent reading; then think aloud to answer the WHO question using the text's own first sentence.</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Listen to me read the whole page once, smoothly, like a real story — no stopping.</span></div></div></div><div class="foot"><div class="fl">Grade 2 English &middot; Ch.4 · Heroes of History &middot; pp. 42</div><div class="fr">page 2 of 5</div></div>
     </div></div>
 <div class="page" id="t3" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Reading: Heroes of History (Journey through the text)</span><span class="cc">&middot; continued</span></div><div class="bar s-d cont" data-sec="development">
-    <span class="badge">D</span><span class="nm">Explanation &middot; continued</span><span class="mv">I Do</span></div><div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Listen to me read the whole page once, smoothly, like a real story — no stopping.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">Now: WHO were the three people who stepped out?</span><div class="rp"><span class="wait"></span></div></div></div></div>
+    <span class="badge">D</span><span class="nm">Explanation &middot; continued</span><span class="mv">I Do</span></div><div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">Now: WHO were the three people who stepped out?</span><div class="rp"><span class="wait"></span></div></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">The question word WHO tells me to hunt for NAMES.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Let me re-read: 'They were Mohtarma Fatima Jinnah, Sufi Tabassum, and Shabana Akhtar.'</span></div></div></div>
 <div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">There they are, right in the first sentence.</span></div></div></div>
 <div data-atom class="blk exq sp-2"><span class="mvt">I Do</span>
       <span class="tag">Worked example</span>
       
-      <ol><li>After modelling the WHO question with the three names, teach a word family from p.42 the same explicit way. Sufi Tabassum says 'I love writing for children!' and Jojo says 'You write lovely poems'. Say the ending sound -ove aloud, point to the letters o-v-e, then blend l-ove: love, and add -ly: lovely. Write -ove: love, lovely on the board.</li></ol>
+      <ol><li>After modelling the WHO question with the three names, teach a word family from p.42 the same explicit way. Sufi Tabassum says 'I love writing for children!' and Jojo says 'You write lovely poems'. Say the ending sound -ove aloud, underline the whole ending -ove as one chunk, then blend l + ove: love, and add -ly: lovely. Write -ove: love, lovely on the board.</li></ol>
       <div class="cfu"><span class="cl">Ask this</span>Check: ask a child what the question word WHO tells us to hunt for. Pass if they say NAMES.</div></div>
 <div data-atom id="v9-we" class="bar s-we sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">We Do</span>
@@ -1402,8 +1419,8 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     </div></div>
 <div class="page" id="t4" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Reading: Heroes of History (Journey through the text)</span><span class="cc">&middot; continued</span></div><div class="bar s-we cont" data-sec="activity">
-    <span class="badge">A</span><span class="nm">We Do &middot; continued</span></div><div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Now let's find a second word family in the story: it ends in -ook. Look at Sufi Tabassum, with a book in his hand.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">Which other word on p.42 has the same -ook sounds as 'book'?</span><div class="rp"><span class="wait"></span></div></div></div></div>
+    <span class="badge">A</span><span class="nm">We Do &middot; continued</span></div><div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Now turn to p.43: 'Let's play with sounds and letters! Can you find words in the story that have these sounds in them?' Point to the first one, _un__, and read the hint with me: 'It happens when there are no clouds in the sky!' Say the sounds you can see: /u/ /n/.</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">Which word from the story has these sounds? Look back at the story on pp.41-42. (Answer: sunny.)</span><div class="rp"><span class="wait"></span></div></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">One more Pakistani hero I know is ___, because ___.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">That inspires me too! I know ___, because ___.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-routine"><span class="rn">PARTNER TALK · 3 minutes</span><ol class="rs"><li>Set up. Say: “Partner A, say: ‘One more Pakistani hero I know is ___, because ___.’ Partner B, answer: ‘That inspires me too! I know ___, because ___.’ Then swap.”</li><li>Run. Zainab and Bilal show one turn first. Each child has a different hero, so the listener must hear it. Check each names a real hero and one reason.</li><li>Repair. If stuck, say: “Think of a hero from today's story.” Stop. Say: “Stop. Pencils down, eyes on me.” Can-do. Say: “I can tell who my hero is and why.”</li></ol></div></div></div>
@@ -1427,15 +1444,15 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">A reasoned guess (excited, in awe of meeting her role models, or not wanting the visitors to overhear) — an inference, not stated directly in the text.</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">4.</span>
-            <span class="q">Find a word in the story with the sounds _ook that Sufi Tabassum has in his hand. What is it?</span>
+            <span class="q">p.43, Let's play with sounds and letters: _______an. Hint: It's a country! Find the word in the story.</span>
             
             </div>
-            <div class="arow"><span class="al">Answer</span><span class="a">book: 'with a book in his hand'.</span></div></div></div></div>
+            <div class="arow"><span class="al">Answer</span><span class="a">Pakistan: 'You worked hard for our country Pakistan' (p.42).</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">5.</span>
-            <span class="q">Sufi Tabassum looked around. Which word in that sentence has the same -ook sounds as 'book'?</span>
+            <span class="q">p.43: _in_. Hint: It's a colour! Find the word in the story.</span>
             
             </div>
-            <div class="arow"><span class="al">Answer</span><span class="a">looked: 'looked around'.</span></div></div></div></div><div class="foot"><div class="fl">Grade 2 English &middot; Ch.4 · Heroes of History &middot; pp. 42</div><div class="fr">page 4 of 5</div></div>
+            <div class="arow"><span class="al">Answer</span><span class="a">pink: it is inside the name Pinky (p.42).</span></div></div></div></div><div class="foot"><div class="fl">Grade 2 English &middot; Ch.4 · Heroes of History &middot; pp. 42</div><div class="fr">page 4 of 5</div></div>
     </div></div>
 <div class="page" id="t5" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Reading: Heroes of History (Journey through the text)</span><span class="cc">&middot; continued</span></div><div class="bar s-a cont" data-sec="activity">
@@ -1444,7 +1461,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
             
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">Model answer: 'I think they went back home, because Pinky and Jojo were helping them go back home and a door opened for each of them.' A correct answer connects the door to going back home.</span></div></div></div></div>
-<div data-atom class="blk sp-3"><div class="lbl g">Differentiation</div><div class="grid3"><div class="card"><span class="lbl">If stuck</span><ul class="kp"><li>Named strategy: one question word at a time.</li><li>Start with WHO only, then WHERE, then WHY; for the -ove and -ook items, sound out only the ending.</li></ul></div></div></div>
+<div data-atom class="blk sp-3"><div class="lbl g">Differentiation</div><div class="grid3"><div class="card"><span class="lbl">If stuck</span><ul class="kp"><li>Named strategy: one question word at a time.</li><li>Start with WHO only, then WHERE, then WHY; for the -ove and p.43 items, sound out only the letters you can see.</li></ul></div></div></div>
 <div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">If they finish early</span><p>A harder instance of the same SLOs: explain WHY Mohtarma Fatima Jinnah is called the 'mother of the nation', using TWO pieces of evidence from the story, then predict WHERE Sufi Tabassum went when his door appeared and why.</p></div></div>
 <div data-atom id="v9-check" class="bar s-c sp-4" data-sec="conclusion">
     <span class="badge">C</span><span class="nm">Check</span>
