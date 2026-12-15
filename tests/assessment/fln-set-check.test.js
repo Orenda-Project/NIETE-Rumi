@@ -177,7 +177,7 @@ describe('practice files and word lists', () => {
 describe('numeracy mock', () => {
   const item = (i) => ({ question: `${i} + ${i} = ____`, marks: 1, answer: String(2 * i), slo: 'NCP', item_no: i });
   const mset = (digits, grade = 3) => {
-    const f = (s) => (digits === 'ur' ? s.replace(/\d/g, (d) => String.fromCharCode(0x06F0 + Number(d))) : s);
+    const f = (s) => s;
     const its = Array.from({ length: 10 }, (_, i) => { const x = item(i + 1); return { ...x, question: digits === 'ur' ? `\u2066${f(x.question)}\u2069` : x.question, answer: f(x.answer) }; });
     return { id: `ma-g${grade}-m1-${digits}`, round: 1, form: 'A', digits, lang: digits, grade, subject: 'maths', slo: ['x'], questionCount: 10, examJson: { seen: {}, unseen: { a: { t1: its.slice(0, 5) }, b: { t2: its.slice(5) } }, _bands: C.MATHS_BANDS }, review: { checked_by: '', date: '', open: [] } };
   };
@@ -189,11 +189,11 @@ describe('numeracy mock', () => {
     ['item order', (a) => { a.examJson.unseen.a.t1[0].item_no = 7; }, 'item_no-out-of-order'],
     ['bands', (a) => { a.examJson._bands = [[0, 5]]; }, 'bands-wrong'],
     ['an oral part', (a) => { a.examJson._oral = {}; }, 'maths-has-oral'],
-    ['western digit on the Urdu paper', (a) => { a.examJson.unseen.a.t1[0].question = '3 + 4'; }, 'western-digit-on-urdu-paper'],
+    ['Urdu digit on the maths paper', (a) => { a.examJson.unseen.a.t1[0].question = '\u2066۳ + ۴\u2069'; }, 'urdu-digit-on-maths-paper'],
     ['Arabic-Indic digit', (a) => { a.examJson.unseen.a.t1[0].question = '٣ + ٤'; }, 'arabic-indic-digit'],
-    ['thousands separator', (a) => { a.examJson.unseen.a.t1[0].question = '۱٬۲۳۴ + ۱'; }, 'thousands-separator'],
+    ['thousands separator', (a) => { a.examJson.unseen.a.t1[0].question = '1٬234 + 1'; }, 'thousands-separator'],
     ['a loan term', (a) => { a.examJson.unseen.a.t1[0].question = 'پلس کریں'; }, 'non-glossary-term'],
-    ['sub-parts on one line', (a) => { a.examJson.unseen.a.t1[0].question = 'جمع (a) ۲ + ۳ (b) ۴ + ۵'; }, 'subparts-not-on-own-lines'],
+    ['sub-parts on one line', (a) => { a.examJson.unseen.a.t1[0].question = 'جمع (a) 2 + 3 (b) 4 + 5'; }, 'subparts-not-on-own-lines'],
   ])('Urdu paper: %s', (_n, mutate, code) => { const a = mset('ur'); mutate(a); expect(has(C.checkFile(file([a, mset('en')])), code)).toBe(true); });
   test('English paper takes no Urdu digits; the pair must be the same items', () => {
     const e = mset('en'); e.examJson.unseen.a.t1[0].question = '۳ + ۴'; expect(has(C.checkFile(file([mset('ur'), e])), 'urdu-on-english-paper')).toBe(true);

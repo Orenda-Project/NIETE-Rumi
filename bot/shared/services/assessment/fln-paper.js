@@ -12,6 +12,10 @@ const isFlnMaths = (examJson) =>
 const URDU_DIGIT = /[\u06F0-\u06F9]/;
 const usesUrduDigits = (examJson) =>
   Boolean(examJson) && URDU_DIGIT.test(JSON.stringify(examJson.unseen || examJson));
+// bd-b5da2a: the Urdu maths pack prints English numerals, so its Urdu words set the direction.
+const URDU_TEXT = /[\u0600-\u06FF]/;
+const usesUrduText = (examJson) =>
+  Boolean(examJson) && URDU_TEXT.test(JSON.stringify(examJson.unseen || examJson));
 
 // bd-f5rbdn: the skip note is said once to the child, not printed inside question 1.
 const SKIP_NOTES = ['جو سوال نہ آئے، اسے چھوڑ دیں، کوئی بات نہیں۔', 'If a question is hard, skip it. That is okay.'];
@@ -87,4 +91,4 @@ ${cards}
 </body></html>`;
 }
 
-module.exports = { isFlnPaper, isFlnMaths, usesUrduDigits, splitSkipNote, headingFor, formsOf, renderFlnPaper };
+module.exports = { isFlnPaper, isFlnMaths, usesUrduDigits, usesUrduText, splitSkipNote, headingFor, formsOf, renderFlnPaper };

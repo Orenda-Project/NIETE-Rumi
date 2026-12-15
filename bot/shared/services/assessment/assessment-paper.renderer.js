@@ -361,7 +361,7 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
   const questions = collectQuestions(examJson);
   const Fln = require('./fln-paper');
   const flnMaths = Fln.isFlnMaths(examJson);
-  const rtl = isRtl(subject) || (flnMaths && Fln.usesUrduDigits(examJson));
+  const rtl = isRtl(subject) || (flnMaths && (Fln.usesUrduDigits(examJson) || Fln.usesUrduText(examJson)));
   if (Fln.isFlnPaper(examJson, questions.length)) {
     return Fln.renderFlnPaper({ oral: examJson._oral, grade, schoolName, rtl, esc, fontFaces });
   }
@@ -417,7 +417,8 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
   closeRun();
 
   const heading = [`Grade ${esc(grade)}`, esc(subjectName(subject))].join(' · ');
-  const sub = chapterTitle
+  // bd-b5da2a: an FLN placement test is not tied to a chapter, so it prints no chapter or pages.
+  const sub = (flnMaths || examJson?._oral?.cardClass) ? '' : chapterTitle
     ? `${esc(chapterTitle)}${pageReference ? ` · Pages ${esc(pageReference)}` : ''}`
     : (pageReference ? `Pages ${esc(pageReference)}` : '');
 
@@ -518,7 +519,9 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
   const questions = collectQuestions(examJson);
   const Fln = require('./fln-paper');
   const flnMaths = Fln.isFlnMaths(examJson);
-  const rtl = isRtl(subject) || (flnMaths && Fln.usesUrduDigits(examJson));
+  const rtl = isRtl(subject) || (flnMaths && (Fln.usesUrduDigits(examJson) || Fln.usesUrduText(examJson)));
+  // bd-b5da2a: the key names marks in the paper's own language.
+  const keyMarksWord = Chrome.marksWord(Chrome.forPaper(examJson, { grade, rtl }));
   if (flnMaths && questions.length) {
     // The skip note is for the child, so the key shows question 1 without it.
     const { note, rest } = Fln.splitSkipNote(questions[0].question && questions[0].question.question);
@@ -554,7 +557,7 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
       answer = question.questions.map((sub, i) => {
         const letter = String.fromCharCode(97 + i);
         const a = typeof sub === 'object' && sub.answer ? esc(sub.answer) : dash;
-        const part = typeof sub === 'object' ? marksLabel(sub && sub.marks) : '';
+        const part = typeof sub === 'object' ? marksLabel(sub && sub.marks, keyMarksWord) : '';
         // The letter is a Latin run: isolated, or "c) —" reads "—(c" on an Urdu key.
         return `<div><b class="num">${letter})</b> ${a}${part ? ` ${part}` : ''}${FreePrint.markingHtml(sub, esc)}${FreePrint.levelHtml(examJson, sub, esc)}</div>`;
       }).join('');
@@ -568,12 +571,13 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
       answer += FreePrint.levelHtml(examJson, question, esc);
     }
     rows.push(`<tr><td class="num">${number}.</td><td class="qt">${esc(questionLabel(question))}${Picture.html(question, 'key')}</td>`
-      + `<td class="ans">${answer}${byTopic && question && question.slo ? `<div class="slo">SLO ${esc(question.slo)}</div>` : ''}</td><td class="mk">${marksLabel(questionMarks(question))}</td></tr>`);
+      + `<td class="ans">${answer}${byTopic && question && question.slo ? `<div class="slo">SLO ${esc(question.slo)}</div>` : ''}</td><td class="mk">${marksLabel(questionMarks(question), keyMarksWord)}</td></tr>`);
     number += 1;
   }
 
   const heading = [`Grade ${esc(grade)}`, esc(subjectName(subject))].join(' · ');
-  const sub = chapterTitle
+  // bd-b5da2a: an FLN placement test is not tied to a chapter, so it prints no chapter or pages.
+  const sub = (flnMaths || examJson?._oral?.cardClass) ? '' : chapterTitle
     ? `${esc(chapterTitle)}${pageReference ? ` · Pages ${esc(pageReference)}` : ''}`
     : (pageReference ? `Pages ${esc(pageReference)}` : '');
 
