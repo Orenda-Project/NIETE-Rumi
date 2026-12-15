@@ -47,6 +47,15 @@
 const axios = require('axios');
 
 const TIMEOUT_MS = 10_000;
+/** A hop at or over this is recorded as slow (q586). */
+const SLOW_MS = 2_000;
+
+/** Telemetry is instrumentation: it must never change an answer. */
+function record(event, data) {
+  try {
+    require('./telemetry.service').logEvent(event, data);
+  } catch (_) { /* swallowed by design */ }
+}
 
 /** Shown when the decision authority could not be reached. Deliberately vague
  *  about the cause — the teacher can only retry either way — and never
@@ -75,10 +84,23 @@ async function ask(path, body, opts = {}) {
     throw new Error('training rules API is not configured (MAIN_BOT_URL / INTERNAL_API_KEY)');
   }
 
-  const res = await axios.post(`${baseUrl}/api/internal/training/${path}`, body, {
-    headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
-    timeout: opts.timeout || TIMEOUT_MS,
-  });
+  // q586 — every failed or slow hop leaves a record in Axiom (console never reaches it).
+  const started = Date.now();
+  let res;
+  try {
+    res = await axios.post(`${baseUrl}/api/internal/training/${path}`, body, {
+      headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+      timeout: opts.timeout || TIMEOUT_MS,
+    });
+  } catch (error) {
+    record('training_rules.call_failed', {
+      path, ms: Date.now() - started, code: error?.code || null,
+      status: error?.response?.status ?? null, error: error?.message,
+    });
+    throw error;
+  }
+  const ms = Date.now() - started;
+  if (ms >= SLOW_MS) record('training_rules.call_slow', { path, ms });
 
   const data = res && res.data;
   if (!data || data.success !== true) {
