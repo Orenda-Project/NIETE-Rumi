@@ -8,9 +8,15 @@
  * same `sid` logged web_quiz.audio_fallback. One query per Pakistan day (19:00Z the day before to 19:00Z), one
  * summarize (a two-stage summarize drops rows over multi-day windows).
  *
- * The line (production, Axiom): 12–20 Oct ran 7.2–8.4% a day (median ~7.9%); 19 Nov was 23.8% (239 of 1,005).
- *   - one day at or above DAY_PCT (15%, about twice the mid-October median), on a day with at least MIN_SITTINGS, or
- *   - the last ROLL_DAYS days each with MIN_SITTINGS, averaging at or above ROLL_PCT (12%).
+ * The line (production, Axiom): 12–20 Oct ran 7.2–8.4% a day (median ~7.9%); 19 Nov was 23.8% (239 of 1,005). Since
+ * then the usual rate is higher: every day 22 Nov - 13 Dec with MIN_SITTINGS ran 11.1–17.3% (median 14.1%; the highest
+ * 3-day mean 16.2%), so the old 15% / 12% lines crossed most days and said nothing (bd-ralqu8.8). The line now sits
+ * above that usual rate:
+ *   - one day at or above DAY_PCT (20%, ~6 points over the usual median), on a day with at least MIN_SITTINGS, or
+ *   - the last ROLL_DAYS days each with MIN_SITTINGS, averaging at or above ROLL_PCT (17%).
+ * The 'error' reason's cause is the browser's MediaError, logged as err = media_err_<code>. `err` is an Axiom core field
+ * (structured-logger.js AXIOM_CORE_FIELDS), so it is the top-level err column, NOT inside data_json: read with
+ * tostring(err). Since 23 Nov every 'error' is media_err_4, mostly VivoBrowser (bd-ralqu8.8 REPORT.md).
  * A day under MIN_SITTINGS (a holiday, a Sunday) never alerts on its own. Both lines share ONE marker (REPEAT_KEY, kept
  * ROLL_REPEAT_DAYS) holding the share of the day it posted: inside that week nothing posts again unless a day crosses
  * the one-day line at least REPOST_POINTS above the posted share, which posts and re-arms the marker. 25 of the 42 days
@@ -24,11 +30,12 @@
 const { logEvent } = require('../../utils/structured-logger');
 const { logToFile } = require('../../utils/logger');
 
-const DAY_PCT = 15;
-const ROLL_PCT = 12;
+const DAY_PCT = 20;
+const ROLL_PCT = 17;
 const ROLL_DAYS = 3;
 const MIN_SITTINGS = 300;
-const BASELINE_PCT = 7.9; // 12–20 Oct 2026 median, said in the alert
+const BASELINE_PCT = 14.1; // 22 Nov - 13 Dec 2026 median (days with MIN_SITTINGS), said in the alert
+const BASELINE_SPAN = '22 Nov - 13 Dec';
 const DUE_HOUR_PKT = 9;
 const TICK_KEY = 'web_quiz_voice_watch:tick';
 const DAY_KEY = (day) => `web_quiz_voice_watch:day:${day}`;
@@ -56,7 +63,8 @@ function aplFor({ dataset, env }) {
     + ` | extend sid = extract('"sid":"([^"]+)"', 1, data_json), reason = extract('"reason":"([^"]+)"', 1, data_json)`
     + ` | summarize sit = dcountif(sid, event == 'web_quiz.question_view'), hit = dcountif(sid, event == 'web_quiz.audio_fallback'),`
     + ` fb = countif(event == 'web_quiz.audio_fallback'), stalled = countif(reason == 'stalled'), reject = countif(reason == 'reject'),`
-    + ` unsupported = countif(reason == 'unsupported'), error = countif(reason == 'error')`;
+    + ` unsupported = countif(reason == 'unsupported'), error = countif(reason == 'error'),`
+    + ` e4 = countif(event == 'web_quiz.audio_fallback' and tostring(err) == 'media_err_4')`;
 }
 
 const pct = (d) => (d && d.sit ? (100 * d.hit) / d.sit : 0);
@@ -84,10 +92,11 @@ function alertText(v, days, prev = null) {
     ? `Web quiz voice: ${v.mean.toFixed(1)}% of page sittings lost a read-aloud clip on average over the last ${ROLL_DAYS} days (${each}).`
     : `Web quiz voice: ${v.share.toFixed(1)}% of page sittings lost a read-aloud clip on ${d.day} (${n(d.hit)} of ${n(d.sit)})`
       + (prev ? `, up ${(v.share - prev.share).toFixed(1)} points since the last post (${prev.share.toFixed(1)}% on ${prev.day}).` : '.');
-  return `${head} Mid-October ran about ${BASELINE_PCT}%; the line is ${DAY_PCT}% a day or ${ROLL_PCT}% over ${ROLL_DAYS} days,`
+  return `${head} ${BASELINE_SPAN} ran about ${BASELINE_PCT}%; the line is ${DAY_PCT}% a day or ${ROLL_PCT}% over ${ROLL_DAYS} days,`
     + ` posted once a week unless a day rises ${REPOST_POINTS} points.`
-    + ` Why the clips failed (${n(d.fb)} events): stalled ${n(d.stalled)}, refused ${n(d.reject)}, unsupported ${n(d.unsupported)}, error ${n(d.error)}.`
-    + ' Part, host, timing and view state are on each web_quiz.audio_fallback event.';
+    + ` Why the clips failed (${n(d.fb)} events): stalled ${n(d.stalled)}, refused ${n(d.reject)}, unsupported ${n(d.unsupported)},`
+    + ` error ${n(d.error)} (${n(d.e4)} media_err_4: the phone fetched the clip and would not play it).`
+    + ' Part, host, timing and view state are on each web_quiz.audio_fallback event; the error code is the top-level err column, not data_json.';
 }
 
 /** The week's marker: {day, share} of the last post, or null (absent, expired or unreadable). */
@@ -128,7 +137,7 @@ async function run({ now = new Date(), env = process.env, redis = null, query = 
     const rows = await ask(`voice_watch_${d}`, apl, start, end, env);
     const row = (rows && rows[0]) || {};
     days.unshift({ day: d, sit: Number(row.sit || 0), hit: Number(row.hit || 0), fb: Number(row.fb || 0), stalled: Number(row.stalled || 0),
-      reject: Number(row.reject || 0), unsupported: Number(row.unsupported || 0), error: Number(row.error || 0) });
+      reject: Number(row.reject || 0), unsupported: Number(row.unsupported || 0), error: Number(row.error || 0), e4: Number(row.e4 || 0) });
   }
   const v = verdict(days);
   const last = days[days.length - 1];
