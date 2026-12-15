@@ -1329,6 +1329,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset -8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 
 /* ── mixed-script prose under RTL (the 2026-09 audit, class D3) ──────────────
    Each prose run follows ITS OWN first strong character
@@ -1389,13 +1406,13 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
       <div data-atom class="hero sp-0">
     <div class="h-col">
       <div class="h-top">
-        <div class="kicker">جماعت ۱ &middot; اردو</div>
-        <div class="h-loc">صفحہ ⁦۳۲⁩ &middot; <b>۴۰ منٹ</b></div>
+        <div class="kicker">جماعت ۱ | اردو</div>
+        <div class="h-loc">صفحہ ⁦۳۲⁩ | <b>۴۰ منٹ</b></div>
       </div>
       <div class="h-title">متن کا سفر — کہانی کی بلند خوانی (بَنٹی، بَبلو اور گُدگُد)</div>
     </div>
     <div class="h-meta">
-      <div>باب ۴ · میری گُدگُد کہاں ہے؟</div>
+      <div>باب ۴ | میری گُدگُد کہاں ہے؟</div>
       
     </div>
   </div>
@@ -1411,18 +1428,18 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 87.02px), min(45%, 87.02px)) minmax(0, 1fr)"><div class="kr"><b>کردار</b><span>کہانی میں شامل انسان یا جانور، جیسے بَنٹی اور بَبلُو۔</span></div></div></div></div>
 <div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 87.02px), min(45%, 87.02px)) minmax(0, 1fr)"><div class="kr"><b>چُھٹّی</b><span>جس دن کام پر اور اسکول نہ جائیں۔</span></div></div></div></div>
 <div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 87.02px), min(45%, 87.02px)) minmax(0, 1fr)"><div class="kr"><b>اُداس</b><span>جب دل خوش نہ ہو اور رونے جیسا محسوس ہو۔</span></div></div></div></div>
-<div data-atom class="rescard pc pc-z sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 87.02px), min(45%, 87.02px)) minmax(0, 1fr)"><div class="kr"><b>گُدگُد</b><span>یہ کسی جگہ کا نام نہیں بلکہ بنٹی کی گڑیا کا نام ہے — باب کے عنوان کا راز!</span></div></div></div></div>
-<div data-atom class="blk board pc pc-a sp-2"><div class="lbl">بورڈ پر لکھیے</div><div class="bd"><div class="bp"><span class="bn">۱</span>
-        <div><div class="bhd">آج کا موضوع</div>
-        <div class="bb"><span class="bk">کہانی</span><span class="bg">کسی انسان، جانور یا چیز پر گزرا ہوا واقعہ</span><span class="bk">کردار</span><span class="bg">جن کے بارے میں کہانی ہوتی ہے</span></div></div></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۴ · میری گُدگُد کہاں ہے؟ &middot; صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۱ از ۸</div></div>
+<div data-atom class="rescard pc pc-z sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 87.02px), min(45%, 87.02px)) minmax(0, 1fr)"><div class="kr"><b>گُدگُد</b><span>یہ کسی جگہ کا نام نہیں بلکہ بنٹی کی گڑیا کا نام ہے — باب کے عنوان کا راز!</span></div></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۴ | میری گُدگُد کہاں ہے؟ | صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۱ از ۸</div></div>
     </div></div>
 <div class="page" id="t2" data-part="teach"><div class="pad">
-      <div class="contstrip"><span class="ct">متن کا سفر — کہانی کی بلند خوانی (بَنٹی، بَبلو اور گُدگُد)</span><span class="cc">&middot; جاری ہے</span></div><div data-atom class="blk board pc pc-m sp-0"><div class="bd"><div class="bp"><span class="bn">۲</span>
+      <div class="contstrip"><span class="ct">متن کا سفر — کہانی کی بلند خوانی (بَنٹی، بَبلو اور گُدگُد)</span><span class="cc">&middot; جاری ہے</span></div><div data-atom class="blk board pc pc-a sp-2"><div class="lbl">بورڈ پر لکھیے</div><div class="bd"><div class="bp"><span class="bn">۱</span>
+        <div><div class="bhd">آج کا موضوع</div>
+        <div class="bb"><span class="bk">کہانی</span><span class="bg">کسی انسان، جانور یا چیز پر گزرا ہوا واقعہ</span><span class="bk">کردار</span><span class="bg">جن کے بارے میں کہانی ہوتی ہے</span></div></div></div></div></div>
+<div data-atom class="blk board pc pc-m sp-0"><div class="bd"><div class="bp"><span class="bn">۲</span>
         <div><div class="bhd">کہانی کی ترتیب</div>
         <div class="bb"><span class="bk">۱</span><span class="bg">بَنٹی اُداس</span><span class="bk">۲</span><span class="bg">بَبلُو نے پوچھا</span><span class="bk">۳</span><span class="bg">گُدگُد گم / چوری</span><span class="bk">۴</span><span class="bg">بَبلُو نے چُھپائی تھی</span><span class="bk">۵</span><span class="bg">بَنٹی نے پکڑ لیا، خوشی</span></div></div></div></div></div>
 <div data-atom class="blk board pc pc-z sp-0"><div class="bd"><div class="bp"><span class="bn">۳</span>
-        <div><div class="bhd">روانی شمار</div>
-        <div class="bb"><span class="bk">ہر صحیح پڑھے گئے لفظ پر ایک لکیر</span><span class="bg">اپنی رفتار دیکھنے کے لیے، مقابلہ نہیں</span></div></div></div></div></div>
+        <div><div class="bhd">بے ترتیب لفظ</div>
+        <div class="bb"><span class="bk">گڑیا · درخت · اُداس</span><span class="bg">آخر میں تین بچے ایک ایک لفظ پڑھیں</span></div></div></div></div></div>
 <div data-atom class="blk sp-2"><div class="lbl">سبق کے اختتام پر بورڈ</div><figure class="dg" style="--fig-h:123px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 224.45" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="15.5" aria-label="کہانی کی ترتیب" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="520" height="224.45" fill="#FFFFFF"/><foreignObject x="12" y="0" width="496" height="49.3" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:17px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">کہانی کی ترتیب</div></foreignObject><g transform="translate(0,49.3)"><line x1="388.39" y1="34.04" x2="370.04" y2="34.04" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="362.39,34.04 371.39,31.04 371.39,37.04" fill="var(--navy, #0B2545)"/><line x1="198.15" y1="34.04" x2="179.8" y2="34.04" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="172.15,34.04 181.15,31.04 181.15,37.04" fill="var(--navy, #0B2545)"/><line x1="277.5" y1="140.11" x2="259.15" y2="140.11" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="251.5,140.11 260.5,137.11 260.5,143.11" fill="var(--navy, #0B2545)"/><polyline points="86.08,68.08 86.08,87.08 385.5,87.08 385.5,101.08" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="385.5,106.08 382.5,97.08 388.5,97.08" fill="var(--navy, #0B2545)"/><rect x="392.39" y="4" width="123.61" height="60.08" rx="7" fill="#FFFFFF" stroke="var(--navy, #0B2545)" stroke-width="1.7"/><foreignObject x="404.39" y="13" width="99.61" height="41.08" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:15.5px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">بَنٹی اُداس</div></foreignObject><rect x="202.15" y="4" width="156.24" height="60.08" rx="7" fill="#FFFFFF" stroke="var(--amber, #F2A20C)" stroke-width="1.7"/><foreignObject x="214.15" y="13" width="132.24" height="41.08" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:15.5px;line-height:normal;color:var(--amber, #F2A20C);font-weight:700;overflow:visible;white-space:normal">بَبلُو نے پوچھا</div></foreignObject><rect x="4" y="4" width="164.15" height="60.08" rx="7" fill="#FFFFFF" stroke="var(--leaf, #1F7A4D)" stroke-width="1.7"/><foreignObject x="16" y="13" width="140.15" height="41.08" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:15.5px;line-height:normal;color:var(--leaf, #1F7A4D);font-weight:700;overflow:visible;white-space:normal">گُدگُد گم / چوری</div></foreignObject><rect x="281.5" y="110.08" width="208" height="60.08" rx="7" fill="#FFFFFF" stroke="var(--cool, #1B6CA8)" stroke-width="1.7"/><foreignObject x="293.5" y="119.08" width="184" height="41.08" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:15.5px;line-height:normal;color:var(--cool, #1B6CA8);font-weight:700;overflow:visible;white-space:normal">بَبلُو نے چُھپائی تھی</div></foreignObject><rect x="30.5" y="110.08" width="217" height="60.08" rx="7" fill="#FFFFFF" stroke="var(--plum, #6B3FA0)" stroke-width="1.7"/><foreignObject x="42.5" y="119.08" width="193" height="41.08" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:15.5px;line-height:normal;color:var(--plum, #6B3FA0);font-weight:700;overflow:visible;white-space:normal">بَنٹی نے پکڑ لیا، خوشی</div></foreignObject></g></svg><figcaption>کہانی کی پانچ منزلیں: اُداسی سے خوشی تک۔</figcaption></figure></div>
 <div data-atom id="v9-open" class="bar s-i sp-4" data-sec="introduction">
     <span class="badge">۱</span><span class="nm">تعارف</span>
@@ -1436,13 +1453,13 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
         <span class="kind">آج کے سبق کی بنیاد &middot; دن ۳ · صفحہ ۳۱</span></div></div>
 <div data-atom class="opn olast blk hook sp-0"><span class="dct">آغاز</span><div class="lbl">اس سوال سے آغاز کریں</div>
            <div class="q">کتاب صفحہ ۳۲ کھولیں۔ بَبلُو اور بَنٹی ہاتھ ملا رہے ہیں اور بَبلُو کہتا ہے: 'آج میں اپنی دوست بَنٹی کے ساتھ چُھپن چُھپائی کھیلوں گا۔ کیا آپ جانتے ہیں کہ یہ کھیل کیسے کھیلا جاتا ہے؟' کچھ بچوں سے کلاس کو بتانے کو کہیں۔ آج ہم پوری کہانی پڑھیں گے اور جانیں گے کہ 'گُدگُد' کیا ہے اور بَنٹی کیوں اُداس تھی۔</div>
-           </div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۴ · میری گُدگُد کہاں ہے؟ &middot; صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۲ از ۸</div></div>
+           </div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۴ | میری گُدگُد کہاں ہے؟ | صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۲ از ۸</div></div>
     </div></div>
 <div class="page" id="t3" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">متن کا سفر — کہانی کی بلند خوانی (بَنٹی، بَبلو اور گُدگُد)</span><span class="cc">&middot; جاری ہے</span></div><div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
     <span class="badge">۲</span><span class="nm">تدریس</span>
     <span class="mins">۸ منٹ</span><span class="mv">کر کے دکھائیں</span></div>
-<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">کر کے دکھائیں</span><span class="dct">وضاحت</span><span class="tag">حل شدہ مثال</span><div class="scr"><div class="tn k-do"><span class="tx">استاد صفحہ ۳۲ کا اعراب والا متن بلند آواز سے، انگلی سے ہر لفظ کی طرف اشارہ کرتے ہوئے، جذبات کے مطابق لہجہ بدل کر پڑھتی/پڑھتا ہے، تین نارنجی رُکاوٹ کے نشانات پر رُک کر سانس لیتی/لیتا ہے۔</span></div></div></div>
+<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">کر کے دکھائیں</span><span class="dct">وضاحت</span><span class="tag">حل شدہ مثال</span><div class="scr"><div class="tn k-do"><span class="tx">استاد صفحہ ۳۲ کا اعراب والا متن بلند آواز سے، انگلی سے ہر لفظ کی طرف اشارہ کرتے ہوئے، جذبات کے مطابق لہجہ بدل کر پڑھتی/پڑھتا ہے، تین نارنجی نشانات (II) پر رُک کر وہاں کا سوال جماعت سے پوچھتی/پوچھتا ہے۔</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">میں یہ کہانی بلند آواز سے، صاف اور رواں انداز میں پڑھوں گی/گا۔</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">دیکھو، جب بَنٹی اداس ہے تو میں آواز آہستہ اور نرم رکھوں گا، اور جب ببلو خوشی سے اُچھلتا ہے تو میں آواز خوش اور تیز رکھوں گا۔</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">سنو: 'چُھٹّی کے وَقت بَنٹی چُپ چاپ سی لگ رہی تھی۔</span></div></div></div>
@@ -1451,45 +1468,46 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب: 'بَنٹی: میری گڑیا گم گئی ہے۔</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اس کا نام گُدگُد ہے۔</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اُسے کسی نے چُرا لیا ہے۔'</span></div></div></div>
-<div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">— یہاں نارنجی رُکاوٹ کے نشان پر میں نے ذرا رُک کر سانس لی، جیسے سننے والا بھی سوچے کہ آگے کیا ہوگا۔</span></div></div><div class="cfu"><span class="cl">یہ سوال پوچھیں</span><ul class="kp"><li>پوچھیں: “بَنٹی اداس کیوں تھی؟”</li><li>درست جواب: اس کی گڑیا گُدگُد گم ہو گئی تھی۔</li><li>پوچھیں: “میں نے سوال پڑھتے وقت آواز آخر میں اوپر کیوں کی؟”</li><li>درست جواب: کیونکہ وہ سوالیہ نشان والا جملہ تھا۔</li></ul></div></div>
+<div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">— یہاں نارنجی نشان (II) ہے: رُک کر اس کا سوال پوچھیں: 'اگر آپ کا کھلونا گم ہو جائے تو آپ کو کیسا لگے گا؟' دو بچوں کے جواب لیں (جیسے: 'مجھے دُکھ ہو گا۔')۔</span></div></div><div class="cfu"><span class="cl">یہ سوال پوچھیں</span><ul class="kp"><li>پوچھیں: “بَنٹی اداس کیوں تھی؟”</li><li>درست جواب: اس کی گڑیا گُدگُد گم ہو گئی تھی۔</li><li>پوچھیں: “میں نے سوال پڑھتے وقت آواز آخر میں اوپر کیوں کی؟”</li><li>درست جواب: کیونکہ وہ سوالیہ نشان والا جملہ تھا۔</li></ul></div></div>
 <div data-atom id="v9-we" class="bar s-we sp-4" data-sec="activity">
     <span class="badge">۳</span><span class="nm">مل کر کریں</span>
     <span class="mins">۱۲ منٹ</span></div>
-<div data-atom class="blk sp-2"><p>وقفہ جانچ · منٹ ۱۰۔ اس وقت تک جماعت کو مل کر کریں کا آغاز کر دینا چاہیے۔</p></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۴ · میری گُدگُد کہاں ہے؟ &middot; صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۳ از ۸</div></div>
+<div data-atom class="blk sp-2"><p>وقفہ جانچ · منٹ ۱۰۔ اس وقت تک جماعت کو مل کر کریں کا آغاز کر دینا چاہیے۔</p></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۴ | میری گُدگُد کہاں ہے؟ | صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۳ از ۸</div></div>
     </div></div>
 <div class="page" id="t4" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">متن کا سفر — کہانی کی بلند خوانی (بَنٹی، بَبلو اور گُدگُد)</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-we cont" data-sec="activity">
-    <span class="badge">۳</span><span class="nm">مل کر کریں &middot; جاری ہے</span></div><div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">مل کر کریں</span><span class="dct">رہنمائی</span><span class="tag">نیم حل شدہ مثال</span><ul class="setup"><li>روانی شمار: ہر طالب علم ایک منٹ آہستہ آواز میں پڑھتا ہے اور ہر صحیح پڑھے گئے لفظ پر اپنی کاپی میں ایک لکیر بناتا ہے۔</li><li>گشت کرتے ہوئے پوچھیں: 'کیا آپ نے رُکنے کے نشان پر سانس لی؟'، 'یہ لفظ کردار کی آواز میں پڑھو!'، 'اس سطر پر آواز خوش تھی یا اداس، دوبارہ دکھاؤ۔'</li></ul><div class="scr"><div class="tn hd"><span class="tx">استاد</span><div class="rp">جماعت کہتی ہے</div></div><div class="tn k-do"><span class="tx">پوری جماعت استاد کے پیچھے ایک ایک سطر دہرا کر صفحہ ۳۲ اور ۳۳ کا پورا متن پڑھتی ہے۔</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">پھر ہر طالب علم ایک منٹ آہستہ آواز میں پڑھتا ہے اور ہر صحیح پڑھے گئے لفظ کے لیے اپنی کاپی میں ایک لکیر بناتا ہے۔</span></div></div></div>
+    <span class="badge">۳</span><span class="nm">مل کر کریں &middot; جاری ہے</span></div><div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">مل کر کریں</span><span class="dct">رہنمائی</span><span class="tag">نیم حل شدہ مثال</span><ul class="setup"><li>انگلی سے پڑھنا: ہر بچہ اپنی کتاب میں ہر لفظ کے نیچے انگلی رکھ کر پڑھے؛ استاد گھوم کر دیکھیں کہ انگلی اسی لفظ پر ہے جو پڑھا جا رہا ہے۔</li><li>گشت کرتے ہوئے پوچھیں: 'نارنجی نشان پر کون سا سوال ہے؟'، 'یہ لفظ کردار کی آواز میں پڑھو!'، 'اس سطر پر آواز خوش تھی یا اداس، دوبارہ دکھاؤ۔'</li></ul><div class="scr"><div class="tn hd"><span class="tx">استاد</span><div class="rp">جماعت کہتی ہے</div></div><div class="tn k-do"><span class="tx">پوری جماعت استاد کے پیچھے ایک ایک سطر دہرا کر صفحہ ۳۲ اور ۳۳ کا پورا متن پڑھتی ہے۔</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">پڑھتے ہوئے نارنجی نشانات (II) پر رکیں اور وہاں کا سوال پوچھیں؛ دو بچوں کے جواب لیں۔ صفحہ ۳۲: 'اگر آپ کا کھلونا گم ہو جائے تو آپ کو کیسا لگے گا؟' (جیسے: 'مجھے دُکھ ہو گا۔') اور 'ہم کب مسکراتے ہیں؟ ہم کب ہنستے ہیں؟' (جیسے: 'جب ہم کھیلتے ہیں۔')۔ صفحہ ۳۳: 'کیا آپ دوسروں کا کھلونا لینے سے پہلے اجازت لیتے ہیں؟' (کتاب کا جواب: 'جی ہاں! میں ہمیشہ ان سے اجازت لے کر کھیلتا ہوں۔')</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">پھر ہر بچہ اپنی کتاب میں ہر لفظ کے نیچے انگلی رکھ کر کہانی ایک بار آہستہ آواز میں دوبارہ پڑھتا ہے۔</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب ہم سب مل کر پڑھیں گے۔</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">میں ایک سطر پڑھوں گی، آپ سب میرے پیچھے دہرائیں: 'بَبلُو گُھوما اور بھاگ گیا۔</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">درخت کے پیچھے چُپ کر کے بیٹھ گیا۔</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">' ... 'بَنٹی نے اُسے ڈھونڈ ہی لیا۔</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">بَنٹی بولی پکڑ لیا!</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">' اب سوچو: کیا آپ کے گھر یا محلے میں بھی کبھی چُھپن چُھپائی کھیلی گئی ہے یا کوئی کھلونا گُم ہوا ہے؟</span><div class="rp"><span class="wait"></span></div></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">کہاں اور کیسے؟</span><div class="rp"><span class="wait"></span></div></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">دو تین بچوں کے جواب لیں۔ مثال جواب ۱: 'میں نے اپنے صحن میں چھپن چھپائی کھیلی۔' مثال جواب ۲: 'میرا کھلونا گلی میں کھو گیا تھا، پھر پڑوسی نے واپس کر دیا۔'</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب ایک منٹ آہستہ آواز میں پڑھیں اور ہر صحیح پڑھے گئے لفظ کے لیے اپنی کاپی میں ایک لکیر بنائیں۔</span></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۴ · میری گُدگُد کہاں ہے؟ &middot; صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۴ از ۸</div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">کہاں اور کیسے؟</span><div class="rp"><span class="wait"></span></div></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۴ | میری گُدگُد کہاں ہے؟ | صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۴ از ۸</div></div>
     </div></div>
 <div class="page" id="t5" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">متن کا سفر — کہانی کی بلند خوانی (بَنٹی، بَبلو اور گُدگُد)</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-we cont" data-sec="activity">
-    <span class="badge">۳</span><span class="nm">مل کر کریں &middot; جاری ہے</span></div><div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">یہ ہماری 'روانی شمار' ہے، کسی سے مقابلہ نہیں، صرف اپنی رفتار دیکھنی ہے۔</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">میں نے ___ الفاظ صحیح پڑھے۔ اگلی بار میں کوشش کروں گی/گا کہ زیادہ صحیح پڑھوں۔</span></div></div></div>
+    <span class="badge">۳</span><span class="nm">مل کر کریں &middot; جاری ہے</span></div><div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">دو تین بچوں کے جواب لیں۔ مثال جواب ۱: 'میں نے اپنے صحن میں چھپن چھپائی کھیلی۔' مثال جواب ۲: 'میرا کھلونا گلی میں کھو گیا تھا، پھر پڑوسی نے واپس کر دیا۔'</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب اپنی کتاب میں ہر لفظ کے نیچے انگلی رکھیں اور کہانی آہستہ آواز میں دوبارہ پڑھیں۔</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">پھر تین بچے نام لینے پر ایک ایک سطر پڑھ کر سنائیں گے۔</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">بہت اچھا! اب میری باری ہے۔ سنو کیسے میں کرداروں کی آواز بدلتی/بدلتا ہوں۔</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">ہر بار پڑھنے کے بعد دو بچوں سے پوچھیں: “کہانی کے کس جملے سے پتا چلتا ہے کہ بَنٹی اداس تھی؟”</span><div class="rp"><span class="pl">'چُھٹّی کے وَقت بَنٹی چُپ چاپ سی لگ رہی تھی۔' اور 'میری گڑیا گم گئی ہے۔'</span></div></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">ساتھی کے ساتھ پڑھیں (تین منٹ): پہلے دو بچے جماعت کے سامنے ایک باری کر کے دکھائیں۔ گھومتے ہوئے سنیں کہ بَنٹی بننے والے بچے کی آواز اداس اور نرم ہے۔</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">پہلا بچہ بَبلُو بن کر پوچھے: ‘تم اُداس کیوں ہو؟’ دوسرا بچہ بَنٹی بن کر کہے: ‘میری گڑیا گم گئی ہے۔ اس کا نام گُدگُد ہے۔’ پھر باری بدلیں۔</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">دونوں بچوں کے پاس کتاب ہے، اس لیے یہ کنٹرولڈ مشق ہے: مقصد صاف پڑھنا اور جذبے کے مطابق آواز بدلنا ہے۔ اگر کوئی بچہ اٹک جائے تو کہیں: “انگلی رکھیں اور یہ ٹکڑا پہلے آہستہ پڑھیں، پھر میرے ساتھ دوبارہ۔”</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">رک جائیں۔ کتاب بند، نظریں میری طرف۔</span></div></div></div>
-<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب آپ کہہ سکتے ہیں: میں کہانی کو جذبے کے ساتھ پڑھ سکتا/سکتی ہوں اور بتا سکتا/سکتی ہوں کہ بَنٹی اداس کیوں تھی۔</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">دونوں بچوں کے پاس کتاب ہے، اس لیے یہ کنٹرولڈ مشق ہے: مقصد صاف پڑھنا اور جذبے کے مطابق آواز بدلنا ہے۔ اگر کوئی بچہ کوئی لفظ غلط پڑھے: تین تک رکیں؛ لفظ کی طرف اشارہ کر کے کہیں: “یہ لفظ دیکھو، آوازیں جوڑ کر پڑھو۔” بچہ ٹھیک پڑھ لے تو پورا جملہ دوبارہ پڑھوائیں؛ پھر بھی نہ آئے تو لفظ خود بتائیں اور بچہ پورا جملہ دوبارہ پڑھے۔</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">آخری بار پڑھنے کے بعد بورڈ پر لکھے تین لفظ بے ترتیب پڑھوائیں: 'درخت'، 'اُداس'، 'گڑیا'۔ استاد ایک لفظ پر انگلی رکھیں؛ تین بچے نام لینے پر ایک ایک لفظ پڑھیں۔ جو بچہ کہانی سنا دے مگر یہ لفظ نہ پڑھ سکے، اس کا رول نمبر لکھ لیں اور کل اسے الگ سے پڑھنے کا وقت دیں۔</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">رک جائیں۔ کتاب بند، نظریں میری طرف۔</span></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۴ | میری گُدگُد کہاں ہے؟ | صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۵ از ۸</div></div>
+    </div></div>
+<div class="page" id="t6" data-part="teach"><div class="pad">
+      <div class="contstrip"><span class="ct">متن کا سفر — کہانی کی بلند خوانی (بَنٹی، بَبلو اور گُدگُد)</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-we cont" data-sec="activity">
+    <span class="badge">۳</span><span class="nm">مل کر کریں &middot; جاری ہے</span></div><div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب آپ کہہ سکتے ہیں: میں کہانی کو جذبے کے ساتھ پڑھ سکتا/سکتی ہوں اور بتا سکتا/سکتی ہوں کہ بَنٹی اداس کیوں تھی۔</span></div></div></div>
 <div data-atom id="v9-you" class="bar s-a sp-4" data-sec="activity">
     <span class="badge">۳</span><span class="nm">خود کریں</span>
     <span class="mins">۱۲ منٹ</span></div>
-<div data-atom class="blk sp-2"><span class="mvt you">خود کریں</span><span class="dct">خود کام</span><div class="lbl g">کام کا آغاز کریں</div><ul class="kp"><li>ہر طالب علم مکمل کہانی دوسری بار خود آہستہ آواز میں پڑھتا ہے (رواں پن بہتر بنانے کے لیے دہرائی)۔</li></ul></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۴ · میری گُدگُد کہاں ہے؟ &middot; صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۵ از ۸</div></div>
-    </div></div>
-<div class="page" id="t6" data-part="teach"><div class="pad">
-      <div class="contstrip"><span class="ct">متن کا سفر — کہانی کی بلند خوانی (بَنٹی، بَبلو اور گُدگُد)</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-a cont" data-sec="activity">
-    <span class="badge">۳</span><span class="nm">خود کریں &middot; جاری ہے</span></div><div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>پھر صفحہ ۳۳ کے تین سوالات اور 'گہرائی تک پہنچنا' کا سوال 'الف' زبانی بتانے کے لیے تیار کرتا ہے۔</li></ul></div>
+<div data-atom class="blk sp-2"><span class="mvt you">خود کریں</span><span class="dct">خود کام</span><div class="lbl g">کام کا آغاز کریں</div><ul class="kp"><li>ہر طالب علم مکمل کہانی دوسری بار خود آہستہ آواز میں پڑھتا ہے (رواں پن بہتر بنانے کے لیے دہرائی)۔</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>پھر صفحہ ۳۳ کے تین سوالات اور 'گہرائی تک پہنچنا' کا سوال 'الف' زبانی بتانے کے لیے تیار کرتا ہے۔</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>استاد کلاس میں گشت کرتی ہیں۔</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>استاد کہیں: “اب دوبارہ پوری کہانی خود پڑھیں، اس بار پہلے سے زیادہ رواں انداز میں، کرداروں کے جذبات دکھاتے ہوئے۔”</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>پھر استاد کلاس سے زبانی پوچھیں: 'کہانی کیسے شروع ہوئی تھی؟'، 'اس کہانی میں کون سے دو کردار تھے؟'، 'اُن دونوں میں سے کون شرارتی تھا؟'، اور 'آپ کو کیا لگتا ہے، بَنٹی اور بَبلو کہاں بیٹھے ہیں؟'</li></ul></div>
@@ -1509,16 +1527,16 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
             <span class="q">۳۔ اُن دونوں میں سے کون شرارتی تھا؟</span>
             
             </div>
-            <div class="arow"><span class="al">جواب</span><span class="a">بَبلُو۔ اُس نے بَنٹی کی گڑیا گُدگُد چُھپائی، پھر خوشی سے بتایا کہ یہ چُھپن چُھپائی کا کھیل تھا؛ یہ شرارت تھی، چوری نہیں۔</span></div></div></div></div>
-<div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">۴.</span>
-            <span class="q">خوشی کا اُلٹ کیا ہو گا؟ آپ کو کیا چیز اُداس کرتی ہے؟ اُداس چہرے کی تصویر بنائیں۔</span>
-            
-            </div>
-            <div class="arow"><span class="al">جواب</span><span class="a">خوشی کا اُلٹ اُداسی/غم ہے۔ نمونہ جواب: 'مجھے اُس وقت اُداسی ہوتی ہے جب میرا کھلونا ٹوٹ جائے۔' (طالب علم اداس چہرے کی تصویر بنائے گا۔)</span></div></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۴ · میری گُدگُد کہاں ہے؟ &middot; صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۶ از ۸</div></div>
+            <div class="arow"><span class="al">جواب</span><span class="a">بَبلُو۔ اُس نے بَنٹی کی گڑیا گُدگُد چُھپائی، پھر خوشی سے بتایا کہ یہ چُھپن چُھپائی کا کھیل تھا؛ یہ شرارت تھی، چوری نہیں۔</span></div></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۴ | میری گُدگُد کہاں ہے؟ | صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۶ از ۸</div></div>
     </div></div>
 <div class="page" id="t7" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">متن کا سفر — کہانی کی بلند خوانی (بَنٹی، بَبلو اور گُدگُد)</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-a cont" data-sec="activity">
-    <span class="badge">۳</span><span class="nm">خود کریں &middot; جاری ہے</span></div><div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">۵.</span>
+    <span class="badge">۳</span><span class="nm">خود کریں &middot; جاری ہے</span></div><div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">۴.</span>
+            <span class="q">خوشی کا اُلٹ کیا ہو گا؟ آپ کو کیا چیز اُداس کرتی ہے؟ اُداس چہرے کی تصویر بنائیں۔</span>
+            
+            </div>
+            <div class="arow"><span class="al">جواب</span><span class="a">خوشی کا اُلٹ اُداسی/غم ہے۔ نمونہ جواب: 'مجھے اُس وقت اُداسی ہوتی ہے جب میرا کھلونا ٹوٹ جائے۔' (طالب علم اداس چہرے کی تصویر بنائے گا۔)</span></div></div></div></div>
+<div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">۵.</span>
             <span class="q">الف۔ آپ کو کیا لگتا ہے؟ بَنٹی اور بَبلو کہاں بیٹھے ہیں؟</span>
             
             </div>
@@ -1536,11 +1554,11 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom class="blk askb sp-2"><span class="mvt you">خود کریں</span><div class="lbl">یہ سوال پوچھیں</div>
            <div class="q">دو بچوں سے پوچھیں: “کہانی کے آخر میں بَنٹی خوش کیوں تھی؟”</div>
            <div class="lf"><b>جواب میں یہ دیکھیں:</b> اسے اپنی گڑیا گُدگُد مل گئی تھی اور وہ اسے خوشی سے چوم رہی تھی (صفحہ ۳۳)۔</div></div>
-<div data-atom class="blk sp-3"><div class="lbl g">انفرادی فرق کے مطابق</div><div class="grid3"><div class="card"><span class="lbl">اگر بچے اٹک جائیں</span><p>دہرا کر پڑھنے کا سہارا: استاد پہلے صرف ⁦۳-۴⁩ الفاظ کا مختصر ٹکڑا پڑھے (مثلاً 'چُھٹّی کے وَقت'), کمزور طالب علم اُنگلی سے متن پر اشارہ کرتے ہوئے وہی الفاظ دہرائے، صرف صفحہ ۳۲ کے پہلے پیراگراف پر مرکوز رہے، دو بار دہرانے کے بعد اگلا ٹکڑا لیا جائے۔</p></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۴ · میری گُدگُد کہاں ہے؟ &middot; صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۷ از ۸</div></div>
+<div data-atom class="blk sp-3"><div class="lbl g">انفرادی فرق کے مطابق</div><div class="grid3"><div class="card"><span class="lbl">اگر بچے اٹک جائیں</span><p>دہرا کر پڑھنے کا سہارا: استاد پہلے صرف ⁦۳-۴⁩ الفاظ کا مختصر ٹکڑا پڑھے (مثلاً 'چُھٹّی کے وَقت'), کمزور طالب علم اُنگلی سے متن پر اشارہ کرتے ہوئے وہی الفاظ دہرائے، صرف صفحہ ۳۲ کے پہلے پیراگراف پر مرکوز رہے، دو بار دہرانے کے بعد اگلا ٹکڑا لیا جائے۔</p></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۴ | میری گُدگُد کہاں ہے؟ | صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۷ از ۸</div></div>
     </div></div>
 <div class="page" id="t8" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">متن کا سفر — کہانی کی بلند خوانی (بَنٹی، بَبلو اور گُدگُد)</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-a cont" data-sec="activity">
-    <span class="badge">۳</span><span class="nm">خود کریں &middot; جاری ہے</span></div><div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">اگر جلد فارغ ہو جائیں</span><p>مضبوط قاری صفحہ ⁦۳۲-۳۳⁩ کی پوری کہانی خود سے بغیر مدد ایک منٹ میں پڑھیں، پھر 'گہرائی تک پہنچنا' کے تینوں سوالات (الف، ب، ج) مکمل جملوں میں زبانی جواب دیں، اور آخر میں پوری کہانی اپنے الفاظ میں کتاب دیکھے بغیر کلاس کو دوبارہ سنائیں۔</p></div></div>
+    <span class="badge">۳</span><span class="nm">خود کریں &middot; جاری ہے</span></div><div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">اگر جلد فارغ ہو جائیں</span><p>مضبوط قاری صفحہ ⁦۳۲-۳۳⁩ کی پوری کہانی خود سے بغیر مدد پڑھیں، پھر 'گہرائی تک پہنچنا' کے تینوں سوالات (الف، ب، ج) مکمل جملوں میں زبانی جواب دیں، اور آخر میں پوری کہانی اپنے الفاظ میں کتاب دیکھے بغیر کلاس کو دوبارہ سنائیں۔</p></div></div>
 <div data-atom id="v9-check" class="bar s-c sp-4" data-sec="conclusion">
     <span class="badge">۴</span><span class="nm">اختتام</span>
     <span class="mins">۳ منٹ</span></div>
@@ -1551,8 +1569,8 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom class="blk sp-2"><span class="dct">ہوم ورک</span><div class="lbl g">گھر کا کام</div>
       <ul class="kp"><li>گھر جا کر یہ کہانی (صفحہ ⁦۳۲-۳۳⁩) اپنے کسی گھر والے کو بلند آواز سے، صاف اور رواں انداز میں دو بار پڑھ کر سنائیں، اور اُن سے پوچھیں کہ آیا آپ کی آواز نے کہانی کے جذبات (خوشی/اداسی) ظاہر کیے یا نہیں۔</li></ul></div>
 <div data-atom class="coach sp-4"><div class="lbl">کوچنگ کارنر</div>
-    <p class="ask"><span class="lbl">خود سے پوچھیے</span>مشاہدہ کریں کہ کیا طلبہ نے پڑھتے وقت رُکاوٹ کے نشانات پر سانس لی اور کرداروں کے جذبات کے مطابق آواز بدلی؛ جو طلبہ الفاظ پر اٹکتے ہیں انہیں کل انفرادی ایکو ریڈنگ کا اضافی وقت دیں۔</p>
-    <p class="offer">۱ اس سبق کی چالیس منٹ تک کی ریکارڈنگ بنائیے &larr; ۲ واٹس ایپ پر نیٹ کو بھیجیے — ⁦0320 6281951⁩ &larr; ۳ اسی دن جواب: کیا اچھا رہا، اور ایک بات جو آزمانی ہے</p></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۴ · میری گُدگُد کہاں ہے؟ &middot; صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۸ از ۸</div></div>
+    <p class="ask"><span class="lbl">خود سے پوچھیے</span>مشاہدہ کریں کہ کیا طلبہ نے پڑھتے وقت نارنجی نشانات پر رک کر سوال کا جواب دیا اور کرداروں کے جذبات کے مطابق آواز بدلی؛ جو طلبہ الفاظ پر اٹکتے ہیں انہیں کل انفرادی ایکو ریڈنگ کا اضافی وقت دیں۔</p>
+    <p class="offer">۱ اس سبق کی چالیس منٹ تک کی ریکارڈنگ بنائیے &larr; ۲ واٹس ایپ پر نیٹ کو بھیجیے — ⁦0320 6281951⁩ &larr; ۳ اسی دن جواب: کیا اچھا رہا، اور ایک بات جو آزمانی ہے</p></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۴ | میری گُدگُد کہاں ہے؟ | صفحات ⁦۳۲⁩</div><div class="fr">صفحہ ۸ از ۸</div></div>
     </div></div>
 
 </body>
