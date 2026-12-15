@@ -1,3 +1,5 @@
 {"ts":"2026-12-15T10:07:59Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=mock-lane,switches warn=engine-current,ci-copy engine=2.12.1","sha":"3feb8c2f4f93","branch":"bd-6s5lsi-29268","user":""}
 {"ts":"2026-12-15T10:08:05Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"3feb8c2f4f93","branch":"bd-6s5lsi-29268","user":""}
 {"ts":"2026-12-15T10:08:18Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training owe their Gherkin","sha":"3feb8c2f4f93","branch":"bd-6s5lsi-29268","user":""}
+{"ts":"2026-12-15T10:08:19Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"3feb8c2f4f93","branch":"bd-6s5lsi-29268","user":""}
+{"ts":"2026-12-15T10:50:24Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (3feb8c2 is the pre-rebase copy of the unwired detector commit; it is on no branch now and nothing calls the module; the wired change is covered by @T1258)","sha":"3feb8c2f4f93","branch":"bd-6s5lsi-29268","user":""}
