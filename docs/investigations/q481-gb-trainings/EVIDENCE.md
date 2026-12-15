@@ -49,3 +49,8 @@ GB, 136 users with an active assignment, providers offered before -> after:
 - NIETE + Oxbridge + Beaconhouse + I-SAPS -> NIETE: 16
 
 ICT control (278 users): Oxbridge and Beaconhouse stay wherever the band rule already allowed them; the region rule changes nothing for ICT.
+
+## Addendum, 15 Dec: I-SAPS hidden for GB too
+The operator answered the I-SAPS question: "Yeah isaps as well". GB now sees NIETE trainings only: `ISAPS` is added to the GB list in
+`region-vendor-gate.rules.js`. The 12 GB users who kept I-SAPS after the first change (HIGH band or earned work) lose it from every list;
+their progress (10 users, 502 rows), certificates (8) and attempts (9 users) stay in the database. ICT unchanged.
