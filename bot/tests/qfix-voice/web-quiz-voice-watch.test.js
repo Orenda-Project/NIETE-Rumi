@@ -31,8 +31,8 @@ describe('the line', () => {
     expect(W.verdict([{ day: '2026-10-13', ...q }, { day: '2026-10-14', ...q }, day('2026-10-15')]).alert).toBe(false);
   });
 
-  test('three days running at 12-14% cross the rolling line though no single day reaches 15%', () => {
-    const v = W.verdict([{ day: 'a', sit: 1000, hit: 125 }, { day: 'b', sit: 1000, hit: 130 }, { day: 'c', sit: 1000, hit: 140 }]);
+  test('three days running at 17-19% cross the rolling line though no single day reaches 20%', () => {
+    const v = W.verdict([{ day: 'a', sit: 1000, hit: 170 }, { day: 'b', sit: 1000, hit: 180 }, { day: 'c', sit: 1000, hit: 190 }]);
     expect(v).toMatchObject({ alert: true, why: 'rolling' });
   });
 
@@ -99,14 +99,14 @@ describe('the run (once per Pakistan day, after 09:00 PKT, one replica)', () => 
   });
 
   test('inside the week after a 3-day post, a day 5 points above the posted share posts again', async () => {
-    const rolling = { '2026-11-11': { sit: 1300, hit: 170 }, '2026-11-12': { sit: 1300, hit: 170 }, '2026-11-13': { sit: 1300, hit: 170 }, '2026-11-14': { sit: 1300, hit: 170 } };
+    const rolling = { '2026-11-11': { sit: 1300, hit: 234 }, '2026-11-12': { sit: 1300, hit: 234 }, '2026-11-13': { sit: 1300, hit: 234 }, '2026-11-14': { sit: 1300, hit: 234 } };
     const q = async (name, apl, start) => { const d = new Date(Date.parse(start) + 5 * 3600 * 1000).toISOString().slice(0, 10); return [rolling[d] || DAYS[d] || { sit: 0, hit: 0 }]; };
     const posted = []; const redis = fakeRedis();
     const tick = async (iso) => { redis.m.delete('web_quiz_voice_watch:tick'); return W.run({ now: at(iso), env: ENV, redis, query: q, post: async (t) => posted.push(t) }); };
     expect((await tick('2026-11-14T04:30:00Z')).outcome).toBe('alert');
     expect((await tick('2026-11-15T04:30:00Z')).outcome).toBe('quiet_repeat');
     expect(posted).toHaveLength(1);
-    rolling['2026-11-15'] = { sit: 1300, hit: 260 }; // 20%: over the one-day line
+    rolling['2026-11-15'] = { sit: 1300, hit: 300 }; // 23.1%: over the one-day line, 5 points above the 18% posted
     expect((await tick('2026-11-16T04:30:00Z')).outcome).toBe('alert');
     expect(posted).toHaveLength(2);
   });
@@ -165,30 +165,82 @@ async function replay() {
 }
 
 describe('A69: one 7-day marker for both lines; inside the week only a day 5 points above the posted share posts again', () => {
-  test('over the 42 days of production history it posts on 7 mornings, the 19 Nov spike among them', async () => {
+  test('over the 42 days of production history 10 Oct - 20 Nov it posts once: the 19 Nov spike', async () => {
     const { posted, outcomes } = await replay();
     const days = posted.map((p) => p.day);
     console.log(`A69 posting days (42-day replay): ${days.join(' ')}`); // eslint-disable-line no-console
-    expect(days).toEqual(['2026-10-10', '2026-10-23', '2026-10-25', '2026-11-01', '2026-11-08', '2026-11-15', '2026-11-19']);
-    expect(outcomes.filter((o) => o.outcome === 'alert')).toHaveLength(7);
+    expect(days).toEqual(['2026-11-19']);
+    expect(outcomes.filter((o) => o.outcome === 'alert')).toHaveLength(1);
   });
 
-  test('18 Nov (15.9%, over the one-day line) stays quiet: under 5 points above the 12.5% posted on 15 Nov', async () => {
+  test('18 Nov (15.9%) is an ordinary day now: under the 20% line, quiet', async () => {
     const { outcomes } = await replay();
-    expect(outcomes.find((o) => o.day === '2026-11-18')).toMatchObject({ outcome: 'quiet_repeat', why: 'day' });
+    expect(outcomes.find((o) => o.day === '2026-11-18')).toMatchObject({ outcome: 'quiet', why: null });
   });
 
-  test('the re-post says how far the share rose since the last post', async () => {
-    const { posted } = await replay();
-    const p = posted.find((x) => x.day === '2026-11-19');
-    expect(p.text).toMatch(/23\.8% of page sittings lost a read-aloud clip on 2026-11-19 \(239 of 1,005\)/);
-    expect(p.text).toMatch(/up 11\.3 points since the last post \(12\.5% on 2026-11-15\)/);
+  test('the re-post says how far the share rose since the last post', () => {
+    const days = [{ day: '2026-11-17', sit: 1000, hit: 180 }, { day: '2026-11-18', sit: 1000, hit: 180 }, { day: '2026-11-19', ...DAYS['2026-11-19'] }];
+    const text = W.alertText(W.verdict(days), days, { day: '2026-11-15', share: 18.1 });
+    expect(text).toMatch(/23\.8% of page sittings lost a read-aloud clip on 2026-11-19 \(239 of 1,005\)/);
+    expect(text).toMatch(/up 5\.7 points since the last post \(18\.1% on 2026-11-15\)/);
   });
 
-  test('the weekly 3-day post names each day\'s share, so chronic and spike read apart without a second query', async () => {
-    const { posted } = await replay();
-    const p = posted.find((x) => x.day === '2026-11-15');
-    expect(p.text).toMatch(/2026-11-13 13\.3%, 2026-11-14 11\.2%, 2026-11-15 12\.5%/);
+  test('the 3-day post names each day\'s share, so chronic and spike read apart without a second query', () => {
+    const days = [{ day: '2026-12-01', sit: 1000, hit: 175 }, { day: '2026-12-02', sit: 1000, hit: 180 }, { day: '2026-12-03', sit: 1000, hit: 185 }];
+    const v = W.verdict(days);
+    expect(v.why).toBe('rolling');
+    expect(W.alertText(v, days)).toMatch(/2026-12-01 17\.5%, 2026-12-02 18\.0%, 2026-12-03 18\.5%/);
+  });
+});
+
+// Production Axiom, PKT days 22 Nov - 14 Dec 2026 (bd-ralqu8.8 outputs/daily-15nov-14dec.tsv): sittings, sittings that
+// lost >=1 clip, and the fallback events by reason; e4 = the 'error' events whose err (a top-level column, not data_json)
+// is media_err_4. Every day of the 20 with >= 300 sittings to 13 Dec ran 11.1-17.3% (median 14.1%): the usual rate.
+const RECENT = {
+  '2026-11-22': [473, 53, 59, 59], '2026-11-23': [1037, 164, 210, 203], '2026-11-24': [1175, 203, 94, 94], '2026-11-25': [1457, 166, 43, 43],
+  '2026-11-26': [1301, 169, 280, 268], '2026-11-27': [885, 115, 324, 324], '2026-11-28': [464, 56, 5, 5], '2026-11-29': [367, 43, 37, 37],
+  '2026-11-30': [677, 88, 79, 79], '2026-12-01': [907, 132, 42, 42], '2026-12-02': [1226, 201, 169, 169], '2026-12-03': [1088, 162, 86, 70],
+  '2026-12-04': [730, 110, 93, 93], '2026-12-05': [457, 62, 9, 9], '2026-12-06': [384, 63, 125, 125], '2026-12-07': [619, 81, 766, 766],
+  '2026-12-08': [859, 95, 370, 370], '2026-12-09': [773, 120, 240, 240], '2026-12-10': [652, 111, 341, 341], '2026-12-11': [447, 72, 324, 324],
+  '2026-12-12': [279, 39, 68, 68], '2026-12-13': [186, 26, 4, 4], '2026-12-14': [328, 68, 416, 416],
+};
+const recentQuery = async (name, apl, start) => {
+  const d = new Date(Date.parse(start) + 5 * 3600 * 1000).toISOString().slice(0, 10);
+  const h = RECENT[d];
+  return [h ? { sit: h[0], hit: h[1], fb: h[2] + 200, stalled: 150, reject: 40, unsupported: 10, error: h[2], e4: h[3] } : { sit: 0, hit: 0 }];
+};
+
+describe('bd-ralqu8.8: the line sits above the usual rate (22 Nov - 13 Dec ran 11-17% a day)', () => {
+  async function replayRecent() {
+    const redis = clockRedis(); const posted = []; const outcomes = [];
+    for (const d of Object.keys(RECENT)) {
+      const now = new Date(Date.parse(`${d}T04:30:00Z`) + 86400000);
+      redis.at(now);
+      redis.m.delete('web_quiz_voice_watch:tick');
+      outcomes.push(await W.run({ now, env: ENV, redis, query: recentQuery, post: async (t) => posted.push({ day: d, text: t }) }));
+    }
+    return { posted, outcomes };
+  }
+
+  test('three ordinary weeks post nothing; 14 Dec (20.7% of 328) is the one post', async () => {
+    const { posted } = await replayRecent();
+    expect(posted.map((p) => p.day)).toEqual(['2026-12-14']);
+  });
+
+  test('the post states the usual rate it is measured against, and the line', async () => {
+    const { posted } = await replayRecent();
+    expect(posted[0].text).toMatch(/22 Nov - 13 Dec ran about 14\.1%/);
+    expect(posted[0].text).toMatch(/the line is 20% a day or 17% over 3 days/);
+  });
+
+  test('the post names the phones that cannot play the clip file (media_err_4) and where that code is logged', async () => {
+    const { posted } = await replayRecent();
+    expect(posted[0].text).toMatch(/error 416 \(416 media_err_4: the phone fetched the clip and would not play it\)/);
+    expect(posted[0].text).toMatch(/the error code is the top-level err column, not data_json/);
+  });
+
+  test('the query counts media_err_4 from the err column', () => {
+    expect(W.aplFor({ dataset: 'niete-logs', env: 'production' })).toMatch(/e4 = countif\(event == 'web_quiz\.audio_fallback' and tostring\(err\) == 'media_err_4'\)/);
   });
 });
 
