@@ -36,11 +36,11 @@ beforeEach(() => {
   supabase.from.mockReturnValue(chain);
 });
 
-test('a GB user: NIETE and I-SAPS certificates only', async () => {
+test('a GB user: NIETE certificates only', async () => {
   regionForUser.mockResolvedValue('gb');
   const res = response();
   await routeBody('post', '/training/certificates')({ body: { userId: 'u-1' }, headers: {} }, res);
-  expect(codes(res)).toEqual(['N-1', 'I-1']);
+  expect(codes(res)).toEqual(['N-1']);
 });
 
 test('an ICT user: every certificate', async () => {
