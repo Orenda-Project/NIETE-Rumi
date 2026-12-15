@@ -6,7 +6,7 @@
  *   - by REGION (region.service: 'gb' = registry organization 'moawin', or the GB import source), never per user;
  *   - hide, never delete: assignments, progress, attempts and certificates stay as they are, and earned work does
  *     NOT bring the provider back (the operator's word: GB should only see NIETE);
- *   - ICT is untouched; I-SAPS is not part of this rule (an open question, kept as it was);
+ *   - ICT is untouched; GB sees NIETE only (the operator, 15 Dec: I-SAPS as well);
  *   - fails open: a read that errors leaves the list as it was.
  *
  * Made-up data only (public repo).
@@ -76,15 +76,15 @@ function seed({ user, work = false }) {
 }
 
 describe('region-vendor-gate.rules (pure)', () => {
-  test('GB hides Oxbridge and Beaconhouse; ICT and unknown hide nothing', () => {
-    expect([...Rules.hiddenVendorKeys('gb')].sort()).toEqual(['BEACONHOUSE', 'OXBRIDGE']);
+  test('GB hides Oxbridge, Beaconhouse and I-SAPS; ICT and unknown hide nothing', () => {
+    expect([...Rules.hiddenVendorKeys('gb')].sort()).toEqual(['BEACONHOUSE', 'ISAPS', 'OXBRIDGE']);
     expect([...Rules.hiddenVendorKeys('ict')]).toEqual([]);
     expect([...Rules.hiddenVendorKeys('unknown')]).toEqual([]);
     expect([...Rules.hiddenVendorKeys(undefined)]).toEqual([]);
   });
-  test('I-SAPS and NIETE are not hidden for GB', () => {
+  test('NIETE (and its archive) are never hidden for GB', () => {
     const hidden = Rules.hiddenVendorKeys('gb');
-    expect(hidden.has('ISAPS')).toBe(false);
+    expect(hidden.has('ISAPS')).toBe(true);
     expect(hidden.has('TALEEMABAD')).toBe(false);
     expect(hidden.has('TALEEMABAD_LEGACY')).toBe(false);
   });
@@ -103,19 +103,28 @@ describe('region-vendor-gate.rules (pure)', () => {
 });
 
 describe('gateTeacherScopes — region rule', () => {
-  test('a GB teacher (region value) sees NIETE and I-SAPS only', async () => {
+  test('a GB teacher (region value) sees NIETE only', async () => {
     seed({ user: { region: 'Gilgit-Baltistan' } });
     const out = await gateTeacherScopes(supabase, U, SCOPES);
-    expect(vendorsOf(out)).toEqual(['v-isaps', 'v-niete']);
+    expect(vendorsOf(out)).toEqual(['v-niete']);
   });
   test('a GB teacher with no region value but the GB import source is hidden too', async () => {
     seed({ user: { region: null, source: 'main_rumi_gb' } });
-    expect(vendorsOf(await gateTeacherScopes(supabase, U, SCOPES))).toEqual(['v-isaps', 'v-niete']);
+    expect(vendorsOf(await gateTeacherScopes(supabase, U, SCOPES))).toEqual(['v-niete']);
   });
   test('earned Beaconhouse / Oxbridge work does not bring them back for GB (and nothing is read as a delete)', async () => {
     seed({ user: { region: 'Gilgit-Baltistan' }, work: true });
-    expect(vendorsOf(await gateTeacherScopes(supabase, U, SCOPES))).toEqual(['v-isaps', 'v-niete']);
+    expect(vendorsOf(await gateTeacherScopes(supabase, U, SCOPES))).toEqual(['v-niete']);
     expect(tableStates.teacher_training_progress.rows.length).toBe(2);
+  });
+  test('I-SAPS handed out by hand (the pilot programme, ungated by band) is hidden for GB too; ICT keeps it', async () => {
+    const pilot = [...SCOPES, { program_id: 'p-pilot', vendor_id: 'v-isaps', level_ids: null }];
+    seed({ user: { region: 'Gilgit-Baltistan' } });
+    tableStates.training_programs.rows.push({ id: 'p-pilot', key: 'niete_isaps_pilot' });
+    expect(vendorsOf(await gateTeacherScopes(supabase, U, pilot))).toEqual(['v-niete']);
+    seed({ user: { region: 'Sihala' } });
+    tableStates.training_programs.rows.push({ id: 'p-pilot', key: 'niete_isaps_pilot' });
+    expect(vendorsOf(await gateTeacherScopes(supabase, U, pilot))).toContain('v-isaps');
   });
   test('an ICT teacher keeps every provider (ICT unchanged)', async () => {
     seed({ user: { region: 'Sihala' } });
@@ -133,7 +142,6 @@ describe('gateTeacherScopes — region rule', () => {
   });
   test('a coach or principal in GB is hidden the same (the rule is the region, not the role)', async () => {
     seed({ user: { region: 'Gilgit-Baltistan', role: 'principal', teacher_level: null } });
-    // no band recorded: the existing band gate still keeps I-SAPS (needs HIGH) away; Oxbridge / Beaconhouse go by region
     expect(vendorsOf(await gateTeacherScopes(supabase, U, SCOPES))).toEqual(['v-niete']);
   });
 });

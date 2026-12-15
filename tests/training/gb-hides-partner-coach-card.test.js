@@ -1,7 +1,7 @@
 'use strict';
 /**
- * The coach's school card lists a GB teacher's trainings as her own Training page does: NIETE (and I-SAPS), no
- * Oxbridge, no Beaconhouse. An ICT teacher on the same card keeps all four. Made-up data only (public repo).
+ * The coach's school card lists a GB teacher's trainings as her own Training page does: NIETE only: no
+ * Oxbridge, no Beaconhouse, no I-SAPS. An ICT teacher on the same card keeps all four. Made-up data only (public repo).
  */
 const Card = require('../../dashboard/services/coach-school-card.service');
 
@@ -32,13 +32,13 @@ function cardQuery(teachers) {
 }
 const keysOf = (map, id) => map.get(id).vendors.map(v => v.vendor_key).sort();
 
-it('GB teachers (moawin organization, or the GB import source) lose Oxbridge and Beaconhouse; ICT keeps all four', async () => {
+it('GB teachers (moawin organization, or the GB import source) lose Oxbridge, Beaconhouse and I-SAPS; ICT keeps all four', async () => {
   const teachers = [
     { id: 'u-gb', org: 'moawin' }, { id: 'u-gb-src', source: 'main_rumi_gb' }, { id: 'u-ict', org: 'niete' }, { id: 'u-none' },
   ];
   const out = await Card.internals.trainingsOf(cardQuery(teachers), teachers.map(t => t.id));
-  expect(keysOf(out, 'u-gb')).toEqual(['ISAPS', 'TALEEMABAD']);
-  expect(keysOf(out, 'u-gb-src')).toEqual(['ISAPS', 'TALEEMABAD']);
+  expect(keysOf(out, 'u-gb')).toEqual(['TALEEMABAD']);
+  expect(keysOf(out, 'u-gb-src')).toEqual(['TALEEMABAD']);
   expect(keysOf(out, 'u-ict')).toEqual(['BEACONHOUSE', 'ISAPS', 'OXBRIDGE', 'TALEEMABAD']);
   expect(keysOf(out, 'u-none')).toEqual(['BEACONHOUSE', 'ISAPS', 'OXBRIDGE', 'TALEEMABAD']);
   expect(out.get('u-gb').levels.map(l => l.id)).toEqual(expect.not.arrayContaining([40, 50]));
