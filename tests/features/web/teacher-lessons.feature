@@ -1218,6 +1218,7 @@ Feature: Teacher lesson plans
 
   # bd-4b0l9b (ICT review, 7 Dec): FLN is also a subject in the one picker; the separate box stays (operator 11 Dec, bd-zuz9oz).
   # covered by portal/src/portal/fln/tests/onePicker.page.test.tsx until a web driver exists
+  # bd-4b0l9b.5 (prod, Mon 14 Dec vs 7 Dec: fewer reached an FLN list): FLN leads a Grade 1–5 tray; the card opens on her lowest Grade 1–5.
   @LPF01 @config-gated
   Scenario: With portal_lp_fln_picker on, Reading Hour and Numeracy sit inside the one Grade and subject picker
     # Verified on web (2026-12-08, run 20261208-101204-4d6a8f6-mock-web, commit 4d6a8f6) — promoted by promote-auto
@@ -1225,7 +1226,7 @@ Feature: Teacher lesson plans
     When they open /portal/teacher/lessons/new
     Then the separate Reading Hour & Numeracy band is still under the picker
     When she opens the picker and taps Grade 2
-    Then beside the usual subjects she sees Reading Hour · English, Reading Hour · Urdu and Numeracy, each tagged "New"
+    Then before the usual subjects she sees Reading Hour · English, Reading Hour · Urdu and Numeracy, each tagged "New"
     When she taps Numeracy
     Then the Numeracy lesson list for Grade 2 opens with its levels
 
@@ -1236,7 +1237,8 @@ Feature: Teacher lesson plans
     When they open /portal/teacher/lessons
     Then a Reading Hour & Numeracy card with a "New" tag shows under New lesson plan
     When she taps it
-    Then New lesson plan opens with the Grade and subject picker already open
+    Then New lesson plan opens with the Grade and subject picker already open on her lowest Grade 1–5
+    And the Reading Hour · English, Reading Hour · Urdu and Numeracy links for that grade show with no grade tap
 
   @LPF03 @config-gated @negative
   Scenario: With portal_lp_fln_picker off the lesson plan pages look exactly as before
