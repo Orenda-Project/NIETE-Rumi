@@ -23,7 +23,10 @@ const { extractFromCaption, mergeWithCaption } = require('./caption-prefill');
 const getOpenAI = lazyClient(OpenAI, ['OPENAI_API_KEY'], (env) => ({
   apiKey: env.OPENAI_API_KEY,
 }));
-const MODEL = process.env.PIC_LP_EXTRACTOR_MODEL || 'gpt-4o-mini';
+// bd-lk7e3f.32.14.4 (v106): off gpt-4o-mini (retiring 14 Jan 2027), as the main bot's twin moved in #2788 (v101; it
+// missed its grade bar by one, grades inferred on pages that print none). Unchecked on NIETE's photos. The env var
+// still wins when set.
+const MODEL = process.env.PIC_LP_EXTRACTOR_MODEL || 'gpt-5.4-mini';
 const TIMEOUT_MS = 45000;
 
 // Broad subject superset across common primary curricula. The vision pass
@@ -141,7 +144,7 @@ async function extract(pages, caption = '', userContext = null) {
             content: [{ type: 'text', text: userText }, ...imageContent],
           },
         ],
-        max_tokens: 4000,
+        max_completion_tokens: 4000, // the gpt-5 family refuses max_tokens
         temperature: 0,
         response_format: { type: 'json_object' },
       },
