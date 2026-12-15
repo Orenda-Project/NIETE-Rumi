@@ -1,3 +1,4 @@
 {"ts":"2026-12-15T10:07:36Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"83eefc3ba738","branch":"bd-4b0l9b.5-23715","user":""}
 {"ts":"2026-12-15T10:07:44Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-lessons spec_sync=true","sha":"83eefc3ba738","branch":"bd-4b0l9b.5-23715","user":""}
 {"ts":"2026-12-15T10:08:03Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.14.0, newer than this machine's engine 2.12.1","sha":"83eefc3ba738","branch":"bd-4b0l9b.5-23715","user":""}
+{"ts":"2026-12-15T10:08:22Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.14.0, newer than this machine's engine 2.12.1","sha":"83eefc3ba738","branch":"bd-4b0l9b.5-23715","user":""}
