@@ -15,6 +15,8 @@
  */
 
 const Rules = require('./vendor-band-gate.rules');
+const RegionRules = require('./region-vendor-gate.rules');
+const { regionForUser } = require('../region.service');
 const { teacherLevelOf } = require('../../utils/teacher-level');
 
 const uniq = (xs) => [...new Set(xs.filter(x => x != null))];
@@ -85,20 +87,28 @@ async function gateTeacherScopes(supabase, userId, scopes) {
     const vendorKeyById = new Map((vendors.data || []).map(v => [v.id, v.key]));
     const programKeyById = new Map((programs.data || []).map(p => [p.id, p.key]));
 
-    const gated = Rules.bandGatedRows({ scopes: rows, vendorKeyById, programKeyById });
-    if (gated.length === 0) return rows;
-
     const { data: user, error: uErr } = await supabase
-      .from('users').select('id, teacher_level').eq('id', userId).maybeSingle();
+      .from('users').select('id, teacher_level, region, source').eq('id', userId).maybeSingle();
     if (uErr) return rows;
+
+    // The region rule first (a provider the region does not see at all, earned work or not), then the band rule on
+    // what is left. A region the registry cannot answer leaves the rows as they were (fails open).
+    let visible = rows;
+    try {
+      const region = await regionForUser(supabase, user);
+      visible = RegionRules.dropHiddenScopes({ scopes: rows, vendorKeyById, region });
+    } catch (_) { visible = rows; }
+
+    const gated = Rules.bandGatedRows({ scopes: visible, vendorKeyById, programKeyById });
+    if (gated.length === 0) return visible;
     const bands = teacherLevelOf(user);
 
     const mineSet = new Set(bands.map(b => String(b).trim().toUpperCase()));
     const unmet = uniq(gated.filter(g => !Rules.met(g, mineSet)).map(g => g.vendorId));
-    if (unmet.length === 0) return rows;
+    if (unmet.length === 0) return visible;
 
     const work = await vendorIdsWithWork(supabase, userId, unmet);
-    return Rules.gateScopes({ scopes: rows, vendorKeyById, programKeyById, bands, vendorIdsWithWork: work });
+    return Rules.gateScopes({ scopes: visible, vendorKeyById, programKeyById, bands, vendorIdsWithWork: work });
   } catch (_) {
     return rows;
   }
