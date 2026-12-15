@@ -3,3 +3,4 @@
 {"ts":"2026-12-15T10:12:38Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training spec_sync=true","sha":"1a6bdfa4bdc9","branch":"bd-6s5lsi-29268","user":""}
 {"ts":"2026-12-15T10:13:34Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.14.0, newer than this machine's engine 2.12.1","sha":"1a6bdfa4bdc9","branch":"bd-6s5lsi-29268","user":""}
 {"ts":"2026-12-15T10:13:52Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.14.0, newer than this machine's engine 2.12.1","sha":"1a6bdfa4bdc9","branch":"bd-6s5lsi-29268","user":""}
+{"ts":"2026-12-15T10:49:46Z","hook":"e2e-autorun","event":"cleared-undeclared","switch":"","detail":"720ea7e3-bd03-4ab8-9bd2-99946b105a19","sha":"1a6bdfa4bdc9","branch":"bd-6s5lsi-29268","user":""}
