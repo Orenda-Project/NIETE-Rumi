@@ -4,8 +4,9 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 /**
  * bd-4b0l9b (ICT review, 7 Dec: "There's still a separate FLN box below the New Lesson Plan card")
- * — the New lesson plan page itself. portal_lp_fln_picker on: no band; Grade 2 in the one picker lists Reading Hour ·
- * English, Reading Hour · Urdu and Numeracy with New, each to its lesson list. Off: the band, as today.
+ * — the New lesson plan page itself. portal_lp_fln_picker on: Grade 2 in the one picker lists Reading Hour ·
+ * English, Reading Hour · Urdu and Numeracy with New, each to its lesson list, AND the separate band stays (operator,
+ * 11 Dec, task 466: "the separate FLN box stays"). Off: the band, as today.
  * Network boundary only: `services/api` (axios), `fetch` (FLN + new tags) and /config.
  */
 
@@ -60,7 +61,7 @@ const page = (path = "/portal/teacher/lessons/new") => render(
 );
 
 describe("New lesson plan — FLN in the one picker", () => {
-  it("switch on: no separate band; Grade 2 lists the three FLN subjects with New, each to its list", async () => {
+  it("switch on: Grade 2 lists the three FLN subjects with New, each to its list", async () => {
     cfg.features = { lpFlnPicker: true };
     page();
     fireEvent.click(await screen.findByRole("button", { name: /grade and subject/i }));
@@ -69,8 +70,8 @@ describe("New lesson plan — FLN in the one picker", () => {
     const rh = await within(dlg).findByRole("link", { name: `${EN.subject["rh-en"]} · ${EN.band.newTag}` });
     expect(rh.getAttribute("href")).toBe("/portal/fln/list/rh-en?grade=2");
     expect(within(dlg).getByRole("link", { name: new RegExp(EN.subject.num) }).getAttribute("href")).toBe("/portal/fln/list/num?grade=2");
-    await new Promise((r) => setTimeout(r, 50));
-    expect(document.querySelector(".fln-band")).toBeNull();
+    // the separate Reading Hour & Numeracy box is kept under the picker (bd-zuz9oz)
+    await waitFor(() => expect(document.querySelector(".fln-band")).not.toBeNull(), { timeout: 5000 });
   });
   it("switch on, ?open=1 (the Lessons home card): the tray is open on arrival", async () => {
     cfg.features = { lpFlnPicker: true };

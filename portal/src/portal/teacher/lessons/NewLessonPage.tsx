@@ -66,7 +66,7 @@ export function NewLessonPage() {
     : NO_SUBJECTS), [catalogue]);
   const busy = useRef(false);
   // bd-4b0l9b — portal_lp_fln_picker on: the FLN subjects sit in this one picker (Grades 1–5, New until
-  // she has opened an FLN plan) and the separate band goes. Off or still reading: today's band under the picker.
+  // she has opened an FLN plan). The separate band stays under the picker either way (operator, 11 Dec, task 466).
   const flnOne = useFlnOnePicker();
   const flnTag = useLpNewTags().fln;
   const flnS = flnStrings(useLang());
@@ -122,7 +122,7 @@ export function NewLessonPage() {
         extras={extras}
         defaultOpen={!own && query.get('open') === '1'}
       />
-      {flnOne === false ? <FlnBand /> : null}
+      <FlnBand />
       </>)}
     </TeacherPage>
   );
