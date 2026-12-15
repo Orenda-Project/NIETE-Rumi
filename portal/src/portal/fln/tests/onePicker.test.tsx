@@ -108,6 +108,37 @@ describe("ClassPicker extras — more subjects beside the usual ones", () => {
     fireEvent.click(screen.getByRole("radio", { name: /Grade 7/ }));
     expect(within(screen.getByRole("dialog", { name: "Pick" })).queryAllByRole("link")).toHaveLength(0);
   });
+  // bd-4b0l9b.5 — the order a cell sits in the tray: FLN first only where the page asks for it.
+  const order = (dlg: HTMLElement) => Array.from(dlg.querySelectorAll("a, button[aria-pressed], button[role='radio'], [role='dialog'] section a, [role='dialog'] section button"))
+    .filter((el) => el.closest("section"))
+    .map((el) => el.getAttribute("aria-label") ?? el.textContent ?? "");
+  it("without extrasFirst (Digital Coaching): extras still come after the grade's subjects", () => {
+    render(<MemoryRouter><ClassPicker label="Pick" combos={[]} subjectsByGrade={CAT} extras={(g) => flnPickerExtras(g, EN, false)} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /Pick/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Grade 2/ }));
+    const cells = order(screen.getByRole("dialog", { name: "Pick" }));
+    expect(cells[0]).toMatch(/English/);
+    expect(cells[cells.length - 1]).toBe(EN.subject.num);
+  });
+  it("extrasFirst: the grade's extras come before its subjects", () => {
+    render(<MemoryRouter><ClassPicker label="Pick" combos={[]} subjectsByGrade={CAT} extrasFirst extras={(g) => flnPickerExtras(g, EN, false)} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /Pick/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Grade 2/ }));
+    const cells = order(screen.getByRole("dialog", { name: "Pick" }));
+    expect(cells.slice(0, 3)).toEqual([EN.subject["rh-en"], EN.subject["rh-ur"], EN.subject.num]);
+    expect(cells[3]).toMatch(/English/);
+  });
+  it("defaultOpen + defaultGrade: the tray opens on that grade, no grade tap", () => {
+    render(<MemoryRouter><ClassPicker label="Pick" combos={[]} subjectsByGrade={CAT} defaultOpen defaultGrade={2} extras={(g) => flnPickerExtras(g, EN, false)} /></MemoryRouter>);
+    const dlg = screen.getByRole("dialog", { name: "Pick" });
+    expect(within(dlg).getByRole("radio", { name: /Grade 2/ }).getAttribute("aria-checked")).toBe("true");
+    expect(within(dlg).getByRole("link", { name: EN.subject["rh-en"] })).toBeTruthy();
+  });
+  it("defaultGrade without defaultOpen: tapping the trigger still asks for a grade", () => {
+    render(<MemoryRouter><ClassPicker label="Pick" combos={[]} subjectsByGrade={CAT} defaultGrade={2} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /Pick/ }));
+    expect(within(screen.getByRole("dialog", { name: "Pick" })).getByRole("radio", { name: /Grade 2/ }).getAttribute("aria-checked")).toBe("false");
+  });
   it("defaultOpen opens the tray on arrival", () => {
     render(<MemoryRouter><ClassPicker label="Pick" combos={[]} subjectsByGrade={CAT} defaultOpen /></MemoryRouter>);
     expect(screen.getByRole("dialog", { name: "Pick" })).toBeTruthy();

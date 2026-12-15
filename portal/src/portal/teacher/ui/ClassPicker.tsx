@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ChevronDown, LayoutGrid, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -84,8 +84,12 @@ export interface ClassPickerProps {
   gradeColours?: boolean;
   /** bd-4b0l9b — extra choices listed after a grade's subjects (any grade and subject only). */
   extras?: (grade: number) => readonly PickerExtra[];
+  /** bd-4b0l9b.5 — list the extras BEFORE the grade's subjects (Lesson Plans); after them otherwise. */
+  extrasFirst?: boolean;
   /** bd-4b0l9b — open the tray on arrival (a card elsewhere that says "pick here"). */
   defaultOpen?: boolean;
+  /** bd-4b0l9b.5 — with `defaultOpen`: the grade the tray opens on, once it is known and pickable (else none, as today). */
+  defaultGrade?: number | null;
   copy?: Partial<Pick<TeacherUiCopy, 'grade' | 'gradeShort' | 'gradeField' | 'selectGrade' | 'gradeSubjects' | 'yourClass' | 'gradeAndSubject' | 'change' | 'close' | 'selected'>>;
   className?: string;
 }
@@ -119,7 +123,7 @@ interface Choice {
 
 export function ClassPicker({
   label, combos, allowOther = true, value, defaultValue = null, onChange, to, feature = 'lessons', subjectsByGrade,
-  grades = ALL_GRADES, gradeColours = false, extras, defaultOpen = false, copy, className,
+  grades = ALL_GRADES, gradeColours = false, extras, extrasFirst = false, defaultOpen = false, defaultGrade = null, copy, className,
 }: ClassPickerProps) {
   const lang = useLang();
   const words = { ...useKitCopy(), ...copy };
@@ -197,7 +201,18 @@ export function ClassPicker({
     return null;
   };
   const openTray = () => { setTg(startGrade()); setOpen(true); };
+  // Opened on arrival with a grade to start on: set it once, when it can be picked (her classes may still be loading).
+  const seeded = useRef(false);
+  const seedOk = defaultOpen && open && defaultGrade != null && gradeList.includes(defaultGrade) && pickable(defaultGrade);
+  useEffect(() => {
+    if (seeded.current || !seedOk || defaultGrade == null) return;
+    seeded.current = true;
+    setTg((t) => t ?? defaultGrade);
+  }, [seedOk, defaultGrade]);
   const close = () => setOpen(false);
+  const extraCells = (g: number) => (allowOther && extras
+    ? extras(g).map((x) => <PickerExtraCell key={x.key} extra={x} onPick={() => setOpen(false)} />)
+    : null);
   const choose = (c: Choice) => {
     if (c.off) return;
     const v = { grade: c.grade, subject: c.subject };
@@ -387,8 +402,9 @@ export function ClassPicker({
                   {bidi(words.gradeSubjects((tg ?? myGrades[0]) as number))}
                 </h3>
                 <div className={cn(GRID, 'grid-cols-2 gap-2')}>
+                  {extrasFirst ? extraCells((tg ?? myGrades[0]) as number) : null}
                   {choicesIn((tg ?? myGrades[0]) as number).map(cell)}
-                  {allowOther && extras ? extras((tg ?? myGrades[0]) as number).map((x) => <PickerExtraCell key={x.key} extra={x} onPick={() => setOpen(false)} />) : null}
+                  {extrasFirst ? null : extraCells((tg ?? myGrades[0]) as number)}
                 </div>
               </section>
             ) : null}

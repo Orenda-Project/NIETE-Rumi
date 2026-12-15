@@ -11,6 +11,7 @@ import TeacherPage from '../TeacherPage';
 import { LESSONS_HOME, lessonsUrl } from './paths';
 import { Steps } from './Steps';
 import { FlnBand } from '../../fln/FlnBand';
+import { defaultGrade as flnGrade } from '../../fln/FlnBandBody';
 import { flnPickerExtras, useFlnOnePicker } from '../../fln/onePicker';
 import { flnStrings } from '../../fln/strings';
 import { useLpNewTags } from '../../lib/lpNewTags';
@@ -71,6 +72,12 @@ export function NewLessonPage() {
   const flnTag = useLpNewTags().fln;
   const flnS = flnStrings(useLang());
   const extras = flnOne === true && !own ? (g: number) => flnPickerExtras(g, flnS, flnTag !== 'used') : undefined;
+  // bd-4b0l9b.5 — fewer teachers reached an FLN list once it moved into the picker (prod, Mon 14 Dec vs 7 Dec): the FLN
+  // subjects lead a Grade 1–5 tray, and the Lessons home card (?open=1) opens on her lowest Grade 1–5 (else Grade 1),
+  // once her classes have loaded. Switch off: today's tray, on no grade.
+  const openOnArrival = !own && query.get('open') === '1';
+  const herClasses = dataOf(combos);
+  const startGrade = extras && openOnArrival && herClasses ? flnGrade(herClasses.map((c) => c.grade)) : null;
 
   // Only her classes the lesson-plan catalogue has: a class with none would be a dead end.
   const mine = useMemo(
@@ -120,7 +127,9 @@ export function NewLessonPage() {
         to={toChapters}
         onChange={(v, pick) => { void openOther(v, pick); }}
         extras={extras}
-        defaultOpen={!own && query.get('open') === '1'}
+        extrasFirst
+        defaultOpen={openOnArrival}
+        defaultGrade={startGrade}
       />
       <FlnBand />
       </>)}
