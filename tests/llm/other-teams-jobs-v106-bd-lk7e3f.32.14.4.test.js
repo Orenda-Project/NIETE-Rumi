@@ -35,8 +35,6 @@ const ALLOWED = [
   { file: 'bot/shared/services/llm-client.js', re: /DEFAULT_MODEL = process\.env\.LLM_MODEL \|\| 'openai\/gpt-4o'/, why: 'the platform default fallback' },
   { file: 'dashboard/index.js', re: /modelUsed: 'gpt-4o-mini'/, why: 'a stored label; the AMA service makes no call' },
   { file: 'bot/scripts/render/render-v7-lp.js', re: /model: 'openai\/gpt-4o'/, why: 'an offline render script' },
-  { file: 'bot/shared/services/pic-to-lp/classifier.service.js', re: /PIC_LP_CLASSIFIER_MODEL/, why: 'stripped on sandbox; staging and main move in the staging step' },
-  { file: 'bot/shared/services/pic-to-lp/metadata-extractor.service.js', re: /PIC_LP_EXTRACTOR_MODEL/, why: 'stripped on sandbox; staging and main move in the staging step' },
 ];
 
 function walk(dir, out = []) {

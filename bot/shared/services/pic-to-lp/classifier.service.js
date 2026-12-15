@@ -27,7 +27,10 @@ const getOpenAI = lazyClient(OpenAI, ['OPENAI_API_KEY'], (env) => ({
 }));
 
 const VALID_TYPES = ['BOOK_PAGE', 'CLASSROOM', 'STUDENT_WORK', 'EXAM', 'OTHER'];
-const MODEL = process.env.PIC_LP_CLASSIFIER_MODEL || 'gpt-4o-mini';
+// bd-lk7e3f.32.14.4 (v106): off gpt-4o-mini, whose dated version OpenAI retires on 14 Jan 2027, as the main bot's twin
+// moved in #2788 (v101; its missed bar: 4 non-textbook photos called textbook pages against 1). Unchecked on NIETE's
+// photos. The env var still wins when set.
+const MODEL = process.env.PIC_LP_CLASSIFIER_MODEL || 'gpt-5.4-mini';
 const TIMEOUT_MS = 15000;
 
 /**
@@ -73,7 +76,7 @@ async function classifyImageType(imageBuffer, mimeType, caption = '') {
             ],
           },
         ],
-        max_tokens: 60,
+        max_completion_tokens: 60, // the gpt-5 family refuses max_tokens; it spends no reasoning by default
         temperature: 0,
         response_format: { type: 'json_object' },
       },
