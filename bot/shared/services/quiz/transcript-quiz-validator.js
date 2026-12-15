@@ -32,6 +32,7 @@ const { lessonLexicon, questionAdjacentTerms } = require('./transcript-quiz-adja
 const { duplicateQuestionErrors } = require('./transcript-quiz-duplicates');
 const { answerLeakErrors } = require('./transcript-quiz-answer-leaks');
 const { metaStemError } = require('./transcript-quiz-meta-stem');
+const { unseenTextError } = require('./transcript-quiz-unseen-text');
 const { keyByAuthorityError } = require('./transcript-quiz-key-authority');
 const GatesV2 = require('./quiz-author-gates-v2');
 const { youngClassErrors, stripIsolates } = require('./transcript-quiz-young-class');
@@ -725,6 +726,9 @@ function validate(rawQuestions, ctx = {}) {
       // "The lesson mentioned…": a question about the lesson, not its idea (repaired in place, soft).
       const meta = metaStemError(q, i);
       if (meta) errs.push(meta);
+      // A question about a sentence, word or poem the child never sees (repaired in place, soft).
+      const unseen = unseenTextError(q, i);
+      if (unseen) errs.push(unseen);
     }
 
     // ── the figure, if this question carries one ────────────────────────────
