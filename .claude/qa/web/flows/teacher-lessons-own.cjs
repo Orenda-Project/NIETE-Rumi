@@ -493,7 +493,7 @@ const FLN_NAMES = ['Reading Hour · English', 'Reading Hour · Urdu', 'Numeracy'
 const FLN_ME = /^\/api\/portal\/fln\/me$/;
 // the picker's FLN cells for the grade it shows: [{ name, href, isNew }] (teacher/ui/PickerExtraCell: a link with data-new)
 async function pickerFln(page) {
-  return page.$$eval('a[href^="/portal/fln/list/"]', (as) => as.map((a) => ({ name: (a.getAttribute('aria-label') || a.innerText).split(' · New')[0].trim(),
+  return page.$$eval('[role="dialog"] a[href^="/portal/fln/list/"]', (as) => as.map((a) => ({ name: (a.getAttribute('aria-label') || a.innerText).split(' · New')[0].trim(),
     href: a.getAttribute('href'), isNew: a.getAttribute('data-new') === 'true' && /\bNew\b/.test(a.innerText) })));
 }
 OWNCH.push(
@@ -516,7 +516,13 @@ OWNCH.push(
         L.expect(cells.every((c) => c.isNew), 'not every FLN subject is tagged "New": ' + JSON.stringify(cells));
         const usual = await page.$$eval('[role="dialog"] button[data-radio-key], [role="dialog"] button', (bs) => bs.map((b) => b.innerText.trim()).filter((t) => /^[A-Za-z]/.test(t)));
         L.expect(usual.length >= 2, 'the usual Grade 2 subjects are not beside them: ' + JSON.stringify(usual));
-        await page.locator('a[href^="/portal/fln/list/num"]').first().click();
+        // bd-4b0l9b.5: the FLN subjects come BEFORE the grade's usual subjects
+        const seq = await page.$$eval('[role="dialog"] a, [role="dialog"] button:not([role="radio"])', (els) => els
+          .map((e) => ({ fln: /^\/portal\/fln\/list\//.test(e.getAttribute('href') || ''), t: e.innerText.trim() }))
+          .filter((x) => x.fln || /^(English|Urdu|Math|General Knowledge|GK|Science|Islamiat)/i.test(x.t)));
+        const lastFln = seq.map((x) => x.fln).lastIndexOf(true), firstUsual = seq.findIndex((x) => !x.fln);
+        L.expect(lastFln >= 0 && (firstUsual < 0 || lastFln < firstUsual), 'the FLN subjects do not come first: ' + JSON.stringify(seq));
+        await page.locator('[role="dialog"] a[href^="/portal/fln/list/num"]').first().click();
         await page.waitForURL(/\/portal\/fln\/list\/num\?grade=2/, { timeout: 15000 });
         const t = await L.seeText(page, /Level\s*\d/, 'the Numeracy list for Grade 2', 20000);
         return { cells, at: L.pathOf(page), levels: (t.match(/Level\s*\d/g) || []).length };
@@ -541,7 +547,12 @@ OWNCH.push(
         await page.waitForTimeout(1200);
         const open = await page.locator('[role="dialog"]').count();
         L.expect(open, 'New lesson plan did not open with the Grade and subject picker already open (' + L.pathOf(page) + ')');
-        return { card: c, at: L.pathOf(page) };
+        // bd-4b0l9b.5: it opens on her lowest Grade 1–5 (else Grade 1), FLN links ready with no grade tap
+        await page.waitForSelector('[role="dialog"] a[href^="/portal/fln/list/"]', { timeout: 15000 });
+        const hrefs = await page.$$eval('[role="dialog"] a[href^="/portal/fln/list/"]', (as) => as.map((a) => a.getAttribute('href')));
+        const g = Number(((hrefs[0] || '').match(/grade=(\d+)/) || [])[1]);
+        L.expect(hrefs.length === 3 && g >= 1 && g <= 5 && hrefs.every((h) => h.endsWith('grade=' + g)), 'the picker did not open on a Grade 1–5 with FLN ready: ' + JSON.stringify(hrefs));
+        return { card: c, at: L.pathOf(page), grade: g };
       });
     }) },
 
