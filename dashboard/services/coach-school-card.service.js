@@ -49,6 +49,7 @@ const { displayNameOf } = require('../../bot/shared/services/observe/patch-resol
 const { teacherLevelOf, VALID_LEVELS } = require('../../bot/shared/utils/teacher-level');
 // bd-r2uzg1.18.1 — pure (no requires): which band-only provider (I-SAPS needs HIGH) a teacher's own page leaves out.
 const BandGate = require('../../bot/shared/services/training/vendor-band-gate.rules');
+const RegionGate = require('../../bot/shared/services/training/region-vendor-gate.rules');
 // Pure (no requires): the teacher's report card's own "what went well" and step names.
 const { wells, stepOf } = require('../../bot/shared/services/coaching/report-card');
 // A paper's subject by its printable name (as progress.service and teacher-notices print it).
@@ -221,11 +222,13 @@ const SQL = Object.freeze({
   // programmes' scopes (a provider, and its levels: none listed = all), ...
   // bd-r2uzg1.18.1 — with the programme's key and her teacher_level, for the band gate (bandGatedScopes).
   trainingScopes: `/* sc:training-scopes */
-    SELECT a.user_id, a.program_id, p.key AS program_key, u.teacher_level, s.vendor_id, s.level_ids
+    SELECT a.user_id, a.program_id, p.key AS program_key, u.teacher_level, s.vendor_id, s.level_ids,
+           u.source AS user_source, rf.organization AS region_organization
       FROM teacher_training_assignments a
       JOIN training_program_scopes s ON s.program_id = a.program_id
       LEFT JOIN training_programs p ON p.id = a.program_id
       LEFT JOIN users u ON u.id = a.user_id
+      LEFT JOIN region_features rf ON rf.organization IS NOT NULL AND lower(rf.display_name) = lower(btrim(u.region))
      WHERE a.user_id = ANY($1::uuid[]) AND a.is_active`,
 
   // bd-r2uzg1.18.1 — the (teacher, provider) pairs with any work: a certificate or an attempt on one of its levels,
@@ -1320,7 +1323,13 @@ async function trainingsOf(query, ids) {
   const vendorIds = [...new Set(scopes.map((s) => s.vendor_id).filter(Boolean))];
   if (!vendorIds.length) return trainingProgressOf(ids);
   const [levels, done] = await Promise.all([query(SQL.trainingLevels, [vendorIds]), query(SQL.trainingDone, [ids])]);
-  const seen = await bandGatedScopes(query, scopes, rowsOf(levels));
+  // The region rule (GB does not see Oxbridge or Beaconhouse: the trainings its teachers see on their own page), then the band rule.
+  const levelRows = rowsOf(levels);
+  const vendorKeyById = new Map(levelRows.map((r) => [r.vendor_id, r.vendor_key]));
+  const regionScopes = scopes.filter((s) => RegionGate.dropHiddenScopes({
+    scopes: [s], vendorKeyById, region: RegionGate.regionAnswerOf({ source: s.user_source, organization: s.region_organization }),
+  }).length);
+  const seen = await bandGatedScopes(query, regionScopes, levelRows);
   return trainingProgressOf(ids, seen, rowsOf(levels), rowsOf(done));
 }
 
