@@ -273,20 +273,18 @@ describe('the voice gateway: a pinned call speaks with that provider and voice o
   test('the asked voice reaches the provider; a failure there never reaches the configured fallback', async () => {
     const soniox = fake('soniox', async () => { throw Object.assign(new Error('down'), { code: 'http_error' }); });
     const elevenlabs = fake('elevenlabs', async () => ({ audio: OGG }));
-    const openai = fake('openai', async () => ({ audio: OGG }));
-    const gw = createTtsGateway({ providers: { soniox, elevenlabs, openai }, env: { TTS_PROVIDER: 'elevenlabs' }, cassette: () => ({ mode: () => 'off' }) });
+    const gw = createTtsGateway({ providers: { soniox, elevenlabs }, env: { TTS_PROVIDER: 'elevenlabs' }, cassette: () => ({ mode: () => 'off' }) });
     await expect(gw.synthesize({ text: 'Roots', language: 'en', useCase: 'reading', site: 'web_quiz_read_aloud', provider: 'soniox', voice: 'Grace' })).rejects.toThrow();
     expect(soniox.synthesize).toHaveBeenCalledWith(expect.objectContaining({ voice: 'Grace' }));
     expect(elevenlabs.synthesize).not.toHaveBeenCalled();
-    expect(openai.synthesize).not.toHaveBeenCalled();
   });
+  // v106 (bd-lk7e3f.32.14.10): OpenAI's voice left the chain; the fallback here is ElevenLabs behind Soniox.
   test('without a pin, nothing changes for every other caller: configured primary, then the fallback', async () => {
-    const soniox = fake('soniox', async () => ({ audio: OGG }));
-    const elevenlabs = fake('elevenlabs', async () => { throw new Error('down'); });
-    const openai = fake('openai', async () => ({ audio: OGG }));
-    const gw = createTtsGateway({ providers: { soniox, elevenlabs, openai }, env: { TTS_PROVIDER: 'elevenlabs' }, cassette: () => ({ mode: () => 'off' }) });
+    const soniox = fake('soniox', async () => { throw new Error('down'); });
+    const elevenlabs = fake('elevenlabs', async () => ({ audio: OGG }));
+    const gw = createTtsGateway({ providers: { soniox, elevenlabs }, env: { TTS_PROVIDER: 'soniox' }, cassette: () => ({ mode: () => 'off' }) });
     const out = await gw.synthesize({ text: 'Roots', language: 'en', useCase: 'conversation', site: 'voice_reply' });
-    expect(out.provider).toBe('openai');
-    expect(elevenlabs.synthesize.mock.calls[0][0].voice).toBeUndefined();
+    expect(out.provider).toBe('elevenlabs');
+    expect(soniox.synthesize.mock.calls[0][0].voice).toBeUndefined();
   });
 });

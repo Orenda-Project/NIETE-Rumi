@@ -2,8 +2,10 @@
  * The voice gateway: one call for every voice note, whoever speaks it (red first).
  *
  * The real providers run; the network is mocked at its edge — axios for Soniox
- * and ElevenLabs, the OpenAI SDK for the OpenAI voice — and every provider
- * answers with real Ogg Opus bytes from tests/fixtures/tts.
+ * and ElevenLabs — and every provider answers with real Ogg Opus bytes from
+ * tests/fixtures/tts. The OpenAI SDK is mocked too, only to show it is never
+ * reached: OpenAI's voice left the chain before its 6 Jan 2027 shutdown (v106,
+ * bd-lk7e3f.32.14.10).
  */
 
 const fs = require('fs');
@@ -126,19 +128,23 @@ describe('tts.synthesize — when the chosen voice fails, the next one speaks, l
   });
 
   it('audio that is not Ogg Opus is never delivered: the next provider speaks', async () => {
-    routeAxios({ soniox: () => ({}), elevenlabs: () => ({ status: 200, data: Buffer.concat([Buffer.from('ID3'), Buffer.alloc(64, 1)]) }) });
-    mockSpeechCreate.mockResolvedValue({ arrayBuffer: async () => OTHER_OGG });
+    process.env.TTS_PROVIDER = 'soniox';
+    process.env.SONIOX_API_KEY = 'sk-test';
+    routeAxios({ soniox: () => ({ status: 200, data: Buffer.concat([Buffer.from('ID3'), Buffer.alloc(64, 1)]) }), elevenlabs: () => ({ status: 200, data: OTHER_OGG }) });
     const out = await tts.synthesize({ text: 'hello', language: 'en', useCase: 'conversation', site: 'voice_reply' });
-    expect(out).toMatchObject({ provider: 'openai', fallbackFrom: 'elevenlabs' });
+    expect(out).toMatchObject({ provider: 'elevenlabs', fallbackFrom: 'soniox' });
   });
 
   it('when every provider fails it throws, names each failure, and logs it at error', async () => {
-    routeAxios({ soniox: () => ({}), elevenlabs: () => { throw httpError(500); } });
-    mockSpeechCreate.mockRejectedValue(new Error('openai down'));
+    process.env.TTS_PROVIDER = 'soniox';
+    process.env.SONIOX_API_KEY = 'sk-test';
+    routeAxios({ soniox: () => { throw httpError(500); }, elevenlabs: () => { throw httpError(500); } });
+    mockSpeechCreate.mockResolvedValue({ arrayBuffer: async () => OTHER_OGG });
     await expect(tts.synthesize({ text: 'hello', language: 'en', useCase: 'reading', site: 'feedback' }))
       .rejects.toMatchObject({ name: 'TtsUnavailableError', failures: [
-        expect.objectContaining({ provider: 'elevenlabs' }), expect.objectContaining({ provider: 'openai' }),
+        expect.objectContaining({ provider: 'soniox' }), expect.objectContaining({ provider: 'elevenlabs' }),
       ] });
+    expect(mockSpeechCreate).not.toHaveBeenCalled();
     expect(logError).toHaveBeenCalledWith('tts.synthesize.failed', expect.objectContaining({ useCase: 'reading' }));
   });
 });

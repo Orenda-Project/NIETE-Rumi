@@ -6,8 +6,9 @@
  * Deliberately a thin adapter: it sends exactly what the pre-gateway path sent
  * (same voices from VOICE_MODELS, same Urdu clean-up, same voice settings, same
  * Ogg Opus format), so leaving TTS_PROVIDER unset changes nothing a teacher
- * hears. The fallback to OpenAI now belongs to the gateway's chain, not to this
- * adapter, so a failure here is reported once and handled once.
+ * hears. Any fallback belongs to the gateway's chain, not to this adapter, so a
+ * failure here is reported once and handled once. (OpenAI's voice, once last in
+ * that chain, left it before its 6 Jan 2027 shutdown: v106, bd-lk7e3f.32.14.10.)
  */
 
 const { normalizeFor } = require('../text/normalizers');
