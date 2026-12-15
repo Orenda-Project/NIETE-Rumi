@@ -2248,6 +2248,19 @@ Feature: NIETE (ICT) Teacher Training
     # generate META_FAULT (soft, in place); META_REPAIR in transcript-quiz-rewrite.
     # Unit: tests/quiz/quiz-author-gates-meta-stem.test.js. @wip.
 
+  @api @quiz @wip @draft @config-gated @P2 @T1258 @unit-only
+  Scenario: With the author gates on, a question about a sentence carries that sentence
+    Given app_settings "quiz_author_gates_v2" is true
+    And a question asks "In this sentence, which word is a noun?" or «اس جملے میں وجہ کون سی ہے؟» with no sentence shown
+    When my class quiz is made from my lesson
+    Then the same question is sent with the sentence it asks about written into it, with the same answer
+    And if that repair does not take the quiz is still sent, with the fault counted
+    And a question that already quotes its sentence, asks "Which sentence…?" among its options, or shows the word in its picture is left alone
+    And with the setting absent or false, the quiz is made exactly as before
+    # transcript-quiz-unseen-text unseenTextError (TEXT_MISSING), wired in transcript-quiz-validator validate();
+    # generate TEXT_FAULT (soft, in place); TEXT_REPAIR in transcript-quiz-rewrite. A live AI rewrite: no E2E lane drives it.
+    # Unit: tests/quiz/quiz-author-gates-unseen-text.test.js. @wip.
+
   @api @quiz @wip @draft @config-gated @P2 @T224 @unit-only
   Scenario: With the author gates on, a named character in my lesson keeps their own words
     Given app_settings "quiz_author_gates_v2" is true
