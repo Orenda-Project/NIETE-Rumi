@@ -2261,6 +2261,20 @@ Feature: NIETE (ICT) Teacher Training
     # generate TEXT_FAULT (soft, in place); TEXT_REPAIR in transcript-quiz-rewrite. A live AI rewrite: no E2E lane drives it.
     # Unit: tests/quiz/quiz-author-gates-unseen-text.test.js. @wip.
 
+  @api @quiz @wip @draft @config-gated @P2 @T1259 @unit-only
+  Scenario: With the author gates on, a question with a second right answer is caught before my class sees it
+    Given app_settings "quiz_author_gates_v2" is true
+    And a question asks "Which letters complete 'b_ _t'?" with options oa, ee and oo, keyed oa
+    And another question asks "Which response shares real information in a full sentence?" and two options are full sentences with real information
+    When my class quiz is made from my lesson
+    Then the answer check is shown the word each letter option spells, or told every option that has the quality is correct
+    And an item it finds two right answers in is rewritten or left out, never sent with one right answer marked wrong
+    And a question that asks for the best, the most or the one that is not gets no such note
+    And with the setting absent or false, the quiz is made exactly as before
+    # transcript-quiz-second-answer secondAnswerLines (blankFills, criterionStem), wired in
+    # transcript-quiz-key-verify buildVerifyPrompt beside nearPairLines (strictKey). A live AI solve: no E2E lane drives it.
+    # Unit: tests/quiz/quiz-key-verify-second-answer.test.js. @wip. bd-65z2gk.
+
   @api @quiz @wip @draft @config-gated @P2 @T224 @unit-only
   Scenario: With the author gates on, a named character in my lesson keeps their own words
     Given app_settings "quiz_author_gates_v2" is true
