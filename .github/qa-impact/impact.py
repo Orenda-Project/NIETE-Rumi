@@ -252,6 +252,30 @@ def none_needed_records(repo, rng):
     return {f: w for f, w in out.items() if f not in shared}
 
 
+def none_needed_gaps(repo, rng, nn, files_of):
+    """{feature: [short sha]} of the range's commits that changed a declared feature's files with no record of their
+    own (bd-pgx91z). A record names the commit it was declared on (commit_sha), and covers that commit only: on
+    whatsapp-ai-bot #2869 a none-needed written for a one-word copy commit also passed the earlier commit that added a
+    whole quiz step. A record whose commit is no longer in the range (rebased, amended) cannot be matched to one and
+    covers the whole range, as every record did before. files_of(feature) is the feature's changed files."""
+    shas = {}
+    for row in _ledger_rows_in_range(repo, rng, "none-needed.jsonl"):
+        if isinstance(row, dict) and str(row.get("feature") or "").strip() in nn:
+            shas.setdefault(str(row["feature"]).strip(), set()).add(str(row.get("commit_sha") or "")[:12])
+    commits = _git(repo, "rev-list", "--reverse", rng).stdout.split()
+    same = lambda c, d: len(d) >= 7 and c.startswith(d)
+    gaps = {}
+    for f, declared in shas.items():
+        if not any(same(c, d) for c in commits for d in declared):
+            continue
+        files = set(files_of(f))
+        bare = [c[:9] for c in commits if not any(same(c, d) for d in declared)
+                and files & set(_git(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", c).stdout.split())]
+        if bare:
+            gaps[f] = bare
+    return gaps
+
+
 def ledger_rows_added(repo, rng):
     """{feature: status} for runs.jsonl rows ADDED in the range — the proof an
     E2E run was driven for this change and recorded the way every run is."""
@@ -364,6 +388,9 @@ def _analyse(repo, base, head, pr_body="", target_branch=""):
     brief = ss.build_brief(seld, os.path.join(repo, _M["spec_dir"]), lambda p: "", repo=repo, rev_range=rng)
     tr = trailers(repo, rng, pr_body)
     nn = none_needed_records(repo, rng)
+    files_of = {f["feature"]: [c["path"] for c in f["changed_files"]] for f in brief["features"]}
+    gaps = none_needed_gaps(repo, rng, nn, lambda n: files_of.get(n) or [])
+    nn = {n: w for n, w in nn.items() if n not in gaps}
     proof = ledger_rows_added(repo, rng)
     regr = ledger_regression(repo, rng)
     why = ledger_reasons(repo, rng)
@@ -372,7 +399,7 @@ def _analyse(repo, base, head, pr_body="", target_branch=""):
     res["engine"] = engine_versions(repo)
     res.update({"range": rng, "paths": paths, "features": seld["features"], "commands": seld["commands"],
                 "fallback": seld["fallback"], "unmapped": seld["unmapped"], "full_suite": seld["full_suite"],
-                "cassette_misses": ledger_misses(repo, rng)})
+                "cassette_misses": ledger_misses(repo, rng), "none_needed_gaps": gaps})
     for f in brief["features"]:
         if f.get("lane") == "web":
             continue   # reported in web_per_feature below
@@ -472,7 +499,11 @@ def _missing_reasons(repo, rng, res):
         mock_set = mock_feature_set()
     except Exception:  # noqa: BLE001
         mock_set = None
+    gaps = res.get("none_needed_gaps") or {}
     for n in missing:
+        if n in gaps:
+            res["per_feature"][n]["e2e_reason"] = _GAP % (", ".join(gaps[n]), n)
+            continue
         if res["per_feature"][n].get("spec_status") == "none-needed":
             res["per_feature"][n]["e2e_reason"] = _NO_RECORD % n
             continue
@@ -482,6 +513,9 @@ def _missing_reasons(repo, rng, res):
             why = hook_notes.why_no_run(by_commit, n)
         res["per_feature"][n]["e2e_reason"] = why
     for n in web_missing:   # the portal lane has no @mock-lane marker; its reason is the notes' alone
+        if n in gaps:
+            res["web_per_feature"][n]["e2e_reason"] = _GAP % (", ".join(gaps[n]), n)
+            continue
         if res["web_per_feature"][n].get("spec_status") == "none-needed":
             res["web_per_feature"][n]["e2e_reason"] = _NO_RECORD % n
             continue
@@ -489,6 +523,8 @@ def _missing_reasons(repo, rng, res):
     res["hook_notes"] = {"commits": len(commits), "with_notes": sum(1 for c in commits if by_commit.get(c))}
 
 
+_GAP = ("the none-needed record covers only the commit it was declared on; %s also changed %s with no run and no "
+        "record of its own: drive the run, or declare that commit too")
 _NO_RECORD = ("no new scenarios declared, but no E2E none-needed record for %s is in this PR: drive the run, or "
               "`e2e-autorun.sh --declare --session <id> '<feature>=none-needed (<its own why>)'` and push the commit "
               "it makes (a Spec-Sync line alone no longer answers this column)")
