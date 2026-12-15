@@ -264,6 +264,9 @@ const SOFT_FAULT = new RegExp('^('
   // "The lesson mentioned…" (META_STEM, quiz_author_gates_v2 only): the framing
   // is repaired in place; the question ships whatever the repair leaves.
   + '|q\\d+: META_STEM\\b'
+  // A question about a sentence the child never sees (TEXT_MISSING, quiz_author_gates_v2
+  // only): the text is written into the question in place; it ships whatever the repair leaves.
+  + '|q\\d+: TEXT_MISSING\\b'
   + ')');
 
 /**
@@ -316,8 +319,10 @@ const TERM_SCRIPT_FAULT = /^q\d+: URDU_(TRANSLITERATED|ROMAN)\b/;
 const LEAK_FAULT = /^q\d+: ANSWER_LEAK\b/;
 /** "The lesson mentioned…" (quiz_author_gates_v2): the framing changed in place, shipped if not. */
 const META_FAULT = /^q\d+: META_STEM\b/;
+/** A sentence, word or poem the stem points at but the child never sees (quiz_author_gates_v2): written into the stem in place. */
+const TEXT_FAULT = /^q\d+: TEXT_MISSING\b/;
 /** A fault that is repaired IN PLACE and then shipped — never re-rolled, never dropped, never fatal. */
-const IN_PLACE_FAULT = new RegExp(`${ADDRESS_FAULT.source}|${ADJACENT_FAULT.source}|${YOUNG_FAULT.source}|${DUPLICATE_FAULT.source}|${NAME_FAULT.source}|${TERM_SCRIPT_FAULT.source}|${LEAK_FAULT.source}|${META_FAULT.source}`);
+const IN_PLACE_FAULT = new RegExp(`${ADDRESS_FAULT.source}|${ADJACENT_FAULT.source}|${YOUNG_FAULT.source}|${DUPLICATE_FAULT.source}|${NAME_FAULT.source}|${TERM_SCRIPT_FAULT.source}|${LEAK_FAULT.source}|${META_FAULT.source}|${TEXT_FAULT.source}`);
 /**
  * SOFT WITH THE GATES ON. "SLOs uncovered" is a property of the SET: six sound
  * questions covering four of five objectives beat sending nothing (the 7 Sep
