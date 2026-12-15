@@ -14,12 +14,16 @@
  *  - removable via the manage flow;
  *  - capped at ROSTER_CAP so it can never grow without bound.
  *
- * All writes are read-merge-write on the preferences JSON (the
- * seed-field-officers pattern) — other preference keys are never clobbered.
+ * bd-k8nwp5: the roster reads preferences from the DATABASE by user id, never from
+ * the object a caller hands it, and writes back only observe_teachers. The portal
+ * passes a coach row selected without `preferences`; spreading that object erased
+ * every other key (Coach Training progress, observe_onboarded) on Preview report.
  */
 
 const supabase = require('../../config/supabase');
 const { logToFile } = require('../../utils/logger');
+const { readPreferences, mergePreferences } = require('../user-preferences');
+const { tkOf } = require('./coach-observe-continue');
 
 const ROSTER_CAP = 25;
 
@@ -30,17 +34,13 @@ function _clean(list) {
 }
 
 async function _save(user, roster) {
-  const preferences = { ...(user.preferences || {}), observe_teachers: roster };
-  const { error } = await supabase
-    .from('users')
-    .update({ preferences })
-    .eq('id', user.id);
-  if (error) {
+  try {
+    const preferences = await mergePreferences(user.id, { observe_teachers: roster });
+    user.preferences = preferences;   // keep the in-hand user object coherent
+  } catch (error) {
     // Non-fatal by design: the roster is a convenience layer — a failed save
     // must never block a send. The next successful write self-heals.
-    logToFile('⚠️ observe roster save failed', { userId: user.id, error: error.message });
-  } else {
-    user.preferences = preferences;   // keep the in-hand user object coherent
+    logToFile('⚠️ observe roster save failed', { tk: tkOf(user.id), error: error && error.message });
   }
   return roster;
 }
@@ -74,7 +74,15 @@ async function _deriveFromHistory(observerUserId) {
  * the history query never re-runs).
  */
 async function getRoster(user) {
-  const existing = user && user.preferences && user.preferences.observe_teachers;
+  let prefs;
+  try {
+    prefs = await readPreferences(user.id);
+  } catch (error) {
+    // Cannot see what is stored: answer from the in-hand copy and write nothing.
+    logToFile('⚠️ observe roster read failed', { tk: tkOf(user.id), error: error && error.message });
+    return _clean(user && user.preferences && user.preferences.observe_teachers);
+  }
+  const existing = prefs.observe_teachers;
   if (Array.isArray(existing)) return _clean(existing);
   const derived = await _deriveFromHistory(user.id);
   return _save(user, derived);
