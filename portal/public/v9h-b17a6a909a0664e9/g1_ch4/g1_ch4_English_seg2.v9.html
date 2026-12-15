@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1376,7 +1393,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
         <span class="q">Today we clap the poem on p.40 about Pinky and Jojo's tug-of-war. Which Day 1 word is hiding inside ‘tug-of-war’? <span class="a">&rarr; Pull.</span></span>
         <span class="kind">scaffold for today &middot; Day 1 · p.39</span></div></div>
 <div data-atom class="opn olast blk hook sp-0"><div class="lbl">Open with this question</div>
-           <div class="q"><ul class="kp"><li>See–Think–Wonder: open p.40. Point to the orange box where Sir Riaz stands with one finger raised beside the pause-button icon.</li><li>Say: “Look at the picture. Each of you finish one: I see…, I think…, I wonder….” Take two or three answers, each pupil speaking to the class when called on.</li><li>Read Sir Riaz’s words aloud: “Read this part again! Clap slowly when Pinky and Jojo are singing, and clap faster when the TV falls!”</li><li>Link: “Today we read the poem ‘Turn by Turn TV Time!’ and find out why the clapping changes.”</li></ul></div>
+           <div class="q"><ul class="kp"><li>See–Think–Wonder with the picture on p.40. In the orange box Sir Riaz stands with one finger raised beside the pause-button icon and says “Read this part again!” Hold up your book and point to him.</li><li>Say: “Look at the picture. Each of you finish one: I see…, I think…, I wonder….” Take two or three answers, each pupil speaking to the class when called on.</li><li>Read Sir Riaz’s words aloud: “Read this part again! Clap slowly when Pinky and Jojo are singing, and clap faster when the TV falls!”</li><li>Link: “Today we read the poem ‘Turn by Turn TV Time!’ and find out why the clapping changes.”</li></ul></div>
            </div><div class="foot"><div class="fl">Grade 1 English &middot; Ch.4 · Pinky and Jojo's TV Troubles! &middot; pp. 40</div><div class="fr">page 2 of 7</div></div>
     </div></div>
 <div class="page" id="t3" data-part="teach"><div class="pad">
@@ -1385,7 +1402,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Pinky: “Tom and Jerry, oh so fun!”</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Jojo: “No! Let me watch horses run!”</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Ammi: “Share, don't fight. Breaking things is not right.”</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Abbu: “Uh oh! Who broke the TV? Do you know?”</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Ammi and Abbu: “Uh oh! Who broke the TV? Do you know?”</li></ul></div>
 <div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
     <span class="badge">D</span><span class="nm">Explanation</span>
     <span class="mins">9 min</span><span class="mv">I Do</span></div>
@@ -1420,24 +1437,24 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="badge">A</span><span class="nm">We Do</span>
     <span class="mins">14 min</span></div>
 <div data-atom class="blk sp-2"><p>Halfway check · minute 14. By now the class should be starting WE DO.</p></div>
-<div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>Think-Pair-Perform: Partner A reads a line, Partner B claps the rhythm; then they switch roles for the next line; after two rounds, the pair performs one verse for a neighbouring pair.</li><li>Circulate and ask: 'Which line are you on? Show me your clap.'</li><li>'Why did you choose that speed?'</li><li>'Can your partner read that line one more time, a little louder?'</li></ul><div class="scr"><div class="tn hd"><span class="tx">Teacher</span><div class="rp">Class says</div></div><div class="tn k-do"><span class="tx">Choral echo-reading of Ammi's lesson lines: teacher reads each line once (teacher reads; children echo — no independent decoding), class echoes it back deciding the clap speed together; pairs check each other's clap speed.</span></div></div></div>
+<div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>Think-Pair-Perform: Partner A says a line the class has echoed, Partner B claps the rhythm; then they switch roles for the next line; after two rounds, the pair performs one verse for a neighbouring pair.</li><li>Circulate and ask: 'Which line are you on? Show me your clap.'</li><li>'Why did you choose that speed?'</li><li>'Can your partner say that line one more time, a little louder, pointing to it in the book?'</li></ul><div class="scr"><div class="tn hd"><span class="tx">Teacher</span><div class="rp">Class says</div></div><div class="tn k-do"><span class="tx">Choral echo-reading of Ammi's lesson lines: teacher reads each line once (teacher reads; children echo — no independent decoding), class echoes it back deciding the clap speed together; pairs check each other's clap speed.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Now it's our turn together, on a new part.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I read a line, you echo it back with the same clapping.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Ammi said, "Share, don't fight."</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">— echo it with me...</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">now decide: is Ammi shouting in surprise, or speaking calmly?</span><div class="rp"><span class="wait"></span></div></div></div></div><div class="foot"><div class="fl">Grade 1 English &middot; Ch.4 · Pinky and Jojo's TV Troubles! &middot; pp. 40</div><div class="fr">page 4 of 7</div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">now decide: is Ammi shouting in surprise, or speaking calmly?</span><div class="rp"><span class="wait"></span></div></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Breaking things is not right.</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">— echo it, keep the same calm speed.</span></div></div></div><div class="foot"><div class="fl">Grade 1 English &middot; Ch.4 · Pinky and Jojo's TV Troubles! &middot; pp. 40</div><div class="fr">page 4 of 7</div></div>
     </div></div>
 <div class="page" id="t5" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Reading the Poem 'Turn by Turn TV Time!' + Clapping the Rhythm</span><span class="cc">&middot; continued</span></div><div class="bar s-we cont" data-sec="activity">
-    <span class="badge">A</span><span class="nm">We Do &middot; continued</span></div><div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Breaking things is not right.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">— echo it, keep the same calm speed.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">Turn to your partner: did your claps match the speed of the words?</span><div class="rp"><span class="wait"></span></div></div></div></div>
+    <span class="badge">A</span><span class="nm">We Do &middot; continued</span></div><div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">Turn to your partner: did your claps match the speed of the words?</span><div class="rp"><span class="wait"></span></div></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Tell your partner one thing you noticed about how this part sounds different from the TV-breaking verse.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">I will read: '___' (Partner A reads a line from the poem). Now you clap — is it slow or fast?</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">I heard your line was ___ (happy/sudden), so I will clap ___ (slow/fast). Now my turn to read: '___' — you clap this time!</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">I will say: '___' (Partner A says a line the class has just echoed after the teacher). Now you clap — is it slow or fast?</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">I heard your line was ___ (happy/sudden), so I will clap ___ (slow/fast). Now my turn to say: '___' — you clap this time!</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">Ask two pupils: “How do you know Ammi's line is calm?”</span><div class="rp"><span class="pl">‘Share, don't fight’ is said gently, not like a sudden crash, so we clap slowly.</span></div></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">If a pair claps fast for Ammi's calm line, say: “Listen: is Ammi shouting, or speaking gently?”</span></div></div></div>
-<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-routine"><span class="rn">READ AND CLAP · 3 minutes</span><ol class="rs"><li>Set up. Say: “Partner A reads one line of the poem. Partner B claps it and says: ‘I heard ___, so I clap ___.’ Then swap.” Both partners can see the poem, so this is controlled practice; the real choice is the clap speed, which B decides by listening.</li><li>Run. Walk round and listen for a clap that matches the mood. Repair. If a child is stuck, say: “Say it after me, then clap.”</li><li>Stop. Say: “Stop. Hands down, eyes on me.” Can-do. Say: “I can clap slow or fast to match the feeling.”</li></ol></div></div></div>
+<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-routine"><span class="rn">READ AND CLAP · 3 minutes</span><ol class="rs"><li>Set up. Say: “Partner A says one line the class has just echoed, pointing to it in the book. Partner B claps it and says: ‘I heard ___, so I clap ___.’ Then swap.” Both partners point to the line in the book as it is said, so this is controlled practice; the real choice is the clap speed, which B decides by listening.</li><li>Run. Walk round and listen for a clap that matches the mood. Repair. If a child is stuck, say: “Say it after me, then clap.”</li><li>Stop. Say: “Stop. Hands down, eyes on me.” Can-do. Say: “I can clap slow or fast to match the feeling.”</li></ol></div></div></div>
 <div data-atom id="v9-you" class="bar s-a sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">You Do</span>
     <span class="mins">12 min</span></div>
@@ -1452,12 +1469,12 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
       <div class="contstrip"><span class="ct">Reading the Poem 'Turn by Turn TV Time!' + Clapping the Rhythm</span><span class="cc">&middot; continued</span></div><div class="bar s-a cont" data-sec="activity">
     <span class="badge">A</span><span class="nm">You Do &middot; continued</span></div><div data-atom class="blk pr pc pc-a sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><span class="tag">YOU DO · pupils work alone</span>
           <div class="items"><div class="it"><div class="qr"><span class="n">1.</span>
-            <span class="q">With your partner, read aloud from your book: 'Pinky sang, "Tom and Jerry, oh so fun!" Jojo said, "No! Let me watch horses run!"' Clap the rhythm to match the mood.</span>
+            <span class="q">With your partner, point to these lines in your book and say them after me: 'Pinky sang, "Tom and Jerry, oh so fun!" Jojo said, "No! Let me watch horses run!"' Clap the rhythm to match the mood.</span>
             
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">Recite calmly, evenly; clap slowly on four beats matching 'Tom-and-Jer-ry' and 'horses-run' — because the children are happily singing/arguing gently, not yet in crisis.</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">2.</span>
-            <span class="q">Read aloud from your book: 'A tug-of-war. Pinky pulled, Jojo too. The TV fell and broke. "Snap! Crack! Boom!" all around.' Clap the rhythm to match the mood.</span>
+            <span class="q">Point to these lines in your book and say them after me: 'A tug-of-war. Pinky pulled, Jojo too. The TV fell and broke. "Snap! Crack! Boom!" all around.' Clap the rhythm to match the mood.</span>
             
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">Recite quickly, with sharp emphasis on 'Snap! Crack! Boom!'; clap fast, four short sharp claps per burst word — because the action is sudden and crashing.</span></div></div></div></div>
@@ -1468,7 +1485,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
             <div class="arow"><span class="al">Answer</span><span class="a">Medium-slow, questioning clap with a rising lift on 'Do you know?', because the parents are surprised and asking, not singing calmly and not reacting to a sudden crash: a third, in-between mood.</span></div></div></div></div>
 <div data-atom class="blk askb sp-2"><span class="mvt you">You Do</span><div class="lbl">Ask this</div>
            <div class="q">Ask two pupils: “What in the words told you to clap slow or fast here?”</div>
-           <div class="lf"><b>Look for:</b> Verse 1: happy singing, so slow. Verse 2: ‘Snap! Crack! Boom!’, sudden, so fast. Abbu's ‘Uh oh! Who broke the TV?’: surprised and asking, so in between.</div></div>
+           <div class="lf"><b>Look for:</b> Verse 1: happy singing, so slow. Verse 2: ‘Snap! Crack! Boom!’, sudden, so fast. Ammi and Abbu's ‘Uh oh! Who broke the TV?’: surprised and asking, so in between.</div></div>
 <div data-atom class="blk sp-3"><div class="lbl g">Differentiation</div><div class="grid3"><div class="card"><span class="lbl">If stuck</span><p>Echo-and-Tap support: pair the struggling reciter with a stronger partner; the stronger partner says each line first and taps the desk in the correct clap rhythm, then the weaker reciter only claps along (no reading/reciting demand) before gradually adding a repeated word (e.g. 'Boom! Boom!') to build confidence.</p></div></div></div><div class="foot"><div class="fl">Grade 1 English &middot; Ch.4 · Pinky and Jojo's TV Troubles! &middot; pp. 40</div><div class="fr">page 6 of 7</div></div>
     </div></div>
 <div class="page" id="t7" data-part="teach"><div class="pad">
@@ -1477,7 +1494,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom id="v9-check" class="bar s-c sp-4" data-sec="conclusion">
     <span class="badge">C</span><span class="nm">Check</span>
     <span class="mins">1 min</span></div>
-<div data-atom class="blk exit sp-2"><div class="lbl">Exit ticket</div><div class="it"><span>1.</span><span>Before you write: thumbs up if you think you will get it right, thumbs down if you are not sure.<br>Teacher reads this new line aloud ONCE (children listen, do not read it themselves): 'Now Pinky and Jojo watch turn by turn,' — each child claps the rhythm they think matches it and says one word for the feeling.<br>Before collecting, read the success criteria aloud: “You are right if you clap slowly and steadily, and give a reason such as ‘they are happy now, not fighting.’” <span class="a">&rarr; Correct if the student claps in a steady, calm (slow) rhythm after hearing the line, giving a brief reason such as 'they are happy now, not fighting.'</span></span></div></div>
+<div data-atom class="blk exit sp-2"><div class="lbl">Exit ticket</div><div class="it"><span>1.</span><span>Before you clap: thumbs up if you think you will get it right, thumbs down if you are not sure.<br>Teacher reads this new line aloud ONCE (children listen, do not read it themselves): 'Now Pinky and Jojo watch turn by turn,' — each child claps the rhythm they think matches it and says one word for the feeling.<br>Before collecting, read the success criteria aloud: “You are right if you clap slowly and steadily, and give a reason such as ‘they are happy now, not fighting.’” <span class="a">&rarr; Correct if the student claps in a steady, calm (slow) rhythm after hearing the line, giving a brief reason such as 'they are happy now, not fighting.'</span></span></div></div>
 <div data-atom id="v9-hw" class="bar s-h sp-4" data-sec="homework">
     <span class="badge">H</span><span class="nm">Homework</span>
     </div>
