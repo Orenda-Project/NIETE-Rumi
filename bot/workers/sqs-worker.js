@@ -2135,6 +2135,8 @@ function startWorker() {
     recoverStaleLessonPlanRequests(),
     recoverStaleVideoRequests(),
     ExamGradingWorker.recoverStaleExamSessions(),
+    // bd-ehz254.35: a quiz a dead job left `generating` is requeued once, then failed with the teacher told.
+    require('../shared/services/quiz/quiz-stall-sweep').sweepStalledQuizzes(),
   ]).then(() => {
     worker.start().catch((error) => {
       logToFile('❌ Fatal error in worker', {
@@ -2152,6 +2154,7 @@ function startWorker() {
         await recoverStaleLessonPlanRequests();
         await recoverStaleVideoRequests();
         await ExamGradingWorker.recoverStaleExamSessions();
+        await require('../shared/services/quiz/quiz-stall-sweep').sweepStalledQuizzes();
       } catch (error) {
         logToFile('Error in periodic stale check', { error: error.message });
       }
