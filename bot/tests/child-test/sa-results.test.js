@@ -124,7 +124,7 @@ describe('saResults', () => {
 
   test("another coach's session is not_found", async () => {
     const out = await sa.saResults({ userId: OTHER, sessionId: SID }, world());
-    expect(out).toEqual({ status: 'not_found' });
+    expect(out).toEqual({ status: 'not_found', reason: 'not_yours' });
   });
 
   test("an admin (asAdmin from the portal's own check) reads another coach's session; anything but true is ignored", async () => {
@@ -133,7 +133,7 @@ describe('saResults', () => {
     expect(out.tasks).toHaveLength(3);
     for (const v of ['true', 1, {}]) {
       // eslint-disable-next-line no-await-in-loop
-      expect(await sa.saResults({ userId: OTHER, sessionId: SID, asAdmin: v }, world())).toEqual({ status: 'not_found' });
+      expect(await sa.saResults({ userId: OTHER, sessionId: SID, asAdmin: v }, world())).toEqual({ status: 'not_found', reason: 'not_yours' });
     }
   });
 
@@ -147,7 +147,7 @@ describe('saResults', () => {
 
   test('a coach-recorded (not SA) session is not_found', async () => {
     const out = await sa.saResults({ userId: COACH, sessionId: SID }, world({ session: { item_bank_version: 'v3' } }));
-    expect(out).toEqual({ status: 'not_found' });
+    expect(out).toEqual({ status: 'not_found', reason: 'not_yours' });
   });
 
   test('never a name, a roll number, a student id, a draw id or a recording key in the answer', async () => {

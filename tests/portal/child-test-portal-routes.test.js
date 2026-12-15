@@ -268,9 +268,18 @@ describe('the Learning assessment\'s page switches (sa/switches)', () => {
     expect(out.statusCode).toBe(200);
     expect(out.payload).toEqual({
       success: true,
-      switches: { handbackV2: true, micRequired: true, coachPicksBlock: false, rdfForm: false, resultsView: false, rdfW3Forms: false, voiceGateV2: true, urFit: true, exampleDashboard: false, realDashboard: false, reviewPage: false, resumeRepick: false, allGrades: false, addChild: false, endTestRestart: false, endSection: false, dashFilters: false, cwpm: false, r8OfflineFirst: false, r8OfflinePrep: false, r8FastStart: false, iosMic: false, rdfMicCheck: false, r20AutoEndSection: false, r28MicUnknown: false, voiceStream: false },
+      switches: { handbackV2: true, micRequired: true, coachPicksBlock: false, rdfForm: false, resultsView: false, rdfW3Forms: false, voiceGateV2: true, urFit: true, exampleDashboard: false, realDashboard: false, reviewPage: false, resumeRepick: false, allGrades: false, addChild: false, endTestRestart: false, endSection: false, dashFilters: false, cwpm: false, r8OfflineFirst: false, r8OfflinePrep: false, r8FastStart: false, iosMic: false, rdfMicCheck: false, r20AutoEndSection: false, r28MicUnknown: false, voiceStream: false, resendUnknown: false },
     });
     expect(axiosPost).not.toHaveBeenCalled();
+  });
+
+  test('sa_resend_unknown (bd-ehz254.37): on only when its row names this coach', async () => {
+    tableRows.app_settings.push(
+      { key: 'portal_child_test_sa', value: [COACH] },
+      { key: 'sa_resend_unknown', value: [COACH] },
+    );
+    const out = await invoke(ROUTES, 'get', '/sa/switches');
+    expect(out.payload.switches.resendUnknown).toBe(true);
   });
 
   test('the round-7 switches (End test restart, End this section, dashboard filters, CWPM) are on when their rows name this coach', async () => {

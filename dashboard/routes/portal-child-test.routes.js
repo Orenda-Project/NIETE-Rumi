@@ -163,6 +163,9 @@ const SA_SWITCHES = {
   // the engine's 'stream' verdict (the same row): on an iPhone in WhatsApp's browser, "Get ready for offline" says it cannot
   // keep the test there and offers Copy link / Open in Safari (portal components/assess/AssessOfflineCard.tsx)
   voiceStream: 'sa_voice_stream',
+  // bd-ehz254.37: a phone session the server never made (the drain's unknown_session) gets its child's Present re-sent
+  // once (portal lib/assess/resendUnknown.ts)
+  resendUnknown: 'sa_resend_unknown',
 };
 // Switches that are off on any host but sandbox, whatever their row says.
 const SANDBOX_ONLY = new Set(['exampleDashboard']);

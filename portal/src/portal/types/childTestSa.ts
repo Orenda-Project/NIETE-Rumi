@@ -69,6 +69,8 @@ export type SaSwitches = {
   cwpm?: boolean;
   /** sa_voice_stream: the engine streams clips a phone cannot keep; "Get ready for offline" on an iPhone in WhatsApp offers Safari */
   voiceStream?: boolean;
+  /** sa_resend_unknown: a session the server never made (the drain's unknown_session) gets its child's Present re-sent once */
+  resendUnknown?: boolean;
 };
 
 /** One drawn child. Never a roll number or student id (operator: "Name · Grade 3 - A · Teacher: …"). */

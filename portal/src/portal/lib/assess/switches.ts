@@ -44,6 +44,8 @@ export function useSaSwitches(enabled: boolean | null): SaSwitches {
           r28MicUnknown: s.r28MicUnknown === true,
           // the engine's 'stream' verdict; on an iPhone in WhatsApp, Get ready offers Copy link / Open in Safari
           voiceStream: s.voiceStream === true,
+          // bd-ehz254.37: re-send a child's Present once when the server never made its session
+          resendUnknown: s.resendUnknown === true,
         });
       })
       .catch(() => { /* off */ });

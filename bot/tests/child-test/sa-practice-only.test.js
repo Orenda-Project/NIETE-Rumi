@@ -151,7 +151,7 @@ describe('the Learning assessment for a practice coach', () => {
 
   test('a session at a real school is not_found', async () => {
     const { deps } = world({ sessionSchool: REAL });
-    expect(await sa.saStatus({ userId: COACH, sessionId: SESSION }, deps)).toEqual({ status: 'not_found' });
+    expect(await sa.saStatus({ userId: COACH, sessionId: SESSION }, deps)).toEqual({ status: 'not_found', reason: 'not_yours' });
   });
 
   test('no practice school, or the check fails: disabled (today)', async () => {

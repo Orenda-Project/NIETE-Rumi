@@ -561,17 +561,43 @@ function loadBank() {
   }
 }
 
-/** A sink handler: guarded like the rest, on this coach's own self-administered session. */
+/** Any session row by its server id, whoever's it is (the caller decides), null when there is none. */
+async function rowOf(d, sessionId) {
+  if (!sessionId) return null;
+  const out = await d.store.getSession(sessionId);
+  if (!out || !out.ok) throw new Error((out && out.error) || 'getSession failed');
+  return out.session || null;
+}
+
+/** Why this coach may not use this session row, or null when they may. */
+function refusalOf(d, userId, s) {
+  if (s.coach_user_id !== userId) return 'other_coach';
+  if (s.item_bank_version !== SA_MARK) return 'not_sa';
+  if (!allowedSchool(d, s.school_id)) return 'practice_only';
+  return null;
+}
+
+/**
+ * A sink handler: guarded like the rest, on this coach's own self-administered session. Refused, it says why:
+ * unknown_session (no row by that id, nor by the phone's own id: the phone's Present never made one, so it can re-send
+ * it) or not_yours (a row, but not one this coach may use; the server logs which reason, the phone hears only this).
+ */
 function onSession(name, fn) {
   return (args = {}, deps = {}) => guarded(name, async (a, d) => {
     const store = saStoreOf(deps);
-    let session = await ownSession(d, a.userId, a.sessionId);
-    if (!session && UUID_RE.test(String(a.sessionId || ''))) {
+    let row = await rowOf(d, a.sessionId);
+    if ((!row || row.coach_user_id !== a.userId) && UUID_RE.test(String(a.sessionId || ''))) {
       // the phone's own id for the child (minted offline); the server's once the outcome has synced
       const known = await store.findByClient(a.sessionId);
-      if (known && known.ok && known.sessionId) session = await ownSession(d, a.userId, known.sessionId);
+      if (known && known.ok && known.sessionId) row = (await rowOf(d, known.sessionId)) || row;
     }
-    if (!session || session.item_bank_version !== SA_MARK || !allowedSchool(d, session.school_id)) return { status: 'not_found' };
+    if (!row) return { status: 'not_found', reason: 'unknown_session' };
+    const why = refusalOf(d, a.userId, row);
+    if (why) {
+      d.log('child_test.sa.session_refused', { userId: a.userId, sessionId: String(row.id).slice(0, 8), why });
+      return { status: 'not_found', reason: 'not_yours' };
+    }
+    const session = row;
     const sa = {
       store,
       bank: deps.bank !== undefined ? deps.bank : loadBank(),

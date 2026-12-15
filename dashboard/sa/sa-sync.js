@@ -22,6 +22,10 @@
  * skip, a register that kept the recording or found it already scored; never a refusal), 'bytes' (sent so far) while a
  * recording uploads; with it the upload goes by XMLHttpRequest, whose upload events count the bytes (the drain page).
  *
+ * A batch or presign refused as unknown_session (404: the server never made this session, its Present was refused or
+ * never arrived) ends the round: the recordings are not tried, nothing leaves the phone, and status() says unknown:true
+ * until a round succeeds, so the drain can tell the coach page (bd-ehz254.37). Any other 404 is retried as before.
+ *
  * flushEvents() sends the events and results alone, at once, even while recordings upload (the battery's end).
  * status() → { state: 'synced'|'pending'|'offline'|'error', pending_events, pending_audio, last_ok_at }
  * UMD: window.SAE.sync in the browser, module.exports under Node.
@@ -33,6 +37,9 @@
   'use strict';
 
   var BATCH = 200;
+
+  /** The server never made this session (sa-api.service onSession): nothing else this round can succeed. */
+  function isUnknown(e) { return !!e && e.status === 404 && e.reason === 'unknown_session'; }
   var MIN_WAIT = 2000;
   var MAX_WAIT = 60000;
 
@@ -71,7 +78,7 @@
     var progress = typeof o.onProgress === 'function' ? o.onProgress : null;
     var ack = function () { if (progress) progress('ack', 1); };
     var timers = o.timers || { set: function (f, ms) { return setTimeout(f, ms); }, clear: function (h) { clearTimeout(h); } };
-    var st = { state: 'pending', pending_events: 0, pending_audio: 0, last_ok_at: null, last_error: null };
+    var st = { state: 'pending', pending_events: 0, pending_audio: 0, last_ok_at: null, last_error: null, unknown: false };
     var running = null;
     var again = false;
     var wait = MIN_WAIT;
@@ -89,7 +96,11 @@
       for (var k in next) st[k] = next[k];
       if (o.onStatus) o.onStatus(status());
     }
-    function status() { return { state: st.state, pending_events: st.pending_events, pending_audio: st.pending_audio, last_ok_at: st.last_ok_at }; }
+    function status() {
+      var out = { state: st.state, pending_events: st.pending_events, pending_audio: st.pending_audio, last_ok_at: st.last_ok_at };
+      if (st.unknown) out.unknown = true;
+      return out;
+    }
 
     function audioTasks(chunks) {
       var by = {};
@@ -131,9 +142,10 @@
         // a coach page that unmounts the child's frame must find as much as possible already sent.
         var firstErr = null;
         var keep = function (e) { if (!firstErr) firstErr = e; };
+        // A session the server does not know (unknown_session) stops the round: every recording would get the same 404.
         return send.then(null, keep).then(function () {
           return audio.reduce(function (chain, a) {
-            return chain.then(function () { return upload(a); }).then(null, keep);
+            return chain.then(function () { return isUnknown(firstErr) ? null : upload(a); }).then(null, keep);
           }, Promise.resolve());
         }).then(function () { if (firstErr) throw firstErr; return true; });
       });
@@ -196,9 +208,11 @@
         });
       }()).then(function () {
         wait = MIN_WAIT;
+        st.unknown = false;
         if (st.state !== 'offline') emit({ state: 'synced', last_ok_at: new Date().toISOString() });
         else schedule(wait);
       }, function (e) {
+        st.unknown = isUnknown(e);
         emit({ state: online() ? 'error' : 'offline', last_error: String(e && e.message || e) });
         schedule(wait);
         wait = Math.min(MAX_WAIT, wait * 2);
