@@ -55,6 +55,7 @@ const { resolveUx, clampLanguage } = require('../../config/ux-strings');
 const { canSelfCoach } = require('../../config/role-features');
 const Caps = require('./caps');
 const { flagOn } = require('./flags');
+const SendRetry = require('./send-retry');
 const { shouldDeferNewClassroomAudio } = require('../coaching/coaching-inflight-guard');
 const { groupFor } = require('../coaching/ab-v10-arms');
 const { formatLessonDate } = require('../quiz/transcript-quiz-language');
@@ -504,7 +505,9 @@ async function send(row, { now = new Date() } = {}) {
   // Meta's message id, kept on the row (context.message_ids); the boolean the
   // send returns stays the delivery verdict.
   const messageIds = [];
-  const sendOpts = { onMessageId: (id) => messageIds.push(id) };
+  // The last send error, so an outage or a network miss gets another try (bd-ehz254.41, send-retry.js).
+  let sendError = null;
+  const sendOpts = { onMessageId: (id) => messageIds.push(id), onError: (e) => { sendError = e; } };
 
   // THE CLIP IS THE ASK'S HEADER. Sent as its own video message first, the clip
   // arrived AFTER the ask on a real phone: Meta fetches a linked video before it
@@ -539,6 +542,11 @@ async function send(row, { now = new Date() } = {}) {
   }
 
   const delivered = howto || await WhatsAppService.sendInteractiveButtons(to, { body, buttons }, sendOpts);
+  const retry = !delivered && SendRetry.nextTry(row, sendError, at);
+  if (retry) {
+    logEvent('lp_ask.retry', { nudgeId: row.id, userId, tries: retry.tries, code: retry.code });
+    throw SendRetry.retryError(`coaching ask: WhatsApp did not take it (${retry.code}); retry ${retry.tries}`, retry);
+  }
   if (!delivered) throw new Error('coaching ask buttons not delivered');
 
   logEvent('lp_ask.sent', {
