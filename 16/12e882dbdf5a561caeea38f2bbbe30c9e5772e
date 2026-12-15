@@ -1,1 +1,2 @@
 {"ts":"2026-12-15T14:05:07Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.12.1","sha":"1612e882dbdf","branch":"bd-zrdvmi.124-q600-sbx","user":""}
+{"ts":"2026-12-15T14:05:47Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.14.0, newer than this machine's engine 2.12.1","sha":"1612e882dbdf","branch":"bd-zrdvmi.124-q600-sbx","user":""}
