@@ -3297,3 +3297,18 @@ Feature: NIETE (ICT) Teacher Training
     But while the registry still names only "ict-quiz-practice-door", no child sees the door and nothing is recorded
     # ADDED 2026-12-01 (bd-ek4vxb.5.3): restart with a new test id and salt (ict-quiz-practice-door-r2:2026-12:v1)
     # because the first run broke the frozen plan. Unit: bot/tests/quiz/test-practice/door-seam.test.js, arm.test.js.
+
+  # Gilgit-Baltistan sees NIETE only (the operator, 15 Dec 2026: "for GB oxbridge and beaconhouse trainings should not be
+  # appearing. Only NIETE ones" and, asked about I-SAPS, "Yeah isaps as well"). A region rule, not a per-user flag:
+  # bot/shared/services/training/region-vendor-gate.rules.js, applied in gateTeacherScopes (the Flow catalogue and the portal
+  # lists), the certificates list and the coach school card. ICT is untouched; nothing is deleted.
+  # @unit-only: a GB number is not one of the mock lane's test accounts. Executed in tests/training/gb-hides-partner-*.test.js.
+  @training @config-gated @unit-only @wip @draft @P1 @T956
+  Scenario: A Gilgit-Baltistan teacher's training list is the NIETE levels only
+    Given I teach in Gilgit-Baltistan and my programmes also list Oxbridge, Beaconhouse and the Teacher Development Programme
+    When I open Training
+    Then I see the NIETE levels and no other provider
+    And my certificates list shows my NIETE certificates only
+    And my coach's school card lists my trainings the same way
+    And the progress and certificates I already earned with the other providers are still on file
+    And a teacher in an Islamabad sector sees the same providers as before
