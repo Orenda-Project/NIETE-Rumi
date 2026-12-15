@@ -2,3 +2,4 @@
 {"ts":"2026-12-15T10:08:57Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: training owe their Gherkin","sha":"5ec204c95760","branch":"HEAD","user":""}
 {"ts":"2026-12-15T10:08:58Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"5ec204c95760","branch":"HEAD","user":""}
 {"ts":"2026-12-15T10:49:59Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (5ec204c only adds an unwired detector module and its unit test; nothing calls it, so no quiz changes; the wiring commit 878c629 is covered by @T1258 in 1a6bdfa)","sha":"5ec204c95760","branch":"bd-6s5lsi-29268","user":""}
+{"ts":"2026-12-15T10:50:18Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"git-5ec204c95760","sha":"5ec204c95760","branch":"bd-6s5lsi-29268","user":""}
