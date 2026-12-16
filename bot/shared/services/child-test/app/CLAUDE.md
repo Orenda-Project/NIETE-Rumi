@@ -1,7 +1,7 @@
 # app — Coach-app API and app_settings switches for the self-administered assessment
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/child-test/app kg=91f96bb0305e gen=21af5820aaee overflow=104 rendered=2026-12-02 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/child-test/app kg=46ba01b712ad gen=eacf67381716 overflow=108 rendered=2026-12-16 kg.py=1.1.0 -->
 
 ## Entry points
 - `sa-api.service.js` — schools, day list, outcomes, battery, sessions for the portal
@@ -17,14 +17,14 @@ Full index: `CLAUDE.index.md`
 | `per-visit-switch.js` | (unmapped) |
 | `practice-only-switch.js` | Switch (child_test_practice_only): coaches off the pilot list get practice schools only; read by gate.isPracticeCoach |
 | `coach-last-word-switch.js` | Switch (sa_coach_last_word) enabling POST /sa/last-word-hint suggestions for coaches; read by sa-api.service |
-| … | 24 more → `CLAUDE.index.md` |
+| … | 26 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- `app-api.service.js` ← imported by `bot/shared/handlers/jugnu-command.js:126:4324bdc8` · `bot/shared/services/child-test/app/sa-api.service.js:77:83955dcf` (+1)
-- `mcq-switch.js` ← imported by `bot/shared/services/child-test/sa-store.js:221:a7228eb8` · `bot/shared/services/child-test/sa/score.js:130:55ca8896` (+1)
-- `coach-last-word-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:120:6ae06b45` · `bot/shared/services/child-test/app/sa-api.service.js:64:317cbf62`
-- `per-visit-switch.js` ← imported by `bot/shared/services/child-test/app/app-api.service.js:307:c74394e6` · `bot/shared/services/child-test/app/sa-api.service.js:61:7ef79205`
-- … 30 more → `CLAUDE.index.md`
+- `app-api.service.js` ← imported by `bot/shared/handlers/jugnu-command.js:126:4324bdc8` · `bot/shared/services/child-test/app/sa-api.service.js:82:83955dcf` (+1)
+- `mcq-switch.js` ← imported by `bot/shared/services/child-test/sa-store.js:222:a7228eb8` · `bot/shared/services/child-test/sa/score.js:130:55ca8896` (+1)
+- `coach-last-word-switch.js` ← imported by `bot/shared/services/child-test/sa/score.js:120:6ae06b45` · `bot/shared/services/child-test/app/sa-api.service.js:66:317cbf62`
+- `per-visit-switch.js` ← imported by `bot/shared/services/child-test/app/app-api.service.js:307:c74394e6` · `bot/shared/services/child-test/app/sa-api.service.js:63:7ef79205`
+- … 32 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Switches fail closed: only JSON true turns one on (rdf-switch.js:6)
@@ -33,7 +33,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/child-test/sa-per-visit.test.js` (app-api.service.js, per-visit-switch.js, sa-api.service.js)
 - `bot/tests/child-test/sa-practice-only.test.js` (app-api.service.js, practice-only-switch.js, sa-api.service.js)
-- … 55 more → `CLAUDE.index.md`
+- … 57 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/child-test/CLAUDE.md`?

@@ -9,6 +9,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `build-w3.js` | Builds the RDF auto and RDF manual W3 forms by picking items from the official banks (switch sa_rdf_w3_forms) |
 | `build.js` | Builds the self-administered battery bank and per-form runtime files from item-bank.v3 with source paths on every item |
 | `counts.js` | Round 8 switch sa_r8_counts: per-subsection practice trims and extra items for RDF forms |
+| `egra-comp.js` | (unmapped) |
 | `last-word-hint.js` | Aligns heard words to passage words to suggest the last word read (switch sa_coach_last_word); sa-api saLastWordHint |
 | `letter-lists.js` | (unmapped) |
 | `level.js` | (unmapped) |
@@ -25,15 +26,16 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 ## Who reads this (all, generated)
 - `build-w3.js` ← imported by `bot/shared/services/child-test/sa/build.js:20:4f7a86ac`
 - `build.js` ← imported by `bot/scripts/child-test/build-sa-bank.js:16:34f356b8`
-- `counts.js` ← imported by `dashboard/routes/sa-battery-switches.js:228:c975a915` · `bot/shared/services/child-test/sa/build-w3.js:22:6ce17fda` · `bot/shared/services/child-test/sa/score.js:248:84a91658`
-- `last-word-hint.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:75:048b2c5b`
-- `letter-lists.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:56:6533fa42` · `dashboard/routes/sa-engine.routes.js:42:bafb9454` · `bot/shared/services/child-test/sa/score.js:135:93095098`
-- `level.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:74:a093766f`
+- `counts.js` ← imported by `dashboard/routes/sa-battery-switches.js:271:c975a915` · `bot/shared/services/child-test/sa/build-w3.js:22:6ce17fda` · `bot/shared/services/child-test/sa/score.js:248:84a91658`
+- `egra-comp.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:79:70515903`
+- `last-word-hint.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:80:048b2c5b`
+- `letter-lists.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:58:6533fa42` · `dashboard/routes/sa-engine.routes.js:48:bafb9454` · `bot/shared/services/child-test/sa/score.js:135:93095098`
+- `level.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:78:a093766f`
 - `review-store.js` ← imported by `bot/shared/services/child-test/app/sa-review.service.js:37:2ae41dd9`
 - `reviewed-lines.js` ← imported by `bot/shared/services/child-test/sa/build.js:21:e282362f`
-- `score.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:780:dfafea0e` · `bot/whatsapp-bot.js:3107:1f15208c`
-- `scripts.js` ← imported by `dashboard/routes/sa-battery-switches.js:229:36bc0454` · `bot/shared/services/child-test/sa/build-w3.js:21:e8856283` · `bot/shared/services/child-test/sa/build.js:19:41b0657a` · `bot/shared/services/child-test/sa/letter-lists.js:28:257b7d5b`
-- `set-aside.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:76:e5ebbf41` · `bot/shared/services/child-test/app/sa-review.service.js:20:e5ebbf41` · `bot/shared/services/child-test/sa-store.js:289:2ca04ca8` · `bot/shared/services/child-test/sa/score.js:134:1d2f1506`
+- `score.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:819:dfafea0e` · `bot/whatsapp-bot.js:3118:1f15208c`
+- `scripts.js` ← imported by `dashboard/routes/sa-battery-switches.js:272:36bc0454` · `bot/shared/services/child-test/sa/build-w3.js:21:e8856283` · `bot/shared/services/child-test/sa/build.js:19:41b0657a` · `bot/shared/services/child-test/sa/letter-lists.js:31:257b7d5b`
+- `set-aside.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:81:e5ebbf41` · `bot/shared/services/child-test/app/sa-review.service.js:20:e5ebbf41` · `bot/shared/services/child-test/sa-store.js:290:2ca04ca8` · `bot/shared/services/child-test/sa/score.js:134:1d2f1506`
 - `ur-tashdeed.js` ← imported by `bot/scripts/child-test/record-sa-voice.js:99:46fcd804`
 - `voice-activity.js` ← imported by `bot/shared/services/child-test/sa/score.js:124:a25eddb9`
 - `voice-help.js` ← imported by `bot/shared/services/child-test/sa/score.js:126:8eaa2105`
@@ -55,11 +57,13 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `build-w3.js` ← `bot/tests/child-test/sa-rdf-w3.test.js` · `bot/tests/child-test/sa-w2-story-lines.test.js`
 - `build.js` ← `bot/tests/child-test/sa-bank-wording.test.js` · `bot/tests/child-test/sa-bank.test.js` · `bot/tests/child-test/sa-r28-bank.test.js` · `bot/tests/child-test/sa-rdf-w3.test.js` · `bot/tests/child-test/sa-reviewed-lines.test.js` · `bot/tests/child-test/sa-runtime.test.js` (+1: `python3 kg/kg.py who-reads bot/shared/services/child-test/sa/build.js`)
 - `counts.js` ← `bot/tests/child-test/sa-r28-bank.test.js` · `bot/tests/child-test/sa-r28-base-served.test.js` · `bot/tests/child-test/sa-r28-ceiling.test.js` · `bot/tests/child-test/sa-r28-words-prompt.test.js`
+- `egra-comp.js` ← `bot/tests/child-test/sa-r29-story-read-on.test.js`
 - `last-word-hint.js` ← `bot/tests/child-test/sa-last-word-hint.test.js`
+- `letter-lists.js` ← `bot/tests/child-test/sa-letter-lists-score.test.js`
 - `level.js` ← `bot/tests/child-test/sa-counts-served-form.test.js` · `bot/tests/child-test/sa-r20-level.test.js` · `bot/tests/child-test/sa-r28-base-served.test.js` · `bot/tests/child-test/sa-r28-ceiling.test.js` · `bot/tests/child-test/sa-r28-mcq-gate.test.js` · `bot/tests/child-test/sa-r28-mcq-of-all.test.js` (+1: `python3 kg/kg.py who-reads bot/shared/services/child-test/sa/level.js`)
 - `review-store.js` ← `bot/tests/child-test/sa-review-store.test.js`
 - `reviewed-lines.js` ← `bot/tests/child-test/sa-r10-lines.test.js` · `bot/tests/child-test/sa-rdf-w3.test.js` · `bot/tests/child-test/sa-reviewed-lines.test.js` · `bot/tests/child-test/sa-reviewer-answers.test.js` · `bot/tests/child-test/sa-reviewer-drafts.test.js`
-- `score.js` ← `bot/tests/child-test/sa-counts-served-form.test.js` · `bot/tests/child-test/sa-letter-lists-score.test.js` · `bot/tests/child-test/sa-r28-bank.test.js` · `bot/tests/child-test/sa-r28-base-served.test.js` · `bot/tests/child-test/sa-r28-ceiling-no-response.test.js` · `bot/tests/child-test/sa-r28-ceiling-words-prompt.test.js` (+26: `python3 kg/kg.py who-reads bot/shared/services/child-test/sa/score.js`)
+- `score.js` ← `bot/tests/child-test/sa-counts-served-form.test.js` · `bot/tests/child-test/sa-letter-lists-score.test.js` · `bot/tests/child-test/sa-r28-bank.test.js` · `bot/tests/child-test/sa-r28-base-served.test.js` · `bot/tests/child-test/sa-r28-ceiling-no-response.test.js` · `bot/tests/child-test/sa-r28-ceiling-words-prompt.test.js` (+27: `python3 kg/kg.py who-reads bot/shared/services/child-test/sa/score.js`)
 - `scripts.js` ← `bot/tests/child-test/sa-reading.test.js` · `bot/tests/child-test/sa-voice-sustained-sounds.test.js` · `dashboard/tests/sa-letter-lists.service.test.js` · `dashboard/tests/sa-r12-intro-once.service.test.js` · `dashboard/tests/sa-r13-oral-rule.service.test.js` · `dashboard/tests/sa-r13-whole-stop.service.test.js`
 - `set-aside.js` ← `bot/tests/child-test/sa-restart.test.js`
 - `ur-tashdeed.js` ← `bot/tests/child-test/record-sa-voice-v4.test.js` · `bot/tests/child-test/sa-voice-tashdeed.test.js`

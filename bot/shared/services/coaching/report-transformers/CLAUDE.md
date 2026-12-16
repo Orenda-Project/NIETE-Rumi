@@ -1,7 +1,7 @@
 # report-transformers — Per-framework transformers from analysis_data to the generic reportData
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/report-transformers kg=cba1ee92bd48 gen=3721421a53d5 overflow=26 rendered=2026-11-20 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/coaching/report-transformers kg=54429107eb8b gen=7edb3ee27267 overflow=28 rendered=2026-12-16 kg.py=1.1.0 -->
 
 ## Entry points
 - `report-transformer-dispatch.js` — picks the transformer, OECD fallback
@@ -19,7 +19,7 @@ Full index: `CLAUDE.index.md`
 | … | 4 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- `_shared.js` ← imported by `bot/shared/services/coaching/report-v2/hero-report.service.js:24:bcfdf58b` · `bot/shared/services/coaching/report-transformers/fico-report-transformer.js:26:67d49e41` (+5)
+- `_shared.js` ← imported by `bot/shared/services/coaching/report-v2/hero-report.service.js:24:bcfdf58b` · `bot/shared/services/coaching/report-transformers/fico-report-transformer.js:27:67d49e41` (+5)
 - `fico-report-transformer.js` ← imported by `bot/shared/services/coaching/report-transformers/report-transformer-dispatch.js:14:65440201`
 - `fico17-v6-report-transformer.js` ← imported by `bot/shared/services/coaching/report-transformers/report-transformer-dispatch.js:16:a680a2e6`
 - `hots-report-transformer.js` ← imported by `bot/shared/services/coaching/report-transformers/report-transformer-dispatch.js:12:490c950b`
@@ -32,7 +32,7 @@ _None found in code comments, tests or git log for this directory._
 ## Tests (generated)
 - `tests/coaching/report-transformers/coach-role-label-in-transformers.test.js` (fico-report-transformer.js, hots-report-transformer.js, mewaka-report-transformer.js, oecd-report-transformer.js, teach-report-transformer.js)
 - `tests/coaching/fico17-v6-hitl-report-evidence.test.js` (fico-report-transformer.js, fico17-v6-report-transformer.js)
-- … 17 more → `CLAUDE.index.md`
+- … 19 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/coaching/CLAUDE.md`?

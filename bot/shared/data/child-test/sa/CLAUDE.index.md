@@ -37,6 +37,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 ## Tests (all, generated)
 - `sa.coach.G1.A.ur.json` ← `dashboard/tests/sa-r8-passage-variant.service.test.js`
 - `sa.coach.G3.A.en.json` ← `dashboard/tests/sa-tester-fixes.service.test.js`
+- `sa.coach.G3.A.ur.json` ← `bot/tests/child-test/sa-r29-story-read-on.test.js`
 
 ## Related (all, generated)
 - docs: `bot/shared/data/child-test/CLAUDE.md`?

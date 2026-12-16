@@ -1,7 +1,7 @@
 # tts — Voice gateway for all voice notes: routing, providers, Ogg Opus and text prep
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/tts kg=1c472544681c gen=6d90e8841691 overflow=12 rendered=2026-11-20 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/tts kg=baeb3f678278 gen=94b9c8030d73 overflow=14 rendered=2026-12-16 kg.py=1.1.0 -->
 
 ## Entry points
 - `index.js` — synthesize, the one entry features call
@@ -28,6 +28,7 @@ Full index: `CLAUDE.index.md`
 <!-- read: map-read-niete-bot 2026-10-29 -->
 
 ## Tests (generated)
+- `tests/tts/no-openai-tts-v106-bd-lk7e3f.32.14.10.test.js` (index.js, routing.js)
 - `bot/tests/quiz/backfill-bank-quiz-audio.test.js` (index.js)
 - `bot/tests/quiz/one-voice-missing-keys.test.js` (index.js)
 - `bot/tests/quiz/web-quiz/challenge-clip-warm.test.js` (index.js)
@@ -37,8 +38,7 @@ Full index: `CLAUDE.index.md`
 - `bot/tests/quiz/web-quiz/web-quiz-challenge-story-voice.test.js` (index.js)
 - `bot/tests/quiz/web-quiz/web-quiz-challenge.test.js` (index.js)
 - `bot/tests/quiz/web-quiz/web-quiz-hint.test.js` (index.js)
-- `bot/tests/quiz/web-quiz/web-quiz-one-voice-elevenlabs.test.js` (index.js)
-- … 12 more → `CLAUDE.index.md`
+- … 14 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/CLAUDE.md`? · `docs/customization.md`?

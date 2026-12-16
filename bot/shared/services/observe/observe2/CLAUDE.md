@@ -1,7 +1,7 @@
 # observe2 — /observe2: FICO ICT live field form, checked moments, brief and indicator levels
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/observe/observe2 kg=c9570323725e gen=af7244acfeed overflow=130 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/observe/observe2 kg=0dc9faca277d gen=2068d3fd8bc1 overflow=131 rendered=2026-12-16 kg.py=1.1.0 -->
 
 ## Entry points
 - `start.js` — command to live form
@@ -16,12 +16,12 @@ Full index: `CLAUDE.index.md`
 | `strings.js` | Chat lines the observe2 coach reads, per language (en, ur), as data |
 | `fico17.js` | The 17 FICO ICT indicators in plain words, grouped into four lesson moments, for observe2 |
 | `moments.js` | One model call over the timestamped transcript returning moments the coach later checks (observe2) |
-| `rules.js` | Turns the coach's evidence into a level on each of the 17 FICO ICT indicators using workbook thresholds |
+| `analysis.js` | Writes the checked observe2 record into coaching_sessions.analysis_data in /observe's FICO shape |
 | … | 17 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `coaching_sessions` (written by `capture-link.js` (+1)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
-- column `coaching_sessions.user_id` (written by `capture-link.js`) ← read by `bot/shared/calls/call-context.repo.js:65:219f5683` · `bot/shared/calls/call-tools.repo.js:57:23fca46d` (+60)
+- table `coaching_sessions` (written by `capture-link.js` (+1)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+110)
+- column `coaching_sessions.user_id` (written by `capture-link.js`) ← read by `bot/shared/calls/call-context.repo.js:65:219f5683` · `bot/shared/calls/call-tools.repo.js:57:23fca46d` (+61)
 - column `coaching_sessions.status` (written by `moments.js`) ← read by `bot/shared/calls/call-context.repo.js:64:24fe63d9` · `bot/shared/calls/call-tools.repo.js:57:23fca46d` (+46)
 - … 39 more → `CLAUDE.index.md`
 
@@ -32,7 +32,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/observe2/moments-v3.test.js` (field-form.store.js, label-check.js, moment-types.js, moments.js, quote-check.js, rules.js, strings.js)
 - `tests/observe2/thinking.test.js` (analysis.js, brief.js, evidence-check.flow.js, fico17.js, field-form.flow.js, field-form.store.js, rules.js)
-- … 78 more → `CLAUDE.index.md`
+- … 79 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/observe/CLAUDE.md`?
