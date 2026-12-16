@@ -1802,8 +1802,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
 
   # Queue #472 (follow-up to bd-jphyet): the same focus line on the WhatsApp Flow's BRIEF screen as in the coach app. It goes in the
   # growth text, so the published Flow does not change. TDE enrolment first (skill name + enrolment day), the sd_focus setting only
-  # for a teacher who is not enrolled. Unit: bot/tests/observe/visit-brief-focus.test.js, visit-brief-flow-focus.test.js.
-  @e2e @config-gated @P2 @OBS77 @draft
+  # for a teacher who is not enrolled.
+  # Unit: bot/tests/observe/visit-brief-flow-focus.test.js and bot/tests/observe/visit-brief-focus.test.js — the mock lane emulates
+  # Flow screens rather than rendering them and needs a TDE-enrolled teacher on its own database, so the screen's fields and the
+  # source order are proved where they live: the handler's data exchange and the real TDE gate over a fake database.
+  @e2e @config-gated @unit-only @P2 @OBS164
   Scenario: The BRIEF screen for a teacher on the focus says "Working on <Skill> since <Date>" where the support line was
     Given the NIETE bot chat is open on a coach account
     And the teacher I pick is enrolled in the Teacher Development Engine with a live focus
