@@ -3,8 +3,10 @@
  * tde-tick-store.js — the Supabase side of the nightly TDE tick (queue #489). One method per read or write the service needs, so the
  * service is tested against an in-memory store with the same surface (tests/teacher-development/tick-fakes.js).
  *
- *   reads: app_settings (tde_live, tde_act), tde_engine_rules, the six config tables, tde_enrolments, tde_tick_snapshots,
+ *   reads: app_settings (tde_live, tde_act, tde_visits), tde_engine_rules, the six config tables, tde_enrolments, tde_tick_snapshots,
  *          coaching_sessions (a teacher's own FICO sessions, the T2 filter)
+ *   queue #490 adds: coaching_sessions (her newest HITL observation) and tde_visit_recommendations (her open ledger row, written by
+ *          visit-ledger.planLedger's plan: insert, update or close).
  *   writes (all upserts, so a re-run changes nothing): tde_tick_snapshots, tde_engine_events, and, only for a teacher who ACTS,
  *          tde_focus, tde_skill_readings, tde_skill_standing
  * Every table is keyed by config_version. Teachers are keyed by users.id; no name or phone is read or written here.
@@ -91,6 +93,30 @@ function supabaseStore(client = require('../../config/supabase'), { pageSize = P
         if (page.length < pageSize) break;
       }
       return reports.sort((a, b) => (Date.parse(a.report_at) - Date.parse(b.report_at)) || String(a.report_id).localeCompare(String(b.report_id)));
+    },
+
+    /** Queue #490: her newest HITL observation (any coach or principal) up to the tick time, or null. The same rows coach-v2 calls a visit. */
+    async lastHitl(teacherId, uptoIso) {
+      const rows = await must(table('coaching_sessions').select('id, created_at').eq('user_id', teacherId).eq('observation_type', 'leader_observation').not('status', 'in', '(failed,cancelled)').lte('created_at', uptoIso).order('created_at', { ascending: false }).limit(1), 'coaching_sessions read');
+      return rows && rows[0] ? { at: new Date(rows[0].created_at).toISOString(), session_id: rows[0].id } : null;
+    },
+
+    /** Her one open ledger row of this version, or null. */
+    async getOpenVisit(version, teacherId) {
+      const rows = await must(table('tde_visit_recommendations').select('*').eq('config_version', version).eq('teacher_id', teacherId).eq('status', 'open').limit(1), 'tde_visit_recommendations read');
+      return rows && rows[0] ? rows[0] : null;
+    },
+
+    /** Apply visit-ledger.planLedger's plan: close the row a HITL answered, then insert or update the open one. */
+    async applyVisitPlan(version, teacherId, plan) {
+      if (plan.close) {
+        const { id, ...patch } = plan.close;
+        await must(table('tde_visit_recommendations').update(patch).eq('id', id), 'tde_visit_recommendations close');
+      }
+      const w = plan.write;
+      if (!w) return;
+      if (w.op === 'insert') await must(table('tde_visit_recommendations').insert({ config_version: version, teacher_id: teacherId, ...w.row }), 'tde_visit_recommendations write');
+      else await must(table('tde_visit_recommendations').update(w.row).eq('id', w.id), 'tde_visit_recommendations write');
     },
 
     async saveTeacher(version, teacherId, out) {

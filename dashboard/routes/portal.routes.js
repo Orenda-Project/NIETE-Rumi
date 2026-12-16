@@ -2458,6 +2458,8 @@ router.get('/leader/teachers/search', requirePortalAuth, requireLeaderRole, asyn
  * before any query, so a malformed uuid never reaches pg as a cast error.
  * ------------------------------------------------------------------------- */
 const CoachV2 = require('../services/coach-v2.service');
+// queue #490 (TDE v2 part 2): the visit ledger's read side. Dark by default (app_settings tde_visits), per leader.
+const TdeVisitRecs = require('../services/tde-visit-recs.service');
 
 async function requireCoachV2(req, res, next) {
   const on = await isFlagEnabledForUser(supabase, PORTAL_COACH_V2_KEY, req.session && req.session.portalUserId);
@@ -2764,6 +2766,16 @@ router.get('/coach/pending', ...coachV2, async (req, res) => {
     logWithheld('pending', req, withheld);
     return res.json({ success: true, ...out });
   } catch (error) { return coachFail(res, 'pending', error); }
+});
+
+/**
+ * GET /api/portal/coach/visit-recs — queue #490: the visits the TDE recommended (the ledger rows of the teachers in HER patch: a coach's schools, a
+ * principal's school), each with its reason and due date, plus the order her teacher lists use. { on: false } for every leader the tde_visits switch
+ * does not show (the default): the app then keeps every list and order it had. Never an error: a failed read is { on: false } too.
+ */
+router.get('/coach/visit-recs', ...observerReads, async (req, res) => {
+  const out = await TdeVisitRecs.getVisitRecs(pgQuery, req.session.portalUserId, { today: coachToday(req), role: req.observerRole });
+  return res.json({ success: true, ...out });
 });
 
 /** GET /api/portal/coach/schedule?from=&to= — her visits in the range (default this week) and the overdue ones. */
