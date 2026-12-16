@@ -2,3 +2,4 @@
 {"ts":"2026-12-11T14:01:15Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.11.1","sha":"e5656330148c","branch":"bd-lk7e3f.32.12.2-staging-14010","user":"tariqtaleemabad"}
 {"ts":"2026-12-14T05:36:53Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.11.1","sha":"e5656330148c","branch":"bd-lk7e3f.32.12.2-staging-14010","user":"tariqtaleemabad"}
 {"ts":"2026-12-15T05:41:07Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.12.1","sha":"e5656330148c","branch":"bd-lk7e3f.32.12.2-staging-14010","user":"tariqtaleemabad"}
+{"ts":"2026-12-16T08:15:55Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=ci-copy engine=2.14.0","sha":"e5656330148c","branch":"bd-lk7e3f.32.12.2-staging-14010","user":"tariqtaleemabad"}
