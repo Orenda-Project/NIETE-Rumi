@@ -37,7 +37,7 @@ describe('tickTeacher: one teacher, one night', () => {
     expect(store.db.standings.size).toBe(0);
     const snap = store.db.snapshots.get(`${V}|${T1}|2026-10-12`);
     expect(snap.state.focus).toMatchObject({ skill: 'E' });
-    expect(snap).toMatchObject({ skill_code: 'E', dry_run: true });
+    expect(snap).toMatchObject({ skill_code: 'E', is_dry_run: true });
   });
 
   test('act on: events are real (dry_run false), tde_focus, readings and standings are written', async () => {

@@ -101,7 +101,7 @@ test('fetchReports: the T2 filter, paged, mapped to engine reports, cut at asOf'
 test('saveTeacher: one upsert per table, each on its own key; events carry the key columns; dry runs write no focus', async () => {
   const c = fakeClient({});
   const s = supabaseStore(c);
-  const base = { snapshot: { tick_date: '2026-10-12', skill_code: 'S1', state: {}, standings: [], dry_run: true, run_id: 'r' }, events: [{ event_type: 'focus_set', rule_key: 'focus.pick', skill_code: 'S1', event_at: '2026-10-12T00:00:00Z', dry_run: true, payload: {}, run_id: 'r', tick_date: '2026-10-12' }], focus: null, readings: [], standings: [] };
+  const base = { snapshot: { tick_date: '2026-10-12', skill_code: 'S1', state: {}, standings: [], is_dry_run: true, run_id: 'r' }, events: [{ event_type: 'focus_set', rule_key: 'focus.pick', skill_code: 'S1', event_at: '2026-10-12T00:00:00Z', dry_run: true, payload: {}, run_id: 'r', tick_date: '2026-10-12' }], focus: null, readings: [], standings: [] };
   await s.saveTeacher('live-1', T, base);
   expect(c.calls.map((q) => q.table)).toEqual(['tde_tick_snapshots', 'tde_engine_events']);
   expect(c.calls[0].onConflict).toBe('config_version,teacher_id,tick_date');
@@ -109,7 +109,7 @@ test('saveTeacher: one upsert per table, each on its own key; events carry the k
   expect(c.calls[1].rows[0]).toMatchObject({ config_version: 'live-1', teacher_id: T, skill_key: 'S1', dry_run: true });
 
   const c2 = fakeClient({});
-  await supabaseStore(c2).saveTeacher('live-1', T, { ...base, snapshot: { ...base.snapshot, dry_run: false }, focus: { skill_code: 'S1', level_at_start: 1, since: null, sessions_since: 0, return_queue: [], state: {}, run_id: 'r' }, readings: [{ session_id: 's1', skill_code: 'S1', source: 'dc', rubric: 'fico_v6', mean_level: 3, n_indicators: 1, read_at: 'x', run_id: 'r' }], standings: [{ skill_code: 'S1', avg_level: 3, level: 3, n_reports: 3, n_v6: 3, confidence: 0.6, computed_at: 'x', run_id: 'r' }] });
+  await supabaseStore(c2).saveTeacher('live-1', T, { ...base, snapshot: { ...base.snapshot, is_dry_run: false }, focus: { skill_code: 'S1', level_at_start: 1, since: null, sessions_since: 0, return_queue: [], state: {}, run_id: 'r' }, readings: [{ session_id: 's1', skill_code: 'S1', source: 'dc', rubric: 'fico_v6', mean_level: 3, n_indicators: 1, read_at: 'x', run_id: 'r' }], standings: [{ skill_code: 'S1', avg_level: 3, level: 3, n_reports: 3, n_v6: 3, confidence: 0.6, computed_at: 'x', run_id: 'r' }] });
   const byTable = Object.fromEntries(c2.calls.map((q) => [q.table, q.onConflict]));
   expect(byTable).toEqual({
     tde_tick_snapshots: 'config_version,teacher_id,tick_date',

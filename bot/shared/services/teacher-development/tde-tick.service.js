@@ -132,7 +132,7 @@ async function tickTeacher({ store, config, version, teacherId, now, act, runId,
   const standings = engine.standingsFromState(state, C);
 
   const out = {
-    snapshot: { tick_date: tickDate, skill_code: state.focus ? state.focus.skill : null, state, standings, dry_run: !act, run_id: runId },
+    snapshot: { tick_date: tickDate, skill_code: state.focus ? state.focus.skill : null, state, standings, is_dry_run: !act, run_id: runId },
     events: eventRows(events, { tickDate, act, runId }),
     focus: null,
     readings: [],
