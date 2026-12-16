@@ -1,0 +1,2472 @@
+{
+  "version": "v1",
+  "generated_by": "tde_build_config.py",
+  "skills": [
+    {
+      "code": "A",
+      "name_en": "Plan and frame the lesson",
+      "name_ur": null,
+      "description": "Before and around the teaching: the aim, the content, the plan.",
+      "rank": 2,
+      "parent_code": null,
+      "is_proposal": true
+    },
+    {
+      "code": "B",
+      "name_en": "Explain and model",
+      "name_ur": null,
+      "description": "Make the idea clear: explain, show, make it concrete, teach reading and number.",
+      "rank": 3,
+      "parent_code": null,
+      "is_proposal": true
+    },
+    {
+      "code": "C",
+      "name_en": "Ask, listen and respond",
+      "name_ur": null,
+      "description": "Questions, who answers, what you do with answers, children's own reasoning.",
+      "rank": 4,
+      "parent_code": null,
+      "is_proposal": true
+    },
+    {
+      "code": "D",
+      "name_en": "Practise and check",
+      "name_ur": null,
+      "description": "Children practise; the teacher finds out what they understood and acts.",
+      "rank": 5,
+      "parent_code": null,
+      "is_proposal": true
+    },
+    {
+      "code": "E",
+      "name_en": "Run a positive classroom",
+      "name_ur": null,
+      "description": "Routines, time, behaviour, warmth, children's ownership.",
+      "rank": 1,
+      "parent_code": null,
+      "is_proposal": true
+    },
+    {
+      "code": "F",
+      "name_en": "Reach every child",
+      "name_ur": null,
+      "description": "Levels, inclusion and language: every child can take part and progress.",
+      "rank": 6,
+      "parent_code": null,
+      "is_proposal": true
+    },
+    {
+      "code": "G",
+      "name_en": "Grow as a professional",
+      "name_ur": null,
+      "description": "Reflect, use feedback, learn with others, model values. Mostly not seen in a lesson.",
+      "rank": 7,
+      "parent_code": null,
+      "is_proposal": true
+    }
+  ],
+  "indicator_skill_map": [
+    {
+      "rubric": "fico_v6",
+      "indicator": "C1",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home C1 (C1.1, C1.5); level set by: dc"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "C2",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home C3 (C3.1, C3.2, C3.3); level set by: dc"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "C3",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home C2 (C2.3, C2.4); level set by: combined"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "C4",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home E4 (E4.1, E4.2, E4.3); level set by: dc"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "C5",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home E1 (E1.1, E1.3, E1.4); level set by: combined"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "C6",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home E3 (E3.2, E3.3); level set by: dc"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "C7",
+      "skill_code": "D",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home D3 (D3.1, D3.2, D3.3); level set by: combined"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "C8",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home B3 (B3.2, B3.3, B3.4); level set by: dc"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "D1",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home C4 (C4.1); level set by: dc"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "D2",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home C2 (C2.5); level set by: combined"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "D3",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home C4 (C4.2); level set by: combined"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "D4",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home E3 (E3.6); level set by: combined"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "D5",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home C4 (C4.4); level set by: dc"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "F1",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home A2 (A2.1, A2.4); level set by: dc"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "F2",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home A2 (A2.2, A2.3); level set by: dc"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "F3",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home B1 (B1.2, B1.6); level set by: dc"
+    },
+    {
+      "rubric": "fico_v6",
+      "indicator": "F4",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "H",
+      "note": "home B3 (B3.1); level set by: dc"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "A1",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home A1: Lesson objective (SLO)"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "A2",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home A1: Opening and prior learning"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "A3",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home A1: Closure and homework"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "B1",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home A2: Accuracy and command of content"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "B2",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home B1: Explaining why"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "B3",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home A2: Subject language"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "B4",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home B3: Links to real life and other subjects"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "B5",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home B3: Resources and technology"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "C1",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home C1: Quality of questions"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "C2",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home C3: Responding to wrong answers"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "C3",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home C2: Who gets to answer"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "C4",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home E4: Student voice and choice"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "C5",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home E1: Time and transitions"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "C6",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home E3: Respectful and safe climate"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "C7",
+      "skill_code": "D",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home D3: Pair and group work"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "C8",
+      "skill_code": "F",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home F1: Support for different learners"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "D1",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home C4: Students' reasoning"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "D2",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home C2: Breadth of participation"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "D3",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home C4: Students talking to each other"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "D4",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home C4: Students' own questions"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "E1",
+      "skill_code": "D",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home D4: Checking understanding during the lesson"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "E2",
+      "skill_code": "D",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home D4: Student learning check (5 students)"
+    },
+    {
+      "rubric": "fico_s_mh",
+      "indicator": "E3",
+      "skill_code": "D",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "home D5: Notebooks and written feedback"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "B1",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Instructional Clarity & Learning Objectives: learning objective"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "B2",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Lesson Structure & Sequence: lesson structure I/We/You"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "B3",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Activities & Tasks Alignment: activities aligned to the plan"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "B4",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Activation of Prior Knowledge: activate prior knowledge (A1.2)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "B5",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Meaningful & Real-World Connections: real-world links (B3.1)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "B6",
+      "skill_code": "F",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Differentiation / Catering to Learning Levels: differentiation"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "B7",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Use of Taleemabad Lesson Plan: uses the lesson plan"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "B8",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "L",
+      "note": "Use of Prescribed Resources: uses prescribed resources"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "B9",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Time on Task / Time on Learning: time on task (E1)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "B10",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Lesson Closure & Consolidation: closure (A1.4)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C1",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Quality Questioning (Bloom's Aligned): questioning"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C2",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Responsive Re-explanation & Adaptive Teaching: re-explanation after answers (C3)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C3",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Effective Feedback: feedback (C3)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C4",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Equitable Participation: equitable participation (C2)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C5",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Student Agency & Voice: student agency and voice (E4)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C6",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Classroom Management & Routines: routines"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C7",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Positive & Supportive Learning Environment: supportive climate (E3)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C8",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Modeling, Scaffolding & Problem-Solving: modelling and scaffolding (B2)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C9",
+      "skill_code": "D",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Collaborative Learning: collaborative learning (D3)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C10",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "L",
+      "note": "Integration of Taleemabad Technology: technology integration (B3.4)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C11",
+      "skill_code": "D",
+      "weight": 1.0,
+      "confidence": "L",
+      "note": "Self & Peer Assessment Facilitation: self and peer assessment (D4)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "C12",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "L",
+      "note": "Classroom Resources & Space for Collaboration: resources and space (E1)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "D1",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Active Participation Rate: participation rate (C2)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "D2",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Cognitive Engagement Level (Bloom's): cognitive engagement, reasoning (C4)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "D3",
+      "skill_code": "C",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Student-to-Student Interaction: student-to-student talk (C4.2)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "D4",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Student Confidence & Risk-Taking: confidence and risk-taking (E3)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "D5",
+      "skill_code": "E",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "On-Task Behavior During Independent Work: on-task behaviour (E1/E2)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "D6",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "L",
+      "note": "Student Use of Learning Materials: children use materials (B3)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "D7",
+      "skill_code": "F",
+      "weight": 1.0,
+      "confidence": "L",
+      "note": "Inclusivity of Engagement: inclusivity of engagement (F2)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "F1",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Content Accuracy: content accuracy (A2)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "F2",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Use of Academic Language: academic language (A2)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "F3",
+      "skill_code": "A",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Anticipation of Student Misconceptions: anticipates misconceptions (A2.4)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "F4",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "M",
+      "note": "Depth of Explanation: depth of explanation (B1)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "F5",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "L",
+      "note": "Subject-Specific Pedagogy: MATH: subject pedagogy maths (B5)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "F6",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "L",
+      "note": "Subject-Specific Pedagogy: SCIENCE: subject pedagogy science (B)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "F7",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "L",
+      "note": "Subject-Specific Pedagogy: LITERACY / LANGUAGE: subject pedagogy language (B4)"
+    },
+    {
+      "rubric": "fico_legacy",
+      "indicator": "F8",
+      "skill_code": "B",
+      "weight": 1.0,
+      "confidence": "L",
+      "note": "Cross-Curricular Connections: cross-curricular connections (B3)"
+    }
+  ],
+  "training_skill_map": [
+    {
+      "course_no": 1,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "H",
+      "note": "routines, rules, attention cues"
+    },
+    {
+      "course_no": 2,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "M",
+      "note": "inclusive classroom, diverse learners, child psychology"
+    },
+    {
+      "course_no": 2,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "M",
+      "note": "inclusive classroom, diverse learners, child psychology"
+    },
+    {
+      "course_no": 3,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "5-step lesson plan, group activities, drawing diagrams"
+    },
+    {
+      "course_no": 3,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "M",
+      "note": "5-step lesson plan, group activities, drawing diagrams"
+    },
+    {
+      "course_no": 3,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "M",
+      "note": "5-step lesson plan, group activities, drawing diagrams"
+    },
+    {
+      "course_no": 4,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "number sense, visual tools, basic operations, word problems"
+    },
+    {
+      "course_no": 4,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "number sense, visual tools, basic operations, word problems"
+    },
+    {
+      "course_no": 5,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "H",
+      "note": "phonics, blending and segmenting, phonological awareness"
+    },
+    {
+      "course_no": 6,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "Urdu sounds, vowel marks, word building, sentences"
+    },
+    {
+      "course_no": 6,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "Urdu sounds, vowel marks, word building, sentences"
+    },
+    {
+      "course_no": 7,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "H",
+      "note": "assessment tools, quick checks for understanding, positive verbal feedback"
+    },
+    {
+      "course_no": 7,
+      "skill_code": "C",
+      "is_home": false,
+      "confidence": "H",
+      "note": "assessment tools, quick checks for understanding, positive verbal feedback"
+    },
+    {
+      "course_no": 8,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "YouTube, finding resources online, simple slides"
+    },
+    {
+      "course_no": 8,
+      "skill_code": "G",
+      "is_home": false,
+      "confidence": "M",
+      "note": "YouTube, finding resources online, simple slides"
+    },
+    {
+      "course_no": 9,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "H",
+      "note": "reflective journaling, confidentiality, ethics and code of conduct"
+    },
+    {
+      "course_no": 10,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "H",
+      "note": "simple routines, SMART behaviour goals, behaviour chart"
+    },
+    {
+      "course_no": 11,
+      "skill_code": "C",
+      "is_home": true,
+      "confidence": "M",
+      "note": "5-step plan, Bloom, student-centred strategies, peer learning, open-ended questions"
+    },
+    {
+      "course_no": 11,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "5-step plan, Bloom, student-centred strategies, peer learning, open-ended questions"
+    },
+    {
+      "course_no": 11,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "M",
+      "note": "5-step plan, Bloom, student-centred strategies, peer learning, open-ended questions"
+    },
+    {
+      "course_no": 11,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "M",
+      "note": "5-step plan, Bloom, student-centred strategies, peer learning, open-ended questions"
+    },
+    {
+      "course_no": 12,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "H",
+      "note": "misconceptions in basic operations, fractions, estimation, measurement"
+    },
+    {
+      "course_no": 12,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "H",
+      "note": "misconceptions in basic operations, fractions, estimation, measurement"
+    },
+    {
+      "course_no": 13,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "phonic foundations, multi-literacy skills, grammar"
+    },
+    {
+      "course_no": 13,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "phonic foundations, multi-literacy skills, grammar"
+    },
+    {
+      "course_no": 14,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "Urdu compound words, gender, basic writing skills"
+    },
+    {
+      "course_no": 14,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "Urdu compound words, gender, basic writing skills"
+    },
+    {
+      "course_no": 15,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "H",
+      "note": "conceptual understanding, formative, diagnostic, summative assessment"
+    },
+    {
+      "course_no": 16,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "H",
+      "note": "small steps, differentiated assessments, Universal Design for Learning"
+    },
+    {
+      "course_no": 17,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "blended learning, Google Forms, digital checklist"
+    },
+    {
+      "course_no": 17,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "L",
+      "note": "blended learning, Google Forms, digital checklist"
+    },
+    {
+      "course_no": 18,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "H",
+      "note": "SMART goals, case story of one step at a time"
+    },
+    {
+      "course_no": 19,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "H",
+      "note": "restorative practices, positive reinforcement, expectations and goals"
+    },
+    {
+      "course_no": 20,
+      "skill_code": "C",
+      "is_home": true,
+      "confidence": "H",
+      "note": "project and inquiry learning, Socratic questioning, group projects, peer problem solving"
+    },
+    {
+      "course_no": 20,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "H",
+      "note": "project and inquiry learning, Socratic questioning, group projects, peer problem solving"
+    },
+    {
+      "course_no": 20,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "H",
+      "note": "project and inquiry learning, Socratic questioning, group projects, peer problem solving"
+    },
+    {
+      "course_no": 21,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "decimals, percentages, factors and multiples"
+    },
+    {
+      "course_no": 21,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "decimals, percentages, factors and multiples"
+    },
+    {
+      "course_no": 22,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "H",
+      "note": "sentence transformation, comprehension strategies, vocabulary instruction"
+    },
+    {
+      "course_no": 23,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "Urdu sentence types, dictionary use, paragraphs"
+    },
+    {
+      "course_no": 24,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "H",
+      "note": "assessments that matter, learning from student data, self-assessment"
+    },
+    {
+      "course_no": 25,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "H",
+      "note": "differentiated activities, learning stations"
+    },
+    {
+      "course_no": 26,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Google Drive, Canva, interactive tools"
+    },
+    {
+      "course_no": 26,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "L",
+      "note": "Google Drive, Canva, interactive tools"
+    },
+    {
+      "course_no": 27,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "M",
+      "note": "why teachers need a PLC, a school story"
+    },
+    {
+      "course_no": 28,
+      "skill_code": "C",
+      "is_home": true,
+      "confidence": "M",
+      "note": "project-based learning, interdisciplinary lessons, peer observation and conversation"
+    },
+    {
+      "course_no": 28,
+      "skill_code": "G",
+      "is_home": false,
+      "confidence": "M",
+      "note": "project-based learning, interdisciplinary lessons, peer observation and conversation"
+    },
+    {
+      "course_no": 28,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "project-based learning, interdisciplinary lessons, peer observation and conversation"
+    },
+    {
+      "course_no": 29,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "mentoring peers on concept-based maths lessons"
+    },
+    {
+      "course_no": 29,
+      "skill_code": "G",
+      "is_home": false,
+      "confidence": "M",
+      "note": "mentoring peers on concept-based maths lessons"
+    },
+    {
+      "course_no": 30,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "integrating phonics, fluency, comprehension, vocabulary; teaching grammar"
+    },
+    {
+      "course_no": 31,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Urdu writing accuracy and fluency"
+    },
+    {
+      "course_no": 32,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "M",
+      "note": "school-wide assessment design"
+    },
+    {
+      "course_no": 32,
+      "skill_code": "G",
+      "is_home": false,
+      "confidence": "M",
+      "note": "school-wide assessment design"
+    },
+    {
+      "course_no": 33,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "H",
+      "note": "differentiation in action, personalised learning journeys"
+    },
+    {
+      "course_no": 34,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Google Docs and Slides collaboration, school-wide"
+    },
+    {
+      "course_no": 35,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "M",
+      "note": "peer mentoring for positive behaviour and self-regulation"
+    },
+    {
+      "course_no": 35,
+      "skill_code": "G",
+      "is_home": false,
+      "confidence": "M",
+      "note": "peer mentoring for positive behaviour and self-regulation"
+    },
+    {
+      "course_no": 36,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "flipped classroom, leading workshops on digital tools"
+    },
+    {
+      "course_no": 37,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "L",
+      "note": "game-based teaching, learning and assessment (module titles are 'SESSION#n')"
+    },
+    {
+      "course_no": 37,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "L",
+      "note": "game-based teaching, learning and assessment (module titles are 'SESSION#n')"
+    },
+    {
+      "course_no": 38,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "AI literacy (teacher's own AI use); no classroom skill"
+    },
+    {
+      "course_no": 39,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "English teaching methods: grammar-translation, audio-lingual, direct, communicative"
+    },
+    {
+      "course_no": 39,
+      "skill_code": "F",
+      "is_home": false,
+      "confidence": "M",
+      "note": "English teaching methods: grammar-translation, audio-lingual, direct, communicative"
+    },
+    {
+      "course_no": 40,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "H",
+      "note": "three-stage reading approach, writing process"
+    },
+    {
+      "course_no": 41,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "listening, speaking and language use"
+    },
+    {
+      "course_no": 41,
+      "skill_code": "F",
+      "is_home": false,
+      "confidence": "M",
+      "note": "listening, speaking and language use"
+    },
+    {
+      "course_no": 42,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "H",
+      "note": "formative assessment and exit tickets in English"
+    },
+    {
+      "course_no": 43,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "AI literacy (teacher's own AI use)"
+    },
+    {
+      "course_no": 44,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "H",
+      "note": "from answers to thinking; characteristics of effective questioning"
+    },
+    {
+      "course_no": 44,
+      "skill_code": "C",
+      "is_home": false,
+      "confidence": "H",
+      "note": "from answers to thinking; characteristics of effective questioning"
+    },
+    {
+      "course_no": 45,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "H",
+      "note": "collaborative work, ground rules for discussion, mathematical discourse"
+    },
+    {
+      "course_no": 45,
+      "skill_code": "C",
+      "is_home": false,
+      "confidence": "H",
+      "note": "collaborative work, ground rules for discussion, mathematical discourse"
+    },
+    {
+      "course_no": 45,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "H",
+      "note": "collaborative work, ground rules for discussion, mathematical discourse"
+    },
+    {
+      "course_no": 46,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "number systems, number theory, rational numbers"
+    },
+    {
+      "course_no": 46,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "M",
+      "note": "number systems, number theory, rational numbers"
+    },
+    {
+      "course_no": 47,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "H",
+      "note": "formative assessment, exit tickets in maths"
+    },
+    {
+      "course_no": 48,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "AI literacy (teacher's own AI use)"
+    },
+    {
+      "course_no": 49,
+      "skill_code": "C",
+      "is_home": true,
+      "confidence": "H",
+      "note": "inquiry-based science: from guessing to evidence, guided inquiry"
+    },
+    {
+      "course_no": 50,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "misconceptions in science, science process skills, concept maps"
+    },
+    {
+      "course_no": 50,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "misconceptions in science, science process skills, concept maps"
+    },
+    {
+      "course_no": 51,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "H",
+      "note": "differentiation in science, one lesson three learners"
+    },
+    {
+      "course_no": 52,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "H",
+      "note": "assessment of conceptual understanding in science"
+    },
+    {
+      "course_no": 53,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "AI literacy (teacher's own AI use)"
+    },
+    {
+      "course_no": 54,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "L",
+      "note": "CS foundations, Bloom's question stems"
+    },
+    {
+      "course_no": 54,
+      "skill_code": "C",
+      "is_home": false,
+      "confidence": "L",
+      "note": "CS foundations, Bloom's question stems"
+    },
+    {
+      "course_no": 55,
+      "skill_code": "C",
+      "is_home": true,
+      "confidence": "L",
+      "note": "computational thinking, design thinking"
+    },
+    {
+      "course_no": 55,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "L",
+      "note": "computational thinking, design thinking"
+    },
+    {
+      "course_no": 56,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "L",
+      "note": "modern pedagogies in CS, flipped classroom"
+    },
+    {
+      "course_no": 56,
+      "skill_code": "F",
+      "is_home": false,
+      "confidence": "L",
+      "note": "modern pedagogies in CS, flipped classroom"
+    },
+    {
+      "course_no": 57,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "M",
+      "note": "assessment for learning in CS"
+    },
+    {
+      "course_no": 67,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Philosophical Foundations: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 68,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Affective Development: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 68,
+      "skill_code": "F",
+      "is_home": false,
+      "confidence": "L",
+      "note": "Affective Development: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 69,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Classroom Management: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 70,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Digital Literacy: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 71,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Assessment and Data Use: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 72,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Learner Development: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 73,
+      "skill_code": "C",
+      "is_home": true,
+      "confidence": "L",
+      "note": "21st Century Learning: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 73,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "L",
+      "note": "21st Century Learning: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 73,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "L",
+      "note": "21st Century Learning: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 74,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Instructional Design: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 75,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Teacher Leadership: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 76,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "introduction to literacy"
+    },
+    {
+      "course_no": 79,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "M",
+      "note": "character education level 1"
+    },
+    {
+      "course_no": 80,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "FLN foundations, teaching method, quick screener, sorting by level"
+    },
+    {
+      "course_no": 80,
+      "skill_code": "F",
+      "is_home": false,
+      "confidence": "M",
+      "note": "FLN foundations, teaching method, quick screener, sorting by level"
+    },
+    {
+      "course_no": 81,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "H",
+      "note": "lesson-plan structure, sections of a plan, ask-and-say format"
+    },
+    {
+      "course_no": 82,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "L",
+      "note": "early-years pace, morning meeting, emotions"
+    },
+    {
+      "course_no": 83,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "H",
+      "note": "phonemes and graphemes, English and Urdu phonics"
+    },
+    {
+      "course_no": 84,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "H",
+      "note": "managing a classroom, routines and transitions, colour-wheel chart"
+    },
+    {
+      "course_no": 85,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "L",
+      "note": "early-years language exposure, workbooks, social and emotional learning"
+    },
+    {
+      "course_no": 85,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "L",
+      "note": "early-years language exposure, workbooks, social and emotional learning"
+    },
+    {
+      "course_no": 86,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "preparing from a plan, choosing questions, managing time"
+    },
+    {
+      "course_no": 86,
+      "skill_code": "C",
+      "is_home": false,
+      "confidence": "M",
+      "note": "preparing from a plan, choosing questions, managing time"
+    },
+    {
+      "course_no": 86,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "M",
+      "note": "preparing from a plan, choosing questions, managing time"
+    },
+    {
+      "course_no": 87,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "L",
+      "note": "draw to learn"
+    },
+    {
+      "course_no": 88,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "early-years phonics: SATPIN, stories, sounds"
+    },
+    {
+      "course_no": 89,
+      "skill_code": "C",
+      "is_home": true,
+      "confidence": "H",
+      "note": "questioning techniques: asking questions, types of questions, acknowledging students"
+    },
+    {
+      "course_no": 90,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "L",
+      "note": "early-years FAQ: cards for activities, calming a child"
+    },
+    {
+      "course_no": 91,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "M",
+      "note": "greeting, motivating, role of a teacher, communicating with students"
+    },
+    {
+      "course_no": 91,
+      "skill_code": "F",
+      "is_home": false,
+      "confidence": "M",
+      "note": "greeting, motivating, role of a teacher, communicating with students"
+    },
+    {
+      "course_no": 92,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "H",
+      "note": "classroom rules, controlling noise, gestures"
+    },
+    {
+      "course_no": 93,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "M",
+      "note": "parents' concerns, why English is taught in Urdu"
+    },
+    {
+      "course_no": 93,
+      "skill_code": "F",
+      "is_home": false,
+      "confidence": "M",
+      "note": "parents' concerns, why English is taught in Urdu"
+    },
+    {
+      "course_no": 94,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "L",
+      "note": "digital classrooms: learning buddies, setting goals, differentiation, activity-based learning"
+    },
+    {
+      "course_no": 94,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "L",
+      "note": "digital classrooms: learning buddies, setting goals, differentiation, activity-based learning"
+    },
+    {
+      "course_no": 94,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "L",
+      "note": "digital classrooms: learning buddies, setting goals, differentiation, activity-based learning"
+    },
+    {
+      "course_no": 95,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "comparing and ordering numbers"
+    },
+    {
+      "course_no": 95,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "comparing and ordering numbers"
+    },
+    {
+      "course_no": 96,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "H",
+      "note": "word problems for the four operations"
+    },
+    {
+      "course_no": 97,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "H",
+      "note": "vowels, digraphs, pronunciation"
+    },
+    {
+      "course_no": 98,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "nouns, pronouns, adjectives"
+    },
+    {
+      "course_no": 98,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "M",
+      "note": "nouns, pronouns, adjectives"
+    },
+    {
+      "course_no": 99,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "summer learning: reinforcement and routines at home"
+    },
+    {
+      "course_no": 100,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "life sciences content"
+    },
+    {
+      "course_no": 101,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "physical sciences content"
+    },
+    {
+      "course_no": 102,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "M",
+      "note": "honesty, manners"
+    },
+    {
+      "course_no": 103,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "M",
+      "note": "citizenship"
+    },
+    {
+      "course_no": 104,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "L",
+      "note": "self and environment (social studies content)"
+    },
+    {
+      "course_no": 105,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "Urdu text types and demo lessons"
+    },
+    {
+      "course_no": 106,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "M",
+      "note": "character education level 2"
+    },
+    {
+      "course_no": 107,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "place value"
+    },
+    {
+      "course_no": 107,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "place value"
+    },
+    {
+      "course_no": 108,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "L",
+      "note": "early-years: new language, handwriting, keeping interest"
+    },
+    {
+      "course_no": 108,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "L",
+      "note": "early-years: new language, handwriting, keeping interest"
+    },
+    {
+      "course_no": 109,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "addition, subtraction, multiplication, division"
+    },
+    {
+      "course_no": 110,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "reading and writing in early years, for parents"
+    },
+    {
+      "course_no": 110,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "L",
+      "note": "reading and writing in early years, for parents"
+    },
+    {
+      "course_no": 111,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "H",
+      "note": "gradual release of responsibility (I do, we do, you do), teacher as facilitator, cooperative learning"
+    },
+    {
+      "course_no": 111,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "H",
+      "note": "gradual release of responsibility (I do, we do, you do), teacher as facilitator, cooperative learning"
+    },
+    {
+      "course_no": 112,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "M",
+      "note": "remediation, support for learners, learning buddies"
+    },
+    {
+      "course_no": 112,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "M",
+      "note": "remediation, support for learners, learning buddies"
+    },
+    {
+      "course_no": 113,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "fractions"
+    },
+    {
+      "course_no": 113,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "fractions"
+    },
+    {
+      "course_no": 114,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "M",
+      "note": "types of learners, VAK learning styles (ITTECF says learning styles are not supported by evidence)"
+    },
+    {
+      "course_no": 115,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "verbs and adverbs"
+    },
+    {
+      "course_no": 115,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "M",
+      "note": "verbs and adverbs"
+    },
+    {
+      "course_no": 116,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "H",
+      "note": "what are assessments, types, observational assessment"
+    },
+    {
+      "course_no": 117,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Sesame Street strategy: storytelling, teaching values"
+    },
+    {
+      "course_no": 117,
+      "skill_code": "G",
+      "is_home": false,
+      "confidence": "L",
+      "note": "Sesame Street strategy: storytelling, teaching values"
+    },
+    {
+      "course_no": 118,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "life sciences grade 4-5"
+    },
+    {
+      "course_no": 119,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "physical sciences grade 4-5"
+    },
+    {
+      "course_no": 120,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "cultural diversity of Pakistan"
+    },
+    {
+      "course_no": 120,
+      "skill_code": "F",
+      "is_home": false,
+      "confidence": "L",
+      "note": "cultural diversity of Pakistan"
+    },
+    {
+      "course_no": 121,
+      "skill_code": "C",
+      "is_home": true,
+      "confidence": "H",
+      "note": "Bloom's taxonomy: when and why; remember to create"
+    },
+    {
+      "course_no": 122,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "character education level 3: strategies, classroom management"
+    },
+    {
+      "course_no": 122,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "L",
+      "note": "character education level 3: strategies, classroom management"
+    },
+    {
+      "course_no": 123,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "L",
+      "note": "building relationships (early years)"
+    },
+    {
+      "course_no": 124,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "fractions, decimals, percentage"
+    },
+    {
+      "course_no": 124,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "fractions, decimals, percentage"
+    },
+    {
+      "course_no": 125,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "number sequencing"
+    },
+    {
+      "course_no": 126,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "symmetry, angles"
+    },
+    {
+      "course_no": 126,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "symmetry, angles"
+    },
+    {
+      "course_no": 127,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "length, mass, capacity, time"
+    },
+    {
+      "course_no": 127,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "length, mass, capacity, time"
+    },
+    {
+      "course_no": 128,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "teachers' own beliefs, round-table method, Finland"
+    },
+    {
+      "course_no": 128,
+      "skill_code": "C",
+      "is_home": false,
+      "confidence": "L",
+      "note": "teachers' own beliefs, round-table method, Finland"
+    },
+    {
+      "course_no": 129,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "lines, angles, quadrilaterals, triangles"
+    },
+    {
+      "course_no": 129,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "lines, angles, quadrilaterals, triangles"
+    },
+    {
+      "course_no": 130,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "clock time, conversions, area"
+    },
+    {
+      "course_no": 130,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "clock time, conversions, area"
+    },
+    {
+      "course_no": 131,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "M",
+      "note": "mind maps, think-pair-share (pair talk is C2.4)"
+    },
+    {
+      "course_no": 131,
+      "skill_code": "C",
+      "is_home": false,
+      "confidence": "M",
+      "note": "mind maps, think-pair-share (pair talk is C2.4)"
+    },
+    {
+      "course_no": 131,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "M",
+      "note": "mind maps, think-pair-share (pair talk is C2.4)"
+    },
+    {
+      "course_no": 132,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "M",
+      "note": "graphs, average, ratio"
+    },
+    {
+      "course_no": 132,
+      "skill_code": "A",
+      "is_home": false,
+      "confidence": "M",
+      "note": "graphs, average, ratio"
+    },
+    {
+      "course_no": 133,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "M",
+      "note": "student-centred learning, Finland modules"
+    },
+    {
+      "course_no": 133,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "M",
+      "note": "student-centred learning, Finland modules"
+    },
+    {
+      "course_no": 133,
+      "skill_code": "C",
+      "is_home": false,
+      "confidence": "M",
+      "note": "student-centred learning, Finland modules"
+    },
+    {
+      "course_no": 134,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "M",
+      "note": "positive classroom culture, think-pair-share (pair talk is C2.4)"
+    },
+    {
+      "course_no": 134,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "M",
+      "note": "positive classroom culture, think-pair-share (pair talk is C2.4)"
+    },
+    {
+      "course_no": 134,
+      "skill_code": "C",
+      "is_home": false,
+      "confidence": "M",
+      "note": "positive classroom culture, think-pair-share (pair talk is C2.4)"
+    },
+    {
+      "course_no": 135,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "M",
+      "note": "student-centred strategies and activities"
+    },
+    {
+      "course_no": 135,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "M",
+      "note": "student-centred strategies and activities"
+    },
+    {
+      "course_no": 136,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "M",
+      "note": "four-corners and other student-centred activities"
+    },
+    {
+      "course_no": 136,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "M",
+      "note": "four-corners and other student-centred activities"
+    },
+    {
+      "course_no": 137,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "prepositions, syllables, homophones"
+    },
+    {
+      "course_no": 137,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "M",
+      "note": "prepositions, syllables, homophones"
+    },
+    {
+      "course_no": 138,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "sentence structure, subject-verb agreement"
+    },
+    {
+      "course_no": 138,
+      "skill_code": "B",
+      "is_home": false,
+      "confidence": "M",
+      "note": "sentence structure, subject-verb agreement"
+    },
+    {
+      "course_no": 139,
+      "skill_code": "B",
+      "is_home": true,
+      "confidence": "H",
+      "note": "echo reading and choral reading as fluency strategies, guided reading"
+    },
+    {
+      "course_no": 140,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "earth and space sciences"
+    },
+    {
+      "course_no": 141,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "M",
+      "note": "science in personal and social perspectives"
+    },
+    {
+      "course_no": 142,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Philosophical Foundations: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 143,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Affective Development: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 143,
+      "skill_code": "F",
+      "is_home": false,
+      "confidence": "L",
+      "note": "Affective Development: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 144,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Classroom Management: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 145,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Digital Literacy: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 146,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Assessment and Data Use: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 147,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Learner Development: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 148,
+      "skill_code": "C",
+      "is_home": true,
+      "confidence": "L",
+      "note": "21st Century Learning: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 148,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "L",
+      "note": "21st Century Learning: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 148,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "L",
+      "note": "21st Century Learning: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 149,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Instructional Design: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 150,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Teacher Leadership: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 151,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Philosophical Foundations: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 152,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Affective Development: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 152,
+      "skill_code": "F",
+      "is_home": false,
+      "confidence": "L",
+      "note": "Affective Development: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 153,
+      "skill_code": "E",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Classroom Management: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 154,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Digital Literacy: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 155,
+      "skill_code": "D",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Assessment and Data Use: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 156,
+      "skill_code": "F",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Learner Development: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 157,
+      "skill_code": "C",
+      "is_home": true,
+      "confidence": "L",
+      "note": "21st Century Learning: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 157,
+      "skill_code": "D",
+      "is_home": false,
+      "confidence": "L",
+      "note": "21st Century Learning: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 157,
+      "skill_code": "E",
+      "is_home": false,
+      "confidence": "L",
+      "note": "21st Century Learning: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 158,
+      "skill_code": "A",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Instructional Design: only the course title is stored ('Unit NNN' placeholders)"
+    },
+    {
+      "course_no": 159,
+      "skill_code": "G",
+      "is_home": true,
+      "confidence": "L",
+      "note": "Teacher Leadership: only the course title is stored ('Unit NNN' placeholders)"
+    }
+  ],
+  "training_out_of_scope": [
+    {
+      "course_no": 77,
+      "reason": "OUT: how to find early-years subjects on the LMS (platform how-to)"
+    },
+    {
+      "course_no": 78,
+      "reason": "OUT: one module titled 'Excellence in Teaching', content unknown"
+    }
+  ],
+  "level_bands": [
+    {
+      "level": 1,
+      "name_en": "Focus area",
+      "lower_bound": null,
+      "lower_inclusive": false,
+      "upper_bound": 2.0,
+      "upper_inclusive": false,
+      "note": "average < 2"
+    },
+    {
+      "level": 2,
+      "name_en": "Developing",
+      "lower_bound": 2.0,
+      "lower_inclusive": true,
+      "upper_bound": 3.0,
+      "upper_inclusive": true,
+      "note": "2 <= average <= 3"
+    },
+    {
+      "level": 3,
+      "name_en": "Strong",
+      "lower_bound": 3.0,
+      "lower_inclusive": false,
+      "upper_bound": null,
+      "upper_inclusive": false,
+      "note": "average > 3"
+    }
+  ],
+  "source_weights": [
+    {
+      "source": "dc",
+      "weight": 1.0,
+      "counted": true,
+      "note": "AI coaching (Digital Coach) FICO levels"
+    },
+    {
+      "source": "hitl",
+      "weight": 1.0,
+      "counted": true,
+      "note": "coach observation (leader_observation sessions, /observe forms) FICO levels"
+    },
+    {
+      "source": "training",
+      "weight": 0.0,
+      "counted": false,
+      "note": "training progress: recorded, not counted in v1 (operator to decide)"
+    }
+  ],
+  "engine_rules": [
+    {
+      "rule_key": "standing.window_reports",
+      "value": 5,
+      "description": "A standing averages the teacher's last N FICO reports (DC + HITL) per skill."
+    },
+    {
+      "rule_key": "standing.min_reports_to_act",
+      "value": 3,
+      "description": "The engine only picks a focus for a teacher with at least this many reports (standing confidence = n / window)."
+    },
+    {
+      "rule_key": "standing.confidence_full_at",
+      "value": 5,
+      "description": "Confidence is 1.0 at this many reports."
+    },
+    {
+      "rule_key": "standing.min_indicators_per_reading",
+      "value": 1,
+      "description": "A report gives a skill a reading only if it scored at least this many mapped indicators (N/A and not-observed levels are skipped)."
+    },
+    {
+      "rule_key": "standing.level1_policy",
+      "value": "count",
+      "description": "FICO level 1 can mean Not Observed. 'count' scores it as 1, 'skip' drops it. v1 counts it; T2 reports how often it occurs so the operator can decide."
+    },
+    {
+      "rule_key": "focus.pick",
+      "value": "lowest_level_then_rank",
+      "description": "Pick the skill with the lowest level; rank (hierarchy) breaks ties."
+    },
+    {
+      "rule_key": "focus.candidate_max_level",
+      "value": 2,
+      "description": "Only skills at this level or lower are picked; a teacher with every skill at 3 has no focus."
+    },
+    {
+      "rule_key": "focus.no_data_skills_never_picked",
+      "value": true,
+      "description": "A skill with no reading is shown as no data and never picked."
+    },
+    {
+      "rule_key": "hold.rise_bands",
+      "value": 1,
+      "description": "The focus skill has cleared once its level is this many bands above its level when focus began."
+    },
+    {
+      "rule_key": "hold.sessions_after_rise",
+      "value": 2,
+      "description": "No switch until the focus skill held the rise for this many more reports."
+    },
+    {
+      "rule_key": "hold.min_days_on_focus",
+      "value": 7,
+      "description": "No switch before this many days on the focus skill."
+    },
+    {
+      "rule_key": "regression.queue_cleared_skill_drop",
+      "value": true,
+      "description": "A cleared skill that falls back a band is queued and taken after the current focus clears."
+    },
+    {
+      "rule_key": "regression.min_drop_bands",
+      "value": 1,
+      "description": "How far below its cleared level a skill must fall to be queued."
+    },
+    {
+      "rule_key": "stuck.days_without_rise",
+      "value": 30,
+      "description": "Stuck if the focus skill has not risen in this many days..."
+    },
+    {
+      "rule_key": "stuck.ai_coachings_without_rise",
+      "value": 3,
+      "description": "...or after this many AI coachings (DC reports) with no band rise. Either one fires."
+    },
+    {
+      "rule_key": "stuck.action",
+      "value": "escalate_coach",
+      "description": "Event written when stuck (dry run only: the coach is resolved, never contacted)."
+    },
+    {
+      "rule_key": "stuck.repeat_after_days",
+      "value": 30,
+      "description": "Do not write another escalation for the same teacher and skill within this many days."
+    },
+    {
+      "rule_key": "nudge.after_sessions_without_rise",
+      "value": 1,
+      "description": "After this many reports on the focus skill with no band rise, suggest a mapped training."
+    },
+    {
+      "rule_key": "nudge.action",
+      "value": "nudge_training",
+      "description": "Event written for a training nudge (dry run only)."
+    },
+    {
+      "rule_key": "nudge.max_per_skill",
+      "value": 2,
+      "description": "At most this many nudges per teacher per focus skill."
+    },
+    {
+      "rule_key": "nudge.track_review",
+      "value": true,
+      "description": "Re-view is read from training progress after the nudge date (read-only)."
+    },
+    {
+      "rule_key": "events.dry_run",
+      "value": true,
+      "description": "Hard rule in v1: events are logged, never sent. The table also has a CHECK (dry_run)."
+    }
+  ],
+  "row_counts": {
+    "tde_config_versions": 1,
+    "tde_skills": 7,
+    "tde_indicator_skill_map": 77,
+    "tde_training_skill_map": 228,
+    "tde_level_bands": 3,
+    "tde_source_weights": 3,
+    "tde_engine_rules": 22,
+    "_indicators_by_rubric": {
+      "fico_v6": 17,
+      "fico_s_mh": 23,
+      "fico_legacy": 37
+    },
+    "_training_courses_mapped": 148,
+    "_training_out_of_scope": 2
+  }
+}
