@@ -1,1 +1,5 @@
 {"ts":"2026-12-16T12:15:29Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.14.0","sha":"d2f73f7a6445","branch":"bd-tuv2vc-23161","user":"Amena Ahmed"}
+{"ts":"2026-12-16T12:15:38Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"d2f73f7a6445","branch":"bd-tuv2vc-23161","user":"Amena Ahmed"}
+{"ts":"2026-12-16T12:15:48Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"d2f73f7a6445","branch":"bd-tuv2vc-23161","user":"Amena Ahmed"}
+{"ts":"2026-12-16T12:15:59Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=portal-smoke spec_sync=true","sha":"d2f73f7a6445","branch":"bd-tuv2vc-23161","user":"Amena Ahmed"}
+{"ts":"2026-12-16T12:16:19Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: portal-smoke owe their Gherkin","sha":"d2f73f7a6445","branch":"bd-tuv2vc-23161","user":"Amena Ahmed"}
