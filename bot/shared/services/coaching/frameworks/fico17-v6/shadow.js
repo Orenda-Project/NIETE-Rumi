@@ -140,12 +140,16 @@ async function scoreV6(transcript, metadata, quality = assessQuality(transcript,
   if (check.repaired) logToFile('[fico17-v6 shadow] evidence time repaired from its quote', { coachingSessionId: meta.coachingSessionId, repaired: check.repaired });
   for (const w of check.warnings) logToFile(`[fico17-v6 shadow] ${w}`, { coachingSessionId: meta.coachingSessionId }, 'warn');
   const scored = fw.computeScores(analysis, false, transcript);
+  // The lesson's topic, when the read gives one (operator 16 Dec: "topic should be part of v6"): text only, never a reason
+  // to fail the read. No model call fills it in when it is missing.
+  const topic = typeof fw.topicOf === 'function' ? fw.topicOf(analysis && analysis.topic) : null;
   return {
     status: 'ok',
     ...stampNow(),
     ...(fw.starredMode ? { prompt_version: fw.promptVersion, starred: scored.starred } : {}),
     ...(fw.dc11 ? { prompt_version: fw.promptVersion, indicator_set: fw.indicatorSet } : {}),
     levels: scored.levels,
+    ...(topic ? { topic } : {}),
     ...(scored.combined_evidence ? { combined_evidence: scored.combined_evidence } : {}),
     transcript_quality,
     scores: { ...scored.scores, overall_max_possible: fw.maxMarks },
@@ -238,6 +242,8 @@ function teacherFacing(blob, v3Analysis, transcript) {
   const fw = require('../fico17-v6-framework');
   const base = {};
   for (const k of LESSON_FACTS) if (v3Analysis && v3Analysis[k] !== undefined) base[k] = v3Analysis[k];
+  // The v6 read's own topic, unless a linked plan (or a V3 analysis, when one was made) already named it.
+  if (base.topic === undefined && blob.topic) base.topic = blob.topic;
   // Queue #282: a blob scored on the 11 only becomes a report analysis with the 11 rows only (no row, no evidence and no
   // student-turn count for the six), stamped indicator_set 'dc11'.
   if (blob.indicator_set === fw.DC11_SET) {
@@ -254,6 +260,21 @@ function teacherFacing(blob, v3Analysis, transcript) {
   const copy = JSON.parse(JSON.stringify({ levels: blob.levels, combined_evidence: blob.combined_evidence || {} }));
   const a = fw.computeScores({ ...base, ...copy }, false, transcript);
   return { ...a, framework: v6.RUBRIC_KEY, rubric: v6.RUBRIC_KEY, transcript_quality: blob.transcript_quality || null };
+}
+
+/**
+ * The lesson facts a v6-only report carries when no V3 analysis was made (teacherFacing's second argument):
+ *   has_lesson_plan  whether a plan is linked to the recording (what V3 stamped from the same row)
+ *   topic            the linked plan's topic, when it has one (the v6 read's own topic fills it otherwise)
+ *   subject          the teacher's own class pick only (subject_resolution, source 'teacher'): never a plan's, a
+ *                    download's or a model's reading; blank when she gave none
+ */
+function lessonFactsOf(session, subjectResolution) {
+  const plan = session && session.lesson_plan_structured;
+  const facts = { has_lesson_plan: !!plan };
+  if (plan && typeof plan.topic === 'string' && plan.topic.trim()) facts.topic = plan.topic.trim();
+  if (subjectResolution && subjectResolution.source === 'teacher' && subjectResolution.code) facts.subject = subjectResolution.code;
+  return facts;
 }
 
 /**
@@ -301,4 +322,4 @@ async function storeLate(task, stored, sessionId, opts = {}) {
   return { started: true, ...res };
 }
 
-module.exports = { GRACE_MS, V6_GRACE_MS, modeFor, shadowMetadata, scoreV6, start, settle, graceFor, teacherFacing, notOkError, patch, storeLate };
+module.exports = { GRACE_MS, V6_GRACE_MS, modeFor, shadowMetadata, scoreV6, start, settle, graceFor, teacherFacing, lessonFactsOf, notOkError, patch, storeLate };
