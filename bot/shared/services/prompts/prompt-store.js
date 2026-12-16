@@ -204,6 +204,24 @@ async function resolveTemplate(key, who = {}, now = Date.now()) {
   }
 }
 
+/**
+ * Builds a prompt from the stored template when the caller is on a stored source and the template renders, else from the code's.
+ * `build(promptBody)` gets the stored body, or null for the code template, and returns the prompt text. Never throws on the
+ * store's account: a stored body that will not render (a slot with no value) is logged and the code template is used.
+ * @returns {Promise<{ prompt: string, source: null | { key, version, label, sha8 } }>}
+ */
+async function buildWithStore(key, who, build) {
+  const stored = await resolveTemplate(key, who);
+  if (stored) {
+    try {
+      return { prompt: build(stored.body), source: { key, version: stored.version, label: stored.label, sha8: stored.sha256.slice(0, 8) } };
+    } catch (err) {
+      logToFile('prompt-store: the stored template would not render — using the code template', { key, version: stored.version, error: err.message }, 'warn');
+    }
+  }
+  return { prompt: build(null), source: null };
+}
+
 // ─── Writing (the seed script and the Workbench) ─────────────────────────────────────────────────────────────
 
 const AGENT_NAME = /^(agent|claude|bot|worker|godfather|queue|ai)\b/i;
@@ -262,6 +280,6 @@ function _resetCache() {
 }
 
 module.exports = {
-  KEYS, SOURCES, LABELS, SOURCE_KEY, sha256, sourceFor, applyToScorer, resolveTemplate, scorerKeys,
+  KEYS, SOURCES, LABELS, SOURCE_KEY, sha256, sourceFor, applyToScorer, resolveTemplate, buildWithStore, scorerKeys,
   insertVersion, setLabel, listVersions, history, _resetCache,
 };
