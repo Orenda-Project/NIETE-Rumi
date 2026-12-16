@@ -158,10 +158,9 @@ describe("fico_dc_rubric 'v6': the DC report is built from the v6 analysis", () 
     expect(data.indicator_set).toBe('dc11');
   });
 
-  test('V3 is kept whole beside it, and the raw v6 read is still stored', async () => {
+  test('no V3 copy is kept (V3 is not run: operator 16 Dec), and the raw v6 read is still stored', async () => {
     const { data } = await runWith('v6');
-    expect(data.v3_fico.framework).toBe('fico');
-    expect(Object.keys(data.v3_fico)).toEqual(expect.arrayContaining(['domains', 'scores', 'focus_area', 'executive_summary']));
+    expect(data.v3_fico).toBeUndefined();
     const raw = (data.dc || data.shadow).fico17_v6;
     expect(raw.status).toBe('ok');
     expect(raw.mode).toBe('v6');
@@ -169,10 +168,10 @@ describe("fico_dc_rubric 'v6': the DC report is built from the v6 analysis", () 
     for (const k of ['subject_resolution', 'photo_mode']) expect(data[k]).toBeDefined();
   });
 
-  test("lesson facts carry over from V3; V3's own coaching keys (focus_area, its summary) do not", async () => {
+  // Operator 16 Dec: v6 is self-sufficient. Topic comes from the v6 read (or the linked plan), subject from her own pick;
+  // the full contract is in bd-ss99is-v3-removed.test.js.
+  test("lesson facts come from the row and the v6 read, not V3; V3's own coaching keys do not exist", async () => {
     const { data } = await runWith('v6');
-    expect(data.topic).toBe('Halves');
-    expect(data.subject).toBe('maths');
     expect(data.has_lesson_plan).toBe(false);
     expect(data.focus_area).toBeUndefined();
     expect(data.executive_summary).toBeUndefined();
@@ -202,7 +201,7 @@ describe("fico_dc_rubric 'v6': the DC report is built from the v6 analysis", () 
       const { data, patch } = await runWith(mode);
       expect(patch.framework).toBe('fico17_v6');
       expect(data.framework).toBe('fico17_v6');
-      expect(data.v3_fico).toBeDefined();
+      expect(data.v3_fico).toBeUndefined();
     }
   });
 });

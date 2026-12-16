@@ -143,7 +143,7 @@ describe('DC rubric switch on the self-recording pipeline (bd-zjj69d: the switch
     // operator 14 Nov ~01:10 ("Yes", Qurat's DC report on v6): the report's analysis is v6; fico17-v6-dc-report-on-v6.test.js
     expect(on.framework).toBe('fico17_v6');
     expect(on.scores.rubric).toBe('fico17_v6');
-    expect(on.v3_fico).toBeDefined();
+    expect(on.v3_fico).toBeUndefined(); // V3 is not run beside v6 any more
     // the v6 call never carries the classroom photos
     expect(v6Calls()[0][1].photo).toBeUndefined();
   });
