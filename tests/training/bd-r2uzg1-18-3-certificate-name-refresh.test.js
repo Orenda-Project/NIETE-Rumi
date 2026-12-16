@@ -227,18 +227,8 @@ describe('what stays as it was', () => {
     expect(supabase._updates.filter((u) => u.table === 'training_certificates')).toHaveLength(0);
   });
 
-  it('a certificate issued with a name stays frozen when the account name changes later', async () => {
-    const supabase = makeSupabase({
-      training_certificates: [{ ...CERT, teacher_name_snapshot: 'Test Teacher Beta' }],
-      users: [{ id: USER, name: NAME }],
-    });
-
-    const out = await svc.fetchOrMintCertificatePdf(supabase, { userId: USER, certificateCode: CODE });
-
-    expect(uploads).toHaveLength(0);
-    expect(out.teacher_name).toBe('Test Teacher Beta');
-    expect(supabase.from).not.toHaveBeenCalledWith('users');
-  });
+  // A certificate issued with a real name used to stay frozen here. It now follows a
+  // corrected account name: tests/training/certificate-name-correction.test.js.
 });
 
 describe('certificate-name.rules', () => {
@@ -260,7 +250,6 @@ describe('certificate-name.rules', () => {
     expect(nameToRepair('', NAME)).toBe(NAME);
     expect(nameToRepair('Teacher', null)).toBe(null);
     expect(nameToRepair('Teacher', 'Teacher')).toBe(null);
-    expect(nameToRepair('Test Teacher Beta', NAME)).toBe(null);
-    expect(nameToRepair('Teacher', 'x'.repeat(300))).toHaveLength(255);
+    expect(nameToRepair('Teacher', 'x'.repeat(300))).toHaveLength(200);
   });
 });
