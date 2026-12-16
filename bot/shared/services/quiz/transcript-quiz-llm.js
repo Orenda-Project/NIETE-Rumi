@@ -97,6 +97,32 @@ function regionRefusedBy(err) {
 /** One retry. The call is idempotent; it costs a second call only when the first was unusable. */
 const MAX_ATTEMPTS = 2;
 
+/**
+ * bd-ehz254.44 — THE SUPPLIER ITSELF IS DOWN: a 5xx, or the connection dropped. The client's fallback
+ * model cannot help here when it sits on the same supplier (quiz.transcript's does, by design), so on
+ * 15 Dec a 502 lasting under a minute failed four quizzes in the same second. A 4xx is ours, a timeout
+ * already spent the SDK's retry budget, and an empty/cut-off/bad-JSON reply has its own retry above.
+ */
+function isSupplierOutage(err) {
+  if (!err) return false;
+  const status = err.status != null ? err.status : err.statusCode;
+  if (status === 500 || status === 502 || status === 503 || status === 504) return true;
+  return status == null && err.name === 'APIConnectionError';
+}
+
+/** The wait before the one retry; QUIZ_OUTAGE_WAIT_MS (0 = off), read per call. Default 30 s. */
+function outageWaitMs() {
+  const raw = String(process.env.QUIZ_OUTAGE_WAIT_MS == null ? '' : process.env.QUIZ_OUTAGE_WAIT_MS).trim();
+  if (raw === '') return 30000;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.min(n, 120000) : 30000;
+}
+
+/** Separate so a test can skip the real wait. */
+function outageWait(ms) {
+  return new Promise((resolve) => { setTimeout(resolve, ms); });
+}
+
 async function completeJsonOnce({
   prompt, maxTokens, label, model: modelOverride = null, job = null, avoidProvider = null,
 }) {
@@ -190,9 +216,29 @@ async function completeJsonOnce({
  * @param {string} [args.model]     a model id for THIS call instead of TRANSCRIPT_QUIZ_MODEL
  * @param {string} [args.job]       the model-registry job the call is billed and failed over as
  *                                  (default `quiz.transcript`)
+ * @param {boolean} [args.waitOnOutage] wait once and ask again when the supplier is down
+ *                                  (bd-ehz254.44). Only for calls made inside a queue job: the
+ *                                  wait is QUIZ_OUTAGE_WAIT_MS, and a page or Flow cannot hold that.
  * @returns {Promise<{json:object, model:string, costUsd:number|null, latencyMs:number, usage:object}>}
  */
-async function completeJson({
+async function completeJson(args) {
+  try {
+    return await completeJsonRetrying(args);
+  } catch (err) {
+    const ms = outageWaitMs();
+    if (!(args && args.waitOnOutage) || ms <= 0 || !isSupplierOutage(err)) throw err;
+    const label = args.label || 'transcript_quiz';
+    logToFile(`⏳ ${label}: the AI supplier is down — waiting ${Math.round(ms / 1000)}s, then asking once more`, {
+      status: err.status != null ? err.status : null, error: String(err.message || '').slice(0, 300),
+    }, 'warn');
+    await module.exports.outageWait(ms);
+    const out = await completeJsonRetrying(args);
+    logToFile(`✅ ${label}: usable reply after waiting out the supplier outage`, { model: out.model });
+    return out;
+  }
+}
+
+async function completeJsonRetrying({
   prompt, maxTokens = 16000, label = 'transcript_quiz', model = null, job = null,
 }) {
   let spent = null;
@@ -223,4 +269,5 @@ async function completeJson({
 
 module.exports = {
   completeJson, modelId, directModelFor, extractJson, DEFAULT_MODEL, REASONING_RE, MAX_ATTEMPTS,
+  isSupplierOutage, outageWait,
 };

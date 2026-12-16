@@ -291,7 +291,7 @@ async function run({ session, user = null }) {
     },
     lpHint,
   });
-  const { json, model, costUsd, latencyMs } = await completeJson({ prompt, label: 'transcript_quiz.digest' });
+  const { json, model, costUsd, latencyMs } = await completeJson({ prompt, label: 'transcript_quiz.digest', waitOnOutage: true });
   const digest = normaliseDigest(json, { storedSubject });
   const { grade, source } = resolveGrade({ user, lpHint, digest });
   // bd-chz35n.26: the FLN plan behind a Grades 1-2 lesson, for the evals only — after the prompt, never in it.
