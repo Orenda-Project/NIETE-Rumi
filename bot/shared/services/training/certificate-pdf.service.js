@@ -909,12 +909,12 @@ async function accountNameForCertificate(supabase, row) {
     const repaired = nameToRepair(row.teacher_name_snapshot, accountName);
     // The guard (certificate-name.rules.js) left a certificate alone because the
     // account name is unrelated to the one printed. Log it so someone can look:
-    // the number may belong to a different person now. Ids only, never the names.
+    // the number may belong to a different person now. The certificate code only, never a name or phone.
     if (!repaired && !isPlaceholderTeacherName(accountName)
         && !isPlaceholderTeacherName(row.teacher_name_snapshot)
         && namesAreUnrelated(row.teacher_name_snapshot, accountName)) {
       logToFile('⚠️  cert_name_not_corrected — account name unrelated to the certificate, left as issued', {
-        event: 'cert_name_not_corrected', certificateCode: row.certificate_code, userId: row.user_id,
+        event: 'cert_name_not_corrected', certificateCode: row.certificate_code,
       });
     }
     return repaired;
