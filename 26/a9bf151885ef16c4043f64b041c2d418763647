@@ -1,0 +1,3 @@
+{"ts":"2026-12-16T16:34:56Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,observe spec_sync=true","sha":"26a9bf151885","branch":"bd-ehz254.42-37372","user":"Amena Ahmed"}
+{"ts":"2026-12-16T16:35:12Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,observe spec_sync=true","sha":"26a9bf151885","branch":"bd-ehz254.42-37372","user":"Amena Ahmed"}
+{"ts":"2026-12-16T16:35:17Z","hook":"commit-e2e","event":"driver-missing","switch":"","detail":"not driven: a new scenario has no driver (lesson-plan,observe)","sha":"26a9bf151885","branch":"bd-ehz254.42-37372","user":"Amena Ahmed"}
