@@ -3,3 +3,4 @@
 {"ts":"2026-12-15T14:07:10Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.12.1 in: impact.py hook_notes.py","sha":"49d1bbdaff49","branch":"bd-zrdvmi.124-q600-stg","user":""}
 {"ts":"2026-12-15T14:07:30Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.12.1 in: impact.py hook_notes.py","sha":"49d1bbdaff49","branch":"bd-zrdvmi.124-q600-stg","user":""}
 {"ts":"2026-12-16T03:33:58Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.12.1","sha":"49d1bbdaff49","branch":"bd-zrdvmi.124-q600-stg","user":""}
+{"ts":"2026-12-16T03:33:58Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.12.1","sha":"49d1bbdaff49","branch":"bd-zrdvmi.124-q600-stg","user":""}
