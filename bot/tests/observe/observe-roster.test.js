@@ -17,6 +17,7 @@ function mockMakeChain(table) {
   const chain = { _table: table };
   for (const m of ['select', 'eq', 'neq', 'not', 'order']) chain[m] = jest.fn(() => chain);
   chain.single = mockSingle;
+  chain.maybeSingle = mockSingle;   // bd-k8nwp5: the roster reads preferences from the row by id
   chain.limit = jest.fn().mockResolvedValue({ data: mockDb.past, error: null });
   chain.update = jest.fn((patch) => {
     if (table === 'users') {
@@ -52,6 +53,7 @@ beforeEach(() => {
 describe('getRoster', () => {
   test('reads the explicit roster when present — no history query, no write', async () => {
     const u = FO();
+    mockDb.user = u;   // bd-k8nwp5: the roster reads the stored row by id, so the fixture lives in the mock database
     u.preferences.observe_teachers = [{ name: 'Bi. Zainabu', phone: '255712345678' }];
     const r = await getRoster(u);
     expect(r).toEqual([{ name: 'Bi. Zainabu', phone: '255712345678' }]);
@@ -78,6 +80,7 @@ describe('getRoster', () => {
 describe('upsertTeacher', () => {
   test('new teacher goes to the FRONT of the roster', async () => {
     const u = FO();
+    mockDb.user = u;   // bd-k8nwp5: the roster reads the stored row by id, so the fixture lives in the mock database
     u.preferences.observe_teachers = [{ name: 'Mw. Neema', phone: '255755000111' }];
     const r = await upsertTeacher(u, { name: 'Bi. Zainabu', phone: '255712345678' });
     expect(r[0]).toEqual({ name: 'Bi. Zainabu', phone: '255712345678' });
@@ -86,6 +89,7 @@ describe('upsertTeacher', () => {
 
   test('same phone → name updates and moves to front (this IS the rename path)', async () => {
     const u = FO();
+    mockDb.user = u;   // bd-k8nwp5: the roster reads the stored row by id, so the fixture lives in the mock database
     u.preferences.observe_teachers = [
       { name: 'Mw. Neema', phone: '255755000111' },
       { name: 'Zainabu M.', phone: '255712345678' },
@@ -97,6 +101,7 @@ describe('upsertTeacher', () => {
 
   test('roster is capped — the oldest falls off, never unbounded growth', async () => {
     const u = FO();
+    mockDb.user = u;   // bd-k8nwp5: the roster reads the stored row by id, so the fixture lives in the mock database
     u.preferences.observe_teachers = Array.from({ length: ROSTER_CAP }, (_, i) =>
       ({ name: `T${i}`, phone: `25570000${String(1000 + i)}` }));
     const r = await upsertTeacher(u, { name: 'Newest', phone: '255799999999' });
@@ -109,6 +114,7 @@ describe('upsertTeacher', () => {
 describe('removeTeacher', () => {
   test('removes by phone and persists', async () => {
     const u = FO();
+    mockDb.user = u;   // bd-k8nwp5: the roster reads the stored row by id, so the fixture lives in the mock database
     u.preferences.observe_teachers = [
       { name: 'Bi. Zainabu', phone: '255712345678' },
       { name: 'Mw. Neema', phone: '255755000111' },
@@ -120,6 +126,7 @@ describe('removeTeacher', () => {
 
   test('removing an unknown phone is a harmless no-op', async () => {
     const u = FO();
+    mockDb.user = u;   // bd-k8nwp5: the roster reads the stored row by id, so the fixture lives in the mock database
     u.preferences.observe_teachers = [{ name: 'Mw. Neema', phone: '255755000111' }];
     const r = await removeTeacher(u, '255700000000');
     expect(r).toHaveLength(1);
