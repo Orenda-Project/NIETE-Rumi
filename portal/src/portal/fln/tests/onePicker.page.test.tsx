@@ -77,6 +77,34 @@ describe("New lesson plan — FLN in the one picker", () => {
     page("/portal/teacher/lessons/new?open=1");
     expect(await screen.findByRole("dialog")).toBeTruthy();
   });
+  // bd-4b0l9b.5 — Mon 14 Dec on prod, fewer teachers reached an FLN list once FLN moved into the picker: lead with it.
+  it("switch on: Grade 2's tray lists the three FLN subjects first, then the usual subjects", async () => {
+    cfg.features = { lpFlnPicker: true };
+    page();
+    fireEvent.click(await screen.findByRole("button", { name: /grade and subject/i }));
+    fireEvent.click((await screen.findAllByRole("radio", { name: /Grade 2/ }))[0]); // the grade, not "Grade 2 · English"
+    const dlg = screen.getByRole("dialog");
+    await within(dlg).findByRole("link", { name: new RegExp(EN.subject.num) });
+    const cells = Array.from(dlg.querySelectorAll("section a, section button")).map((el) => el.getAttribute("aria-label") ?? el.textContent ?? "");
+    expect(cells[0]).toMatch(new RegExp(EN.subject["rh-en"]));
+    expect(cells[2]).toMatch(new RegExp(EN.subject.num));
+    expect(cells[3]).toMatch(/English/);
+  });
+  it("switch on, ?open=1 (the Lessons home card): opens on her lowest Grade 1–5 with FLN ready, no grade tap", async () => {
+    cfg.features = { lpFlnPicker: true };
+    page("/portal/teacher/lessons/new?open=1");
+    const dlg = await screen.findByRole("dialog");
+    const rh = await within(dlg).findByRole("link", { name: new RegExp(EN.subject["rh-en"]) });
+    expect(rh.getAttribute("href")).toBe("/portal/fln/list/rh-en?grade=2");
+  });
+  it("switch off, ?open=1: the tray opens as today, on no grade", async () => {
+    cfg.features = {};
+    page("/portal/teacher/lessons/new?open=1");
+    const dlg = await screen.findByRole("dialog");
+    await new Promise((r) => setTimeout(r, 50));
+    expect(within(dlg).queryAllByRole("link")).toHaveLength(0);
+    expect(within(dlg).getByRole("radio", { name: /Grade 2/ }).getAttribute("aria-checked")).toBe("false");
+  });
   it("switch off: the band under the picker, as today", async () => {
     cfg.features = {};
     page();
