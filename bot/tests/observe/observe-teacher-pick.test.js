@@ -32,6 +32,7 @@ function mockMakeChain() {
   const chain = {};
   for (const m of ['select', 'eq', 'neq', 'not', 'order']) chain[m] = jest.fn(() => chain);
   chain.single = mockSingle;
+  chain.maybeSingle = mockSingle;   // bd-k8nwp5: the roster reads preferences from the row by id
   chain.limit = jest.fn().mockResolvedValue({ data: mockDb.past, error: null });
   chain.update = mockUpdate;
   return chain;
