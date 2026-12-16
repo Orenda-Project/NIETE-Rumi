@@ -24,9 +24,10 @@ import { BookedRow } from "../../coach/flow/BookedRow";
 import { groupBooked, oldestFirst, waitedDays } from "../../coach/flow/model";
 import { trackFlow } from "../../coach/flow/track";
 import { SchoolHomeCard } from "./SchoolHomeCard";
-import { PRINCIPAL_MY_OBSERVATIONS, PRINCIPAL_OBSERVE_ROUTES, PRINCIPAL_PICK, principalObservationPath, principalBookedTo } from "./observe";
+import { PRINCIPAL_MY_OBSERVATIONS, PRINCIPAL_OBSERVE_ROUTES, PRINCIPAL_PICK, principalObservationPath, principalBookedTo, principalNewVisitPath } from "./observe";
 import { useKeptItems } from "../../coach/observe/keptRecording";
 import { KeptRows } from "../../coach/observe/KeptRows";
+import { VisitRecsCard } from "../../coach/visits/VisitRecsCard";
 import { useKeepUnlinked } from "../../coach/observe/useKeepUnlinked";
 import { COACH_TRAINING } from "../../coach/coachTraining/copy";
 import { PRINCIPAL_TRAINING_PATH } from "../../coach/coachTraining/audience";
@@ -118,7 +119,7 @@ export function PrincipalFocus() {
     );
   }
   if (!body && !keptCard) return null;
-  return <div data-testid="focus-card" className="mt-1 flex flex-col gap-2.5">{keptCard}{body}</div>;
+  return <div data-testid="focus-card" className="mt-1 flex flex-col gap-2.5">{keptCard}{/* queue #490 (TDE v2 part 2): the visits the TDE recommended, only for a leader the tde_visits switch shows */}<VisitRecsCard linkFor={(r) => principalNewVisitPath(r.teacherExtId)} />{body}</div>;
 }
 
 /**

@@ -23,6 +23,10 @@
  *   on {"on": true, "teachers": [users.id, ...]}: the listed teachers act: events are real, tde_focus / readings / standings written.
  *     No "teachers" key = every enrolled teacher; an empty list = nobody.
  * The tick sends nothing to anyone, in either mode (v1 rule). Reading tde_focus on the teacher's report is a later part.
+ *
+ * Queue #490 (part 2): for a teacher the app_settings switch tde_visits covers (default OFF), the tick also decides whether she needs a HITL visit and why
+ * (visit-need.js) and keeps her one open row in tde_visit_recommendations (visit-ledger.js): independent of tde_act. After the run, a dark WhatsApp coach
+ * notice step (tde-visit-notice.service.js) runs only while the ledger is on; its own switch is off and it needs an approved template name.
  */
 const { logToFile } = require('../../utils/logger');
 const { logEvent, generateCorrelationId, runWithCorrelation } = require('../../utils/structured-logger');
@@ -30,6 +34,9 @@ const { pktDate, pktHour, pktMinute } = require('../nudges/pkt-time');
 const engine = require('./engine');
 const standing = require('./standing');
 const { eventRows } = require('./tick-rows');
+const { decideVisit } = require('./visit-need');
+const { planLedger } = require('./visit-ledger');
+const { parseVisits, VISITS_KEY } = require('./visit-switch');
 
 const LIVE_KEY = 'tde_live';
 const ACT_KEY = 'tde_act';
@@ -69,11 +76,24 @@ function isDue(now, slot) {
 }
 
 /**
+ * Queue #490: does she need a HITL visit tonight, and why? Only for a teacher the tde_visits switch covers; independent of tde_act (the ledger is its
+ * own surface: the coach and principal list, not a change to what a teacher sees). Decides, then applies the plan to her one open ledger row.
+ */
+async function keepVisitLedger({ store, C, version, teacherId, events, state, standings, asOf, tickDate, runId }) {
+  const lastHitl = await store.lastHitl(teacherId, asOf);
+  const decision = decideVisit(C, { events, state, standings, lastHitlAt: lastHitl ? lastHitl.at : null, now: asOf });
+  const open = await store.getOpenVisit(version, teacherId);
+  const plan = planLedger({ open, decision, lastHitl, tickDate, runId, now: asOf });
+  await store.applyVisitPlan(version, teacherId, plan);
+  return { opened: plan.write && plan.write.op === 'insert' ? 1 : 0, closed: plan.close ? 1 : 0 };
+}
+
+/**
  * One teacher, one night. `config` is the engine config of the live version, `now` the tick instant. Writes through `store`
  * (see tde-tick-store.js). Idempotent: the state it starts from is the snapshot of an EARLIER date, so running it again the
  * same night reads the same reports, reaches the same decisions and upserts the same rows.
  */
-async function tickTeacher({ store, config, version, teacherId, now, act, runId, historySince }) {
+async function tickTeacher({ store, config, version, teacherId, now, act, runId, historySince, visits = parseVisits(null) }) {
   const C = engine.prepareConfig(config);
   const asOf = now.toISOString();
   const tickDate = pktDate(now);
@@ -136,10 +156,11 @@ async function tickTeacher({ store, config, version, teacherId, now, act, runId,
     out.standings = standings.map((s) => ({ ...s, computed_at: asOf, run_id: runId }));
   }
   await store.saveTeacher(version, teacherId, out);
-  return { teacher_id: teacherId, acted: !!act, reports: stepped.length, events: out.events, focus: state.focus ? state.focus.skill : null };
+  const visit = visits.coversTeacher(teacherId) ? await keepVisitLedger({ store, C, version, teacherId, events, state, standings, asOf, tickDate, runId }) : null;
+  return { teacher_id: teacherId, acted: !!act, reports: stepped.length, events: out.events, focus: state.focus ? state.focus.skill : null, visit };
 }
 
-async function tick({ now, redis, store, sleep, batchSize, pauseMs }) {
+async function tick({ now, redis, store, sleep, batchSize, pauseMs, notify }) {
   let version;
   try {
     version = liveVersion(await store.getSetting(LIVE_KEY));
@@ -164,7 +185,7 @@ async function tick({ now, redis, store, sleep, batchSize, pauseMs }) {
   if (await redis.get(runMarkerKey(date))) return { outcome: 'done_already' };
 
   const started = Date.now();
-  let config; let roster; let act;
+  let config; let roster; let act; let visits = parseVisits(null);
   try {
     config = await store.loadConfig(version);
     if (!config) return { outcome: 'off', reason: 'no_config' };
@@ -175,18 +196,25 @@ async function tick({ now, redis, store, sleep, batchSize, pauseMs }) {
     return { outcome: 'read_failed' };
   }
 
+  try {
+    visits = parseVisits(await store.getSetting(VISITS_KEY)); // the visit ledger is its own switch; a failed read leaves it off, the tick still runs
+  } catch (err) {
+    logToFile('⚠️ TDE tick: the tde_visits switch could not be read — no visit ledger tonight', { error: err && err.message }, 'warn');
+  }
+
   const runId = `tde-tick-${date}`;
   const ids = [...new Set(roster.map((r) => r && r.teacher_id).filter(Boolean))];
-  let batches = 0; let failed = 0; let acted = 0; let eventCount = 0; let reportCount = 0;
+  let batches = 0; let failed = 0; let acted = 0; let eventCount = 0; let reportCount = 0; const visitCount = { opened: 0, closed: 0 };
   for (let i = 0; i < ids.length; i += batchSize) {
     if (i > 0) await sleep(pauseMs);
     batches += 1;
     for (const teacherId of ids.slice(i, i + batchSize)) {
       try {
-        const out = await tickTeacher({ store, config, version, teacherId, now, act: act.actsFor(teacherId), runId });
+        const out = await tickTeacher({ store, config, version, teacherId, now, act: act.actsFor(teacherId), runId, visits });
         if (out.acted) acted += 1;
         eventCount += out.events.length;
         reportCount += out.reports;
+        if (out.visit) { visitCount.opened += out.visit.opened; visitCount.closed += out.visit.closed; }
       } catch (err) {
         failed += 1;
         logToFile('⚠️ TDE tick: a teacher failed — the rest still run', { error: err && err.message }, 'warn');
@@ -198,10 +226,22 @@ async function tick({ now, redis, store, sleep, batchSize, pauseMs }) {
     await redis.set(runMarkerKey(date), now.toISOString(), MARKER_TTL_SECONDS);
     outcome = 'ran';
   }
-  const summary = { outcome, version, teachers: ids.length, batches, failed, acted, events: eventCount, reports: reportCount, ms: Date.now() - started };
+  // queue #490: the dark WhatsApp notice to coaches. Only while the visit ledger is on; it has its own switch (off) and needs an approved template name.
+  let notice = null;
+  if (visits.on && notify) {
+    try { notice = (await notify({ now })).outcome; } catch (err) { logToFile('⚠️ TDE tick: the visit notice step failed (non-blocking)', { error: err && err.message }, 'warn'); }
+  }
+  const summary = { outcome, version, teachers: ids.length, batches, failed, acted, events: eventCount, reports: reportCount, visits: visitCount, ...(notice ? { notice } : {}), ms: Date.now() - started };
   logEvent(`tde_tick.run.${outcome}`, summary);
   return summary;
 }
+
+/** The dark coach notice (tde-visit-notice.service.js): its own switch is off, and with no approved template named it sends nothing. */
+const defaultNotify = ({ now }) => require('./tde-visit-notice.service').sendNotices({
+  store: require('./tde-visit-notice-store').supabaseNoticeStore(),
+  send: (phone, template, code, components) => require('../whatsapp.service').sendTemplate(phone, template, code, components),
+  now,
+});
 
 /** @param {{ now?: Date, redis?: object, store?: object, sleep?: Function, batchSize?: number, pauseMs?: number }} deps all injectable. Never throws. */
 async function run(deps = {}) {
@@ -212,10 +252,11 @@ async function run(deps = {}) {
     sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }),
     batchSize = BATCH_SIZE,
     pauseMs = PAUSE_MS,
+    notify = defaultNotify,
   } = deps;
   return runWithCorrelation(generateCorrelationId(), async () => {
     try {
-      return await tick({ now, redis, store, sleep, batchSize, pauseMs });
+      return await tick({ now, redis, store, sleep, batchSize, pauseMs, notify });
     } catch (err) {
       logToFile('❌ TDE tick: the run stopped', { error: err && err.message }, 'error');
       return { outcome: 'error' };

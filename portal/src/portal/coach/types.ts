@@ -125,6 +125,26 @@ export type ReportsData = {
   all: { total: number; page: number; pageSize: number; items: CoachReport[] };
 };
 
+/** Queue #490 (TDE v2 part 2) — why the TDE recommended a visit. */
+export type VisitReason = "escalate_coach" | "severe_slip" | "inactive" | "new_focus" | "no_hitl" | "low_confidence";
+
+/** One visit the TDE recommended: a row of the visit ledger, for a teacher in HER patch. */
+export type VisitRec = {
+  id: string;
+  teacherExtId: string;
+  name: string;
+  schoolName: string | null;
+  schoolExtId: string | null;
+  reason: VisitReason;
+  reasons: VisitReason[];
+  dueOn: string;
+  openedOn: string;
+  overdue: boolean;
+};
+
+/** GET /coach/visit-recs: `{ on: false }` for every leader the tde_visits switch does not show (the app then keeps its old lists and order). */
+export type VisitRecs = { on: false } | { on: true; rows: VisitRec[]; order: string[]; mode: string };
+
 export type PeopleData = { teachers: CoachTeacher[]; schools: CoachSchool[] };
 export type SchoolData = { school: CoachSchool; teachers: CoachTeacher[] };
 
