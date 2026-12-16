@@ -21,7 +21,7 @@ const MAX_CANVAS_PIXELS = 4_000_000;
 export const RETRY_CANVAS_PIXELS = 2_000_000;
 
 type ViewportLike = { width: number; height: number; convertToViewportRectangle?: (r: number[]) => number[] };
-type AnnotationLike = { subtype?: string; url?: string; rect?: number[] };
+type AnnotationLike = { subtype?: string; url?: string; dest?: unknown; rect?: number[] };
 
 export type PdfPageLike = {
   getViewport: (o: { scale: number }) => ViewportLike;
@@ -32,9 +32,24 @@ export type PdfPageLike = {
 };
 
 /** A web link on the page, as a box in % of the page (top-left origin). */
-type PageLink = { url: string; left: number; top: number; width: number; height: number };
+type Box = { left: number; top: number; width: number; height: number };
+type PageLink = Box & { url: string };
+/** An in-file link: a box that takes her to `page` (1-based) of the same plan. */
+type PageJump = Box & { page: number };
 
 const pct = (n: number) => Math.round(n * 100000) / 1000;
+
+function boxOf(rect: number[], base: ViewportLike): Box {
+  const [x1, y1, x2, y2] = base.convertToViewportRectangle
+    ? base.convertToViewportRectangle(rect)
+    : [rect[0], base.height - rect[1], rect[2], base.height - rect[3]];
+  return {
+    left: pct(Math.min(x1, x2) / base.width),
+    top: pct(Math.min(y1, y2) / base.height),
+    width: pct(Math.abs(x2 - x1) / base.width),
+    height: pct(Math.abs(y2 - y1) / base.height),
+  };
+}
 
 /**
  * bd-v0toag.129: the canvas is a picture, so the PDF's own links (the v10 card's "Full details ›")
@@ -44,20 +59,54 @@ export function pageLinks(annotations: AnnotationLike[], base: ViewportLike): Pa
   const out: PageLink[] = [];
   for (const a of annotations) {
     if (a.subtype !== 'Link' || !a.url || !/^https?:\/\//i.test(a.url) || !a.rect || a.rect.length < 4) continue;
-    const [x1, y1, x2, y2] = base.convertToViewportRectangle
-      ? base.convertToViewportRectangle(a.rect)
-      : [a.rect[0], base.height - a.rect[1], a.rect[2], base.height - a.rect[3]];
-    out.push({
-      url: a.url,
-      left: pct(Math.min(x1, x2) / base.width),
-      top: pct(Math.min(y1, y2) / base.height),
-      width: pct(Math.abs(x2 - x1) / base.width),
-      height: pct(Math.abs(y2 - y1) / base.height),
-    });
+    out.push({ url: a.url, ...boxOf(a.rect, base) });
   }
   return out;
 }
-export type PdfDocLike = { numPages: number; getPage: (n: number) => Promise<PdfPageLike>; destroy: () => Promise<void> | void };
+
+export type PdfDocLike = {
+  numPages: number;
+  getPage: (n: number) => Promise<PdfPageLike>;
+  destroy: () => Promise<void> | void;
+  /** pdf.js: the 0-based index of a page reference, and the explicit destination behind a named one. */
+  getPageIndex?: (ref: unknown) => Promise<number>;
+  getDestination?: (name: string) => Promise<unknown[] | null>;
+};
+
+/** The 1-based page an in-file link's destination names, or null (unknown name, broken ref, not in this plan). */
+async function destPage(dest: unknown, doc: PdfDocLike): Promise<number | null> {
+  try {
+    const explicit = typeof dest === 'string' ? await doc.getDestination?.(dest) : dest;
+    if (!Array.isArray(explicit) || explicit.length === 0) return null;
+    const target = explicit[0];
+    const index = typeof target === 'number' ? target : doc.getPageIndex ? await doc.getPageIndex(target) : null;
+    return typeof index === 'number' && index >= 0 && index < doc.numPages ? index + 1 : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * bd-tuv2vc: a GB plan's v10 card links to its own sections inside the PDF ("Full details ›" → the plan's We Do page).
+ * Each in-file link (a destination, no URL) becomes a box that scrolls the viewer to the page it names.
+ */
+export async function pageJumps(annotations: AnnotationLike[], base: ViewportLike, doc: PdfDocLike): Promise<PageJump[]> {
+  const out: PageJump[] = [];
+  for (const a of annotations) {
+    if (a.subtype !== 'Link' || a.url || a.dest == null || !a.rect || a.rect.length < 4) continue;
+    const page = await destPage(a.dest, doc);
+    if (page) out.push({ page, ...boxOf(a.rect, base) });
+  }
+  return out;
+}
+
+/** Take her to page `n` of the plan this page sits in. */
+function jumpToPage(from: HTMLElement | null, n: number) {
+  const target = from?.parentElement?.querySelector<HTMLElement>(`[data-page="${n}"]`);
+  if (!target) return;
+  const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+}
 
 function isCancel(err: unknown): boolean {
   return (err as { name?: string } | null)?.name === 'RenderingCancelledException';
@@ -77,6 +126,7 @@ export const PdfPage = ({ doc, pageNumber, width, ratio, onRatio, onFailed, mark
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [links, setLinks] = useState<PageLink[]>([]);
+  const [jumps, setJumps] = useState<PageJump[]>([]);
   const [near, setNear] = useState(() => pageNumber <= 2 || typeof IntersectionObserver === 'undefined');
 
   // Near the screen (within one and a half screens): draw. Far: let it go.
@@ -102,7 +152,11 @@ export const PdfPage = ({ doc, pageNumber, width, ratio, onRatio, onFailed, mark
       if (cancelled) return;
       const base = page.getViewport({ scale: 1 });
       onRatio(pageNumber, base.height / base.width);
-      page.getAnnotations?.().then((list) => { if (!cancelled) setLinks(pageLinks(list, base)); }).catch(() => { /* no links, page still shows */ });
+      page.getAnnotations?.().then(async (list) => {
+        if (!cancelled) setLinks(pageLinks(list, base));
+        const inFile = await pageJumps(list, base, doc);
+        if (!cancelled) setJumps(inFile);
+      }).catch(() => { /* no links, page still shows */ });
       const draw = async (dpr: number, cap: number) => {
         let scale = (width / base.width) * dpr;
         const pixels = base.width * scale * base.height * scale;
@@ -142,6 +196,11 @@ export const PdfPage = ({ doc, pageNumber, width, ratio, onRatio, onFailed, mark
       {links.map((l) => (
         <a key={`${l.url}-${l.left}-${l.top}`} data-testid="lp-link" href={l.url} target="_blank" rel="noopener noreferrer"
           aria-label={l.url} className="absolute z-10" style={{ left: `${l.left}%`, top: `${l.top}%`, width: `${l.width}%`, height: `${l.height}%` }} />
+      ))}
+      {jumps.map((j) => (
+        <a key={`${j.page}-${j.left}-${j.top}`} data-testid="lp-jump" data-to={j.page} href={`#lp-page-${j.page}`}
+          onClick={(e) => { e.preventDefault(); jumpToPage(box.current, j.page); }}
+          aria-label={pageLabel(j.page)} className="absolute z-10" style={{ left: `${j.left}%`, top: `${j.top}%`, width: `${j.width}%`, height: `${j.height}%` }} />
       ))}
     </div>
   );
