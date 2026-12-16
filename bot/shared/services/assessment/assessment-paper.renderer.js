@@ -576,6 +576,8 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
   }
 
   const heading = [`Grade ${esc(grade)}`, esc(subjectName(subject))].join(' · ');
+  // bd-8gdwwo: an Urdu-medium FLN key has its heading, title and teacher note in Urdu.
+  const urKey = rtl && (flnMaths || Boolean(oral && oral.cardClass));
   // bd-b5da2a: an FLN placement test is not tied to a chapter, so it prints no chapter or pages.
   const sub = (flnMaths || examJson?._oral?.cardClass) ? '' : chapterTitle
     ? `${esc(chapterTitle)}${pageReference ? ` · Pages ${esc(pageReference)}` : ''}`
@@ -583,7 +585,7 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
 
   return `<!DOCTYPE html>
 <html lang="${rtl ? 'ur' : 'en'}"${rtl ? ' dir="rtl"' : ''}>
-<head><meta charset="utf-8"><title>${heading} · Answer Key</title>
+<head><meta charset="utf-8"><title>${heading}${urKey ? '، جوابی کلید' : ' · Answer Key'}</title>
 <style>
   @page { size: A4; margin: 14mm 12mm; }
   ${fontFaces()}
@@ -592,7 +594,7 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
     : "'PaperLatin',Arial,sans-serif"}; font-size: ${rtl ? '13pt' : '11.5pt'};
     color: #000; line-height: ${rtl ? 1.9 : 1.45}; margin: 0; }
   .num, .marks { direction: ltr; unicode-bidi: isolate; }
-  .title, .teacher { direction: ltr; unicode-bidi: isolate; }
+  .title, .teacher { direction: ${urKey ? 'rtl' : 'ltr'}; unicode-bidi: isolate; }
   .school { text-align: center; font-weight: 700; font-size: 13pt; }
   .class-line { text-align: center; font-size: 11.5pt; margin: 2px 0 2px; }
   .title { text-align: center; font-size: 15pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin: 6px 0 2px; }
@@ -615,9 +617,9 @@ ${byTopic ? `  .topic-summary { border: 1px solid #999; padding: 6px 10px; margi
 <body>
 ${schoolName ? `<div class="school">${esc(schoolName)}</div>` : ''}
 <div class="class-line">${heading}</div>
-<div class="title">Answer Key</div>
+<div class="title">${urKey ? 'جوابی کلید' : 'Answer Key'}</div>
 ${sub ? `<div class="chapter">${sub}</div>` : ''}
-<div class="teacher">For the teacher. Numbers match the question paper. ${dash} marks a question the generator gave no model answer for.</div>${byTopic ? `
+<div class="teacher">${urKey ? `استاد کے لیے: سوالوں کے نمبر سوالیہ پرچے کے مطابق ہیں۔ ${dash} والے سوال کا نمونہ جواب نہیں دیا گیا۔` : `For the teacher. Numbers match the question paper. ${dash} marks a question the generator gave no model answer for.`}</div>${byTopic ? `
 ${require('./topic-key.renderer').renderTopicSummary({ questions, topics })}` : ''}
 <table class="key">
 ${rows.join('\n')}
