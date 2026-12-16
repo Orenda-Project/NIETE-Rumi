@@ -324,3 +324,29 @@ describe('phase 2: recalibration — the skill set or a map changes: keep the te
     expect(engine.carryState(rising.state, c0, { from: 'v1', to: 'v2' }).state.grace || 0).toBe(0);
   });
 });
+
+// The spec (doc 488, "What a tick enables"): a teacher who was simply not observed is not counted as stuck.
+describe('time rules: not observed is not stuck', () => {
+  const base = { 'stuck.days_without_rise': 30, 'stuck.ai_coachings_without_rise': 999, 'nudge.after_sessions_without_rise': 99, 'nudge.after_days_without_rise': 14 };
+  const lows = [0, 2, 4].map((d) => rep(d, { E: LOW }));
+
+  test('v1 (no inactivity row): 30 flat days still escalate, observed or not', () => {
+    const { state, C } = run(withRows(cfg, base), lows);
+    expect(types(engine.tick(state, iso(40), C).events)).toContain('escalate_coach');
+  });
+
+  test('with the inactivity row: no DC for X days means inactive, neither stuck nor nudged by days', () => {
+    const { state, C } = run(withRows(cfg, { ...base, 'inactivity.days_without_dc': 7 }), lows);
+    const t = types(engine.tick(state, iso(40), C).events);
+    expect(t).toContain('inactive');
+    expect(t).not.toContain('escalate_coach');
+    expect(t).not.toContain('nudge_training');
+  });
+
+  test('observed inside the last X days and still flat: stuck by days fires', () => {
+    const conf = withRows(cfg, { ...base, 'inactivity.days_without_dc': 7 });
+    const reports = [0, 2, 4, 12, 20, 28].map((d) => rep(d, { E: LOW }));
+    const { state, C } = run(conf, reports);
+    expect(types(engine.tick(state, iso(34), C).events)).toContain('escalate_coach'); // 6 days after her last DC: observed
+  });
+});
