@@ -35,9 +35,12 @@ CREATE TABLE IF NOT EXISTS tde_teacher_messages (
   sent_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
   UNIQUE (config_version, teacher_id, message_kind, message_key),
   FOREIGN KEY (config_version, skill_code) REFERENCES tde_skills (config_version, code)
 );
+-- D9 soft delete (added 16 Dec after the table first shipped to sandbox and staging: a re-run adds it to those)
+ALTER TABLE tde_teacher_messages ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
 CREATE INDEX IF NOT EXISTS tde_teacher_messages_open ON tde_teacher_messages (config_version, status) WHERE status = 'planned';
 CREATE INDEX IF NOT EXISTS tde_teacher_messages_teacher ON tde_teacher_messages (teacher_id, sent_date DESC);
 ALTER TABLE tde_teacher_messages ENABLE ROW LEVEL SECURITY;
@@ -58,6 +61,7 @@ COMMENT ON COLUMN tde_teacher_messages.sent_date IS '[Internal] The Pakistan dat
 COMMENT ON COLUMN tde_teacher_messages.sent_at IS '[Internal] When it was sent (UTC).';
 COMMENT ON COLUMN tde_teacher_messages.created_at IS '[Internal] Row created (UTC).';
 COMMENT ON COLUMN tde_teacher_messages.updated_at IS '[Internal] Row last updated (UTC).';
+COMMENT ON COLUMN tde_teacher_messages.deleted_at IS '[Internal] Soft delete (D9): null = live. A person removes a row by setting it; the messages job skips a row that has it set.';
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'update_updated_at_column') AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'tde_teacher_messages_set_updated_at') THEN CREATE TRIGGER tde_teacher_messages_set_updated_at BEFORE UPDATE ON tde_teacher_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column(); END IF; END $$;
 
 -- 2. the message rules of live-1 (PROPOSALS: change a row, not the code). Journey text rows are the operator's to write.
