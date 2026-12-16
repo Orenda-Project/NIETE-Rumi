@@ -29,6 +29,7 @@ const { logEvent, generateCorrelationId, runWithCorrelation } = require('../../u
 const { pktDate, pktHour, pktMinute } = require('../nudges/pkt-time');
 const engine = require('./engine');
 const standing = require('./standing');
+const { eventRows } = require('./tick-rows');
 
 const LIVE_KEY = 'tde_live';
 const ACT_KEY = 'tde_act';
@@ -71,19 +72,6 @@ function isDue(now, slot) {
   if (slot === null) return false;
   const minute = pktHour(now) * 60 + pktMinute(now);
   return minute >= slot && minute < slot + DUE_WINDOW_MIN;
-}
-
-/** Event rows for tde_engine_events: the upsert key is (version, teacher, tick_date, rule_key, skill); the last event under a key wins. */
-function eventRows(events, { tickDate, act, runId }) {
-  const byKey = new Map();
-  for (const e of events) {
-    const row = {
-      event_type: e.event_type, rule_key: e.rule, skill_code: e.skill_code || null, event_at: e.event_at,
-      dry_run: !act, payload: e.payload, run_id: runId, tick_date: tickDate,
-    };
-    byKey.set(`${row.rule_key}|${row.skill_code || ''}`, row);
-  }
-  return [...byKey.values()];
 }
 
 /**

@@ -46,6 +46,47 @@ function replayAll(config, byTeacher, opts = {}) {
   return out;
 }
 
+
+/**
+ * The reference for the nightly tick (queue #489): every teacher, night by night, calling the engine directly (no store, no service).
+ * Each Pakistan date D from `from` to `to` (YYYY-MM-DD) is one night at 03:00 PKT: the reports that arrived since the last night are stepped in
+ * date order, then the time rules run as of that instant. The tick service driven over the same history must produce exactly this
+ * (tick-backfill.js compares them). opts: { from, to, act (default false), historySince, runId }.
+ */
+function replayDaily(config, byTeacher, opts = {}) {
+  const { eventRows: rows } = require('./tick-rows');
+  const { pktDate } = require('../nudges/pkt-time');
+  const C = engine.prepareConfig(config);
+  const historySince = opts.historySince || C.rule('ingest.history_since');
+  const nights = [];
+  for (let t = Date.parse(`${opts.from}T00:00:00+05:00`); pktDate(new Date(t)) <= opts.to; t += 86400000) nights.push(pktDate(new Date(t)));
+  const out = {};
+  for (const id of Object.keys(byTeacher).sort()) {
+    const all = [...byTeacher[id]].sort(byDate);
+    let state = engine.initialState();
+    const events = [];
+    for (const date of nights) {
+      const now = new Date(`${date}T03:00:00+05:00`);
+      const asOf = now.toISOString();
+      const after = state.last_report_at || historySince;
+      const night = [];
+      for (const r of all) {
+        if (Date.parse(r.report_at) <= Date.parse(after) || Date.parse(r.report_at) > Date.parse(asOf)) continue;
+        const step = engine.step(state, r, C);
+        if (step.skipped) continue;
+        state = step.state;
+        night.push(...step.events);
+      }
+      const t2 = engine.tick(state, asOf, C);
+      state = t2.state;
+      night.push(...t2.events);
+      events.push(...rows(night, { tickDate: date, act: !!opts.act, runId: opts.runId || `replay-${date}` }));
+    }
+    out[id] = { teacher_id: id, state, events, standings: engine.standingsFromState(state, C) };
+  }
+  return out;
+}
+
 function focusRow(config, teacherId, state, runId, now) {
   const C = engine.prepareConfig(config);
   const f = state.focus;
@@ -153,4 +194,4 @@ function main(argv) {
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
 
-module.exports = { replayTeacher, replayAll, focusRow, eventRows, configFromRows, loadSnapshot };
+module.exports = { replayTeacher, replayAll, replayDaily, focusRow, eventRows, configFromRows, loadSnapshot };
