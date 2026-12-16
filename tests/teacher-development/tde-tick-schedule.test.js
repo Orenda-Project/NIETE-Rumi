@@ -17,6 +17,7 @@ jest.mock('../../bot/workers/exam-grading.worker', () => ({}));
 jest.mock('../../bot/shared/services/soniox-cleanup.service', () => ({ runSonioxCleanup: jest.fn() }));
 jest.mock('../../bot/shared/services/lesson-plan-queue.service', () => ({}));
 jest.mock('../../bot/shared/services/queue', () => ({ __isQueueSingleton: true, extendJobTimeout: jest.fn(() => Promise.resolve()) }));
+jest.mock('../../bot/shared/services/teacher-development/messages/tde-messages.service', () => ({ run: jest.fn(async () => ({ outcome: 'off' })) }));
 const mockLogToFile = jest.fn();
 jest.mock('../../bot/shared/utils/logger', () => ({ logToFile: (...a) => mockLogToFile(...a) }));
 
@@ -78,4 +79,30 @@ test('the worker boot step schedules it on a main-queue replica', () => {
     jest.clearAllTimers();
     jest.useRealTimers();
   }
+});
+
+// queue #492 — the messages job rides the same hourly tick, after the tick job, and neither can stop the other.
+describe('the TDE messages job on the same tick', () => {
+  test('runs after the tick job, every tick', async () => {
+    const order = [];
+    const out = scheduleTdeTick({ hasMainQueue: true, run: jest.fn(async () => { order.push('tick'); return { outcome: 'off' }; }), runMessages: jest.fn(async () => { order.push('messages'); }), ...timers() });
+    await out.tick();
+    expect(order).toEqual(['tick', 'messages']);
+  });
+  test('a throwing tick job does not stop the messages job', async () => {
+    const runMessages = jest.fn(async () => ({}));
+    const out = scheduleTdeTick({ hasMainQueue: true, run: jest.fn(async () => { throw new Error('boom'); }), runMessages, ...timers() });
+    await expect(out.tick()).resolves.toBeNull();
+    expect(runMessages).toHaveBeenCalledTimes(1);
+  });
+  test('a throwing messages job is logged and swallowed; the tick result still returns', async () => {
+    const out = scheduleTdeTick({ hasMainQueue: true, run: jest.fn(async () => ({ outcome: 'ran' })), runMessages: jest.fn(async () => { throw new Error('bad'); }), ...timers() });
+    await expect(out.tick()).resolves.toEqual({ outcome: 'ran' });
+    expect(mockLogToFile).toHaveBeenCalledWith(expect.stringMatching(/TDE messages/i), { error: 'bad' }, 'error');
+  });
+  test('not while the worker shuts down', async () => {
+    const runMessages = jest.fn();
+    await scheduleTdeTick({ hasMainQueue: true, worker: { isShuttingDown: true }, run: jest.fn(), runMessages, ...timers() }).tick();
+    expect(runMessages).not.toHaveBeenCalled();
+  });
 });
