@@ -1993,6 +1993,12 @@ function schedulePeriodicChecks({ worker: w = null } = {}) {
     logToFile('Error scheduling the teacher activity job (non-fatal)', { error: error && error.message }, 'error');
   }
   try {
+    // The nightly TDE tick (queue #489): time rules + the day's reports for enrolled teachers; a no-op until app_settings tde_live is on.
+    require('./tde-tick-schedule').scheduleTdeTick({ worker: w, hasMainQueue: SQSCoachingWorker._enabledQueues().has('main') });
+  } catch (error) {
+    logToFile('Error scheduling the TDE tick job (non-fatal)', { error: error && error.message }, 'error');
+  }
+  try {
     // The daily web quiz voice alarm (share of sittings that lost a clip) on the ops stream; a no-op until its env is set.
     require('./web-quiz-voice-watch-schedule').scheduleWebQuizVoiceWatch({ worker: w, hasMainQueue: SQSCoachingWorker._enabledQueues().has('main') });
   } catch (error) {
