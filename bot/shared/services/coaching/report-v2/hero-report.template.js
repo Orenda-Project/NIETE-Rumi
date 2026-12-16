@@ -256,7 +256,16 @@ function buildHeroReportHtml(vm) {
      while the Nastaliq fallback still shapes the quote. The caption is therefore esc()'d but NOT
      wrapLatin()'d: the embed spans wrapLatin injects reorder the runs even inside an LTR block
      (verified with a 4-variant Playwright render, 2026-09-14). */
-  .pframe .pcap{font-size:11px;color:${P.quiet};padding:8px 12px;font-family:'Lexend',${NON_LATIN},sans-serif;letter-spacing:.01em;direction:ltr;unicode-bidi:isolate;text-align:left;line-height:1.45}
+  .pframe .pcap{font-size:11px;color:${P.quiet};padding:8px 12px;font-family:'Lexend',${NON_LATIN},sans-serif;letter-spacing:.01em;direction:ltr;unicode-bidi:isolate;text-align:left;line-height:1.45}${vm.focusBanner ? `
+  /* Queue #472 (the focused DC report lock): the focus banner, drawn only when the report has one. Amber, the same strip the operator picked on 11 Dec. */
+  .fstrip{background:#fff1c2;color:#3a2f00;border-top:3px solid #e0a400;border-bottom:3px solid #e0a400;padding:12px 42px;font-size:17px;line-height:${RTL ? '1.9' : '1.7'};display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .fstrip .fk{font-size:${RTL ? '13px' : '12px'};font-weight:800;letter-spacing:${RTL ? '0' : '.12em'};text-transform:${RTL ? 'none' : 'uppercase'};background:#3a2f00;color:#fff1c2;border-radius:99px;padding:2px 11px}
+  .fstrip b{font-size:19px}.fstrip .fs{opacity:.75;font-size:14px}` : ''}${vm.uptake ? `
+  /* Queue #472: the focused report's "last time we asked" card — the ask and one line, never a score. */
+  .uptake{margin:16px 42px 0;border:1px solid ${P.barBg};border-radius:16px;padding:14px 20px;background:#fff}
+  .uptake .label{margin-bottom:6px}
+  .uptake .u-asked{font-family:${headFam};font-size:14.5px;line-height:${RTL ? '1.7' : '1.4'};color:${P.ink};font-style:italic;margin-bottom:8px}
+  .uptake .u-line{font-size:12.5px;color:${P.note};line-height:${RTL ? '1.8' : '1.5'}}` : ''}
   .journey{padding:14px 42px 0}.j-cap{font-size:12.5px;color:${P.note};line-height:${RTL ? '1.7' : '1.5'};margin-top:2px}
   .try{margin:16px 42px 0;background:${P.tryGrad};color:#fff;border-radius:16px;padding:18px 24px}
   .try .label{color:${P.tryLabel};opacity:1;margin-bottom:6px}
@@ -300,7 +309,7 @@ function buildHeroReportHtml(vm) {
         <div class="who src">${T(vm.source)}</div>` : ''}`}
       </div>
     </div>
-    ${TB && !TB.noLead && n.affirmation ? `<div class="pad" style="padding-bottom:0"><div class="identity lead">${T(n.affirmation)}</div></div>` : ''}
+    ${vm.focusBanner ? `<div class="fstrip${RTL ? ' rtl' : ''}"><span class="fk">${T(vm.focusBanner.label)}</span><b>${T(vm.focusBanner.skill)}</b>${vm.focusBanner.since ? `<span class="fs">· ${T(vm.focusBanner.since)}</span>` : ''}</div>` : ''}${TB && !TB.noLead && n.affirmation ? `<div class="pad" style="padding-bottom:0"><div class="identity lead">${T(n.affirmation)}</div></div>` : ''}
     ${n.identity ? `<div class="pad" style="padding-bottom:0"><div class="identity">${T(n.identity)}</div></div>` : ''}
     <div class="cols">
       <div class="col-l">
@@ -315,7 +324,7 @@ function buildHeroReportHtml(vm) {
     </div>
     ${evidenceBlock}
     ${(vm.classroomPhotos && vm.classroomPhotos.length) ? `<div class="photos"><div class="label">${T(C.classroom)}</div><div class="pgrid">${vm.classroomPhotos.slice(0, 2).map((p) => `<div class="pframe"><img src="${p.src}" alt="classroom photo">${p.caption ? `<div class="pcap">${esc(p.caption)}</div>` : ''}</div>`).join('')}</div></div>` : ''}
-    ${(vm.trend && vm.trend.length >= 2) ? `<div class="journey"><div class="label">${T(C.journey(vm.trend.length))}</div>${ltrTrend(vm.trend, peak, P)}<div class="j-cap">${T(n.journey_note || '')}</div></div>` : ''}
+    ${(vm.trend && vm.trend.length >= 2) ? `<div class="journey"><div class="label">${T(C.journey(vm.trend.length))}</div>${ltrTrend(vm.trend, peak, P)}<div class="j-cap">${T(n.journey_note || '')}</div></div>` : ''}${(vm.uptake && vm.uptake.asked) ? `<div class="uptake"><div class="label">${T(C.uptake_asked)}</div><div class="u-asked">${T(vm.uptake.asked)}</div><div class="u-line">${T(vm.uptake.line || '')}</div></div>` : ''}
     ${vm.tryNext ? `<div class="try"><div class="label">${T(C.trynext)}</div><div class="try-text">${T(vm.tryNext)}</div></div>` : ''}${vm.videoStrip ? require('../video-reco/strip').stripHtml(vm.videoStrip, { language: vm.language, T, width: 794 }) : ''}
     ${vm.partialNote ? `<div class="pnote">${T(vm.partialNote)}</div>
     ` : ''}<div class="foot"><div class="brand">${logo(A.logoNavy, '')}NIETE</div><div>${T(C.made(vm.teacherName || ''))}</div></div>

@@ -68,13 +68,15 @@ test('an ordinary teacher: the Flow view model, no focus line, never a number', 
   expect(JSON.stringify(b)).not.toMatch(/\d+\s?%/);
 });
 
-test('a teacher on the SD focus: the focus line comes first; the focus object rides along as the #472 hook', async () => {
+test('a teacher on the TDE focus: the focus line replaces the growth line; the focus object rides along', async () => {
   mockBuildBrief.mockResolvedValue(BRIEF);
-  mockReadFocus.mockResolvedValue({ skillName: 'Ask, listen and respond', since: '2026-12-09T13:30:14Z', source: 'sd_focus_row', indicator: 'C1' });
+  mockReadFocus.mockResolvedValue({ skillName: 'Children Questioning', since: '2026-12-11', source: 'tde', indicator: 'D5' });
   const r = await call({ leaderUserId: LEADER, teacherExtId: 't', schoolExtId: 's' });
   expect(mockReadFocus).toHaveBeenCalledWith(expect.anything(), 'tu1');
-  expect(r.json.brief.focus_text).toBe('Working on Ask, listen and respond since 9 Dec');
-  expect(r.json.brief.focus).toEqual({ indicator: 'C1', source: 'sd_focus_row' });
+  expect(r.json.brief.focus_text).toBe('Working on Children Questioning since 11 Dec');
+  expect(r.json.brief.growth_text).toBe('🎯 Working on Children Questioning since 11 Dec');
+  expect(r.json.brief.growth_text).not.toMatch(/Questioning\b.*support/i);
+  expect(r.json.brief.focus).toEqual({ indicator: 'D5', source: 'tde' });
 });
 
 test('buildBrief never throws by contract, but if it does the route answers 500 and no brief', async () => {

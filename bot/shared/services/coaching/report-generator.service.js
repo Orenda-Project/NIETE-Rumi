@@ -1014,7 +1014,9 @@ class ReportGeneratorService {
       });
       // bd-fmf24g.10: keep the narrative this image was written from, for the app's report page.
       // Non-fatal and logged at warn inside; awaited so the row is written before delivery moves on.
-      await persistReportNarrative(session.id, rendered.narrative);
+      // Queue #472: the focused report's banner and "last asked" line go with it (only a TDE-focus report has them).
+      await persistReportNarrative(session.id, rendered.narrative,
+        rendered.tdeReport ? { extra: { tde_report: rendered.tdeReport } } : {});
       return rendered; // { png, caption, narrative } — caller detects this shape
     }
 

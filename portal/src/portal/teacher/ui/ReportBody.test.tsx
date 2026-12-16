@@ -117,3 +117,23 @@ describe("ReportBody", () => {
     expect(screen.getByRole("region", { name: "آپ کے نمبر" })).toBeInTheDocument();
   });
 });
+
+describe("Queue #472 — the focused report's banner and last-asked line", () => {
+  it("draws the banner under the hero, with the skill and since", () => {
+    render(<ReportBody data={{ ...BASE, focusBanner: { label: "Your focus", skill: "Children Questioning", since: "since 11 Dec" } }} />);
+    const b = screen.getByTestId("report-focus-banner");
+    expect(b).toHaveTextContent("Your focus");
+    expect(b).toHaveTextContent("Children Questioning");
+    expect(b).toHaveTextContent("since 11 Dec");
+  });
+  it("no banner for everyone else", () => {
+    render(<ReportBody data={BASE} />);
+    expect(screen.queryByTestId("report-focus-banner")).toBeNull();
+  });
+  it("last asked with no status draws no pill", () => {
+    render(<ReportBody data={{ ...BASE, lastAsked: { text: "Ask two why questions.", status: "", line: "In this recording: “Why?”" } }} />);
+    const card = screen.getByText("Ask two why questions.").closest("section") as HTMLElement;
+    expect(card.querySelectorAll("span")).toHaveLength(0);
+    expect(card).toHaveTextContent("In this recording");
+  });
+});
