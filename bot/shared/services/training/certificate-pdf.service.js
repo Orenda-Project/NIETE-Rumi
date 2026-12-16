@@ -48,7 +48,7 @@ const branding = require('../../config/branding');
 const {
   TEST_BANNER_TEXT, TEST_BANNER_SUBTEXT, shouldStampTestBanner,
 } = require('./certificate-env.rules');
-const { isPlaceholderTeacherName, nameToRepair } = require('./certificate-name.rules');
+const { isPlaceholderTeacherName, namesAreUnrelated, nameToRepair } = require('./certificate-name.rules');
 
 // NIETE palette (brand book): navy-slate + green. Same pair the coaching hero
 // report uses for this deployment, so a teacher's certificate and their
@@ -794,10 +794,11 @@ async function listCertificates(supabase, userId) {
  * The default stays `attachment` so WhatsApp delivery and every pre-existing
  * caller behave exactly as before.
  *
- * NAME: a certificate issued while the account had no name (snapshot blank or
- * 'Teacher') is re-rendered with the account's name once it has one, and the
- * name becomes the snapshot (certificate-name.rules.js). A snapshot that holds
- * a name is never changed.
+ * NAME: the certificate follows the account's name (certificate-name.rules.js).
+ * When the account has a real name that differs from the snapshot (a missing
+ * name added, a misspelling corrected), the PDF is re-rendered with it and the
+ * name becomes the snapshot; the name it was first issued with is kept in
+ * teacher_name_issued. An account with no real name never replaces a name.
  *
  * @param {object} supabase
  * @param {{userId: string, certificateCode: string, expiresIn?: number,
@@ -830,13 +831,15 @@ async function fetchOrMintCertificatePdf(supabase, p = {}) {
   let minted = false;
   let teacherName = row.teacher_name_snapshot;
 
-  // A certificate issued while the account had no name printed 'Teacher', and
-  // the cached PDF kept printing it after the name was added. When the snapshot
-  // is that placeholder and the account now has a real name, re-render with the
-  // name (same key, code, level and date) and store it as the snapshot. The
-  // snapshot is written only AFTER the new PDF is stored, so a failed render
-  // leaves the placeholder in place and the next download retries.
-  const repairedName = await accountNameForPlaceholder(supabase, row);
+  // The certificate follows the account's name (certificate-name.rules.js). A
+  // certificate issued with no name ('Teacher'), a misspelled name or a first
+  // name only kept printing it from the cached PDF after the account name was
+  // corrected. When the account has a real name that differs from the snapshot,
+  // re-render with it (same key, code, level and date) and store it as the
+  // snapshot, keeping the name it was first issued with. The snapshot is written
+  // only AFTER the new PDF is stored, so a failed render leaves the old name in
+  // place and the next download retries.
+  const repairedName = await accountNameForCertificate(supabase, row);
   if (repairedName) {
     const newKey = await generateAndStoreCertificatePdf(supabase, {
       userId,
@@ -851,7 +854,9 @@ async function fetchOrMintCertificatePdf(supabase, p = {}) {
       minted = true;
       teacherName = repairedName;
       await storeRepairedName(supabase, row, repairedName);
-      logToFile('🏆 Certificate re-rendered with the account name', { certificateCode, key });
+      logToFile('🏆 Certificate re-rendered with the account name', {
+        certificateCode, key, wasPlaceholder: isPlaceholderTeacherName(row.teacher_name_snapshot),
+      });
     } else if (!key) {
       throw certError('mint_failed', 'Certificate PDF could not be generated');
     } else {
@@ -891,18 +896,28 @@ async function fetchOrMintCertificatePdf(supabase, p = {}) {
 }
 
 /**
- * The account's name, when this certificate's snapshot is the
- * no-name placeholder and the account has a real name now; otherwise null.
- * Reads users only for a placeholder snapshot. Never throws: a failed read keeps
+ * The account's name, when it is a real name that differs from this
+ * certificate's snapshot; otherwise null. Never throws: a failed read keeps
  * today's behaviour (the stored certificate is served).
  */
-async function accountNameForPlaceholder(supabase, row) {
-  if (!isPlaceholderTeacherName(row.teacher_name_snapshot)) return null;
+async function accountNameForCertificate(supabase, row) {
   try {
     const { data: user, error } = await supabase
       .from('users').select('name').eq('id', row.user_id).maybeSingle();
     if (error) throw new Error(error.message);
-    return nameToRepair(row.teacher_name_snapshot, user && user.name);
+    const accountName = user && user.name;
+    const repaired = nameToRepair(row.teacher_name_snapshot, accountName);
+    // The guard (certificate-name.rules.js) left a certificate alone because the
+    // account name is unrelated to the one printed. Log it so someone can look:
+    // the number may belong to a different person now. The certificate code only, never a name or phone.
+    if (!repaired && !isPlaceholderTeacherName(accountName)
+        && !isPlaceholderTeacherName(row.teacher_name_snapshot)
+        && namesAreUnrelated(row.teacher_name_snapshot, accountName)) {
+      logToFile('⚠️  cert_name_not_corrected — account name unrelated to the certificate, left as issued', {
+        event: 'cert_name_not_corrected', certificateCode: row.certificate_code,
+      });
+    }
+    return repaired;
   } catch (err) {
     logToFile('⚠️  Certificate name lookup failed — serving as issued', {
       certificateCode: row.certificate_code, error: err.message,
@@ -912,11 +927,31 @@ async function accountNameForPlaceholder(supabase, row) {
 }
 
 /**
- * Store the repaired name as the snapshot, only while it is still the
- * placeholder this request read (a concurrent repair writes the same name).
- * Best effort: if it fails, the next download re-renders and tries again.
+ * Store the corrected name as the snapshot, only while the snapshot is still the
+ * one this request read (a concurrent correction writes the same name).
+ *
+ * First, keep the name the certificate was issued with: teacher_name_issued is
+ * written once, while it is NULL, so a second correction never overwrites the
+ * original. That write is separate and best effort, so a database where the
+ * column does not exist yet still gets the corrected snapshot.
+ * Best effort overall: if the snapshot write fails, the next download re-renders
+ * and tries again.
  */
 async function storeRepairedName(supabase, row, name) {
+  if (row.teacher_name_snapshot != null) {
+    try {
+      const { error } = await supabase
+        .from('training_certificates')
+        .update({ teacher_name_issued: row.teacher_name_snapshot, teacher_name_corrected_at: new Date().toISOString() })
+        .eq('id', row.id)
+        .is('teacher_name_issued', null);
+      if (error) throw new Error(error.message);
+    } catch (err) {
+      logToFile('⚠️  Certificate issued name not recorded', {
+        certificateCode: row.certificate_code, error: err.message,
+      });
+    }
+  }
   try {
     const q = supabase
       .from('training_certificates')
