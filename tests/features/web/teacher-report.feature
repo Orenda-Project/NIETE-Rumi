@@ -140,12 +140,3 @@ Feature: Teacher's web quiz report on the portal
     Then WhatsApp opens both times, and "class_week_forwarded" is written only once
     And viewing the card writes no "sample_window" (the daily job writes it)
     And with the class week switch, or any of its parents, off the Jugnu tab is byte-for-byte the page before the card, and the forward answers "not found"
-
-  # Unit: tests/portal/bd-z3cadk-report-extras.test.js, portal/src/portal/teacher/ui/ReportBody.test.tsx
-  @TR18 @unit-only
-  Scenario: A focused report's page shows the focus banner and last time's action without a status pill
-    Given the teacher is enrolled in the Teacher Development Engine and her report was written as the focused report
-    When she opens the report page
-    Then one amber banner under the heading names her focus skill and the day she started on it
-    And "Last time we asked" shows the earlier action and the line from this recording, with no status pill
-    And for any other teacher the page has no banner and is unchanged

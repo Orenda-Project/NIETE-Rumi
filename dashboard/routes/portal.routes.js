@@ -8263,8 +8263,6 @@ router.get('/coaching-session/:id', requirePortalAuth, async (req, res) => {
         duplicate: extras.duplicate,
         reportDate: extras.reportDate,
         lastAsked: extras.lastAsked,
-        // Queue #472: the focus banner of a focused (TDE) report; the key is absent for everyone else.
-        ...(extras.focusBanner ? { focusBanner: extras.focusBanner } : {}),
         ...(videoRecommendation === undefined ? {} : { video_recommendation: videoRecommendation }),
 
         // ── how she was scored ─────────────────────────────────────────────

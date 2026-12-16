@@ -80,3 +80,15 @@ Feature: Teacher digital coaching and coach visits
     When a teacher's Digital Coaching take is recorded on her phone and stopped before it is sent
     Then the kept copy on the phone is tied to a Digital Coaching visit
     And her Observe page does not list it as "Recording, no teacher"
+
+  # Queue #472 — hand-written (@draft): needs a teacher enrolled in the TDE focus and a focused report stored for her,
+  # which the web driver cannot set up yet. Unit: tests/portal/bd-z3cadk-report-extras.test.js,
+  # portal/src/portal/teacher/ui/ReportBody.test.tsx
+  @TC09 @draft
+  Scenario: A focused report's page shows the focus banner and last time's action without a status pill
+    Given the teacher app v2 is on and the teacher is enrolled in the Teacher Development Engine
+    And her report was written as the focused report
+    When she opens the report page
+    Then one amber banner under the heading names her focus skill and the day she started on it
+    And "Last time we asked" shows the earlier action and the line from this recording, with no status pill
+    And for any other teacher the page has no banner and is unchanged

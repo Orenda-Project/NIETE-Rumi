@@ -94,7 +94,7 @@ export function toReportData(s: SessionDetail, {
     // image and the next plan's caption), else her commitment card. A coach's visit: what they agreed is in the
     // coach's note below.
     // bd-z3cadk: the WhatsApp report's "Last time we asked" block — the earlier ask, the status in the image's words.
-    ...(s.focusBanner && !s.observation ? { focusBanner: s.focusBanner } : {}),
+    ...(n?.focusBanner && !s.observation ? { focusBanner: n.focusBanner } : {}),
     lastAsked: s.lastAsked && !s.observation
       ? { text: s.lastAsked.text, status: s.lastAsked.statusLabel, tone: UPTAKE_TONE[s.lastAsked.status] ?? 'info', line: s.lastAsked.line }
       : null,

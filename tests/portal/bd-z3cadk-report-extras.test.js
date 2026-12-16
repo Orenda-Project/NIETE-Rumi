@@ -73,19 +73,19 @@ describe('Queue #472: a focused (TDE) report keeps its own banner and last-asked
   const lock = { v: 1, banner: { label: 'Your focus', skill: 'Children Questioning', since: 'since 11 Dec' },
     last: { asked: 'Ask two why questions.', line: 'In this recording, on Children Questioning: “Why is it a verb?”' } };
   const read = async () => null;
-  test('the banner is returned, and last asked is the stored line with no status pill', async () => {
+  const narr = { affirmation: 'A lively lesson' };
+  test('the narrative view carries the banner, and only for a focused report', () => {
+    expect(narrativeView({ report_narrative: narr, tde_report: lock }).focusBanner).toEqual(lock.banner);
+    expect('focusBanner' in narrativeView({ report_narrative: narr })).toBe(false);
+    expect('focusBanner' in narrativeView({ report_narrative: narr, tde_report: { v: 1, banner: null, last: null } })).toBe(false);
+  });
+  test('last asked is the stored line with no status pill', async () => {
     const x = await reportExtras({ id: 'n', created_at: 't', prioritized_action: card, analysis_data: { tde_report: lock } }, 'en', read);
-    expect(x.focusBanner).toEqual(lock.banner);
     expect(x.lastAsked).toEqual({ text: 'Ask two why questions.', status: '', statusLabel: '', line: lock.last.line });
   });
-  test('the first focused report has a banner and no last asked', async () => {
+  test('the first focused report has no last asked', async () => {
     const x = await reportExtras({ id: 'n', created_at: 't', prioritized_action: null, analysis_data: { tde_report: { ...lock, last: null } } }, 'en', read);
-    expect(x.focusBanner).toEqual(lock.banner);
     expect(x.lastAsked).toBeNull();
-  });
-  test('everyone else: no focusBanner key at all', async () => {
-    const x = await reportExtras({ id: 'n', created_at: 't', prioritized_action: null, analysis_data: {} }, 'en', read);
-    expect('focusBanner' in x).toBe(false);
   });
   test('the one-skill app page does not take over a focused report', async () => {
     const { forSession } = require('../../dashboard/services/sd-focus-portal');
