@@ -331,7 +331,7 @@ async function author({
   const prompt = buildAuthorPrompt({
     digest, excerpts, language, n, gradeBand, previousErrors, allowMulti, lessonPlan, lessonDrew, authorGates, avoidQuestions,
   });
-  const { json, model, costUsd, latencyMs } = await completeJson({ prompt, label: 'transcript_quiz.author' });
+  const { json, model, costUsd, latencyMs } = await completeJson({ prompt, label: 'transcript_quiz.author', waitOnOutage: true });
   const questions = Array.isArray(json?.questions) ? json.questions : [];
   const lessonSummary = typeof json?.lesson_summary === 'string' ? json.lesson_summary : '';
   // bd-2yyry.7 — the two one-liners for the pre-send sheet. A missing or
