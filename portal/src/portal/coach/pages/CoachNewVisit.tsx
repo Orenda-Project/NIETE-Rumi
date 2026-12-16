@@ -24,6 +24,9 @@ import { LevelChips, atLevel, levelCounts, useLevel, useLevelNames, withLevel, t
 import { useFlowV2 } from "../flow/useCoachFlowV2";
 import { trackFlow } from "../flow/track";
 import { searchSchools } from "../../lib/schoolSearch";
+// queue #490 (TDE v2 part 2): the TDE visit list order and chip, only for a leader the tde_visits switch shows (otherwise nothing changes).
+import { inVisitOrder, recOf, useVisitRecs } from "../visits/useVisitRecs";
+import { RecChip } from "../visits/VisitRecsCard";
 
 /**
  * bd-o15qnr — New visit: 1 school → 2 teacher (her numbers, a Profile link,
@@ -115,7 +118,11 @@ function TeacherStep({ school, teachers, linkFor, chips, changeTo = NEW_VISIT, t
   const F = useCopy(FLOW_V6);
   const levelNames = useLevelNames();
   const [q, setQ] = useState("");
-  const shown = teachers.filter((t) => personMatches(t.name, t.phone, q)).sort(bySince);
+  // queue #490: with the TDE list on for her, the recommended visits first, then never observed and the oldest last HITL (the server's order);
+  // off (the default): bySince, as before.
+  const recs = useVisitRecs();
+  const bySinceList = teachers.filter((t) => personMatches(t.name, t.phone, q)).sort(bySince);
+  const shown = inVisitOrder(bySinceList, recs, (t) => t.teacherExtId);
   return (
     <>
       {chips}
@@ -135,6 +142,7 @@ function TeacherStep({ school, teachers, linkFor, chips, changeTo = NEW_VISIT, t
               extra={[levelNames(t.levels), formatPhone(t.phone || t.teacherExtId)].filter(Boolean).join(" · ") || undefined}
               chip={booked !== undefined ? { text: F.bookedAt(formatSlot(booked)), tone: "info" } : { text: sinceText(t.daysSinceVisit, c), tone: sinceTone(t.daysSinceVisit) }}
               to={linkFor(t)} />
+            {recOf(recs, t.teacherExtId) && <div data-testid="rec-chip" className="px-4 pb-2.5"><RecChip rec={recOf(recs, t.teacherExtId)!} /></div>}
           </div>
         );
       })}
@@ -143,6 +151,7 @@ function TeacherStep({ school, teachers, linkFor, chips, changeTo = NEW_VISIT, t
           className="flex flex-col overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white shadow-[0_1px_3px_rgba(16,24,40,0.08)]">
           <HistoryRow lead="person" title={t.name} extra={formatPhone(t.phone || t.teacherExtId) ?? undefined}
             chip={{ text: sinceText(t.daysSinceVisit, c), tone: sinceTone(t.daysSinceVisit) }} to={linkFor(t)} />
+          {recOf(recs, t.teacherExtId) && <div data-testid="rec-chip" className="px-4 pb-2.5"><RecChip rec={recOf(recs, t.teacherExtId)!} /></div>}
           <StatStrip items={[
             { value: t.hitl, label: c.hitl }, { value: t.dc, label: c.dc },
             { value: pct(t.avgHitl), label: c.avgHitl }, { value: t.daysSinceTraining == null ? null : `${t.daysSinceTraining}d`, label: c.training },
