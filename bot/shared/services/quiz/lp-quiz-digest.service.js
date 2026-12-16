@@ -598,7 +598,7 @@ async function run({
   const prompt = buildLpDigestPrompt({ slideScript, language, grade, subject, authorGates });
   const {
     json, model, costUsd, latencyMs,
-  } = await completeJson({ prompt, label: 'lp_quiz.digest' });
+  } = await completeJson({ prompt, label: 'lp_quiz.digest', waitOnOutage: true });
 
   const digest = normaliseDigest(json, { storedSubject: subject });
   // The Urdu page's own title (gates v2, Urdu quiz): kept only when it is Urdu (quiz-child-title).
