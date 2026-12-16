@@ -1,0 +1,3 @@
+{"ts":"2026-12-16T12:17:09Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"1e9144fa81ec","branch":"bd-tuv2vc-23161","user":"Amena Ahmed"}
+{"ts":"2026-12-16T12:17:20Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"1e9144fa81ec","branch":"bd-tuv2vc-23161","user":"Amena Ahmed"}
+{"ts":"2026-12-16T12:17:41Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=portal-smoke spec_sync=true","sha":"1e9144fa81ec","branch":"bd-tuv2vc-23161","user":"Amena Ahmed"}
