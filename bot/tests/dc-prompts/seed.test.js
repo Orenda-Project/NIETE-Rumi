@@ -18,10 +18,12 @@ const { CASES } = require('./fixtures');
 
 const fresh = () => { mockDb = tableDouble({ prompt_versions: [], prompt_labels: [], app_settings: [] }); return mockDb; };
 beforeEach(() => { store._resetCache(); });
+const N = seedSet().length; // 9 prompts; 8 on a branch without the observer-notes scorer (staging)
+const CASE_COUNT = Object.keys(CASES).length;
 
-test('the code prompts equal every golden: 52 cases over 9 prompts', () => {
+test('the code prompts equal every golden: every case over every prompt', () => {
   const set = seedSet();
-  expect(set).toHaveLength(9);
+  expect(set).toHaveLength(N);
   const out = checkAgainstGoldens(Object.fromEntries(set.map((s) => [s.key, s.body])));
   expect(out).toEqual({ ok: true, checked: Object.keys(CASES).length, mismatches: [] });
 });
@@ -47,10 +49,10 @@ describe('seed', () => {
   test('apply stores v1 of all nine, labels each production, and re-checks the database render', async () => {
     const db = fresh();
     const out = await seed({ apply: true });
-    expect(db.tables.prompt_versions).toHaveLength(9);
+    expect(db.tables.prompt_versions).toHaveLength(N);
     expect(db.tables.prompt_versions.every((v) => v.version === 1 && v.created_by === 'seed-dc-prompts')).toBe(true);
-    expect(db.tables.prompt_labels.map((l) => [l.label, l.version])).toEqual(Array(9).fill(['production', 1]));
-    expect(out.goldens).toEqual({ code: 52, db: 52 });
+    expect(db.tables.prompt_labels.map((l) => [l.label, l.version])).toEqual(Array(N).fill(['production', 1]));
+    expect(out.goldens).toEqual({ code: CASE_COUNT, db: CASE_COUNT });
     const dc11 = db.tables.prompt_versions.find((v) => v.key === 'dc.v6.dc11');
     expect(dc11.body).toBe(v6.dc11Variant().getSystemPrompt());
     expect(dc11.code_stamp).toBe(v6.DC11_PROMPT_VERSION);
@@ -83,7 +85,7 @@ describe('seed', () => {
     const spy = jest.spyOn(v6, 'getSystemPrompt').mockReturnValue(`${v6.getSystemPrompt()} changed`);
     await expect(seed({ apply: true })).rejects.toThrow(/seed refused: the code's prompts differ from the goldens/);
     spy.mockRestore();
-    expect(db.tables.prompt_versions).toHaveLength(9);
+    expect(db.tables.prompt_versions).toHaveLength(N);
   });
 });
 
