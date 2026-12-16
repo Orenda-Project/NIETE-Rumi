@@ -10,7 +10,7 @@ import type { ReadingAssessment, ReadingAssessmentDetail, ReadingStats } from '.
 import type { MyAnalyticsResponse, ClassesResponse, CreateClassPayload, CreateClassResponse, RosterStudent, AddStudentsResponse, CoachingProgress } from '../types/portal';
 import type { AnalyticsScope, CoachingAnalyticsResponse, SchoolsAnalyticsResponse } from '../types/portal';
 import type { LpBand, LpEngagementResponse } from '../types/portal';
-import type { CoachHomeData, CoachScheduleData, TeamData, PeopleData, SchoolData, TeacherData, VisitData, ReportsData, ObservationReport, SchoolHit, TeacherPlan, VisitBrief } from '../coach/types';
+import type { CoachHomeData, CoachScheduleData, TeamData, PeopleData, SchoolData, TeacherData, VisitData, ReportsData, ObservationReport, SchoolHit, TeacherPlan, VisitBrief, VisitRecs } from '../coach/types';
 
 // On the web, frontend and backend share a domain, so a relative URL avoids
 // CORS and third-party cookies entirely. In the Capacitor app there is no
@@ -1580,6 +1580,11 @@ export const coach = {
   /** bd-o15qnr.21 — what waits on her (Feedback Form, Debrief): the pending banner. */
   getPending: async (): Promise<{ success: boolean; waiting: number; ids: string[] }> => {
     const response = await api.get('/coach/pending');
+    return response.data;
+  },
+  /** Queue #490 — the visits the TDE recommended and the order her teacher lists use; { on: false } unless the tde_visits switch shows her. */
+  getVisitRecs: async (): Promise<{ success: boolean } & VisitRecs> => {
+    const response = await api.get('/coach/visit-recs');
     return response.data;
   },
   getReports: async (args: { page?: number; q?: string } = {}): Promise<{ success: boolean } & ReportsData> => {

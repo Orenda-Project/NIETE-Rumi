@@ -84,7 +84,9 @@ describe('no path can bypass the gate', () => {
     const allowedKey = new Set(['focus-config.js', 'focus-parse.js']);
     // queue #489: the nightly tick (tde-tick.service.js reads tde_live; tde-tick-store.js reads tde_enrolments) is a scheduler that writes
     // TDE's own tables. It is not a path to a teacher's report, debrief, voice note or brief, which all still go through focusFor().
-    const tickReads = new Set(['tde-tick.service.js', 'tde-tick-store.js']);
+    // queue #490: the visit notice (coach-only, dark) and the WhatsApp picker order read tde_live only to stay silent when TDE is not live.
+    // They order or notify leaders; neither touches a teacher's report, debrief, voice note or brief.
+    const tickReads = new Set(['tde-tick.service.js', 'tde-tick-store.js', 'tde-visit-notice.service.js', 'tde-visit-order.js']);
     const offenders = [];
     for (const f of files) {
       const src = fs.readFileSync(f, 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');

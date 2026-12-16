@@ -20,6 +20,8 @@ import { COACH_TRAINING } from "../coachTraining/copy";
 import { COACH_TRAINING_PATH } from "../coachTraining/modules";
 import { ReadyReportCard } from "../report/ReadyReportCard";
 import { KeptHomeCard } from "../observe/KeptRows";
+import { VisitRecsCard } from "../visits/VisitRecsCard";
+import { coachBookingPath } from "../visits/paths";
 import { COACH_OBSERVE_ROUTES } from "../observe/observeRoutes";
 
 /**
@@ -63,6 +65,8 @@ const CoachHome = () => {
         {waiting > 0 && <AttentionBanner testId="reports-waiting" text={W.reportsWaiting(waiting)} to="/portal/coach/reports?show=waiting" />}
         {/* bd-ma9jiy.3 (queue #262; the operator 26 Nov ~11:10) — her recordings kept on this phone and not sent. */}
         <KeptHomeCard routes={COACH_OBSERVE_ROUTES} />
+        {/* queue #490 (TDE v2 part 2): the visits the TDE recommended, only for a leader the tde_visits switch shows. */}
+        <VisitRecsCard linkFor={coachBookingPath} />
 
         <SectionLabel count={<span data-testid="todays-visits">{home ? home.today.length : 0}</span>}>{W.todaysVisits}</SectionLabel>
         {failed && <Failed onRetry={reload} message={W.loadFailed} retryLabel={F.tryAgain} />}

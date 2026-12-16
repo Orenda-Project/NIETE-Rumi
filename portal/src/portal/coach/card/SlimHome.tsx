@@ -21,6 +21,8 @@ import { COACH_PROFILE } from "../profile/copy";
 import { useFlowV2 } from "../flow/useCoachFlowV2";
 import { FocusCard } from "../flow/FocusCard";
 import { KeptHomeCard } from "../observe/KeptRows";
+import { VisitRecsCard } from "../visits/VisitRecsCard";
+import { coachBookingPath } from "../visits/paths";
 import { COACH_OBSERVE_ROUTES } from "../observe/observeRoutes";
 import { isPkMonday } from "../flow/YourWeek";
 import { FLOW_V7_WEEK } from "../flow/copyV7week";
@@ -108,6 +110,8 @@ export default function SlimHome() {
             FIRST (the audio is only on this phone; sandbox 13:18 showed it under the Focus card, off the first screen).
             Production's coaches all land here (portal_coach_school_card = true), not on the full coach Home. */}
         <KeptHomeCard routes={COACH_OBSERVE_ROUTES} />
+        {/* queue #490 (TDE v2 part 2): the visits the TDE recommended, only for a leader the tde_visits switch shows. */}
+        <VisitRecsCard linkFor={coachBookingPath} />
         {flowV2 && <FocusCard />}
         <FeatureMotionProvider>
           <nav aria-label={F.home.features} data-testid="feature-tiles" className={`mt-2 ${tileGrid(true)}`}>

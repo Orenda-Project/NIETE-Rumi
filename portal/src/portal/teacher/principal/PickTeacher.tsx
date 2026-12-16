@@ -28,6 +28,9 @@ import { COACHING_NEW } from "../coaching/paths";
 import { useFlowV6 } from "../../coach/flow/useCoachFlowV2";
 // bd-3xf7vb.1 (queue #217): the "?" (how-to film + indicator guides) on her Observe screens, behind the v6 switch.
 import { ObserveHelpButton } from "../help/observe/ObserveHelp";
+// queue #490 (TDE v2 part 2): the TDE visit list for a principal the tde_visits switch shows (otherwise A to Z, as before).
+import { inVisitOrder, recOf, useVisitRecs } from "../../coach/visits/useVisitRecs";
+import { VISITS } from "../../coach/visits/copy";
 
 /**
  * bd-33wxxi.4 — "One of my teachers" → Pick the teacher (#55, Observations A): her own school's teachers (GET
@@ -49,6 +52,8 @@ export function PickTeacher() {
   const People = useCopy(PEOPLE);
   const { days } = useCopy(LESSONS);
   const levelNames = useLevelNames();
+  const V = useCopy(VISITS);
+  const recs = useVisitRecs();
   const [q, setQ] = useState("");
   const [cardLoad, retryCard] = useLoad(() => getPrincipalSchoolCard("week"), "principal:pick:card");
   const [reportsLoad] = useLoad(() => coach.getReports({ page: 1 }), "principal:pick:reports");
@@ -66,10 +71,12 @@ export function PickTeacher() {
 
   const rows: HistoryItem[] = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return [...(card?.teachers ?? [])]
+    const aToZ = [...(card?.teachers ?? [])]
       .filter((t) => !needle || t.name.toLowerCase().includes(needle))
-      .sort((a, b) => a.name.localeCompare(b.name))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return inVisitOrder(aToZ, recs, (t) => t.teacherExtId)
       .map((t) => {
+        const rec = recOf(recs, t.teacherExtId);
         const last = latest.get(t.teacherExtId);
         const seen = last ? P.lastObserved(dayName(pkDayOf(last.createdAt) || "", today, days)) : P.notObserved;
         return {
@@ -79,13 +86,13 @@ export function PickTeacher() {
           extra: [levelNames(t.levels), seen].filter(Boolean).join(" · "),
           // bd-o15qnr.40.1 (queue #229, the operator 23 Nov): with the switch on, no step chip here ("Feedback Form" read as
           // if the teacher could not be observed); the steps stay on Today / Needs you and the observation page.
-          chip: !v6 && last && last.step !== "sent" ? reportChip(last, R) : null,
+          chip: rec ? { text: V.reasons[rec.reason], tone: "waiting" as const } : !v6 && last && last.step !== "sent" ? reportChip(last, R) : null,
           // bd-31ziu8 — book the visit first, as a coach does (operator 18 Nov: "It has to be the same as coach"); the
           // visit screen (Start recording / Upload recording) opens from My schedule.
           to: principalNewVisitPath(t.teacherExtId),
         };
       });
-  }, [card, latest, q, P, R, days, today, levelNames, v6]);
+  }, [card, latest, q, P, R, days, today, levelNames, v6, recs, V]);
 
   return (
     <TeacherPage feature="observations" title={B.pickTheTeacher} crumb={`${O.title} · ${P.oneTeacher}`} backTo={OBS_HOME}
