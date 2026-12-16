@@ -1338,6 +1338,17 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # bd-snkn32.48 (shelf reviewer 5D: success criteria + self-prediction). Unit: tests/lp612/own-close.test.js,
     # tests/lp612/own-worker-close.test.js.
 
+  @e2e @L162 @unit-only @config-gated @P1
+  Scenario: My own Grades 6-12 plan still arrives when the AI's rewrite comes back with a part missing or mis-shaped
+    Given "portal_lp_make_own" is on for me and I pick a Grades 6-12 lesson
+    When I make my own plan and the rewrite leaves out the lesson's book details, sends a book picture in the wrong shape, or sends "next lesson" as a list
+    Then my own plan is ready, with my change in it
+    And the parts the rewrite left out are the same as in the shared lesson
+    And when the rewrite's first answer cannot be read at all, my request is asked again rather than treated as done
+    But a rewrite that is missing the lesson itself is still refused, and I keep the shared lesson
+    # bd-ehz254.45 (32 refusals for 16 teachers 1-15 Dec 2026, "the gates rejected the rewrite").
+    # Unit: tests/lp612/edit-repair.test.js, tests/lp612/revise-repair.test.js, tests/lp612/own-worker.test.js.
+
   @e2e @L27 @unit-only @slow @P1
   Scenario: A ready-made Grades 6-12 plan ends with the same "Before they write" step
     Given a Grades 6-12 lesson that has not been made yet for this version
