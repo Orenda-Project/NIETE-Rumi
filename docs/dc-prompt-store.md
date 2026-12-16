@@ -37,3 +37,11 @@ node bot/scripts/seed-dc-prompts.js --target sandbox            # dry run
 node bot/scripts/seed-dc-prompts.js --target sandbox --apply
 ```
 Idempotent. A changed code prompt is refused until its golden is regenerated on purpose (`node bot/tests/dc-prompts/write-goldens.js`).
+
+## Proving it on a database (q484)
+
+`bot/scripts/verify-dc-prompt-store.js --target sandbox|staging --user <uuid> [--set-switch | --clear-switch]` turns the switch on for
+ONE user (`app_settings.dc_prompt_source = {"user:<uuid>":"production"}`), then builds every prompt the Digital Coach builds
+(dc11, dc2, dc2s, the notes scorer, FICO-S, the lesson template, the focused report, the voice note, the debrief) through the
+store and checks: the text equals the code's, the stamp is unchanged, the store logged the sha it served, and a different user
+still gets the code. It never moves a candidate or production label (a person's act).
