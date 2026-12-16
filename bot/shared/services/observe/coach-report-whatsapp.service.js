@@ -19,7 +19,8 @@
  *
  * AT MOST ONE MESSAGE PER REPORT. Everything the message needs is built first; then ONE conditional UPDATE
  * (coach_report_whatsapp_at set where it, coach_report_opened_at and coach_report_seen_at are all NULL, RETURNING the row)
- * claims the report; only the caller that gets the row back sends. A refused send is logged at ERROR and NOT retried.
+ * claims the report; only the caller that gets the row back sends. A refused send is logged at ERROR and NOT retried; in
+ * the sweep, a WhatsApp outage answer gives the claim back for a later try (bd-ehz254.42, see `later`).
  *
  * THE LINK names the coach and ONE report (portal-link-token area 'coachreport', item 'debrief:<id>'); it opens that
  * report and nothing else. The message never names the teacher (messages get forwarded).
@@ -43,6 +44,7 @@ const { logEvent } = require('../../utils/structured-logger');
 const { signPortalLink } = require('../portal-link-token');
 const { isTrue, TEMPLATE_LANGUAGES } = require('../portal-web-link');
 const { observeStrings } = require('./observe-strings');
+const SendRetry = require('../nudges/send-retry');
 
 const SETTING_SWITCH = 'coach_reports_app';
 const SETTING_TEMPLATE = 'coach_report_template_enabled';
@@ -120,9 +122,9 @@ function words(lang, kind = 'debrief') {
 /* ── the claim and the sends ────────────────────────────────────────────────────────────────────────────────── */
 
 /** The ONE conditional UPDATE that decides who sends. True only for the caller that stamped it. */
-async function claim(sessionId) {
+async function claim(sessionId, at = new Date().toISOString()) {
   const { data, error } = await supabase.from('coaching_sessions')
-    .update({ coach_report_whatsapp_at: new Date().toISOString() })
+    .update({ coach_report_whatsapp_at: at })
     .eq('id', sessionId)
     .is('coach_report_whatsapp_at', null)
     .is('coach_report_opened_at', null)
@@ -131,6 +133,26 @@ async function claim(sessionId) {
   if (error) throw new Error(error.message || 'claim failed');
   return Array.isArray(data) && data.length >= 1;
 }
+
+/** Give a claim back, only while it is still the one this sweep stamped. True when it was given back. */
+async function release(sessionId, at) {
+  const { data, error } = await supabase.from('coaching_sessions')
+    .update({ coach_report_whatsapp_at: null })
+    .eq('id', sessionId)
+    .eq('coach_report_whatsapp_at', at)
+    .select('id');
+  if (error) throw new Error(error.message || 'release failed');
+  return Array.isArray(data) && data.length >= 1;
+}
+
+/*
+ * bd-ehz254.42 — a report link lost to a WhatsApp outage. 14 Dec 2026: 3 links refused with Meta's 131000 / #2
+ * is_transient and never sent, because the claim stayed. On a send that never connected or an outage answer the
+ * sweep gives the claim back and tries again 10, 30 and 90 minutes on (send-retry.laterTry); a plain refusal keeps
+ * the claim, as before. When each report may next be tried lives in this process: a restart forgets it, and the
+ * report is then tried at the next tick (still inside LOOKBACK_MS).
+ */
+const later = new Map(); // sessionId → { tries, at (ms) }
 
 /** Is the coach app nudge on for this coach (the report's way back)? Never throws: a failure is no, today's words. */
 async function nudgedCoach(coachId) {
@@ -143,13 +165,13 @@ async function nudgedCoach(coachId) {
 }
 
 /** `report` ({ coachId, sessionId }): a debrief report, whose message carries the way back for a nudged coach. */
-async function sendButton(phone, lang, url, kind = 'debrief', report = null) {
+async function sendButton(phone, lang, url, kind = 'debrief', report = null, sendOpts = undefined) {
   const w = words(lang, kind);
   const wayBack = kind === 'debrief' && report && await nudgedCoach(report.coachId);
   const body = wayBack ? `${w.body}\n\n${observeStrings(lang).coach_report_reply1_line}` : w.body;
   let sent = false;
   try {
-    sent = (await WhatsAppService.sendCtaUrl(phone, { body, buttonText: w.button, url })) === true;
+    sent = (await WhatsAppService.sendCtaUrl(phone, { body, buttonText: w.button, url }, sendOpts)) === true;
   } catch (err) {
     errorLog('the button send threw', { error: err.message });
     return false;
@@ -188,13 +210,13 @@ async function sendReportCardHere({ sessionId, user, from, lang = null } = {}) {
   }
 }
 
-async function sendTemplate(phone, lang, coachId, sessionId, item = itemOf(sessionId)) {
+async function sendTemplate(phone, lang, coachId, sessionId, item = itemOf(sessionId), sendOpts = undefined) {
   const token = signPortalLink(coachId, 'coachreport', { i: item });
   if (!token) return false;
   const name = (process.env[TEMPLATE_ENV] || '').trim() || TEMPLATE_DEFAULT;
   const components = [{ type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: token }] }];
   try {
-    return (await WhatsAppService.sendTemplate(phone, name, lang, components)) === true;
+    return (await WhatsAppService.sendTemplate(phone, name, lang, components, sendOpts)) === true;
   } catch (err) {
     errorLog('the template send threw', { template: name, error: err.message });
     return false;
@@ -261,17 +283,20 @@ async function defaultWindowOpen(phone) {
  * @param {{ now?: number, limit?: number, windowOpen?: (phone: string) => Promise<boolean> }} [opts]
  */
 async function runSweep({ now = Date.now(), limit = PER_TICK, windowOpen = defaultWindowOpen } = {}) {
-  const counts = { enabled: false, candidates: 0, claimed: 0, sent: 0, failed: 0, skipped: 0 };
+  const counts = { enabled: false, candidates: 0, claimed: 0, sent: 0, failed: 0, skipped: 0, retrying: 0 };
   try {
     const sw = await readSwitch();
     if (!sw.coaches) return counts;
     counts.enabled = true;
 
+    for (const [id, w] of later) if (w.at < now - LOOKBACK_MS) later.delete(id); // opened or aged out meanwhile
     const rows = await findWaiting({ sinceIso: iso(now - LOOKBACK_MS - WAIT_MS), limit });
     const due = rows.filter((r) => {
       if (!onFor(sw.coaches, r.observer_user_id)) return false;
       // Recorded on WhatsApp: the link went at once (or the picture did); never the sweep's.
       if (r.talk_audio_id || !r.talk_r2_key) return false;
+      const wait = later.get(r.id);
+      if (wait && wait.at > now) return false; // a WhatsApp outage: not before its next try
       const done = Date.parse(r.done_at || '');
       return Number.isFinite(done) && done <= now - WAIT_MS && done >= now - LOOKBACK_MS;
     }).slice(0, limit);
@@ -292,11 +317,24 @@ async function runSweep({ now = Date.now(), limit = PER_TICK, windowOpen = defau
         if (!open && !sw.template) { counts.skipped += 1; continue; } // the template is not approved/on: leave it unclaimed
         const url = open ? reportLinkUrl(r.observer_user_id, r.id) : 'template';
         if (!url) { errorLog('no link to send (PORTAL_URL or signing secret missing)', { sessionId: r.id }); counts.failed += 1; continue; }
-        if (!(await claim(r.id))) continue; // opened a moment ago, or another sweep won
+        const at = new Date().toISOString();
+        if (!(await claim(r.id, at))) continue; // opened a moment ago, or another sweep won
         counts.claimed += 1;
+        let sendError = null;
+        const sendOpts = { onError: (e) => { sendError = e; } };
         const sent = open
-          ? await sendButton(u.phone_number, lang, url, 'debrief', { coachId: r.observer_user_id, sessionId: r.id })
-          : await sendTemplate(u.phone_number, lang, r.observer_user_id, r.id);
+          ? await sendButton(u.phone_number, lang, url, 'debrief', { coachId: r.observer_user_id, sessionId: r.id }, sendOpts)
+          : await sendTemplate(u.phone_number, lang, r.observer_user_id, r.id, undefined, sendOpts);
+        const next = !sent && SendRetry.laterTry((later.get(r.id) || {}).tries, sendError, now);
+        if (next && await release(r.id, at)) {
+          later.set(r.id, { tries: next.tries, at: next.at.getTime() });
+          errorLog('WhatsApp outage — the report link will be tried again', {
+            sessionId: r.id, retry: next.tries, code: next.code, at: next.at.toISOString(),
+          });
+          counts.retrying += 1;
+          continue;
+        }
+        later.delete(r.id);
         if (!sent) {
           errorLog('Meta refused the report link — not retried', { sessionId: r.id, how: open ? 'button' : 'template' });
           counts.failed += 1;

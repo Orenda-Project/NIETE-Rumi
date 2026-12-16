@@ -48,13 +48,18 @@ function codeOf(error) {
   return `meta_${error.response.status}${body.code !== undefined ? `_${body.code}` : ''}`;
 }
 
+/** Worth another try, switches honoured: a send that never connected, or an answer that says "try later". */
+function isRetryable(error) {
+  if (!onUnlessOff('NUDGE_NET_RETRY')) return false;
+  return isUnreached(error) || (onUnlessOff('NUDGE_META_RETRY') && isMetaOutage(error));
+}
+
 /**
  * The next try for this row, or null (switch off, not a network miss or outage answer, or out of tries).
  * @returns {{at: Date, tries: number, code: string}|null}
  */
 function nextTry(row, error, now = new Date()) {
-  if (!onUnlessOff('NUDGE_NET_RETRY')) return null;
-  if (!isUnreached(error) && !(onUnlessOff('NUDGE_META_RETRY') && isMetaOutage(error))) return null;
+  if (!isRetryable(error)) return null;
   const done = Number((row && row.context && row.context.net_retries) || 0);
   if (done >= MAX_RETRIES) return null;
   return {
@@ -62,6 +67,23 @@ function nextTry(row, error, now = new Date()) {
     tries: done + 1,
     code: codeOf(error),
   };
+}
+
+/*
+ * Sends outside the sweeper (bd-ehz254.42): the visit notice and the coach report link. 14 Dec's block lasted
+ * hours, and both are safe to repeat later, so they wait longer: 10, 30 and 90 minutes on (about two hours in all).
+ */
+const LATER_MIN = [10, 30, 90];
+
+/**
+ * The next later try after `done` earlier ones, or null (not retryable, switch off, or out of tries).
+ * @returns {{at: Date, tries: number, code: string}|null}
+ */
+function laterTry(done, error, now = new Date()) {
+  if (!isRetryable(error)) return null;
+  const n = Number(done || 0);
+  if (n >= LATER_MIN.length) return null;
+  return { at: new Date(new Date(now).getTime() + LATER_MIN[n] * 60 * 1000), tries: n + 1, code: codeOf(error) };
 }
 
 /** The error a handler throws to ask the sweeper for that try: it carries `retryAt` and the context to stamp. */
@@ -72,4 +94,6 @@ function retryError(message, next) {
   });
 }
 
-module.exports = { isUnreached, isMetaOutage, nextTry, retryError, MAX_RETRIES, RETRY_MIN };
+module.exports = {
+  isUnreached, isMetaOutage, isRetryable, nextTry, laterTry, retryError, MAX_RETRIES, RETRY_MIN, LATER_MIN,
+};

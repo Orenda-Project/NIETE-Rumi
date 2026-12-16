@@ -1040,9 +1040,22 @@ const BUTTON_RX = /^lpquiz_(yes|no)_([^_]+)$/;
 const PICK_RX = /^lpquiz_pick_([^_]+)_([a-z0-9_]+)$/;
 const NONE_RX = /^lpquiz_none_([^_]+)$/;
 
+// bd-ehz254.42: the reply answers a tap she just made, so an outage gets a short retry in place, never a later copy
+// that would land after whatever she did next. 14 Dec 2026: 3 replies lost to Meta's 131000 / #2 is_transient.
+const REPLY_RETRIES = 2;
+const REPLY_WAIT_MS = 3000;
+
 async function reply(to, key, language) {
-  const ok = await WhatsAppService.sendMessage(to, resolveUx(key, { language }));
-  if (!ok) logToFile('❌ lp quiz offer: reply not delivered', { key }, 'error');
+  const text = resolveUx(key, { language });
+  for (let tries = 0; ; tries += 1) {
+    let sendError = null;
+    const ok = await WhatsAppService.sendMessage(to, text, { onError: (e) => { sendError = e; } });
+    if (ok) return;
+    if (tries >= REPLY_RETRIES || !SendRetry.isRetryable(sendError)) break;
+    logEvent('lp_quiz.reply_retry', { key, tries: tries + 1 });
+    await new Promise((resolve) => setTimeout(resolve, REPLY_WAIT_MS));
+  }
+  logToFile('❌ lp quiz offer: reply not delivered', { key }, 'error');
 }
 
 /**
@@ -1301,4 +1314,6 @@ module.exports = {
   rowTitle,
   handleButton,
   handleListPick,
+  REPLY_RETRIES,
+  REPLY_WAIT_MS,
 };

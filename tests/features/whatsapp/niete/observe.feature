@@ -1814,3 +1814,25 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     Then the brief shows "🎯 Working on <Skill> since <Date>" in place of "Where your support helps most"
     And the skill and the date are the enrolment's, not the sd_focus setting's
     And a teacher with no focus gets the brief exactly as before
+
+  # bd-ehz254.42 (queue #626): 14 Dec 2026 Meta outage (131000 / #2 is_transient), 8 visit notices and 3 report links lost
+  # for good. @unit-only: the mock lane replays Meta and cannot produce a one-off outage answer.
+  # Unit: bot/tests/observe/bd-ehz254-42-outage-retry.test.js
+  @e2e @config-gated @unit-only @negative @P2 @OBS165
+  Scenario: A visit notice WhatsApp could not take during an outage reaches the teacher later, unless the visit changed
+    Given the NIETE bot chat is open on a coach account with the teacher visit notice on
+    And WhatsApp answers the notice with an outage error
+    When I book a visit for a teacher
+    Then the visit is saved as usual
+    And the teacher's notice is tried again 10, 30 and 90 minutes later until it goes
+    And if I move or cancel the visit meanwhile, the old notice is not sent
+
+  # Unit: bot/tests/observe/bd-ehz254-42-outage-retry.test.js
+  @e2e @config-gated @unit-only @negative @P2 @OBS166
+  Scenario: A report link WhatsApp could not take during an outage is sent on a later sweep
+    Given the NIETE bot chat is open on a coach account with coach reports in the app on
+    And I recorded a debrief in the app and have not opened its report
+    And WhatsApp answers the report link with an outage error
+    When the report sweep runs 10 minutes after the report is ready
+    Then the link is tried again 10, 30 and 90 minutes later until it goes, and only once it goes
+    And a plain refusal from WhatsApp is not tried again

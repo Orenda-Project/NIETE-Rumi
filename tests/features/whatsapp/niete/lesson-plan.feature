@@ -1635,3 +1635,15 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     But a hundred square or an area model with numbers in it still shows its fraction, percent and decimal
     # ICT feedback sheet, Lesson Plans (6 - 12) row 10 (Grade 7 General Science p.84, "colour scheme is not
     # visible"), bd-zrdvmi.41.1. @coverage, not a live drive. Executed by bot/tests/lp-v9/grid-word-cells-legend.test.js.
+
+  # bd-ehz254.42 (queue #626): 14 Dec 2026 Meta outage, 3 replies to the quiz offer lost. The reply answers a tap the teacher
+  # just made, so it is retried in place a few seconds apart, never sent much later. @unit-only: the mock lane cannot
+  # produce a one-off outage answer.
+  # Unit: tests/qfix-offers/quiz-reply-outage-retry.test.js
+  @e2e @config-gated @unit-only @negative @P2 @L164
+  Scenario: My answer to the afternoon quiz offer still gets its reply when WhatsApp has a brief outage
+    Given the NIETE bot chat is open on a teacher who got the afternoon quiz offer
+    And WhatsApp answers the bot's next message with an outage error once
+    When I tap "No" on the offer
+    Then a few seconds later the chat receives the usual reply
+    And it arrives once, not twice
