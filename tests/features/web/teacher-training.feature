@@ -41,3 +41,15 @@ Feature: Teacher training
     And demo teacher 03000000911 is signed in and can open an I-SAPS Module 1 course
     When she opens that course's module page
     Then it lists the partner's required reading, each with a link
+
+  # TT05: a certificate froze the account name at issue, so a corrected name never reached certificates already
+  # issued. It now follows the account name on the next view or download (certificate-pdf.service.js). @unit-only:
+  # the demo stack has no certificate issued under an older name to correct. Unit:
+  # tests/training/certificate-name-correction.test.js
+  @TT05 @unit-only
+  Scenario: Teacher app v2: after her name is corrected, a certificate she already holds opens with the corrected name
+    Given demo teacher 03000000911 holds a certificate issued under an older spelling of her name
+    And her account name has since been corrected
+    When she opens Certificates and taps View or Download on that certificate
+    Then the PDF prints her corrected name, with the same certificate code, level and date
+    And the certificates list may show the old name until that first view or download
