@@ -1,0 +1,1 @@
+{"ts":"2026-12-16T12:29:17Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=mock-lane warn=engine-current,ci-copy engine=2.14.0","sha":"ac0a72124ccd","branch":"bd-utnsxz-22947","user":"Amena Ahmed"}
