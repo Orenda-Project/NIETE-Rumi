@@ -124,9 +124,12 @@ function render(spec) {
   const gw = cols * cw;
   const gh = rows * ch;
 
-  // legend line, auto-built when not supplied
+  // VENDOR DIVERGENCE (SYNC §3.47, bd-zrdvmi.41.1): legend auto-built for NUMBER grids only. A grid whose cells
+  // hold words ("Dilute | Concentrated") is a labelled table, and "1/2 = 50% = 0.5" under it
+  // is nonsense (ICT sheet, 6-12 row 10). Digits in cells (area models) keep the readout.
+  const wordCells = cellStrings.some((s) => /[A-Za-z\u0600-\u06FF]{2,}/.test(s));
   let legend = spec.legend;
-  if (legend === undefined && shaded.size) {
+  if (legend === undefined && shaded.size && !wordCells) {
     const k = shaded.size;
     const t = rows * cols;
     const g = gcd(k, t) || 1;
