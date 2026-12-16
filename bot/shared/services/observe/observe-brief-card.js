@@ -208,6 +208,11 @@ function buildBriefViewModel({ teacher = {}, trend = [], strength = null, growth
     growth_text = `${s('growth_prefix', lang)} ${growthLabel}`;
   }
 
+  // Queue #472: a teacher on the Skills Development focus gets the focus line IN PLACE OF the growth area ("Where your support helps
+  // most"), whichever way that line was built above. focus_text stays the bare line so the coach app can draw it as its own highlight.
+  const focus_text = focusLine(focus, lang);
+  if (focus_text) growth_text = `🎯 ${focus_text}`;
+
   const moveList = Array.isArray(moves) ? moves : [];
   const moves_text = moveList.map((m, i) => `${i + 1}. ${m.text}`).join('\n');
 
@@ -231,7 +236,7 @@ function buildBriefViewModel({ teacher = {}, trend = [], strength = null, growth
     moves_intro: s('moves_intro', lang),
     moves_text,
     trend_text,
-    focus_text: focusLine(focus, lang),
+    focus_text,
     debrief_reminder: s('debrief_reminder', lang),
     // ALWAYS present (test + invariant): guidance, not a grade.
     guidance_text: s('guidance_footnote', lang),
@@ -247,4 +252,4 @@ function buildBriefViewModel({ teacher = {}, trend = [], strength = null, growth
 // card remains a possible v2 enhancement, but only OUTSIDE the ~10s Flow window
 // (e.g. delivered to the leader's chat after the observation), never inline.
 
-module.exports = { buildBriefViewModel, BANDS, BRIEF_STRINGS };
+module.exports = { buildBriefViewModel, BANDS, BRIEF_STRINGS, shortDay };

@@ -31,6 +31,13 @@ async function reportExtras(session, language, read) {
   } catch (_) {
     /* the report shows without the extra */
   }
+  // Queue #472: a focused (TDE) report stored its own "last asked" line; it wins over the loop's (the banner rides in the narrative view).
+  const lock = session.analysis_data && session.analysis_data.tde_report;
+  if (lock && typeof lock === 'object') {
+    const l = lock.last;
+    if (l && l.asked) lastAsked = { text: l.asked, status: '', statusLabel: '', line: l.line || '' };
+    else if (lock.v) lastAsked = null;
+  }
   return { duplicate, reportDate, lastAsked };
 }
 

@@ -23,6 +23,8 @@ function eligible(analysis) {
 async function forSession(supabase, userId, session) {
   try {
     if (!userId || !session || !eligible(session.analysis_data)) return null;
+    // Queue #472: a report the bot wrote as the FULL focused report (TDE lock) is shown as that, not as the one-skill card.
+    if (session.analysis_data && session.analysis_data.tde_report) return null;
     const { data, error } = await readFlagRow(supabase, KEY);
     if (error || !data) return null;
     return parseFocusMap(data.value).get(norm(String(userId))) || null;

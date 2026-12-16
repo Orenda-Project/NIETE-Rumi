@@ -45,6 +45,8 @@ export interface ReportData {
   horizon?: { title: string; note?: string } | null;
   photos?: ReadonlyArray<{ src?: string; cap: string }> | null;
   journey?: { points: readonly number[]; first: string; last: string; note?: string } | null;
+  /** Queue #472 — the focused report's banner (name + since), drawn right under the hero; absent → nothing. */
+  focusBanner?: { label: string; skill: string; since: string } | null;
   lastAsked?: { text: string; status: string; tone?: 'done' | 'waiting' | 'info'; line?: string } | null;
   tryNext?: string | null;
   debrief?: { heading: string; initials?: string; note?: string; commitment?: string; closing?: string } | null;
@@ -112,6 +114,14 @@ export function ReportBody({ data: d, copy, className, afterTryNext }: ReportBod
           <b className="text-white">{d.teacher}</b>{' · '}{d.topic}{' · '}{d.date}
         </div>
       </section>
+
+      {d.focusBanner ? (
+        <section aria-label={d.focusBanner.label} data-testid="report-focus-banner" className="flex flex-wrap items-center gap-2 rounded-[14px] border-y-[3px] border-[#e0a400] bg-[#fff1c2] px-3.5 py-2.5 text-[#3a2f00]">
+          <span className="rounded-full bg-[#3a2f00] px-2.5 py-0.5 text-[12px] font-extrabold text-[#fff1c2]">{d.focusBanner.label}</span>
+          <b className="text-[17px]">{d.focusBanner.skill}</b>
+          {d.focusBanner.since ? <span className="text-[14px] opacity-75">{`· ${d.focusBanner.since}`}</span> : null}
+        </section>
+      ) : null}
 
       {d.identity ? <p className="m-0 px-1.5 py-0.5 text-[16px] italic leading-[1.5] text-[#374151]">{d.identity}</p> : null}
 
@@ -220,7 +230,7 @@ export function ReportBody({ data: d, copy, className, afterTryNext }: ReportBod
           <h3 className={LABEL}>{words.lastAsked}</h3>
           <p className="m-0 mb-2.5 text-[16px] font-semibold leading-[1.4]">{d.lastAsked.text}</p>
           <div className="flex items-center gap-2 text-[14px] text-[#5a6272]">
-            <span className={cn(PILL, PILL_TONE[d.lastAsked.tone ?? 'info'] ?? PILL_TONE.info)}>{d.lastAsked.status}</span>
+            {d.lastAsked.status ? <span className={cn(PILL, PILL_TONE[d.lastAsked.tone ?? 'info'] ?? PILL_TONE.info)}>{d.lastAsked.status}</span> : null}
             {d.lastAsked.line}
           </div>
         </Card>

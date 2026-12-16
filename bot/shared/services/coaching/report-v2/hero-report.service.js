@@ -141,8 +141,12 @@ async function generateHeroReport(session, analysis, opts = {}) {
   // or any failure all fall through to the report below, unchanged.
   // A coach visit (HITL) ends in the same focused report, at the coach's level and in the coach's words (focusForCoachVisit).
   const sdConfig = require('../../teacher-development/focus-config');
-  const sdFocus = (await sdConfig.focusForAnalysis(session && session.user_id, analysis))
-    || (await sdConfig.focusForCoachVisit(session && session.user_id, analysis));
+  const dcFocus = await sdConfig.focusForAnalysis(session && session.user_id, analysis);
+  // Queue #472 (16 Dec): a DC recording of a teacher the Teacher Development Engine has a focus for gets the FULL report with the
+  // focus banner and the last action item checked (tde-lock.js), not the one-skill card. The sd_focus row alone (not TDE's) and a
+  // coach visit keep the card: the lock reaches nobody the TDE does not name.
+  const tdeFocus = dcFocus && dcFocus.sinceSource === 'tde' ? dcFocus : null;
+  const sdFocus = tdeFocus ? null : (dcFocus || (await sdConfig.focusForCoachVisit(session && session.user_id, analysis)));
   if (sdFocus) {
     try {
       return await require('./focus-report').generateFocusReport(session, analysis, { ...opts, language: lang }, sdFocus);
@@ -221,6 +225,8 @@ async function generateHeroReport(session, analysis, opts = {}) {
     logToFile('hero-report: classroom photo strip failed (non-fatal)', { error: e.message });
   }
 
+  // Queue #472: the lock's two pieces (null for everyone the TDE does not name; never throws).
+  const tdeLock = tdeFocus ? await require('./tde-lock').buildLock({ session, analysis, focus: tdeFocus, lang }) : null;
   const vm = {
     language: lang,
     brand,
@@ -231,6 +237,9 @@ async function generateHeroReport(session, analysis, opts = {}) {
     groups: score.groups,
     narrative: narrative || {},
     tryNext: commitmentAction || '',
+    // Queue #472: the focused (TDE) report's last-asked line; no loop on this branch, so no other uptake source.
+    uptake: (tdeLock && tdeLock.last) ? { asked: tdeLock.last.asked, line: tdeLock.last.line, check: true } : null,
+    ...(tdeLock && tdeLock.banner ? { focusBanner: tdeLock.banner } : {}),
     trend,
     photoB64: '', // hero background stays the solid brand colour; photos render in the framed strip
     classroomPhotos, // bd-pv2tl: up to 2 framed classroom photos under the scorecard
@@ -262,6 +271,7 @@ async function generateHeroReport(session, analysis, opts = {}) {
   // bd-fmf24g.10: the narrative travels back with the image so the caller can keep it
   // (narrative-store) — the app's report page reads the session, not the PNG.
   const out = { png, caption: buildReportCaption(vm), narrative: narrative || null };
+  if (tdeLock) out.tdeReport = tdeLock; // stored beside the narrative for the app's report page (report-generator)
   // bd-22gf7p: an image whose strip promises the clip template's button also gets an app-hint copy (same view model, no
   // second narrative call), stored and sent instead if that template is refused at the send. Null when it fails to render.
   if (opts.videoStrip && opts.videoStrip.where === 'button') {

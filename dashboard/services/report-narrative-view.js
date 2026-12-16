@@ -39,8 +39,13 @@ function narrativeView(analysisData) {
   }
 
   if (!headline && !identity && !moments.length && !strength && !horizon) return null;
+  // Queue #472 — a focused (TDE) report's banner, stored beside the narrative; the key is absent for everyone else.
+  const fb = analysisData.tde_report && analysisData.tde_report.banner;
+  const focusBanner = fb && typeof fb === 'object' && text(fb.skill)
+    ? { label: text(fb.label), skill: text(fb.skill), since: text(fb.since) } : null;
   return {
     headline, identity, moments, strength, horizon, domainWhys,
+    ...(focusBanner ? { focusBanner } : {}),
     // bd-foyqpc — the WhatsApp report heads itself with this topic (written in her language) before the analysis one.
     topic: text(n.topic) || null,
     // bd-z3cadk — the note under the progress graph on her WhatsApp report.
