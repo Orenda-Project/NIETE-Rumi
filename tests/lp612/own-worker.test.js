@@ -141,3 +141,9 @@ test('anything that throws is a failed fork with the reason, never an unhandled 
   await expect(worker.process({ ownId: 'own-1' })).resolves.toBeUndefined();
   expect(patches[patches.length - 1]).toEqual(expect.objectContaining({ status: 'failed', error_code: 'LLM_DOWN' }));
 });
+
+test('bd-ehz254.45: her rewrite gets a third try to repair, not refuse (13 of 30 refusals 1-15 Dec ended one defect over after two)', async () => {
+  const { worker, deps } = harness();
+  await worker.process({ ownId: 'own-1' });
+  expect(deps.revise.mock.calls[0][0].rounds).toBe(3);
+});
