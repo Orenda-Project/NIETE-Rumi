@@ -98,6 +98,7 @@ const ObserveState = require('../services/observe/observe-state.service');
 // bd-88krt — Flow screen text is per-language DATA, never a literal here.
 const { observeStrings, observeLang } = require('../services/observe/observe-strings');
 const { buildBriefViewModel } = require('../services/observe/observe-brief-card');
+const { readBriefFocus } = require('../services/observe/observe-brief-focus');
 const { getObserveArm } = require('../services/observe/observe-gate');
 const { canSelfCoach, canObserve, observesOwnSchool, observesAtOnce } = require('../config/role-features');
 const { logToFile } = require('../utils/logger');
@@ -740,6 +741,13 @@ async function briefScreen(userId, screenData, screenId = 'BRIEF') {
   const teacherExtId = screenData && (screenData.teacher_ext_id || screenData.teacher_ext);
   const schoolExtId = screenData && screenData.school_ext_id;
   const brief = await LeaderSource.buildBrief(userId, teacherExtId, schoolExtId);
+  // Queue #472: a teacher the Teacher Development Engine has a focus for gets "Working on <Skill> since <Date>" in the growth
+  // line (the same text field, so the published Flow asset is unchanged). Its own guard: a failed lookup is the ordinary brief.
+  let focus = null;
+  try {
+    const teacherId = brief.teacher && brief.teacher.user_id;
+    if (teacherId) focus = await readBriefFocus(require('../config/supabase'), teacherId);
+  } catch (_) { focus = null; }
   const vm = buildBriefViewModel({
     teacher: brief.teacher,
     trend: brief.trend,
@@ -747,6 +755,7 @@ async function briefScreen(userId, screenData, screenId = 'BRIEF') {
     growth: brief.growthLabel,
     moves: brief.moves,
     noData: brief.noData,
+    focus,
     loop: brief.loop || null, // feedback-uptake loop (null when off)
   });
   let page = 0;
