@@ -82,13 +82,16 @@ describe('no path can bypass the gate', () => {
   const files = walk(root).filter((f) => f.endsWith('.js'));
   test('only focus-config.js and focus-parse.js touch the sd_focus key; only tde-gate.js reads the tde_ enrolment tables', () => {
     const allowedKey = new Set(['focus-config.js', 'focus-parse.js']);
+    // queue #489: the nightly tick (tde-tick.service.js reads tde_live; tde-tick-store.js reads tde_enrolments) is a scheduler that writes
+    // TDE's own tables. It is not a path to a teacher's report, debrief, voice note or brief, which all still go through focusFor().
+    const tickReads = new Set(['tde-tick.service.js', 'tde-tick-store.js']);
     const offenders = [];
     for (const f of files) {
       const src = fs.readFileSync(f, 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
       const base = path.basename(f);
       if (/from\(\s*['"]app_settings['"]\s*\)[\s\S]{0,200}['"]sd_focus['"]/.test(src) && !allowedKey.has(base)) offenders.push(`${base}: reads sd_focus`);
-      if (/from\(\s*['"]tde_enrolments['"]\s*\)/.test(src) && base !== 'tde-gate.js') offenders.push(`${base}: reads tde_enrolments`);
-      if (/['"]tde_live['"]/.test(src) && base !== 'tde-gate.js') offenders.push(`${base}: reads tde_live`);
+      if (/from\(\s*['"]tde_enrolments['"]\s*\)/.test(src) && base !== 'tde-gate.js' && !tickReads.has(base)) offenders.push(`${base}: reads tde_enrolments`);
+      if (/['"]tde_live['"]/.test(src) && base !== 'tde-gate.js' && !tickReads.has(base)) offenders.push(`${base}: reads tde_live`);
     }
     expect(offenders).toEqual([]);
   });
