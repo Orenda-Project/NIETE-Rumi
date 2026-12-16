@@ -26,6 +26,11 @@ test('one row per teacher, kind and key; RLS on; the ledger holds no name, phone
   const ddl = sql.slice(sql.indexOf('CREATE TABLE'), sql.indexOf(');', sql.indexOf('CREATE TABLE')));
   expect(ddl).not.toMatch(/\b(name|phone|phone_number|body|text|message_text)\b\s+text/);
 });
+test('soft delete (D9): the table has deleted_at, and a re-run adds it to a table that shipped without it', () => {
+  expect(sql).toMatch(/deleted_at timestamptz,/);
+  expect(sql).toMatch(/ALTER TABLE tde_teacher_messages ADD COLUMN IF NOT EXISTS deleted_at timestamptz;/);
+  expect(sql).toMatch(/COMMENT ON COLUMN tde_teacher_messages\.deleted_at/);
+});
 test('the down file drops only this table and marks the destructive step', () => {
   expect(down).toMatch(/DROP TABLE IF EXISTS tde_teacher_messages/);
   expect(down).toMatch(/-- destructive: reviewed/);

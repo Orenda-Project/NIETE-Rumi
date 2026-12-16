@@ -77,7 +77,7 @@ function supabaseMessagesStore(client = require('../../../config/supabase')) {
     },
 
     async ledgerOpen(version) {
-      return (await must(table(TABLE).select('*').eq('config_version', version).eq('status', 'planned').order('created_at', { ascending: true }).limit(500), `${TABLE} read`)) || [];
+      return (await must(table(TABLE).select('*').eq('config_version', version).eq('status', 'planned').is('deleted_at', null).order('created_at', { ascending: true }).limit(500), `${TABLE} read`)) || [];
     },
 
     /** planned -> sending, once: the conditional UPDATE is the claim (two workers each get only the rows their own UPDATE won). */
@@ -92,7 +92,7 @@ function supabaseMessagesStore(client = require('../../../config/supabase')) {
     },
 
     async ledgerSentSince(version, id, fromDate) {
-      return (await must(table(TABLE).select('sent_date').eq('config_version', version).eq('teacher_id', id).eq('status', 'sent').gte('sent_date', fromDate), `${TABLE} read`)) || [];
+      return (await must(table(TABLE).select('sent_date').eq('config_version', version).eq('teacher_id', id).eq('status', 'sent').is('deleted_at', null).gte('sent_date', fromDate), `${TABLE} read`)) || [];
     },
   };
 }
