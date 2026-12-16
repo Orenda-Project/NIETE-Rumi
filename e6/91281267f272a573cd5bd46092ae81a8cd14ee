@@ -4,3 +4,4 @@
 {"ts":"2026-12-15T11:30:38Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.14.0, newer than this machine's engine 2.12.1","sha":"e691281267f2","branch":"bd-65z2gk-33406","user":""}
 {"ts":"2026-12-15T11:30:57Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ came from engine 2.14.0, newer than this machine's engine 2.12.1","sha":"e691281267f2","branch":"bd-65z2gk-33406","user":""}
 {"ts":"2026-12-15T12:05:54Z","hook":"e2e-autorun","event":"cleared-undeclared","switch":"","detail":"0fdaf265-79e4-4bf3-825b-230a527a86f8","sha":"e691281267f2","branch":"bd-65z2gk-33406","user":""}
+{"ts":"2026-12-16T03:33:44Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=switches warn=engine-current,ci-copy engine=2.12.1","sha":"e691281267f2","branch":"bd-65z2gk-33406","user":""}
