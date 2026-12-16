@@ -140,11 +140,21 @@ Feature: NIETE (ICT) Teacher Training
   @api @certificates @negative @P3 @T1261 @unit-only
   Scenario: A certificate keeps its name when my account has no real name or only the spacing differs
     Given I hold a certificate issued as "Bilal Ahmed"
-    When my account name is blank or "Teacher", or is "Bilal  Ahmed" with an extra space
+    When my account name is blank or "Teacher", or is "Bilal  Ahmed" with an extra space or "bilal ahmed" in lower case
     And I download that certificate again
     Then the PDF still prints "Bilal Ahmed" and is not re-rendered
     # A placeholder account name never replaces a named certificate; names are compared after tidying spaces.
     # Unit: tests/training/certificate-name-correction.test.js.
+
+  @api @certificates @negative @P2 @T1262 @unit-only
+  Scenario: A certificate keeps its name when my account name is a different person's
+    Given I hold a certificate issued as "Bilal Ahmed"
+    And the account behind it now holds "Zainab Bibi", which shares no word with "Bilal Ahmed"
+    When I download that certificate again
+    Then the PDF still prints "Bilal Ahmed" and is not re-rendered
+    And a cert_name_not_corrected line is logged for that certificate code, so someone can look
+    # q487 guard: certificate-name.rules.js namesAreUnrelated. A completed name ("Musa" to "Musa Khan"), a shortened one and
+    # a letter-case change are never "unrelated". Unit: tests/training/certificate-name-correction.test.js.
 
   @e2e @flow @quiz @P3 @T07
   Scenario: For a Beacon House programme the level exam is written answers, not multiple choice

@@ -48,7 +48,7 @@ const branding = require('../../config/branding');
 const {
   TEST_BANNER_TEXT, TEST_BANNER_SUBTEXT, shouldStampTestBanner,
 } = require('./certificate-env.rules');
-const { isPlaceholderTeacherName, nameToRepair } = require('./certificate-name.rules');
+const { isPlaceholderTeacherName, namesAreUnrelated, nameToRepair } = require('./certificate-name.rules');
 
 // NIETE palette (brand book): navy-slate + green. Same pair the coaching hero
 // report uses for this deployment, so a teacher's certificate and their
@@ -905,7 +905,19 @@ async function accountNameForCertificate(supabase, row) {
     const { data: user, error } = await supabase
       .from('users').select('name').eq('id', row.user_id).maybeSingle();
     if (error) throw new Error(error.message);
-    return nameToRepair(row.teacher_name_snapshot, user && user.name);
+    const accountName = user && user.name;
+    const repaired = nameToRepair(row.teacher_name_snapshot, accountName);
+    // The guard (certificate-name.rules.js) left a certificate alone because the
+    // account name is unrelated to the one printed. Log it so someone can look:
+    // the number may belong to a different person now. Ids only, never the names.
+    if (!repaired && !isPlaceholderTeacherName(accountName)
+        && !isPlaceholderTeacherName(row.teacher_name_snapshot)
+        && namesAreUnrelated(row.teacher_name_snapshot, accountName)) {
+      logToFile('⚠️  cert_name_not_corrected — account name unrelated to the certificate, left as issued', {
+        event: 'cert_name_not_corrected', certificateCode: row.certificate_code, userId: row.user_id,
+      });
+    }
+    return repaired;
   } catch (err) {
     logToFile('⚠️  Certificate name lookup failed — serving as issued', {
       certificateCode: row.certificate_code, error: err.message,

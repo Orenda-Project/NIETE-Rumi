@@ -175,7 +175,7 @@ describe('a certificate whose account name was corrected after issue', () => {
 
   it('a second correction keeps the FIRST issued name, never the one in between', async () => {
     const supabase = makeSupabase({
-      training_certificates: [{ ...CERT, teacher_name_snapshot: 'Middle Name', teacher_name_issued: 'First Issued' }],
+      training_certificates: [{ ...CERT, teacher_name_snapshot: 'Test Middle Gamma', teacher_name_issued: 'First Issued' }],
       users: [{ id: USER, name: CORRECT }],
     });
 
@@ -241,6 +241,23 @@ describe('what stays as it was', () => {
   });
 });
 
+describe('an account name that is probably someone else (q487 guard)', () => {
+  it('leaves a certificate alone when the account name shares no word with it, and logs why', async () => {
+    const supabase = makeSupabase({ training_certificates: [CERT], users: [{ id: USER, name: 'Zainab Bibi' }] });
+
+    const out = await fetchIt(supabase);
+
+    expect(uploads).toHaveLength(0);
+    expect(out.minted).toBe(false);
+    expect(out.teacher_name).toBe('Test Taecher Gamma');
+    expect(supabase._updates.filter((u) => u.table === 'training_certificates')).toHaveLength(0);
+    const { logToFile } = require('../../bot/shared/utils/logger');
+    const logged = logToFile.mock.calls.find((c) => String(c[0]).includes('cert_name_not_corrected'));
+    expect(logged).toBeTruthy();
+    expect(logged[1]).toMatchObject({ certificateCode: CODE });
+  });
+});
+
 describe('certificate-name.rules', () => {
   const rules = () => require('../../bot/shared/services/training/certificate-name.rules');
 
@@ -257,6 +274,29 @@ describe('certificate-name.rules', () => {
     expect(nameToRepair('Test  Teacher Gamma', CORRECT)).toBe(null);
     expect(nameToRepair(CORRECT, null)).toBe(null);
     expect(nameToRepair(CORRECT, 'teacher')).toBe(null);
+  });
+
+  it('guard: no shared word and no prefix means leave the certificate', () => {
+    const { nameToRepair } = rules();
+    expect(nameToRepair('Test Taecher Gamma', 'Zainab Bibi')).toBe(null);
+    expect(nameToRepair('Ayesha Khan', 'محمد علی')).toBe(null);
+    expect(nameToRepair('محمد علی', 'Muhammad Ali')).toBe(null);
+  });
+
+  it('guard: a shared word, a completed name or a shortened name still follows the account', () => {
+    const { nameToRepair } = rules();
+    expect(nameToRepair('Test Taecher Gamma', CORRECT)).toBe(CORRECT);
+    expect(nameToRepair('Musa', 'Musa Khan')).toBe('Musa Khan');
+    expect(nameToRepair('Musa Khan Afridi', 'Musa Khan')).toBe('Musa Khan');
+    expect(nameToRepair('Mus', 'Musa')).toBe('Musa');
+    expect(nameToRepair('Teacher', 'Zainab Bibi')).toBe('Zainab Bibi');
+    expect(nameToRepair(null, 'Zainab Bibi')).toBe('Zainab Bibi');
+  });
+
+  it('guard: a difference in letter case only is not re-rendered', () => {
+    const { nameToRepair } = rules();
+    expect(nameToRepair('ayesha khan', 'Ayesha Khan')).toBe(null);
+    expect(nameToRepair('AYESHA KHAN', 'Ayesha Khan')).toBe(null);
   });
 
   it('a corrected name fits the snapshot column (VARCHAR 200)', () => {

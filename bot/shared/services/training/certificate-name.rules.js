@@ -40,10 +40,38 @@ function tidyName(name) {
   return String(name == null ? '' : name).trim().replace(/\s+/g, ' ');
 }
 
+/** A name folded for comparison: tidy spaces, NFC, lower case. */
+function comparableName(name) {
+  return tidyName(name).normalize('NFC').toLowerCase();
+}
+
+/**
+ * True when two real names look like different people: they share no word and
+ * neither is the start of the other. A completed name ('Musa' -> 'Musa Khan'), a
+ * shortened one and a spelling fix inside a longer name all share a word or a
+ * prefix; a number passed on to someone else, or a coach edit to another person,
+ * does not. Letter case is ignored.
+ * @param {string|null|undefined} a
+ * @param {string|null|undefined} b
+ * @returns {boolean}
+ */
+function namesAreUnrelated(a, b) {
+  const x = comparableName(a);
+  const y = comparableName(b);
+  if (!x || !y) return false;
+  if (x.startsWith(y) || y.startsWith(x)) return false;
+  const words = new Set(x.split(' '));
+  return !y.split(' ').some((w) => words.has(w));
+}
+
 /**
  * The name to put on this certificate instead of its snapshot, or null to leave it.
  * Returns the account's name when it is a real name and differs from the snapshot
- * (compared after tidying spaces, so spacing alone never re-renders a certificate).
+ * (compared after tidying spaces and ignoring letter case, so spacing or case alone
+ * never re-renders a certificate). It returns null when the snapshot holds a real name
+ * and the account name is unrelated to it (namesAreUnrelated): that account may belong
+ * to someone else now, and their name must not land on this teacher's certificate.
+ * A placeholder snapshot is always repaired.
  * @param {string|null|undefined} snapshot - training_certificates.teacher_name_snapshot
  * @param {string|null|undefined} accountName - users.name now
  * @returns {string|null}
@@ -51,13 +79,16 @@ function tidyName(name) {
 function nameToRepair(snapshot, accountName) {
   if (isPlaceholderTeacherName(accountName)) return null;
   const wanted = tidyName(accountName).slice(0, MAX_NAME_LENGTH);
-  if (!isPlaceholderTeacherName(snapshot) && tidyName(snapshot) === wanted) return null;
+  if (isPlaceholderTeacherName(snapshot)) return wanted;
+  if (comparableName(snapshot) === comparableName(wanted)) return null;
+  if (namesAreUnrelated(snapshot, wanted)) return null;
   return wanted;
 }
 
 module.exports = {
   PLACEHOLDER_TEACHER_NAME,
   isPlaceholderTeacherName,
+  namesAreUnrelated,
   nameToRepair,
   tidyName,
 };
