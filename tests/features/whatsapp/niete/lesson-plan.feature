@@ -1623,3 +1623,15 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # bd-gz8uro (Amena, 1 Dec 2026: "neutral tones"). Every Make my own rewrite, Grades 1-5 and 6-12, make and
     # change, is told the rule (lp612-own-ways TEACHER_ADDRESS_LINE). @coverage, not a live drive: the wording is
     # the model's. Executed by tests/lp612/own-neutral-address.test.js.
+
+  # @unit-only: the board grid is drawn inside the plan PDF; no WhatsApp lane can read a figure in a PDF.
+  # Unit: bot/tests/lp-v9/grid-word-cells-legend.test.js
+  @e2e @content-driven @coverage @unit-only @P2 @L163
+  Scenario: A Grades 6-12 plan's labelled table of words carries no fraction sum under it
+    Given I open a Grades 6-12 science plan whose board table compares "Dilute — less solute" and "Concentrated — more solute"
+    When the plan is drawn
+    Then the table shows its words and its colours
+    And no fraction line such as "1/2 = 50% = 0.5" is printed under it
+    But a hundred square or an area model with numbers in it still shows its fraction, percent and decimal
+    # ICT feedback sheet, Lesson Plans (6 - 12) row 10 (Grade 7 General Science p.84, "colour scheme is not
+    # visible"), bd-zrdvmi.41.1. @coverage, not a live drive. Executed by bot/tests/lp-v9/grid-word-cells-legend.test.js.
