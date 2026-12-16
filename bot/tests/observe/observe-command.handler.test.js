@@ -28,7 +28,11 @@ jest.mock('../../shared/services/observe/observe-debrief.service', () => ({
 const mockEq = jest.fn().mockResolvedValue({ data: null, error: null });
 const mockUpdate = jest.fn(() => ({ eq: mockEq }));
 jest.mock('../../shared/config/supabase', () => ({
-  from: jest.fn(() => ({ update: mockUpdate })),
+  // bd-k8nwp5: markOnboarded reads preferences from the row by id, then writes only its own keys.
+  from: jest.fn(() => ({
+    update: mockUpdate,
+    select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: { preferences: { observe_onboarding_arm: 'why_coaching' } }, error: null }) }) }),
+  })),
 }));
 
 const WhatsAppService = require('../../shared/services/whatsapp.service');
