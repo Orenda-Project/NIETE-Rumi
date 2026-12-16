@@ -24,26 +24,13 @@ const supabase = require('../../config/supabase');
 const { logToFile } = require('../../utils/logger');
 const { cachedSwitch } = require('../settings/switch-cache');
 const rubricSwitch = require('../coaching/fico-rubric-switch');
+const { KEYS, sha256 } = require('./ids');
 
 const SOURCE_KEY = 'dc_prompt_source';
 const SOURCES = ['code', 'candidate', 'production'];
 const LABELS = ['production', 'candidate', 'draft'];
 const SOURCE_TTL_MS = 30 * 1000;
 const LABEL_TTL_MS = 60 * 1000;
-
-const KEYS = {
-  V6_FULL: 'dc.v6.dc2',
-  V6_STARRED: 'dc.v6.dc2s',
-  V6_DC11: 'dc.v6.dc11',
-  V6_NOTES: 'dc.v6.notes',
-  FICO_S: 'dc.fico_s.dc4',
-  V6_USER: 'dc.v6.user',
-  FOCUS_REPORT: 'dc.focus.report',
-  FOCUS_VOICE: 'dc.focus.voice',
-  FOCUS_DEBRIEF: 'dc.focus.debrief',
-};
-
-const sha256 = (s) => crypto.createHash('sha256').update(String(s), 'utf8').digest('hex');
 
 // ─── Which prompt source this caller is on ───────────────────────────────────────────────────────────────────
 
