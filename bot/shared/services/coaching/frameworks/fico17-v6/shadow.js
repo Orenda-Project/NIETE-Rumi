@@ -186,7 +186,9 @@ function start({ session, metadata, frameworkKey, transcript }) {
       state.quality = assessQuality(transcript, metadata);
       // Queue #282 (the operator, 25 Nov): the 11 only on a teacher's own recording. This replaces queue #184's starred
       // check here: v6 stars none (19 Nov), so it only ever gave today's v6, and the 11-only scorer leaves out all six.
-      let blob = await scoreV6(transcript, metadata, state.quality, selfRecordingScorer());
+      // q484: the stored prompt for this teacher when dc_prompt_source says so, else the code's (the same scorer).
+      const scorer = await require('../../../prompts/prompt-store').applyToScorer(selfRecordingScorer(), { userId: session && session.user_id });
+      let blob = await scoreV6(transcript, metadata, state.quality, scorer);
       // in 'v6' mode a read that failed its own checks is asked for once more, same prompt. A report
       // depends on it, and a bad reply is chance (one wrong evidence time rejects the whole read; 6% of reads on
       // gpt-5.4-mini). 'shadow' is stored only, so it never pays for a second call.
@@ -194,7 +196,7 @@ function start({ session, metadata, frameworkKey, transcript }) {
         logToFile('[fico17-v6 shadow] read failed its checks — asking once more', {
           coachingSessionId: session && session.id, errors: (blob.errors || []).slice(0, 5),
         }, 'warn');
-        blob = { ...(await scoreV6(transcript, metadata, state.quality, selfRecordingScorer())), retried: true };
+        blob = { ...(await scoreV6(transcript, metadata, state.quality, scorer)), retried: true };
       }
       return { ...blob, mode };
     } catch (err) {

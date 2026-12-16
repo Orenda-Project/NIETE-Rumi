@@ -124,7 +124,10 @@ async function buildFocusGuide(session, language, focus) {
   let guide;
   try {
     const GPT5MiniService = require('../../gpt5-mini.service');
-    const prompt = version.prompt.buildFocusDebriefPrompt({ view, transcript: session.transcript_text, language });
+    // q484: the stored template for this observer's teacher when dc_prompt_source says so, else the code's.
+    const store = require('../../prompts/prompt-store');
+    const { prompt } = await store.buildWithStore(store.KEYS.FOCUS_DEBRIEF, { userId: session.user_id },
+      (promptBody) => version.prompt.buildFocusDebriefPrompt({ view, transcript: session.transcript_text, language, ...(promptBody && version.id === 'sd_focus_debrief_v1' ? { promptBody } : {}) }));
     const { result } = await GPT5MiniService.completeJson(prompt, { maxTokens: 6000, label: 'observeDebriefGuide', job: 'coaching.observeDebrief' });
     result.intro = openingLine(view, focus, language);
     Guide.validateGuide(result, S, language);
