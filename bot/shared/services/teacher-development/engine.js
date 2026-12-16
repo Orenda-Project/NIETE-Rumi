@@ -326,12 +326,24 @@ function emitNudge(state, at, C, events, by) {
   }));
 }
 
+/**
+ * A teacher who was simply not observed is not stuck (spec doc 488). With the inactivity rule on, the day clocks (stuck by days,
+ * nudge by days) only run while she has had an AI coaching inside the inactivity window; otherwise she is `inactive`, which is
+ * its own event. Without the inactivity row nothing changes (v1).
+ */
+function observedRecently(state, at, C) {
+  const x = C.rule('inactivity.days_without_dc');
+  if (x === null || x === undefined || x === false) return true;
+  return !!state.last_dc_at && daysBetween(state.last_dc_at, at) < Number(x);
+}
+
 /** Time: a nudge once the focus has gone `nudge.after_days_without_rise` days without a rise (and since the last nudge). */
 function nudgeByDays(state, at, C, events) {
   const f = state.focus;
   const days = C.rule('nudge.after_days_without_rise');
   if (!f || days === null || days === undefined || f.rise_at !== null) return;
   if (f.nudges.length >= Number(C.rule('nudge.max_per_skill'))) return;
+  if (!observedRecently(state, at, C)) return;
   const since = f.nudges.length ? f.nudges[f.nudges.length - 1].at : f.no_rise_since;
   if (daysBetween(since, at) < Number(days)) return;
   emitNudge(state, at, C, events, 'days');
@@ -345,7 +357,7 @@ function maybeEscalate(state, standings, at, C, events) {
   if (level === null || level >= f.target_level) return; // rising: not stuck
   const daysNoRise = daysBetween(f.no_rise_since, at);
   const byAi = f.no_rise_dc >= Number(C.rule('stuck.ai_coachings_without_rise'));
-  const byDays = daysNoRise >= Number(C.rule('stuck.days_without_rise'));
+  const byDays = daysNoRise >= Number(C.rule('stuck.days_without_rise')) && observedRecently(state, at, C);
   if (!byAi && !byDays) return;
   const last = state.last_escalation[f.skill];
   if (last && daysBetween(last, at) < Number(C.rule('stuck.repeat_after_days'))) return;

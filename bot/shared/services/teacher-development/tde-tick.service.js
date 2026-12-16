@@ -43,8 +43,8 @@ const ACT_KEY = 'tde_act';
 const TICK_KEY = 'tde_tick:v1:tick';
 const runMarkerKey = (date) => `tde_tick:v1:run:${date}`;
 const MARKER_TTL_SECONDS = 36 * 3600;
-const BATCH_SIZE = 50;
-const PAUSE_MS = 500;
+const BATCH_SIZE = 100;
+const PAUSE_MS = 1000;
 const DUE_WINDOW_MIN = 90;
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const DEFAULT_TIME = '03:00';
@@ -61,13 +61,7 @@ function liveVersion(value) {
   return cv || 'live-1';
 }
 
-/** { on, teachers: Set|null, actsFor(id) } from the tde_act value. Default OFF; only a real `true` turns it on. */
-function parseAct(value) {
-  const v = parse(value);
-  const on = !!v && typeof v === 'object' && !Array.isArray(v) && v.on === true;
-  const list = on && Array.isArray(v.teachers) ? new Set(v.teachers.map(norm)) : null;
-  return { on, teachers: list, actsFor: (id) => on && (list === null || list.has(norm(id))) };
-}
+const { parseAct } = require('./tde-act');
 
 /** Minutes after midnight of an HH:MM, or the default's. */
 function slotMinutes(value) {
