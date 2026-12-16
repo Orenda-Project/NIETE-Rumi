@@ -28,6 +28,10 @@ const RULE_DEFAULTS = Object.freeze({
   'ingest.history_since': '2026-10-06', // a teacher's first tick reads reports from this date (FICO v6 era)
   'ingest.lookback_days': 14, // later ticks read sessions created this long before the newest report (a late analysis)
   'tick.time_pkt': '03:00', // the nightly tick, Pakistan time
+  // queue #491 (TDE v2 part 3, the debrief context pack): proposals, each a row in tde_engine_rules once he changes it
+  'context.trend_delta': 0.25, // a skill is up/down when its newest reading differs from the mean of the earlier ones by this much
+  'context.history_readings': 5, // readings per skill the pack carries (never more than standing.window_reports)
+  'context.last_action_sources': 'both', // both | debrief | dc: which previous commitment the pack carries
 });
 
 const CONF_RANK = { H: 0, M: 1, L: 2 };

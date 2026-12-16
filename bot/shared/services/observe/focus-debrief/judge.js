@@ -14,8 +14,11 @@ const v6 = require('../../coaching/frameworks/fico17-v6');
 
 const MARKER = 'TRANSCRIPT OF THE OFFICER\'S DEBRIEF:';
 
-/** The block for one focus skill, or '' when the indicator is not one the Digital Coach scores. */
-function focusJudgeBlock(indicator) {
+/**
+ * The block for one focus skill, or '' when the indicator is not one the Digital Coach scores.
+ * `opts.context` (queue #491): the engine's coach view, handed through for the operator's judge text; the shipped block does not read it.
+ */
+function focusJudgeBlock(indicator, opts = {}) { // eslint-disable-line no-unused-vars
   const text = v6.indicatorText(String(indicator || ''), 'en');
   if (!text || !text.name) return '';
   return `THIS DEBRIEF WAS MEANT TO BE ABOUT ONE SKILL ONLY: "${text.name}"${text.definition ? ` (${text.definition})` : ''}. The guide the officer was given covered this skill and no other. Judge the eight behaviours as above, read through that skill:
@@ -28,8 +31,8 @@ function focusJudgeBlock(indicator) {
 }
 
 /** The live judge prompt with the focus block added before the transcript. Unchanged if there is no block to add. */
-function withFocus(prompt, focus) {
-  const block = focus && focus.indicator ? focusJudgeBlock(focus.indicator) : '';
+function withFocus(prompt, focus, opts = {}) {
+  const block = focus && focus.indicator ? focusJudgeBlock(focus.indicator, opts) : '';
   if (!block || typeof prompt !== 'string') return prompt;
   const at = prompt.lastIndexOf(MARKER);
   if (at < 0) return prompt;
