@@ -1,2 +1,4 @@
 {"ts":"2026-12-16T03:57:54Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"df5d4da8c318","branch":"bd-ehz254.45-92779","user":""}
 {"ts":"2026-12-16T03:58:38Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: lesson-plan owe their Gherkin","sha":"df5d4da8c318","branch":"bd-ehz254.45-92779","user":""}
+{"ts":"2026-12-16T03:58:40Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"df5d4da8c318","branch":"bd-ehz254.45-92779","user":""}
+{"ts":"2026-12-16T03:59:21Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan spec_sync=true","sha":"df5d4da8c318","branch":"bd-ehz254.45-92779","user":""}
