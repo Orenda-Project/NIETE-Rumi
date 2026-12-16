@@ -21,6 +21,8 @@
 
 const supabase = require('../../../config/supabase');
 const { orderTeachers, classify } = require('./prioritise');
+// queue #490: the TDE visit list order, for a leader the tde_visits switch shows (every other leader keeps prioritise.js's order as it was).
+const { reorderForLeader } = require('./tde-visit-order');
 const { listPatchViaSupabase, toLeaderSourceRow, leaderHoldings } = require('../patch-resolver.service');
 const { loadTrendData, loadPriorAction } = require('../../coaching/coaching-trend.service');
 const { isUptakeLoopEnabled } = require('../../../config/uptake-loop-flags');
@@ -348,7 +350,7 @@ async function listTeachers(leaderUserId, schoolExtId, opts = {}) {
     };
   });
 
-  return orderTeachers(rows, { today });
+  return reorderForLeader({ leaderUserId, rows: orderTeachers(rows, { today }) });
 }
 
 /**
