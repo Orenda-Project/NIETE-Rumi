@@ -24,6 +24,10 @@ const RULE_DEFAULTS = Object.freeze({
   'coach_window.days': 21,
   'coach_window.rest_skills_between': 2,
   'recalibration.grace_reports': 0,
+  'recalibration.skill_map': null, // { old skill code: new skill code }; null = identity
+  'ingest.history_since': '2026-10-06', // a teacher's first tick reads reports from this date (FICO v6 era)
+  'ingest.lookback_days': 14, // later ticks read sessions created this long before the newest report (a late analysis)
+  'tick.time_pkt': '03:00', // the nightly tick, Pakistan time
 });
 
 const CONF_RANK = { H: 0, M: 1, L: 2 };
