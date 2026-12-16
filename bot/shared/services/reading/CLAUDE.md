@@ -1,7 +1,7 @@
 # reading — Reading assessment: transcript, pronunciation, fluency, comprehension, PDF report
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/reading kg=79cdff1d5687 gen=603057154744 overflow=27 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/reading kg=68627a340a3b gen=05cf4eecd5df overflow=28 rendered=2026-12-16 kg.py=1.1.0 -->
 
 ## Entry points
 - `analysis.service.js` — orchestrates the whole analysis pipeline
@@ -19,7 +19,7 @@ Full index: `CLAUDE.index.md`
 | … | 7 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `reading_assessments` (written by `analysis.service.js` (+2)) ← read by `bot/shared/handlers/flow-response.handler.js:326:4337985e`? · `bot/shared/handlers/text-message.handler.js:1796:4337985e`? (+13)
+- table `reading_assessments` (written by `analysis.service.js` (+2)) ← read by `bot/shared/handlers/flow-response.handler.js:326:4337985e`? · `bot/shared/handlers/text-message.handler.js:1809:4337985e`? (+13)
 - column `reading_assessments.status` (written by `analysis.service.js` (+2)) ← read by `bot/shared/handlers/voice-message.handler.js:518:1099729a` · `bot/shared/services/context.service.js:175:a69ef692` (+5)
 - table `reading_assessments` whole row (`*`) (written by `analysis.service.js` (+2)) ← read by `bot/shared/handlers/voice-message.handler.js:545:d2b02c3e`? · `bot/shared/services/feature-registration.service.js:152:7a0c163a`? (+4)
 - … 26 more → `CLAUDE.index.md`
@@ -29,9 +29,9 @@ _None found in code comments, tests or git log for this directory._
 <!-- read: map-read-niete-bot 2026-10-29 -->
 
 ## Tests (generated)
+- `tests/llm/other-teams-jobs-v106-bd-lk7e3f.32.14.4.test.js` (auto-level-orchestrator.service.js, report.service.js)
 - `bot/tests/services/reading/fluency-tokenize-urdu.test.js` (fluency.service.js)
-- `tests/reading/benchmark-service.test.js` (benchmark.service.js)
-- … 2 more → `CLAUDE.index.md`
+- … 3 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - skills: `reading-assessment`?

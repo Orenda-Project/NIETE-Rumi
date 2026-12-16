@@ -1,7 +1,7 @@
 # training — Teacher training: modules, quizzes, certificates, I-SAPS exams and grading
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/training kg=cc70a0ab2abb gen=02e93185488a overflow=186 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/training kg=1d58773c5635 gen=2efd59661931 overflow=196 rendered=2026-12-16 kg.py=1.1.0 -->
 
 ## Entry points
 - `quiz-delivery.service.js` — WhatsApp quiz state machine
@@ -14,11 +14,11 @@ Full index: `CLAUDE.index.md`
 |---|---|
 | `quiz-delivery.service.js` | WhatsApp Q-by-Q state machine for grand (level) and module quizzes: serving, grading, retries, certificates |
 | `certificate*` | 4 files; most used `certificate.service.js`: Issues level certificates after a passed level exam for WhatsApp and portal; code generation and quiz-score guard |
-| … | 34 more → `CLAUDE.index.md` |
+| … | 36 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `band-selection.service.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+222)
-- … 79 more → `CLAUDE.index.md`
+- table `users` (written by `band-selection.service.js`) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+229)
+- … 81 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Bot completions write teacher_training_progress only via progress.service.js (:9-14); the portal also upserts it (dashboard/routes/portal.routes.js:5712)
@@ -29,7 +29,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/training/bd-arghnv-3-blank-stem-never-served.test.js` (capstone-delivery.service.js, isaps-crq-paper.rules.js, progress.service.js, question-stem.rules.js, quiz-delivery.service.js, quiz-serving.service.js)
 - `tests/fixtures/delegate-training-to-bot.js` (capstone-delivery.service.js, certificate.service.js, paper-marking.service.js, quiz-delivery.service.js, quiz-serving.service.js)
-- … 92 more → `CLAUDE.index.md`
+- … 98 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/CLAUDE.md`? · `docs/hashir-rules-implemented-bd-tsa15l.md`? · `docs/migration/02-teacher-training.md`? · `docs/reports/bug131-phase3-grand-quiz.md`?

@@ -17,7 +17,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 | `teach-report-transformer.js` | Turns World Bank Teach analysis into reportData (3 areas plus time on task) with behaviour ratings |
 
 ## Who reads this (all, generated)
-- `_shared.js` ← imported by `bot/shared/services/coaching/report-v2/hero-report.service.js:24:bcfdf58b` · `bot/shared/services/coaching/report-transformers/fico-report-transformer.js:26:67d49e41` · `bot/shared/services/coaching/report-transformers/fico17-v6-report-transformer.js:17:67d49e41` · `bot/shared/services/coaching/report-transformers/hots-report-transformer.js:12:67d49e41` (+3: `python3 kg/kg.py who-reads _shared.js`)
+- `_shared.js` ← imported by `bot/shared/services/coaching/report-v2/hero-report.service.js:24:bcfdf58b` · `bot/shared/services/coaching/report-transformers/fico-report-transformer.js:27:67d49e41` · `bot/shared/services/coaching/report-transformers/fico17-v6-report-transformer.js:17:67d49e41` · `bot/shared/services/coaching/report-transformers/hots-report-transformer.js:12:67d49e41` (+3: `python3 kg/kg.py who-reads _shared.js`)
 - `fico-report-transformer.js` ← imported by `bot/shared/services/coaching/report-transformers/report-transformer-dispatch.js:14:65440201`
 - `fico17-v6-report-transformer.js` ← imported by `bot/shared/services/coaching/report-transformers/report-transformer-dispatch.js:16:a680a2e6`
 - `hots-report-transformer.js` ← imported by `bot/shared/services/coaching/report-transformers/report-transformer-dispatch.js:12:490c950b`
@@ -28,8 +28,8 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 - `teach-report-transformer.js` ← imported by `bot/shared/services/coaching/report-transformers/report-transformer-dispatch.js:13:10ca1a56`
 
 ## Tests (all, generated)
-- `_shared.js` ← `tests/coaching/bd-60106-reflection-count-single-source.test.js` · `tests/coaching/fidelity/fidelity-report-block.test.js`
-- `fico-report-transformer.js` ← `tests/coaching/fico17-v6-hitl-report-evidence.test.js` · `tests/coaching/report-transformers/coach-role-label-in-transformers.test.js` · `tests/coaching/report-transformers/fico-report-transformer.test.js` · `tests/observe2/fico17-v6-check.test.js` · `tests/observe2/fico17-v6-report.test.js`
+- `_shared.js` ← `tests/coaching/bd-60106-reflection-count-single-source.test.js` · `tests/coaching/fidelity/fidelity-report-block.test.js` · `tests/coaching/fidelity/plan-incomplete-guard.test.js`
+- `fico-report-transformer.js` ← `tests/coaching/bd-zjj69d-never-v3-switch.test.js` · `tests/coaching/fico17-v6-hitl-report-evidence.test.js` · `tests/coaching/report-transformers/coach-role-label-in-transformers.test.js` · `tests/coaching/report-transformers/fico-report-transformer.test.js` · `tests/observe2/fico17-v6-check.test.js` · `tests/observe2/fico17-v6-report.test.js`
 - `fico17-v6-report-transformer.js` ← `tests/coaching/fico17-v6-hitl-report-evidence.test.js` · `tests/coaching/fico17-v6-na-per-indicator.test.js`
 - `hots-report-transformer.js` ← `tests/coaching/hots-framework-alignment.test.js` · `tests/coaching/hots-framework.test.js` · `tests/coaching/report-transformers/coach-role-label-in-transformers.test.js` · `tests/coaching/report-transformers/hots-report-transformer.test.js`
 - `mewaka-report-transformer.js` ← `tests/coaching/report-transformers/coach-role-label-in-transformers.test.js` · `tests/reports/mewaka-report.test.js`

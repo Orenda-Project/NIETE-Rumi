@@ -1,7 +1,7 @@
 # sa — Self-administered battery: bank builder, in-bot spoken-task scorer, Jugnu lines
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/child-test/sa kg=2d5a62674804 gen=0bba624816d0 overflow=81 rendered=2026-12-02 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/child-test/sa kg=539c4373c923 gen=51d744868229 overflow=84 rendered=2026-12-16 kg.py=1.1.0 -->
 
 ## Entry points
 - `build.js` — builds the SA bank and runtime batteries from official banks
@@ -18,14 +18,14 @@ Full index: `CLAUDE.index.md`
 | `build.js` | Builds the self-administered battery bank and per-form runtime files from item-bank.v3 with source paths on every item |
 | `level.js` | (unmapped) |
 | `counts.js` | Round 8 switch sa_r8_counts: per-subsection practice trims and extra items for RDF forms |
-| … | 9 more → `CLAUDE.index.md` |
+| … | 10 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- `scripts.js` ← imported by `dashboard/routes/sa-battery-switches.js:229:36bc0454` · `bot/shared/services/child-test/sa/build-w3.js:21:e8856283` (+2)
-- `set-aside.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:76:e5ebbf41` · `bot/shared/services/child-test/app/sa-review.service.js:20:e5ebbf41` (+2)
-- `counts.js` ← imported by `dashboard/routes/sa-battery-switches.js:228:c975a915` · `bot/shared/services/child-test/sa/build-w3.js:22:6ce17fda` (+1)
-- `letter-lists.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:56:6533fa42` · `dashboard/routes/sa-engine.routes.js:42:bafb9454` (+1)
-- … 23 more → `CLAUDE.index.md`
+- `scripts.js` ← imported by `dashboard/routes/sa-battery-switches.js:272:36bc0454` · `bot/shared/services/child-test/sa/build-w3.js:21:e8856283` (+2)
+- `set-aside.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:81:e5ebbf41` · `bot/shared/services/child-test/app/sa-review.service.js:20:e5ebbf41` (+2)
+- `counts.js` ← imported by `dashboard/routes/sa-battery-switches.js:271:c975a915` · `bot/shared/services/child-test/sa/build-w3.js:22:6ce17fda` (+1)
+- `letter-lists.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:58:6533fa42` · `dashboard/routes/sa-engine.routes.js:48:bafb9454` (+1)
+- … 24 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Set-aside rows use zz.r<attempt>_ names; every task reader must skip them (set-aside.js:5)
@@ -34,7 +34,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `bot/tests/child-test/sa-rdf-w3.test.js` (build-w3.js, build.js, reviewed-lines.js, voice-manifest.js)
 - `bot/tests/child-test/sa-r28-bank.test.js` (build.js, counts.js, score.js)
-- … 60 more → `CLAUDE.index.md`
+- … 61 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - (none)

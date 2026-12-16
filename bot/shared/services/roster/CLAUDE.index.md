@@ -27,7 +27,7 @@ Every row the door could not hold, ungrouped. Not auto-loaded; same hop as `CLAU
 ## Tests (all, generated)
 - `roster-extraction.service.js` ← `tests/roster/roster-extraction-identity.test.js` · `tests/roster/roster-extraction-rows.test.js` · `tests/roster/roster-failure-copy.test.js`
 - `roster-lines.js` ← `tests/database/bd-a21ks-actor-ledger.test.js` · `tests/roster/roster-boxes-and-rolls.test.js` · `tests/roster/roster-edit-save-identity.test.js` · `tests/roster/roster-identity-not-position.test.js` · `tests/roster/roster-lines.test.js`
-- `roster-media.js` ← `tests/observe2/external-plan.test.js` · `tests/observe2/form-endpoint.test.js` · `tests/roster/roster-media.test.js`
+- `roster-media.js` ← `tests/e2e-mock/flow-emulator.test.js` · `tests/observe2/external-plan.test.js` · `tests/observe2/form-endpoint.test.js` · `tests/roster/roster-media.test.js`
 - `roster-storage.js` ← `tests/roster/roster-shift-endpoint.test.js` · `tests/roster/roster-storage.test.js`
 
 ## Related (all, generated)

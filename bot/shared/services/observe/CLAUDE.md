@@ -1,7 +1,7 @@
 # observe — /observe: coach observations, debrief, report to teacher, scheduling, calendar
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/observe kg=8746ae2be819 gen=b2ccedc6b019 overflow=441 rendered=2026-12-01 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/observe kg=12b02ff36e2a gen=a8c2f689ff48 overflow=460 rendered=2026-12-16 kg.py=1.1.0 -->
 
 ## Entry points
 - `observe-debrief.service.js` — guided debrief entry, recording intake, coach feedback
@@ -13,15 +13,15 @@ Full index: `CLAUDE.index.md`
 | path | purpose |
 |---|---|
 | `assignment/` | Which schools and teachers a coach sees in the visit picker, and in what order → `assignment/CLAUDE.md` |
+| `focus-debrief/` | (no description yet) → `focus-debrief/CLAUDE.md` |
 | `obs612/` | (no description yet) → `obs612/CLAUDE.md` |
 | `observe2/` | /observe2: FICO ICT live field form, checked moments, brief and indicator levels → `observe2/CLAUDE.md` |
-| `observe-strings.js` | All /observe user-facing strings per language, one function returning the full set (FEAT-053 bd-12/14) |
-| … | 61 more → `CLAUDE.index.md` |
+| … | 66 more → `CLAUDE.index.md` |
 
 ## Who reads this (generated)
-- table `users` (written by `bound-teacher.js` (+3)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+223)
-- table `coaching_sessions` (written by `coach-report-whatsapp.service.js` (+8)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+107)
-- … 134 more → `CLAUDE.index.md`
+- table `users` (written by `bound-teacher.js` (+2)) ← read by `bot/scripts/assessment/backfill-paper-versions.js:158:cbfae632`? · `bot/shared/calls/call-context.repo.js:30:61dfd735`? (+230)
+- table `coaching_sessions` (written by `coach-report-whatsapp.service.js` (+8)) ← read by `bot/scripts/fico17-v6-replay.js:87:0a1853f5`? · `bot/scripts/quiz/backfill-quiz-lesson-links.js:76:0b673d4d`? (+110)
+- … 137 more → `CLAUDE.index.md`
 
 ## Never (human)
 - Don't read `session.users` for language: use observe-language (observe-language.js:22)
@@ -31,7 +31,7 @@ Full index: `CLAUDE.index.md`
 ## Tests (generated)
 - `tests/observe/bd-5rz1v.6-portal-observe-worker.test.js` (observe-coach-card.js, observe-debrief.service.js, observe-draft.service.js, observe-send.service.js, observe-state.service.js, observe-strings.js, portal-observe.service.js)
 - `bot/tests/observe/bd-jrxo3-no-bare-capture.test.js` (observe-audio-router.js, observe-binding.service.js, observe-capture.service.js, observe-debrief.service.js, observe-state.service.js, observe-strings.js)
-- … 271 more → `CLAUDE.index.md`
+- … 284 more → `CLAUDE.index.md`
 
 ## Related (generated)
 - docs: `bot/shared/services/CLAUDE.md`? · `docs/fico17-v6.md`?

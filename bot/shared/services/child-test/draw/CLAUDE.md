@@ -1,7 +1,7 @@
 # draw — Which children a coach tests: seeded per-class draw, cycles, term sets, visit keys
 Full index: `CLAUDE.index.md`
 
-<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/child-test/draw kg=fa70a1d4d7cf gen=4b1ba3a4fcb9 overflow=17 rendered=2026-12-02 kg.py=1.1.0 -->
+<!-- kg:meta repo=NIETE-Rumi dir=bot/shared/services/child-test/draw kg=9eccba84d0b0 gen=1746ec6583e9 overflow=17 rendered=2026-12-16 kg.py=1.1.0 -->
 
 ## Entry points
 - `index.js` — todaysList, markOutcome, addChild, frame snapshot
@@ -20,8 +20,8 @@ Full index: `CLAUDE.index.md`
 | `term-set.js` | Picks the card set (A/B) for a cycle, alternating by quarter, and the CHILD_TEST_FORM_POLICY switch |
 
 ## Who reads this (generated)
-- `visit-key.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:53:02a8f71f` · `bot/shared/services/child-test/conversation/machine.js:51:4db8f781` (+3)
-- `region.js` ← imported by `bot/shared/handlers/jugnu-command.js:89:89bb404d` · `bot/shared/services/child-test/app/sa-api.service.js:306:f34c87d1` (+2)
+- `region.js` ← imported by `bot/shared/handlers/jugnu-command.js:89:89bb404d` · `bot/shared/services/child-test/app/rdf-auto-only-switch.js:62:ed71a773` (+3)
+- `visit-key.js` ← imported by `bot/shared/services/child-test/app/sa-api.service.js:55:02a8f71f` · `bot/shared/services/child-test/conversation/machine.js:51:4db8f781` (+3)
 - `cycle.js` ← imported by `bot/shared/services/sa-game/store-adapter.js:30:a6c5b7c9` · `scripts/child-test/seed-sandbox.js:152:9fd5cd5b` (+1)
 - `class-label.js` ← imported by `bot/shared/services/child-test/check-flow/check-store.js:20:a8c1bf9b` · `bot/shared/services/child-test/draw/index.js:44:4677f11c`
 - … 6 more → `CLAUDE.index.md`
