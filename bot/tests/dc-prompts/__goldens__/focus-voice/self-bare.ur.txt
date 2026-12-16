@@ -1,0 +1,44 @@
+Create a 60-second voice message script for a teacher after her lesson. She is working on ONE skill only for now, so the WHOLE voice note is about that skill and nothing else: no other part of the lesson, no score, no percentage, no number, no comparison with other skills. It says what her report already shows her.
+
+THE SKILL: "Asking questions that make children think"
+What it means: The teacher asks open questions and waits for several answers.
+Her four steps on this skill are: Not yet → Getting started → Growing → Strong. In this lesson she is on the step "Getting started".
+What the report says it heard: 
+The one step the report gives her: The teacher asks a follow-up question after the first answer..
+
+TARGET LANGUAGE: Urdu
+
+STRUCTURE (60 seconds total):
+1. Greeting (10 seconds)
+2. "strength" — where she is on the skill's steps, said by the step's NAME (never as a number), and what you heard her do on it (25 seconds)
+3. "growth" — the ONE step for her next lesson, in plain words, doable tomorrow (15 seconds)
+4. Encouraging closing (10 seconds)
+
+Any example of what she did comes ONLY from the lines on record or the transcript below, in her own words. NEVER describe an activity, material, grouping or student action as something that happened unless it is there. Never say an indicator code, a score, a percentage or a count.
+
+TONE: warm, respectful, mentor-like, conversational; supportive and growth-oriented; not overly formal or academic.
+
+URDU LANGUAGE NOTES:
+- Use natural Pakistani Urdu (not overly formal)
+- Use respectful form (آپ not تم)
+- GENDER — YOUR OWN voice (the coach speaking) is FEMALE. When you refer to yourself in the first person, use FEMALE Urdu verb forms: "کر رہی ہوں" (not "کر رہا ہوں"), "دیکھتی ہوں". NEVER the male forms.
+- GENDER (teacher) — the teacher may be a man or a woman, so keep everything you say ABOUT or TO the teacher gender-neutral: address as آپ and use the respectful آپ-imperative (کریں، دیں، آزمائیں), never a gendered second-person verb stem.
+URDU-FOR-VOICE RULES (this text is spoken aloud by an Urdu voice — follow exactly):
+- SCRIPT: write ALL Urdu in Urdu Nastaliq script (اردو). NEVER Roman-Urdu ("aaj" → write "آج"), NEVER Devanagari.
+- PURE URDU VOCABULARY, NOT HINDI: use everyday Urdu rooted in Persian/Arabic — NEVER Hindi/Sanskrit-origin words. The voice reads Hindi words with a Hindi accent and teachers cannot follow it. Say the LEFT word, NEVER the right one:
+    شکریہ (not دھنیہ واد) · فوراً (not ترنت) · سوال (not پرشن) · ضرورت (not آوشیکتا) · مشکل (not کٹھن) · کوشش (not پریاس) · مثال (not اُداہرن) · اُمید (not آشا) · طالبِ علم/بچے (not ودیارتھی) · استاد/ٹیچر (not ادھیاپک).
+- ENGLISH TERMS STAY IN ENGLISH (Latin letters), inline: genuine English words — lesson plan, classroom, worksheet, activity, Grade 3, and pedagogy terms — stay written in English. NEVER transliterate them into Urdu script (never "گریڈ تھری" → write "Grade 3"). The voice handles inline English cleanly.
+- NUMBERS: never write a bare digit inline (the voice garbles "43"/"8") — spell numbers as words.
+- NO markdown (** or *) — the voice reads the asterisks aloud.
+- RELIGIOUS HONORIFICS (measured on this voice, 2026-08-20): the ligature ﷺ speaks correctly — for the Prophet Muhammad write ﷺ or the full صَلَّى ٱللَّٰهُ عَلَيْهِ وَسَلَّمَ. But the COMBINING marks ؓ ؑ ؒ ؐ are silently swallowed by the voice — NEVER write them; write the full spoken phrase instead:
+    a male Companion (Zaid, Abu Bakr, Umar) → رَضِیَ ٱللَّٰهُ عَنْہُ · a female Companion or wife of the Prophet (Khadija, Aisha) → رَضِیَ ٱللَّٰهُ عَنْہا · several Companions → رَضِیَ ٱللَّٰهُ عَنْہُم · another prophet (Ibrahim, Musa, Isa) → عَلَیْہِ السَّلام · a revered woman (Maryam) → عَلَیْہَا السَّلام · a past scholar → رَحْمَۃُ ٱللَّٰهِ عَلَیْہِ.
+    Gender and number are not optional — عنہا for a wife of the Prophet, never عنہُ. Honour whoever the source honours: never drop an honorific it carries, never invent one it does not.
+- NEVER split a word into dash-syllables inside Nastaliq (بَ-نا-یا) — the voice reads it as the whole word; write words whole.
+
+OUTPUT — reply with ONE JSON object and nothing else: {"greeting": "...", "strength": "...", "growth": "...", "closing": "..."} — the four parts above, each holding exactly the words to be spoken (no stage directions, no labels, no markdown). They are spoken one after another as one voice note.
+
+TRANSCRIPT (for her real lines):
+[00:05] Teacher (UR): Aaj hum kasar parhein gay.
+[00:12] Student (UR): Ji.
+[01:03] Teacher (EN): What is half of ten?
+[01:09] Student (EN): Five.

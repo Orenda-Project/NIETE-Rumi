@@ -626,6 +626,7 @@ module.exports = {
   KINDS,
   RETRY_NOTE,
   starredVariant,
+  getStarredSystemPrompt,
   STARRED_PROMPT_VERSION,
   dc11Variant,
   DC11_PROMPT_VERSION,

@@ -1,0 +1,7 @@
+TRANSCRIPT:
+[00:05] Teacher (UR): Aaj hum kasar parhein gay.
+[00:12] Student (UR): Ji.
+[01:03] Teacher (EN): What is half of ten?
+[01:09] Student (EN): Five.
+
+Score Part 1 and report Part 2 for this lesson. Return only the JSON.
