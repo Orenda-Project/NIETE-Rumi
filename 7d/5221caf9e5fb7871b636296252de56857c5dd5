@@ -4,3 +4,4 @@
 {"ts":"2026-12-11T08:12:51Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.11.1","sha":"7d5221caf9e5","branch":"bd-lk7e3f.32.15.2-86023","user":"tariqtaleemabad"}
 {"ts":"2026-12-14T05:37:02Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.11.1","sha":"7d5221caf9e5","branch":"bd-lk7e3f.32.15.2-86023","user":"tariqtaleemabad"}
 {"ts":"2026-12-15T05:41:17Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.12.1","sha":"7d5221caf9e5","branch":"bd-lk7e3f.32.15.2-86023","user":"tariqtaleemabad"}
+{"ts":"2026-12-16T08:16:05Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=ci-copy engine=2.14.0","sha":"7d5221caf9e5","branch":"bd-lk7e3f.32.15.2-86023","user":"tariqtaleemabad"}
