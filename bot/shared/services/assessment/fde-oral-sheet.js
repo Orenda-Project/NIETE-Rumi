@@ -49,6 +49,8 @@ function onceEach(script) {
 }
 
 function rubricBlock(task, lang, t, w) {
+  // A placement check places the child by the script's pass count, so its line prints with no marks (bd-jsmqmx).
+  if (task.scoring === 'placement') return `<div class="oral-rubric" data-scoring="placement">${t(task.rubric[0][lang])}</div>`;
   if (task.scoring === 'each') {
     const r = task.rubric[0];
     return `<div class="oral-rubric" data-scoring="each">${t(`${r[lang]}: ${r.marks} ${Number(r.marks) === 1 && w.eachOne ? w.eachOne : w.each}`)}</div>`;

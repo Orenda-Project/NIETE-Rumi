@@ -153,6 +153,7 @@ bot/vendor/lp-v9/.figcache/
 .claude/qa/results/
 .claude/.e2e-pending/
 .stryker-tmp-topics/
+.stryker-tmp-fln/
 
 # The shared E2E engine is BORROWED, never committed (bd-9157r.1): scripts/qa/link-engine.sh links it in from
 # rumi-agent-home, with its skills and slash commands.

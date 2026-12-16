@@ -76,16 +76,16 @@ describe('renderAnswerKey: comprehension', () => {
 
   test('comprehension parts print part marks', () => {
     const passage = rows.find((r) => r.a.includes('ایک بڑا درخت۔'));
-    expect(passage.a).toContain('a)</b> ایک بڑا درخت۔ <span class="marks">[2 marks]</span>');
-    expect(passage.a).toContain('b)</b> ب) کتابیں پڑھتے ہیں <span class="marks">[1 mark]</span>');
+    expect(passage.a).toContain('a)</b> ایک بڑا درخت۔ <span class="marks">[2 نمبر]</span>');
+    expect(passage.a).toContain('b)</b> ب) کتابیں پڑھتے ہیں <span class="marks">[1 نمبر]</span>');
     // A part written as a bare string carries no marks and no answer: a dash, and no label.
     expect(passage.a).toMatch(/c\)<\/b> —<\/div>/);
-    expect(passage.mk).toBe('<span class="marks">[3 marks]</span>');
+    expect(passage.mk).toBe('<span class="marks">[3 نمبر]</span>');
   });
 
   test('an answer written once on the passage keeps the total in the marks column', () => {
     const whole = rows.find((r) => r.a.includes('صبح سویرے'));
-    expect(whole.mk).toBe('<span class="marks">[2 marks]</span>');
+    expect(whole.mk).toBe('<span class="marks">[2 نمبر]</span>');
   });
 
   test('RTL key isolates the part letters, so "c) —" never prints as "—(c"', () => {
@@ -98,8 +98,10 @@ describe('renderAnswerKey: comprehension', () => {
   test('RTL key isolates marks', () => {
     expect(html).toContain('dir="rtl"');
     expect(html).toMatch(/\.num, \.marks \{ direction: ltr; unicode-bidi: isolate; \}/);
-    const labels = html.match(/\[\d+ marks?\]/g) || [];
-    const isolated = html.match(/<span class="marks">\[\d+ marks?\]<\/span>/g) || [];
+    // The Urdu key says نمبر, as the Urdu paper does (bd-b5da2a); no English "mark" is left.
+    expect(html).not.toMatch(/\[\d+ marks?\]/);
+    const labels = html.match(/\[\d+ نمبر\]/g) || [];
+    const isolated = html.match(/<span class="marks">\[\d+ نمبر\]<\/span>/g) || [];
     expect(labels.length).toBeGreaterThan(0);
     expect(isolated).toHaveLength(labels.length);
   });
