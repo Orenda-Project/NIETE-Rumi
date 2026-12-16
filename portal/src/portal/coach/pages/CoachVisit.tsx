@@ -15,6 +15,7 @@ import { FROM_OBSERVE } from "../../teacher/menu";
 import { dayMonth, dayShort, daysShort, pct } from "../observe/format";
 import ObservePage from "../observe/ObservePage";
 import ObservePrepare from "../observe/ObservePrepare";
+import VisitBrief from "../observe/VisitBrief";
 import { useObserveLpFirst } from "../observe/lpFirst";
 import { retrySend, useSendJob } from "../observe/sender";
 import { unreadablePart } from "../observe/format";
@@ -157,6 +158,9 @@ const CoachVisit = () => {
       {!data && !failed && <Loading />}
       {visit && (
         <>
+          {/* bd-jphyet (queue #474): the pre-visit brief, before she records (the WhatsApp Flow's BRIEF, now in the app). */}
+          {upcoming && visit.teacherExtId && routes.loadBrief && <VisitBrief teacherExtId={visit.teacherExtId} schoolExtId={visit.schoolExtId} />}
+
           {upcoming && visit.teacherExtId && (
             <div role="group" aria-label={C.observation} className="mt-1">
               {notSent && job ? (

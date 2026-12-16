@@ -187,3 +187,17 @@ export type ObservationReport = {
   /** bd-pni007 — an FDE visit's block (shown instead of the score); null for every other observation. */
   obs612?: Obs612Summary | null;
 };
+
+/**
+ * bd-jphyet (queue #474) — the pre-visit brief, as the bot builds it (the same builder as the WhatsApp Flow's BRIEF
+ * screen). Every line is already in the coach's language; `focus_text` is '' unless the teacher is on the Skills
+ * Development focus ("Working on <Skill> since <Date>"). Bands, never a number.
+ */
+export type VisitBrief = {
+  lang: string; rtl: boolean; teacher_name: string; subtitle: string;
+  focus_text: string; strength_text: string; growth_text: string;
+  moves_intro: string; moves: string[]; trend_text: string; debrief_reminder: string; guidance_text: string;
+  firstVisit: boolean; noData: boolean;
+  /** The hook for the focus variant of the moves (#472): which focus the teacher is on. Null for everyone else. */
+  focus: { indicator: string; source: 'engine' | 'sd_focus_row' } | null;
+};
