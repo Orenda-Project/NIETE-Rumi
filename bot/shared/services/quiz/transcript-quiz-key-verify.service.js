@@ -73,6 +73,8 @@ const GatesV2 = require('./quiz-author-gates-v2');
 // Gates v2: the solver sees the picture as the CHILD sees it, and is pointed at near-duplicate options.
 const { childView } = require('./quiz-figure-child-view');
 const Lexical = require('./quiz-option-lexical');
+// Gates v2: a second right answer the solver tends to miss (a letter-blank's other words, a "which HAS" question).
+const { secondAnswerLines } = require('./transcript-quiz-second-answer');
 
 const LABEL = 'transcript_quiz.key_verify';
 /** The second solve, without the lesson: its own label in the logs, the same job and spend line. */
@@ -227,7 +229,7 @@ function buildVerifyPrompt({
   const blocks = arr(items).map((it) => {
     const shown = it.order.map((authored, pos) => `[${pos}] ${it.options[authored]}`).join(' | ');
     const kind = it.multi ? 'choose ALL that are correct' : 'one answer';
-    return `q${it.index} (${kind}): ${it.question}\n  options: ${shown}${pictureLine(it, { language, childSees: strictKey })}${strictKey ? nearPairLines(it) : ''}`;
+    return `q${it.index} (${kind}): ${it.question}\n  options: ${shown}${pictureLine(it, { language, childSees: strictKey })}${strictKey ? nearPairLines(it) + secondAnswerLines(it) : ''}`;
   }).join('\n\n');
 
   return [
