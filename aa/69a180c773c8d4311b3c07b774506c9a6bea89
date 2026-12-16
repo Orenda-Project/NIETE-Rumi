@@ -1,3 +1,5 @@
 {"ts":"2026-12-16T13:50:22Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"aa69a180c773","branch":"bd-zrdvmi.41.1-28304","user":"Amena Ahmed"}
 {"ts":"2026-12-16T13:50:48Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"aa69a180c773","branch":"bd-zrdvmi.41.1-28304","user":"Amena Ahmed"}
 {"ts":"2026-12-16T13:51:05Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-zrdvmi.41.1-grid-legend: training spec: NOT UPDATED e2e: missing (the run was refused: the scenarios for this change were not written first (SPEC FIRST))","sha":"aa69a180c773","branch":"bd-zrdvmi.41.1-28304","user":"Amena Ahmed"}
+{"ts":"2026-12-16T13:51:25Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan spec_sync=true","sha":"aa69a180c773","branch":"bd-zrdvmi.41.1-28304","user":"Amena Ahmed"}
+{"ts":"2026-12-16T13:52:09Z","hook":"pre-push","event":"switch-soft","switch":"QA_HOOKS_SOFT","detail":"origin","sha":"aa69a180c773","branch":"bd-zrdvmi.41.1-28304","user":"Amena Ahmed"}
