@@ -281,4 +281,4 @@ function buildBriefViewModel({ teacher = {}, trend = [], strength = null, growth
 // card remains a possible v2 enhancement, but only OUTSIDE the ~10s Flow window
 // (e.g. delivered to the leader's chat after the observation), never inline.
 
-module.exports = { buildBriefViewModel, BANDS, BRIEF_STRINGS };
+module.exports = { buildBriefViewModel, BANDS, BRIEF_STRINGS, shortDay };

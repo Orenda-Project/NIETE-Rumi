@@ -1148,8 +1148,13 @@ class ReportGeneratorService {
       // Non-fatal and logged at warn inside; awaited so the row is written before delivery moves on.
       // bd-1r3k2h: the partial note the image carries goes with it, so a re-render (the app's report page,
       // hero-text) shows the same report.
+      // Queue #472: the focused report's banner and "last asked" line go with it (only a TDE-focus report has them).
+      const lockExtra = {
+        ...(rendered.partialNote ? { partial_report_note: rendered.partialNote } : {}),
+        ...(rendered.tdeReport ? { tde_report: rendered.tdeReport } : {}),
+      };
       await persistReportNarrative(session.id, rendered.narrative,
-        rendered.partialNote ? { extra: { partial_report_note: rendered.partialNote } } : {});
+        Object.keys(lockExtra).length ? { extra: lockExtra } : {});
       return rendered; // { png, caption, narrative, partialNote } — caller detects this shape
     }
 

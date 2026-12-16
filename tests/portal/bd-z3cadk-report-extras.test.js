@@ -68,3 +68,28 @@ describe('reportExtras: repeat recording, original date, last asked', () => {
     expect(x).toEqual({ duplicate: true, reportDate: 't', lastAsked: null });
   });
 });
+
+describe('Queue #472: a focused (TDE) report keeps its own banner and last-asked line', () => {
+  const lock = { v: 1, banner: { label: 'Your focus', skill: 'Children Questioning', since: 'since 11 Dec' },
+    last: { asked: 'Ask two why questions.', line: 'In this recording, on Children Questioning: “Why is it a verb?”' } };
+  const read = async () => null;
+  test('the banner is returned, and last asked is the stored line with no status pill', async () => {
+    const x = await reportExtras({ id: 'n', created_at: 't', prioritized_action: card, analysis_data: { tde_report: lock } }, 'en', read);
+    expect(x.focusBanner).toEqual(lock.banner);
+    expect(x.lastAsked).toEqual({ text: 'Ask two why questions.', status: '', statusLabel: '', line: lock.last.line });
+  });
+  test('the first focused report has a banner and no last asked', async () => {
+    const x = await reportExtras({ id: 'n', created_at: 't', prioritized_action: null, analysis_data: { tde_report: { ...lock, last: null } } }, 'en', read);
+    expect(x.focusBanner).toEqual(lock.banner);
+    expect(x.lastAsked).toBeNull();
+  });
+  test('everyone else: no focusBanner key at all', async () => {
+    const x = await reportExtras({ id: 'n', created_at: 't', prioritized_action: null, analysis_data: {} }, 'en', read);
+    expect('focusBanner' in x).toBe(false);
+  });
+  test('the one-skill app page does not take over a focused report', async () => {
+    const { forSession } = require('../../dashboard/services/sd-focus-portal');
+    const sb = { from() { throw new Error('must not read the focus row'); } };
+    await expect(forSession(sb, 'u1', { analysis_data: { framework: 'fico17_v6', tde_report: lock } })).resolves.toBeNull();
+  });
+});

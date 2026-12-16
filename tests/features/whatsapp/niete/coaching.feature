@@ -1562,3 +1562,26 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # bd-4b0l9b.1: dashboard/services/fln-coaching-plan.js (resolveFlnPick, fail-closed) → /coaching-upload/start →
     # portal-coaching.service.js libraryPick { flnId, text } → pastedText extraction, lpUploaded:true analysis.
     # Unit: tests/coaching/bd-4b0l9b.1-fln-plan-text.test.js, tests/portal/bd-4b0l9b.1-fln-start-route.test.js.
+
+  # @no-mock-driver: needs a teacher enrolled in the TDE focus (a tde_enrolments row) and the tde_live switch on; the
+  # mock lane has neither. Unit: tests/teacher-development/tde-lock-report.test.js.
+  @e2e @draft @config-gated @unit-only @P1 @COA147
+  Scenario: A teacher on the TDE focus gets her full report with a focus banner and the last action checked
+    Given I am enrolled on a skill in the Teacher Development Engine and its switch is on for me
+    When I get my coaching report for a classroom recording
+    Then it is today's full report with one amber banner under the hero naming my skill and the day I started on it
+    And the banner is in my language, in Urdu right to left
+    And "Your next horizon" and "One thing to try next class" are the next step on that skill
+    And after my next recording the report shows the action I was asked, the line from this recording on that skill, and no "Getting there" status
+    # Queue #472: report-v2/tde-lock.js, hero-report.service.js (tdeFocus), stored at analysis_data.tde_report.
+    # Unit: tests/teacher-development/tde-lock-report.test.js.
+
+  # @no-mock-driver: same TDE enrolment need. Unit: tests/teacher-development/tde-lock-report.test.js, focus-isolation-hero.test.js.
+  @e2e @draft @negative @config-gated @unit-only @P1 @COA148
+  Scenario: Everyone not enrolled in the TDE focus gets exactly the report they got before
+    Given I am not enrolled in the Teacher Development Engine, or its switch is off, or I am on the older skill focus list
+    When I get my coaching report
+    Then the report has no focus banner and its picture is byte-for-byte what it was
+    And on the older skill focus list I still get the one-skill card
+    # Queue #472: the lock only runs for focusForAnalysis().sinceSource === 'tde'; the control golden is
+    # tests/teacher-development/fixtures/focus-isolation-hero.golden.json.

@@ -246,6 +246,8 @@ export interface SessionDetail extends CoachingSession {
   reportDate?: string | null;
   /** bd-z3cadk — the WhatsApp report's "Last time we asked" block, in the report's language. */
   lastAsked?: { text: string; status: string; statusLabel: string; line: string } | null;
+  /** Queue #472 — the focused report's banner (TDE focus: name + since); absent for everyone else. */
+  focusBanner?: { label: string; skill: string; since: string } | null;
   /** bd-gzfdu9 (VIDREC) — the recommended training clip; absent while VIDEO_RECO_ENABLED is off, null when none. */
   video_recommendation?: VideoRecommendation | null;
   reflection?: ReflectionEntry[];
