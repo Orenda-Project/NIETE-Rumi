@@ -77,6 +77,9 @@ class SQSQueueService {
     }
     if (this.quizQueueUrl) {
       logToFile('✅ Dedicated quiz queue configured', { quizQueueUrl: this.quizQueueUrl });
+    } else if (this.queueUrl && this.queueUrl.endsWith('.fifo')) {
+      // bd-mg9c7.113: quiz jobs would fall back to this FIFO queue, which cannot delay a message.
+      logToFile('⚠️  SQS_QUIZ_QUEUE_URL not configured: quiz jobs fall back to the FIFO main queue, and a delayed quiz job is refused.', null, 'warn');
     }
   }
 
@@ -853,6 +856,11 @@ class SQSQueueService {
 
     if (!queueUrl) {
       throw new Error('SQS Queue not configured (neither SQS_QUIZ_QUEUE_URL nor SQS_QUEUE_URL set)');
+    }
+    // bd-mg9c7.113: a FIFO queue drops per-message DelaySeconds without an error, so a delayed quiz
+    // job (grace period, report/expire cascade) on the fallback would run at once. Refuse it instead.
+    if (isQuizJob && isFifo && opts.delaySeconds > 0) {
+      throw new Error(`quiz job ${jobType} asked for a ${opts.delaySeconds}s delay, but SQS_QUIZ_QUEUE_URL is unset and the FIFO main queue cannot delay it`);
     }
 
     const correlationId = getCurrentCorrelationId();
