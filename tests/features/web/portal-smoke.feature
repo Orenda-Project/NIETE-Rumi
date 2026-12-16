@@ -120,3 +120,16 @@ Feature: Portal-wide smoke — every main page, every role
     Then it opens healthy
     When they open /portal/teacher/lessons/new
     Then it opens healthy
+
+  # bd-tuv2vc — a GB grade 1-5 plan's first page (the v10 card) links its "Full details ›" to the plan's own
+  # section pages inside the same PDF. The viewer draws pages on a canvas, so each in-file link needs its own box.
+  # Unit cover: portal/src/portal/components/LessonPlanPage.jump.test.tsx. Not driven yet (no GB plan in DATA=demo).
+  @LPV01 @draft
+  Scenario: A GB plan's Full details link takes her to that section's page in the viewer
+    Given the teacher app v2 is on and the coach app v2 is off
+    And demo teacher 03000000911 is signed in
+    When she opens a GB grade 1 English plan from /portal/teacher/lessons
+    Then it opens healthy
+    When she taps "Full details ›" beside We Do on the plan's first page
+    Then the viewer scrolls to the page where We Do starts
+    And no new tab or app opens
