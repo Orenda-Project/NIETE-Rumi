@@ -359,16 +359,31 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
   if (examJson && examJson._layout) return require('./assessment-paper-fde.renderer').renderPaper(arguments[0]);
   const lineMm = lineHeightMm(grade);
   const questions = collectQuestions(examJson);
-  const rtl = isRtl(subject);
+  const Fln = require('./fln-paper');
+  const flnMaths = Fln.isFlnMaths(examJson);
+  const rtl = isRtl(subject) || (flnMaths && (Fln.usesUrduDigits(examJson) || Fln.usesUrduText(examJson)));
+  if (Fln.isFlnPaper(examJson, questions.length)) {
+    return Fln.renderFlnPaper({ oral: examJson._oral, grade, schoolName, rtl, esc, fontFaces });
+  }
   // bd-nr8mrm: the fit step stored on the paper, so a re-print lays out the same.
   const fit = examJson?._print?.fit || null;
   // bd-mkrqoe: a G1-5 Urdu-medium paper reads its chrome in Urdu; a view, the stored paper is unchanged.
   const chrome = Chrome.forPaper(examJson, { grade, rtl });
   const opts = { includeAnswerKey: false, answerLines, marksWord: Chrome.marksWord(chrome), rtl, columnHeads: Chrome.columnHeads(chrome),
     trimLines: fit?.trimLines === true };
+  // bd-luork8: an FLN maths pack prints no ruled lines; bd-f5rbdn: no section heads,
+  // and its skip note prints once on its own line, not inside question 1.
+  if (flnMaths) opts.answerLines = false;
   const L = Chrome.labelsFor(chrome);
 
   const body = [];
+  if (flnMaths && questions.length) {
+    const { note, rest } = Fln.splitSkipNote(questions[0].question && questions[0].question.question);
+    if (note) {
+      questions[0] = { ...questions[0], question: { ...questions[0].question, question: rest } };
+      body.push(`<p class="fln-note">${esc(note)}</p>`);
+    }
+  }
   let number = 1;
   let lastType = null;
   let lastMain = null;
@@ -381,7 +396,7 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
       // The model's schema has a catch-all bucket, and questions land in it
       // legitimately. "OTHER" printed as a section heading on a child's paper
       // says nothing — the shared instruction under it already does the work.
-      const head = type && !GENERIC_TYPES.has(String(type).trim().toLowerCase()) ? Chrome.headingFor(chrome, type) : '';
+      const head = !flnMaths && type && !GENERIC_TYPES.has(String(type).trim().toLowerCase()) ? Chrome.headingFor(chrome, type) : '';
       if (head) body.push(`<h3 class="type">${esc(head)}</h3>`);
       lastType = type;
       lastMain = null;
@@ -402,7 +417,8 @@ function renderPaper({ examJson, grade, subject, schoolName, pageReference,
   closeRun();
 
   const heading = [`Grade ${esc(grade)}`, esc(subjectName(subject))].join(' · ');
-  const sub = chapterTitle
+  // bd-b5da2a: an FLN placement test is not tied to a chapter, so it prints no chapter or pages.
+  const sub = (flnMaths || examJson?._oral?.cardClass) ? '' : chapterTitle
     ? `${esc(chapterTitle)}${pageReference ? ` · Pages ${esc(pageReference)}` : ''}`
     : (pageReference ? `Pages ${esc(pageReference)}` : '');
 
@@ -501,20 +517,29 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
   if (examJson && examJson._layout && examJson._layout.profile === 'board') return require('./assessment-scheme-board.renderer').renderBoardScheme(examJson);
   if (examJson && examJson._layout) return require('./assessment-paper-fde.renderer').renderMarkingScheme(arguments[0]);
   const questions = collectQuestions(examJson);
-  const rtl = isRtl(subject);
+  const Fln = require('./fln-paper');
+  const flnMaths = Fln.isFlnMaths(examJson);
+  const rtl = isRtl(subject) || (flnMaths && (Fln.usesUrduDigits(examJson) || Fln.usesUrduText(examJson)));
+  // bd-b5da2a: the key names marks in the paper's own language.
+  const keyMarksWord = Chrome.marksWord(Chrome.forPaper(examJson, { grade, rtl }));
+  if (flnMaths && questions.length) {
+    // The skip note is for the child, so the key shows question 1 without it.
+    const { note, rest } = Fln.splitSkipNote(questions[0].question && questions[0].question.question);
+    if (note) questions[0] = { ...questions[0], question: { ...questions[0].question, question: rest } };
+  }
   const dash = '—';
   // A topic paper's key says which skill each answer tests, and sums the paper by topic.
   const byTopic = Array.isArray(topics) && topics.length > 0;
   // bd-6clakk.11: an English or Urdu topic paper ends with FDE's oral teacher sheet.
   const oral = examJson && examJson._oral;
-  const Oral = oral ? require('./fde-oral-sheet') : null;
+  const Oral = oral ? require(oral.cardClass ? './fln-oral-sheet' : './fde-oral-sheet') : null;
 
   const rows = [];
   let number = 1;
   let lastType = null;
   for (const { type, question } of questions) {
     if (type !== lastType) {
-      if (type && !GENERIC_TYPES.has(String(type).trim().toLowerCase())) {
+      if (!flnMaths && type && !GENERIC_TYPES.has(String(type).trim().toLowerCase())) {
         rows.push(`<tr class="type"><td colspan="4">${esc(type)}</td></tr>`);
       }
       lastType = type;
@@ -532,7 +557,7 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
       answer = question.questions.map((sub, i) => {
         const letter = String.fromCharCode(97 + i);
         const a = typeof sub === 'object' && sub.answer ? esc(sub.answer) : dash;
-        const part = typeof sub === 'object' ? marksLabel(sub && sub.marks) : '';
+        const part = typeof sub === 'object' ? marksLabel(sub && sub.marks, keyMarksWord) : '';
         // The letter is a Latin run: isolated, or "c) —" reads "—(c" on an Urdu key.
         return `<div><b class="num">${letter})</b> ${a}${part ? ` ${part}` : ''}${FreePrint.markingHtml(sub, esc)}${FreePrint.levelHtml(examJson, sub, esc)}</div>`;
       }).join('');
@@ -546,18 +571,21 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
       answer += FreePrint.levelHtml(examJson, question, esc);
     }
     rows.push(`<tr><td class="num">${number}.</td><td class="qt">${esc(questionLabel(question))}${Picture.html(question, 'key')}</td>`
-      + `<td class="ans">${answer}${byTopic && question && question.slo ? `<div class="slo">SLO ${esc(question.slo)}</div>` : ''}</td><td class="mk">${marksLabel(questionMarks(question))}</td></tr>`);
+      + `<td class="ans">${answer}${byTopic && question && question.slo ? `<div class="slo">SLO ${esc(question.slo)}</div>` : ''}</td><td class="mk">${marksLabel(questionMarks(question), keyMarksWord)}</td></tr>`);
     number += 1;
   }
 
   const heading = [`Grade ${esc(grade)}`, esc(subjectName(subject))].join(' · ');
-  const sub = chapterTitle
+  // bd-8gdwwo: an Urdu-medium FLN key has its heading, title and teacher note in Urdu.
+  const urKey = rtl && (flnMaths || Boolean(oral && oral.cardClass));
+  // bd-b5da2a: an FLN placement test is not tied to a chapter, so it prints no chapter or pages.
+  const sub = (flnMaths || examJson?._oral?.cardClass) ? '' : chapterTitle
     ? `${esc(chapterTitle)}${pageReference ? ` · Pages ${esc(pageReference)}` : ''}`
     : (pageReference ? `Pages ${esc(pageReference)}` : '');
 
   return `<!DOCTYPE html>
 <html lang="${rtl ? 'ur' : 'en'}"${rtl ? ' dir="rtl"' : ''}>
-<head><meta charset="utf-8"><title>${heading} · Answer Key</title>
+<head><meta charset="utf-8"><title>${heading}${urKey ? '، جوابی کلید' : ' · Answer Key'}</title>
 <style>
   @page { size: A4; margin: 14mm 12mm; }
   ${fontFaces()}
@@ -566,7 +594,7 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
     : "'PaperLatin',Arial,sans-serif"}; font-size: ${rtl ? '13pt' : '11.5pt'};
     color: #000; line-height: ${rtl ? 1.9 : 1.45}; margin: 0; }
   .num, .marks { direction: ltr; unicode-bidi: isolate; }
-  .title, .teacher { direction: ltr; unicode-bidi: isolate; }
+  .title, .teacher { direction: ${urKey ? 'rtl' : 'ltr'}; unicode-bidi: isolate; }
   .school { text-align: center; font-weight: 700; font-size: 13pt; }
   .class-line { text-align: center; font-size: 11.5pt; margin: 2px 0 2px; }
   .title { text-align: center; font-size: 15pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin: 6px 0 2px; }
@@ -585,18 +613,18 @@ function renderAnswerKey({ examJson, grade, subject, schoolName, pageReference, 
 ${byTopic ? `  .topic-summary { border: 1px solid #999; padding: 6px 10px; margin-bottom: 12px; font-size: 10.5pt; }
   .ts-line { direction: ltr; unicode-bidi: isolate; text-align: left; }
   table.key td.ans .slo { font-weight: 400; font-size: 9.5pt; color: #444; direction: ltr; unicode-bidi: isolate; }
-` : ''}${oral ? Oral.ORAL_CSS : ''}</style></head>
+` : ''}${oral ? Oral.ORAL_CSS : ''}${oral && oral.cardClass ? Oral.FLN_CSS : ''}</style></head>
 <body>
 ${schoolName ? `<div class="school">${esc(schoolName)}</div>` : ''}
 <div class="class-line">${heading}</div>
-<div class="title">Answer Key</div>
+<div class="title">${urKey ? 'جوابی کلید' : 'Answer Key'}</div>
 ${sub ? `<div class="chapter">${sub}</div>` : ''}
-<div class="teacher">For the teacher. Numbers match the question paper. ${dash} marks a question the generator gave no model answer for.</div>${byTopic ? `
+<div class="teacher">${urKey ? `استاد کے لیے: سوالوں کے نمبر سوالیہ پرچے کے مطابق ہیں۔ ${dash} والے سوال کا نمونہ جواب نہیں دیا گیا۔` : `For the teacher. Numbers match the question paper. ${dash} marks a question the generator gave no model answer for.`}</div>${byTopic ? `
 ${require('./topic-key.renderer').renderTopicSummary({ questions, topics })}` : ''}
 <table class="key">
 ${rows.join('\n')}
 </table>${oral ? `
-${Oral.oralSheet(oral, { medium: rtl ? 'ur' : 'en', text: esc })}` : ''}
+${Oral.oralSheet(oral, { medium: rtl ? 'ur' : 'en', text: esc })}${oral.cardClass ? Oral.childCard(oral, { medium: rtl ? 'ur' : 'en', text: esc }) : ''}` : ''}
 </body></html>`;
 }
 

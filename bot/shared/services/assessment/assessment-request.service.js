@@ -176,6 +176,8 @@ async function createAndQueue(spec) {
     ...(compact === true ? { compact: true } : {}),
     ...(PageFit.pageTarget(pages) ? { pages: PageFit.pageTarget(pages) } : {}),
     ...(!pattern && paperKind === 'topic' ? { scope } : {}),
+    // The ready FLN check (bd-zf49au.5): the mark the worker serves the fixed set on.
+    ...(!pattern && paperKind !== 'topic' && scope && scope.kind === 'fln' ? { scope } : {}),
     // A board pattern is written against ICT's books (its own page ranges), so it never carries one.
     ...(!pattern && curriculum && curriculum !== 'ict' ? { curriculum } : {}),
   });
