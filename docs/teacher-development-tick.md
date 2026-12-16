@@ -31,6 +31,7 @@ Three messages ride the tick's events: **focus start** (`focus_set`, `focus_swit
 - **Cap:** the ask cap (`caps.js`): at most `messages.weekly_cap` asks plus TDE messages in 7 days, focus messages never two mornings running (they wait, and expire after `messages.expire_after_days`); the week-end message is skipped when capped, never sent late.
 - **Rules** are `tde_engine_rules` rows `messages.*` (migration `2026-12-16-tde-messages.sql`); the per-skill journey text is `messages.journey.<code lowercase>` = `{"en","ur"}`, not seeded, no row = the start message is skipped.
 - **Dry run for one account:** `scripts/tde-messages-dry-run.js` (read-only GET).
+
 ## The debrief context pack (queue #491, TDE v2 part 3)
 What the engine knows about one teacher, for the debrief: `bot/shared/services/teacher-development/context-pack.js` (pure) and `debrief-pack.js` (switch, loader, pin). No new table, no migration: the pack is rebuilt from the teacher's reports before the visit, her last two promises and the engine config.
 
