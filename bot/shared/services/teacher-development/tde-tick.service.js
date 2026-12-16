@@ -54,13 +54,7 @@ function liveVersion(value) {
   return cv || 'live-1';
 }
 
-/** { on, teachers: Set|null, actsFor(id) } from the tde_act value. Default OFF; only a real `true` turns it on. */
-function parseAct(value) {
-  const v = parse(value);
-  const on = !!v && typeof v === 'object' && !Array.isArray(v) && v.on === true;
-  const list = on && Array.isArray(v.teachers) ? new Set(v.teachers.map(norm)) : null;
-  return { on, teachers: list, actsFor: (id) => on && (list === null || list.has(norm(id))) };
-}
+const { parseAct } = require('./tde-act');
 
 /** Minutes after midnight of an HH:MM, or the default's. */
 function slotMinutes(value) {

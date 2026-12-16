@@ -501,11 +501,19 @@ async function buildDebriefGuide(session, lang) {
   // Queue #444 (bd-edo026): a teacher on the skill-focus switch (app_settings sd_focus, user keys only) gets the targeted
   // notes: one skill, its own prompt. Everyone else, an FDE visit, another coach language or any failure here goes on to
   // the notes below, unchanged.
+  // Queue #491 (TDE v2 part 3): the focus is the one the VISIT started on (visitFocus: a focus the engine moved since is not followed),
+  // and, only for a teacher on app_settings tde_debrief_pack, the engine's context pack is computed. `notesContext` is its coach view
+  // (skill names, trend words, dates, last promises: never a band number) and is handed to the notes builder ONLY when the switch's
+  // `notes` is on. The prompt text is the operator's and unchanged: the builders do not read it yet. Anyone else: nothing happens here.
+  let notesContext = null;
   try {
-    const sdFocus = !require('../coaching/frameworks/own-rubric').isObs612Scored(v2)
-      ? await require('../teacher-development/focus-config').focusFor(session.user_id) : null;
+    const DebriefPack = require('../teacher-development/debrief-pack');
+    const isObs = require('../coaching/frameworks/own-rubric').isObs612Scored(v2);
+    const sdFocus = !isObs ? await DebriefPack.visitFocus(session) : null;
+    const packed = !isObs ? await DebriefPack.packFor(session, { focus: sdFocus }) : null;
+    notesContext = packed && packed.notes ? packed.view : null;
     if (sdFocus) {
-      const focusGuide = await require('./focus-debrief').buildFocusGuide(session, lang, sdFocus);
+      const focusGuide = await require('./focus-debrief').buildFocusGuide(session, lang, sdFocus, notesContext ? { context: notesContext } : undefined);
       if (focusGuide) {
         const LpCheckFocus = require('./lp-check');
         return LpCheckFocus.attachLpCheck(focusGuide, session, lang, { lpCheck: LpCheckFocus.lpCheckFor(session, lang) });
@@ -537,7 +545,7 @@ async function buildDebriefGuide(session, lang) {
 
   let guide;
   try {
-    const prompt = buildGuidePrompt(v2, { language: lang });
+    const prompt = buildGuidePrompt(v2, { language: lang, ...(notesContext ? { context: notesContext } : {}) });
     // 6,000 like the judge: gpt-5-mini's reasoning counts against the cap, and the rubric-shaped Urdu notes reached
     // 4,000 in a replay (3 of 6 cut off), which sends the coach the canned fallback.
     const { result } = await GPT5MiniService.completeJson(prompt, {
@@ -1227,10 +1235,15 @@ async function processDebriefRecording(sessionId, payload = {}) {
     const _fbLang = lang;
     try {
       const { buildCoachFeedbackPromptI18n } = require('./observe-coach-feedback');
+      // Queue #491: the engine's coach view reaches the judge's builders only when app_settings tde_debrief_pack has `judge` on, for
+      // a teacher on its list (judgeContext is null for everyone else and never throws). The judge prompt text is the operator's and
+      // unchanged: no builder reads the view yet.
+      const _judgeCtx = await require('../teacher-development/debrief-pack').judgeContext(session);
       const prompt = _fbLang !== 'sw' ? buildCoachFeedbackPromptI18n(transcript, {
         // bd-7vcy1p: the officer is the coach. `session.users` named the bound
         // teacher here, on every bound debrief, live or retried.
         foName: coach.name,
+        ...(_judgeCtx ? { context: _judgeCtx } : {}),
       }, _fbLang) : buildCoachFeedbackPrompt(transcript, {
         guide: observerDebrief.guide_snapshot || null,
         diarization,
@@ -1238,7 +1251,7 @@ async function processDebriefRecording(sessionId, payload = {}) {
       });
       // Queue #444 (bd-edo026): a targeted debrief (the guide carries `focus`) is judged on that one skill. Any other guide: the prompt as it was.
       const _prompt = (observerDebrief.guide_snapshot && observerDebrief.guide_snapshot.focus && _fbLang !== 'sw')
-        ? require('./focus-debrief/judge').withFocus(prompt, observerDebrief.guide_snapshot.focus) : prompt;
+        ? require('./focus-debrief/judge').withFocus(prompt, observerDebrief.guide_snapshot.focus, _judgeCtx ? { context: _judgeCtx } : undefined) : prompt;
       // ur/en: the judge scores rehearsal too (the rubric's eighth behaviour); Swahili's prompt does not ask for it.
       // bd-ah8f7y: the transcript goes to the score-leak guard, so a figure the coach SAID is not read as a score.
       feedback = await coachFeedbackWithRepair(_prompt, sessionId, { rehearsal: _fbLang !== 'sw', transcript });
