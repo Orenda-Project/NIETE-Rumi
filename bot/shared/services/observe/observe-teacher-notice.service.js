@@ -16,6 +16,13 @@
  *    has no number to send to. We never look a phone up by name.
  * 3. **Her language, not the coach's.** Read from HER users row, clamped to
  *    this market (observe-language), market default when unset.
+ * 4. **A WhatsApp outage is tried again later** (bd-ehz254.42). 14 Dec 2026:
+ *    8 notices lost to Meta's 131000 / #2 is_transient block. A send that never
+ *    connected, or an outage answer, is tried again 10, 30 and 90 minutes on
+ *    (send-retry.laterTry), each time only if the visit is unchanged: same date
+ *    and slot and still upcoming (or still cancelled, for a cancel notice). The
+ *    timer lives in this process: a restart in between drops the later tries.
+ *    A plain refusal is not retried. Switches: NUDGE_META_RETRY / NUDGE_NET_RETRY.
  *
  * ROLLOUT
  * -------
@@ -31,6 +38,7 @@ const { logToFile } = require('../../utils/logger');
 const { templateCodeFor, DEFAULT_LANGUAGE } = require('../../config/languages');
 const { clampToMarket, marketDefault } = require('./observe-language');
 const { TEMPLATES } = require('../../templates/observe-visit-notice.template');
+const SendRetry = require('../nudges/send-retry');
 
 const KINDS = Object.keys(TEMPLATES);
 
@@ -115,7 +123,7 @@ function formatTime(slot, copy) {
  *   teacher_name, school_name, scheduled_for, scheduled_slot)
  * @returns {Promise<boolean>} true only when Meta accepted the send
  */
-async function notifyTeacher(kind, row) {
+async function notifyTeacher(kind, row, { tries = 0 } = {}) {
   try {
     if (!row || !KINDS.includes(kind)) return false;
     if (!_enabledFor(row.leader_user_id)) return false;
@@ -149,10 +157,14 @@ async function notifyTeacher(kind, row) {
     }];
 
     const WhatsAppService = require('../whatsapp.service');
-    const sent = await WhatsAppService.sendTemplate(phone, TEMPLATES[kind].name, code, components);
+    let sendError = null;
+    const sent = await WhatsAppService.sendTemplate(phone, TEMPLATES[kind].name, code, components,
+      { onError: (e) => { sendError = e; } });
     logToFile(sent ? 'observe-teacher-notice: sent' : '❌ observe-teacher-notice: send rejected', {
       scheduleId: row.id, kind, template: TEMPLATES[kind].name, language: code, to: phone.slice(-4),
+      ...(tries ? { retry: tries } : {}),
     }, sent ? 'info' : 'error');
+    if (!sent) _tryLater(kind, row, tries, sendError);
     return !!sent;
   } catch (err) {
     logToFile('❌ observe-teacher-notice: failed (non-blocking)', {
@@ -160,6 +172,37 @@ async function notifyTeacher(kind, row) {
     }, 'error');
     return false;
   }
+}
+
+/** Is the visit still what the notice said? Same date and slot, and still upcoming (or still cancelled). */
+function _unchanged(kind, was, now) {
+  if (!now) return false;
+  if (now.status !== (kind === 'cancelled' ? 'cancelled' : 'upcoming')) return false;
+  return now.scheduled_for === was.scheduled_for && (now.scheduled_slot || null) === (was.scheduled_slot || null);
+}
+
+/** On an outage answer, the same notice again later, only if the visit has not changed meanwhile. Never throws. */
+function _tryLater(kind, row, tries, error) {
+  const next = SendRetry.laterTry(tries, error);
+  if (!next || !row.id) return;
+  logToFile('observe-teacher-notice: WhatsApp outage — will try again', {
+    scheduleId: row.id, kind, retry: next.tries, code: next.code, at: next.at.toISOString(),
+  }, 'warn');
+  const timer = setTimeout(async () => {
+    try {
+      const { data: now } = await supabase.from('observation_schedules')
+        .select('id, leader_user_id, teacher_ext_id, teacher_name, school_name, scheduled_for, scheduled_slot, status')
+        .eq('id', row.id).maybeSingle();
+      if (!_unchanged(kind, row, now)) {
+        logToFile('observe-teacher-notice: visit changed since — not sent again', { scheduleId: row.id, kind });
+        return;
+      }
+      await notifyTeacher(kind, now, { tries: next.tries });
+    } catch (err) {
+      logToFile('❌ observe-teacher-notice: later try failed', { scheduleId: row.id, kind, error: err.message }, 'error');
+    }
+  }, next.at.getTime() - Date.now());
+  if (timer && typeof timer.unref === 'function') timer.unref();
 }
 
 module.exports = { notifyTeacher, formatDate, formatTime, _enabledFor, _phoneOf, KINDS };

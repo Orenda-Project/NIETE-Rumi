@@ -1043,6 +1043,7 @@ class WhatsAppService {
    * opts.report: an object the caller owns; on a Meta refusal it gets `.code` (Meta's error code, e.g. 132001 = no such
    *   template) so a caller can tell "this template does not exist" from "try again" (bd-fmf24g.30), and `.message`
    *   (Meta's error text, bd-v0toag.127).
+   * opts.onError: called with the failure (as on sendMessage); the return stays a boolean.
    * @returns {Promise<boolean>}
    */
   static async sendTemplate(to, templateName, languageCode, components = [], opts = {}) {
@@ -1089,6 +1090,8 @@ class WhatsAppService {
         templateName,
         languageCode,
       });
+      // bd-ehz254.42: the opt-in seam, as on sendMessage, for a caller that retries an outage answer.
+      WhatsAppService._reportSendError(opts, error);
       return false;
     }
   }
@@ -1596,6 +1599,7 @@ class WhatsAppService {
       return true;
     } catch (error) {
       logToFile('❌ Error sending cta_url message', { error: error.message, errorDetails: error.response?.data }, 'error');
+      WhatsAppService._reportSendError(opts, error); // bd-ehz254.42: as on sendMessage
       return false;
     }
   }
