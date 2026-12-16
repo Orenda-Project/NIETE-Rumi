@@ -115,7 +115,13 @@ function rubricGuide(view, language) {
   };
 }
 
-async function buildFocusGuide(session, language, focus) {
+/**
+ * @param {object} [opts]  opts.context: the engine's coach view for this teacher (queue #491; skill names, trend words, dates, last
+ *   promises, never a band number), present only when app_settings tde_debrief_pack has notes on. It is handed to the prompt builder
+ *   as `context`. The shipped prompt (sd_focus_debrief_v1) does not read it, so the model sees the same bytes with or without it;
+ *   the prompt text that uses it is the operator's.
+ */
+async function buildFocusGuide(session, language, focus, opts = {}) {
   if (language !== 'ur' && language !== 'en') return null;
   const S = observeStrings(language);
   const v2 = session.analysis_data || {};
@@ -127,7 +133,7 @@ async function buildFocusGuide(session, language, focus) {
     // q484: the stored template for this observer's teacher when dc_prompt_source says so, else the code's.
     const store = require('../../prompts/prompt-store');
     const { prompt } = await store.buildWithStore(store.KEYS.FOCUS_DEBRIEF, { userId: session.user_id },
-      (promptBody) => version.prompt.buildFocusDebriefPrompt({ view, transcript: session.transcript_text, language, ...(promptBody && version.id === 'sd_focus_debrief_v1' ? { promptBody } : {}) }));
+      (promptBody) => version.prompt.buildFocusDebriefPrompt({ view, transcript: session.transcript_text, language, ...(opts && opts.context ? { context: opts.context } : {}), ...(promptBody && version.id === 'sd_focus_debrief_v1' ? { promptBody } : {}) }));
     const { result } = await GPT5MiniService.completeJson(prompt, { maxTokens: 6000, label: 'observeDebriefGuide', job: 'coaching.observeDebrief' });
     result.intro = openingLine(view, focus, language);
     Guide.validateGuide(result, S, language);
