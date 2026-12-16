@@ -1,0 +1,348 @@
+{
+  "version": "fln-v1",
+  "subject": "maths",
+  "grade": 4,
+  "band": "G4",
+  "sets": [
+    {
+      "id": "ma-g4-m1-ur",
+      "round": 1,
+      "form": "A",
+      "digits": "ur",
+      "lang": "ur",
+      "grade": 4,
+      "subject": "maths",
+      "slo": [
+        "NCP22-23 M-04-A-01 | NNCP G4 B1-03 p45",
+        "NCP22-23 M-04-A-06 | NNCP G4 B1-06 p45",
+        "NCP22-23 TBC | NNCP none (G3 range 1000)",
+        "NCP22-23 TBC | NNCP none",
+        "NCP22-23 TBC | NNCP none",
+        "NCP22-23 M-04-A-11 | NNCP G4 B4-02 p46",
+        "NCP22-23 M-04-A-11 | NNCP G5 B4-01 p51",
+        "NCP22-23 M-04-A-13 | NNCP G4 B4-05 p46",
+        "NCP22-23 TBC | NNCP G4 B6-05 p48",
+        "NCP22-23 TBC | NNCP G4 B6-04 p47"
+      ],
+      "examJson": {
+        "seen": {},
+        "unseen": {
+          "place_value": {
+            "place_name": [
+              {
+                "question": "⁦73816⁩ میں ⁦3⁩ کس مقام پر ہے؟",
+                "marks": 1,
+                "answer": "ہزار (یہ بھی درست: ہزار کا مقام، ہزاروں)",
+                "slo": "NCP22-23 M-04-A-01 | NNCP G4 B1-03 p45",
+                "item_no": 1,
+                "scoring": "each"
+              }
+            ],
+            "round_to_1000": [
+              {
+                "question": "⁦6740⁩ کو قریب ترین ہزار تک گول کریں۔",
+                "marks": 1,
+                "answer": "⁦7000⁩",
+                "slo": "NCP22-23 M-04-A-06 | NNCP G4 B1-06 p45",
+                "item_no": 2,
+                "scoring": "each"
+              }
+            ]
+          },
+          "addition_subtraction": {
+            "add_4d_3d_carry": [
+              {
+                "question": "⁦3472 + 658 = ____⁩",
+                "marks": 1,
+                "answer": "⁦4130⁩",
+                "slo": "NCP22-23 TBC | NNCP none (G3 range 1000)",
+                "item_no": 3,
+                "scoring": "each"
+              }
+            ],
+            "sub_4d_4d_borrow": [
+              {
+                "question": "⁦6841 - 2379 = ____⁩",
+                "marks": 1,
+                "answer": "⁦4462⁩",
+                "slo": "NCP22-23 TBC | NNCP none",
+                "item_no": 4,
+                "scoring": "each"
+              }
+            ],
+            "add_5d_4d_word": [
+              {
+                "question": "ایک اسکول میں ⁦24650⁩ کتابیں تھیں، ⁦7385⁩ اور خریدیں۔\nاب کل کتنی کتابیں ہیں؟",
+                "marks": 1,
+                "answer": "⁦32035⁩",
+                "slo": "NCP22-23 TBC | NNCP none",
+                "item_no": 5,
+                "scoring": "each"
+              }
+            ]
+          },
+          "multiplication_division": {
+            "mult_3d_1d_carry": [
+              {
+                "question": "⁦372 × 4 = ____⁩",
+                "marks": 1,
+                "answer": "⁦1488⁩",
+                "slo": "NCP22-23 M-04-A-11 | NNCP G4 B4-02 p46",
+                "item_no": 6,
+                "scoring": "each"
+              }
+            ],
+            "mult_2d_2d": [
+              {
+                "question": "⁦42 × 13 = ____⁩",
+                "marks": 1,
+                "answer": "⁦546⁩",
+                "slo": "NCP22-23 M-04-A-11 | NNCP G5 B4-01 p51",
+                "item_no": 7,
+                "scoring": "each"
+              }
+            ],
+            "div_2d_1d_remainder": [
+              {
+                "question": "⁦83 ÷ 6 = ____⁩ باقی ⁦____⁩",
+                "marks": 1,
+                "answer": "⁦13⁩ باقی ⁦5⁩",
+                "slo": "NCP22-23 M-04-A-13 | NNCP G4 B4-05 p46",
+                "item_no": 8,
+                "scoring": "each"
+              }
+            ]
+          },
+          "fractions": {
+            "sub_like_fractions": [
+              {
+                "question": "⁦7/10 - 4/10 = ____⁩",
+                "marks": 1,
+                "answer": "⁦3/10⁩",
+                "slo": "NCP22-23 TBC | NNCP G4 B6-05 p48",
+                "item_no": 9,
+                "scoring": "each"
+              }
+            ],
+            "mixed_number_from_model": [
+              {
+                "question": "ہر شکل کے ⁦5⁩ برابر حصے ہیں۔\n■■■■■   ■■■■■   ■■■□□\nرنگے ہوئے حصوں کا مخلوط عدد لکھیں۔",
+                "marks": 1,
+                "answer": "⁦2 3/5⁩",
+                "slo": "NCP22-23 TBC | NNCP G4 B6-04 p47",
+                "item_no": 10,
+                "scoring": "each"
+              }
+            ]
+          }
+        },
+        "_bands": [
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "_bandNames": [
+          "Beginner",
+          "Intermediate",
+          "Advance",
+          "Graduate"
+        ],
+        "_note": "Accept the answer in either digit script. Remainder written r or باقی both accepted. Layout hints: expressions with + - × on separate lines are vertical sums; a/b is a fraction (prints inline); ▮ ● ★ ■ □ ○ are picture symbols."
+      },
+      "questionCount": 10,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "The Urdu set prints English numerals (bd-b5da2a) in LTR isolates, but fractions and mixed numbers are still typed a/b: the plain paper renderer does not stack them, stacked rendering is open",
+          "fractions print inline, not stacked",
+          "Maths cut-offs 0-4/5-6/7-8/9-10 (finding 83): whether they place children correctly needs field calibration data",
+          "Some NCP codes are still marked TBC and need confirming",
+          "Dialect check: کل in a stem (in all) can also read as yesterday/tomorrow; context disambiguates, recheck if the pilot shows misreads"
+        ]
+      }
+    },
+    {
+      "id": "ma-g4-m1-en",
+      "round": 1,
+      "form": "A",
+      "digits": "en",
+      "lang": "en",
+      "grade": 4,
+      "subject": "maths",
+      "slo": [
+        "NCP22-23 M-04-A-01 | NNCP G4 B1-03 p45",
+        "NCP22-23 M-04-A-06 | NNCP G4 B1-06 p45",
+        "NCP22-23 TBC | NNCP none (G3 range 1000)",
+        "NCP22-23 TBC | NNCP none",
+        "NCP22-23 TBC | NNCP none",
+        "NCP22-23 M-04-A-11 | NNCP G4 B4-02 p46",
+        "NCP22-23 M-04-A-11 | NNCP G5 B4-01 p51",
+        "NCP22-23 M-04-A-13 | NNCP G4 B4-05 p46",
+        "NCP22-23 TBC | NNCP G4 B6-05 p48",
+        "NCP22-23 TBC | NNCP G4 B6-04 p47"
+      ],
+      "examJson": {
+        "seen": {},
+        "unseen": {
+          "place_value": {
+            "place_name": [
+              {
+                "question": "In 73816, which place is the 3?",
+                "marks": 1,
+                "answer": "thousands (also correct: thousand, the thousands place)",
+                "slo": "NCP22-23 M-04-A-01 | NNCP G4 B1-03 p45",
+                "item_no": 1,
+                "scoring": "each"
+              }
+            ],
+            "round_to_1000": [
+              {
+                "question": "Round 6740 to the nearest 1000.",
+                "marks": 1,
+                "answer": "7000",
+                "slo": "NCP22-23 M-04-A-06 | NNCP G4 B1-06 p45",
+                "item_no": 2,
+                "scoring": "each"
+              }
+            ]
+          },
+          "addition_subtraction": {
+            "add_4d_3d_carry": [
+              {
+                "question": "3472 + 658 = ____",
+                "marks": 1,
+                "answer": "4130",
+                "slo": "NCP22-23 TBC | NNCP none (G3 range 1000)",
+                "item_no": 3,
+                "scoring": "each"
+              }
+            ],
+            "sub_4d_4d_borrow": [
+              {
+                "question": "6841 - 2379 = ____",
+                "marks": 1,
+                "answer": "4462",
+                "slo": "NCP22-23 TBC | NNCP none",
+                "item_no": 4,
+                "scoring": "each"
+              }
+            ],
+            "add_5d_4d_word": [
+              {
+                "question": "A school had 24650 books and bought 7385 more.\nHow many books now?",
+                "marks": 1,
+                "answer": "32035",
+                "slo": "NCP22-23 TBC | NNCP none",
+                "item_no": 5,
+                "scoring": "each"
+              }
+            ]
+          },
+          "multiplication_division": {
+            "mult_3d_1d_carry": [
+              {
+                "question": "372 × 4 = ____",
+                "marks": 1,
+                "answer": "1488",
+                "slo": "NCP22-23 M-04-A-11 | NNCP G4 B4-02 p46",
+                "item_no": 6,
+                "scoring": "each"
+              }
+            ],
+            "mult_2d_2d": [
+              {
+                "question": "42 × 13 = ____",
+                "marks": 1,
+                "answer": "546",
+                "slo": "NCP22-23 M-04-A-11 | NNCP G5 B4-01 p51",
+                "item_no": 7,
+                "scoring": "each"
+              }
+            ],
+            "div_2d_1d_remainder": [
+              {
+                "question": "83 ÷ 6 = ____ remainder ____",
+                "marks": 1,
+                "answer": "13 r 5",
+                "slo": "NCP22-23 M-04-A-13 | NNCP G4 B4-05 p46",
+                "item_no": 8,
+                "scoring": "each"
+              }
+            ]
+          },
+          "fractions": {
+            "sub_like_fractions": [
+              {
+                "question": "7/10 - 4/10 = ____",
+                "marks": 1,
+                "answer": "3/10",
+                "slo": "NCP22-23 TBC | NNCP G4 B6-05 p48",
+                "item_no": 9,
+                "scoring": "each"
+              }
+            ],
+            "mixed_number_from_model": [
+              {
+                "question": "Each shape has 5 equal parts.\n■■■■■   ■■■■■   ■■■□□\nWrite the mixed number for the shaded parts.",
+                "marks": 1,
+                "answer": "2 3/5",
+                "slo": "NCP22-23 TBC | NNCP G4 B6-04 p47",
+                "item_no": 10,
+                "scoring": "each"
+              }
+            ]
+          }
+        },
+        "_bands": [
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "_bandNames": [
+          "Beginner",
+          "Intermediate",
+          "Advance",
+          "Graduate"
+        ],
+        "_note": "Accept the answer in either digit script. Remainder written r or باقی both accepted. Layout hints: expressions with + - × on separate lines are vertical sums; a/b is a fraction (prints inline); ▮ ● ★ ■ □ ○ are picture symbols."
+      },
+      "questionCount": 10,
+      "review": {
+        "checked_by": "panel: urdu, psychometrics, structured-pedagogy",
+        "date": "2026-12-08",
+        "open": [
+          "fractions print inline, not stacked",
+          "Maths cut-offs 0-4/5-6/7-8/9-10 (finding 83): whether they place children correctly needs field calibration data",
+          "Some NCP codes are still marked TBC and need confirming"
+        ]
+      }
+    }
+  ]
+}
