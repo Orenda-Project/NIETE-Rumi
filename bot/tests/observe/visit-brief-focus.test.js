@@ -4,8 +4,10 @@
  * A focus teacher's brief says "Working on <Skill> since <Date>" IN PLACE OF "Where your support helps most" (the
  * operator, 16 Dec: "focus teachers get the line replacing Where your support helps most"). The focus is TDE's, read through
  * the gate focusFor() is built on (tde-gate.lookup): an enrolled teacher on a live config, the skill from her enrolment, the
- * date the enrolment day. The sd_focus row is NEVER a source here ("never sd_focus fallback"): a teacher who is on sd_focus
- * but not enrolled gets the ordinary brief. Everyone else's brief is byte-for-byte what it was.
+ * date the enrolment day. TDE first, like every other focus surface (operator, 16 Dec: "every focus surface reads TDE enrolment
+ * first, sd_focus only if not enrolled"): a teacher who is enrolled gets TDE's skill and date even when she is ALSO on the
+ * sd_focus row; only a teacher TDE does not have (not enrolled, or tde_live off) takes the sd_focus path #474 shipped.
+ * Everyone else's brief is byte-for-byte what it was.
  */
 const { buildBriefViewModel } = require('../../shared/services/observe/observe-brief-card');
 
@@ -23,8 +25,13 @@ const SETTINGS = [
 const TABLES = {
   app_settings: SETTINGS,
   tde_enrolments: [{ teacher_id: ENROLLED, config_version: 'live-1', skill_code: 'S1', since: '2026-12-11', is_active: true }],
-  tde_indicator_skill_map: [{ config_version: 'live-1', rubric: 'fico_v6', indicator: 'D5', skill_code: 'S1' }],
+  tde_config_versions: [{ version: 'live-1', active: true }],
+  tde_indicator_skill_map: [
+    { config_version: 'live-1', rubric: 'fico_v6', indicator: 'D5', skill_code: 'S1' },
+    { config_version: 'live-1', rubric: 'fico_v6', indicator: 'C1', skill_code: 'S2' },
+  ],
   tde_skills: [
+    { config_version: 'live-1', code: 'S2', name_en: 'Quality Questioning', name_ur: null },
     { config_version: 'live-1', code: 'S1', name_en: 'Children Questioning', name_ur: 'بچوں کے سوال' },
     { config_version: 'v1', code: 'S1', name_en: 'Wrong version', name_ur: null },
   ],
@@ -39,6 +46,8 @@ function fakeDb(tables, reads) {
       const chain = {
         select: () => chain,
         eq: (c, v) => { rows = rows.filter((r) => r[c] === v); return chain; },
+        not: (c, op, v) => { rows = rows.filter((r) => (op === 'is' && v === null ? r[c] != null : true)); return chain; },
+        order: () => chain,
         limit: (n) => { rows = rows.slice(0, n); return chain; },
         then: (res) => res({ data: rows, error: null }),
       };
@@ -102,7 +111,7 @@ describe('buildBriefViewModel — the focus line replaces "Where your support he
   });
 });
 
-describe('readBriefFocus — TDE only, through the gate', () => {
+describe('readBriefFocus — TDE enrolment first, sd_focus only if not enrolled', () => {
   test('an enrolled teacher on a live config → her skill (from her enrolment\'s config version), the enrolment day, source tde', async () => {
     const { readBriefFocus, db } = load(TABLES);
     expect(await readBriefFocus(db, ENROLLED)).toEqual({
@@ -110,21 +119,37 @@ describe('readBriefFocus — TDE only, through the gate', () => {
     });
   });
 
-  test('a teacher on the sd_focus row who is NOT enrolled → null, and the brief never reads sd_focus or tde_skills for her', async () => {
+  test('the #382 mismatch: enrolled AND on the sd_focus row (C1, 9 Dec) → TDE wins: D5 skill since 11 Dec, never the C skill since 9 Dec', async () => {
     const { readBriefFocus, db, reads } = load(TABLES);
-    expect(await readBriefFocus(db, SD_ONLY)).toBeNull();
-    expect(reads).not.toContain('tde_skills');
+    const f = await readBriefFocus(db, ENROLLED);
+    expect(f.source).toBe('tde');
+    expect(f.skillName).toBe('Children Questioning');
+    expect(f.since).toBe('2026-12-11');
     expect(reads).not.toContain('tde_focus');
     expect(reads).not.toContain('tde_config_versions');
   });
 
-  test('tde_live off → null for everyone, even an enrolled teacher (no sd_focus fallback)', async () => {
-    const tables = { ...TABLES, app_settings: [{ key: TDE_LIVE_KEY, value: { on: false } }, SETTINGS[1]] };
-    const { readBriefFocus, db } = load(tables);
-    expect(await readBriefFocus(db, ENROLLED)).toBeNull();
+  test('a teacher on the sd_focus row who is NOT enrolled → the #474 path: her indicator\'s skill, the entry\'s own date', async () => {
+    const { readBriefFocus, db } = load(TABLES);
+    expect(await readBriefFocus(db, SD_ONLY)).toEqual({
+      skillName: 'Quality Questioning', skillNameUr: null, since: '2026-12-02', source: 'sd_focus_row', indicator: 'C1',
+    });
   });
 
-  test('a skill that maps to two indicators (the gate refuses it) → null: no focus line either', async () => {
+  test('on neither TDE nor the sd_focus row → null', async () => {
+    const { readBriefFocus, db } = load(TABLES);
+    expect(await readBriefFocus(db, '99999999-9999-4999-8999-999999999999')).toBeNull();
+  });
+
+  test('tde_live off → TDE has nobody: the enrolled teacher takes the sd_focus path like focusFor does', async () => {
+    const tables = { ...TABLES, app_settings: [{ key: TDE_LIVE_KEY, value: { on: false } }, SETTINGS[1]] };
+    const { readBriefFocus, db } = load(tables);
+    const f = await readBriefFocus(db, ENROLLED);
+    expect(f.source).toBe('sd_focus_row');
+    expect(f.indicator).toBe('C1');
+  });
+
+  test('a skill that maps to two indicators (the gate refuses it) → null, and NOT the sd_focus line (focusFor: refused = no focus)', async () => {
     const tables = { ...TABLES, tde_indicator_skill_map: [...TABLES.tde_indicator_skill_map, { config_version: 'live-1', rubric: 'fico_v6', indicator: 'D3', skill_code: 'S1' }] };
     const { readBriefFocus, db } = load(tables);
     expect(await readBriefFocus(db, ENROLLED)).toBeNull();

@@ -227,12 +227,22 @@ Feature: Coach app
     And no page error or 5xx happened
 
   @CPB02 @draft
-  Scenario: Coach app v2: for a teacher on the Skills Development focus the brief opens with the skill and the date
+  Scenario: Coach app v2: for a teacher on the focus the brief's amber line replaces "Where your support helps most" (queue #472)
     Given the teacher app v2 is off and the coach app v2 is on
-    And demo coach 03000000901 is signed in and her booked teacher is named in the sd_focus setting
+    And demo coach 03000000901 is signed in and her booked teacher is enrolled in the Teacher Development Engine with a live focus
     When she opens that teacher's visit
-    Then the first line of "Before you go in" reads "Working on <Skill> since <Date>"
-    And another teacher's brief has no such line
+    Then "Before you go in" shows an amber line "Working on <Skill> since <Date>" where "Where your support helps most" would be
+    And the skill and the date are the enrolment's, the same skill and day the teacher's focus report names
+    And "Where your support helps most" is not on the card
+    And another teacher's brief has no such line and still shows "Where your support helps most"
+
+  @CPB04 @draft
+  Scenario: Coach app v2: a teacher on the sd_focus setting who is not enrolled keeps the line from that setting (queue #472)
+    Given the teacher app v2 is off and the coach app v2 is on
+    And demo coach 03000000901 is signed in and her booked teacher is named in the sd_focus setting but is not enrolled in the Teacher Development Engine
+    When she opens that teacher's visit
+    Then "Before you go in" shows the amber line "Working on <Skill> since <Date>" from the sd_focus setting
+    And a teacher who is both enrolled and named in sd_focus shows the enrolment's skill and date, never the sd_focus ones
 
   @CPB03 @draft
   Scenario: Coach app v2: a brief that cannot be loaded draws no card and the visit still works
