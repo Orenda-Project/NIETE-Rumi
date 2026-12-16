@@ -1652,6 +1652,16 @@ Measured on `tests/lp612/__fixtures__/travel_poem_main_21nov.lp.json`: teach pag
 hard cap of 4), mean fill 82% → 89%; `v9_gate_base` unchanged. The same edit is made upstream in the
 skill's `lp_html/lib/template.js`.
 
+### 3.47 A grid whose cells hold words prints no fraction readout — `diagrams/types/grid.js` (2026-12-16, bd-zrdvmi.41.1)
+
+The auto legend (`k/t = k/t% = 0.k`) is for number grids: hundred squares, arrays, area models. A grid
+whose cells hold words is a labelled table, and the readout under it is nonsense: Grade 7 General
+Science p.84 printed "1/2 = 50% = 0.5" under its "Dilute — less solute | Concentrated — more solute"
+board grid (ICT feedback sheet, Lesson Plans (6 - 12) row 10). The auto legend is now skipped when any
+`cellText` holds a run of two or more Latin or Urdu letters. Digits in cells (area models) keep it, and
+an author's own `legend` is always printed. Test: `tests/lp-v9/grid-word-cells-legend.test.js` (5; red on
+the old file for the two word grids). Not yet upstream: a re-vendor must carry it.
+
 ## 4 · What was ported (not vendored) from the Python
 
 `bot/shared/services/lp612-author.service.js` ports the control flow of
