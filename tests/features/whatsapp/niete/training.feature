@@ -126,6 +126,26 @@ Feature: NIETE (ICT) Teacher Training
     Then the bot sends me that certificate as a PDF document
     # certificate-pdf.service.js (only my own certificates). @wip.
 
+  @api @certificates @P2 @T1260 @unit-only
+  Scenario: After I correct my name, a certificate I already hold prints the corrected name
+    Given I hold a certificate issued as "Aysha Khan"
+    And my account name is then corrected to "Ayesha Khan" (by /register or by my coach)
+    When I download that certificate again
+    Then the PDF prints "Ayesha Khan"
+    And its certificate code, level and issue date are unchanged
+    And the name it was first issued with is kept on file, never overwritten by later corrections
+    # certificate-name.rules.js nameToRepair; certificate-pdf.service.js re-renders on fetch and writes
+    # teacher_name_issued / teacher_name_corrected_at (V1.10.20). Unit: tests/training/certificate-name-correction.test.js.
+
+  @api @certificates @negative @P3 @T1261 @unit-only
+  Scenario: A certificate keeps its name when my account has no real name or only the spacing differs
+    Given I hold a certificate issued as "Bilal Ahmed"
+    When my account name is blank or "Teacher", or is "Bilal  Ahmed" with an extra space
+    And I download that certificate again
+    Then the PDF still prints "Bilal Ahmed" and is not re-rendered
+    # A placeholder account name never replaces a named certificate; names are compared after tidying spaces.
+    # Unit: tests/training/certificate-name-correction.test.js.
+
   @e2e @flow @quiz @P3 @T07
   Scenario: For a Beacon House programme the level exam is written answers, not multiple choice
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
