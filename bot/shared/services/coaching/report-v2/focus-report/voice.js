@@ -89,7 +89,10 @@ async function focusVoiceScript({ userId, coachingSessionId, analysis, transcrip
 
   const view = buildFocusView(analysis, focus.indicator, language);
   const content = await storedReportContent(coachingSessionId);
-  const prompt = buildFocusVoicePrompt({ view, content, transcript, language });
+  // q484: the stored template for this teacher when dc_prompt_source says so, else the code's.
+  const store = require('../../../prompts/prompt-store');
+  const { prompt } = await store.buildWithStore(store.KEYS.FOCUS_VOICE, { userId },
+    (promptBody) => buildFocusVoicePrompt({ view, content, transcript, language, ...(promptBody ? { promptBody } : {}) }));
   let sections = (await draftOnce(prompt, 1)) || (await draftOnce(prompt, 2));
   let written = Boolean(sections);
   if (sections) {

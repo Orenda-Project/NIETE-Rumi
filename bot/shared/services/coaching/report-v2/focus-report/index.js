@@ -79,8 +79,14 @@ async function generateFocusReport(session, analysis, opts = {}, focus) {
   const view = buildFocusView(analysis, focus.indicator, language);
 
   let content = null;
+  let promptSource = null;
   if (view.status === 'levelled') {
-    const prompt = version.prompt.buildFocusReportPrompt({ view, transcript: session.transcript_text, language, teacherName });
+    // q484: the stored template for this teacher when dc_prompt_source says so (the same words as the code's until someone edits one).
+    const store = require('../../../prompts/prompt-store');
+    const built = await store.buildWithStore(store.KEYS.FOCUS_REPORT, { userId: session.user_id },
+      (promptBody) => version.prompt.buildFocusReportPrompt({ view, transcript: session.transcript_text, language, teacherName, ...(promptBody && version.id === 'sd_focus_report_v1' ? { promptBody } : {}) }));
+    const prompt = built.prompt;
+    promptSource = built.source;
     content = (await writeOnce(prompt, language, 1)) || (await writeOnce(prompt, language, 2));
   }
   const written = Boolean(content);
@@ -92,7 +98,7 @@ async function generateFocusReport(session, analysis, opts = {}, focus) {
 
   await persistFocusReport(session.id, {
     prompt_id: version.id, version: focus.reportVersion, indicator: focus.indicator, level: view.level, status: view.status,
-    written_by_model: written, ...(view.source ? { source: view.source } : {}), content, generated_at: new Date().toISOString(),
+    written_by_model: written, ...(view.source ? { source: view.source } : {}), ...(promptSource ? { prompt_source: promptSource } : {}), content, generated_at: new Date().toISOString(),
   });
   logToFile('[sd-focus] focused DC report rendered', { coachingSessionId: session.id, indicator: focus.indicator, version: version.id, level: view.level, written });
   return { png, caption: version.template.buildFocusCaption(vm), narrative: null, partialNote: null, focus: { indicator: focus.indicator, prompt_id: version.id } };
