@@ -10,6 +10,20 @@
 // only fallbacks for keys added after v1 was seeded. A DB row always wins.
 const RULE_DEFAULTS = Object.freeze({
   'nudge.courses_per_nudge': 3,
+  // queue #489 (TDE v2 tick): rules added after v1. A missing row = today's v1 behaviour (null = rule off).
+  'nudge.after_days_without_rise': null,
+  'inactivity.days_without_dc': null,
+  'inactivity.repeat_after_days': 7,
+  'maintenance.enabled': false,
+  'maintenance.slip_hold_reports': 2,
+  'regression.min_skills_between': 1,
+  'regression.severe_drop_bands': 2,
+  'regression.severe_skips_spacing': true,
+  'coach_window.enabled': false,
+  'coach_window.reports': 2,
+  'coach_window.days': 21,
+  'coach_window.rest_skills_between': 2,
+  'recalibration.grace_reports': 0,
 });
 
 const CONF_RANK = { H: 0, M: 1, L: 2 };
