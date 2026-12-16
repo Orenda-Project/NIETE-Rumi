@@ -336,6 +336,8 @@ class AnalysisProcessorService {
         // Queue #218: on the key the visit was stamped with (v1.2 from now on; a v1.1 visit in flight keeps v1.1's id).
         frameworkKey = session.framework;
         framework = require('./frameworks/framework-registry').getFramework(frameworkKey);
+        // q484: the stored FICO-S prompt for this observer when dc_prompt_source says so (the same scorer when off).
+        framework = await require('../prompts/prompt-store').applyToScorer(framework, { userId: session.observer_user_id || session.user_id });
         frameworkSelectionReason = require('../observe/obs612/fico-s-dc').REASON;
       }
       logToFile('Framework resolved', {

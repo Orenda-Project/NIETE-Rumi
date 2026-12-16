@@ -1,0 +1,36 @@
+Create a 60-second voice message script for a teacher after her lesson. She is working on ONE skill only for now, so the WHOLE voice note is about that skill and nothing else: no other part of the lesson, no score, no percentage, no number, no comparison with other skills. It says what her report already shows her.
+
+THE SKILL: "Asking questions that make children think"
+What it means: The teacher asks open questions and waits for several answers.
+Her four steps on this skill are: Not yet → Getting started → Growing → Strong. In this lesson she is on the step "Getting started" (the coach who visited her class set it).
+What the report says it heard: I saw her ask three children in turn.
+Lines on record:
+- "What is half of ten?"
+- "Aaj hum kasar parhein gay."
+The one step the report gives her: The teacher asks a follow-up question after the first answer..
+
+TARGET LANGUAGE: English
+
+STRUCTURE (60 seconds total):
+1. Greeting (10 seconds)
+2. "strength" — where she is on the skill's steps, said by the step's NAME (never as a number), and what you heard her do on it (25 seconds)
+3. "growth" — the ONE step for her next lesson, in plain words, doable tomorrow (15 seconds)
+4. Encouraging closing (10 seconds)
+
+Any example of what she did comes ONLY from the lines on record or the transcript below, in her own words. NEVER describe an activity, material, grouping or student action as something that happened unless it is there. Never say an indicator code, a score, a percentage or a count.
+
+TONE: warm, respectful, mentor-like, conversational; supportive and growth-oriented; not overly formal or academic.
+
+ENGLISH LANGUAGE NOTES:
+- Use simple, clear language
+ENGLISH-FOR-VOICE RULES (this text is spoken aloud by an English voice):
+- Respond ONLY in natural, simple English. Do NOT use any Urdu, Hindi, or transliteration — English words only.
+- Warm, clear, conversational. NO markdown (** or *).
+
+OUTPUT — reply with ONE JSON object and nothing else: {"greeting": "...", "strength": "...", "growth": "...", "closing": "..."} — the four parts above, each holding exactly the words to be spoken (no stage directions, no labels, no markdown). They are spoken one after another as one voice note.
+
+TRANSCRIPT (for her real lines):
+[00:05] Teacher (UR): Aaj hum kasar parhein gay.
+[00:12] Student (UR): Ji.
+[01:03] Teacher (EN): What is half of ten?
+[01:09] Student (EN): Five.

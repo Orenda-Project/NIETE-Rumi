@@ -348,7 +348,7 @@ async function runInformed(sessionId) {
 
       const blob = await informed.scoreInformed(session.transcript_text, usable, {
         coachingSessionId: sessionId, duration: session.audio_duration_seconds,
-      });
+      }, { userId: session.observer_user_id || session.user_id });
       blob.runs = runs + 1;
       blob.blind_prompt_version = session.blind_prompt_version || null;
       const { patchSession } = require('../coaching/frameworks/fico17-v6/late-write');

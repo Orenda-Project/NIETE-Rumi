@@ -7,12 +7,14 @@
  * the next step up, what was seen, and the transcript), never another indicator, a section, a code or a number.
  */
 const { URDU_ADDRESS_RULE, URDU_THIRD_PERSON_RULE } = require('../../../config/gender-neutral-address');
+const { renderTemplate } = require('../../prompts/template');
 
 const PROMPT_ID = 'sd_focus_debrief_v1';
 const LANG_NAME = { en: 'English', ur: 'Urdu (اردو)' };
 const BUDGET = 2200;
 
-function buildFocusDebriefPrompt({ view, transcript = '', language = 'en' }) {
+/** The slot values of the prompt: every if/else sentence is decided here, in code. */
+function focusDebriefSlots({ view, transcript = '', language = 'en' }) {
   const lang = language === 'ur' ? 'ur' : 'en';
   const langName = LANG_NAME[lang];
   const seen = (view.evidence || []).map((e) => `- ${e.time ? `[${e.time}] ` : ''}"${e.quote}"`).join('\n');
@@ -23,12 +25,26 @@ function buildFocusDebriefPrompt({ view, transcript = '', language = 'en' }) {
     ? `The next step up on this skill asks: "${view.nextLevel}"`
     : 'She is already at the top step: the improvement is how to take it further, with the children doing more of the thinking.';
 
-  return `You are the NIETE Teaching Assistant, preparing a school officer for their debrief conversation with a teacher they just observed. This teacher is working on ONE skill only for now, so the WHOLE debrief is about that skill: build SHORT notes about it and nothing else (scores are deliberately not shown — the notes must NEVER contain or imply a number, score or percentage).
+  return {
+    skill_name: view.name,
+    definition: view.definition,
+    where,
+    next,
+    lang_name: langName,
+    budget: BUDGET,
+    urdu_address_rule: URDU_ADDRESS_RULE,
+    urdu_third_person_rule: URDU_THIRD_PERSON_RULE,
+    transcript: String(transcript || '').slice(0, 9000),
+  };
+}
 
-THE SKILL: "${view.name}"
-What it means: ${view.definition}
-${where}
-${next}
+// q484: the words are a template (prompt store key dc.focus.debrief); the slots above are filled in code. The code template is the fallback and the seed.
+const TEMPLATE = `You are the NIETE Teaching Assistant, preparing a school officer for their debrief conversation with a teacher they just observed. This teacher is working on ONE skill only for now, so the WHOLE debrief is about that skill: build SHORT notes about it and nothing else (scores are deliberately not shown — the notes must NEVER contain or imply a number, score or percentage).
+
+THE SKILL: "{{skill_name}}"
+What it means: {{definition}}
+{{where}}
+{{next}}
 
 After the debrief, the officer's conversation is judged against a coaching rubric. These notes teach that rubric by example. THE SHAPE — four parts, every one about THIS skill:
   1. "went_well" — ONE or TWO things she did that count toward this skill, each a short plain label, a colon, then what she actually did (from the transcript or the lines on record). If she did nothing toward it, one real thing from the lesson that she can build the skill on. Never a code or word_with_underscores.
@@ -43,13 +59,17 @@ After the debrief, the officer's conversation is judged against a coaching rubri
      6. rehearse aloud — ask her to say or do that move now, exactly as she will in class.
      Each line is only the words the officer says. No stage directions such as "(wait)": the app adds those.
 
-Rules on every line: talk less — one or two short sentences, so the teacher does most of the talking; about the teaching moves, never about the teacher as a person; questions open, never yes/no, never leading, never "could you have done better". Plain words only: never a code, a key or a word_with_underscores. Warm, specific, anchored ONLY to real moments in the data — if the data does not clearly support something, keep it general rather than inventing it. Write ALL text in ${langName}. Keep it SHORT: the whole notes, rendered, must stay under ${BUDGET} characters.
-GENDER (mandatory): the officer AND the teacher may each be a man or a woman — never assume. Every "conversation" line is spoken TO the teacher, and every other line TO the officer, so all of them must be gender-neutral. ${URDU_ADDRESS_RULE} ${URDU_THIRD_PERSON_RULE}
+Rules on every line: talk less — one or two short sentences, so the teacher does most of the talking; about the teaching moves, never about the teacher as a person; questions open, never yes/no, never leading, never "could you have done better". Plain words only: never a code, a key or a word_with_underscores. Warm, specific, anchored ONLY to real moments in the data — if the data does not clearly support something, keep it general rather than inventing it. Write ALL text in {{lang_name}}. Keep it SHORT: the whole notes, rendered, must stay under {{budget}} characters.
+GENDER (mandatory): the officer AND the teacher may each be a man or a woman — never assume. Every "conversation" line is spoken TO the teacher, and every other line TO the officer, so all of them must be gender-neutral. {{urdu_address_rule}} {{urdu_third_person_rule}}
 
 Return JSON EXACTLY: { "intro": "<one short opening line to the officer>", "went_well": ["<label: what she did>", "<optional second>"], "work_on_first": { "title": "<a few words>", "seen": "<what you saw>", "next_step": "<one move for next time>" }, "moment": { "time": "<the time from the data, or null>", "text": "<the moment>", "answer": "right"|"partly right"|"wrong"|null }, "conversation": ["<1 specific praise>", "<2 the real moment>", "<3 the open question>", "<4 the one improvement>", "<5 the question that lets the teacher name the step>", "<6 the ask to rehearse it aloud>"], "outro": "<one short closing line: no number to hand over>" }
 
 TRANSCRIPT (for real lines and moments):
-${String(transcript || '').slice(0, 9000)}`;
+{{transcript}}`;
+
+/** `promptBody`: a stored template (a different wording of the same slots); absent = the code's. */
+function buildFocusDebriefPrompt({ promptBody, ...args }) {
+  return renderTemplate(promptBody || TEMPLATE, focusDebriefSlots(args));
 }
 
-module.exports = { PROMPT_ID, buildFocusDebriefPrompt };
+module.exports = { PROMPT_ID, buildFocusDebriefPrompt, focusDebriefSlots, TEMPLATE };

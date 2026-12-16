@@ -101,12 +101,14 @@ function visitFramework(session) {
  */
 async function v6FrameworkFor(session) {
   const fw = require('../coaching/frameworks/fico17-v6-framework');
+  const userId = (session && (session.observer_user_id || session.user_id)) || null;
+  let scorer = fw;
   try {
-    const userId = (session && (session.observer_user_id || session.user_id)) || null;
     const sw = require('../coaching/fico-rubric-switch');
-    if (userId && typeof sw.v6Starred === 'function' && (await sw.v6Starred({ userId }))) return fw.starredVariant();
+    if (userId && typeof sw.v6Starred === 'function' && (await sw.v6Starred({ userId }))) scorer = fw.starredVariant();
   } catch (_) { /* today's */ }
-  return fw;
+  // q484: the stored prompt for this observer when dc_prompt_source says so, else the same scorer (never throws).
+  return require('../prompts/prompt-store').applyToScorer(scorer, { userId });
 }
 
 function frameworkKeyForSession(session) {

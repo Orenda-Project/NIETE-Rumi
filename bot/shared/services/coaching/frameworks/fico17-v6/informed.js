@@ -165,7 +165,7 @@ function informedVariant(notes) {
  * (the caller logs it and stores nothing).
  * @returns {Promise<object>} the blob for analysis_data.dc_informed
  */
-async function scoreInformed(transcript, notes, metadata = {}) {
+async function scoreInformed(transcript, notes, metadata = {}, who = {}) {
   const fw = require('../fico17-v6-framework');
   const at = new Date().toISOString();
   const usable = promptNotes(notes);
@@ -179,7 +179,9 @@ async function scoreInformed(transcript, notes, metadata = {}) {
   if (quality.status === 'broken') return { status: 'broken', ...head, transcript_quality };
 
   const GPT5MiniService = require('../../../gpt5-mini.service');
-  const variant = informedVariant(usable);
+  // q484: the stored prompt for this observer when dc_prompt_source says so, else the code's (same object).
+  const variant = await require('../../../prompts/prompt-store').applyToScorer(informedVariant(usable), who);
+  head.prompt_version = variant.promptVersion;
   const keep = ['coachingSessionId', 'duration', 'language', 'transcriptLanguage', 'grade', 'subject'];
   const ask = { ...Object.fromEntries(keep.filter((k) => metadata[k] !== undefined).map((k) => [k, metadata[k]])), transcriptQuality: quality };
   let res;

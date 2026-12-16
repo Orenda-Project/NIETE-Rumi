@@ -1,0 +1,11 @@
+Grade: 4
+Subject: Maths
+Recording length: 40 minutes
+
+TRANSCRIPT:
+[00:05] Teacher (UR): Aaj hum kasar parhein gay.
+[00:12] Student (UR): Ji.
+[01:03] Teacher (EN): What is half of ten?
+[01:09] Student (EN): Five.
+
+Score each indicator for this lesson. Return only the JSON.
