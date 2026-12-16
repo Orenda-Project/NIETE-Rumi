@@ -155,6 +155,12 @@
  *                           Done, the coach's End or the total, then the questions (sa-core.js read_on_s; the coach's
  *                           battery only). The tasks are untouched.
  *
+ *   Round 30 (coach feedback, #egratest 9 Dec; bd-ht30g3), ON adds battery.ui.r30_sum_columns = true:
+ *   sa_r30_sum_columns      every + − × sum the child sees is written top to bottom, as the textbook sets it out: the
+ *                           numbers right-aligned in columns, the sign beside the last one, a rule, the answer under it
+ *                           (the blank, or the keypad's box). A sum mixing signs, or a division, stays on one line
+ *                           (sa-ui.js colSum, sa.css "Round 30"). What Jugnu says is unchanged.
+ *
  * Pure: applySwitches(battery, on) never changes its input.
  */
 const SWITCHES = {
@@ -212,6 +218,8 @@ const SWITCHES = {
   r28McqPracticeFirst: 'sa_r28_mcq_practice_first',
   // round 29: the story's read-on after its minute; the value is the total in seconds (readOnSeconds)
   r29StoryReadOn: 'sa_r29_story_read_on',
+  // round 30: sums written top to bottom, in columns (sa-ui.js colSum)
+  r30SumColumns: 'sa_r30_sum_columns',
 };
 /** sa_r13_whole_stop's value → which reader is ON (anything else: both OFF). */
 const R13_ALL = (v) => v === true || v === 'all';
@@ -254,7 +262,7 @@ const UI = { oneAtATime: 'one_at_a_time', passagePunct: 'passage_punct', rdfManu
   r20AutoEndSection: 'r20_auto_end_section',
   r28LetterPick: 'r28_letter_pick', r28Mcq: 'r28_mcq', r28Ceiling: 'r28_ceiling', r28StoryClock: 'r28_story_clock',
   r28CueGuard: 'r28_cue_guard', r28ToggleFit: 'r28_toggle_fit', r28CheckFit: 'r28_check_fit',
-  r28EndTaskCopy: 'r28_end_task_copy', r28MicUnknown: 'r28_mic_unknown' };
+  r28EndTaskCopy: 'r28_end_task_copy', r28MicUnknown: 'r28_mic_unknown', r30SumColumns: 'r30_sum_columns' };
 const { applyR7a } = require('./sa-r7a-content');
 const { withPracticeFirst } = require('./sa-r28-practice-first');
 const { withCounts } = require('../../bot/shared/services/child-test/sa/counts');
