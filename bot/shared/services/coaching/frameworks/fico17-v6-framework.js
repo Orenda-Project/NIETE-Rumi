@@ -156,18 +156,39 @@ const RETRY_NOTE = 'Your last reply was not valid JSON. Return only the JSON.';
  *   metadata.transcriptQuality  the gate's assess() result; 'partial' adds its TRANSCRIPT GAPS block (spec §5.3)
  *   metadata.retry              true on the §5.5 retry: the same prompt plus RETRY_NOTE
  */
-function buildAnalysisPrompt(transcript, metadata = {}) {
-  const { grade, subject, duration, transcriptQuality, retry } = metadata || {};
+// q484: the per-lesson prompt is a template (prompt store key dc.v6.user): the words are text, the lesson's own values are
+// slots computed below. The code template is the fallback and the seed.
+const USER_TEMPLATE = '{{context}}TRANSCRIPT:\n{{transcript}}\n{{gaps}}\nScore Part 1 and report Part 2 for this lesson. Return only the JSON.';
+const DC11_USER_FROM = 'Score Part 1 and report Part 2 for this lesson.';
+const DC11_USER_TO = 'Score each indicator for this lesson.';
+
+/** The slots of the per-lesson prompt: what varies by lesson, as the if/else sentences it has always had. */
+function userPromptSlots(transcript, metadata = {}) {
+  const { grade, subject, duration, transcriptQuality } = metadata || {};
   const ctx = [];
   if (grade) ctx.push(`Grade: ${grade}`);
   if (subject) ctx.push(`Subject: ${subject}`);
   if (duration) ctx.push(`Recording length: ${Math.round(Number(duration) / 60)} minutes`);
   const gaps = transcriptQuality ? require('../../observe/transcript-quality').promptGaps(transcriptQuality) : '';
-  const prompt = `${ctx.length ? `${ctx.join('\n')}\n\n` : ''}TRANSCRIPT:
-${transcript}
-${gaps ? `\n${gaps}\n` : ''}
-Score Part 1 and report Part 2 for this lesson. Return only the JSON.`;
-  return retry ? `${prompt}\n\n${RETRY_NOTE}` : prompt;
+  return { context: ctx.length ? `${ctx.join('\n')}\n\n` : '', transcript, gaps: gaps ? `\n${gaps}\n` : '' };
+}
+
+/** The per-lesson prompt from a template (the code's, or a stored one). `dc11`: the 11-only scorer's closing sentence. */
+function renderUserPrompt(template, transcript, metadata = {}, { dc11 = false } = {}) {
+  const { retry } = metadata || {};
+  const prompt = require('../../prompts/template').renderTemplate(template, userPromptSlots(transcript, metadata));
+  const out = retry ? `${prompt}\n\n${RETRY_NOTE}` : prompt;
+  return dc11 ? out.replace(DC11_USER_FROM, DC11_USER_TO) : out;
+}
+
+/**
+ * The per-lesson user prompt. Everything that varies by lesson lives here, never in the system prompt, so the
+ * system prompt stays one cached string per prompt_version.
+ *   metadata.transcriptQuality  the gate's assess() result; 'partial' adds its TRANSCRIPT GAPS block (spec §5.3)
+ *   metadata.retry              true on the §5.5 retry: the same prompt plus RETRY_NOTE
+ */
+function buildAnalysisPrompt(transcript, metadata = {}) {
+  return renderUserPrompt(USER_TEMPLATE, transcript, metadata);
 }
 
 // ─── Transcript reading ───────────────────────────────────────────────
@@ -534,8 +555,7 @@ function getDc11SystemPrompt() {
 
 /** The per-lesson prompt, asking for the levels only (the full one asks for "Part 1" and "Part 2"). */
 function buildDc11AnalysisPrompt(transcript, metadata = {}) {
-  return buildAnalysisPrompt(transcript, metadata)
-    .replace('Score Part 1 and report Part 2 for this lesson.', 'Score each indicator for this lesson.');
+  return renderUserPrompt(USER_TEMPLATE, transcript, metadata, { dc11: true });
 }
 
 /**
@@ -625,6 +645,8 @@ module.exports = {
   EVIDENCE_CODES,
   KINDS,
   RETRY_NOTE,
+  USER_TEMPLATE,
+  renderUserPrompt,
   starredVariant,
   getStarredSystemPrompt,
   STARRED_PROMPT_VERSION,
