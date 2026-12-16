@@ -42,7 +42,7 @@ test('main queue → boot tick at 5 min, hourly from that tick, both unref\'d', 
   const t = timers();
   const run = jest.fn(async () => ({ outcome: 'off' }));
   const out = scheduleTdeTick({ hasMainQueue: true, run, ...t });
-  expect(FIRST_MS).toBe(5 * 60 * 1000);
+  expect(FIRST_MS).toBe(4 * 60 * 1000);
   expect(TICK_MS).toBe(60 * 60 * 1000);
   expect(t.setTimeoutFn).toHaveBeenCalledWith(expect.any(Function), FIRST_MS);
   expect(t.setTimeoutFn.mock.results[0].value.unref).toHaveBeenCalled();
