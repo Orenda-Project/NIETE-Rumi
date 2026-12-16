@@ -206,7 +206,7 @@ function createOwnWorker(deps) {
             : await textOf({ grade: segment.grade, subject: segment.subject, ...bookRange(row.answers, segment), curriculum: segment.curriculum }) });
       const joined = await joinNext(row, segment, own, correlationId); // bd-snkn32.14
       const { instruction } = joined;
-      // bd-ehz254.45: 3 rounds (1 edit + 2 repair): 1-15 Dec, 22 of 30 refusals were one defect over the bar after 2.
+      // bd-ehz254.45: 3 rounds (1 edit + 2 repair): 1-15 Dec, 14 of 30 refusals ended one defect over the bar after 2 (4 more, two over).
       const out = await d.revise({ doc: parent, instruction, segment: joined.segment, lang: row.lang, correlationId, rounds: 3 });
       if (!out || !out.accepted) throw stop('NOT_ACCEPTED', 'the gates rejected the rewrite');
       const lost = require('../shared/services/lp612-own-grr').droppedGrr(parent, out.lpDoc); // GRR stays
