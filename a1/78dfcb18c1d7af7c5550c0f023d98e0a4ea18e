@@ -1,2 +1,4 @@
 {"ts":"2026-12-16T04:03:22Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"a178dfcb18c1","branch":"bd-ehz254.45-92779","user":""}
 {"ts":"2026-12-16T04:03:39Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: lesson-plan owe their Gherkin","sha":"a178dfcb18c1","branch":"bd-ehz254.45-92779","user":""}
+{"ts":"2026-12-16T04:03:39Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"a178dfcb18c1","branch":"bd-ehz254.45-92779","user":""}
+{"ts":"2026-12-16T04:04:12Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-ehz254.45-92779: lesson-plan spec: NOT UPDATED e2e: missing (the run was refused: the scenarios for this change were not written first (SPEC FIRST))","sha":"a178dfcb18c1","branch":"bd-ehz254.45-92779","user":""}
