@@ -33,7 +33,11 @@ function levelGrid(html, ctx) {
 function oralSheet(oral, ctx) {
   const base = Base.oralSheet(oral, ctx);
   if (!base || !isFln(oral)) return base;
-  const html = levelGrid(base, ctx);
+  // bd-8gdwwo: a placement check carries no marks, so its section titles drop the "(1)"
+  // and the "placed here when the pass count is met" line goes (the script says it).
+  const html = levelGrid(base, ctx)
+    .replace(/ <span class="m">\([^<]*\)<\/span>(?=<\/div>)/g, '')
+    .replace(/<div class="oral-rubric" data-scoring="placement">[^<]*<\/div>/g, '');
   if (typeof oral.teacher_script !== 'string' || !oral.teacher_script.trim()) return html;
   const note = html.indexOf(NOTE_OPEN);
   const end = note < 0 ? -1 : html.indexOf('</div>', note);
