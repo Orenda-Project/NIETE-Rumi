@@ -6,8 +6,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
  * bd-jphyet (queue #474) — the pre-visit brief on the coach's visit page. Coaches are app-only for /observe since 8 Dec
  * (coach_observe_app_only), and the brief lived only on the WhatsApp Flow's BRIEF screen. The visit page (booked or
  * picked teacher) now shows the same brief, built by the same builder on the bot: strength, growth area, the moves to
- * watch, the band trend — never a number — and, for a teacher on the Skills Development focus, a first line
- * "Working on <Skill> since <Date>". Everyone else's brief has no such line.
+ * watch, the band trend — never a number — and, for a teacher on the Teacher Development focus, an amber line
+ * "Working on <Skill> since <Date>" in place of the support line. Everyone else's brief is unchanged.
  */
 
 vi.mock("../../components/PortalLayout", () => ({ default: ({ children }: { children: unknown }) => <div>{children as never}</div> }));
@@ -57,14 +57,17 @@ describe("the pre-visit brief on the visit page", () => {
     expect(screen.queryByTestId("visit-brief-focus")).toBeNull();
   });
 
-  it("a teacher on the focus: 'Working on <Skill> since <Date>' is the FIRST line of the card", async () => {
-    C.getBrief.mockResolvedValue({ success: true, brief: { ...BRIEF, focus_text: "Working on Ask, listen and respond since 9 Dec", focus: { indicator: "C1", source: "sd_focus_row" } } });
+  it("a teacher on the focus: an amber 'Working on <Skill> since <Date>' line REPLACES the support-helps-most line", async () => {
+    C.getBrief.mockResolvedValue({ success: true, brief: { ...BRIEF, growth_text: "🎯 Working on Children Questioning since 11 Dec", focus_text: "Working on Children Questioning since 11 Dec", focus: { indicator: "D5", source: "tde" } } });
     page();
     const card = await screen.findByTestId("visit-brief");
     const line = await screen.findByTestId("visit-brief-focus");
-    expect(line).toHaveTextContent("Working on Ask, listen and respond since 9 Dec");
+    expect(line).toHaveTextContent("Working on Children Questioning since 11 Dec");
+    expect(line.className).toMatch(/fff1c2/); // the amber of the focus strip
     const lines = Array.from(card.querySelectorAll("[data-brief-line]")).map((n) => n.getAttribute("data-brief-line"));
     expect(lines[0]).toBe("focus");
+    expect(lines).not.toContain("growth");
+    expect(card.textContent).not.toMatch(/Working on Children Questioning since 11 Dec.*Working on Children Questioning/s);
   });
 
   it("no data for the teacher: the honest opening tips, no invented strength", async () => {

@@ -107,4 +107,17 @@ async function lookup(userId) {
   };
 }
 
-module.exports = { LIVE_KEY, DEFAULT_CONFIG_VERSION, liveVersion, lookup, _cache: cache };
+/**
+ * The enrolment behind a focus, for a caller that needs the skill's NAME (the pre-visit brief, queue #472): { skill, version, since }
+ * from the SAME cached read lookup() uses, or undefined when TDE is off or she is not enrolled. It decides nothing: whether she
+ * has a focus at all is lookup()'s answer (one indicator, a DC one); call that first.
+ */
+async function enrolmentFor(userId) {
+  const state = await cache.get();
+  if (!state || state.failed) throw new Error('tde gate: lookup failed');
+  if (!state.on) return undefined;
+  const mine = state.teachers.get(norm(String(userId)));
+  return mine ? { skill: mine.skill, version: state.version, since: mine.since || null } : undefined;
+}
+
+module.exports = { LIVE_KEY, DEFAULT_CONFIG_VERSION, liveVersion, lookup, enrolmentFor, _cache: cache };

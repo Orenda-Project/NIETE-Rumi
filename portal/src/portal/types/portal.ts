@@ -196,6 +196,8 @@ export interface ReportNarrative {
   topic?: string | null;
   /** bd-z3cadk — the note under the progress graph on her WhatsApp report. */
   journeyNote?: string | null;
+  /** Queue #472 — the focused (TDE) report's banner: name + since; absent for everyone else. */
+  focusBanner?: { label: string; skill: string; since: string } | null;
 }
 
 /** bd-gzfdu9 (VIDREC, SPEC §4.7) — GET /coaching-session/:id `video_recommendation`: one clip, its /v player link. */
