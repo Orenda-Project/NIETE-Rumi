@@ -33,6 +33,7 @@
  */
 
 const { repairNearMissKeys } = require('./lp612-key-repair');
+const { repairEditCandidate } = require('./lp612-edit-repair'); // bd-ehz254.45
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -3163,10 +3164,13 @@ async function reviseLessonPlan({
   let gates = gatesBefore;
   let accepted = false;
   let spent = 0;
+  // bd-ehz254.45: her edit counts as applied only once a reply was READ. A round whose reply did not parse
+  // applied nothing, so the next round must carry her request again, not "your edit is already applied".
+  let applied = false;
 
   for (let rnd = 0; rnd < Math.max(1, rounds); rnd++) {
     spent = rnd + 1;
-    const notes = rnd === 0 ? teacherInstructionNote(instruction) : REPAIR_NOTE;
+    const notes = applied ? REPAIR_NOTE : teacherInstructionNote(instruction);
     const fixUser = buildRevisionPrompt({ doc: current, gates, originalUser, notes, lang: language });
 
     let candidate;
@@ -3183,6 +3187,11 @@ async function reviseLessonPlan({
       }, 'warn');
       continue;
     }
+    applied = true;
+
+    // bd-ehz254.45: a partial or mis-typed reply is repaired from her lesson before the gates read it.
+    const repaired = repairEditCandidate(candidate, original);
+    if (repaired.length) logEvent('lp612.author.edit_repaired', { correlationId: correlationId || null, segmentId: segment.segment_id || null, round: spent, repaired });
 
     applyVideo(candidate, video);
     normalizeLatinHonorific(candidate);   // bd-b7txa — the stamp, before the gate reads it.
