@@ -1,1 +1,2 @@
 {"ts":"2026-12-15T05:41:09Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.12.1","sha":"dddbe897cd24","branch":"bd-lk7e3f.32.14.10-sandbox","user":"tariqtaleemabad"}
+{"ts":"2026-12-16T08:15:58Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=ci-copy engine=2.14.0","sha":"dddbe897cd24","branch":"bd-lk7e3f.32.14.10-sandbox","user":"tariqtaleemabad"}
