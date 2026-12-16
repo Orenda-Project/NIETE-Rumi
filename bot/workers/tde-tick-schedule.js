@@ -7,7 +7,7 @@
  */
 const { logToFile } = require('../shared/utils/logger');
 
-const FIRST_MS = 5 * 60 * 1000;
+const FIRST_MS = 4 * 60 * 1000;
 const TICK_MS = 60 * 60 * 1000;
 
 function scheduleTdeTick({
