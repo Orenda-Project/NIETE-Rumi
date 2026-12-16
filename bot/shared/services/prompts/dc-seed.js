@@ -21,7 +21,8 @@ const SEED_BY = 'seed-dc-prompts';
 function seedSet() {
   const K = KEYS;
   const v6 = require('../coaching/frameworks/fico17-v6-framework');
-  const informed = require('../coaching/frameworks/fico17-v6/informed');
+  let informed = null; // the observer-notes scorer is not on every branch (staging has none): its prompt is seeded only where it exists
+  try { informed = require('../coaching/frameworks/fico17-v6/informed'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
   const ficoS = require('../coaching/frameworks/fico-s-framework');
   const report = require('../coaching/report-v2/focus-report/prompt.v1');
   const voice = require('../coaching/report-v2/focus-report/voice.v1');
@@ -33,7 +34,7 @@ function seedSet() {
     fixed(K.V6_FULL, v6.getSystemPrompt(), v6.promptVersion),
     fixed(K.V6_STARRED, v6.getStarredSystemPrompt(), v6.STARRED_PROMPT_VERSION),
     fixed(K.V6_DC11, v6.dc11Variant().getSystemPrompt(), v6.DC11_PROMPT_VERSION),
-    fixed(K.V6_NOTES, informed.getInformedSystemPrompt(), informed.informedVariant([]).promptVersion),
+    ...(informed ? [fixed(K.V6_NOTES, informed.getInformedSystemPrompt(), informed.informedVariant([]).promptVersion)] : []),
     fixed(K.FICO_S, ficoS.getSystemPrompt(), ficoS.promptVersion),
     template(K.V6_USER, v6.USER_TEMPLATE),
     template(K.FOCUS_REPORT, report.TEMPLATE),

@@ -33,7 +33,8 @@ const sw = require('../shared/services/coaching/fico-rubric-switch');
 const { CASES, TRANSCRIPT, META, keyOfCase } = require('../tests/dc-prompts/fixtures');
 const fw = require('../shared/services/coaching/frameworks/fico17-v6-framework');
 const ficoS = require('../shared/services/coaching/frameworks/fico-s-framework');
-const informed = require('../shared/services/coaching/frameworks/fico17-v6/informed');
+let informed = null; // not on every branch (staging has no observer-notes scorer)
+try { informed = require('../shared/services/coaching/frameworks/fico17-v6/informed'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
 
 const reset = () => { store._resetCache(); sw._resetCache(); logs.length = 0; };
 const NOTES = [{ id: 'n1', text: 'asked a question', at: 12 }];
@@ -44,11 +45,11 @@ async function scorerPaths(who) {
     'dc11 (self-recording DC)': fw.dc11Variant(),
     'v6 full (dc2)': fw,
     'v6 starred (dc2s)': fw.starredVariant(),
-    'v6 + observer notes': (() => { try { return informed.informedVariant(NOTES); } catch (e) { return null; } })(),
+    'v6 + observer notes': (informed ? (() => { try { return informed.informedVariant(NOTES); } catch (e) { return null; } })() : null),
     'FICO-S (dc4)': ficoS,
   };
   for (const [name, base] of Object.entries(scorers)) {
-    if (!base) { out.push({ path: name, skipped: 'could not build the scorer' }); continue; }
+    if (!base) { out.push({ path: name, skipped: 'not on this branch' }); continue; }
     reset();
     const got = await store.applyToScorer(base, who);
     const served = logs.filter((l) => /serving the stored/.test(l.msg)).map((l) => l.meta);

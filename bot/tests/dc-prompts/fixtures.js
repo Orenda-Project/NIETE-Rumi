@@ -41,7 +41,8 @@ const GAPS = { status: 'partial', period_minutes: 40, issues: [{ type: 'gap', fr
 
 const fw = () => require('../../shared/services/coaching/frameworks/fico17-v6-framework');
 const ficoS = () => require('../../shared/services/coaching/frameworks/fico-s-framework');
-const informed = () => require('../../shared/services/coaching/frameworks/fico17-v6/informed');
+// the observer-notes scorer is not on every branch (staging has none): its case exists only where the module does
+const informed = () => { try { return require('../../shared/services/coaching/frameworks/fico17-v6/informed'); } catch (e) { if (e.code === 'MODULE_NOT_FOUND') return null; throw e; } };
 const focusReport = () => require('../../shared/services/coaching/report-v2/focus-report/prompt.v1');
 const focusVoice = () => require('../../shared/services/coaching/report-v2/focus-report/voice.v1');
 const focusDebrief = () => require('../../shared/services/observe/focus-debrief/prompt.v1');
@@ -53,7 +54,7 @@ const add = (name, render) => { CASES[name] = render; };
 add('v6-system-dc2/system', () => fw().getSystemPrompt());
 add('v6-system-dc2s/system', () => fw().getStarredSystemPrompt());
 add('v6-system-dc11/system', () => fw().dc11Variant().getSystemPrompt());
-add('v6-system-notes/system', () => informed().getInformedSystemPrompt());
+if (informed()) add('v6-system-notes/system', () => informed().getInformedSystemPrompt());
 add('fico-s-system-dc4/system', () => ficoS().getSystemPrompt());
 
 // The v6 user prompt (per lesson)
