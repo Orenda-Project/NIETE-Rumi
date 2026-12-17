@@ -325,6 +325,8 @@ for (const [id, why] of [
   ['WQ201', 'the ten figure pointer lines are served from the shared library (dashboard/public/wq/voice); which one plays before a figure is audible, not visible — and the phone voice for an own wording is headless silence'],
   ['WQ202', 'the lesson bank is seeded now (fixtures/web/web-quiz-bank.json), but a transcribed, checked explanation clip lives in the sandbox\'s quiz-audio recording bucket (meta.web.audio), which this lane cannot read, so the fixture carries no explanation clip'],
   ['WQ203', 'the voice text of a sum is what the recording job sends the vendor: ' + NO_VENDOR],
+  // bd-764qsf: the words are pinned by bot/tests/quiz/web-quiz/web-quiz-voice-maths.test.js; the clips were checked by transcript.
+  ['WQ294', 'the voice text of maths brackets, 3x, |a| and powers is what the recording job sends the vendor: ' + NO_VENDOR],
 ]) on(id, 'off', async () => ({ blocked: why }));
 
 on('WQ072', 'off', async (page, ctx) => {

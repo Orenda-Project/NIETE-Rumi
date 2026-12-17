@@ -3280,6 +3280,17 @@ const UX_STRINGS = {
   wqSayTimes: { en: 'times', ur: 'ضرب' },
   wqSayDividedBy: { en: 'divided by', ur: 'تقسیم' },
   wqSayEqualsBlank: { en: 'what?', ur: 'کتنے؟' },
+  // Web quiz read-aloud, maths the voice misreads as symbols (never shown; web-quiz-say-maths.js, bd-764qsf):
+  // brackets round a sum, a power, |a|, a number with its own sign in brackets. {x} and {n} are maths, kept as written.
+  wqSayOpenBracket: { en: 'open bracket', ur: 'بریکٹ شروع' },
+  wqSayCloseBracket: { en: 'close bracket', ur: 'بریکٹ ختم' },
+  // Urdu reads x² as «x مربع» (never «x کا مربع», which makes 6x² the square of 6x).
+  wqSaySquared: { en: 'squared', ur: 'مربع' },
+  wqSayCubed: { en: 'cubed', ur: 'مکعب' },
+  wqSayToThePower: { en: 'to the power of {n}', ur: 'کی قوت {n}' },
+  wqSayAbsoluteValue: { en: 'the absolute value of {x}', ur: '{x} کی مطلق قیمت' },
+  wqSayNegative: { en: 'negative', ur: 'منفی' },
+  wqSayPositive: { en: 'positive', ur: 'مثبت' },
   // Web quiz read-aloud, said after the child answers in place of "option C" (never shown; web-quiz-publish spoken()).
   wqSayRightAnswer: { en: 'the right answer', ur: 'صحیح جواب' },
   wqSayYourAnswer: { en: 'your answer', ur: 'آپ کا جواب' },
