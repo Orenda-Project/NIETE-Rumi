@@ -3,3 +3,4 @@
 {"ts":"2026-12-16T05:50:58Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=portal-smoke spec_sync=true","sha":"773997ee844b","branch":"bd-ht30g3-99351","user":"Amena Ahmed"}
 {"ts":"2026-12-16T06:47:04Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: portal-smoke owe their Gherkin","sha":"773997ee844b","branch":"bd-ht30g3-99351","user":"Amena Ahmed"}
 {"ts":"2026-12-16T06:47:14Z","hook":"e2e-autorun","event":"cleared-undeclared","switch":"","detail":"cd44ab1a-f049-44fd-874e-10ba933c90b9","sha":"773997ee844b","branch":"bd-ht30g3-99351","user":"Amena Ahmed"}
+{"ts":"2026-12-17T02:17:34Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.14.0","sha":"773997ee844b","branch":"bd-ht30g3-99351","user":"Amena Ahmed"}
