@@ -458,8 +458,11 @@ class AnalysisProcessorService {
       const ficoV6Shadow = require('./frameworks/fico17-v6/shadow');
       const v6ShadowTask = ficoV6Shadow.start({ session, metadata, frameworkKey, transcript: session.transcript_text });
 
+      // A DC self-recording is read by v6 alone: no V3 analysis call (it cost about $0.045 a report and nothing it
+      // scored was shown). Everything else (a coach visit, another framework) keeps its one analysis call.
+      const v6Alone = frameworkKey === 'fico' && (await ficoV6Shadow.modeFor(session, frameworkKey)) === 'v6';
       const [analysisSettled, corpusSettled, fidelitySettled] = await Promise.allSettled([
-        GPT5MiniService.analyzePedagogy(
+        v6Alone ? Promise.resolve(null) : GPT5MiniService.analyzePedagogy(
           session.transcript_text,
           metadata,
           session.lesson_plan_structured || null,
@@ -473,7 +476,7 @@ class AnalysisProcessorService {
       const lpFidelity = fidelitySettled.status === 'fulfilled' ? fidelitySettled.value : null;
       // Queue #184: a FICO 6-12 reply is checked against the transcript (quotes not in it dropped; a starred level, a
       // missing indicator or a misplaced N/A noted) before it pre-fills the observer's form. The check is stored with it.
-      if (ficoSDc && analysisResult.analysis) {
+      if (ficoSDc && analysisResult && analysisResult.analysis) {
         try {
           const chk = framework.validate(analysisResult.analysis, session.transcript_text || '');
           analysisResult.analysis.dc_check = { ok: chk.ok, errors: chk.errors.slice(0, 20), dropped: chk.dropped, warnings: chk.warnings.slice(0, 20) };
@@ -502,7 +505,7 @@ class AnalysisProcessorService {
       // not run — never reached the framework at all, and Section B silently kept a
       // score that was never a measurement. applyLpFidelity owns both outcomes now:
       // measured, or marked not-assessed and out of the total.
-      if (analysisResult.analysis && analysisResult.analysis.framework === 'fico') {
+      if (analysisResult && analysisResult.analysis && analysisResult.analysis.framework === 'fico') {
         try {
           framework.applyLpFidelity(analysisResult.analysis, lpFidelity);
           const measured = !!lpFidelity && lpFidelity.status === 'ok' && lpFidelity.fidelity_pct != null;
@@ -538,14 +541,16 @@ class AnalysisProcessorService {
         });
       }
 
-      logToFile('Analysis completed', {
-        coachingSessionId,
-        inputTokens: analysisResult.usage.input_tokens,
-        outputTokens: analysisResult.usage.output_tokens,
-        cachedTokens: analysisResult.usage.cached_tokens,
-        cost: analysisResult.usage.cost,
-        hasReflectiveCorpus: !!reflectiveCorpus,
-      });
+      if (analysisResult) {
+        logToFile('Analysis completed', {
+          coachingSessionId,
+          inputTokens: analysisResult.usage.input_tokens,
+          outputTokens: analysisResult.usage.output_tokens,
+          cachedTokens: analysisResult.usage.cached_tokens,
+          cost: analysisResult.usage.cost,
+          hasReflectiveCorpus: !!reflectiveCorpus,
+        });
+      }
 
       // bd-fmf24g.9: her pick stands — an INDEPENDENT signal that strongly disagrees (her own uploaded
       // plan, or the analysis' own inferred subject) is made visible, never allowed to overrule.
@@ -553,7 +558,7 @@ class AnalysisProcessorService {
       try {
         const { subjectDisagreement } = require('./subject-resolution');
         const disagreement = subjectDisagreement(session, subjectResolution, {
-          inferredSubject: analysisResult.analysis && analysisResult.analysis.subject,
+          inferredSubject: analysisResult && analysisResult.analysis && analysisResult.analysis.subject,
         });
         if (disagreement) {
           logToFile('[subject] teacher class disagrees with an independent signal — her pick stands', {
@@ -581,10 +586,26 @@ class AnalysisProcessorService {
       const v6Shadow = await ficoV6Shadow.settle(v6ShadowTask, ficoV6Shadow.graceFor(v6ShadowTask));
       // bd-ra8xu.52 (operator 14 Nov ~01:10): fico_dc_rubric 'v6' + an ok v6 read → the teacher's DC report is built
       // from the v6 analysis (framework 'fico17_v6'), V3 kept whole under v3_fico. Anything else → null: V3, as before.
-      const v6Report = ficoV6Shadow.teacherFacing(v6Shadow, analysisResult.analysis, session.transcript_text);
-      const reportAnalysis = v6Report ? { ...v6Report, v3_fico: analysisResult.analysis } : analysisResult.analysis;
+      // Operator 16 Dec: v6 is self-sufficient. With no V3 analysis the lesson facts the report carries (has_lesson_plan, the
+      // plan's topic, the teacher's own subject) come from the row and her pick, and the topic from the v6 read itself.
+      const v6Report = ficoV6Shadow.teacherFacing(
+        v6Shadow,
+        analysisResult ? analysisResult.analysis : ficoV6Shadow.lessonFactsOf(session, subjectResolution),
+        session.transcript_text,
+      );
+      const reportAnalysis = v6Report
+        ? { ...v6Report, ...(analysisResult ? { v3_fico: analysisResult.analysis } : {}) }
+        : analysisResult && analysisResult.analysis;
+      // What the analysis cost: the V3 call's usage, or the v6 read's when V3 did not run.
+      const usage = (analysisResult && analysisResult.usage) || (v6Shadow && v6Shadow.usage) || {};
+      if (!analysisResult && v6Report) {
+        logToFile('Analysis completed', {
+          coachingSessionId, inputTokens: usage.input_tokens, outputTokens: usage.output_tokens,
+          cachedTokens: usage.cached_tokens, cost: usage.cost, v6Only: true, hasReflectiveCorpus: !!reflectiveCorpus,
+        });
+      }
       if (v6Report) {
-        logToFile('[fico17-v6] DC report on FICO17 v6 for this teacher (fico_dc_rubric v6); V3 kept under v3_fico', {
+        logToFile('[fico17-v6] DC report on FICO17 v6 for this teacher (fico_dc_rubric v6)', {
           coachingSessionId, overall: v6Report.scores && v6Report.scores.overall_marks, max: v6Report.scores && v6Report.scores.overall_max_marks,
         });
       } else if ((v6Shadow && v6Shadow.mode === 'v6') || (await ficoV6Shadow.modeFor(session, frameworkKey)) === 'v6') {
@@ -645,10 +666,10 @@ class AnalysisProcessorService {
           },
           status: 'analysis_complete',
           analysis_completed_at: new Date().toISOString(),
-          analysis_cost: analysisResult.usage.cost,
-          gpt5_input_tokens: analysisResult.usage.input_tokens,
-          gpt5_output_tokens: analysisResult.usage.output_tokens,
-          gpt5_cached_tokens: analysisResult.usage.cached_tokens,
+          analysis_cost: usage.cost,
+          gpt5_input_tokens: usage.input_tokens,
+          gpt5_output_tokens: usage.output_tokens,
+          gpt5_cached_tokens: usage.cached_tokens,
           framework: v6Report ? v6Report.framework : frameworkKey,
           framework_selection_reason: v6Report ? 'dc_rubric_v6' : frameworkSelectionReason,
         }, 'analysis', { coachingSessionId }))
