@@ -65,6 +65,7 @@ const AskPlan = require('./web-quiz-audio-ask-plan');
 const { logEvent } = require('../../utils/structured-logger');
 const { logError } = require('../../utils/logger');
 const { resolveUx } = require('../../config/ux-strings');
+const SayMaths = require('./web-quiz-say-maths');
 
 const PARTS_OPTS = ['a', 'b', 'c', 'd'];
 const DEFAULT_MAX_CLIPS = 120;
@@ -220,8 +221,9 @@ function speakableMaths(text) {
 const BIDI_MARKS = /[\u200e\u200f\u2066-\u2069]/g;
 const NUM = String.raw`\p{N}[\p{N},.]*(?:\/\p{N}+)?`;
 const TIGHT_RUN = new RegExp(String.raw`(?<![\p{L}\p{N}-])${NUM}(?:-${NUM})+(?=\s*=)`, 'gu');
-const MINUS_SIGN = /(?<=[\p{L}\p{N})\]])\s*−\s*(?=[\p{L}\p{N}(\[])/gu;
-const SPACED_HYPHEN = /(?<=[\p{N})\]])\s+-\s+(?=[\p{N}(\[])/gu;
+// \uE000 / \uE001: a bracket round a sum, marked by web-quiz-say-maths.js and said as words after these rules.
+const MINUS_SIGN = /(?<=[\p{L}\p{N})\]\uE001])\s*−\s*(?=[\p{L}\p{N}(\[\uE000])/gu;
+const SPACED_HYPHEN = /(?<=[\p{N})\]\uE001])\s+-\s+(?=[\p{N}(\[\uE000])/gu;
 const operatorWord = (key, language) => ` ${resolveUx(key, { language }).replace(BIDI_MARKS, '').trim()} `;
 function spokenOperators(text, language) {
   const minus = operatorWord('wqSayMinus', language);
@@ -247,9 +249,12 @@ function sayEqualsBlank(text, language) {
   return String(text == null ? '' : text).replace(EQUALS_BLANK, `= ${word}`);
 }
 
-/** The words a clip's voice is given (and its key is made from): maths brackets round, operators as words, an open "=" closed with a word. */
+/**
+ * The words a clip's voice is given (and its key is made from): maths brackets round, then brackets round a sum, powers,
+ * |a| and 3x as words (web-quiz-say-maths.js, bd-764qsf), operators as words, an open "=" closed with a word.
+ */
 function voiceText(text, language) {
-  return sayEqualsBlank(spokenOperators(speakableMaths(text), language), language);
+  return sayEqualsBlank(SayMaths.words(spokenOperators(SayMaths.mark(speakableMaths(text), language), language), language), language);
 }
 
 // Something a voice can say. A picture option is stored as an emoji (no letter,
