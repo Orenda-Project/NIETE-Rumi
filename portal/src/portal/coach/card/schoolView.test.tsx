@@ -87,6 +87,32 @@ describe("the overview", () => {
     expect(coach).toHaveAttribute("href", `${CARD}/feature/coach`);
   });
 
+  it("FICO17 v6 visits only (GB): the Coach box shows their own average, labelled FICO v6", async () => {
+    on();
+    const card = schoolCard();
+    card.scores.coach = { count: 4, avg: null, prevAvg: 61, makers: 3, points: [], series: [], v6: { avg: 58, prevAvg: null, n: 2 } };
+    net.answers.set(`/coach/school/${EMIS}/card`, card);
+    await renderApp(CARD);
+    const coach = await screen.findByTestId("box-coach");
+    expect(within(coach).getByTestId("box-number")).toHaveTextContent("58%");
+    expect(coach).toHaveTextContent("Coach average (FICO v6)");
+    expect(coach).toHaveTextContent("4 observations");
+    // last week's 61% was FICO V3: never the comparison for a v6 average
+    expect(coach).not.toHaveTextContent("last week");
+  });
+
+  it("a V3 average and v6 visits in the same week: V3 stays the number, v6 is a line of its own", async () => {
+    on();
+    const card = schoolCard();
+    card.scores.coach = { count: 3, avg: 68, prevAvg: null, makers: 2, points: [], series: [], v6: { avg: 58, prevAvg: null, n: 1 } };
+    net.answers.set(`/coach/school/${EMIS}/card`, card);
+    await renderApp(CARD);
+    const coach = await screen.findByTestId("box-coach");
+    expect(within(coach).getByTestId("box-number")).toHaveTextContent("68%");
+    expect(coach).not.toHaveTextContent("(FICO v6)");
+    expect(coach).toHaveTextContent("3 observations · FICO v6 58%");
+  });
+
   it("This month and Today say their own period, and the boxes keep it", async () => {
     on();
     await renderApp(`${CARD}?period=month`);

@@ -1114,6 +1114,8 @@ describe('the school card\'s Digital Coaching and Coach observations scores', ()
     });
     expect(out.scores.coach).toEqual({
       count: 3, avg: 50, prevAvg: null, makers: 1,
+      // h4 is the v5 field form: counted, never averaged; no v6 visit this week.
+      v6: { avg: null, prevAvg: null, n: 0 },
       points: [{ id: 'h1', date: '2026-10-26', score: 50, teacherExtId: PHONE.t1 }],
       series: [50, null, null, null, null],
     });
@@ -1658,11 +1660,17 @@ describe('a FICO17 v6 field-form visit is a field-form visit (rubric fico17_v6; 
     db = fakeDb(tables);
     asV6();
     const v6 = await reads();
-    // bd-ra8xu.43: the one difference is the session's own rubric label, which names what each visit was scored with.
+    // bd-ra8xu.43: the session's own rubric label names what each visit was scored with.
     expect(v5[4].rubric).toBe('FICO17 v5');
     expect(v6[4].rubric).toBe('FICO17 v6');
     delete v5[4].rubric;
     delete v6[4].rubric;
+    // And the school's Coach scores carry the reviewed v6 visit's own average beside the V3 one (v5 has none).
+    expect(v5[2].scores.coach.v6).toEqual({ avg: null, prevAvg: null, n: 0 });
+    expect(v6[2].scores.coach.v6).toEqual({ avg: 80, prevAvg: null, n: 1 });
+    expect(v6[2].scores.coach.avg).toBe(v5[2].scores.coach.avg);
+    delete v5[2].scores.coach.v6;
+    delete v6[2].scores.coach.v6;
     expect(v6).toEqual(v5);
   });
 });
@@ -1759,5 +1767,39 @@ describe('the school a teacher added (bd-d2bdah)', () => {
   test('a type that is neither nfe nor formal reads as unknown', async () => {
     tables.schools[0] = { ...tables.schools[0], school_type: 'whatever' };
     expect((await Card.getSchoolCard(db, 'coach-1', '901', opts())).school).not.toHaveProperty('schoolType');
+  });
+});
+
+describe('the school Coach average on FICO17 v6 (GB, from 16 Nov 2026): averaged apart, never with V3', () => {
+  // GB's v6 visits carry the stamp in scores.rubric (framework fico17_v6), not observe2.rubric.
+  const v6 = (pct) => analysis(pct, { framework: 'fico17_v6', scores: { ...scores(pct), overall_max_marks: 68, rubric: 'fico17_v6' } });
+  const onlyV6 = () => {
+    tables.sessions = tables.sessions.filter((s) => s.observation_type !== 'leader_observation');
+    tables.sessions.push(
+      { id: 'v1', user_id: 'u1', created_at: pk('2026-10-26 12:00'), status: 'observer_review_complete', observation_type: 'leader_observation', observer_user_id: 'coach-1', analysis_data: v6(52.9) },
+      { id: 'v2', user_id: 'u1', created_at: pk('2026-10-27 12:00'), status: 'completed', observation_type: 'leader_observation', observer_user_id: 'coach-1', analysis_data: v6(61.8) },
+      // not reviewed yet: counted, no score
+      { id: 'v3', user_id: 'u1', created_at: pk('2026-10-28 12:00'), status: 'awaiting_observer_review', observation_type: 'leader_observation', observer_user_id: 'coach-1', analysis_data: v6(35) },
+    );
+  };
+
+  // Each visit is rounded first, as the V3 average does: 53 and 62 → 58.
+  test('a week of v6 visits only: V3 average blank, v6 average of the reviewed ones', async () => {
+    onlyV6();
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', opts());
+    expect(out.scores.coach).toMatchObject({ count: 3, avg: null, v6: { avg: 58, prevAvg: null, n: 2 } });
+  });
+
+  test('a V3 visit beside them keeps its own average; the two are never mixed', async () => {
+    onlyV6();
+    tables.sessions.push({ id: 'f1', user_id: 'u1', created_at: pk('2026-10-27 09:00'), status: 'completed', observation_type: 'leader_observation', observer_user_id: 'coach-1', analysis_data: analysis(90) });
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', opts());
+    expect(out.scores.coach).toMatchObject({ count: 4, avg: 90, v6: { avg: 58, n: 2 } });
+  });
+
+  test('Digital Coaching carries no v6 field', async () => {
+    onlyV6();
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', opts());
+    expect(out.scores.dc.v6).toBeUndefined();
   });
 });
