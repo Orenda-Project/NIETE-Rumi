@@ -21,6 +21,8 @@ import { COPY_ENTRY as COACH_VISITS_ENTRY } from '../coach/visits/copy';
 import { COPY_ENTRY as AUTH_ENTRY } from '../auth/copy';
 // bd-lbqlym.3 — the training video's quality picker (components/trainingVideoCopy.ts), shared by the four training pages.
 import { COPY_ENTRY as TRAINING_VIDEO_ENTRY } from '../components/trainingVideoCopy';
+// Queue #203 — a training part's no-sound flashcard deck (components/trainingFlashcardsCopy.ts), both part views.
+import { COPY_ENTRY as TRAINING_FLASHCARDS_ENTRY } from '../components/trainingFlashcardsCopy';
 
 /**
  * bd-fmf24g.13 — every teacher v2 copy module that is bilingual, with the screen it serves and the keys that
@@ -58,6 +60,7 @@ export const COPY_MODULES: readonly CopyEntry[] = [
   COACH_VISITS_ENTRY,
   AUTH_ENTRY,
   TRAINING_VIDEO_ENTRY,
+  TRAINING_FLASHCARDS_ENTRY,
   ...Object.keys(found).sort().flatMap((k) => [found[k].COPY_ENTRY, ...(found[k].COPY_ENTRIES ?? [])])
     .filter((e): e is CopyEntry => !!e),
 ];

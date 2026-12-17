@@ -165,3 +165,26 @@ describe("the design rules", () => {
     }
   });
 });
+
+// Queue #203 — the no-sound flashcard deck (GB pilot): with `flashcards` the cards come first and the video waits.
+describe("flashcards", () => {
+  const CARDS = [{ src: "/training-cards/16/00.webp", alt: "Cover" }, { src: "/training-cards/16/01.webp", alt: "Card one" }];
+
+  it("without flashcards: the video, no deck", async () => {
+    renderAt(PART);
+    await screen.findByText("Part 4/7");
+    expect(screen.getByTestId("training-video")).toBeInTheDocument();
+    expect(screen.queryByTestId("training-flashcards")).not.toBeInTheDocument();
+  });
+
+  it("with flashcards: the deck, the video behind a button, the quick check still gates", async () => {
+    vi.mocked(api.get).mockImplementation(routes({ "/training/module/m-4": { module: { ...DETAIL_M4, flashcards: CARDS } } }) as never);
+    renderAt(PART);
+    expect(await screen.findByTestId("training-flashcards")).toBeInTheDocument();
+    expect(screen.getAllByTestId("training-flashcard")).toHaveLength(2);
+    expect(screen.queryByTestId("training-video")).not.toBeInTheDocument();
+    expect(screen.getByTestId("training-start-quiz")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("training-flashcards-watch-video"));
+    expect(screen.getByTestId("training-video")).toBeInTheDocument();
+  });
+});

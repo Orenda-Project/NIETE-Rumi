@@ -11,6 +11,7 @@ import { TRAINING_COPY } from '../copy';
 import { Loading, NotLoaded, TrainingActions, TrainingInner } from './frame';
 import { openInNewTab } from './certificateFile';
 import { TrainingVideo } from '../../components/TrainingVideo';
+import { TrainingFlashcards, type Flashcard } from '../../components/TrainingFlashcards';
 import {
   courseName,
   bestAttempt, partAfter, statusOf, trainingBase, trainingPaths, useGet,
@@ -42,6 +43,8 @@ type Detail = {
   /** bd-lbqlym: adaptive stream + progressive 360p, present only for modules switched on in app_settings.training_video_abr */
   video_hls?: string | null;
   video_360p?: string | null;
+  /** Queue #203: no-sound cards, present only for a teacher and module app_settings.training_flashcards names */
+  flashcards?: Flashcard[];
   audio_url: string | null;
   pdf_url: string | null;
   has_questions: boolean;
@@ -118,9 +121,11 @@ export default function TrainingPart() {
             {notSaved ? <Chip tone="error" icon={CircleAlert}>{TRAINING_COPY.notSaved}</Chip> : null}
           </div>
 
-          {d.video_url ? (
-            <TrainingVideo src={d.video_url} hls={d.video_hls} fallback360={d.video_360p} className="aspect-video w-full rounded-2xl bg-nu-ink" testId="training-video" />
-          ) : null}
+          <TrainingFlashcards cards={d.flashcards}>
+            {d.video_url ? (
+              <TrainingVideo src={d.video_url} hls={d.video_hls} fallback360={d.video_360p} className="aspect-video w-full rounded-2xl bg-nu-ink" testId="training-video" />
+            ) : null}
+          </TrainingFlashcards>
           {d.audio_url ? <audio controls preload="metadata" src={d.audio_url} className="w-full" data-testid="training-audio" /> : null}
 
           {d.pdf_url || d.has_questions ? (

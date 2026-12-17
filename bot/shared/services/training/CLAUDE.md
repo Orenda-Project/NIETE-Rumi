@@ -24,6 +24,7 @@ Full index: `CLAUDE.index.md`
 - Bot completions write teacher_training_progress only via progress.service.js (:9-14); the portal also upserts it (dashboard/routes/portal.routes.js:5712)
 - Teachers must never see model_answer or rubric of an I-SAPS CRQ (isaps-crq.rules.js:9, bd-60113)
 - Pilot vendors in PILOT_WATERMARK_VENDORS get a watermarked certificate even in prod; empty since 2026-10-01 (certificate-env.rules.js:52-63; pinned by tests/training/isaps-pilot-watermark.test.js)
+- Never put region-only content (e.g. GB flashcards) in a training_modules row: ICT and GB share the rows. Use the fail-closed app_settings switch `training_flashcards` (dashboard/lib/training-flashcards.js; scripts/training/flashcards/README.md)
 <!-- read: map-read-niete-bot 2026-10-29 -->
 
 ## Tests (generated)

@@ -1,0 +1,57 @@
+{
+ "module": "2",
+ "title": "Establishing classroom rules",
+ "draft": true,
+ "lang": "en",
+ "label": "Rumi · Classroom",
+ "level": "NIETE Level 1",
+ "source": "DRAFT for the sandbox test (task #203, 17 Dec 2026), not yet checked by the pedagogy owner. One idea per card, written from the module's own quick-check questions (training_questions, module 2); each check is one of those questions word for word; examples adapted for GB.",
+ "exampleLabel": "In a GB classroom (adapted)",
+ "cover": {
+  "sub": "Level 1 · Classroom culture · light module",
+  "lines": ["5 cards, one idea each", "Read at your own pace, no sound needed", "Then the same quick check"],
+  "foot": "The full video stays available, optional."
+ },
+ "cards": [
+  {
+   "title": "Keep a few clear rules",
+   "body": "Four short rules children can remember work better than twelve small ones, or one vague one.",
+   "example": "On the first day, agree four rules with the class: raise your hand, respect others, listen carefully, keep our room clean. Write them in Urdu and draw a picture beside each.",
+   "do": "Keep 3 to 5 rules, in words children use.",
+   "dont": "List every small detail, or write one vague rule.",
+   "check": {"question": "Which set of rules is MOST effective?", "options": ["12 rules, each about uniform, homework, and small details.", "4 rules: raise hand, respect others, listen carefully, keep place clean.", "1 rule: Do the right thing.", "Rules written only in English so parents can read."]}
+  },
+  {
+   "title": "Say why each rule matters",
+   "body": "A child who knows why a rule exists follows it when you are not watching, not only when you remind them.",
+   "example": "Raise your hand so everyone gets a turn to speak, not because the teacher says so.",
+   "do": "Give the reason each time you teach a rule.",
+   "dont": "Present a rule as 'because I said so' or 'every school does it'.",
+   "check": {"question": "If a student frequently interrupts during lessons, how do you explain the importance of the rule 'raise your hand before speaking'?", "options": ["It teaches students to not speak at all", "It helps maintain order and allows everyone a chance to speak", "It shows the teacher's authority", "It's a tradition followed by all schools"]}
+  },
+  {
+   "title": "Act on the first break",
+   "body": "If one child calls out and you carry on, the class learns that calling out is allowed.",
+   "example": "During reading one child calls out. Stop, point to the hand-raise rule on the wall, and wait for a raised hand.",
+   "do": "Respond calmly the first time, every time.",
+   "dont": "Ignore it until five children are calling out.",
+   "check": {"question": "Scenario: Rule: “Raise hand before speaking.” During reading, one child calls out. Teacher continues without stopping. Soon, 5 more call out. What is the hidden problem?", "options": ["The teacher’s silence made calling out part of the classroom norm.", "Students forgot the rule suddenly.", "The rule was not useful for this subject.", "The teacher needs to make a new rule."]}
+  },
+  {
+   "title": "Praise the rule being kept",
+   "body": "Noticing children who follow a rule tells the class what the rule looks like, and makes it worth keeping.",
+   "example": "Thank you, Sana, for listening while Ali spoke. That is what respect looks like.",
+   "do": "Name the child and the exact behaviour.",
+   "dont": "Use extra homework or strict penalties as the main tool.",
+   "check": {"question": "How would you use positive reinforcement to encourage students to follow the rule of 'respect others'?", "options": ["Give extra homework to respectful students", "Commend students who consistently demonstrate respect", "Ignore disrespect until it becomes severe", "Enforce respect through strict penalties"]}
+  },
+  {
+   "title": "Keep the rules in sight",
+   "body": "Children forget rules that are said once. A poster they can see is a reminder you do not have to repeat.",
+   "example": "Hang a chart-paper poster of the four rules where every row can see it, and point to it before group work.",
+   "do": "Point to the poster before activities.",
+   "dont": "Say the rules once at the start of the year.",
+   "check": {"question": "You notice students often forget classroom rules about group work. How do you apply a strategy to reinforce these rules effectively?", "options": ["Only remind them at the start of the year", "Create a poster of rules and hang it visibly in the classroom", "Recite the rules daily in a monotone voice", "Allow students to write their own rules"]}
+  }
+ ]
+}
