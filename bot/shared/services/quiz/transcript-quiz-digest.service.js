@@ -290,7 +290,7 @@ async function run({ session, user = null }) {
     },
     lpHint,
   });
-  const { json, model, costUsd, latencyMs } = await completeJson({ prompt, label: 'transcript_quiz.digest' });
+  const { json, model, costUsd, latencyMs } = await completeJson({ prompt, label: 'transcript_quiz.digest', waitOnOutage: true });
   const digest = normaliseDigest(json, { storedSubject });
   const { grade, source } = resolveGrade({ user, lpHint, digest });
 
