@@ -141,18 +141,23 @@ const acceptsEffort = (model) => !/^claude-(haiku-4|3)/.test(String(model || '')
  * (bd-gr4fy.6). Matched on the WHOLE id (an optional date suffix aside): `claude-opus-5-5` is not
  * `claude-opus-5`, and treating it as one sent it a request it rejects.
  *
- *   thinks by default   Sonnet 5, Opus 5, Opus 5.5, Fable 5 / 5.1, Haiku 5.5: omitting `thinking`
- *                       runs it
- *   can be switched off Haiku 4.5 (off unless asked), Sonnet 5; Opus 5 and Haiku 5.5 at effort high
+ *   thinks by default   Sonnet 5, Sonnet 5.5, Opus 5, Opus 5.5, Fable 5 / 5.1, Haiku 5.5: omitting
+ *                       `thinking` runs it
+ *   off is `disabled`   Haiku 4.5 (off unless asked), Sonnet 5; Opus 5 and Haiku 5.5 at effort high
  *                       or below.
- *                       NOT Fable 5 / 5.1 or Opus 5.5: `thinking:{type:'disabled'}` is a 400 there,
+ *   off is `between_tools`  Sonnet 5.5, at effort high or below, with no other field beside it:
+ *                       `disabled` is a 400 there ("thinking.type.disabled is not supported for this
+ *                       model").
+ *   cannot be off       Fable 5 / 5.1 and Opus 5.5: `thinking:{type:'disabled'}` is a 400 there,
  *                       and effort is the only lever.
  */
 const bareModel = (model) => String(model || '').replace(/^.*\//, '').replace(/-\d{8}$/, '');
-const thinksByDefault = (model) => /^claude-(sonnet-5|opus-5|opus-5-5|fable-5|fable-5-1|haiku-5-5)$/.test(bareModel(model));
+const thinksByDefault = (model) => /^claude-(sonnet-5|sonnet-5-5|opus-5|opus-5-5|fable-5|fable-5-1|haiku-5-5)$/.test(bareModel(model));
 const alwaysThinks = (model) => /^claude-(opus-5-5|fable-5|fable-5-1)$/.test(bareModel(model));
-/** Opus 5 and Haiku 5.5 accept thinking off only at effort high or below. */
-const DISABLES_ONLY_TO_HIGH = (model) => /^claude-(opus-5|haiku-5-5)$/.test(bareModel(model));
+/** Opus 5, Haiku 5.5 and Sonnet 5.5 accept thinking off only at effort high or below. */
+const DISABLES_ONLY_TO_HIGH = (model) => /^claude-(opus-5|haiku-5-5|sonnet-5-5)$/.test(bareModel(model));
+/** Sonnet 5.5 is switched off with `between_tools`; every other model that can be, with `disabled`. */
+const offIsBetweenTools = (model) => bareModel(model) === 'claude-sonnet-5-5';
 const EFFORT_ABOVE_HIGH = new Set(['xhigh', 'max']);
 
 /** OpenAI's `minimal` has no native level; `low` is the nearest. */
@@ -383,13 +388,16 @@ function toNativeRequest(params) {
   // reasoning bills as output tokens and truncates the JSON before it closes.
   //
   // Except where the model refuses it (bd-gr4fy.6): Fable 5 / 5.1 and Opus 5.5 reject it at every
-  // effort, and Opus 5 and Haiku 5.5 above `high`. There the parameter is LEFT OUT, which is what
-  // the API says to do; the request then runs the model's own default rather than failing outright.
+  // effort, and Opus 5, Haiku 5.5 and Sonnet 5.5 above `high`. There the parameter is LEFT OUT, which
+  // is what the API says to do; the request then runs the model's own default rather than failing
+  // outright. Sonnet 5.5 takes its own off switch, `between_tools`, in place of `disabled`.
   const askedEffort = (p.reasoning && p.reasoning.effort) || p.reasoning_effort
     || (p.output_config && p.output_config.effort);
   const disableRefused = alwaysThinks(p.model)
     || (DISABLES_ONLY_TO_HIGH(p.model) && EFFORT_ABOVE_HIGH.has(EFFORT_MAP[askedEffort]));
-  if (p.reasoning && p.reasoning.enabled === false && !disableRefused) out.thinking = { type: 'disabled' };
+  if (p.reasoning && p.reasoning.enabled === false && !disableRefused) {
+    out.thinking = offIsBetweenTools(p.model) ? { type: 'between_tools' } : { type: 'disabled' };
+  }
   if (p.thinking) out.thinking = p.thinking;
 
   if (p.stop_sequences) out.stop_sequences = p.stop_sequences;
