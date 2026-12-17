@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1348,7 +1365,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     
   </div>
 <div data-atom class="rescard sp-2"><div class="rmat"><span class="lbl">To prepare</span><div class="mlist"><span class="mi">chalk</span><span class="mi">board</span><span class="mi">textbook pp.73-74</span><span class="mi">student notebooks or a sheet of paper folded in half as a card</span><span class="mi">pencils</span><span class="mi">colour pencils or crayons if the class has them</span></div></div></div>
-<div data-atom class="rescard sp-1"><div class="vres"><span class="ico">&#128250;</span><span class="lbl">Video resource</span><a href="https://pub-0edccec5d5bd419782ba389c59faecac.r2.dev/videos/Grade3EnglishLetterLetter.mp4">Letter</a><span class="vwhy">Primary SLO is designing and writing an invitation; video teaches invitation-letter format.</span></div></div>
+<div data-atom class="rescard sp-1"><div class="vres"><span class="ico">&#128250;</span><span class="lbl">Video resource</span><a href="https://pub-0edccec5d5bd419782ba389c59faecac.r2.dev/videos/Grade3EnglishLetterLetter.mp4">Letter</a><span class="vwhy">Shows how an invitation is laid out.</span></div></div>
 <div data-atom class="rescard pc pc-a sp-1"><div class="rkw"><span class="ico">&#128273;</span><span class="lbl">Key words</span><div class="kwtab" style="grid-template-columns:minmax(min(45%, 126.68px), min(45%, 126.68px)) minmax(0, 1fr)"><div class="kr"><b>invitation</b><span>A short written note that asks people to come to an event, telling them who, what, where and when.</span></div></div></div></div>
 <div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 126.68px), min(45%, 126.68px)) minmax(0, 1fr)"><div class="kr"><b>RSVP</b><span>A short way of asking the guest to tell the host whether they are coming, usually by a phone number or date.</span></div></div></div></div>
 <div data-atom class="rescard pc pc-z sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 126.68px), min(45%, 126.68px)) minmax(0, 1fr)"><div class="kr"><b>venue</b><span>The exact place where an event will happen.</span></div></div></div></div>
@@ -1376,18 +1393,18 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
     <span class="badge">D</span><span class="nm">Explanation</span>
     <span class="mins">8 min</span><span class="mv">I Do</span></div>
-<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Say: “Watch me plan Zainab's Sports Day invitation, one field at a time. WHAT is it? Sports Day. So my Title is 'Falcons' Field Day'. WHEN? I choose Saturday, 14th. WHAT time? 9 to 11 am.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">WHERE? Our own school ground — that's my Venue. HOW do guests reply? RSVP: tell Miss Sana by Thursday.”</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Fill each field on the board card outline as you say it, one at a time, never all six at once.</span></div></div></div><div class="foot"><div class="fl">Grade 3 English &middot; Ch.6 · Game On! &middot; pp. 73</div><div class="fr">page 2 of 5</div></div>
+<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Say: “Watch me plan Zainab's Sports Day invitation, one field at a time. WHO is invited? Our parents, so I write 'Dear Parents' at the top. WHAT is it? Sports Day. So my Title is 'Falcons' Field Day'. WHEN? I choose Saturday, 14th. WHEN does it start and end? 9 to 11 am.</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">WHERE? Our own school ground — that's my Venue. HOW do guests reply? RSVP: tell Miss Sana by Thursday.”</span></div></div></div><div class="foot"><div class="fl">Grade 3 English &middot; Ch.6 · Game On! &middot; pp. 73</div><div class="fr">page 2 of 5</div></div>
     </div></div>
 <div class="page" id="t3" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Connect and Create: Invitation Inspiration + Who/What/Where</span><span class="cc">&middot; continued</span></div><div class="bar s-d cont" data-sec="development">
-    <span class="badge">D</span><span class="nm">Explanation &middot; continued</span><span class="mv">I Do</span></div><div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I do NOT write the whole card at once — I answer WHO, WHAT, WHERE, WHEN one field at a time, and each answer becomes one line on the card.</span></div></div><div class="cfu"><span class="cl">Ask this</span>Ask: “Why does the Venue field need to be an EXACT place, not just 'somewhere fun'?” A correct answer: a guest cannot find an event without an exact place, so a vague venue means the invitation has failed its one job, telling people where to go.</div></div>
+    <span class="badge">D</span><span class="nm">Explanation &middot; continued</span><span class="mv">I Do</span></div><div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Fill each field on the board card outline as you say it, one at a time, never all six at once.</span></div></div></div>
+<div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I do NOT write the whole card at once — I answer WHO, WHAT, WHERE, WHEN one field at a time, and each answer becomes one line on the card.</span></div></div><div class="cfu"><span class="cl">Ask this</span>Ask: “Why does the Venue field need to be an EXACT place, not just 'somewhere fun'?” A correct answer: a guest cannot find an event without an exact place, so a vague venue means the invitation has failed its one job, telling people where to go.</div></div>
 <div data-atom id="v9-we" class="bar s-we sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">We Do</span>
-    <span class="mins">13 min</span></div>
+    <span class="mins">11 min</span></div>
 <div data-atom class="blk sp-2"><p>Halfway check · minute 14. By now the class should be starting WE DO.</p></div>
-<div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>Choosing an occasion aloud, used during We-Do: each pupil chooses a DIFFERENT occasion from Sports Day, Eid Milan or the picnic (e.g. a birthday, a school concert), writes the Title and Date fields in the copy, then drafts one Special Note line; called-on pupils say their occasion and Title to the class before the teacher checks.</li></ul><div class="scr"><div class="tn hd"><span class="tx">Teacher</span><div class="rp">Class says</div></div><div class="tn k-do"><span class="tx">Say: “Now let's plan an invitation TOGETHER, for our class picnic to Fatima Jinnah Park.</span></div></div></div>
+<div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>Choosing an occasion aloud, used during We-Do: each pupil chooses a DIFFERENT occasion from Sports Day, Eid Milan or the picnic (e.g. a birthday, a school concert), writes the occasion and Title in the copy; called-on pupils say their occasion and Title to the class before the teacher checks.</li></ul><div class="scr"><div class="tn hd"><span class="tx">Teacher</span><div class="rp">Class says</div></div><div class="tn k-do"><span class="tx">Say: “Now let's plan an invitation TOGETHER, for our class picnic to Fatima Jinnah Park.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">What should our Title be?”</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Take suggestions; co-fill the board card: Title 'Picnic Under the Pines', Date the next Friday, Time 8 am to 1 pm, Venue Fatima Jinnah Park, RSVP tell your class monitor Ayesha by Wednesday, Special Note 'bring your own water bottle'.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Ask the class to choral-read the finished card back, field by field.</span></div></div></div>
@@ -1399,9 +1416,9 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
       <div class="contstrip"><span class="ct">Connect and Create: Invitation Inspiration + Who/What/Where</span><span class="cc">&middot; continued</span></div><div data-atom id="v9-you" class="bar s-a sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">You Do</span>
     <span class="mins">12 min</span></div>
-<div data-atom class="blk sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><div class="lbl g">Set the task going</div><ul class="kp"><li>First ask the class: “Has your family ever hosted or attended a real event with an invitation — a wedding, a graduation, an Eid gathering?</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>What was on it? When I call your name, tell the class.”</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>(Expected answers: “My phupo's wedding card had the date and a map to the hall”; “My brother's graduation invite had the time and a dress-code note.”) Then say: “Now open your notebook or fold your paper into a card.</li></ul></div>
+<div data-atom class="blk sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><div class="lbl g">Set the task going</div><ul class="kp"><li>First play the p.74 Who, What, Where Game for 3 minutes, from the desks: throw a paper ball to a pupil and ask a who, what, where, when, why or how question about the cricket tournament; that pupil answers, then asks the next pupil a new question and throws the ball on.</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Questions to start with: “WHO is invited?” “WHAT is the event?” “WHERE is it?” “WHEN does it start?”</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Then say: “Now open your notebook or fold your paper into a card.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Design your OWN invitation for our class cricket tournament at Taleemabad Ground, page 73 — fill in every field: Title, Date, Time, RSVP, Special Note, and What to bring on the back.”</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>After 6 minutes, say: “Read Pinky's Tips on page 73 and add ONE decoration idea to your card if you have time.”</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Say: “Your Title, date and details can be anything YOU choose — only the Venue (Taleemabad Ground) is fixed by the book.”</li></ul></div>
@@ -1417,7 +1434,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">A short list of what guests bring, in the style of the lesson's own notes, e.g. 'bring your own water bottle'. Any sensible items for a cricket tournament are correct.</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-z sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">3.</span>
-            <span class="q">Add one decoration idea to your card front, using one of Pinky's Tips (p.73).</span>
+            <span class="q">On your card front, draw a cricket picture (bats, balls, stumps or players, p.73) and add one decoration idea from Pinky's Tips.</span>
             
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">One idea from Pinky's Tips (p.73): use vibrant colours, add little cricket stickers or doodles, or use glitter or ribbons.</span></div></div></div></div><div class="foot"><div class="fl">Grade 3 English &middot; Ch.6 · Game On! &middot; pp. 73</div><div class="fr">page 4 of 5</div></div>
@@ -1425,11 +1442,11 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div class="page" id="t5" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Connect and Create: Invitation Inspiration + Who/What/Where</span><span class="cc">&middot; continued</span></div><div class="bar s-a cont" data-sec="activity">
     <span class="badge">A</span><span class="nm">You Do &middot; continued</span></div><div data-atom class="blk sp-3"><div class="lbl g">Differentiation</div><div class="grid3"><div class="card"><span class="lbl">If stuck</span><p>Give a fill-in-the-blank card frame with only THREE fields required instead of six: Title: ___ ; Date: ___ ; RSVP: ___ — Venue stays pre-filled as Taleemabad Ground, and Time/Special Note/What-to-bring are optional bonus fields for this attempt.</p></div></div></div>
-<div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">If they finish early</span><p>Bilal (or any confident student) designs a SECOND invitation for a different occasion (e.g. a class concert), using all six fields plus a rhyming Title (like 'Falcons' Field Day'), then explains in one sentence which occasion was harder to plan for and why.</p></div></div>
+<div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">If they finish early</span><p>Bilal (or any confident student) designs a SECOND invitation for a different occasion (e.g. a class concert), using all six fields plus a catchy Title (like 'Falcons' Field Day'), then explains in one sentence which occasion was harder to plan for and why.</p></div></div>
 <div data-atom id="v9-check" class="bar s-c sp-4" data-sec="conclusion">
     <span class="badge">C</span><span class="nm">Check</span>
-    <span class="mins">1 min</span></div>
-<div data-atom class="blk exit sp-2"><div class="lbl">Exit ticket</div><div class="it"><span>1.</span><span>Before you write: thumbs up if you think you will get it right, thumbs down if you are not sure.<br>Design a MINI invitation (just three lines) for our school's Book Fair: Title, Date, and one Special Note.<br>Before collecting, read the success criteria aloud: “You are right if your mini invitation has a Title naming the Book Fair, a Date and one Special Note: three lines, three different fields.” <span class="a">&rarr; Correct if the invitation has a Title naming the Book Fair, a Date, and one Special Note: three lines, three different fields.</span></span></div></div>
+    <span class="mins">3 min</span></div>
+<div data-atom class="blk exit sp-2"><div class="lbl">Exit ticket</div><div class="it"><span>1.</span><span>Before you write: thumbs up if you think you will get it right, thumbs down if you are not sure.<br>Design a MINI invitation (just three lines) for our school's Book Fair: Title, Date, and a Venue.<br>Before collecting, read the success criteria aloud: “You are right if your mini invitation has a Title naming the Book Fair, a Date, and a Venue: three lines, three different fields.” <span class="a">&rarr; Correct if the invitation has a Title naming the Book Fair, a Date, and a Venue: three lines, three different fields.</span></span></div></div>
 <div data-atom id="v9-hw" class="bar s-h sp-4" data-sec="homework">
     <span class="badge">H</span><span class="nm">Homework</span>
     </div>
