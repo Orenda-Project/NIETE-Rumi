@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1402,7 +1419,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="blk exq sp-2"><span class="mvt">I Do</span>
       <span class="tag">Worked example</span>
       
-      <ol><li>A different instance: create an expression for the product of a number n and 5 — no story, just an instruction, like the book's own exercise 1. 'Product' is one of the action words for MULTIPLICATION (along with times, multiplied by, doubled). Since we do not know the value of n, we simply write the multiplication using the letter: n x 5. There is no equals sign and nothing to solve — this is an EXPRESSION, showing the relationship between n and 5.</li></ol>
+      <ol><li>The book's exercise 1 on p.136: create an expression for the product of a number n and 5 — no story, just an instruction. 'Product' is one of the action words for MULTIPLICATION (along with times, multiplied by, doubled). Since we do not know the value of n, we simply write the multiplication using the letter: n x 5. There is no equals sign and nothing to solve — this is an EXPRESSION, showing the relationship between n and 5.</li></ol>
       <div class="cfu"><span class="cl">Ask this</span>Ask: “How do you know 2 + L = 4 is an equation with a solvable unknown?” Look for: it has an equals sign, and one number, 2, makes both sides match; with no equals sign it would only be an expression.</div></div>
 <figure data-atom class="dg sp-3" style="--fig-h:107px"><div class="ftop">
           <span class="ftag">Flow</span>
@@ -1410,9 +1427,9 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
         </div><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 151.8" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="12" aria-label="Worked: the product of n and 5" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="520" height="151.8" fill="#FFFFFF"/><text x="260" y="15.3" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">Worked: the product of n and 5</text><text x="260" y="142.35" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="var(--mut, #6D6D6D)">Product means multiply. No equals sign, so it is an expression.</text><g transform="translate(0,31.45)"><line x1="130.5" y1="44.83" x2="176.85" y2="44.83" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="184.5,44.83 175.5,47.83 175.5,41.83" fill="var(--navy, #0B2545)"/><text x="157.5" y="33.83" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="var(--mut, #6D6D6D)">multiply</text><line x1="309.5" y1="44.83" x2="355.85" y2="44.83" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="363.5,44.83 354.5,47.83 354.5,41.83" fill="var(--navy, #0B2545)"/><text x="336.5" y="33.83" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="var(--mut, #6D6D6D)">so</text><rect x="28.5" y="4" width="98" height="81.65" rx="7" fill="#FFFFFF" stroke="var(--navy, #0B2545)" stroke-width="1.7"/><text x="77.5" y="24.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">n and 5</text><text x="77.5" y="48.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">the product</text><rect x="188.5" y="4" width="117" height="81.65" rx="7" fill="#FFFFFF" stroke="var(--amber, #F2A20C)" stroke-width="1.7"/><text x="247" y="24.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--amber, #F2A20C)">n x 5</text><text x="247" y="48.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">EXPRESSION</text><rect x="367.5" y="4" width="124" height="81.65" rx="7" fill="#FFFFFF" stroke="var(--leaf, #1F7A4D)" stroke-width="1.7"/><text x="429.5" y="24.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--leaf, #1F7A4D)">Solve?</text><text x="429.5" y="48.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">no equals sign</text><text x="429.5" y="69.41" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">nothing to solve</text></g></svg></figure>
 <div data-atom id="v9-we" class="bar s-we sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">We Do</span>
-    <span class="mins">13 min</span></div>
-<div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>Pair-check: Partner A reads a situation and names the operation from its action word; Partner B chooses a letter for the unknown and writes the expression.</li><li>circulate — listen for a pair writing an equals sign where none belongs, or choosing the wrong operation from the action word.</li></ul><div class="scr"><div class="tn hd"><span class="tx">Teacher</span><div class="rp">Class says</div></div><div class="tn k-do"><span class="tx">Guided Practice: Zainab leads the class through a NEW instance — Bunty's marbles, writing the expression for what remains after giving 3 away.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Zainab says: Bunty has some marbles — we don't know how many, so we use the letter m.</span></div></div></div>
+    <span class="mins">10 min</span></div>
+<div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>Pair-check: Partner A reads a situation and names the operation from its action word; Partner B chooses a letter for the unknown and writes the expression. Situations: Ali has p pencils and buys 2 more (p + 2); 4 boxes hold b balls each (4 x b); 20 sweets are shared equally among c children (20/c).</li><li>circulate — listen for a pair writing an equals sign where none belongs, or choosing the wrong operation from the action word.</li></ul><div class="scr"><div class="tn hd"><span class="tx">Teacher</span><div class="rp">Class says</div></div><div class="tn k-do"><span class="tx">Guided Practice: Lead the class through the book's example 2 on p.136 — Bunty's marbles, writing the expression for what remains after giving 3 away.</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Bunty has some marbles — we don't know how many, so we use the letter m.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">She gives away 3 marbles.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Giving away means we SUBTRACT, so the expression is m minus 3, written m - 3.</span></div></div></div><div class="foot"><div class="fl">Grade 4 Math &middot; Ch.7 · Pattern Party in Pattern Palace &middot; pp. 135</div><div class="fr">page 3 of 5</div></div>
     </div></div>
@@ -1432,10 +1449,10 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="mins">12 min</span></div>
 <div data-atom class="blk pr pc pc-a sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><span class="tag">YOU DO · pupils work alone</span>
           <div class="items"><div class="it"><div class="qr"><span class="n">1.</span>
-            <span class="q">Babloo wants to share s stickers equally among his 5 friends. Write an expression for how many stickers each friend gets.</span>
+            <span class="q">Ayesha shares t toffees equally among her 4 friends. Write an expression for how many toffees each friend gets.</span>
             
             </div>
-            <div class="arow"><span class="al">Answer</span><span class="a">'Shared equally among' signals division. Let s stand for the total stickers. Expression: s divided by 5, written s/5.</span></div></div></div></div>
+            <div class="arow"><span class="al">Answer</span><span class="a">'Shared equally among' signals division. Let t stand for the total toffees. Expression: t divided by 4, written t/4.</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">2.</span>
             <span class="q">Zainab has r rupees. She earns 4 more. Write an expression for her total rupees.</span>
             
@@ -1447,16 +1464,16 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">'Product' signals multiplication. Expression: k x 3.</span></div></div></div></div>
 <div data-atom class="blk askb sp-2"><span class="mvt you">You Do</span><div class="lbl">Ask this</div>
-           <div class="q">Ask two pupils: “How do you know s/5 is an expression and not an equation?”</div>
+           <div class="q">Ask two pupils: “How do you know t/4 is an expression and not an equation?”</div>
            <div class="lf"><b>Look for:</b> It has no equals sign, and we are not told what s is, so there is nothing to solve yet.</div></div>
 <div data-atom class="blk sp-3"><div class="lbl g">Differentiation</div><div class="grid3"><div class="card"><span class="lbl">If stuck</span><p>Drop to naming the operation FIRST, with the letter already given: show 'm - 3' and ask only 'is this add, subtract, multiply or divide, and how do you know from the minus sign?' before asking the child to build an expression from words alone.</p></div></div></div><div class="foot"><div class="fl">Grade 4 Math &middot; Ch.7 · Pattern Party in Pattern Palace &middot; pp. 135</div><div class="fr">page 4 of 5</div></div>
     </div></div>
 <div class="page" id="t5" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Number sentences &amp; writing expressions with unknowns</span><span class="cc">&middot; continued</span></div><div class="bar s-a cont" data-sec="activity">
-    <span class="badge">A</span><span class="nm">You Do &middot; continued</span></div><div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">If they finish early</span><ul class="kp"><li>Ahmed writes a full EQUATION (not just an expression) for a new lassi-style problem: Bilal drinks 4 glasses and an unknown number more equals Fatima's 2 glasses plus her sister's 5 glasses.</li><li>Write the equation and solve for the unknown.</li></ul></div></div>
+    <span class="badge">A</span><span class="nm">You Do &middot; continued</span></div><div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">If they finish early</span><ul class="kp"><li>Write a full EQUATION (not just an expression) for a new lassi-style problem: Bilal drinks 4 glasses and an unknown number more equals Fatima's 2 glasses plus her sister's 5 glasses.</li><li>Write the equation and solve for the unknown. (Answer: 4 + n = 2 + 5 = 7, so n = 3.)</li></ul></div></div>
 <div data-atom id="v9-check" class="bar s-c sp-4" data-sec="conclusion">
     <span class="badge">C</span><span class="nm">Check</span>
-    <span class="mins">1 min</span></div>
+    <span class="mins">4 min</span></div>
 <div data-atom class="blk exit sp-2"><div class="lbl">Exit ticket</div><div class="it"><span>1.</span><span>Thumbs up or down first: will you get it right?<br>Fatima's family shares juice: Fatima drinks 3 glasses and her brother drinks an unknown number, J. Together they equal what their parents drank: 2 glasses plus 4 glasses.<br>Write the equation and solve for J.<br>Before collecting, read the success criteria aloud: “You are right if you write 3 + J = 2 + 4, say the right side is 6, and solve J = 3.” <span class="a">&rarr; Correct if the student writes 3 + J = 2 + 4, correctly finds the right side equals 6, and solves J = 3.</span></span></div></div>
 <div data-atom class="blk reteach sp-2"><div class="lbl">Re-teach rule</div><div class="t">Mastery: 3 of 3 You-Do items right. If not, re-do m - 3 with the action word. Can-do: I can write an expression and an equation.</div></div>
 <div data-atom id="v9-hw" class="bar s-h sp-4" data-sec="homework">
