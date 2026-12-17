@@ -1,2 +1,3 @@
 {"ts":"2026-12-17T08:29:47Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"4df82b283ad6","branch":"bd-764qsf-main","user":"Amena Ahmed"}
 {"ts":"2026-12-17T08:29:47Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"4df82b283ad6","branch":"bd-764qsf-main","user":"Amena Ahmed"}
+{"ts":"2026-12-17T08:30:21Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.14.0 in: impact.py none_needed_policy.py hook_notes.py select_e2e.py spec_sync.py spec_quality.py stale_text.py data_writes.py validate_specs.py tenan","sha":"4df82b283ad6","branch":"bd-764qsf-main","user":"Amena Ahmed"}
