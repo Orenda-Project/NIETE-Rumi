@@ -1329,6 +1329,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset -8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 
 /* ── mixed-script prose under RTL (the 2026-09 audit, class D3) ──────────────
    Each prose run follows ITS OWN first strong character
@@ -1389,18 +1406,18 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
       <div data-atom class="hero sp-0">
     <div class="h-col">
       <div class="h-top">
-        <div class="kicker">جماعت ۴ &middot; اردو</div>
-        <div class="h-loc">صفحہ ⁦۶۵⁩ &middot; <b>۴۰ منٹ</b></div>
+        <div class="kicker">جماعت ۴ | اردو</div>
+        <div class="h-loc">صفحہ ⁦۶۵-۶۷⁩ | <b>۴۰ منٹ</b></div>
       </div>
       <div class="h-title">بلند خوانی — نظام شمسی کا متن (بشمول ڈیجیٹل مطالعہ)</div>
     </div>
     <div class="h-meta">
-      <div>باب ۸ · نظام شمسی</div>
+      <div>باب ۸ | نظام شمسی</div>
       
     </div>
   </div>
 <div data-atom class="drail sp-2"><span class="d done">۱</span><span class="d on">۲</span><span class="d">۳</span><span class="d">۴</span><span class="d">۵</span><span class="d">۶</span><span class="d">۷</span></div>
-<div data-atom class="band two sp-2"><div class="jrn"><span class="lbl">اب تک کا سفر</span><div class="t">نئے الفاظ و الفاظ کے جموں — نہ پڑھے جانے والے حروف</div></div><div class="up"><span class="lbl">آگے کیا</span><div class="t">تفہیم — جدول/تصاویر/نقشوں سے نتائج اخذ کرنا</div></div></div>
+<div data-atom class="band two sp-2"><div class="jrn"><span class="lbl">اب تک کا سفر</span><div class="t">نئے الفاظ و الفاظ کے ہجوں — نہ پڑھے جانے والے حروف</div></div><div class="up"><span class="lbl">آگے کیا</span><div class="t">تفہیم — جدول/تصاویر/نقشوں سے نتائج اخذ کرنا</div></div></div>
 <div data-atom class="slo sp-2">
     <div class="lbl">تدریسی مقصد &middot; U-04-OC-12</div>
     <p>بلند خوانی میں روانی کا مطلب صرف تیز پڑھنا نہیں بلکہ درست تلفظ، ہر جملے کے اختتام پر مناسب ٹھہراؤ، اور پڑھے گئے متن کے کلیدی نکات کو سمجھ کر زبانی بیان کرنے کی صلاحیت ہے۔</p>
@@ -1408,7 +1425,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
   </div>
 <div data-atom class="rescard sp-2"><div class="rmat"><span class="lbl">تیاری کیجیے</span><div class="mlist"><span class="mi">چاک</span><span class="mi">بلیک بورڈ</span><span class="mi">اردو کی درسی کتاب صفحہ ⁦۶۵-۶۷⁩ ('متنِ کا سفر — نظام شمسی')</span><span class="mi">ہر طالب علم کے پاس اپنی کتاب کھلی ہوئی</span><span class="mi">(اختیاری — اگر گھر/اسکول میں دستیاب ہو) موبائل یا ٹیب برائے گھریلو مشق</span></div></div></div>
 <div data-atom class="rescard pc pc-a sp-1"><div class="rkw"><span class="ico">&#128273;</span><span class="lbl">کلیدی الفاظ</span><div class="kwtab" style="grid-template-columns:minmax(min(45%, 154.12px), min(45%, 154.12px)) minmax(0, 1fr)"><div class="kr"><b>وَسیع و عَریض</b><span>بہت بڑی اور کھلی جگہ کو 'وَسیع و عَریض' کہتے ہیں — متن میں ہماری دنیا اور کائنات کو بیان کرنے کے لیے استعمال ہوا ہے۔</span></div></div></div></div>
-<div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 154.12px), min(45%, 154.12px)) minmax(0, 1fr)"><div class="kr"><b>آجرام فلکی</b><span>سورج، سیارے، چاند اور ستاروں جیسی تمام خلائی چیزوں کو 'آجرام فلکی' کہا جاتا ہے۔</span></div></div></div></div><div class="foot"><div class="fl">جماعت ۴ اردو &middot; باب ۸ · نظام شمسی &middot; صفحات ⁦۶۵⁩</div><div class="fr">صفحہ ۱ از ۷</div></div>
+<div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 154.12px), min(45%, 154.12px)) minmax(0, 1fr)"><div class="kr"><b>اَجرام فلکی</b><span>سورج، سیارے، چاند اور ستاروں جیسی تمام خلائی چیزوں کو 'اَجرام فلکی' کہا جاتا ہے۔</span></div></div></div></div><div class="foot"><div class="fl">جماعت ۴ اردو | باب ۸ | نظام شمسی | صفحات ⁦۶۵-۶۷⁩</div><div class="fr">صفحہ ۱ از ۷</div></div>
     </div></div>
 <div class="page" id="t2" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">بلند خوانی — نظام شمسی کا متن (بشمول ڈیجیٹل مطالعہ)</span><span class="cc">&middot; جاری ہے</span></div><div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 154.12px), min(45%, 154.12px)) minmax(0, 1fr)"><div class="kr"><b>ثِقلی گرفت</b><span>وہ قوت جو ایک چیز کو دوسری چیز کی طرف کھینچتی ہے، جیسے سورج اپنی کشش سے سیاروں کو اپنی طرف کھینچتا ہے۔</span></div></div></div></div>
@@ -1423,14 +1440,14 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
     <span class="badge">۱</span><span class="nm">تعارف</span>
     <span class="mins">۶ منٹ</span></div>
 <div data-atom class="opn ofirst blk wu sp-2"><div class="lbl g">ابتدائی دہرائی</div><div class="it"><span class="n">۱.</span>
-        <span class="q">آجرام فلکی کا مطلب؟ → ستارے اور سیارے <span class="a">&larr; ستارے اور سیارے</span></span>
+        <span class="q">اَجرام فلکی کا مطلب؟ <span class="a">&larr; سورج، سیارے، چاند اور ستارے</span></span>
         <span class="kind">آج کے سبق کی بنیاد</span></div><div class="it"><span class="n">۲.</span>
-        <span class="q">وَسیع و عَریض کا مطلب؟ → کشادہ، لمبی چوڑی <span class="a">&larr; کشادہ، لمبی چوڑی</span></span>
+        <span class="q">وَسیع و عَریض کا مطلب؟ <span class="a">&larr; کشادہ، لمبی چوڑی</span></span>
         <span class="kind">سابقہ علم</span></div><div class="it"><span class="n">۳.</span>
-        <span class="q">ثِقلی گرفت کا مطلب؟ → وہ قوت جو زمین اور آسمان کو کھینچنے کا عمل کرے <span class="a">&larr; وہ قوت جو زمین اور آسمان کو کھینچنے کا عمل کرے</span></span>
+        <span class="q">ثِقلی گرفت کا مطلب؟ <span class="a">&larr; وہ قوت جو ایک چیز کو دوسری چیز کی طرف کھینچتی ہے</span></span>
         <span class="kind">سابقہ علم</span></div><div class="it"><span class="n">۴.</span>
-        <span class="q">مَقالَہ کا مطلب؟ → علمی و ادبی موضوع پر تفصیلی مضمون <span class="a">&larr; علمی و ادبی موضوع پر تفصیلی مضمون</span></span>
-        <span class="kind">سابقہ علم</span></div></div><div class="foot"><div class="fl">جماعت ۴ اردو &middot; باب ۸ · نظام شمسی &middot; صفحات ⁦۶۵⁩</div><div class="fr">صفحہ ۲ از ۷</div></div>
+        <span class="q">مَقالَہ کا مطلب؟ <span class="a">&larr; علمی و ادبی موضوع پر تفصیلی مضمون</span></span>
+        <span class="kind">سابقہ علم</span></div></div><div class="foot"><div class="fl">جماعت ۴ اردو | باب ۸ | نظام شمسی | صفحات ⁦۶۵-۶۷⁩</div><div class="fr">صفحہ ۲ از ۷</div></div>
     </div></div>
 <div class="page" id="t3" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">بلند خوانی — نظام شمسی کا متن (بشمول ڈیجیٹل مطالعہ)</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-i cont" data-sec="introduction">
@@ -1445,40 +1462,40 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">‖' — دیکھیں میں نے پورا جملہ ایک ہی رفتار سے پڑھا اور نقطے پر رک کر سانس لی۔</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب اگلا جملہ: 'میں نے انٹرنیٹ سے تحقیق کر کے سوسائٹی کے سالانہ رسالے کے لیے ایک مقالہ 'نظام شمسی' لکھا ہے۔</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">‖' — یہاں 'سائنٹیفک سوسائٹی' اور 'مقالہ' جیسے کل سیکھے ہوئے الفاظ آئے، اس لیے میں نے انہیں واضح اور صاف تلفظ سے پڑھا، جلدی نہیں کی۔</span></div></div></div>
-<div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب دیکھیں میں کیسے پورا جملہ روانی سے، بغیر رکے، مگر نقطے پر ٹھہر کر پڑھتی/پڑھتا ہوں۔</span></div></div><div class="cfu"><span class="cl">یہ سوال پوچھیں</span>طالب علم کو یہ سمجھانا ضروری ہے کہ بلند خوانی کا مقصد صرف الفاظ نکالنا نہیں بلکہ متن کو اتنی روانی سے پڑھنا ہے کہ سننے والا اس کا مطلب (جیسے ببلو کون ہے اور اس نے کیا لکھا) فوراً سمجھ جائے — اسی لیے پڑھنے کے بعد ہر بار کلیدی نکتہ زبانی بتانا ضروری ہے۔</div></div><div class="foot"><div class="fl">جماعت ۴ اردو &middot; باب ۸ · نظام شمسی &middot; صفحات ⁦۶۵⁩</div><div class="fr">صفحہ ۳ از ۷</div></div>
+<div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب دیکھیں میں کیسے پورا جملہ روانی سے، بغیر رکے، مگر نقطے پر ٹھہر کر پڑھتی/پڑھتا ہوں۔</span></div></div><div class="cfu"><span class="cl">یہ سوال پوچھیں</span>طالب علم کو یہ سمجھانا ضروری ہے کہ بلند خوانی کا مقصد صرف الفاظ نکالنا نہیں بلکہ متن کو اتنی روانی سے پڑھنا ہے کہ سننے والا اس کا مطلب (جیسے ببلو کون ہے اور اس نے کیا لکھا) فوراً سمجھ جائے — اسی لیے پڑھنے کے بعد ہر بار کلیدی نکتہ زبانی بتانا ضروری ہے۔</div></div><div class="foot"><div class="fl">جماعت ۴ اردو | باب ۸ | نظام شمسی | صفحات ⁦۶۵-۶۷⁩</div><div class="fr">صفحہ ۳ از ۷</div></div>
     </div></div>
 <div class="page" id="t4" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">بلند خوانی — نظام شمسی کا متن (بشمول ڈیجیٹل مطالعہ)</span><span class="cc">&middot; جاری ہے</span></div><div data-atom id="v9-we" class="bar s-we sp-4" data-sec="activity">
     <span class="badge">۳</span><span class="nm">مل کر کریں</span>
-    <span class="mins">۱۲ منٹ</span></div>
-<div data-atom class="blk sp-2"><p>وقفہ جانچ · منٹ ۱۷۔ اس وقت تک جماعت کو مل کر کریں کا آغاز کر دینا چاہیے۔</p></div>
+    <span class="mins">۱۰ منٹ</span></div>
+<div data-atom class="blk sp-2"><p>وقفہ جانچ · منٹ ۱۵۔ اس وقت تک جماعت کو مل کر کریں کا آغاز کر دینا چاہیے۔</p></div>
 <div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">مل کر کریں</span><span class="dct">رہنمائی</span><span class="tag">نیم حل شدہ مثال</span><ul class="setup"><li>جوڑی میں ایک 'قاری' اور ایک 'سننے والا/شمار کرنے والا' — قاری صفحہ ۶۵ کا متن بلند آواز سے پڑھتا ہے، سننے والا تلفظ و ٹھہراؤ پر توجہ دیتا ہے اور تنہا-پڑھائی کے مرحلے میں ایک منٹ میں درست پڑھے گئے الفاظ گنتا ہے، پھر باری بدل جاتی ہے۔</li><li>جوڑیوں کے درمیان گھومتے ہوئے یہ رہنما جملے پوچھیں: 'یہاں کہاں ٹھہرنا چاہیے؟'، 'یہ لفظ دوبارہ صاف پڑھیں'، 'سائنٹیفک سوسائٹی کا لفظ کیسے پڑھا جائے؟'</li><li>— تاکہ تلفظ اور ٹھہراؤ دونوں مکمل ہوں۔</li><li>ایک دوسری جوڑی، مثلاً زینب اور احمد، اسی ڈھانچے پر عمل کریں گے — زینب پہلے قاری بنے گی اور احمد سننے والا/شمار کرنے والا بنے گا، پھر باری بدل جائے گی۔</li></ul><div class="scr"><div class="tn k-do"><span class="tx">استاد پوری جماعت کو بورڈ کا اقتباس پہلے کورس میں دو بار ساتھ ساتھ پڑھواتے ہیں، پھر جوڑیوں میں بٹھا کر پورا صفحہ ۶۵ کا مکمل متن (دونوں پیراگراف) ایک ساتھی 'قاری' اور دوسرا 'ساتھی-سننے والا' بن کر باری باری بلند آواز سے پڑھواتے ہیں جبکہ سننے والا تلفظ اور ٹھہراؤ پر توجہ دیتا ہے۔</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب ہم سب مل کر کورس میں پڑھیں گے، میرے ساتھ ساتھ، ایک ہی رفتار اور ایک ہی لہجے سے: 'میں اپنے اسکول کی سائنٹیفک سوسائٹی کا صدر ہوں...'</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب اپنی جوڑی میں بیٹھیں — ایک ساتھی 'قاری' بنے گا اور صفحہ ۶۵ کا پورا متن بلند آواز سے پڑھے گا، دوسرا 'سننے والا' بنے گا اور دھیان دے گا کہ آیا الفاظ درست تلفظ سے پڑھے گئے اور ہر جملے کے آخر میں ٹھہراؤ ہوا یا نہیں۔</span></div></div></div><div class="foot"><div class="fl">جماعت ۴ اردو &middot; باب ۸ · نظام شمسی &middot; صفحات ⁦۶۵⁩</div><div class="fr">صفحہ ۴ از ۷</div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اب اپنی جوڑی میں بیٹھیں — ایک ساتھی 'قاری' بنے گا اور صفحہ ۶۵ کا پورا متن بلند آواز سے پڑھے گا، دوسرا 'سننے والا' بنے گا اور دھیان دے گا کہ آیا الفاظ درست تلفظ سے پڑھے گئے اور ہر جملے کے آخر میں ٹھہراؤ ہوا یا نہیں۔</span></div></div></div><div class="foot"><div class="fl">جماعت ۴ اردو | باب ۸ | نظام شمسی | صفحات ⁦۶۵-۶۷⁩</div><div class="fr">صفحہ ۴ از ۷</div></div>
     </div></div>
 <div class="page" id="t5" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">بلند خوانی — نظام شمسی کا متن (بشمول ڈیجیٹل مطالعہ)</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-we cont" data-sec="activity">
     <span class="badge">۳</span><span class="nm">مل کر کریں &middot; جاری ہے</span></div><div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اگر کوئی لفظ غلط پڑھا جائے تو سننے والا نرمی سے دہرا کر دکھائے، پھر باری بدل جائے۔</span></div></div></div>
-<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">قاری (مثال کے طور پر بلال): 'میں اب متن پڑھتا ہوں، آپ ایک منٹ کا ٹائمر لگائیں اور سنیں کہ کوئی لفظ غلط پڑھوں تو بتائیں۔'</span></div></div></div>
+<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-frame"><span class="tx">قاری (مثال کے طور پر بلال): 'میں اب متن پڑھتا ہوں، استاد کے 'رُکیں' کہنے تک سنیں کہ کوئی لفظ غلط پڑھوں تو بتائیں۔'</span></div></div></div>
 <div data-atom id="v9-you" class="bar s-a sp-4" data-sec="activity">
     <span class="badge">۳</span><span class="nm">خود کریں</span>
     <span class="mins">۱۲ منٹ</span></div>
-<div data-atom class="blk sp-2"><span class="mvt you">خود کریں</span><span class="dct">خود کام</span><div class="lbl g">کام کا آغاز کریں</div><ul class="kp"><li>ہر طالب علم اپنی جوڑی کے ساتھی کے سامنے صفحہ ۶۵ کا پورا متن خود تنہا بلند آواز سے پڑھتا ہے جبکہ ساتھی ایک منٹ کے وقفے سے گھڑی/موبائل ٹائمر دیکھتا ہے اور گنتا ہے کہ کتنے الفاظ درست تلفظ سے پڑھے گئے؛ اس کے بعد استاد پہلے پاز-باکس کا سوال زبانی پوچھتے ہیں تاکہ طالب علم متن کے کلیدی نکات بیان کرے۔ کہیے: “اب باری باری خود صفحہ ۶۵ کا پورا متن بلند آواز سے، درست تلفظ کے ساتھ پڑھیں۔ آپ کا ساتھی ایک منٹ تک ٹائمر دیکھے گا اور گنے گا کہ آپ نے کتنے الفاظ درست پڑھے۔</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>پڑھنے کے بعد میں پوچھوں گی/گا: 'بچو، بتائیں کہ ببلو اسکول میں طالبِ علم کے علاوہ اور کیا کام کیا ہے، اور اُس نے کیا کام کیا ہے؟'۔ متن کی روشنی میں زبانی جواب دیں۔”</li></ul></div>
+<div data-atom class="blk sp-2"><span class="mvt you">خود کریں</span><span class="dct">خود کام</span><div class="lbl g">کام کا آغاز کریں</div><ul class="kp"><li>ہر طالب علم اپنی جوڑی کے ساتھی کے سامنے اگلا، نیا متن (صفحہ ۶۵ کے آخری پیراگراف 'زمین کی کششِ ثقل' سے صفحہ ۶۶ کے آخر تک) خود تنہا بلند آواز سے پڑھتا ہے جبکہ استاد ایک منٹ پر 'شروع' اور 'رُکیں' کہتے ہیں اور ساتھی گنتا ہے کہ کتنے الفاظ درست تلفظ سے پڑھے گئے؛ اس کے بعد استاد صفحہ ۶۶ کے پاز-باکس کا سوال زبانی پوچھتے ہیں تاکہ طالب علم متن کے کلیدی نکات بیان کرے۔ کہیے: “اب باری باری خود نیا متن، صفحہ ۶۵ کے آخری پیراگراف سے صفحہ ۶۶ کے آخر تک، بلند آواز سے، درست تلفظ کے ساتھ پڑھیں۔ میں ایک منٹ پر 'شروع' اور 'رُکیں' کہوں گی/گا اور آپ کا ساتھی گنے گا کہ آپ نے کتنے الفاظ درست پڑھے۔</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>پڑھنے کے بعد میں پوچھوں گی/گا: 'اگر سورج کی کشش نہ ہو، تو اجرام فلکی کا کیا ہو گا؟'۔ متن کی روشنی میں زبانی جواب دیں۔”</li></ul></div>
 <div data-atom class="blk pr pc pc-a sp-2"><span class="mvt you">خود کریں</span><span class="dct">خود کام</span><span class="tag">انفرادی مشق</span>
           <div class="items"><div class="it"><div class="qr"><span class="n">۱.</span>
-            <span class="q">پہلا پاز-باکس (صفحہ ۶۵، سوال ۱): 'بچو، بتائیں کہ ببلو اسکول میں طالبِ علم کے علاوہ اور کیا کام کیا ہے اور اُس نے کیا کام کیا ہے؟'</span>
+            <span class="q">صفحہ ۶۶ کا پاز-باکس، سوال ۱: 'اگر سورج کی کشش نہ ہو، تو اجرام فلکی کا کیا ہو گا؟'</span>
             
             </div>
-            <div class="arow"><span class="al">جواب</span><span class="a">ببلو اسکول کی سائنٹیفک سوسائٹی کا صدر ہے (طالبِ علم ہونے کے علاوہ یہ اضافی کام)، اور اس نے انٹرنیٹ سے تحقیق کر کے سوسائٹی کے سالانہ رسالے کے لیے 'نظام شمسی' کے موضوع پر ایک مقالہ لکھا ہے۔</span></div></div></div></div><div class="foot"><div class="fl">جماعت ۴ اردو &middot; باب ۸ · نظام شمسی &middot; صفحات ⁦۶۵⁩</div><div class="fr">صفحہ ۵ از ۷</div></div>
+            <div class="arow"><span class="al">جواب</span><span class="a">وہ سورج کے گرد نہ گھومتے بلکہ ایک سیدھی لکیر میں آگے سفر کرتے رہتے۔ (کتاب یہاں 'خطِ استوا' لکھتی ہے، مگر مطلب سیدھی لکیر ہے۔)</span></div></div></div></div><div class="foot"><div class="fl">جماعت ۴ اردو | باب ۸ | نظام شمسی | صفحات ⁦۶۵-۶۷⁩</div><div class="fr">صفحہ ۵ از ۷</div></div>
     </div></div>
 <div class="page" id="t6" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">بلند خوانی — نظام شمسی کا متن (بشمول ڈیجیٹل مطالعہ)</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-a cont" data-sec="activity">
     <span class="badge">۳</span><span class="nm">خود کریں &middot; جاری ہے</span></div><div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">۲.</span>
-            <span class="q">پہلا پاز-باکس (صفحہ ۶۵، سوال ۲): ''نظام شمسی' کے بارے میں ببلو کی تحقیق کیسے مفید ہو سکتی ہے؟'</span>
+            <span class="q">صفحہ ۶۶ کا پاز-باکس، سوال ۲: 'توازن کا اصول سیّاروں کو اپنے مدار میں کیسے رکھتا ہے؟'</span>
             
             </div>
-            <div class="arow"><span class="al">جواب</span><span class="a">(نمونہ جواب): 'ببلو کی تحقیق دوسرے طلبہ کو نظام شمسی، سیاروں اور کششِ ثقل کے بارے میں آسان زبان میں معلومات دیتی ہے، جس سے وہ خود بھی خلا اور سائنس میں دلچسپی لے سکتے ہیں اور مزید سوالات پوچھ سکتے ہیں۔'</span></div></div></div></div>
+            <div class="arow"><span class="al">جواب</span><span class="a">سیارے کی اپنی تیز رفتار اور سورج کی کشش کے درمیان خاص توازن: رفتار انہیں سورج سے ٹکرانے سے بچاتی ہے اور کشش انہیں دور جانے نہیں دیتی، اس لیے وہ مدار میں گردش کرتے رہتے ہیں۔</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">۳.</span>
             <span class="q">دوسرا پاز-باکس (صفحہ ۶۵، سوال ۱): 'کائنات کے بارے میں ہماری زمین کی کیا حیثیت ہے؟'</span>
             
@@ -1488,23 +1505,23 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
             <span class="q">دوسرا پاز-باکس (صفحہ ۶۵، سوال ۲): 'نظام شمسی میں کون کون سے اہم اجرام فلکی شامل ہیں؟'</span>
             
             </div>
-            <div class="arow"><span class="al">جواب</span><span class="a">سورج، آٹھ سیارے، ان سیاروں کے چاند، اور دیگر چھوٹے آجرام فلکی — یہ سب بِالواسطہ یا بِلا واسطہ طور پر سورج کی ثقلی گرفت میں ہیں۔</span></div></div></div></div>
+            <div class="arow"><span class="al">جواب</span><span class="a">سورج، آٹھ سیارے، ان سیاروں کے چاند، اور دیگر چھوٹے اَجرام فلکی — یہ سب بِالواسطہ یا بِلا واسطہ طور پر سورج کی ثقلی گرفت میں ہیں۔</span></div></div></div></div>
 <div data-atom class="blk sp-3"><div class="lbl g">انفرادی فرق کے مطابق</div><div class="grid3"><div class="card"><span class="lbl">اگر بچے اٹک جائیں</span><ul class="kp"><li>'ٹھہراؤ نشان سہارا': کمزور طالب علم کی کتاب کے صفحہ ۶۵ پر ہر جملے کے اختتام پر پنسل سے ہلکا سا نشان (‖) بنا دیا جائے تاکہ طالب علم کو معلوم ہو کہ یہاں رکنا ہے۔</li><li>استاد پہلا پیراگراف طالب علم کے ساتھ مل کر لفظ-بہ-لفظ پڑھیں — استاد ایک جملہ پڑھے، طالب علم فوراً وہی جملہ دہرائے — پھر آہستہ آہستہ طالب علم کو تنہا پڑھنے دیں۔</li></ul></div></div></div>
-<div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">اگر جلد فارغ ہو جائیں</span><p>روانی حاصل کر چکے طلبہ صفحہ ۶۶ کا 'ہماری دنیا بہت وَسیع و عَریض ہے' والا پورا پیراگراف بھی شامل کر کے، بغیر رکے، درست تلفظ کے ساتھ پڑھیں اور اپنے ساتھی کو دوسرے پاز-باکس کا سوال بھی زبانی مکمل جملے میں جواب دے کر سنائیں؛ ساتھی ان کے ایک منٹ میں درست پڑھے گئے الفاظ کی گنتی دوبارہ کر کے پہلے سے موازنہ کرے۔</p></div></div><div class="foot"><div class="fl">جماعت ۴ اردو &middot; باب ۸ · نظام شمسی &middot; صفحات ⁦۶۵⁩</div><div class="fr">صفحہ ۶ از ۷</div></div>
+<div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">اگر جلد فارغ ہو جائیں</span><p>روانی حاصل کر چکے طلبہ صفحہ ۶۷ کا پورا متن بھی، بغیر رکے، درست تلفظ کے ساتھ پڑھیں اور اپنے ساتھی کو صفحہ ۶۷ کے پاز-باکس کا پہلا سوال بھی زبانی مکمل جملے میں جواب دے کر سنائیں؛ ساتھی ان کے ایک منٹ میں درست پڑھے گئے الفاظ کی گنتی دوبارہ کر کے پہلے سے موازنہ کرے۔</p></div></div><div class="foot"><div class="fl">جماعت ۴ اردو | باب ۸ | نظام شمسی | صفحات ⁦۶۵-۶۷⁩</div><div class="fr">صفحہ ۶ از ۷</div></div>
     </div></div>
 <div class="page" id="t7" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">بلند خوانی — نظام شمسی کا متن (بشمول ڈیجیٹل مطالعہ)</span><span class="cc">&middot; جاری ہے</span></div><div data-atom id="v9-check" class="bar s-c sp-4" data-sec="conclusion">
     <span class="badge">۴</span><span class="nm">اختتام</span>
-    <span class="mins">۱ منٹ</span></div>
-<div data-atom class="blk exit sp-2"><div class="lbl">اختتامی پرچی</div><div class="it"><span>۱.</span><span>استاد صفحہ ۶۶ سے ایک نیا جملہ (کر کے دکھائیں/مل کر کریں/خود کریں میں پریکٹس نہیں ہوا) بورڈ پر لکھتے ہیں: 'سورج کے گرد جو سیّارے گردش کرتے ہیں، فاصلے کے اعتبار سے ان کی ترتیب یہ ہے: عُطارد، زُہرہ، کُرہ‌ ارض، مریخ، مشتری، زُحل، یورینس اور نیپچون۔'<br>ہر طالب علم اسے تنہا، پہلی بار دیکھ کر، بلند آواز سے درست تلفظ کے ساتھ پڑھے اور پھر زبانی بتائے کہ اس جملے کا ایک اہم نکتہ کیا ہے۔ <span class="a">&larr; درست شمار ہوگا اگر طالب علم نیا جملہ بغیر بڑی رکاوٹ کے، درست تلفظ (خصوصاً 'عُطارد'، 'زُہرہ'، 'کُرہ‌ ارض' جیسے سیاروں کے نام) اور مناسب رفتار سے پڑھے، اور زبانی جواب میں بتائے کہ 'سورج کے گرد آٹھ سیارے ایک خاص ترتیب میں گھومتے ہیں، اور عطارد سب سے قریب ہے۔'</span></span></div></div>
+    <span class="mins">۳ منٹ</span></div>
+<div data-atom class="blk exit sp-2"><div class="lbl">اختتامی پرچی</div><div class="it"><span>۱.</span><span>استاد صفحہ ۶۷ سے ایک نیا جملہ (کر کے دکھائیں/مل کر کریں/خود کریں میں پریکٹس نہیں ہوا) بورڈ پر لکھتے ہیں: 'ہماری زمین اس لحاظ سے نہایت انوکھی ہے، اس کا سورج سے فاصلہ بالکل مناسب ہے۔'<br>تین طالب علم باری باری اسے تنہا، پہلی بار دیکھ کر، بلند آواز سے درست تلفظ کے ساتھ پڑھے اور پھر زبانی بتائے کہ اس جملے کا ایک اہم نکتہ کیا ہے۔ <span class="a">&larr; درست شمار ہوگا اگر طالب علم نیا جملہ بغیر بڑی رکاوٹ کے، درست تلفظ (خصوصاً 'نہایت'، 'انوکھی'، 'مناسب') اور مناسب رفتار سے پڑھے، اور زبانی جواب میں بتائے کہ 'زمین کا سورج سے فاصلہ بالکل مناسب ہے، اسی لیے زمین انوکھی ہے۔'</span></span></div></div>
 <div data-atom id="v9-hw" class="bar s-h sp-4" data-sec="homework">
     <span class="badge">۵</span><span class="nm">گھر کا کام</span>
     </div>
-<div data-atom class="blk sp-2"><span class="dct">ہوم ورک</span><div class="lbl g">گھر کا کام</div><ul class="kp"><li>گھر جا کر اپنے کسی گھر والے (امی/ابو/دادا/دادی/بہن بھائی) کو صفحہ ۶۵ کا پورا متن ایک بار بلند آواز سے، درست تلفظ اور روانی کے ساتھ پڑھ کر سنائیں، اور ان سے پوچھیں کہ آیا کوئی لفظ دوبارہ پڑھنے کی ضرورت تھی۔</li></ul></div>
+<div data-atom class="blk sp-2"><span class="dct">ہوم ورک</span><div class="lbl g">گھر کا کام</div><ul class="kp"><li>گھر جا کر اپنے کسی گھر والے (امی/ابو/دادا/دادی/بہن بھائی) کو صفحہ ۶۶ اور ۶۷ کا پورا متن ایک بار بلند آواز سے، درست تلفظ اور روانی کے ساتھ پڑھ کر سنائیں، اور ان سے پوچھیں کہ آیا کوئی لفظ دوبارہ پڑھنے کی ضرورت تھی۔</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>اگر گھر میں موبائل یا ٹیب دستیاب ہو تو وہی متن (یا اسکول کی طرف سے بھیجی گئی تصویر) اسکرین پر دیکھ کر بھی ایک بار پڑھ کر دکھائیں — اسی طرح جیسے ببلو نے انٹرنیٹ سے تحقیق کی تھی۔</li></ul></div>
 <div data-atom class="coach sp-4"><div class="lbl">کوچنگ کارنر</div>
     <p class="ask"><span class="lbl">خود سے پوچھیے</span>مشاہدہ کریں کہ آیا طلبہ 'سائنٹیفک سوسائٹی' اور 'مقالہ' جیسے نئے/مشکل الفاظ پر مناسب رفتار اور صاف تلفظ اپناتے ہیں، یا انہیں دیکھ کر رک جاتے ہیں یا غلط پڑھ جاتے ہیں — نیز آیا طلبہ پڑھنے کے بعد پاز-باکس کے سوال کا جواب مکمل جملے میں زبانی دے پاتے ہیں یا صرف الفاظ دہراتے ہیں۔<br>بلند خوانی کا حقیقی مقصد بامعنی پڑھائی ہے، محض رفتار نہیں۔</p>
-    <p class="offer">۱ اس سبق کی چالیس منٹ تک کی ریکارڈنگ بنائیے &larr; ۲ واٹس ایپ پر نیٹ کو بھیجیے — ⁦0320 6281951⁩ &larr; ۳ اسی دن جواب: کیا اچھا رہا، اور ایک بات جو آزمانی ہے</p></div><div class="foot"><div class="fl">جماعت ۴ اردو &middot; باب ۸ · نظام شمسی &middot; صفحات ⁦۶۵⁩</div><div class="fr">صفحہ ۷ از ۷</div></div>
+    <p class="offer">۱ اس سبق کی چالیس منٹ تک کی ریکارڈنگ بنائیے &larr; ۲ واٹس ایپ پر نیٹ کو بھیجیے — ⁦0320 6281951⁩ &larr; ۳ اسی دن جواب: کیا اچھا رہا، اور ایک بات جو آزمانی ہے</p></div><div class="foot"><div class="fl">جماعت ۴ اردو | باب ۸ | نظام شمسی | صفحات ⁦۶۵-۶۷⁩</div><div class="fr">صفحہ ۷ از ۷</div></div>
     </div></div>
 
 </body>

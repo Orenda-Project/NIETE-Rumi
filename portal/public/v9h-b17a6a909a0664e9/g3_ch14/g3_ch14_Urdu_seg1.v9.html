@@ -1329,6 +1329,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset -8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 
 /* ── mixed-script prose under RTL (the 2026-09 audit, class D3) ──────────────
    Each prose run follows ITS OWN first strong character
@@ -1389,13 +1406,13 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
       <div data-atom class="hero sp-0">
     <div class="h-col">
       <div class="h-top">
-        <div class="kicker">جماعت ۳ &middot; اردو</div>
-        <div class="h-loc">صفحہ ⁦۱۳۶⁩ &middot; <b>۴۰ منٹ</b></div>
+        <div class="kicker">جماعت ۳ | اردو</div>
+        <div class="h-loc">صفحہ ⁦۱۳۶⁩ | <b>۴۰ منٹ</b></div>
       </div>
       <div class="h-title">نئے الفاظ، جملہ سازی اور ارکان سازی</div>
     </div>
     <div class="h-meta">
-      <div>باب ۱۴ · لطائف</div>
+      <div>باب ۱۴ | لطائف</div>
       
     </div>
   </div>
@@ -1419,13 +1436,13 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
         <div class="bb"><span class="bx">ساتوں الفاظ اور معنی کلیدی الفاظ کی جدول کی ترتیب سے لکھیں۔</span></div></div></div></div></div>
 <div data-atom class="blk board pc pc-m sp-0"><div class="bd"><div class="bp"><span class="bn">۲</span>
         <div><div class="bhd">جملہ سازی کی مشق</div>
-        <div class="bb"><span class="bx">یہ الفاظ استعمال کر کے اپنی کاپی میں جملے بنائیں۔</span><span class="bx">نمونہ: احمد نے اپنی دانِش سے مشکل سوال حل کر لیا۔</span></div></div></div></div></div><div class="foot"><div class="fl">جماعت ۳ اردو &middot; باب ۱۴ · لطائف &middot; صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۱ از ۶</div></div>
+        <div class="bb"><span class="bx">یہ الفاظ استعمال کر کے اپنی کاپی میں جملے بنائیں۔</span><span class="bx">نمونہ: احمد نے اپنی دانِش سے مشکل سوال حل کر لیا۔</span></div></div></div></div></div><div class="foot"><div class="fl">جماعت ۳ اردو | باب ۱۴ | لطائف | صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۱ از ۶</div></div>
     </div></div>
 <div class="page" id="t2" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">نئے الفاظ، جملہ سازی اور ارکان سازی</span><span class="cc">&middot; جاری ہے</span></div><div data-atom class="blk board pc pc-z sp-0"><div class="bd"><div class="bp"><span class="bn">۳</span>
         <div><div class="bhd">سرگرمی ۱: چلیں ارکان سازی کریں</div>
-        <div class="bb"><span class="bx">الف۔ گ + رج + دار = گَرَج دار (کتاب کی مثال)</span><span class="bx">ب۔ ___ + ___ = پیسا</span><span class="bx">ج۔ ___ + ___ = سَڑک</span><span class="bx">د۔ ___ + ___ = کھانا</span><span class="bx">ہ۔ ___ + ___ = عَوَرت</span><span class="bx">و۔ ___ + ___ = آدمی</span></div></div></div></div></div>
-<div data-atom class="blk sp-2"><div class="lbl">سبق کے اختتام پر بورڈ</div><figure class="dg" style="--fig-h:347px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 425 324.5" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="14.5" aria-label="سبق ۱۴: لطائف، نئے الفاظ (صفحہ ۱۳۶)" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="425" height="324.5" fill="#FFFFFF"/><foreignObject x="12" y="0" width="401" height="49.3" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:17px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">سبق ۱۴: لطائف، نئے الفاظ (صفحہ ۱۳۶)</div></foreignObject><g transform="translate(0,49.3)"><rect x="220.5" y="3" width="201.5" height="269.2" rx="6" fill="#FCFCFD" stroke="var(--navy, #0B2545)" stroke-width="1.6"/><foreignObject x="232.5" y="14" width="177.5" height="80.03" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">سرگرمی ۱: ارکان سازی</div></foreignObject><foreignObject x="232.5" y="103.03" width="177.5" height="70.33" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">الف۔ گ + رج + دار = گَرَج دار</div></foreignObject><foreignObject x="232.5" y="179.35" width="177.5" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">ب۔ پی + سا = پیسا</div></foreignObject><foreignObject x="232.5" y="223.78" width="177.5" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">ج۔ سَ + ڑَک = سَڑک</div></foreignObject><rect x="3" y="3" width="201.5" height="269.2" rx="6" fill="#FCFCFD" stroke="var(--amber, #F2A20C)" stroke-width="1.6"/><foreignObject x="15" y="14" width="177.5" height="80.03" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--amber, #F2A20C);font-weight:700;overflow:visible;white-space:normal">سرگرمی ۱: باقی قطاریں</div></foreignObject><foreignObject x="15" y="103.03" width="177.5" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">د۔ کھا + نا = کھانا</div></foreignObject><foreignObject x="15" y="147.45" width="177.5" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">ہ۔ عَو + رَت = عَوَرت</div></foreignObject><foreignObject x="15" y="191.88" width="177.5" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">و۔ آد + می = آدمی</div></foreignObject></g></svg></figure></div>
+        <div class="bb"><span class="bx">الف۔ گ + رج + دار = گَرَج دار (کتاب کی مثال)</span><span class="bx">ب۔ ___ + ___ = پیسا</span><span class="bx">ج۔ ___ + ___ = سَڑک</span><span class="bx">د۔ ___ + ___ = کھانا</span><span class="bx">ہ۔ ___ + ___ = عَورَت</span><span class="bx">و۔ ___ + ___ = آدمی</span></div></div></div></div></div>
+<div data-atom class="blk sp-2"><div class="lbl">سبق کے اختتام پر بورڈ</div><figure class="dg" style="--fig-h:347px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 425 324.5" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="14.5" aria-label="سبق ۱۴: لطائف، نئے الفاظ (صفحہ ۱۳۶)" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="425" height="324.5" fill="#FFFFFF"/><foreignObject x="12" y="0" width="401" height="49.3" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:17px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">سبق ۱۴: لطائف، نئے الفاظ (صفحہ ۱۳۶)</div></foreignObject><g transform="translate(0,49.3)"><rect x="220.5" y="3" width="201.5" height="269.2" rx="6" fill="#FCFCFD" stroke="var(--navy, #0B2545)" stroke-width="1.6"/><foreignObject x="232.5" y="14" width="177.5" height="80.03" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">سرگرمی ۱: ارکان سازی</div></foreignObject><foreignObject x="232.5" y="103.03" width="177.5" height="70.33" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">الف۔ گ + رج + دار = گَرَج دار</div></foreignObject><foreignObject x="232.5" y="179.35" width="177.5" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">ب۔ پی + سا = پیسا</div></foreignObject><foreignObject x="232.5" y="223.78" width="177.5" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">ج۔ سَ + ڑَک = سَڑک</div></foreignObject><rect x="3" y="3" width="201.5" height="269.2" rx="6" fill="#FCFCFD" stroke="var(--amber, #F2A20C)" stroke-width="1.6"/><foreignObject x="15" y="14" width="177.5" height="80.03" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--amber, #F2A20C);font-weight:700;overflow:visible;white-space:normal">سرگرمی ۱: باقی قطاریں</div></foreignObject><foreignObject x="15" y="103.03" width="177.5" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">د۔ کھا + نا = کھانا</div></foreignObject><foreignObject x="15" y="147.45" width="177.5" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">ہ۔ عَو + رَت = عَورَت</div></foreignObject><foreignObject x="15" y="191.88" width="177.5" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">و۔ آد + می = آدمی</div></foreignObject></g></svg></figure></div>
 <div data-atom id="v9-open" class="bar s-i sp-4" data-sec="introduction">
     <span class="badge">۱</span><span class="nm">تعارف</span>
     <span class="mins">۶ منٹ</span></div>
@@ -1440,7 +1457,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
         <span class="kind">دہرائی</span></div></div>
 <div data-atom class="opn olast blk hook sp-0"><span class="dct">آغاز</span><div class="lbl">اس سوال سے آغاز کریں</div>
            <div class="q">وارم اپ سبق ۱۳ (نئے الفاظ اور ارکان سازی) سے ہے: چار سوال سب مل کر بولیں؛ تقریباً پوری جماعت ٹھیک بولے تو آگے بڑھیں۔ پھر صفحہ ۱۳۶: 'ہر لفظ اپنے اندر کئی کہانیاں چھپائے بیٹھا ہے۔' پوچھیں: کس نے کوئی چیز چھپا کر رکھی ہے؟ آج کا ہدف: میں نئے لفظ کا معنی بتا کر اس سے اپنا جملہ بنا سکتا/سکتی ہوں۔</div>
-           </div><div class="foot"><div class="fl">جماعت ۳ اردو &middot; باب ۱۴ · لطائف &middot; صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۲ از ۶</div></div>
+           </div><div class="foot"><div class="fl">جماعت ۳ اردو | باب ۱۴ | لطائف | صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۲ از ۶</div></div>
     </div></div>
 <div class="page" id="t3" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">نئے الفاظ، جملہ سازی اور ارکان سازی</span><span class="cc">&middot; جاری ہے</span></div><div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
@@ -1458,8 +1475,8 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
     <span class="badge">۳</span><span class="nm">مل کر کریں</span>
     <span class="mins">۱۰ منٹ</span></div>
 <div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">مل کر کریں</span><span class="dct">رہنمائی</span><span class="tag">نیم حل شدہ مثال</span><ul class="setup"><li>کامیابی کا معیار: جملے میں نیا لفظ اپنے معنی کے مطابق آئے اور جملہ مکمل ہو۔</li></ul><div class="scr"><div class="tn k-say"><span class="tx">کنٹرولڈ پریکٹس: میں جملہ شروع کروں گی، آپ سب مل کر پورا کریں۔ ہاتھ اٹھاؤں تو بولیں، نیچے کروں تو چپ۔</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">'عُقاب آسمان پر بہت ...' (اونچا اڑتا ہے)۔ 'بلال سب سے پہلے چھپ جاتا ہے، بلال بہت ...' (چالاک ہے)۔ 'ماسٹر صاحب کی آواز ...' (گَرَج دار ہے)۔ پھر ایک بچہ اپنا جملہ سنائے؛ سمجھ نہ آئے تو کہیں: 'ذرا آہستہ، دوبارہ بولیں۔'</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اگر کوئی کہے 'عُقاب ایک مچھلی ہے'، تو کہیں: کتاب دیکھیں، عُقاب اونچا اڑنے والا پرندہ ہے۔</span></div></div></div><div class="foot"><div class="fl">جماعت ۳ اردو &middot; باب ۱۴ · لطائف &middot; صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۳ از ۶</div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">'عُقاب آسمان پر بہت ...' (اونچا اڑتا ہے)۔ 'بلال چھپنے کی ایسی جگہ ڈھونڈتا ہے جہاں کوئی نہ ڈھونڈ سکے، بلال بہت ...' (چالاک ہے)۔ 'ماسٹر صاحب کی آواز ...' (گَرَج دار ہے)۔ پھر ایک بچہ اپنا جملہ سنائے؛ سمجھ نہ آئے تو کہیں: 'ذرا آہستہ، دوبارہ بولیں۔'</span></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اگر کوئی کہے 'عُقاب ایک مچھلی ہے'، تو کہیں: کتاب دیکھیں، عُقاب اونچا اڑنے والا پرندہ ہے۔</span></div></div></div><div class="foot"><div class="fl">جماعت ۳ اردو | باب ۱۴ | لطائف | صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۳ از ۶</div></div>
     </div></div>
 <div class="page" id="t4" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">نئے الفاظ، جملہ سازی اور ارکان سازی</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-we cont" data-sec="activity">
@@ -1477,10 +1494,10 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
             </div>
             <div class="arow"><span class="al">جواب</span><span class="a">کھا + نا = کھانا</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">۲.</span>
-            <span class="q">سرگرمی ۱، قطار ہ: ___ + ___ = عَوَرت</span>
+            <span class="q">سرگرمی ۱، قطار ہ: ___ + ___ = عَورَت</span>
             
             </div>
-            <div class="arow"><span class="al">جواب</span><span class="a">عَو + رَت = عَوَرت</span></div></div></div></div>
+            <div class="arow"><span class="al">جواب</span><span class="a">عَو + رَت = عَورَت</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">۳.</span>
             <span class="q">سرگرمی ۱، قطار و: ___ + ___ = آدمی</span>
             
@@ -1497,7 +1514,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
             </div>
             <div class="arow"><span class="al">جواب</span><span class="a">نمونہ: جنگل میں ایک لومَڑ مرغی کے پیچھے بھاگا۔</span></div></div></div></div>
 <div data-atom class="blk sp-3"><div class="lbl g">انفرادی فرق کے مطابق</div><div class="grid3"><div class="card"><span class="lbl">اگر بچے اٹک جائیں</span><ul class="kp"><li>پوشیدَہ کے لیے پنسل چھپائیں، پھر ادھورا جملہ دیں: '___ نے چابی الماری میں پوشیدَہ رکھ دی۔'</li></ul></div></div></div>
-<div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">اگر طریقہ رکاوٹ بنے</span><p>سست لکھنے والا بچہ پہلے جملہ زبانی سنائے، پھر لکھے۔</p></div></div><div class="foot"><div class="fl">جماعت ۳ اردو &middot; باب ۱۴ · لطائف &middot; صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۴ از ۶</div></div>
+<div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">اگر طریقہ رکاوٹ بنے</span><p>سست لکھنے والا بچہ پہلے جملہ زبانی سنائے، پھر لکھے۔</p></div></div><div class="foot"><div class="fl">جماعت ۳ اردو | باب ۱۴ | لطائف | صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۴ از ۶</div></div>
     </div></div>
 <div class="page" id="t5" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">نئے الفاظ، جملہ سازی اور ارکان سازی</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-a cont" data-sec="activity">
@@ -1511,14 +1528,14 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom id="v9-hw" class="bar s-h sp-4" data-sec="homework">
     <span class="badge">۵</span><span class="nm">گھر کا کام</span>
     </div>
-<div data-atom class="blk sp-2"><span class="dct">ہوم ورک</span><div class="lbl g">گھر کا کام</div><ul class="kp"><li>صفحہ ۱۳۶ کی جملہ سازی کی مشق: ساتوں نئے الفاظ سے ایک ایک جملہ کاپی میں لکھیں؛ ہر جملے میں کسی گھر والے کا نام آئے۔</li></ul></div>
+<div data-atom class="blk sp-2"><span class="dct">ہوم ورک</span><div class="lbl g">گھر کا کام</div><ul class="kp"><li>صفحہ ۱۳۶ کی جملہ سازی کی مشق: ساتوں نئے الفاظ سے ایک ایک جملہ کاپی میں لکھیں۔</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>سرگرمی ۱ کی چھ قطاریں (الف تا و) ارکان کے ساتھ صاف لکھ کر لائیں۔</li></ul></div>
 <div data-atom class="coach sp-4"><div class="lbl">کوچنگ کارنر</div><p><span class="lbl">اِس پر نظر رکھیے</span>استاد معنی پہلے عمل سے واضح کرے اور غلط جملے پر سوال پوچھ کر درست کروائے۔</p>
     <p class="ask"><span class="lbl">خود سے پوچھیے</span>کتنے بچوں نے میرے جملے کی نقل کے بجائے اپنا جملہ بنایا؟</p>
     <p class="offer">۱ اس سبق کی چالیس منٹ تک کی ریکارڈنگ بنائیے &larr; ۲ واٹس ایپ پر نیٹ کو بھیجیے — ⁦0320 6281951⁩ &larr; ۳ اسی دن جواب: کیا اچھا رہا، اور ایک بات جو آزمانی ہے</p></div>
 <div data-atom class="mats sp-4">
     <div class="cont">اگلے صفحات معاون مواد ہیں — یہ آپ کی تیاری کے لیے ہیں، کلاس میں پڑھ کر نہ سنائیں۔</div>
-  </div><div class="foot"><div class="fl">جماعت ۳ اردو &middot; باب ۱۴ · لطائف &middot; صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۵ از ۶</div></div>
+  </div><div class="foot"><div class="fl">جماعت ۳ اردو | باب ۱۴ | لطائف | صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۵ از ۶</div></div>
     </div></div>
 <div class="page" id="s1" data-part="support"><div class="pad">
       <div data-atom class="p2head sp-0">
@@ -1528,11 +1545,11 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom class="p2bar sp-2" data-sec="p2-A">
     <span class="badge">الف</span><span class="nm">گھر کے کام کے مکمل جوابات</span><span class="rule"></span></div>
 <div data-atom class="grid2 sp-1"><div class="card mk"><span class="lbl">گھر کا کام ۱</span>
-      <span class="refq">صفحہ ۱۳۶ کی جملہ سازی کی مشق: ساتوں نئے الفاظ سے ایک ایک جملہ کاپی میں لکھیں؛ ہر جملے میں کسی گھر والے کا نام آئے۔</span>
-      <p class="a">نمونہ جملے: پوشیدَہ: امی نے چابی الماری میں پوشیدَہ رکھ دی۔؛ دانِش: احمد نے اپنی دانِش سے مشکل سوال حل کر لیا۔؛ عُقاب: عُقاب آسمان پر بہت اونچا اڑ رہا تھا۔؛ چالاک: بلال چالاک ہے، وہ کھیل میں سب سے پہلے چھپ جاتا ہے۔؛ گَرَج دار: ماسٹر صاحب نے گَرَج دار آواز سے حاضری لی۔؛ شیخی خور: شیخی خور لڑکا ہر وقت اپنی بڑائی کرتا ہے۔؛ لومَڑ: جنگل میں ایک لومَڑ مرغی کے پیچھے بھاگا۔ بچے کا اپنا جملہ درست ہے اگر لفظ معنی کے مطابق آئے۔</p></div></div>
+      <span class="refq">صفحہ ۱۳۶ کی جملہ سازی کی مشق: ساتوں نئے الفاظ سے ایک ایک جملہ کاپی میں لکھیں۔</span>
+      <p class="a">نمونہ جملے: پوشیدَہ: امی نے چابی الماری میں پوشیدَہ رکھ دی۔؛ دانِش: احمد نے اپنی دانِش سے مشکل سوال حل کر لیا۔؛ عُقاب: عُقاب آسمان پر بہت اونچا اڑ رہا تھا۔؛ چالاک: بلال چالاک ہے، وہ کھیل میں چھپنے کی ایسی جگہ ڈھونڈتا ہے جہاں کوئی نہ ڈھونڈ سکے۔؛ گَرَج دار: ماسٹر صاحب نے گَرَج دار آواز سے حاضری لی۔؛ شیخی خور: شیخی خور لڑکا ہر وقت اپنی بڑائی کرتا ہے۔؛ لومَڑ: جنگل میں ایک لومَڑ مرغی کے پیچھے بھاگا۔ بچے کا اپنا جملہ درست ہے اگر لفظ معنی کے مطابق آئے۔</p></div></div>
 <div data-atom class="grid2 sp-2"><div class="card mk"><span class="lbl">گھر کا کام ۲</span>
       <span class="refq">سرگرمی ۱ کی چھ قطاریں (الف تا و) ارکان کے ساتھ صاف لکھ کر لائیں۔</span>
-      <p class="a">الف۔ گ + رج + دار = گَرَج دار؛ ب۔ پی + سا = پیسا؛ ج۔ سَ + ڑَک = سَڑک؛ د۔ کھا + نا = کھانا؛ ہ۔ عَو + رَت = عَوَرت؛ و۔ آد + می = آدمی</p></div></div><div class="foot"><div class="fl">جماعت ۳ اردو &middot; باب ۱۴ · لطائف &middot; صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۶ از ۶</div></div>
+      <p class="a">الف۔ گ + رج + دار = گَرَج دار؛ ب۔ پی + سا = پیسا؛ ج۔ سَ + ڑَک = سَڑک؛ د۔ کھا + نا = کھانا؛ ہ۔ عَو + رَت = عَورَت؛ و۔ آد + می = آدمی</p></div></div><div class="foot"><div class="fl">جماعت ۳ اردو | باب ۱۴ | لطائف | صفحات ⁦۱۳۶⁩</div><div class="fr">صفحہ ۶ از ۶</div></div>
     </div></div>
 </body>
 </html>
