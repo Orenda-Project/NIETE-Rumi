@@ -18,6 +18,7 @@
 const { observeStrings } = require('../../bot/shared/services/observe/observe-strings');
 const Week = require('../../bot/shared/services/observe/coach-week');
 const LpCheck = require('../../bot/shared/services/observe/lp-check');
+const V10 = require('../../bot/shared/services/observe/observe-coach-rubric-v10');
 
 /** The card shows the week from Friday 16:00 for this long, if she neither opens nor closes it. */
 const CARD_DAYS = 3;
@@ -29,6 +30,7 @@ const SQL = {
     SELECT c.id, c.created_at,
            c.analysis_data->'observer_debrief'->>'completed_at' AS feedback_at,
            c.analysis_data->'observer_debrief'->'feedback'->'rubric' AS rubric,
+           c.analysis_data->'observer_debrief'->'feedback'->'rubric_version' AS rubric_version,
            c.analysis_data->'observer_debrief'->'feedback'->'lp_discussion' AS lp,
            c.framework, c.analysis_data->>'framework' AS analysis_framework
     FROM coaching_sessions c
@@ -71,7 +73,7 @@ async function readDebriefs(query, coachId, untilIso) {
     // Queue #255: a FICO 6-12 debrief has no lesson plan discussion to count (one judged before carries one); its 8
     // behaviours count as before.
     .map((r) => ({
-      id: r.id, at: r.feedback_at || r.created_at, rubric: r.rubric,
+      id: r.id, at: r.feedback_at || r.created_at, rubric: r.rubric, version: Number(r.rubric_version) === V10.VERSION ? V10.VERSION : 8,
       lp: LpCheck.isFicoSVisit({ framework: r.framework, analysis_data: { framework: r.analysis_framework } }) ? null : (r.lp || null),
     }))
     .filter((d) => d.at && d.rubric && typeof d.rubric === 'object')
@@ -88,11 +90,14 @@ function splitWeeks(debriefs, monday) {
 }
 
 /** The summary with the words the page needs, in both languages. Pure. */
-function shapeWeek(summary) {
+function shapeWeek(summary, version = 8) {
+  if (version === V10.VERSION) return shapeWeekV10(summary);
   const named = (key) => ({ key, name: both('coach_rubric_names', key) });
   const f = summary.focus;
   return {
     ...summary,
+    version: 8,
+    olderVersionCount: 0,
     focus: f ? {
       ...f,
       name: both('coach_rubric_names', f.key),
@@ -108,6 +113,49 @@ function shapeWeek(summary) {
     keepInMind: summary.keepInMind.map((k) => ({ ...k, ...named(k.key), why: both('coach_rubric_why', k.key) })),
     table: summary.table.map((t) => ({ ...t, ...named(t.key) })),
   };
+}
+
+/**
+ * Queue #498: the ten-behaviour week. Counted on version-10 debriefs alone; the three "New" behaviours show in the table
+ * (flagged) but are never the focus, a strength or a thing to keep in mind; no Coach Training module (its mapping is the
+ * ICT HITL owner's call), so no steps and no training either.
+ */
+function shapeWeekV10(summary) {
+  const named = (key) => ({ key, name: both('coach_v10_names', key) });
+  const f = summary.focus;
+  return {
+    ...summary,
+    version: V10.VERSION,
+    focus: f ? {
+      ...f,
+      name: both('coach_v10_names', f.key),
+      why: both('coach_v10_why', f.key),
+      steps: null,
+      nextName: f.next ? both('coach_v10_names', f.next) : null,
+    } : null,
+    strengths: summary.strengths.map((s) => ({ ...s, ...named(s.key) })),
+    keepInMind: summary.keepInMind.map((k) => ({ ...k, ...named(k.key), why: both('coach_v10_why', k.key) })),
+    table: summary.table.map((t) => ({ ...t, ...named(t.key), group: V10.GROUP_OF[t.key], isNew: V10.NEW_UNCOUNTED.includes(t.key) })),
+    training: null,
+  };
+}
+
+/**
+ * The week's debriefs on ONE version: version 10 when this week holds any, counted on version-10 debriefs alone (the older
+ * ones of the week are only counted, for the grey line); otherwise the eight behaviours on the older debriefs alone.
+ */
+function summarise(monday, debriefs) {
+  const { thisWeek, lastWeek, before } = splitWeeks(debriefs, monday);
+  if (!thisWeek.some((d) => d.version === V10.VERSION)) {
+    const old = (l) => l.filter((d) => d.version !== V10.VERSION);
+    return { version: 8, thisWeek: old(thisWeek), lastWeek: old(lastWeek), before: old(before), summary: Week.summariseWeek({ monday, thisWeek: old(thisWeek), lastWeek: old(lastWeek), before: old(before) }), olderVersionCount: 0 };
+  }
+  const nw = (l) => l.filter((d) => d.version === V10.VERSION);
+  const counted = V10.KEYS.filter((k) => !V10.NEW_UNCOUNTED.includes(k));
+  const summary = Week.summariseWeek({
+    monday, thisWeek: nw(thisWeek), lastWeek: nw(lastWeek), before: nw(before), keys: counted, tableKeys: V10.KEYS, moduleOf: () => null,
+  });
+  return { version: V10.VERSION, thisWeek: nw(thisWeek), lastWeek: nw(lastWeek), summary, olderVersionCount: thisWeek.length - nw(thisWeek).length };
 }
 
 /**
@@ -130,10 +178,13 @@ async function getCoachWeek(query, coachId, monday, now = new Date()) {
   if (monday > Week.latestReadyMonday(now)) return { status: 'not_ready' };
   const b = Week.weekBounds(monday);
   const debriefs = await readDebriefs(query, coachId, new Date(Date.parse(b.toIso) + 86400000).toISOString());
-  const { thisWeek, lastWeek, before } = splitWeeks(debriefs, monday);
+  const s = summarise(monday, debriefs);
   return {
     status: 'ok',
-    week: { ...shapeWeek(Week.summariseWeek({ monday, thisWeek, lastWeek, before })), lessonPlan: lessonPlanWeek(thisWeek, lastWeek) },
+    week: {
+      ...shapeWeek(s.summary, s.version), olderVersionCount: s.olderVersionCount,
+      lessonPlan: lessonPlanWeek(s.thisWeek, s.lastWeek),
+    },
   };
 }
 

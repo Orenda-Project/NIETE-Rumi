@@ -88,6 +88,53 @@ function esc(s) {
 }
 
 /**
+ * The ur/en card draws its symbols as shapes. The card embeds only Lexend and Noto Nastaliq, and the worker's Chromium
+ * has no system font with ★ ☆ ✓ or emoji, so a symbol printed as text came out as an empty box on sandbox. Shapes
+ * need no font. Any symbol or emoji in the words themselves (a label's ✓, the model's 👏) is dropped from the image;
+ * the text card keeps them (a phone has the fonts).
+ */
+const ICON = {
+  star: (on) => `<svg data-star="${on ? 'on' : 'off'}" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.85 5.95 6.55.8-4.8 4.5 1.25 6.5L12 17.15l-5.85 3.2 1.25-6.5-4.8-4.5 6.55-.8z" fill="${on ? '#e0a21b' : '#dfe3ea'}"/></svg>`,
+  tick: (color, size = 14) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l4.5 4.5L19.5 6.5" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  lock: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+};
+
+// Symbols and emoji (arrows, shapes, stars, ticks, dingbats, pictographs, joiners); never Urdu, Arabic or Latin.
+const PICTOGRAPH = /[\u2190-\u2BFF\u{1F000}-\u{1FAFF}\uFE0F\u200D]/gu;
+function stripPictographs(s) {
+  return String(s == null ? '' : s).replace(PICTOGRAPH, '').replace(/[ \t]{2,}/g, ' ').trim();
+}
+
+function starsHtml(m) {
+  return [...Array(m.done).fill(true), ...Array(m.total - m.done).fill(false)].map((on) => ICON.star(on)).join('');
+}
+
+/** The rubric's styles, only on a card that shows it (ur/en): the Swahili card's HTML stays byte-identical. */
+function rubricCss(rtl) {
+  return `.mk{background:#f7f8fb;border-radius:14px;padding:4px 20px 14px;margin:20px 0 4px}
+.mkh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mkh .sec{margin:16px 0 12px}
+.stars{display:inline-flex;align-items:center;gap:2px;font-family:'Lexend',sans-serif;font-size:20px;color:#d99a1e;white-space:nowrap}
+.stars b{margin-inline-start:10px;font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.cell{display:flex;align-items:center;gap:10px;font-size:${rtl ? '14.5px' : '15px'};line-height:${rtl ? '2.2' : '1.6'};color:#2a3040}
+.cell .dot{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.cell.on .dot{background:#e7f3ec;color:#1d7a46}
+.cell.off .dot{border:2px dashed #c4c9d4}
+.cell.off{color:#6a7284}
+.ok{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:${rtl ? '14.5px' : '15px'};color:#1d7a46;font-weight:700;line-height:${rtl ? '2.2' : '1.6'}}
+.miss{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start}
+.miss .mi{flex:none;width:28px;height:28px;border-radius:50%;background:#fdf1e3;color:#b4690e;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:4px}
+.miss .wt{font-size:${rtl ? '16.5px' : '17px'};font-weight:700;color:#7a4a12;line-height:${rtl ? '2.2' : '1.9'}}
+.miss .what{font-size:${rtl ? '15px' : '15.5px'};color:#2a3040;line-height:${rtl ? '2.4' : '2'}}
+.miss .why{font-size:${rtl ? '15px' : '15.5px'};color:#4a4436;line-height:${rtl ? '2.4' : '2'}}
+.miss b,.try .fw b{font-weight:700}
+.try .fw{border-top:1px solid #cfe6d6;margin-top:12px;padding-top:10px}
+.ft .lock{display:inline-flex;align-items:center;gap:6px}
+`;
+}
+
+/**
  * Card HTML — same visual family as the hero report: navy #0c1a4e header,
  * Lexend-ish system stack, soft panels. Rendered by htmlToImage (Playwright)
  * on the SQS worker, exactly like the hero report.
@@ -112,6 +159,12 @@ function buildCoachCardHtml(fb, { lang = 'sw', brand } = {}) {
 
   const t = fb.try || {};
   const A = CARD_ASSETS;
+  // Queue #498: a ten-behaviour debrief draws its own card (four parts, New tags, grey boxes). The eight-behaviour card below is untouched.
+  if (require('./observe-coach-rubric-v10').isV10(fb)) {
+    const V10 = require('./observe-coach-card-v10').view(fb, S);
+    const E10 = (v) => esc(stripPictographs(v));
+    return buildV10CardHtml(fb, V10, { S, P, rtl, A, E: E10, eyebrow, header, urFont: rtl ? `'NastaliqUrdu',` : '' });
+  }
   // bd-63 (operator escalation): the old header hand-drew the smile as an
   // absolutely-positioned SVG at right:36px — in RTL that is exactly where
   // the eyebrow text begins, so the two collided into a garble. And with no
@@ -190,6 +243,49 @@ function buildCoachCardHtml(fb, { lang = 'sw', brand } = {}) {
     <div class="brand"><img src="data:image/png;base64,${A.logoNavy}" alt=""/><span>NIETE</span></div>
     <span class="lock">🔒 ${esc(S.coach_card_closing)}</span>
   </div>
+</div></body></html>`;
+}
+
+/** Queue #498: the ten-behaviour card, same family as above. Words and marks come from observe-coach-card-v10.view. */
+function buildV10CardHtml(fb, V, { S, P, rtl, A, E, eyebrow, header, urFont }) {
+  const cell = (r) => `<div class="cell ${r.state === 'done' ? 'on' : 'off'}" data-mark="${r.state === 'na' ? 'na' : r.state}"><span class="dot">${r.state === 'done' ? ICON.tick('#1d7a46', 14) : ''}</span><span>${E(r.name)}${r.tag ? ` <i class="nw">${E(r.tag)}</i>` : ''}${r.naText ? ` <i class="na">${E(r.naText)}</i>` : ''}</span></div>`;
+  const groupsHtml = V.groups.map((g) => `<div class="gh">${E(g.name)}</div><div class="grid">${g.rows.map(cell).join('')}</div>`).join('');
+  const starsV = [...Array(V.done).fill(true), ...Array(Math.max(0, V.total - V.done)).fill(false)].map((on) => ICON.star(on)).join('');
+  const marksHtml = V.total ? `<div class="mk"><div class="mkh"><span class="sec">${E(V.title)}</span><span class="stars" dir="ltr">${starsV}<b>${V.done}/${V.total}</b></span></div>${groupsHtml}${V.respect ? `<div class="ok">${ICON.tick('#1d7a46', 16)}<span>${E(V.respect)}</span></div>` : ''}${V.hasNew ? `<div class="nt">${E(V.newNote)}</div>` : ''}</div>` : '';
+  const missedHtml = V.missed.length ? `<div class="sec">${E(S.coach_card_missed_label)}</div>${V.missed.map((x) => `<div class="miss"><div class="mi">!</div><div><div class="wt">${E(x.name)}</div><div class="why"><b>${E(S.coach_card_why_label)}</b> ${E(x.why)}</div></div></div>`).join('')}` : '';
+  const tryHtml = V.focus ? `<div class="try"><div class="tl">${E(S.coach_card_try_label)}</div><h2>${E(V.focus.name)}</h2>${V.focus.tryLine ? `<p class="fw">${E(V.focus.tryLine)}</p>` : ''}</div>` : '';
+  const css = `@font-face{font-family:'Lexend';font-weight:400;src:url(data:font/ttf;base64,${A.lexR})}
+@font-face{font-family:'Lexend';font-weight:700;src:url(data:font/ttf;base64,${A.lexB})}
+@font-face{font-family:'NastaliqUrdu';font-weight:400;src:url(data:font/ttf;base64,${A.nastR})}
+@font-face{font-family:'NastaliqUrdu';font-weight:700;src:url(data:font/ttf;base64,${A.nastB})}
+*{margin:0;padding:0;box-sizing:border-box;font-family:${urFont}'Lexend','NastaliqUrdu','Segoe UI',-apple-system,sans-serif}
+.card{width:760px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 3px ${P.shadow}}
+.hd{background:${P.deep};color:#fff;padding:30px 38px 28px}
+.hd .top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.hd .top img{width:64px;height:auto;display:block}
+.hd .eb{font-size:13px;letter-spacing:${rtl ? '0' : '.16em'};${rtl ? '' : 'text-transform:uppercase;'}color:${P.eyebrow};font-weight:700;line-height:1.8}
+.hd h1{font-size:${rtl ? '36px' : '44px'};font-weight:700;line-height:${rtl ? '2' : '1.6'}}
+.hd .sub{font-size:16px;color:${P.sub};margin-top:6px;line-height:${rtl ? '2.3' : '1.9'}}
+.bd{padding:26px 38px 6px}
+.praise{background:${P.praiseBg};border-${rtl ? 'right' : 'left'}:4px solid #f2a65a;border-radius:10px;padding:16px 20px;font-size:${rtl ? '16.5px' : '17.5px'};line-height:${rtl ? '2.4' : '2'};color:${P.praiseText}}
+.sec{font-size:13px;color:${P.sec};font-weight:700;margin:26px 0 14px;letter-spacing:${rtl ? '0' : '.14em'};${rtl ? '' : 'text-transform:uppercase;'}}
+.try{background:#eef7f0;border-radius:14px;padding:20px 22px;margin:8px 0 16px}
+.try .tl{font-size:13px;color:#1d7a46;font-weight:700;letter-spacing:${rtl ? '0' : '.14em'};${rtl ? '' : 'text-transform:uppercase;'}}
+.try h2{font-size:${rtl ? '19px' : '22px'};color:#14532d;font-weight:700;margin:8px 0 6px;line-height:${rtl ? '2.3' : '1.9'}}
+.try p{font-size:${rtl ? '15px' : '15.5px'};color:#2f4a3a;line-height:${rtl ? '2.4' : '2'};margin-top:6px}
+${rubricCss(rtl)}.gh{font-size:13px;font-weight:700;color:${P.sec};margin:14px 0 6px}
+.cell i.nw{font-style:normal;font-size:11px;font-weight:700;color:#6e52e0;background:#f1edfd;border-radius:6px;padding:1px 6px}
+.cell i.na{font-style:normal;font-size:12px;color:#6a7284}
+.nt{font-size:13px;color:#6a7284;margin-top:12px}
+.ft{border-top:1px solid #e7ebf4;padding:16px 38px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ft .brand{display:flex;align-items:center;gap:9px}
+.ft .brand img{width:30px;height:auto}
+.ft .brand span{font-weight:700;color:${P.deep};font-size:16px;font-family:'Lexend',sans-serif}
+.ft .lock{font-size:14px;color:${P.lock};line-height:${rtl ? '2.2' : '1.9'}}`;
+  return `<!doctype html><html${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><style>${css}</style></head><body><div class="card">
+  <div class="hd"><div class="top"><img src="data:image/png;base64,${A.logoWhite}" alt=""/><div class="eb">${E(eyebrow)}</div></div><h1>${E(header)}</h1><div class="sub">${E(S.coach_card_subtitle)}</div></div>
+  <div class="bd"><div class="praise">${E(fb.praise_line || '')}</div>${marksHtml}${missedHtml}${tryHtml}</div>
+  <div class="ft"><div class="brand"><img src="data:image/png;base64,${A.logoNavy}" alt=""/><span>NIETE</span></div><span class="lock">${ICON.lock}<span>${E(S.coach_card_closing)}</span></span></div>
 </div></body></html>`;
 }
 
