@@ -12,6 +12,8 @@
  *                                 Off: Home as today, no `activity` key.
  *   portal_teacher_journey        on: the My journey row and page (GET /me/journey), and the team view in Analytics
  *                                 for an analytics account the value names. Off: no row, no page, both routes 404.
+ *   portal_teacher_wrapped        on: the teacher's Wrapped page (GET /me/wrapped, her own 2026 in counts) and its Home row
+ *                                 (queue #499). Off: no row, no page, the route is 404.
  *   portal_lp_viewer_slim         on: the plan screen's slim layout (one row of Observe, Answer key and Download over
  *                                 the plan; Quiz this lesson and Send on WhatsApp after it; no dock). Off: today's viewer.
  *
@@ -30,10 +32,12 @@ const PORTAL_LP_FEEDBACK_BAR_KEY = 'portal_lp_feedback_bar';
 const PORTAL_TEACHER_HOME_ACTIVITY_KEY = 'portal_teacher_home_activity';
 const PORTAL_TEACHER_JOURNEY_KEY = 'portal_teacher_journey';
 const PORTAL_LP_VIEWER_SLIM_KEY = 'portal_lp_viewer_slim';
+const PORTAL_TEACHER_WRAPPED_KEY = 'portal_teacher_wrapped';
 
 const isLpFeedbackBarOn = (supabase, userId) => isFlagEnabledForUser(supabase, PORTAL_LP_FEEDBACK_BAR_KEY, userId);
 const isTeacherHomeActivityOn = (supabase, userId) => isFlagEnabledForUser(supabase, PORTAL_TEACHER_HOME_ACTIVITY_KEY, userId);
 const isTeacherJourneyOn = (supabase, userId) => isFlagEnabledForUser(supabase, PORTAL_TEACHER_JOURNEY_KEY, userId);
+const isTeacherWrappedOn = (supabase, userId) => isFlagEnabledForUser(supabase, PORTAL_TEACHER_WRAPPED_KEY, userId);
 const isLpViewerSlimOn = (supabase, userId) => isFlagEnabledForUser(supabase, PORTAL_LP_VIEWER_SLIM_KEY, userId);
 
 /** The programmes a programme switch lists; [] (today) for no row, a malformed value or a failed read. */
@@ -67,12 +71,14 @@ module.exports = {
   PORTAL_TEACHER_HOME_ACTIVITY_KEY,
   PORTAL_TEACHER_JOURNEY_KEY,
   PORTAL_LP_VIEWER_SLIM_KEY,
+  PORTAL_TEACHER_WRAPPED_KEY,
   LP_WHATSAPP_PDF_OFF_KEY,
   LP_WHATSAPP_SURVEY_OFF_KEY,
   isLpFeedbackBarOn,
   isTeacherHomeActivityOn,
   isTeacherJourneyOn,
   isLpViewerSlimOn,
+  isTeacherWrappedOn,
   lpWhatsappOffProgrammes,
   isLpWhatsappPdfOffFor,
   isLpWhatsappSurveyOffFor,

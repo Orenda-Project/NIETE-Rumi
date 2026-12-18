@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronRight, Compass } from 'lucide-react';
+import { ArrowRight, ChevronRight, Compass, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { peekConfig, readConfigShared } from '../../../lib/useNewUi';
 import type { BandKey } from '../../../lib/scoreBands';
@@ -20,6 +20,8 @@ import type { HomeActivity as Activity, TapKind } from '../api';
 import { ACTIVITY } from './copy';
 import { activityRange, changeOf, hasNumbers, rangeHref, updatedLine } from './model';
 import { journeyHref, TEACHER_JOURNEY } from './paths';
+import { WRAPPED } from '../../wrapped/copy';
+import { WRAPPED_PATH } from '../../wrapped/paths';
 
 /**
  * Home's "Last 30 days" block, option A (between the card and the feature tiles). Data: GET /me/home `activity`, which
@@ -59,21 +61,39 @@ function useJourneyOn(): boolean {
   return on;
 }
 
+/** features.teacherWrapped (portal_teacher_wrapped, queue #499): the Taleemabad Wrapped row; on only for a real true. */
+const wrappedOf = (cfg: { features?: unknown } | null | undefined) => (cfg?.features as { teacherWrapped?: unknown } | undefined)?.teacherWrapped === true;
+
+function useWrappedOn(): boolean {
+  const [on, setOn] = useState(() => wrappedOf(peekConfig()));
+  useEffect(() => {
+    let live = true;
+    readConfigShared().then((cfg) => { if (live) setOn(wrappedOf(cfg)); }).catch(() => { if (live) setOn(false); });
+    return () => { live = false; };
+  }, []);
+  return on;
+}
+
 export function HomeActivity({ activity, quizHome, onGo, className }: HomeActivityProps) {
   const A = useCopy(ACTIVITY);
   const { bands } = useCopy(COACHING);
   const kit = useKitCopy();
   const bidi = useBidi();
   const journey = useJourneyOn();
+  const wrapped = useWrappedOn();
+  const W = useCopy(WRAPPED);
   const [tray, setTray] = useState(false);
   const line = activity ? updatedLine(activity.updatedAt, Date.now(), A, kit) : null;
   const shown = activity && line && hasNumbers(activity.tiles) ? activity : null;
-  if (!shown && !journey) return null;
+  if (!shown && !journey && !wrapped) return null;
 
   const journeyRow = journey ? (
     <ListRow glyph={<Compass className="h-6 w-6 text-[#6b7280]" aria-hidden="true" />} label={A.myJourney} onPress={() => onGo('journey', TEACHER_JOURNEY)} />
   ) : null;
-  if (!shown) return <section data-testid="home-activity" className={cn('flex flex-col gap-2.5', className)}>{journeyRow}</section>;
+  const wrappedRow = wrapped ? (
+    <ListRow glyph={<Sparkles className="h-6 w-6 text-[#6b7280]" aria-hidden="true" />} label={W.homeRow} onPress={() => onGo('wrapped', WRAPPED_PATH)} />
+  ) : null;
+  if (!shown) return <section data-testid="home-activity" className={cn('flex flex-col gap-2.5', className)}>{journeyRow}{wrappedRow}</section>;
 
   const t = shown.tiles;
   const range = activityRange(shown.updatedAt);
@@ -133,6 +153,7 @@ export function HomeActivity({ activity, quizHome, onGo, className }: HomeActivi
         </button>
       ) : null}
       {journeyRow}
+      {wrappedRow}
       <Tray open={tray} title={A.quizPapers} onClose={() => setTray(false)}>
         <div className="flex flex-col gap-2.5">
           {quizHome ? (
