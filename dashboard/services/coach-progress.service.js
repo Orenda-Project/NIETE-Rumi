@@ -25,6 +25,7 @@
 const { observeStrings } = require('../../bot/shared/services/observe/observe-strings');
 const Week = require('../../bot/shared/services/observe/coach-week');
 const Rubric = require('../../bot/shared/services/observe/observe-coach-rubric');
+const V10 = require('../../bot/shared/services/observe/observe-coach-rubric-v10');
 const { isHarmfulDebrief } = require('../../bot/shared/services/observe/observe-coach-feedback');
 const CoachWeek = require('./coach-week.service');
 const { stepOf } = require('./coach-v2.service');
@@ -41,6 +42,7 @@ const SQL = {
     SELECT c.id, c.created_at, c.status, c.debrief_status,
            c.analysis_data->'teacher_delivery'->>'status' AS delivery_status,
            c.analysis_data->'observer_debrief'->'feedback'->'rubric' AS rubric,
+           c.analysis_data->'observer_debrief'->'feedback'->'rubric_version' AS rubric_version,
            u.name AS teacher_name,
            c.analysis_data->'teacher_delivery'->>'teacher_name' AS delivery_teacher_name,
            os.teacher_name AS sched_teacher_name
@@ -74,7 +76,7 @@ async function readDebriefs(query, coachId, untilIso) {
   const { rows } = await query(CoachWeek.SQL.DEBRIEFS, [coachId, untilIso]);
   const list = rows || [];
   const debriefs = list
-    .map((r) => ({ id: r.id, at: iso(r.feedback_at) || iso(r.created_at), rubric: r.rubric }))
+    .map((r) => ({ id: r.id, at: iso(r.feedback_at) || iso(r.created_at), rubric: r.rubric, version: Number(r.rubric_version) === V10.VERSION ? V10.VERSION : 8 }))
     .filter((d) => d.at && d.rubric && typeof d.rubric === 'object')
     .map((d) => ({ ...d, week: Week.weekOfDebrief(d.at) }));
   return { debriefs, full: list.length >= DEBRIEF_LIMIT };
@@ -86,10 +88,12 @@ function countOf(list, key) {
   return { done: of.filter((d) => d.rubric[key] === true).length, of: of.length };
 }
 
-function behavioursOf(last) {
-  const order = Rubric.BEHAVIOUR_KEYS;
+function behavioursOf(last, version = 8) {
+  // Queue #498: version 10 = the ten (the New three flagged, shown, not counted elsewhere); never the eight's names.
+  const order = version === V10.VERSION ? V10.KEYS : Rubric.BEHAVIOUR_KEYS;
+  const field = version === V10.VERSION ? 'coach_v10_names' : 'coach_rubric_names';
   return order
-    .map((key) => ({ key, name: both('coach_rubric_names', key), ...countOf(last, key) }))
+    .map((key) => ({ key, name: both(field, key), ...(version === V10.VERSION ? { isNew: V10.NEW_UNCOUNTED.includes(key) } : {}), ...countOf(last, key) }))
     .filter((b) => b.of > 0)
     .sort((a, b) => (b.done * a.of - a.done * b.of) || (order.indexOf(a.key) - order.indexOf(b.key)));
 }
@@ -108,9 +112,16 @@ function weeksOf(debriefs, full, now) {
   }));
 }
 
+/** A version-10 row's counted marks from its stored booleans (the New three are not counted): { done, total }. */
+function marksV10(rubric) {
+  const counted = V10.KEYS.filter((k) => !V10.NEW_UNCOUNTED.includes(k) && typeof rubric[k] === 'boolean');
+  return { done: counted.filter((k) => rubric[k] === true).length, total: counted.length };
+}
+
 function observationOf(r) {
   const harmful = !!(r.rubric && typeof r.rubric === 'object' && isHarmfulDebrief(r.rubric));
-  const m = r.rubric && typeof r.rubric === 'object' && !harmful ? Rubric.rubricMarks(r.rubric) : null;
+  const isV10 = Number(r.rubric_version) === V10.VERSION;
+  const m = r.rubric && typeof r.rubric === 'object' && !harmful ? (isV10 ? marksV10(r.rubric) : Rubric.rubricMarks(r.rubric)) : null;
   return {
     id: r.id,
     at: iso(r.created_at),
@@ -134,28 +145,37 @@ async function getCoachProgress(query, coachId, opts = {}) {
     query(SQL.RECENT, [coachId]),
   ]);
 
+  // Queue #498: ONE version, never mixed: the newest debrief's. Version 10 counts the ten (the New three shown, not counted
+  // toward the focus) over version-10 debriefs alone; otherwise the eight over the older ones alone.
+  const newest = [...debriefs].sort(byTimeDesc)[0];
+  const version = newest && newest.version === V10.VERSION ? V10.VERSION : 8;
+  const mine = debriefs.filter((d) => (version === V10.VERSION ? d.version === V10.VERSION : d.version !== V10.VERSION));
+  const keys = version === V10.VERSION ? V10.KEYS.filter((k) => !V10.NEW_UNCOUNTED.includes(k)) : undefined;
+
   const monday = Week.weekOfDebrief(now.toISOString());
   const bounds = Week.weekBounds(monday);
-  const thisWeek = debriefs.filter((d) => d.week === monday);
+  const thisWeek = mine.filter((d) => d.week === monday);
   const summary = Week.summariseWeek({
     monday,
     thisWeek,
-    lastWeek: debriefs.filter((d) => d.week === Week.addDays(monday, -7)),
-    before: debriefs.filter((d) => d.week < monday),
+    lastWeek: mine.filter((d) => d.week === Week.addDays(monday, -7)),
+    before: mine.filter((d) => d.week < monday),
+    ...(keys ? { keys, moduleOf: () => null } : {}),
   });
-  const last = [...debriefs].sort(byTimeDesc).slice(0, Week.FOCUS_WINDOW);
+  const last = [...mine].sort(byTimeDesc).slice(0, Week.FOCUS_WINDOW);
   const f = summary.focus;
 
   return {
     week: { monday, friday: bounds.friday, complete: thisWeek.length, target: Week.TARGET },
+    version,
     focus: f ? {
       key: f.key,
-      name: both('coach_rubric_names', f.key),
+      name: both(version === V10.VERSION ? 'coach_v10_names' : 'coach_rubric_names', f.key),
       last10: f.last10,
       doneAt: Week.FOCUS_DONE_AT,
       window: Week.FOCUS_WINDOW,
     } : null,
-    behaviours: behavioursOf(last),
+    behaviours: behavioursOf(last, version),
     window: last.length,
     respectAll: last.length > 0 && last.every((d) => d.rubric.disparaged_teacher === false),
     observations: ((recent && recent.rows) || []).map(observationOf),

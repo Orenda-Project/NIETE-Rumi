@@ -383,6 +383,8 @@ function _missedBlock(fb, S) {
 // recommendation is in her Weekly Report (coach-week.js `training`).
 
 function renderCoachFeedbackMessages(fb, S) {
+  // Queue #498: a debrief judged on the ten behaviours has its own card (marks from the verdicts); the eight-behaviour code below never reads it.
+  if (require('./observe-coach-rubric-v10').isV10(fb)) return require('./observe-coach-card-v10').textMessages(fb, S);
   // bd-30 — the harmful path. No celebration card, no ✓ ticks, no manufactured
   // praise. An honest, warm concern that names what happened, says why it costs
   // the teacher's trust, and gives the move. Still never a score on the officer.

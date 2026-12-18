@@ -15,6 +15,7 @@ import { getCoachReport, markOpened, problemOf, type Both, type CoachReport, typ
 import { LessonPlanBlock } from "./LessonPlan";
 import { useFlowV6 } from "../flow/useCoachFlowV2";
 import { FLOW_V7, type FlowV7Copy } from "../flow/copyV7";
+import { MarksV10, NotScoredV10, OldVersionLabel, isV10 } from "./ReportV10";
 
 /**
  * Coach reports in the app — the coach's debrief report as a page (/portal/coach/report/:id), in the NIETE app's own
@@ -208,6 +209,7 @@ export function ReportBodyView({ report: r, C, lang, v7 = false, principal = fal
   return (
     <div className="flex flex-col gap-3" data-testid="report-body">
       <Hero r={r} C={C} lang={lang} meta={meta} stars />
+      <OldVersionLabel r={r} C={C} />
 
       {r.respectHeld ? (
         <p data-testid="report-respect" className="m-0 flex items-center gap-2 rounded-[14px] bg-[#eaf6ef] px-3.5 py-2.5 text-[14px] font-semibold text-[#2f7a52]">
@@ -215,23 +217,25 @@ export function ReportBodyView({ report: r, C, lang, v7 = false, principal = fal
         </p>
       ) : null}
 
-      <section aria-label={C.marks(r.total)} className={SECTION} data-testid="report-marks">
-        <h3 className={LABEL}>{C.marks(r.total)} <span className={cn(PILL, "bg-[#e8e9f0] text-[#33374a]")}>{C.ofTotal(r.done, r.total)}</span></h3>
-        <div className="[display:grid] grid-cols-2 gap-2">
-          {r.marks.map((m) => (
-            <button key={m.key} type="button" data-mark={m.done ? "done" : "missed"} onClick={() => goTo(m.key)}
-              className={cn("flex min-h-[56px] items-center gap-2 rounded-[14px] bg-white px-2.5 py-1.5 text-start text-[14px] font-semibold leading-[1.25] text-[#1d2025]", FOCUS,
-                m.done ? "border-[1.5px] border-[#2f7a52]" : "border-[1.5px] border-dashed border-[#c4c9d2]")}>
-              <span aria-hidden="true" className={cn("flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full",
-                m.done ? "bg-[#2f7a52] text-white" : "border-[1.5px] border-dashed border-[#9ca3af]")}>
-                {m.done ? <Tick size={12} /> : null}
-              </span>
-              <span className="min-w-0 flex-1">{pick(m.name, lang)}</span>
-            </button>
-          ))}
-        </div>
-        <p className="m-0 mt-2.5 text-[13px] text-[#6b7280]">{C.tapHint}</p>
-      </section>
+      {isV10(r) ? <MarksV10 r={r} C={C} lang={lang} onTap={goTo} /> : (
+        <section aria-label={C.marks(r.total)} className={SECTION} data-testid="report-marks">
+          <h3 className={LABEL}>{C.marks(r.total)} <span className={cn(PILL, "bg-[#e8e9f0] text-[#33374a]")}>{C.ofTotal(r.done, r.total)}</span></h3>
+          <div className="[display:grid] grid-cols-2 gap-2">
+            {r.marks.map((m) => (
+              <button key={m.key} type="button" data-mark={m.done ? "done" : "missed"} onClick={() => goTo(m.key)}
+                className={cn("flex min-h-[56px] items-center gap-2 rounded-[14px] bg-white px-2.5 py-1.5 text-start text-[14px] font-semibold leading-[1.25] text-[#1d2025]", FOCUS,
+                  m.done ? "border-[1.5px] border-[#2f7a52]" : "border-[1.5px] border-dashed border-[#c4c9d2]")}>
+                <span aria-hidden="true" className={cn("flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full",
+                  m.done ? "bg-[#2f7a52] text-white" : "border-[1.5px] border-dashed border-[#9ca3af]")}>
+                  {m.done ? <Tick size={12} /> : null}
+                </span>
+                <span className="min-w-0 flex-1">{pick(m.name, lang)}</span>
+              </button>
+            ))}
+          </div>
+          <p className="m-0 mt-2.5 text-[13px] text-[#6b7280]">{C.tapHint}</p>
+        </section>
+      )}
 
       {r.did.length > 0 ? (
         <section aria-label={C.did} className={SECTION} data-testid="report-did">
@@ -285,6 +289,7 @@ export function ReportBodyView({ report: r, C, lang, v7 = false, principal = fal
         </section>
       ) : null}
 
+      {isV10(r) ? <NotScoredV10 r={r} C={C} /> : null}
       {r.lessonPlan ? <LessonPlanBlock lp={r.lessonPlan} C={C} lang={lang} /> : null}
       <Foot C={C} />
     </div>
@@ -372,6 +377,7 @@ function ReportBodyV7({ r, C, W, lang, meta, principal, marked, goTo }: {
   return (
     <div className="flex flex-col gap-3" data-testid="report-body">
       <HeroV7 r={r} C={C} W={W} meta={meta} />
+      <OldVersionLabel r={r} C={C} />
 
       {r.focus ? (
         // The operator's last comment (20 Nov ~15:02): Key Focus Area option B everywhere: a tinted card, a 6px purple
@@ -405,22 +411,24 @@ function ReportBodyV7({ r, C, W, lang, meta, principal, marked, goTo }: {
         </p>
       ) : null}
 
-      <section aria-label={W.yourBehaviours(r.total)} className={SECTION} data-testid="report-marks">
-        <h3 className={LABEL}>{W.yourBehaviours(r.total)}</h3>
-        <div className="[display:grid] grid-cols-2 gap-2">
-          {seenFirst.map((m) => (
-            <button key={m.key} type="button" data-testid="behaviour-row" data-seen={m.done ? "yes" : "no"} onClick={() => goTo(m.key)}
-              className={cn("flex min-h-[56px] items-center gap-2 rounded-[14px] bg-white px-2.5 py-1.5 text-start text-[14px] font-semibold leading-[1.25] text-[#1d2025]", FOCUS,
-                m.done ? "border-[1.5px] border-[#2f7a52]" : "border-[1.5px] border-dashed border-[#c4c9d2]")}>
-              <span aria-hidden="true" className={cn("flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full",
-                m.done ? "bg-[#2f7a52] text-white" : "border-[1.5px] border-dashed border-[#9ca3af]")}>
-                {m.done ? <Tick size={12} /> : null}
-              </span>
-              <span className="min-w-0 flex-1">{pick(m.name, lang)}</span>
-            </button>
-          ))}
-        </div>
-      </section>
+      {isV10(r) ? <MarksV10 r={r} C={C} lang={lang} onTap={goTo} /> : (
+        <section aria-label={W.yourBehaviours(r.total)} className={SECTION} data-testid="report-marks">
+          <h3 className={LABEL}>{W.yourBehaviours(r.total)}</h3>
+          <div className="[display:grid] grid-cols-2 gap-2">
+            {seenFirst.map((m) => (
+              <button key={m.key} type="button" data-testid="behaviour-row" data-seen={m.done ? "yes" : "no"} onClick={() => goTo(m.key)}
+                className={cn("flex min-h-[56px] items-center gap-2 rounded-[14px] bg-white px-2.5 py-1.5 text-start text-[14px] font-semibold leading-[1.25] text-[#1d2025]", FOCUS,
+                  m.done ? "border-[1.5px] border-[#2f7a52]" : "border-[1.5px] border-dashed border-[#c4c9d2]")}>
+                <span aria-hidden="true" className={cn("flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full",
+                  m.done ? "bg-[#2f7a52] text-white" : "border-[1.5px] border-dashed border-[#9ca3af]")}>
+                  {m.done ? <Tick size={12} /> : null}
+                </span>
+                <span className="min-w-0 flex-1">{pick(m.name, lang)}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {r.did.length > 0 ? (
         <section aria-label={C.did} className={SECTION} data-testid="report-did">
@@ -452,6 +460,7 @@ function ReportBodyV7({ r, C, W, lang, meta, principal, marked, goTo }: {
       ) : null}
 
       {/* The lesson plan discussion: the report's last block, never scored (only reports whose notes carried the check). */}
+      {isV10(r) ? <NotScoredV10 r={r} C={C} /> : null}
       {r.lessonPlan ? <LessonPlanBlock lp={r.lessonPlan} C={C} lang={lang} /> : null}
       <Foot C={C} text={principal ? W.principalFoot : undefined} />
     </div>

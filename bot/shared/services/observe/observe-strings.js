@@ -517,6 +517,42 @@ const STRINGS = {
       righting_reflex_held: 'استاد جتنا زیادہ بولیں، سبق کے بارے میں اتنی ہی زیادہ سوچ ان کی اپنی ہوتی ہے۔',
       rehearsed_the_step: 'ایک بار زبانی کہہ لینے سے کلاس میں اسے کرنا کہیں آسان ہو جاتا ہے۔',
     },
+    // Queue #498: دس رویوں کا روبرک (observe-coach-rubric-v10.js)۔ نام رفعت کی دستاویز کے عارضی نام ہیں اور "کیوں اہم ہے" کی سطریں
+    // مسودہ ہیں؛ آخری الفاظ آپریٹر کے ہیں۔ جس رویے کی "آزمائیں" سطر تیار نہیں، اس کی جگہ خالی نشان رہتا ہے۔
+    coach_v10_names: {
+      teacher_own_reflection: 'استاد کا اپنا جائزہ',
+      reviewed_last_step: 'پچھلے قدم کا جائزہ',
+      specific_praise: 'مخصوص تعریف',
+      anchored_in_real_moment: 'سبق کے لمحے کا حوالہ',
+      one_improvement_only: 'صرف ایک بہتری',
+      reached_the_cause: 'وجہ تک پہنچنا',
+      teacher_own_step: 'استاد کا اپنا اگلا قدم',
+      prepared_next_step: 'اگلے قدم کی تیاری',
+      question_before_advice: 'پہلے سوال، پھر مشورہ',
+      moves_not_teacher: 'تدریس پر بات، ذات پر نہیں',
+    },
+    coach_v10_groups: { connect: 'بات کا آغاز', strength: 'خوبی', improvement: 'ایک بہتری', next_step: 'اگلا قدم', all_through: 'پوری گفتگو میں' },
+    coach_v10_why: {
+      teacher_own_reflection: 'جب استاد پہلے خود بتاتے ہیں کہ کلاس کیسی گئی، تو پتا چلتا ہے کہ وہ خود کیا دیکھ رہے ہیں۔',
+      reviewed_last_step: 'پچھلی ملاقات کے قدم پر واپس آنے سے استاد کو نظر آتا ہے کہ ملاقاتیں ایک دوسرے سے جڑی ہیں۔',
+      specific_praise: 'مخصوص تعریف سے پتا چلتا ہے کہ سبق واقعی دیکھا گیا، اور آگے کی بات سننا آسان ہو جاتا ہے۔',
+      anchored_in_real_moment: 'بات کو سبق کے اصل لمحے سے جوڑنے سے واضح رہتا ہے کہ کس لمحے کا ذکر ہے۔',
+      one_improvement_only: 'ایک بہتری پر کل ہی عمل ہو سکتا ہے، پوری فہرست پر نہیں۔',
+      reached_the_cause: 'جو قدم وجہ کو حل کرے وہ کام کرتا ہے؛ جو صرف علامت کو چھوئے وہ نہیں کرتا۔',
+      teacher_own_step: 'جو قدم استاد اپنے الفاظ میں خود طے کریں، اس پر عمل کا امکان زیادہ ہوتا ہے۔',
+      prepared_next_step: 'جس قدم کے ساتھ سامان، وقت یا نام جڑا ہو، اسے اگلی ملاقات میں جانچا جا سکتا ہے۔',
+      question_before_advice: 'پہلے سوال پوچھنے سے استاد کو سوچنے کا وقت ملتا ہے؛ پہلے مشورہ دینے سے بات بند ہو جاتی ہے۔',
+      moves_not_teacher: 'طریقے پر بات ہو تو گفتگو کھلی رہتی ہے، ذات پر بات ہو تو رک جاتی ہے۔',
+    },
+    coach_v10_try: {
+      teacher_own_step: '"اگلی بار آپ کیا مختلف کریں گی؟ اپنے الفاظ میں بتائیں۔"',
+    },
+    coach_v10_labels: {
+      isNew: 'نیا', firstVisit: 'پہلا دورہ', notApplicable: 'لاگو نہیں', notShown: 'ریکارڈنگ میں نہیں',
+      notScored: 'نمبر میں شامل نہیں', lessonPlan: 'سبق کے منصوبے کی جانچ', classroomManagement: 'کلاس کا انتظام',
+      discussed: 'بات ہوئی', notDiscussed: 'بات نہیں ہوئی', oldVersion: 'آٹھ رویوں والا ورژن',
+      yourBehaviours: 'آپ کے دس رویے', newNote: 'نئے رویے دکھائے جاتے ہیں مگر ابھی گنے نہیں جاتے۔',
+    },
     coach_card_closing: 'فیصلہ آپ کا ہے — کوچ آپ ہیں۔ 🌱',
     // Coach reports in the app: the ONE WhatsApp message with the link to her debrief report page (button <= 20).
     coach_report_link_body: 'آپ کی ڈی بریف رپورٹ تیار ہے۔ یہ ایپ میں کھلتی ہے، انگریزی یا اردو میں۔',
@@ -967,6 +1003,43 @@ const STRINGS = {
       elicited_if_then: 'A step the teacher names in their own words is the one they are more likely to try.',
       righting_reflex_held: 'When the teacher talks more, they do more of the thinking about their own lesson.',
       rehearsed_the_step: 'Saying it once out loud makes it far easier to do in class.',
+    },
+    // Queue #498: the ten-behaviour rubric (observe-coach-rubric-v10.js). Names are the mockup's placeholders from Rifat's doc and
+    // the why-lines are drafts: the final wording is the operator's. A behaviour with no ready "Try:" line has none yet (the page
+    // marks the gap, never a line we wrote); the one line here is the ICT HITL owner's own (5 Nov), reused for the same behaviour.
+    coach_v10_names: {
+      teacher_own_reflection: 'Teacher’s reflection',
+      reviewed_last_step: 'Last step review',
+      specific_praise: 'Specific praise',
+      anchored_in_real_moment: 'Real moment',
+      one_improvement_only: 'One improvement',
+      reached_the_cause: 'Reaching the cause',
+      teacher_own_step: 'Teacher’s own step',
+      prepared_next_step: 'Preparing next step',
+      question_before_advice: 'Question first',
+      moves_not_teacher: 'Moves, not person',
+    },
+    coach_v10_groups: { connect: 'Connect', strength: 'Strength', improvement: 'One improvement', next_step: 'Next step', all_through: 'All through' },
+    coach_v10_why: {
+      teacher_own_reflection: 'Hearing the teacher’s own view of the class first shows you what they already see.',
+      reviewed_last_step: 'Going back to last visit’s step shows the teacher that the visits are connected.',
+      specific_praise: 'Specific praise shows the teacher you really saw the lesson, so what comes next is easier to hear.',
+      anchored_in_real_moment: 'Tying it to a real moment lets the teacher see exactly what you mean.',
+      one_improvement_only: 'One improvement can be tried tomorrow; a list cannot.',
+      reached_the_cause: 'A step that fixes the cause works; a step that only touches the symptom does not.',
+      teacher_own_step: 'A step the teacher names in their own words is the one they are more likely to try.',
+      prepared_next_step: 'A step with a material, a time or a name attached is one you can check at the next visit.',
+      question_before_advice: 'A question first gives the teacher time to think; advice first closes the conversation.',
+      moves_not_teacher: 'Talking about the moves keeps the conversation open; talking about the person shuts it down.',
+    },
+    coach_v10_try: {
+      teacher_own_step: '“Next time, what will you do differently? Tell me in your own words.”',
+    },
+    coach_v10_labels: {
+      isNew: 'New', firstVisit: 'First visit', notApplicable: 'Not applicable', notShown: 'Not shown',
+      notScored: 'Not scored', lessonPlan: 'Lesson plan check', classroomManagement: 'Classroom management',
+      discussed: 'Discussed', notDiscussed: 'Not discussed', oldVersion: '8-behaviour version',
+      yourBehaviours: 'Your 10 behaviours', newNote: 'New behaviours show but do not count yet.',
     },
     coach_card_closing: 'The choice is yours — you are the coach. 🌱',
     // Coach reports in the app: the ONE WhatsApp message with the link to her debrief report page (button <= 20).
