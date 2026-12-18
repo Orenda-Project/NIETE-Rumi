@@ -32,6 +32,7 @@
 
 const { observeStrings } = require('../../bot/shared/services/observe/observe-strings');
 const Rubric = require('../../bot/shared/services/observe/observe-coach-rubric');
+const V10 = require('../../bot/shared/services/observe/observe-coach-rubric-v10');
 const { isHarmfulDebrief } = require('../../bot/shared/services/observe/observe-coach-feedback');
 const { PARTS: LP_PARTS, isFicoSVisit } = require('../../bot/shared/services/observe/lp-check');
 
@@ -110,6 +111,12 @@ function tryLineFor(key) {
   return t.en && t.ur ? t : null;
 }
 
+/** The ready "Try:" line for a version-10 behaviour in both languages (coach_v10_try), or null: the page marks the gap. */
+function tryLineV10(key) {
+  const t = both('coach_v10_try', key);
+  return t.en && t.ur ? t : null;
+}
+
 function teacherOf(row) {
   return text(row.teacher_name) || text(row.delivery_teacher_name) || text(row.sched_teacher_name);
 }
@@ -156,6 +163,61 @@ function stampOf(row) {
  * @param {object} row a SQL.REPORT row
  */
 function shapeCoachReport(row) {
+  if (V10.isV10(row.feedback)) return shapeCoachReportV10(row);
+  return { version: 8, ...shapeCoachReport8(row) };
+}
+
+/**
+ * Queue #498: a version-10 debrief (Rifat's ten behaviours in four parts). The marks are the judge's VERDICTS through the
+ * bot's observe-coach-rubric-v10 (never model text): pass = done, miss = missed, n/a / not shown = a grey box that is not
+ * counted; the "New" ones show but do not count. The lesson plan check and classroom management sit under "Not scored".
+ */
+function shapeCoachReportV10(row) {
+  const fb = Rubric.feedbackInWords(row.feedback || {});
+  const header = {
+    teacher: teacherOf(row), grade: text(row.grade), subject: text(row.subject), topic: text(row.topic),
+    at: row.feedback_at || row.created_at || null,
+  };
+  if (V10.isV10(row.feedback) && V10.isHarmful(row.feedback)) {
+    const c = fb.concern || {};
+    return {
+      id: row.id, version: 10, header, harmful: true,
+      concern: { what_happened: text(c.what_happened), why_it_matters: text(c.why_it_matters), instead: text(c.instead) },
+      marks: [], done: 0, total: 0, respectHeld: false, did: [], missed: [], focus: null, lessonPlan: null,
+      groups: [], notScored: { lessonPlan: null, classroomManagement: null },
+    };
+  }
+  const m = V10.marks(row.feedback);
+  const did = fb.did && typeof fb.did === 'object' ? fb.did : {};
+  const said = fb.missed && typeof fb.missed === 'object' ? fb.missed : {};
+  const focusKey = V10.nextFocusKey(row.feedback);
+  const lessonPlan = isFicoSVisit(stampOf(row)) ? null : lessonPlanOf(fb.lp_discussion, row.lp_check);
+  const crm = (row.feedback.judge10.crm_block || {}).discussed;
+  return {
+    id: row.id,
+    version: 10,
+    header,
+    harmful: false,
+    concern: null,
+    groups: V10.GROUPS.map((g) => ({ key: g.key, name: both('coach_v10_groups', g.key), keys: [...g.keys] })),
+    marks: m.marks.map((x) => ({
+      key: x.key, done: x.done, name: both('coach_v10_names', x.key), group: x.group, groupName: both('coach_v10_groups', x.group),
+      isNew: x.isNew, counted: x.counted, na: x.na,
+    })),
+    done: m.done,
+    total: m.total,
+    respectHeld: m.respectHeld,
+    did: m.marks.filter((x) => x.done === true).map((x) => ({ key: x.key, name: both('coach_v10_names', x.key), line: text(did[x.key]) })),
+    missed: m.marks.filter((x) => x.counted && x.done === false).map((x) => ({
+      key: x.key, name: both('coach_v10_names', x.key), line: text(said[x.key]), why: both('coach_v10_why', x.key),
+    })),
+    focus: focusKey ? { key: focusKey, move: '', why: null, tryLine: tryLineV10(focusKey) } : null,
+    lessonPlan,
+    notScored: { lessonPlan, classroomManagement: typeof crm === 'boolean' ? crm : null },
+  };
+}
+
+function shapeCoachReport8(row) {
   // Queue #230: a row the judge wrote before its answer was put in words can hold a rubric KEY as a line (try.move
   // "one_improvement_only" became the Key Focus Area); every line is put in words here, the keys the page reads kept.
   const fb = Rubric.feedbackInWords(row.feedback || {});
@@ -248,5 +310,5 @@ async function readyCoachReports(query, coachId) {
 }
 
 module.exports = {
-  SQL, UUID_RX, READY_WINDOW_DAYS, tryLineFor, lessonPlanOf, shapeCoachReport, getCoachReport, markCoachReport, readyCoachReports,
+  SQL, UUID_RX, READY_WINDOW_DAYS, tryLineFor, tryLineV10, lessonPlanOf, shapeCoachReport, getCoachReport, markCoachReport, readyCoachReports,
 };

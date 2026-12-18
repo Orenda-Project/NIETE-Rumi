@@ -1836,3 +1836,35 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When the report sweep runs 10 minutes after the report is ready
     Then the link is tried again 10, 30 and 90 minutes later until it goes, and only once it goes
     And a plain refusal from WhatsApp is not tried again
+
+  # Queue #498 (phase 2 of #423, bd-2uujx8): Rifat's ten debrief behaviours, behind app_settings.debrief_judge_v10 (off = today's eight).
+  # @unit-only: the judge is a model call on a live transcript and the report is a portal page; proved where they live.
+  # Unit: bot/tests/observe/debrief-judge-v10-judge.test.js, debrief-judge-v10-wiring.test.js, debrief-judge-v10-card.test.js, debrief-judge-v10-rubric.test.js
+  @e2e @config-gated @unit-only @debrief @P1 @OBS167
+  Scenario: With the ten-behaviour switch on, a new debrief is judged on the ten behaviours in four parts
+    Given the NIETE bot chat is open on a coach account with the ten-behaviour switch on
+    And I recorded a debrief in Urdu or English
+    When my debrief feedback is ready
+    Then my report shows ten behaviours in four parts (Connect, Strength, One improvement, Next step) and "All through"
+    And a behaviour not applicable (a first visit) or not shown (a one-way recording) is a grey box that is not counted
+    And the three new behaviours carry a "New" tag and are not counted yet
+    And no talk time is shown or scored anywhere
+    And a quote the judge gives that is not in the recording does not earn the pass
+
+  # Unit: tests/portal/q498-coach-report-v10.test.js and tests/portal/q498-coach-week-v10.test.js (the report and the weekly report read the version)
+  @e2e @config-gated @unit-only @debrief @negative @P1 @OBS168
+  Scenario: A debrief judged before the switch keeps its eight behaviours and is never re-scored
+    Given the NIETE bot chat is open on a coach account
+    And I have a debrief judged on the eight behaviours
+    When the ten-behaviour switch is turned on and I open that report
+    Then it still shows the eight behaviours, labelled as the 8-behaviour version
+    And my weekly report counts each debrief on its own version, with a grey line for the older ones
+
+  # Unit: bot/tests/observe/debrief-judge-v10-wiring.test.js
+  @e2e @config-gated @unit-only @debrief @negative @P1 @OBS169
+  Scenario: If the ten-behaviour judge fails, or the switch is off, the coach still gets her usual report
+    Given the NIETE bot chat is open on a coach account
+    And the ten-behaviour switch is off, or its judge fails on this recording
+    When I record a debrief
+    Then I get the eight-behaviour report exactly as before
+    And a targeted debrief or a Swahili debrief is always judged on the eight behaviours
