@@ -53,3 +53,19 @@ Feature: Teacher training
     When she opens Certificates and taps View or Download on that certificate
     Then the PDF prints her corrected name, with the same certificate code, level and date
     And the certificates list may show the old name until that first view or download
+
+  # TT06 (queue #203, 17 Dec 2026): GB teachers on weak signal get a part's ideas as a few no-sound cards (~0.4 MB) before
+  # the video. Behind app_settings.training_flashcards, which names regions, teachers and modules and fails closed; an ICT
+  # teacher's part page is unchanged. Covers TrainingFlashcards.tsx, TrainingPart.tsx, PartPage.tsx and the module route.
+  # @unit-only: the demo stack has no GB teacher and no flashcards row. Unit: tests/training/portal-module-flashcards.test.js,
+  # tests/dashboard/training-flashcards.test.js, portal/src/portal/components/TrainingFlashcards.test.tsx
+  @TT06 @unit-only
+  Scenario: A GB teacher sees a part's flashcards first and the video only on request; an ICT teacher's part is unchanged
+    Given app_settings.training_flashcards names region GB and module 16
+    And a GB teacher is signed in
+    When she opens part 16
+    Then she sees its cards first, one at a time, with "1 / 8" and previous and next buttons
+    And the video waits behind "Watch the full video" (uses more data)
+    And the quick check still decides whether the part is done
+    When an ICT teacher opens part 16
+    Then the page is exactly as it was without the switch
