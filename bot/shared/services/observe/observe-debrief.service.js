@@ -1258,7 +1258,7 @@ async function processDebriefRecording(sessionId, payload = {}) {
       let v10 = null;
       if (_fbLang !== 'sw' && !(observerDebrief.guide_snapshot && observerDebrief.guide_snapshot.focus)) {
         try {
-          if (await require('./debrief-judge-v10/switch').on()) {
+          if (await require('./debrief-judge-v10/switch').on(session.observer_user_id)) {
             const previousStep = await require('./debrief-judge-v10/previous-step').previousStepFor(session);
             v10 = await require('./debrief-judge-v10/judge').judge({ transcript, previousStep, sessionId });
             logToFile('✅ observe debrief judged on the ten behaviours', { sessionId, rubric: v10.rubric });

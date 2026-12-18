@@ -108,6 +108,7 @@ describe('queue #498: the ten-behaviour judge in the debrief worker', () => {
     Switch.on.mockResolvedValue(true);
     Prev.previousStepFor.mockResolvedValue('Pair talk before sharing');
     await run();
+    expect(Switch.on).toHaveBeenCalledWith('coach-1');
     expect(Judge.judge).toHaveBeenCalledWith(expect.objectContaining({ transcript: TR, previousStep: 'Pair talk before sharing', sessionId: SID }));
     expect(stored().feedback.rubric_version).toBe(10);
     expect(GPT5MiniService.completeJson).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ label: 'observeCoachFeedback' }));

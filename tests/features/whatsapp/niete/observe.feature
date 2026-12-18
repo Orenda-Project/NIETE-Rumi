@@ -1776,3 +1776,11 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When I record a debrief
     Then I get the eight-behaviour report exactly as before
     And a targeted debrief or a Swahili debrief is always judged on the eight behaviours
+
+  # Unit: bot/tests/observe/debrief-judge-v10-switch.test.js, debrief-judge-v10-wiring.test.js
+  @e2e @config-gated @unit-only @debrief @P1 @OBS170
+  Scenario: The ten-behaviour switch can be on for named coaches only
+    Given the ten-behaviour switch holds a list of coach accounts
+    When a coach on the list records a debrief
+    Then it is judged on the ten behaviours
+    But a coach not on the list is judged on the eight behaviours as before
