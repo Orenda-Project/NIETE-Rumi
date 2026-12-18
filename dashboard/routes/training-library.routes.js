@@ -55,10 +55,10 @@ function serve(name, run) {
 
 const guard = [requirePortalAuth, requireCoach];
 
-router.get('/training/library', ...guard, serve('tree', () => Library.loadLibrary(supabase)));
+router.get('/training/library', ...guard, serve('tree', (req) => Library.loadLibrary(supabase, { userId: req.session.portalUserId })));
 
 router.get('/training/library/module/:id', ...guard,
-  serve('module', (req) => Library.loadModule(supabase, req.params.id)));
+  serve('module', (req) => Library.loadModule(supabase, req.params.id, { userId: req.session.portalUserId })));
 
 router.get('/training/library/course/:id/readings', ...guard,
   serve('readings', (req) => Library.loadReadings(supabase, req.params.id)));

@@ -15,7 +15,8 @@
  * (what makes a question written), paper-marking.service (what makes it multi-answer), isaps-readings.rules.
  */
 const { fetchAllPaged } = require('../lib/fetch-all-paged');
-const { resolveMediaUrl, isPdfSourceUrl } = require('../lib/media-url');
+const { resolveMediaUrl } = require('../lib/media-url');
+const { handoutAccess } = require('../../bot/shared/services/training/handout-pdf.service');
 // bd-lbqlym (#425): HLS + 360p fallback fields, only for modules named in app_settings.training_video_abr.
 const { abrFieldsFor } = require('../lib/training-abr');
 const { isPerModuleQuiz, moduleSourceQuizId } = require('../../bot/shared/services/training/isaps-module-exam.rules');
@@ -79,7 +80,9 @@ function moduleExamQuiz(quizzes, course) {
 }
 
 /** GET /library — vendors → levels → courses → modules, in one read per table. */
-async function loadLibrary(supabase) {
+async function loadLibrary(supabase, { userId = null } = {}) {
+  // A video module's PDF handout is switched (app_settings training_pdf_handouts); a PDF-only module's is not.
+  const canSeeHandout = await handoutAccess(supabase, userId);
   const [vendors, levels, courses, modules, quizzes, questions] = await Promise.all([
     activeRows(supabase, 'training_vendors', 'id, key, name'),
     activeRows(supabase, 'training_levels', 'id, vendor_id, name, order_index'),
@@ -127,7 +130,7 @@ async function loadLibrary(supabase) {
               duration_seconds: m.duration_seconds,
               has_video: !!m.video_url,
               has_audio: !!m.audio_url,
-              has_pdf: isPdfSourceUrl(m.source_media_url),
+              has_pdf: canSeeHandout(m),
               has_questions: moduleHasQuestions.has(m.id),
             })),
           })),
@@ -169,7 +172,7 @@ async function courseChain(supabase, courseId) {
 }
 
 /** GET /library/module/:id — null when the module (or anything above it) is unknown or inactive. */
-async function loadModule(supabase, moduleId) {
+async function loadModule(supabase, moduleId, { userId = null } = {}) {
   const id = toId(moduleId);
   if (id === null) return null;
   const { data: m, error } = await supabase
@@ -181,7 +184,7 @@ async function loadModule(supabase, moduleId) {
   const chain = await courseChain(supabase, m.course_id);
   if (!chain) return null;
 
-  const pdfSource = isPdfSourceUrl(m.source_media_url) ? m.source_media_url : null;
+  const pdfSource = (await handoutAccess(supabase, userId))(m) ? m.source_media_url : null;
   const [videoUrl, audioUrl, pdfUrl] = await Promise.all([
     resolveMediaUrl(m.video_url, 3600),
     resolveMediaUrl(m.audio_url, 3600),
