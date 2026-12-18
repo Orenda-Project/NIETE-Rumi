@@ -38,8 +38,8 @@ const T = (d) => `2026-${d}T08:00:00.000Z`;
 function world() {
   return {
     users: [
-      { id: ME, first_name: 'Ayesha', last_name: 'Khan', created_at: T('02-03') },
-      { id: OTHER, first_name: 'Sana', created_at: T('02-03') },
+      { id: ME, name: 'Ayesha Khan', created_at: T('02-03') },
+      { id: OTHER, name: 'Sana', created_at: T('02-03') },
     ],
     niete_lp_opens: [
       { user_id: ME, plan_kind: 'k5', plan_ref: 'g3_math_1', opened_at: T('03-02') },
@@ -110,7 +110,7 @@ test('a card only where she has data; the story opens and closes around them', a
 });
 
 test('no data at all: empty, no cards, no share line', async () => {
-  const w = await buildWrapped(fakeDb({ users: [{ id: ME, first_name: 'Ayesha' }] }), ME, { now: NOW });
+  const w = await buildWrapped(fakeDb({ users: [{ id: ME, name: 'Ayesha Khan' }] }), ME, { now: NOW });
   expect(w.empty).toBe(true);
   expect(w.cards).toEqual([]);
   expect(w.share).toBeNull();

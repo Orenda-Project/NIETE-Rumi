@@ -112,7 +112,7 @@ async function buildWrapped(db, userId, { now = new Date() } = {}) {
   const to = yearStart(year + 1);
 
   const [user, ...parts] = await Promise.all([
-    rows(db.from('users').select('first_name').eq('id', userId).limit(1)),
+    rows(db.from('users').select('name').eq('id', userId).limit(1)),
     plansCard(db, userId, from, to),
     taughtCard(db, userId, from, to),
     coachedCard(db, userId, from, to),
@@ -129,7 +129,7 @@ async function buildWrapped(db, userId, { now = new Date() } = {}) {
   }
   cards.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
 
-  const firstName = firstWord(user && user[0] && user[0].first_name);
+  const firstName = firstWord(user && user[0] && user[0].name);
   const busiest = dates.length ? mostCommon(dates.map(monthOf)) + 1 : null; // 1-12
   const top3 = [...cards]
     .sort((a, b) => b.n - a.n || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
