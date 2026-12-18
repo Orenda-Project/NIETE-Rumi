@@ -1,0 +1,1 @@
+{"ts":"2026-12-18T10:42:23Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.14.0","sha":"706aa161e1ac","branch":"HEAD","user":"tariqtaleemabad"}
