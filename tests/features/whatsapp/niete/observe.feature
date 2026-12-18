@@ -1851,6 +1851,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     And no talk time is shown or scored anywhere
     And a quote the judge gives that is not in the recording does not earn the pass
 
+  # Unit: tests/portal/q498-coach-report-v10.test.js and tests/portal/q498-coach-week-v10.test.js (the report and the weekly report read the version)
   @e2e @config-gated @unit-only @debrief @negative @P1 @OBS168
   Scenario: A debrief judged before the switch keeps its eight behaviours and is never re-scored
     Given the NIETE bot chat is open on a coach account
