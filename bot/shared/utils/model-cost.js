@@ -18,6 +18,32 @@
 // getCurrentUserId and getCurrentLesson are read defensively: many suites stub this module with only logEvent.
 const { logEvent, getCurrentUserId, getCurrentLesson } = require('./structured-logger');
 
+/** A count the usage reported: a finite number, zero or more. Anything else was not reported. */
+const reported = (v) => (Number.isFinite(v) && v >= 0 ? v : undefined);
+const fieldsOf = (o) => (o && typeof o === 'object' ? o : {});
+
+/**
+ * bd-lk7e3f.35.1: how much of the call came from the cache and how much of its output was thinking.
+ * `tokensIn` on the direct lane is fresh + cache reads + cache writes in one number, and `tokensOut`
+ * includes thinking, so without these a half-price job and a full-price one log the same, and a
+ * lower-effort setting cannot be sized from the logs. Read in both shapes callers hand in: the
+ * OpenAI-shaped usage every client returns, and Anthropic's own (the data analyst's). A count the
+ * usage does not report is left out, never written as 0.
+ */
+function cacheAndThinking(u) {
+  const promptDetails = fieldsOf(u.prompt_tokens_details);
+  const completionDetails = fieldsOf(u.completion_tokens_details);
+  const outputDetails = fieldsOf(u.output_tokens_details);
+  const cachedTokensIn = reported(promptDetails.cached_tokens) ?? reported(u.cache_read_input_tokens);
+  const cacheWriteTokensIn = reported(promptDetails.cache_write_tokens) ?? reported(u.cache_creation_input_tokens);
+  const thinkingTokensOut = reported(completionDetails.reasoning_tokens) ?? reported(outputDetails.thinking_tokens);
+  return {
+    ...(cachedTokensIn !== undefined ? { cachedTokensIn } : {}),
+    ...(cacheWriteTokensIn !== undefined ? { cacheWriteTokensIn } : {}),
+    ...(thinkingTokensOut !== undefined ? { thinkingTokensOut } : {}),
+  };
+}
+
 /**
  * @param {string} model     the model id as sent, provider prefix included
  * @param {object} response  whatever came back
@@ -42,6 +68,7 @@ function recordModelCost(model, response, startedAt, extra = {}) {
       model: (response && response.model) || model || 'unknown',
       tokensIn: u.prompt_tokens ?? u.input_tokens ?? 0,
       tokensOut: u.completion_tokens ?? u.output_tokens ?? 0,
+      ...cacheAndThinking(u),
       estimatedCostUsd: cost,
       // Says WHY there is no number, so an empty column is answerable without re-running
       // anything. The facade already sets this flag on the direct lane.
