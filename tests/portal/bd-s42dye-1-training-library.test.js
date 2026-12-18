@@ -327,10 +327,11 @@ describe('GET /training/library', () => {
   test('one read per table: the catalogue is not an N+1', async () => {
     await invoke(LIB);
     const perTable = {};
+    // users: the reader's region, read only while the PDF-handout switch says 'gb'. app_settings: that switch, once.
     fake.queries.filter((q) => q.table !== 'users').forEach((q) => { perTable[q.table] = (perTable[q.table] || 0) + 1; });
     expect(Object.values(perTable).every((n) => n === 1)).toBe(true);
     expect(Object.keys(perTable).sort()).toEqual([
-      'training_courses', 'training_grand_quizzes', 'training_levels', 'training_modules', 'training_questions', 'training_vendors',
+      'app_settings', 'training_courses', 'training_grand_quizzes', 'training_levels', 'training_modules', 'training_questions', 'training_vendors',
     ]);
   });
 });
