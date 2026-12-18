@@ -1,3 +1,4 @@
 {"ts":"2026-12-18T03:41:31Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"7f90a2484c76","branch":"bd-ehz254.55-64995","user":"Amena Ahmed"}
 {"ts":"2026-12-18T03:41:44Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"7f90a2484c76","branch":"bd-ehz254.55-64995","user":"Amena Ahmed"}
 {"ts":"2026-12-18T03:42:41Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan spec_sync=true","sha":"7f90a2484c76","branch":"bd-ehz254.55-64995","user":"Amena Ahmed"}
+{"ts":"2026-12-18T04:09:35Z","hook":"e2e-autorun","event":"declare-warned","switch":"policy","detail":"lesson-plan=none-needed (only the internal parser that reads the AI reply changed; no message, flow, page or screen a teacher sees changed; unit tests cover it)","sha":"7f90a2484c76","branch":"bd-ehz254.55-64995","user":"Amena Ahmed"}
