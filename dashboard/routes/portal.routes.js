@@ -9809,6 +9809,7 @@ router.get('/config', async (req, res) => {
       lpFeedbackBarRaw,
       teacherHomeActivityRaw,
       teacherJourney,
+      teacherWrappedRaw,
       lpWhatsappPdfOff,
       lpViewerSlimRaw,
       lpOwnUnitRaw,
@@ -9883,6 +9884,8 @@ router.get('/config', async (req, res) => {
       LpAppSwitches.isLpFeedbackBarOn(supabase, userId),
       LpAppSwitches.isTeacherHomeActivityOn(supabase, userId),
       LpAppSwitches.isTeacherJourneyOn(supabase, userId),
+      // Teacher Wrapped (queue #499): her own 2026 in counts; rides with the teacher app.
+      LpAppSwitches.isTeacherWrappedOn(supabase, userId),
       // lp_whatsapp_pdf_off for her programme (never throws; false = today). Its own read, so it is not a rider.
       LpAppSwitches.isLpWhatsappPdfOffFor(supabase, userId),
       // The plan screen's slim layout (rides with the teacher app).
@@ -9968,6 +9971,7 @@ router.get('/config', async (req, res) => {
         lpFeedbackBar: teacherV2 && lpFeedbackBarRaw,
         teacherHomeActivity: teacherHomeCard && teacherHomeActivityRaw,
         teacherJourney,
+        teacherWrapped: teacherV2 && teacherWrappedRaw,
         // May the plan screen show Send on WhatsApp? false only when her programme's lesson-plan PDF is off on
         // WhatsApp; POST /share/whatsapp checks again.
         lpWhatsappSend: lpWhatsappPdfOff !== true,
@@ -10032,6 +10036,7 @@ router.get('/config', async (req, res) => {
         lpFeedbackBar: false,
         teacherHomeActivity: false,
         teacherJourney: false,
+        teacherWrapped: false,
         // Not a switch that turns something on: true is today (the server still refuses a send that is off).
         lpWhatsappSend: true,
         lpViewerSlim: false,

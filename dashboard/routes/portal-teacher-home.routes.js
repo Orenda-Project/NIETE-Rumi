@@ -59,7 +59,7 @@ const BOT_TIMEOUT_MS = 8000;
 const CARD_KINDS = ['class', 'coach_report', 'lesson', 'observation', 'first_plan'];
 // "Quiz this lesson" on the plan page / on a Digital Coach report; quiz_tile: the Home's "Quizzes" tile
 // act_*: the "Last 30 days" block's tiles, Rating over time and Try next class; journey: the My journey row
-const ACTIVITY_TAPS = ['act_opened', 'act_taught', 'act_coached', 'act_quiz_papers', 'act_trend', 'act_tip', 'journey'];
+const ACTIVITY_TAPS = ['act_opened', 'act_taught', 'act_coached', 'act_quiz_papers', 'act_trend', 'act_tip', 'journey', 'wrapped'];
 const TAP_KINDS = [...CARD_KINDS, 'chip_coach', 'chip_obs', 'lp_quiz', 'coach_quiz', 'quiz_tile', ...ACTIVITY_TAPS];
 /** The scores slice of analysis_data, never the whole column (~30 KB a row), and the card's title words. */
 const SESSION_SLICE = 'id, created_at, scores:analysis_data->scores, topic:analysis_data->>topic, subject:analysis_data->>subject';
