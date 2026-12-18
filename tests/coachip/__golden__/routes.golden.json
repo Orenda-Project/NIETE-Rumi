@@ -385,7 +385,8 @@
           "lpViewerSlim": "boolean",
           "lpWhatsappSend": "boolean",
           "teacherHomeActivity": "boolean",
-          "teacherJourney": "boolean"
+          "teacherJourney": "boolean",
+          "teacherWrapped": "boolean"
         },
         "success": "boolean"
       }

@@ -83,7 +83,8 @@ describe('GET /config — the flag reads run together', () => {
     // bd-nr8mrm.4: + assessment_page_fit; bd-5ctcm4: + portal_observe_lp_first.
     // bd-zrdvmi.108: + portal_lp612_urdu_open.
     // bd-4b0l9b: + portal_lp_fln_picker.
-    expect(started).toBe(44);
+    // queue #499: + portal_teacher_wrapped.
+    expect(started).toBe(45);
     expect(payload.features).toMatchObject({
       assessmentGenerator: true,
       assessmentEditing: true,
