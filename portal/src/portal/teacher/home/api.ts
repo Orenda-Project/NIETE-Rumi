@@ -68,7 +68,7 @@ export type HomeActivity = {
 /** What a tap names in the log: the card's rung or a chip. Nothing with a name, a phone or free text. */
 export type TapKind = HomeCardKind | 'chip_coach' | 'chip_obs' | 'lp_quiz' | 'coach_quiz' | 'quiz_tile'
   // the "Last 30 days" block and the My journey row
-  | 'act_opened' | 'act_taught' | 'act_coached' | 'act_quiz_papers' | 'act_trend' | 'act_tip' | 'journey';
+  | 'act_opened' | 'act_taught' | 'act_coached' | 'act_quiz_papers' | 'act_trend' | 'act_tip' | 'journey' | 'wrapped';
 
 const KINDS: readonly HomeCardKind[] = ['class', 'coach_report', 'lesson', 'observation', 'first_plan'];
 const TILE_KEYS: readonly HomeTileKey[] = [
