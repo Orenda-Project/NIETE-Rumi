@@ -403,6 +403,7 @@
           "teacherHomeOrder": "boolean",
           "teacherJourney": "boolean",
           "teacherV2": "boolean",
+          "teacherWrapped": "boolean",
           "uploadPieces": "boolean"
         },
         "roleSwitchRoles": [],

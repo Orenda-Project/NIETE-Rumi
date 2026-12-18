@@ -1,3 +1,4 @@
+import { WHATSAPP_URL_PICKER } from '@/lib/whatsapp';
 import type { Words } from '../i18n';
 import type { WRAPPED_COPY } from './copy';
 import type { WrappedData, WrappedKind, WrappedPeer } from './api';
@@ -46,4 +47,4 @@ export function shareText(data: WrappedData, C: Copy): string {
   return data.shareUrl ? `${line}\n${data.shareUrl}` : `${line}\n${C.shareTry}`;
 }
 
-export const whatsappShareHref = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+export const whatsappShareHref = (text: string) => `${WHATSAPP_URL_PICKER}?text=${encodeURIComponent(text)}`;
