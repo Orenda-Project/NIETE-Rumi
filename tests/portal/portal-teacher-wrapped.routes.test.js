@@ -90,11 +90,13 @@ describe('public page', () => {
     expect(out.body).toContain('40');
     expect(out.body).toContain('Try Rumi');
     expect(out.headers['x-robots-tag']).toMatch(/noindex/);
+    expect(out.body).toMatch(/hreflang="ur"[^>]*>اردو</);
   });
   test('Urdu on request', async () => {
     const out = await get(`/w/${token()}?lang=ur`);
     expect(out.body).toContain('dir="rtl"');
     expect(out.body).toContain('رومی آزمائیں');
+    expect(out.body).toMatch(/hreflang="en"[^>]*>English</); // the switch names the OTHER language
   });
   test('a bad token is the not-available page, no data', async () => {
     const out = await get('/w/not-a-token');

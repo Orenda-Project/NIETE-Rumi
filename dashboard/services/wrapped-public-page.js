@@ -49,7 +49,7 @@ main{max-width:440px;margin:0 auto}
 .count{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .count:first-of-type{border-top:0}.num{font-size:34px;font-weight:700;color:var(--accent);min-width:2ch}
 .cta{display:block;text-align:center;background:var(--accent);color:#0b2a1a;font-weight:700;font-size:18px;text-decoration:none;border-radius:14px;padding:14px}
-.sub{color:var(--muted);font-size:14px;text-align:center;margin:8px 0 0}.lang{display:block;text-align:center;color:var(--muted);font-size:14px;margin:6px 0 0}
+.sub{color:var(--muted);font-size:14px;text-align:center;margin:8px 0 0}[dir=rtl] h1{line-height:1.8}[dir=rtl] .count,[dir=rtl] .sub,[dir=rtl] .lead{line-height:1.8}.lang{display:block;text-align:center;color:var(--muted);font-size:14px;margin:6px 0 0}
 `;
 
 /** The count line without its number ("lesson plans used"), so the number can be drawn large beside it. */
@@ -61,7 +61,6 @@ function lineOf(c, kind, n) {
 function renderWrappedPage({ name, counts, year, lang = 'en', tryHref, selfHref, origin }) {
   const l = lang === 'ur' ? 'ur' : 'en';
   const c = COPY[l];
-  const o = COPY[l === 'ur' ? 'en' : 'ur'];
   const title = c.title(name);
   const items = counts.map(({ kind, n }) => `<div class="count"><span class="num">${esc(n)}</span><span>${esc(lineOf(c, kind, n))}</span></div>`).join('');
   const desc = counts.map(({ kind, n }) => c.kinds[kind](n)).join(' · ');
@@ -74,7 +73,7 @@ function renderWrappedPage({ name, counts, year, lang = 'en', tryHref, selfHref,
 <style>${CSS}</style></head><body><main>
 <section class="card"><p class="lead">${esc(c.lead)} · ${esc(year)}</p><h1>${esc(title)}</h1>${items}</section>
 <a class="cta" href="${esc(tryHref)}">${esc(c.cta)}</a><p class="sub">${esc(c.ctaSub)}</p>
-<a class="lang" href="${esc(selfHref)}?lang=${l === 'ur' ? 'en' : 'ur'}" hreflang="${l === 'ur' ? 'en' : 'ur'}">${esc(o.other)}</a>
+<a class="lang" href="${esc(selfHref)}?lang=${l === 'ur' ? 'en' : 'ur'}" hreflang="${l === 'ur' ? 'en' : 'ur'}">${esc(c.other)}</a>
 </main></body></html>`;
 }
 
