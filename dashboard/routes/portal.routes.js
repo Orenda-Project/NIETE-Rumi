@@ -5575,7 +5575,9 @@ function _reportImageRawUrl(session) {
 }
 
 // bd-s42dye.1 — defined in lib/media-url.js so the Training Library presigns the same way.
-const { resolveMediaUrl: _resolveMediaUrl, isPdfSourceUrl: _isPdfSourceUrl } = require('../lib/media-url');
+const { resolveMediaUrl: _resolveMediaUrl } = require('../lib/media-url');
+// A video module's PDF handout is switched by app_settings 'training_pdf_handouts' (off | gb | all); a PDF-only module is not.
+const { handoutAccess: _handoutAccess } = require('../../bot/shared/services/training/handout-pdf.service');
 // bd-lbqlym (#425) — adaptive-bitrate (HLS) training videos, per-video switch app_settings.training_video_abr.
 const { abrFieldsFor: _abrFieldsFor, createFileHandler: _createAbrFileHandler } = require('../lib/training-abr');
 
@@ -5778,12 +5780,13 @@ router.get('/training/modules', requirePortalAuth, async (req, res) => {
     try {
       if (userId) unitLockMap = (await TrainingRules.unitLocks(userId, parseInt(courseId, 10))) || {};
     } catch (_) { unitLockMap = {}; }
+    const canSeeHandout = await _handoutAccess(supabase, userId);
     const enriched = (modules || []).map(m => ({
       id: m.id, title: m.title, order_index: m.order_index,
       duration_seconds: m.duration_seconds,
       has_video: !!m.video_url,
       has_audio: !!m.audio_url,
-      has_pdf: _isPdfSourceUrl(m.source_media_url),
+      has_pdf: canSeeHandout(m),
       has_questions: qMap.has(m.id),
       completed_at: completedMap.get(m.id) || null,
       // bd-vej4h — the bot's lock for this unit, so a locked unit LOOKS locked.
@@ -5897,7 +5900,7 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
     // in source_media_url (video_url/audio_url NULL) — surface it as pdf_url
     // so the portal can render an open/download control (the WhatsApp side
     // delivers the same URL as a document).
-    const pdfSource = _isPdfSourceUrl(m.source_media_url) ? m.source_media_url : null;
+    const pdfSource = (await _handoutAccess(supabase, userId))(m) ? m.source_media_url : null;
     const [videoUrl, audioUrl, pdfUrl] = await Promise.all([
       _resolveMediaUrl(m.video_url, 3600),
       _resolveMediaUrl(m.audio_url, 3600),
