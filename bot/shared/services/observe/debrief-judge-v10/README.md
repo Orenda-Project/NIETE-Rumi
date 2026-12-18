@@ -7,3 +7,8 @@ The code adds only the glue the evals used: a `PREVIOUS_STEP:` line and the tran
 
 Behind `app_settings.debrief_judge_v10` (off unless `true`). New debriefs only; nothing is re-scored.
 Rifat's three open fixes from #482 are NOT in here: see the proposed diff in the queue #498 report.
+
+## Switch values (added 18 Dec, queue #498)
+
+`app_settings.debrief_judge_v10`: `true` = every coach; a list of coach user ids = those coaches only (the convention of
+`coach_reports_app`); anything else or no row = off. Used to keep staging off except a test coach.
