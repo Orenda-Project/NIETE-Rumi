@@ -1275,9 +1275,24 @@ async function processDebriefRecording(sessionId, payload = {}) {
       // Queue #444 (bd-edo026): a targeted debrief (the guide carries `focus`) is judged on that one skill. Any other guide: the prompt as it was.
       const _prompt = (observerDebrief.guide_snapshot && observerDebrief.guide_snapshot.focus && _fbLang !== 'sw')
         ? require('./focus-debrief/judge').withFocus(prompt, observerDebrief.guide_snapshot.focus, _judgeCtx ? { context: _judgeCtx } : undefined) : prompt;
+      // Queue #498 (phase 2 of #423): behind app_settings `debrief_judge_v10`, a NEW ur/en debrief (not a targeted one) is judged on
+      // Rifat's ten behaviours, her prompt verbatim. Off, or a miss or a throw: the eight-behaviour judge below, exactly as before.
+      // Nothing already judged is re-scored; a row carries the version it was judged on (feedback.rubric_version).
+      let v10 = null;
+      if (_fbLang !== 'sw' && !(observerDebrief.guide_snapshot && observerDebrief.guide_snapshot.focus)) {
+        try {
+          if (await require('./debrief-judge-v10/switch').on(session.observer_user_id)) {
+            const previousStep = await require('./debrief-judge-v10/previous-step').previousStepFor(session);
+            v10 = await require('./debrief-judge-v10/judge').judge({ transcript, previousStep, sessionId });
+            logToFile('✅ observe debrief judged on the ten behaviours', { sessionId, rubric: v10.rubric });
+          }
+        } catch (v10Err) {
+          logToFile('⚠️ observe debrief: ten-behaviour judge failed — keeping the eight-behaviour judge', { sessionId, error: v10Err && v10Err.message }, 'warn');
+        }
+      }
       // ur/en: the judge scores rehearsal too (the rubric's eighth behaviour); Swahili's prompt does not ask for it.
       // bd-ah8f7y: the transcript goes to the score-leak guard, so a figure the coach SAID is not read as a score.
-      feedback = await coachFeedbackWithRepair(_prompt, sessionId, { rehearsal: _fbLang !== 'sw', transcript });
+      feedback = v10 || await coachFeedbackWithRepair(_prompt, sessionId, { rehearsal: _fbLang !== 'sw', transcript });
       // The lesson plan check's five parts (notes written with the check only): their own call, after the 8 behaviours,
       // kept beside them and never scored. Null (no check in the notes, a FICO 6-12 visit, or the judge failed) leaves the
       // feedback as it was.

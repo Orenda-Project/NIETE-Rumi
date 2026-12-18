@@ -15,6 +15,7 @@ import { LABEL, LanguagePill, PILL, ReportOutline, SECTION, Spark, Tick, pick } 
 import { useFlowV6 } from "../flow/useCoachFlowV2";
 import { WeekBodyV7 } from "./WeekV7";
 import { LessonPlanWeekBlock } from "./LessonPlan";
+import { NewTag, OlderVersionLine } from "./ReportV10";
 
 /**
  * Coach reports in the app, phase 3 — her WEEK as a page (/portal/coach/week/:monday), in the same app look as the debrief
@@ -93,6 +94,8 @@ export function WeekBody({ w, C, lang }: { w: CoachWeek; C: CoachReportCopy; lan
         <p className="m-0 -mt-1 text-[13px] leading-[1.45] text-[#c6e9d5]">{C.completeNote}</p>
         <div className="border-t border-white/15 pt-2.5 text-[14px] text-[#e2e5ea]">{weekSpan(w.monday, w.friday, lang)} · {C.weekSpan}</div>
       </section>
+
+      <OlderVersionLine w={w} C={C} />
 
       {!f ? <p className={cn(SECTION, "m-0 text-center text-[16px] font-semibold text-[#4b5563]")} data-testid="week-empty">{C.noDebriefs}</p> : (
         <section aria-label={C.weekFocus} data-testid="week-focus" className={cn(SECTION, "border-2 border-[#6e52e0]")}>
@@ -200,7 +203,7 @@ export function WeekBody({ w, C, lang }: { w: CoachWeek; C: CoachReportCopy; lan
         <section className={cn(SECTION, "px-4 py-0")} data-testid="week-table">
           <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
             className={cn("flex min-h-[56px] w-full items-center justify-between text-[16px] font-semibold text-[#33374a]", FOCUS)}>
-            <span>{C.fullWeek}</span><ChevronDown aria-hidden="true" className={cn("h-5 w-5 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+            <span>{w.version === 10 ? C.v10WeekAll : C.fullWeek}</span><ChevronDown aria-hidden="true" className={cn("h-5 w-5 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
           </button>
           {open ? (
             <table className="mb-3 w-full border-collapse text-[14px]">
@@ -208,7 +211,7 @@ export function WeekBody({ w, C, lang }: { w: CoachWeek; C: CoachReportCopy; lan
               <tbody>
                 {w.table.map((r) => (
                   <tr key={r.key} className={cn("border-t border-[#f0f1f3]", f && r.key === f.key && "bg-[#f4f5f8] font-bold")}>
-                    <td className="py-1.5">{pick(r.name, lang)}</td>
+                    <td className="py-1.5">{pick(r.name, lang)}{r.isNew ? <NewTag C={C} /> : null}</td>
                     <td dir="ltr" className="py-1.5 text-start">{`${r.week.done}/${r.week.of}`}</td>
                     <td dir="ltr" className="py-1.5 text-start">{r.last ? `${r.last.done}/${r.last.of}` : "—"}</td>
                   </tr>

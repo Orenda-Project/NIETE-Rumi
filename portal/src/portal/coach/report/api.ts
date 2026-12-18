@@ -9,10 +9,20 @@ export type Both = { en: string | null; ur: string | null };
 
 export interface CoachReport {
   id: string;
+  /** Queue #498: 10 = Rifat's ten behaviours in four parts; 8 = the older rubric (never re-scored). Absent on a payload from before. */
+  version?: 8 | 10;
   header: { teacher: string | null; grade: string | null; subject: string | null; topic: string | null; at: string | null };
   harmful: boolean;
   concern: { what_happened: string | null; why_it_matters: string | null; instead: string | null } | null;
-  marks: { key: string; done: boolean; name: Both }[];
+  marks: {
+    key: string; done: boolean | null; name: Both;
+    /** Version 10 only. */
+    group?: string; groupName?: Both; isNew?: boolean; counted?: boolean; na?: "not_applicable" | "not_shown" | null;
+  }[];
+  /** Version 10 only: the four parts and "all through", in order. */
+  groups?: { key: string; name: Both; keys: string[] }[];
+  /** Version 10 only: what is shown but never scored. classroomManagement: discussed / not / not judged. */
+  notScored?: { lessonPlan: LessonPlanReport | null; classroomManagement: boolean | null };
   done: number;
   total: number;
   respectHeld: boolean | null;
@@ -66,6 +76,10 @@ export type ReadyReport = ReadyDebrief | ReadyWeek;
 
 type Count = { done: number; of: number };
 export interface CoachWeek {
+  /** Queue #498: 10 = the ten behaviours (version-10 debriefs only); 8 = today's week. */
+  version?: 8 | 10;
+  /** Version 10: debriefs of this week from before the switch (not counted), for one grey line. */
+  olderVersionCount?: number;
   monday: string;
   friday: string;
   target: number;
@@ -86,7 +100,7 @@ export interface CoachWeek {
   } | null;
   strengths: (Count & { key: string; name: Both })[];
   keepInMind: (Count & { key: string; name: Both; why: Both })[];
-  table: { key: string; name: Both; week: Count; last: Count | null }[];
+  table: { key: string; name: Both; week: Count; last: Count | null; isNew?: boolean; group?: string }[];
   /** The week's last block; null when no debrief this week carries the lesson plan check. */
   lessonPlan?: LessonPlanWeek | null;
 }

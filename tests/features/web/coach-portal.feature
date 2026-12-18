@@ -244,3 +244,12 @@ Feature: Coach app
     When she opens a booked visit
     Then there is no "Before you go in" card
     And "Start recording" and "Upload recording" are on the page
+
+  @CPB05 @draft
+  Scenario: Coach app: a ten-behaviour debrief report shows four parts, grey boxes and New tags; an older debrief keeps its eight (queue #498)
+    Given the ten-behaviour judge switch is on and demo coach 03000000901 is signed in with a debrief judged on the ten behaviours
+    When she opens that report
+    Then the behaviours are in four parts (Connect, Strength, One improvement, Next step) and "All through"
+    And a first-visit or one-way box is grey and not counted, and the New behaviours carry a "New" tag and are not counted
+    And "Lesson plan check" and "Classroom management" sit under "Not scored", and no talk time is shown
+    And an older debrief opened afterwards still shows the eight behaviours with "8-behaviour version"

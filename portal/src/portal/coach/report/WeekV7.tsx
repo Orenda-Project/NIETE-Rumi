@@ -13,6 +13,7 @@ import { weekSpan } from "./weekSpan";
 import { LABEL, SECTION, pick } from "./CoachReportPage";
 import { CountBar, DarkTop, FocusCount, KeyFocusCard, RespectLine } from "./v7Parts";
 import { LessonPlanWeekBlock } from "./LessonPlan";
+import { NewTag, OlderVersionLine } from "./ReportV10";
 
 /**
  * bd-o15qnr.28.1 (queue #204, v7; #188's c8-week-page, c8-week-focus-options option A) — her week in the app's v6/v7 look,
@@ -50,6 +51,7 @@ export function WeekBodyV7({ w, C, lang }: { w: CoachWeek; C: CoachReportCopy; l
     <div className="flex flex-col gap-3" data-testid="week-body-v7">
       <DarkTop testId="week-hero" ariaLabel={C.weekTitle} eyebrow={C.weekEyebrow} done={w.complete} of={w.target} words={K.completeObs}
         foot={<bdi>{weekSpan(w.monday, w.friday, lang)} · {C.weekSpan}</bdi>} />
+      <OlderVersionLine w={w} C={C} />
 
       {w.debriefs === 0 ? (
         <p data-testid="week-empty" className={cn(SECTION, "m-0 flex min-h-[64px] items-center py-0 text-[16px] font-semibold text-[#4b5563]")}>{C.noDebriefs}</p>
@@ -113,7 +115,7 @@ export function WeekBodyV7({ w, C, lang }: { w: CoachWeek; C: CoachReportCopy; l
         <section className={cn(SECTION, "px-4 py-0")} data-testid="week-table">
           <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
             className={cn("flex min-h-[56px] w-full items-center justify-between text-[16px] font-semibold text-[#33374a]", FOCUS)}>
-            <span>{C.fullWeek}</span><ChevronDown aria-hidden="true" className={cn("h-5 w-5 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+            <span>{w.version === 10 ? C.v10WeekAll : C.fullWeek}</span><ChevronDown aria-hidden="true" className={cn("h-5 w-5 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
           </button>
           {open ? (
             <table className="mb-3 w-full border-collapse text-[14px]">
@@ -121,7 +123,7 @@ export function WeekBodyV7({ w, C, lang }: { w: CoachWeek; C: CoachReportCopy; l
               <tbody>
                 {w.table.map((r) => (
                   <tr key={r.key} className={cn("border-t border-[#f0f1f3]", f && r.key === f.key && "bg-[#f4f5f8] font-bold")}>
-                    <td className="py-1.5">{pick(r.name, lang)}</td>
+                    <td className="py-1.5">{pick(r.name, lang)}{r.isNew ? <NewTag C={C} /> : null}</td>
                     <td dir="ltr" className="py-1.5 text-start">{`${r.week.done}/${r.week.of}`}</td>
                     <td dir="ltr" className="py-1.5 text-start">{r.last ? `${r.last.done}/${r.last.of}` : "—"}</td>
                   </tr>

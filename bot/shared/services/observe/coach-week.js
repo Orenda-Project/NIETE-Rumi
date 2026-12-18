@@ -91,9 +91,9 @@ function steadyIn(list, key) {
 }
 
 /** The first behaviour, in order, not steady in `list` (starting after `afterKey`); null when every one is. */
-function firstNotSteady(list, afterKey = null) {
-  const start = afterKey ? BEHAVIOUR_KEYS.indexOf(afterKey) + 1 : 0;
-  return BEHAVIOUR_KEYS.slice(start).find((k) => !steadyIn(list, k)) || null;
+function firstNotSteady(list, afterKey = null, keys = BEHAVIOUR_KEYS) {
+  const start = afterKey ? keys.indexOf(afterKey) + 1 : 0;
+  return keys.slice(start).find((k) => !steadyIn(list, k)) || null;
 }
 
 /**
@@ -101,7 +101,12 @@ function firstNotSteady(list, afterKey = null) {
  *   thisWeek  her coached debriefs in the week; lastWeek, the week before; before, any of hers before this Monday
  *   (the newest 10 are used)
  */
-function summariseWeek({ monday, thisWeek = [], lastWeek = [], before = [] }) {
+function summariseWeek({
+  monday, thisWeek = [], lastWeek = [], before = [],
+  // Queue #498: the behaviours counted (focus, strengths, keep in mind), the rows of the table, and the Coach Training
+  // module of a behaviour. The defaults are the eight behaviours exactly as before; the ten-behaviour week passes its own.
+  keys = BEHAVIOUR_KEYS, tableKeys = keys, moduleOf = (k) => BEHAVIOUR_MODULE[k],
+}) {
   const b = weekBounds(monday);
   const week = [...thisWeek].sort((x, y) => Date.parse(x.at) - Date.parse(y.at));
   const n = week.length;
@@ -110,7 +115,7 @@ function summariseWeek({ monday, thisWeek = [], lastWeek = [], before = [] }) {
   const upToFriday10 = [...thisWeek, ...before].sort(byTimeDesc).slice(0, FOCUS_WINDOW);
 
   // (named focusBehaviour, not focusKey: gitleaks generic-api-key read "focusKey = …" as a secret and failed every sandbox PR; bd-enec2e.5)
-  const focusBehaviour = prior10.length ? firstNotSteady(prior10) : (n ? firstNotSteady(week) : null);
+  const focusBehaviour = prior10.length ? firstNotSteady(prior10, null, keys) : (n ? firstNotSteady(week, null, keys) : null);
   let focus = null;
   if (focusBehaviour) {
     const last10 = count(upToFriday10, focusBehaviour);
@@ -127,15 +132,15 @@ function summariseWeek({ monday, thisWeek = [], lastWeek = [], before = [] }) {
       last10,
       doneAt: FOCUS_DONE_AT,
       reached,
-      next: firstNotSteady(upToFriday10, focusBehaviour),
+      next: firstNotSteady(upToFriday10, focusBehaviour, keys),
     };
   }
 
-  const others = BEHAVIOUR_KEYS.filter((k) => k !== focusBehaviour).map((k) => ({ key: k, ...count(week, k) })).filter((c) => c.of > 0);
+  const others = keys.filter((k) => k !== focusBehaviour).map((k) => ({ key: k, ...count(week, k) })).filter((c) => c.of > 0);
   const strengths = small ? [] : others.filter((c) => c.done * 3 > c.of * 2);
   const keepInMind = small ? [] : others
     .filter((c) => c.done * 2 < c.of)
-    .sort((x, y) => (x.done - y.done) || (BEHAVIOUR_KEYS.indexOf(x.key) - BEHAVIOUR_KEYS.indexOf(y.key)))
+    .sort((x, y) => (x.done - y.done) || (keys.indexOf(x.key) - keys.indexOf(y.key)))
     .slice(0, 2);
   const trainingKey = focusBehaviour || (keepInMind[0] && keepInMind[0].key) || null;
 
@@ -149,11 +154,11 @@ function summariseWeek({ monday, thisWeek = [], lastWeek = [], before = [] }) {
     // bd-enec2e.5: "your first week" only when no debrief came before it, not merely none last week.
     firstWeek: before.length === 0,
     focus,
-    training: (trainingKey && BEHAVIOUR_MODULE[trainingKey]) || null,
+    training: (trainingKey && moduleOf(trainingKey)) || null,
     strengths,
     keepInMind,
     respectAll: n > 0 && week.every((d) => d.rubric && d.rubric.disparaged_teacher === false),
-    table: BEHAVIOUR_KEYS.map((k) => ({ key: k, week: count(week, k), last: lastWeek.length ? count(lastWeek, k) : null })),
+    table: tableKeys.map((k) => ({ key: k, week: count(week, k), last: lastWeek.length ? count(lastWeek, k) : null })),
   };
 }
 
