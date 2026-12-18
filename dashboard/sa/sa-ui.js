@@ -622,6 +622,7 @@
     var scrollCue = null; // { s, el, ro, type, phase, task, asked }: the cue of the screen on show
     // Round 10 layout 2 (r10_number_fit): a maths number as large as its box allows, whatever its digits (numFit)
     var r10Num = r7.r10_number_fit === true;
+    var r30Cols = r7.r30_sum_columns === true; // round 30 (bd-ht30g3): a sum written top to bottom, in columns
     // Round 10 layout 1 (r10_urdu_fit): every Urdu label centred on its ink, the whole Nastaliq word inside its box
     var r10Fit = r7.r10_urdu_fit === true;
     var scrollSaid = {};  // screen types (phase, or running:<mode>) the cue line was said on
@@ -887,6 +888,23 @@
     /** r8_latin_digits (item 34): a sum as a blank to fill, "13 + 6 = ___", so it is never read as a sum to repeat. */
     function isSum(s) { return r8Digits && typeof s === 'string' && SUM_RX.test(s); }
     function sumKids(s) { return [sumBase(s) + ' = ', h('span', { class: 'sae-sum-blank', text: '___' })]; }
+    /** r30_sum_columns: a + − × sum with one kind of sign → { op, nums }; anything else (mixed signs, ÷) → null, one line. */
+    function colSum(s) {
+      if (!r30Cols || typeof s !== 'string' || !SUM_RX.test(s)) return null;
+      var base = sumBase(s), ops = base.match(/[+\-\u2212\u00D7\u00F7]/g) || [];
+      if (!ops.length || ops[0] === '\u00F7' || ops.some(function (o) { return o !== ops[0]; })) return null;
+      var nums = base.split(ops[0]).map(function (x) { return x.trim(); });
+      return nums.every(Boolean) ? { op: ops[0], nums: nums } : null;
+    }
+    /** The sum as the textbook sets it out: numbers right-aligned, the sign beside the last, a rule, `ans` under it. */
+    function colSumEl(cs, ans) {
+      var kids = cs.nums.map(function (n, i) {
+        return h('span', { class: 'sae-colsum-row' }, [h('span', { class: 'sae-colsum-op', text: i === cs.nums.length - 1 ? cs.op : '' }), h('span', { class: 'sae-colsum-n', text: n })]);
+      });
+      kids.push(h('span', { class: 'sae-colsum-rule', 'aria-hidden': 'true' }));
+      kids.push(h('span', { class: 'sae-colsum-ans' }, [ans || h('span', { class: 'sae-sum-blank', text: '___' })]));
+      return h('span', { class: 'sae-colsum', dir: 'ltr' }, kids);
+    }
     function dirOf(t) { return (t && t.direction && t.direction !== 'ltr') ? t.direction : (taskLang(t) === 'ur' ? 'rtl' : 'ltr'); }
     function line(name) { return lines[name] || null; }
     /** One of the engine's own lines: the battery's (it carries the clip) when it has it, else the built-in words. */
@@ -1402,6 +1420,7 @@
         if (a === b) return null;
       }
       if (seq) return seqRow(seq, t, t && mnSeq(it) ? mnState(it) : null);
+      if (colSum(lab)) return h('p', { class: 'sae-label sa-label', dir: 'ltr' }, [colSumEl(colSum(lab))]);
       if (isSum(lab)) return h('p', { class: 'sae-label sa-label', dir: 'ltr' }, sumKids(lab));
       return h('p', { class: 'sae-label sa-label', dir: 'ltr' }, [lab]);
     }
@@ -2102,6 +2121,7 @@
       var kids = [];
       var seq = Array.isArray(shownOf(it)) ? shownOf(it) : null;
       var lab = !seq && shownOf(it) != null && String(shownOf(it)).trim() ? String(shownOf(it)) : null;
+      var cs = colSum(lab); // round 30: the box goes under the rule, no =
       if (isSum(lab)) lab = sumBase(lab) + ' ='; // item 34: one = before the box
       var mn = mnSeq(it);
       var max = keypadMax(t);
@@ -2130,7 +2150,8 @@
         displayEl = h('output', { class: 'sae-typed sa-typed' + (fb ? (fb.res.ok || fb.res.shown != null ? ' is-right' : ' is-tried') : ''), dir: 'ltr', 'aria-live': 'polite' }, [shown || ' ']);
         // the typed number big above the keypad (a sum and its box on one line: "1 + 3 = [ ]"); nothing goes until ✓
         if (seq) kids.push(seqRow(seq, t));
-        kids.push(lab ? h('div', { class: 'sae-sumrow', dir: 'ltr' }, [h('p', { class: 'sae-sum sa-label' }, [lab]), displayEl]) : displayEl);
+        kids.push(cs ? h('div', { class: 'sae-sumcol sa-label', dir: 'ltr' }, [colSumEl(cs, displayEl)])
+          : lab ? h('div', { class: 'sae-sumrow', dir: 'ltr' }, [h('p', { class: 'sae-sum sa-label' }, [lab]), displayEl]) : displayEl);
       }
       // 1 2 3 ⌫ / 4 5 6 ✓ / 7 8 9 ✓ / 0 0 0 ✓: the ✓ is the biggest key (three rows tall)
       var keys = ['1', '2', '3', 'del', '4', '5', '6', 'ok', '7', '8', '9', '0'];
@@ -2243,7 +2264,7 @@
       var s = String(text);
       var numeric = NUMERIC_RX.test(s);
       return h('div', { class: 'sae-onecell sa-onecell' + (Array.from(s).length <= 2 ? ' is-short' : '') + (r10Num && numeric && isMaths(t) ? ' is-r10-num' : ''), dir: numeric ? 'ltr' : dirOf(t), lang: numeric ? 'en' : taskLang(t), 'data-i': i == null ? null : String(i) }, [
-        isSum(s) ? h('span', { class: 'sae-ink' }, sumKids(s)) : h('span', { class: 'sae-ink' }, [s]),
+        colSum(s) ? h('span', { class: 'sae-ink' }, [colSumEl(colSum(s))]) : isSum(s) ? h('span', { class: 'sae-ink' }, sumKids(s)) : h('span', { class: 'sae-ink' }, [s]),
       ]);
     }
     /**
@@ -2265,6 +2286,7 @@
       });
     }
     function fitInk(ink, tries) {
+      if (ink.querySelector && ink.querySelector('.sae-colsum')) return; // round 30: a column sum is not one line of ink; its grid centres it
       var cell = ink.parentNode;
       var g = document.createElement('canvas').getContext('2d');
       if (!g || !cell) return;
