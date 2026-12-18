@@ -12,7 +12,7 @@ const supabase = require('../../../config/supabase');
 const { logToFile } = require('../../../utils/logger');
 const { cachedSwitch } = require('../../settings/switch-cache');
 
-const KEY = 'debrief_judge_v10';
+const SETTING = 'debrief_judge_v10';
 const TTL_MS = 30 * 1000;
 
 function isOn(value) {
@@ -24,9 +24,9 @@ const cache = cachedSwitch({
   ttlMs: TTL_MS,
   off: false,
   read: async () => {
-    const { data, error } = await supabase.from('app_settings').select('key,value').eq('key', KEY);
+    const { data, error } = await supabase.from('app_settings').select('key,value').eq('key', SETTING);
     if (error) throw new Error(error.message || 'app_settings read failed');
-    return (data || []).some((r) => r && r.key === KEY && isOn(r.value));
+    return (data || []).some((r) => r && r.key === SETTING && isOn(r.value));
   },
   log: (err) => logToFile('Debrief judge v10 switch: settings lookup failed — treating as off', { error: err.message }, 'error'),
 });
@@ -38,4 +38,4 @@ async function on(now = Date.now()) {
 
 function _resetCache() { cache.reset(); }
 
-module.exports = { KEY, on, isOn, _resetCache };
+module.exports = { SETTING, on, isOn, _resetCache };

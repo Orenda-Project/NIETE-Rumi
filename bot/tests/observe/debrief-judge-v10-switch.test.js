@@ -8,8 +8,8 @@ beforeEach(() => { sw._resetCache(); supabase.from.mockReset(); });
 test('on only for true / "true"; anything else, no row or a read error is off', async () => {
   expect(sw.isOn(true)).toBe(true); expect(sw.isOn(' TRUE ')).toBe(true);
   for (const v of [false, 'false', 'yes', 1, null, undefined]) expect(sw.isOn(v)).toBe(false);
-  rows([{ key: sw.KEY, value: true }]); expect(await sw.on(1)).toBe(true);
+  rows([{ key: sw.SETTING, value: true }]); expect(await sw.on(1)).toBe(true);
   sw._resetCache(); rows([]); expect(await sw.on(2)).toBe(false);
   sw._resetCache(); rows(null, { message: 'down' }); expect(await sw.on(3)).toBe(false);
-  expect(sw.KEY).toBe('debrief_judge_v10');
+  expect(sw.SETTING).toBe('debrief_judge_v10');
 });
