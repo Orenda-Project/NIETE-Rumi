@@ -71,7 +71,7 @@ export function QuickCheckPage() {
     );
   }
 
-  const { qs, q: question, index, picked, verdict, sending, notSent, last, opening, openFailed } = q;
+  const { qs, q: question, index, picked, verdict, sending, notSent, last, opening, openFailed, savedWaiting } = q;
   const counter = qs.length ? <span className="inline-flex h-[30px] shrink-0 items-center rounded-full border border-[#e5e7eb] bg-white px-3 text-[13px] font-bold tabular-nums text-[#374151]">{T.of(index + 1, qs.length)}</span> : null;
   const verdictWord = verdict ? (verdict.is_correct ? 'correct' : 'wrong') : undefined;
 
@@ -89,10 +89,11 @@ export function QuickCheckPage() {
       {!opening && question ? (
         <>
           <Dots total={qs.length} current={index} label={T.questionOf(index + 1, qs.length)} />
-          {question.multi || notSent ? (
+          {question.multi || notSent || savedWaiting ? (
             <div className="flex flex-wrap gap-1.5 px-1">
               {question.multi ? <StatusChip text={T.pickAll} tone="info" /> : null}
               {notSent ? <StatusChip text={T.notSent} tone="error" /> : null}
+              {savedWaiting ? <StatusChip text={T.savedWaiting} tone="waiting" /> : null}
             </div>
           ) : null}
           <QuestionPrompt>{question.question_text}</QuestionPrompt>

@@ -19,6 +19,9 @@ export const QUIZ_SEND_TIMEOUT_MS = 20_000;
 export const QUIZ_SEND_TRIES = 3;
 export const QUIZ_SEND_PAUSE_MS = 2_000;
 
+/** The pause before a retry; tests of a page that retries set it to 0 so a no-signal case runs at once. */
+export const quizSendTiming = { pauseMs: QUIZ_SEND_PAUSE_MS };
+
 type HttpError = { response?: { status?: number } };
 
 /** No answer from the server at all (timeout, connection lost), or a gateway/availability failure. */
@@ -33,7 +36,7 @@ const pause = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolv
 export async function postQuiz<T = unknown>(
   url: string,
   body?: unknown,
-  { tries = QUIZ_SEND_TRIES, timeoutMs = QUIZ_SEND_TIMEOUT_MS, pauseMs = QUIZ_SEND_PAUSE_MS } = {},
+  { tries = QUIZ_SEND_TRIES, timeoutMs = QUIZ_SEND_TIMEOUT_MS, pauseMs = quizSendTiming.pauseMs } = {},
 ): Promise<{ data: T }> {
   let lastErr: unknown;
   for (let attempt = 1; attempt <= tries; attempt += 1) {
