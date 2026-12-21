@@ -53,6 +53,15 @@ export const HELP_COPY = {
   fullManual: 'Open the full manual',
   inManual: 'This indicator in the manual',
   guideFailed: 'Could not load',
+  /** Queue #500 — Dr Rifat Yasmeen's two observer portal-walkthrough films, in the "?" tray beside the manual. Her title is
+   * "Portal Walkthrough · FICO Primary / FICO M/H"; the level in brackets is the card's ask (Primary observers open the
+   * Primary one, Middle/High the M/H one). The films are narrated in Urdu in both app languages. */
+  walkthroughs: 'Portal walkthrough',
+  walkPrimary: 'Portal walkthrough · FICO Primary (Grades 1–5)',
+  walkMH: 'Portal walkthrough · FICO M/H (Grades 6–12)',
+  walkUrdu: 'Urdu narration',
+  walkFailed: 'Could not load the video',
+  tryAgain: 'Try again',
   length: (s: number) => clock(s),
   size: (b: number) => megabytes(b),
 };
@@ -94,6 +103,13 @@ export const HELP_COPY_UR: typeof HELP_COPY = {
   fullManual: 'پوری گائیڈ کھولیں',
   inManual: 'گائیڈ میں یہ انڈیکیٹر',
   guideFailed: 'لوڈ نہیں ہو سکا',
+  // #500: her own words for the film's name ("پورٹل واک تھرو"; "فائیکو پرائمری", "فائیکو ایم ایچ" as the narration says them).
+  walkthroughs: 'پورٹل واک تھرو',
+  walkPrimary: 'پورٹل واک تھرو · فائیکو پرائمری (جماعت 1 تا 5)',
+  walkMH: 'پورٹل واک تھرو · فائیکو ایم ایچ (جماعت 6 تا 12)',
+  walkUrdu: 'اردو آڈیو',
+  walkFailed: 'ویڈیو لوڈ نہیں ہو سکی',
+  tryAgain: 'دوبارہ کوشش کریں',
   length: (s: number) => clock(s),
   size: (b: number) => megabytes(b),
 };
@@ -108,5 +124,5 @@ export const COPY_ENTRY: CopyEntry = {
   same: ['length', 'size'],
   // Film 1's title is its film's own name, five words in both languages.
   // #217: the N/A line and who sets a level are the guide's own legend, said once per card (Rifat's words).
-  longOk: ['start', 'noNa', 'whoDc', 'whoPre', 'whoSelf'],
+  longOk: ['start', 'noNa', 'whoDc', 'whoPre', 'whoSelf', 'walkPrimary', 'walkMH'],
 };
