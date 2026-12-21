@@ -708,7 +708,27 @@ async function isCoachObservationOn(supabase, userId) {
 // over the 300-line limit): portal_lp_feedback_bar, portal_teacher_home_activity, portal_teacher_journey,
 // lp_whatsapp_pdf_off, lp_whatsapp_survey_off. They read through readFlagRow / isFlagEnabledForUser below.
 
+/**
+ * training_quiz_phone_marking: a quick check (module quiz) is marked on the phone.
+ *
+ * ON for her: POST /training/module/:id/quiz-attempts/start also sends each served question's key, so the page
+ * marks an answer at once and sends it in the background instead of waiting on the server for every question
+ * (a weak signal made each Check slow). POST …/answer still marks every answer with the bot's rule, so the
+ * stored verdict never comes from the phone. Level exams never get a key.
+ * OFF (no row, a malformed value, a failed read): no key, and the page checks each answer with the server.
+ *
+ * Shapes (isFlagEnabledForUser): true = everyone; "teachers" = every teacher; a JSON list of users.id = a pilot.
+ */
+const TRAINING_QUIZ_PHONE_MARKING_KEY = 'training_quiz_phone_marking';
+
+/** @returns {Promise<boolean>} whether the session user's quick checks are marked on the phone; fails closed. */
+function isQuizPhoneMarkingFor(supabase, userId) {
+  return isFlagEnabledForUser(supabase, TRAINING_QUIZ_PHONE_MARKING_KEY, userId);
+}
+
 module.exports = {
+  TRAINING_QUIZ_PHONE_MARKING_KEY,
+  isQuizPhoneMarkingFor,
   readFlagRow,
   PORTAL_ANALYTICS_ONLY_KEY,
   readUserListFlag,
