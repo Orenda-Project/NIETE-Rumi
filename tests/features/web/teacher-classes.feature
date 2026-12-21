@@ -35,7 +35,7 @@ Feature: Teacher classes and attendance
     Then she is back on My Classes with one class fewer, and that class is not listed
     And no page error or 5xx happened
 
-  @TK04
+  @TK04 @data
   Scenario: Teacher app v2: Add students is rows, numbered from 1, and saves each name as typed
     Given the teacher app v2 is on and the coach app v2 is off
     And demo teacher 03000000911 is signed in
@@ -47,6 +47,9 @@ Feature: Teacher classes and attendance
     And she taps "Save 3 students"
     Then it says "3 students added"
     And the class roster is Ayesha, "Khan, Bilal" and Hira as rolls 1, 2 and 3, each name exactly as typed
+    And the three children are saved on that class as rolls 1, 2 and 3, active, each name exactly as typed
+    And no other class or student list is added, changed or removed
+    And no child is on the class twice
     And no page error or 5xx happened
 
   @TK05
@@ -76,3 +79,16 @@ Feature: Teacher classes and attendance
     When she taps "Open class"
     Then that class's page opens
     And no page error or 5xx happened
+
+  # bd-ehz254.32 — Send on WhatsApp for the register when her chat has been quiet a day: the bot holds the file back
+  # (bd-t9mxp.1) and the page said only "Not sent" (prod 4 Dec: 9 taps, 3 teachers). @unit-only: a shut 24 h
+  # WhatsApp window cannot be staged on the local demo stack (no WhatsApp). Unit: portal/src/portal/teacher/attendance/register-send.test.tsx
+  # and tests/portal/bd-fmf24g.7-teacher-attendance.test.js
+  @unit-only
+  Scenario: Teacher app v2: a register held back by a quiet WhatsApp chat tells her to message us first
+    Given her WhatsApp chat with us has been quiet for more than a day
+    And she is on Download register for her class
+    When she taps Send on WhatsApp
+    Then the page says "WhatsApp us first", not a bare "Not sent"
+    And the server answers 409 with the reason, never a 5xx
+    And when our tap-to-get message went out instead, the page says "Tap our WhatsApp message"

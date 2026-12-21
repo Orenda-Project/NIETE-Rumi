@@ -22,8 +22,9 @@ Feature: Teacher training
   # module 'dotenv'") and the teacher could never finish a level. Marking now goes to the bot over the internal API
   # inside a 90 s deadline, under a 120 s route budget. Covers TrainingLevelExam.tsx, trainingApi.ts and the capstone
   # attempts route in portal.routes.js.
-  @TT03 @draft
+  @TT03
   Scenario: A teacher submits the written capstone exam: it is marked and recorded, and a marking outage records nothing
+    # Verified on web (2026-12-08, run 20261208-051329-ceda0e7-mock-web, commit ceda0e7) — promoted by promote-auto
     Given the teacher app v2 is on and the coach app v2 is off
     And demo teacher 03000000911 is signed in and has unlocked a level with a written capstone exam
     When they answer every question and submit the exam
@@ -31,6 +32,15 @@ Feature: Teacher training
     When marking is unavailable and they submit the exam again
     Then the screen says "Not sent" with the server's words that nothing has been recorded
     And their answers are still in the form
+
+  # TT04 (bd-yef5iq.6 + bd-gbf8ix, 26 Oct 2026): I-SAPS module pages lost their reading list when the vendor was
+  # renamed (it was matched by name); it is now matched on the vendor key, and Level 2 has its own list.
+  @TT04
+  Scenario: An I-SAPS module page shows the partner's required reading, under the renamed programme
+    Given the teacher app v2 is on and the coach app v2 is off
+    And demo teacher 03000000911 is signed in and can open an I-SAPS Module 1 course
+    When she opens that course's module page
+    Then it lists the partner's required reading, each with a link
 
   # TT05: a certificate froze the account name at issue, so a corrected name never reached certificates already
   # issued. It now follows the account name on the next view or download (certificate-pdf.service.js). @unit-only:

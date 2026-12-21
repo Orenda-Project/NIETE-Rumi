@@ -26,7 +26,8 @@
 #
 # THE LOCAL LANE IS THE DEFAULT (bd-z3ze4.2): the bot runs on a clean per-run local database (local-db.sh)
 # instead of the shared sandbox Supabase; the keys file's SUPABASE_URL/SERVICE_ROLE_KEY are replaced by the
-# run's own. E2E_LOCAL_DB=0 opts out: the bot runs on the sandbox database and staging's R2, as before.
+# run's own. E2E_LOCAL_DB=0 opts out: the bot runs on the sandbox database and the sandbox bucket (rumi-sandbox,
+# from keys/niete-sandbox.env via sandbox-env.sh; bd-53dnra), never staging's R2.
 # It also gets a per-run FILE store (local-r2.js, bd-z3ze4.1) instead of the staging R2 bucket: every upload
 # lands in <run_dir>/r2; a file the run did not write is read through from staging, read-only. The staging
 # R2 keys go to local-r2.js only; the bot gets dummy local ones.
@@ -134,6 +135,10 @@ process.stdout.write(Buffer.from(privateKey).toString("base64")+" "+Buffer.from(
     keys=""
   fi
   if local_db_on && [ ! -f "$lane_cfg" ]; then log "missing $lane_cfg (the local lane's committed settings)"; exit 14; fi
+  # The sandbox lane's settings: the keys file with the SANDBOX bucket's R2 lines in place of staging's (bd-53dnra) —
+  # composed here, before anything starts, so a missing or wrong sandbox bucket stops the run (exit 14).
+  local sbx_env=""
+  if ! local_db_on; then sbx_env=$(bash "$HERE/sandbox-env.sh" "$keys" "$KEYS_DIR/niete-sandbox.env") || exit 14; fi
   local mock_port="${MOCK_PORT:-4010}" bot_port="${E2E_BOT_PORT:-3100}" phone_id="${E2E_PHONE_NUMBER_ID:-e2e-local}"
   local redis_port="${E2E_REDIS_PORT:-6390}" worker_port="${E2E_WORKER_HEALTH_PORT:-3201}"
   command -v redis-server >/dev/null 2>&1 || { log "redis-server not found — the queue worker needs it (brew install redis)"; exit 16; }
@@ -170,7 +175,7 @@ process.stdout.write(Buffer.from(privateKey).toString("base64")+" "+Buffer.from(
       # Authentication header"; nothing was recorded (bd-xeup1d).
       if [ "$keys_name" = niete-record.env ] && [ -n "$keys" ]; then bash "$HERE/record-env.sh" "$keys" "$lane_cfg"; else cat "$lane_cfg"; fi
       echo; echo "$db_lines"
-    else cat "$keys"; fi
+    else printf '%s\n' "$sbx_env"; fi
     echo
     echo "# --- set by local-stack.sh for run $(basename "$run_dir") ---"
     echo "PORT=$bot_port"
@@ -308,22 +313,38 @@ import json, sys, datetime, os
 p, sha, src, bot, mock, phone, lock, nm, cas, pubkey_file, flows_dir = sys.argv[1:]
 json.dump({"commit_sha": sha, "worktree": src, "bot_url": "http://127.0.0.1:%s" % bot, "mock_url": "http://127.0.0.1:%s" % mock, "worker": True, "queue": "bullmq",
            "flow_public_key_file": pubkey_file, "flows_dir": flows_dir, "flows": "emulated",
-           "phone_number_id": phone, "lock_blob": lock, "node_modules": nm, "cassette_dir": cas, "cassette_mode": os.environ.get("STACK_CASSETTE_MODE", "replay-strict"), "db": os.environ.get("STACK_DB", "sandbox"), "files": "local" if os.environ.get("STACK_DB") == "local" else "r2:staging",
+           "phone_number_id": phone, "lock_blob": lock, "node_modules": nm, "cassette_dir": cas, "cassette_mode": os.environ.get("STACK_CASSETTE_MODE", "replay-strict"), "db": os.environ.get("STACK_DB", "sandbox"), "files": "local" if os.environ.get("STACK_DB") == "local" else "r2:sandbox",
            "started_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")}, open(p, "w"), indent=1)
 PY
   log "up: bot $full on :$bot_port ← mock :$mock_port · worker :$worker_port · redis :$redis_port (worktree $src)"
   cat "$run_dir/stack.json"
 }
 
+# descendants <pid> → every live descendant of pid, one per line (pgrep -P walks one level; recurse).
+descendants() { local c; for c in $(pgrep -P "$1" 2>/dev/null); do echo "$c"; descendants "$c"; done; }
+
+# down stops ONLY what this run started: the pids it recorded in <run_dir>/*.pid and their children — never
+# "whatever listens on this run's ports" (bd-q8wt5e.36). When `up` refused to drive (exit 13: another run's stack
+# answered on these ports), that listener is the other run's; the old port sweep SIGTERMed a web run's whole
+# stack (30 Nov). A recorded pid that already exited is skipped, so a reused pid number is never signalled.
 down() {
-  local run_dir="$1"
+  local run_dir="$1" f pid port owned=" "
   for f in worker bot mock redis r2; do
-    if [ -f "$run_dir/$f.pid" ]; then kill "$(cat "$run_dir/$f.pid")" >/dev/null 2>&1 || true; rm -f "$run_dir/$f.pid"; fi
+    [ -f "$run_dir/$f.pid" ] || continue
+    pid=$(cat "$run_dir/$f.pid" 2>/dev/null)
+    case "$pid" in ''|*[!0-9]*) ;; *) kill -0 "$pid" 2>/dev/null && owned="$owned$pid $(descendants "$pid" | tr '\n' ' ')";; esac
   done
-  # Belt and braces: anything still listening on this run's ports goes too.
+  # The whole tree is listed BEFORE anything is signalled: a child whose parent dies is re-parented and lost.
+  for pid in $owned; do kill "$pid" >/dev/null 2>&1 || true; done
+  rm -f "$run_dir"/{worker,bot,mock,redis,r2}.pid
+  # Belt and braces, own processes only: a listener on this run's ports that this run started still goes; any
+  # other listener is another run's and is left alone.
   if [ -f "$run_dir/ports" ]; then
     for port in $(cat "$run_dir/ports"); do
-      for pid in $(port_pids "$port"); do kill "$pid" >/dev/null 2>&1 || true; done
+      for pid in $(port_pids "$port"); do
+        case "$owned" in *" $pid "*) kill "$pid" >/dev/null 2>&1 || true;;
+          *) log "down: port $port is held by pid $pid, which this run did not start — left alone";; esac
+      done
     done
     rm -f "$run_dir/ports"
   fi

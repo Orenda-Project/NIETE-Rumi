@@ -152,6 +152,34 @@ Feature: Teacher assessment
     When she scrolls to the end, ticks Simple Writing and taps Done
     Then the drawer closes and Simple Writing is on the page at 1
 
+  # Seen (book) questions by type (bd-e5n2jf, Mubashar Zia 20 Nov): the single "as in the book" box stays until she adds
+  # a book type; the first type takes that count, each type then steps on its own, and removing the last brings the
+  # single box back. Test ids: count-seen, add-seen-type, seen-types-tray, seen-type-count-<Type>, questions-total.
+  @TA20
+  Scenario: Teacher splits her book questions by type and the paper's total holds
+    Given a Grade 4 Science teacher is on Questions with 5 book questions and 4 MCQs
+    When she taps Add a book type and ticks MCQs
+    Then the single book box is gone, book MCQs shows 5, and the total still reads 9 questions
+    When she adds True/False from the book and taps its plus
+    Then book True/False shows 2 and the total reads 11 questions
+    When she removes both book types
+    Then the single "as in the book" box is back
+    When she adds MCQs and True/False again and taps the True/False plus
+    Then Check and make lists the book types as "MCQs 5 · True/False 2" and the request carries them as seenTypes
+
+  @TA21
+  Scenario: The stem choice offers "NIETE Teaching Assistant chooses", never "Rumi chooses"
+    Given a Grade 1 English teacher has picked topics whose MCQs carry question stems
+    When she opens Questions
+    Then the stem chips start on "NIETE Teaching Assistant chooses"
+    And the word Rumi appears nowhere on the screen
+
+  @TA22
+  Scenario: Paper ready asks the teacher to check the answers before she uses them
+    Given a plain Grade 4 Science paper with an answer key is ready
+    When she opens the paper
+    Then under the paper it says "Please check the answers before you use them. Some may be wrong."
+
   @TA15
   Scenario: The old Question types and Marks and lines links land on Questions
     Given a plain New paper is under way for a Grade 4 Science class
@@ -302,30 +330,7 @@ Feature: Teacher assessment
     When the page-fit setting is switched off
     Then Check shows no Pages box and no warning
 
-  @sandbox @real-paper
-  # bd-ylyr8f (queue #473) — ICT Feedback sheet, Assessment Generator rows 19 (Javeria Nayyab: a picture-description
-  # question printed with no picture) and 27 (Rabia Javed, point 1: pictures and diagrams to label). Amena 1 Dec: "a
-  # teacher can add her own picture to a question". Behind app_settings assessment_teacher_pictures_enabled.
-  Scenario: Teacher adds her own picture to a question and it prints in the paper and the answer key
-    Given teacher pictures are on
-    And a teacher editing a Grade 4 Science paper she made
-    When she opens question 2 and taps "Choose picture" and picks a photo from her phone
-    Then the photo shows under the question with "Remove picture"
-    When she taps "Done" and saves the paper
-    Then the new version prints her photo under question 2, inside the page, and the answer key prints a small copy beside its answer
-    When she does the same on a Grade 4 Urdu paper using "Take photo"
-    Then the Urdu paper prints her photo under the question, right to left around it
-
-  @sandbox
-  Scenario: Drawing questions need her picture, and pictures follow the switch
-    Given teacher pictures are on
-    And a teacher editing a Grade 4 Science paper she made
-    When she adds a "Label the Diagram" question without a picture and taps "Done"
-    Then she sees "Picture needed" and the question is not added
-    When teacher pictures are switched off
-    Then no question shows "Choose picture" and "Label the Diagram" is not offered under New question
-    And a board-pattern paper never shows "Choose picture"
-
+  @TA32 @sandbox @real-paper
   # bd-nr8mrm.4 — Notion FEAT-209 "EG page-count option" (Ramisha Riaz): the teacher says how many pages the paper may
   # take. Behind app_settings assessment_page_fit (off = no box, papers print as before).
   Scenario: Teacher sets a page limit and the paper is tightened to fit it, never cutting a question
@@ -361,3 +366,27 @@ Feature: Teacher assessment
     Then the page reloads once onto the new app
     And her picks so far are still there
     And a tab already on the new app, or offline, does not reload
+
+  @sandbox @real-paper
+  # bd-ylyr8f (queue #473) — ICT Feedback sheet, Assessment Generator rows 19 (Javeria Nayyab: a picture-description
+  # question printed with no picture) and 27 (Rabia Javed, point 1: pictures and diagrams to label). Amena 1 Dec: "a
+  # teacher can add her own picture to a question". Behind app_settings assessment_teacher_pictures_enabled.
+  Scenario: Teacher adds her own picture to a question and it prints in the paper and the answer key
+    Given teacher pictures are on
+    And a teacher editing a Grade 4 Science paper she made
+    When she opens question 2 and taps "Choose picture" and picks a photo from her phone
+    Then the photo shows under the question with "Remove picture"
+    When she taps "Done" and saves the paper
+    Then the new version prints her photo under question 2, inside the page, and the answer key prints a small copy beside its answer
+    When she does the same on a Grade 4 Urdu paper using "Take photo"
+    Then the Urdu paper prints her photo under the question, right to left around it
+
+  @sandbox
+  Scenario: Drawing questions need her picture, and pictures follow the switch
+    Given teacher pictures are on
+    And a teacher editing a Grade 4 Science paper she made
+    When she adds a "Label the Diagram" question without a picture and taps "Done"
+    Then she sees "Picture needed" and the question is not added
+    When teacher pictures are switched off
+    Then no question shows "Choose picture" and "Label the Diagram" is not offered under New question
+    And a board-pattern paper never shows "Choose picture"

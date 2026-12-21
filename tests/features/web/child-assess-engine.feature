@@ -97,10 +97,12 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     Then no microphone is open while he speaks
     And the microphone opens when a recording starts and closes when it ends
 
-  @CT151 @e2e @wip @draft @config-gated @P1
+  @CT151 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: the switch-off recorder is asserted in dashboard/tests/sa-r9-audio.service.test.js.
   Scenario: With sa_r9_audio off, the microphone stays open for the whole battery as today
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
     Given sa_r9_audio is off
+    When a child records two parts in a row and presses Next after each
     Then the microphone is asked for once and kept open until the battery ends
 
   @CT171 @e2e @wip @draft @config-gated @P1
@@ -130,8 +132,9 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
 
   # section in RDF auto too (sa_r20_auto_end_section). @no-mock-driver: the rule runs on the child's page, not the WhatsApp bot.
   # Covered by dashboard/tests/sa-r20-auto-stop.service.test.js (the real runner and engine) and AssessEngineSlot.r20.test.tsx.
-  @CT180 @e2e @wip @draft @config-gated @P1
+  @CT180 @e2e @config-gated @P1
   Scenario Outline: RDF auto, silent letter or word parts in a row end the subject
+    # Verified on web (2026-12-11, run 20261211-161940-child-assess-engine, commit 7917746) — promoted by promote-auto
     Given sa_r20_silence_stop is <n>, sa_silence_repeat and sa_incomplete_move_on are on, and a child is taking RDF auto with a working microphone
     When the Urdu letter and word parts run in the pattern "<pattern>" (each silent part after its one reminder and repeat)
     Then <outcome>
@@ -318,12 +321,13 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the fold opens only when the coach taps it and is folded again on the next item
     And on the child's own run there is no such line
 
-  @CT260 @e2e @wip @draft @config-gated @P1
+  @CT260 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT189. Asserted in dashboard/tests/sa-r28-letter-pick.service.test.js ("round 28 A5: …": "ur/en:
   # the open fold on every live item …", "served batteries …", "practice P2: the glyph may show …").
   Scenario: With sa_r28_letter_pick on, coach-led, the open fold never shows the letter being asked for
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
     Given sa_r28_letter_pick is on and the battery is coach-led (RDF manual)
-    When the coach opens the fold on a scored letter-sound item
+    When the coach taps to open the fold on a scored letter-sound item
     Then the fold shows the sound button and no letter, so the child never sees the answer's shape before choosing
     And on the practice item the fold still shows the sound and its letter
 
@@ -642,9 +646,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the coach's line reads "Jugnu reads the question and all four answers. Do not read, translate or give the answer. Let the child tap the answer." and in Urdu «جگنو سوال اور چاروں جواب خود پڑھے گا۔ آپ نہ پڑھیں، نہ ترجمہ کریں، نہ جواب بتائیں۔ بچے کو خود جواب دبانے دیں۔»
     And with sa_r28_mcq off neither that line nor the old one shows
 
-  @CT254 @e2e @wip @draft @config-gated @P1
+  @CT254 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT194. Asserted in dashboard/tests/sa-r28-mcq.service.test.js.
   Scenario: With sa_r28_mcq on, every story and story-question result names the version of the story the child had
+    # Verified on web (2026-12-11, run 20261211-123707-child-assess-engine, commit 6b06ae0) — promoted by promote-auto
     Given sa_r28_mcq is on and the battery rotates between versions of the story
     When a child reads the story and answers its questions
     Then the story's result and the questions' result both name the version this phone showed, the same one
@@ -662,9 +667,10 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And an answer on an item where no fold closed keeps since_fold_ms null, as does every answer in RDF auto
     And practice answers do not carry it, and with sa_r28_letter_pick off the answer has no since_fold_ms
 
-  @CT280 @e2e @wip @draft @config-gated @P1
+  @CT280 @e2e @config-gated @P1
   # From child-test.feature, where it was @no-mock-driver: as @CT279. Asserted in dashboard/tests/sa-r28-mcq.service.test.js ("since_fold_ms: ...").
   Scenario: With sa_r28_mcq on, each scored story-question answer says how long after the coach's fold closed it came
+    # Verified on web (2026-12-11, run 20261211-123707-child-assess-engine, commit 6b06ae0) — promoted by promote-auto
     Given sa_r28_mcq is on and the test is coach-led
     When the coach closes the fold on a question and the child's answer that stands is tapped about 400 ms later
     Then that answer keeps since_fold_ms of about 400
@@ -842,12 +848,13 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And English, the coach-led phone and the tablet show these screens as before
     And with sa_r28_mcq off there is no story question screen and nothing changes
 
-  @CT330 @e2e @wip @draft @config-gated @P1
+  @CT330 @e2e @config-gated @P1
   # The battery route serves a JSON file to the child's page. Asserted in dashboard/tests/sa-r28-mcq-practice-first.service.test.js
   # (every coach battery served ON and OFF, and a scripted child through RDF auto and RDF manual on the real engine and
   # page: the example's taps all come before the story starts, and its result is never stored). Driven on the web lane over
   # HTTP: child-assess-engine/practice-first.cjs.
   Scenario: With sa_r28_mcq_practice_first on, the story questions' practice example comes before the story
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
     Given sa_r28_mcq and sa_rdf_w3_forms are on, as on sandbox, and sa_r28_mcq_practice_first is on
     When a phone asks for each coach battery, in Urdu and in English
     Then the RDF auto and the RDF manual lists run the practice example, then the story, then the story questions
@@ -867,11 +874,12 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And the story questions still open with their practice item, its own one-line story and its question
     And each battery is the same as with the switch not set at all
 
-  @CT317 @e2e @wip @draft @config-gated @P1
+  @CT317 @e2e @config-gated @P1
   # From child-test.feature: the battery route serves a JSON file to the child's page, not a chat. Asserted in
   # dashboard/tests/sa-letter-lists.service.test.js (all 16 served batteries byte for byte, every other switch off and the
   # sandbox's usual switches on). Driven on the web lane over HTTP: child-assess-engine/page-letter-lists.cjs.
   Scenario: With sa_letter_lists_v1 and sa_letters_plain_hamza off, every battery is served exactly as today
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_rdf_w3_forms is on, as on sandbox, so the five-letter letter-name task is served
     And sa_letter_lists_v1 and sa_letters_plain_hamza are off
     When a phone asks for each coach battery, in Urdu and in English
@@ -879,10 +887,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And no battery holds the new letter-name lists, a repeat, a list version or a plain-letter marker
     And the Urdu Letters activity still shows waw-hamza (ؤ) and ye-hamza (ئ) where it does today
 
-  @CT318 @e2e @wip @draft @config-gated @P1
+  @CT318 @e2e @config-gated @P1
   # From child-test.feature: the child's assessment page, not a chat. Asserted in dashboard/tests/sa-letter-lists.service.test.js
   # (the served battery, and the runner's passes and Back). Driven on the web lane: child-assess-engine/page-letter-lists.cjs.
   Scenario: With sa_letter_lists_v1 on, the letter names show every letter once, and start again only while the minute runs
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_letter_lists_v1 is on
     When a child takes the letter-name part in English or in Urdu
     Then English shows the 26 letters A to Z once each, 13 capital and 13 small, in a mixed order, not alphabetical
@@ -893,10 +902,11 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And Back during a repeat undoes only that repeat's card, never a card of the first pass
     And the child's result says where the first pass ended and how many cards came after it
 
-  @CT320 @e2e @wip @draft @config-gated @P2
+  @CT320 @e2e @config-gated @P2
   # From child-test.feature: the battery route serves a JSON file to the child's page, not a chat. Asserted in
   # dashboard/tests/sa-letter-lists.service.test.js. Driven on the web lane over HTTP: child-assess-engine/page-letter-lists.cjs.
   Scenario: With sa_letters_plain_hamza on, the Urdu letter activities show plain waw and ye
+    # Verified on web (2026-12-03, run 20261203-044857-c53f59f-mock-web, commit c53f59f) — promoted by promote-auto
     Given sa_letters_plain_hamza is on
     When a phone asks for an Urdu coach battery
     Then the Urdu Letters part (hear a letter, tap it) and the Urdu letter-sounds card show plain waw (و) for waw-hamza (ؤ) and plain ye (ی) for ye-hamza (ئ), in the card grid, the options and the letter asked for
@@ -904,6 +914,129 @@ Feature: The child's assessment page (the battery engine, /sa/play.html)
     And Jugnu asks for the plain letter with that letter's own recording, and no item ends up with two identical options
     And each changed part carries the plain-letter marker, so its result says what the child was shown
     And every English part is unchanged
+
+  # ── Round 7b (27 Oct tester list): every skip and stop is recorded ─────────────────────────────────────────
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT100 @e2e @config-gated @P1
+  Scenario: Every skip and stop is one event record on the session
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
+    Given a coach's Learning assessment session is running
+    When the child or the coach goes Back, ends a section, ends the test, restarts the child, or the app repeats a silent section or moves a child on under 20%
+    Then the session keeps one event of that type (back, end_section, end_test, restart, silence_repeat, under20_move_on) with its subtask and time
+    And no such event is ever dropped by the kept-events cap
+
+  # ── Round 7b · A · the child's screens (back, audio-gated Next, story arrow, instructions, tick prompt, T) ──
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT108 @e2e @config-gated @P1
+  Scenario: Back on the item screens, in RDF auto and RDF manual, replaces the answer
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
+    Given sa_back_button is on and a child is on the second letter of a part shown one at a time
+    When the child presses Back
+    Then the letter before shows again, the part's clock keeps running, and its new pass replaces the old one
+    And the session keeps one back event with its subtask, who pressed it, and from and to
+    And there is no Back on the first letter, on the story, or into another part
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT110 @e2e @config-gated @P1
+  Scenario: Next waits until Jugnu has finished the instructions
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
+    Given sa_audio_gated_next is on and a part's instructions are playing in RDF auto
+    Then Next (and Go on the Ready screen) cannot be pressed until Jugnu stops
+    And if the voice never ends, Next works after 30 seconds
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT103 @e2e @wip @draft @config-gated @P1
+  Scenario: The instructions say "say it, then press Next" (or Done), in Urdu and English
+    Given sa_say_then_next is on
+    Then a part read one at a time says and shows "Say each one out loud, then press Next" after its own instructions
+    And the story questions say and show "Say your answer out loud, then press Done"
+    And the same words stay under the item while the child answers
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT104 @e2e @config-gated @P1
+  Scenario: The story shows a down arrow while more of it is below
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
+    Given sa_story_scroll is on and the story is longer than the phone's screen
+    Then the story's instructions tell the child to slide the page up to read all of it
+    And an arrow under the story shows while more is below, and goes at the end
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT105 @e2e @config-gated @P1
+  Scenario: Missing number (typed): the instructions say to press the tick
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
+    Given sa_tick_prompt is on and a Grade 4 or 5 child reaches the missing-number part
+    When Jugnu plays the part's instruction
+    Then the instructions say and show "Type the number, then press the tick ✓"
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT106 @e2e @config-gated @P1
+  Scenario: The English letter sound of T is "ta"
+    # Verified on web (2026-12-11, run 20261211-162939-child-assess-engine, commit d6d460c) — promoted by promote-auto
+    Given sa_t_sound_ta is on
+    When the child taps the letter Jugnu says on each English letter sound until T is asked
+    Then Jugnu says "ta" for T in the English letter sounds, on the English and the Urdu page
+
+  # ── Round 7b · B · the coach's controls and the auto stop-checks ─────────────────────────────────────────
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT109 @e2e @config-gated @P1
+  Scenario: The coach's End test is a tap and a question, and the ended child can be restarted
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
+    Given sa_end_test_restart is on and a child is taking the Learning assessment (RDF auto or RDF manual)
+    When the coach taps "End test (coach)" in the corner
+    Then a question asks to end the child's test, with "End test" and "Keep going"
+    When the coach taps "End test"
+    Then the coach is back on the list, the child reads "Stopped" with a "Restart test" button, and one end_test event is kept
+    When the coach taps "Restart test" and starts again
+    Then a new attempt opens for the same child with a new phone id, the ended attempt is set aside (never scored, never on Results), and one restart event is kept
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT111 @e2e @config-gated @P1
+  Scenario: Coach-led End this section skips to the next section
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
+    Given sa_end_section is on and a child is taking RDF manual
+    When the coach taps "End this section" and confirms
+    Then the part on show ends as end_section, the rest of its section is skipped (skipped_end_section), and the test goes on at the next section (Urdu, then English, then maths)
+    And one end_section event is kept
+    And that session's Results say, under "How it ended", "Ended by the coach" for the part ended and "Skipped" for the parts after it, never the code
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT112 @e2e @config-gated @P1
+  Scenario: RDF auto, no voice heard on a read-aloud part: a reminder and one repeat
+    # Verified on web (2026-12-10, run parallel-20261209-221909, commit 102f8e9) — promoted by promote-auto
+    Given sa_silence_repeat is on and a child is taking RDF auto with a working microphone
+    When a read-aloud part ends with no voice heard
+    Then Jugnu says (and the screen shows) to say each answer out loud, with "Try again"
+    And the part runs once more from its start; the silent recording is never uploaded; one silence_repeat event is kept
+    And a second silent attempt ends as before
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT113 @e2e @wip @draft @config-gated @P1
+  Scenario Outline: RDF auto, a part the child does not finish: move on to the next subject
+    Given sa_incomplete_move_on is on and a child is taking RDF auto
+    When the child leaves "<part>" unfinished because <why>
+    Then the rest of that subject is skipped (skipped_incomplete, shown as not taken) and the next subject starts (Urdu, then English, then maths); after maths the test ends
+    And one incomplete_move_on event is kept with the subject, the reason "<reason>", how far the child got and the part's length
+    Examples:
+      | part                       | why                                               | reason          |
+      | letter names (one at a time) | the time ran out before Next past the last letter | time_up         |
+      | familiar words             | "I'm done" was pressed before the last word         | stopped_early   |
+      | the story                  | the time ran out                                    | time_up         |
+      | the story                  | the last word tapped is before the end              | last_word_early |
+      | the story                  | no voice was heard for 20 seconds                   | silence         |
+      | addition                   | the time ran out before the last sum                | time_up         |
+      | number identification      | EGMA's stop rule ended it                           | stop_rule       |
+      | maths spoken questions     | a question ran out of time with no answer           | time_up         |
+
+  # From child-test.feature (bd-kbo9h0.31.25): moved, id, tags and text unchanged (the id leads the tags, as on this lane); the mock lane never opens this page.
+  @CT114 @e2e @negative @config-gated @P1
+  Scenario: RDF auto, a finished part, a coach's stop, or the switch off: no move-on
+    # Verified on web (2026-12-11, run 20261211-123707-child-assess-engine, commit 6b06ae0) — promoted by promote-auto
+    Given a child is taking RDF auto
+    When a part is finished (every item reached, right or wrong; or "I'm done" on the story with no last-word step)
+    Then the next part of the same subject follows and no incomplete_move_on event is kept
+    And the last part of a subject left unfinished moves on as usual, with no event (nothing is skipped)
+    And the coach's End test or End this section is never this rule
+    And with sa_incomplete_move_on off, or in RDF manual, the runner moves on as before
 
   @CT322 @e2e @wip @draft @config-gated @P1
   # The story's read-on after its fluency minute (sa_r29_story_read_on). The child's page, not a chat. Asserted in

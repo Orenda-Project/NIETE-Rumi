@@ -49,6 +49,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # (CT107-CT299 and the coach-app half of CT305-CT315) moved, ids unchanged, to the web lane's
   # tests/features/web/child-assess-engine.feature and child-assess-coach.feature (bd-q8wt5e.41). So did CT317, CT318
   # and CT320 (the letter-name lists and plain waw / ye as the page serves them); their scoring stays here (CT319, CT321).
+  # The coach-app and child's-page Round 7b scenarios CT98-CT106 and CT108-CT114 (any school, the results dashboard's read,
+  # the child's screens, the coach's controls and the auto stop-checks) moved the same way, ids, tags and text unchanged:
+  # CT98, CT99, CT101 and CT102 to child-assess-coach.feature, the rest to child-assess-engine.feature (bd-kbo9h0.31.25).
   #
   # Scenarios grouped POSITIVE · BUSINESS RULES · NEGATIVE · EDGE.
 
@@ -70,13 +73,17 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # The timing keys are what L8 measures the 5-minute / 30-minute pass mark from (PLAN §7).
     # L4 store.recordTiming (first write of a key wins), L3 STORE_API "sessions".
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT02
-  Scenario: The observe2 brief ends with the child-test offer, carrying the visit
+  @e2e @wip @draft @destructive @config-gated @P1 @CT02 @obsolete
+  Scenario: The observe2 check ends with the child-test offer, carrying the visit
+    # OBSOLETE 2026-12-02 (bd-kbo9h0.26): /observe2 is retired — its switch has been on in production since 14 Nov
+    # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
+    # drop @obsolete if /observe2 is switched back on.
     Given the NIETE bot chat is open on a COACH account in an ICT region, with the child test enabled and linked to the observation (CHILD_TEST_OBSERVE_LINK=true)
-    When I submit the observe2 "What Rumi heard" check and the brief arrives
+    When I submit the observe2 "What Rumi heard" check and the "Debrief now" / "Later" question arrives
     Then the next message is the offer "Test 5 children now? About 25 minutes." with buttons "Yes, test now" and "Not now"
     And the "Yes, test now" button id is "ctst_offer:<kind>:<visit id>" for this visit's observation_field_forms row
-    # L4: sent right after sendBrief in observe2-check-endpoint.js; string key childTestOfferBody.
+    # L4: sent right after askDebrief in observe2-check-endpoint.js (since bd-ra8xu.33 the check hands
+    # the visit to /observe's debrief; the brief comes with "Debrief now"); string key childTestOfferBody.
 
   @e2e @destructive @config-gated @P1 @CT03
   Scenario: Today's list shows five drawn children by full name, the returning child marked, and two alternates
@@ -196,8 +203,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
       | Refused | marked as refused.  | refused |
     # A second absence at a later visit makes it absent_final (PLAN §5, two tries) — L3 unit tests own that.
 
-  @e2e @wip @draft @destructive @config-gated @P2 @CT13
+  @e2e @destructive @config-gated @P2 @CT13
   Scenario: The returning child reads Form B; new children read Form A
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the SIM school has a Grade 3 child tested at least 6 weeks ago and not retested this cycle
     When I open today's list on a new visit
     Then exactly one child is marked "Returning (Form B)" and its session uses form B; the other four use form A
@@ -242,8 +250,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And submitting saves the coach's answers in coach_marks and lists them in coach_edits against the AI's value
     # CONTRACT §5: the low-confidence value is still written to ai_marks; L6 decides to show it empty.
 
-  @e2e @wip @draft @destructive @config-gated @P2 @CT18
+  @e2e @destructive @config-gated @P2 @CT18
   Scenario: The coach can check between children or in one batch at the end
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given children 1 and 2 are scored and neither is checked
     When I continue with child 3 without opening a check
     Then the list message shows "Checks waiting: 2"
@@ -268,7 +277,7 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the NIETE bot chat is open on a COACH account in an ICT region
     When I send "/egra"
     Then no child-test message, list or button arrives and the message is handled as ordinary chat
-    And after an observe2 brief no child-test offer is sent
+    And after an observe2 check no child-test offer is sent
     # L4 gate.js isEnabled() → {match:false}. Mock lane: restart the bot with CHILD_TEST_ENABLED= .
 
   @e2e @negative @config-gated @P1 @CT21
@@ -295,24 +304,27 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And no child_test_blocks row gains an audio key
     # L4 voice claim sits BEFORE routeLeaderAudio but claims only in its own Redis state "block".
 
-  @e2e @wip @draft @audio @negative @destructive @config-gated @P2 @CT24
+  @e2e @audio @negative @destructive @config-gated @P2 @CT24
   Scenario: A voice note recorded before the next block's card was sent is not filed under that block
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given child 1's Urdu voice note was received and the English line was then sent
     When a second voice note arrives whose WhatsApp timestamp is earlier than the Urdu note's (a re-delivered older recording)
     Then the bot replies "That voice note was sent before the English card, so I kept the first Urdu note. Record English now."
     And urdu.ogg is unchanged and the English block still has no audio key, and the next voice note is filed as English
     # L13 machine.js processVoice: the note claims English, then its timestamp < the Urdu claim's sentAt → released, childTestVoiceEarly.
 
-  @e2e @wip @draft @negative @destructive @config-gated @P1 @CT25
+  @e2e @negative @destructive @config-gated @P1 @CT25
   Scenario: A stimulus image that fails to send falls back to the text version, logged at error
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the WhatsApp image send for the Urdu story card fails
     When I tap "No printed card" on the Urdu block
     Then the coach receives "(The picture did not send. Here is the same text.)" followed by the story text
     And the failure is logged as child_test.* at error level, with ids only
     # CONTRACT §4. Mock lane: make the mock answer the media send with an error.
 
-  @e2e @wip @draft @negative @destructive @config-gated @P1 @CT26
+  @e2e @negative @destructive @config-gated @P1 @CT26
   Scenario: A save failure is told to the coach plainly, never swallowed
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the database write for the voice note fails
     When I send the Urdu voice note
     Then the bot replies "⚠️ The Urdu voice note did not save. Please send the same voice note again."
@@ -360,8 +372,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the bot replies that the school has no Grade 3 or Grade 5 class list yet and to send the register photos with /roster first
     # L3 todaysList → {ok:false, reason:'no_class_list'}.
 
-  @e2e @wip @draft @edge @destructive @config-gated @P3 @CT31
+  @e2e @edge @destructive @config-gated @P3 @CT31
   Scenario: An absent child with no alternate left is recorded, and the list carries on with fewer children
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given both alternates were already promoted today
     When I mark another child "Absent"
     Then the bot replies "No alternate is left for today." and the list shows the remaining children only
@@ -373,6 +386,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then no more than 3 images arrive back to back, and WhatsApp does not group them into an album collage
     And the story text can be read in the bubble without opening the image
     # Needs real pixels and a real WhatsApp client (CONTRACT §11 item 6). Chrome lane only.
+    # Unit: tests/child-test/L13/claim-and-cards.test.js ('cards on: the prompt goes first, then at most 3 images') holds the
+    # at-most-3 half; whether WhatsApp groups them and whether the text reads in the bubble needs a real phone (bd-kbo9h0.31.25).
 
   # ---- the five-minute protocol (bd-s1oo0.12, lane L11) ----
 
@@ -436,8 +451,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the bot replies "All three voice notes for <name> are already in, so I did not use this one."
     And no block's audio key changes
 
-  @e2e @wip @draft @audio @negative @destructive @config-gated @P1 @CT39
+  @e2e @audio @negative @destructive @config-gated @P1 @CT39
   Scenario: A voice note that fails to save frees its block, and the next voice note fills it first
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the Urdu, English and maths notes were sent together and the English upload fails
     Then the bot replies "The English voice note did not save. Please send the same voice note again." and the strip photo is not asked for yet
     When I send the English voice note again
@@ -459,8 +475,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And the check button for this child arrives once
     # bd-s1oo0.22: scoring is claimed in the database and a sweep recovers blocks a dead process left unmarked.
 
-  @e2e @wip @draft @audio @negative @config-gated @P2 @CT42
+  @e2e @audio @negative @config-gated @P2 @CT42
   Scenario: A block that cannot be marked is retried, and after the last try the check still opens
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the English block fails to be marked
     Then Rumi tries again, up to three times in all
     And when every try fails, the check button arrives with the English fields left for me to fill
@@ -479,8 +496,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # (bd-ta3lo6), so a coach's /observe2 opens /observe and no coach reaches this screen. Kept, never deleted;
     # drop @obsolete if /observe2 is switched back on.
     Given a COACH account in an ICT region at the SIM school, with the child test enabled and CHILD_TEST_OBSERVE_LINK unset
-    When I submit the observe2 "What Rumi heard" check and the brief arrives
-    Then no child-test offer follows the brief
+    When I submit the observe2 "What Rumi heard" check and the "Debrief now" / "Later" question arrives
+    Then no child-test offer follows it
     When I send "/egra" on the same day
     Then today's list is drawn for my school on the day key, not on the observe2 visit
     # bd-s1oo0.25 (operator, 3 Oct 2026: "for now keep both separate"); the same holds after classic /observe.
@@ -539,8 +556,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then nothing is saved and child 2's maths block keeps its first photo
     And the bot replies "📷 <child 2's name>'s strip (no. 2) is already in, so this photo was not used. If it is another child's strip, correct the number on it and send it again."
 
-  @e2e @wip @draft @config-gated @P2 @CT50
+  @e2e @config-gated @P2 @CT50
   Scenario: The child number stays the same when a child is absent and an alternate steps in
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given today's list is open with children 1–5 and alternates 6 and 7
     When I mark child 2 "Absent"
     Then the alternate who joins keeps number 6, and every other child keeps their number
@@ -574,8 +592,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # offer and the list is unchanged. The flagged class teacher (is_class_teacher) is preferred; without
     # one, the class's active teacher. The tap re-checks the teacher against the list's classes.
 
-  @e2e @wip @draft @P0 @CT63
+  @e2e @P0 @CT63
   Scenario: A count typed in the check is accepted, in Latin or Urdu digits
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given child 1's check Flow is open and the Urdu story count arrived empty
     When I type "58" in words correct and "۶۰" in words attempted
     Then neither field shows a phone-number error and the screen's save button is enabled
@@ -585,8 +604,14 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # child. Counts are now text inputs (3 characters); the endpoint reads Latin, Urdu and Arabic-Indic
     # digits and still refuses letters ("Enter a whole number"). bd-s1oo0.43.
 
-  @e2e @wip @draft @config-gated @P0 @CT80
+  # ---- L26: the coach journey v2 (bd-s1oo0.46.2, design/COACH_JOURNEY_V2.md §3.1, CONTRACT §19) ----
+  # v2 is the default: CHILD_TEST_BATTERY=v2 and CHILD_TEST_MATHS_MODE=oral. Either v1 value
+  # (CHILD_TEST_BATTERY=v1 or CHILD_TEST_MATHS_MODE=strip) brings back the whole v1 conversation above.
+  # Jest-proven in tests/child-test/L26 (journey-v2 + integration-l3-v2); the mock-lane drive is not written yet.
+
+  @e2e @config-gated @P0 @CT80
   Scenario: v2 list — one message by classroom with Start and Send to the teachers
+    # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given CHILD_TEST_ENABLED is true and the v2 switches are at their defaults
     When I send "/egra"
     Then one buttons message arrives: "Grade <g> · 5 children", the children grouped by classroom with each room's teacher, the alternates last
@@ -595,17 +620,13 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # The button reads "Send to the teachers" since L25 (eb72d791b7): the v2 list is list.buildListMessage
     # (ux-strings childTestListV2SendTeachers), as CT70 says. Mock lane: driven before the v1 switch (bd-q8wt5e.2).
 
-  @e2e @wip @draft @config-gated @P1 @CT81
+  @e2e @config-gated @P1 @CT81
   Scenario: v2 Send to the teachers — each class teacher gets only their own room, in their own language
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given today's list spans two classrooms with a reachable class teacher each
     When I tap "Send to the teachers"
     Then each teacher receives one message with only their room's children still to test, in order
     And I get "Sent to <teacher>, <teacher>."
-
-  # ---- L26: the coach journey v2 (bd-s1oo0.46.2, design/COACH_JOURNEY_V2.md §3.1, CONTRACT §19) ----
-  # v2 is the default: CHILD_TEST_BATTERY=v2 and CHILD_TEST_MATHS_MODE=oral. Either v1 value
-  # (CHILD_TEST_BATTERY=v1 or CHILD_TEST_MATHS_MODE=strip) brings back the whole v1 conversation above.
-  # Jest-proven in tests/child-test/L26 (journey-v2 + integration-l3-v2); the mock-lane drive is not written yet.
 
   @e2e @config-gated @P1 @CT82
   Scenario: v2 before the first child — the setup picture, once per visit
@@ -869,8 +890,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And «چھوڑیں», "next" and «اگلا» do the same
     And "skip" when no step is open is not taken by the child test
 
-  @e2e @wip @draft @config-gated @P1 @CT55
+  @e2e @config-gated @P1 @CT55
   Scenario: v3 gap — a task with no official items is skipped with an honest line
+    # Verified on mock (2026-12-09, run 20261209-161455-102f8e9-mock, commit 102f8e9) — promoted by promote-auto
     Given the item bank marks Urdu made-up words as { gap: true }
     When I send the voice note for Urdu letters
     Then "⏭️ Made-up words: not part of this test yet, so it is skipped." arrives on top of the "Urdu 4 of 5 · Familiar words" step
@@ -904,146 +926,6 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then those tasks are saved with my verdicts next to the AI's, and page "2/2" arrives
     When I save page 2
     Then "✓ Saved. The marks for this visit are complete. Thank you." arrives and every task row is checked
-
-  # ── Any school (app_settings sa_any_school, default OFF; JSON true or a list of users.id) ──
-  # For the people who support the visits and have no schools of their own: the coach app's Learning assessment lists
-  # every live programme school (active, not a probable test school) with its EMIS and sector, and opens at any of them.
-  # services/child-test/app/any-school-switch.js, sa-api.service.js listSchools / visitFor.
-  @e2e @wip @draft @config-gated @P1 @CT98
-  Scenario: A user on sa_any_school sees every live school with its EMIS and sector, and opens today's list at one they are not linked to
-    Given sa_any_school names my user id and I have no schools of my own
-    When I open Learning assessment in the coach app
-    Then the school list holds every active school that is not a probable test school, each with its sector and EMIS under the name
-    When I type an EMIS or a sector into the search box
-    Then only the matching schools stay, and the count reads "<n> of <total>"
-    When I pick a school I am not linked to
-    Then today's children at that school are listed and I can mark them and start the test
-
-  @e2e @wip @draft @negative @config-gated @P1 @CT99
-  Scenario: Without sa_any_school, or at a test or closed school, nothing changes
-    Given sa_any_school is off for my user id
-    Then the school list holds only my own schools and today's observe visit
-    And a list asked for at a school I am not linked to is not found
-    Given sa_any_school names my user id
-    Then a list asked for at a probable test school or a closed school is still not found
-    And a practice-only coach still sees their practice schools only
-
-  # ── Round 7b (27 Oct tester list): every skip and stop is recorded ─────────────────────────────────────────
-  @e2e @wip @draft @config-gated @P1 @CT100
-  Scenario: Every skip and stop is one event record on the session
-    Given a coach's Learning assessment session is running
-    When the child or the coach goes Back, ends a section, ends the test, restarts the child, or the app repeats a silent section or moves a child on under 20%
-    Then the session keeps one event of that type (back, end_section, end_test, restart, silence_repeat, under20_move_on) with its subtask and time
-    And no such event is ever dropped by the kept-events cap
-
-  @e2e @wip @draft @config-gated @P1 @CT101
-  Scenario: With sa_dash_filters on, the results dashboard's read carries each session's mode, coach and stops
-    Given sa_dash_filters is on
-    When the results dashboard reads the sessions
-    Then each session says coach-led (RDF manual) or auto, its block, its coach's id and name, when it started, and its skips and stops
-    And a session with a stop but no task yet comes back apart, for the stops view only
-    And no child's name, student id or draw id is in the answer
-
-  @e2e @wip @draft @config-gated @P1 @CT102
-  Scenario: With sa_dash_filters on, each session says whether its child came from the random draw or was added
-    Given sa_dash_filters is on
-    When the results dashboard reads the sessions
-    Then each session says drawn or added (a child added with "Add a child" has an on-the-spot draw), read once for all sessions
-    And the stops include the completion rule's "incomplete_move_on" and any earlier "under20_move_on"
-    And the draw ids never leave the bot
-
-  # ── Round 7b · A · the child's screens (back, audio-gated Next, story arrow, instructions, tick prompt, T) ──
-  @e2e @wip @draft @config-gated @P1 @CT108
-  Scenario: Back on the item screens, in RDF auto and RDF manual, replaces the answer
-    Given sa_back_button is on and a child is on the second letter of a part shown one at a time
-    When the child presses Back
-    Then the letter before shows again, the part's clock keeps running, and its new pass replaces the old one
-    And the session keeps one back event with its subtask, who pressed it, and from and to
-    And there is no Back on the first letter, on the story, or into another part
-
-  @e2e @wip @draft @config-gated @P1 @CT110
-  Scenario: Next waits until Jugnu has finished the instructions
-    Given sa_audio_gated_next is on and a part's instructions are playing in RDF auto
-    Then Next (and Go on the Ready screen) cannot be pressed until Jugnu stops
-    And if the voice never ends, Next works after 30 seconds
-
-
-  @e2e @wip @draft @config-gated @P1 @CT103
-  Scenario: The instructions say "say it, then press Next" (or Done), in Urdu and English
-    Given sa_say_then_next is on
-    Then a part read one at a time says and shows "Say each one out loud, then press Next" after its own instructions
-    And the story questions say and show "Say your answer out loud, then press Done"
-    And the same words stay under the item while the child answers
-
-  @e2e @wip @draft @config-gated @P1 @CT104
-  Scenario: The story shows a down arrow while more of it is below
-    Given sa_story_scroll is on and the story is longer than the phone's screen
-    Then the story's instructions tell the child to slide the page up to read all of it
-    And an arrow under the story shows while more is below, and goes at the end
-
-  @e2e @wip @draft @config-gated @P1 @CT105
-  Scenario: Missing number (typed): the instructions say to press the tick
-    Given sa_tick_prompt is on and a Grade 4 or 5 child reaches the missing-number part
-    Then the instructions say and show "Type the number, then press the tick ✓"
-
-  @e2e @wip @draft @config-gated @P1 @CT106
-  Scenario: The English letter sound of T is "ta"
-    Given sa_t_sound_ta is on
-    Then Jugnu says "ta" for T in the English letter sounds, on the English and the Urdu page
-
-
-  # ── Round 7b · B · the coach's controls and the auto stop-checks ─────────────────────────────────────────
-  @e2e @wip @draft @config-gated @P1 @CT109
-  Scenario: The coach's End test is a tap and a question, and the ended child can be restarted
-    Given sa_end_test_restart is on and a child is taking the Learning assessment (RDF auto or RDF manual)
-    When the coach taps "End test (coach)" in the corner
-    Then a question asks to end the child's test, with "End test" and "Keep going"
-    When the coach taps "End test"
-    Then the coach is back on the list, the child reads "Stopped" with a "Restart test" button, and one end_test event is kept
-    When the coach taps "Restart test" and starts again
-    Then a new attempt opens for the same child with a new phone id, the ended attempt is set aside (never scored, never on Results), and one restart event is kept
-
-  @e2e @wip @draft @config-gated @P1 @CT111
-  Scenario: Coach-led End this section skips to the next section
-    Given sa_end_section is on and a child is taking RDF manual
-    When the coach taps "End this section" and confirms
-    Then the part on show ends as end_section, the rest of its section is skipped (skipped_end_section), and the test goes on at the next section (Urdu, then English, then maths)
-    And one end_section event is kept
-    And that session's Results say, under "How it ended", "Ended by the coach" for the part ended and "Skipped" for the parts after it, never the code
-
-  @e2e @wip @draft @config-gated @P1 @CT112
-  Scenario: RDF auto, no voice heard on a read-aloud part: a reminder and one repeat
-    Given sa_silence_repeat is on and a child is taking RDF auto with a working microphone
-    When a read-aloud part ends with no voice heard
-    Then Jugnu says (and the screen shows) to say each answer out loud, with "Try again"
-    And the part runs once more from its start; the silent recording is never uploaded; one silence_repeat event is kept
-    And a second silent attempt ends as before
-
-  @e2e @wip @draft @config-gated @P1 @CT113
-  Scenario Outline: RDF auto, a part the child does not finish: move on to the next subject
-    Given sa_incomplete_move_on is on and a child is taking RDF auto
-    When the child leaves "<part>" unfinished because <why>
-    Then the rest of that subject is skipped (skipped_incomplete, shown as not taken) and the next subject starts (Urdu, then English, then maths); after maths the test ends
-    And one incomplete_move_on event is kept with the subject, the reason "<reason>", how far the child got and the part's length
-    Examples:
-      | part                       | why                                               | reason          |
-      | letter names (one at a time) | the time ran out before Next past the last letter | time_up         |
-      | familiar words             | "I'm done" was pressed before the last word         | stopped_early   |
-      | the story                  | the time ran out                                    | time_up         |
-      | the story                  | the last word tapped is before the end              | last_word_early |
-      | the story                  | no voice was heard for 20 seconds                   | silence         |
-      | addition                   | the time ran out before the last sum                | time_up         |
-      | number identification      | EGMA's stop rule ended it                           | stop_rule       |
-      | maths spoken questions     | a question ran out of time with no answer           | time_up         |
-
-  @e2e @wip @draft @negative @config-gated @P1 @CT114
-  Scenario: RDF auto, a finished part, a coach's stop, or the switch off: no move-on
-    Given a child is taking RDF auto
-    When a part is finished (every item reached, right or wrong; or "I'm done" on the story with no last-word step)
-    Then the next part of the same subject follows and no incomplete_move_on event is kept
-    And the last part of a subject left unfinished moves on as usual, with no event (nothing is skipped)
-    And the coach's End test or End this section is never this rule
-    And with sa_incomplete_move_on off, or in RDF manual, the runner moves on as before
 
   # Round 13b: one unanswered spoken question no longer ends the subject; N in a row do (sa_r13_oral_rule = N).
 

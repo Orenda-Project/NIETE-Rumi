@@ -224,4 +224,4 @@ on('WQ262', 'off', async (page, ctx) => {
   }
 });
 
-module.exports = { runs, modes };
+module.exports = { runs, modes, api, counts, playing, seedStorybook, LIVE_SWITCHES };

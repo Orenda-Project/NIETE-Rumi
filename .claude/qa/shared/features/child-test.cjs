@@ -27,14 +27,26 @@
  *  · marks + check Flow (emulated; needs recorded cassettes for Soniox/OpenRouter and the stored
  *    CHILD_TEST_CHECK_FLOW_ID fixture): CT07 CT08 CT17 CT18 CT27 CT01
  *
+ * VOICE NOTES AND PHOTOS (bd-q8wt5e.6.1). Child speech never lives in git and is never recorded into a cassette. With
+ * CHILD_TEST_FIXTURES_DIR unset, the notes and the strip photo are a synthetic stand-in (a tone, a blank card:
+ * fixtures/whatsapp/niete/media/child-test/make-stand-in-fixtures.sh) and every scoring call for them is a scripted
+ * vendor FAILURE (E2E_CASSETTE_FAULTS), never an invented transcript. So the conversation is driven for real (acks, the
+ * next step, the stored keys, the photo landing, done, the visit end) and a scenario whose Thens include the marks
+ * records its conversation half and stays BLOCKED on MARKS — a FAIL in that half is still a FAIL.
+ *
+ * v2 AND v3 (bd-q8wt5e.6.1). Each runs on its own synthetic coach (local database only): the visit key carries the
+ * coach, so each gets a fresh draw at the SIM school. v2 (defaults, CHILD_TEST_STEP_NUDGE_MS=15000): CT81–CT88.
+ * v3 (CHILD_TEST_BATTERY=v3): child 1 one note per task (CT51–CT53, CT56), child 2 the skip words (CT54).
+ *
  * BLOCKED with a stated reason even when the code is present:
  *  CT02 offer after observe2's brief — needs the observe2 field-form + check Flows walked first; their
  *       fixtures are not stored for the emulator yet.
- *  CT13 returning child — needs a child_test_sessions row ≥ 42 days old seeded for the SIM school.
  *  CT14 fallback cards — the mock cannot tell an album collage from separate images; counts only.
- *  CT24 early voice note — needs a forged WhatsApp timestamp earlier than the prompt.
- *  CT25 failed image send / CT26 DB save failure — needs fault injection on the media send / Supabase.
- *  CT31 no alternate left — consumes 3 extra SIM children per run; driven only with CT_DEEP=1.
+ *  CT25 failed image send / CT26 DB save failure / CT55 a v3 gap task — driven on their own schools by child-test-more.cjs
+ *  with the levers of ../niete_child_test_faults.cjs (bd-kbo9h0.31.25).
+ *  (CT13 returning child, CT24 early voice note, CT31 no alternate left, CT39 a note that does not save, CT50 child
+ *  numbers, CT81 two rooms, and
+ *  CT27 CT42 CT18 CT63 — the child whose marks never come — are driven on their own schools by child-test-more.cjs.)
  *  CT32 is @no-mock-driver (real pixels, real phone) and is never recorded here.
  *
  * DATA. The driver coach is assigned (leader_schools, school_ext_id `E2E-CT-<driver>`) to the sandbox
@@ -142,10 +154,8 @@ const SCENARIOS = [
   // L39 (bd-s1oo0.50.5, CONTRACT §21.6): battery v3 results and the paged end-of-visit review.
   ['CT57', 'v3 results — one line per block per child, rates per minute, ≈ for provisional tasks', 'L4'],
   ['CT58', 'v3 review — the unsettled items, child by child, in pages of 15, saved once per task', 'L4'],
-  // Any school (sa_any_school): the coach app's Learning assessment, not WhatsApp — never driven here, so always BLOCKED
-  // (blockRest); driven in a browser on sandbox/staging, unit-tested in bot/tests/child-test/sa-any-school.test.js.
-  ['CT98', 'A user on sa_any_school sees every live school with its EMIS and sector, and opens today\'s list at one they are not linked to', 'L4'],
-  ['CT99', 'Without sa_any_school, or at a test or closed school, nothing changes', 'L4'],
+  // CT98-CT106 and CT108-CT114 (the coach app's any-school picker and results read, the child's Round 7b screens and the
+  // coach's controls) moved to the web lane, ids unchanged (bd-kbo9h0.31.25): child-assess-coach / child-assess-engine.
   // Jugnu (bd-q8wt5e.41.6): a leader's "Jugnu" word and the Learning Assessment button (handlers/jugnu-command.js).
   ['CT304', 'A leader the Learning Assessment opens for types "Jugnu" and gets one button that opens it, signed in', 'L4'],
   ['CT307', 'Every Jugnu word, written any of the ways leaders type it, is the same request', 'L4'],
@@ -155,23 +165,6 @@ const SCENARIOS = [
   ['CT309', 'A Gilgit-Baltistan leader the Learning Assessment does not open for is told so in one line, and no button to a page that would refuse them', 'L4'],
   ['CT310', 'When the link cannot be made, the leader is told so and where to find the page', 'L4'],
   ['CT312', 'Someone with no account, a child\'s handset and a parent keep today\'s path for "Jugnu"', 'L4'],
-  // Round 7b (27 Oct tester list): the coach app's assessment page and its results dashboard — browser pages, never
-  // WhatsApp, so the mock lane records them BLOCKED (APP_ONLY below). CT108–CT114 were second copies of
-  // CT101–CT104 until bd-q8wt5e.2 gave each its own id.
-  ['CT100', 'Every skip and stop is one event record on the session', 'L4'],
-  ['CT101', 'With sa_dash_filters on, the results dashboard\'s read carries each session\'s mode, coach and stops', 'L4'],
-  ['CT102', 'With sa_dash_filters on, each session says whether its child came from the random draw or was added', 'L4'],
-  ['CT108', 'Back on the item screens, in RDF auto and RDF manual, replaces the answer', 'L4'],
-  ['CT110', 'Next waits until Jugnu has finished the instructions', 'L4'],
-  ['CT103', 'The instructions say "say it, then press Next" (or Done), in Urdu and English', 'L4'],
-  ['CT104', 'The story shows a down arrow while more of it is below', 'L4'],
-  ['CT105', 'Missing number (typed): the instructions say to press the tick', 'L4'],
-  ['CT106', 'The English letter sound of T is "ta"', 'L4'],
-  ['CT109', 'The coach\'s End test is a tap and a question, and the ended child can be restarted', 'L4'],
-  ['CT111', 'Coach-led End this section skips to the next section', 'L4'],
-  ['CT112', 'RDF auto, no voice heard on a read-aloud part: a reminder and one repeat', 'L4'],
-  ['CT113', 'RDF auto, a part the child does not finish: move on to the next subject', 'L4'],
-  ['CT114', 'RDF auto, a finished part, a coach\'s stop, or the switch off: no move-on', 'L4'],
 ];
 const JUGNU_IDS = ['CT304', 'CT307', 'CT314', 'CT316', 'CT308', 'CT309', 'CT310', 'CT312'];
 const NAME = Object.fromEntries(SCENARIOS.map(([id, n]) => [id, n]));
@@ -226,7 +219,25 @@ exports.SCENARIOS = SCENARIOS;
 exports.LANE_FILES = LANE_FILES;
 exports.lanesPresent = lanesPresent;
 
-exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) => {
+/** Run scripts/child-test/seed-sandbox.js against the run's LOCAL database (idempotent; the seeder refuses
+ *  production refs itself). Uses the run checkout's own copy and node_modules, so it seeds what the commit
+ *  under test expects. */
+function seedSimSchoolLocally(runDir, url, key) {
+  const path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
+  const src = path.join(runDir, 'src');
+  const script = [path.join(src, 'scripts/child-test/seed-sandbox.js'), path.resolve(__dirname, '../../../../scripts/child-test/seed-sandbox.js')].find((f) => fs.existsSync(f));
+  if (!script) return { ok: false, err: 'scripts/child-test/seed-sandbox.js not found' };
+  try {
+    execFileSync(process.execPath, [script, '--yes-write'], {
+      cwd: src, timeout: 120000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: key, DATABASE_URL: '',
+             NODE_PATH: [path.join(src, 'bot/node_modules'), path.join(src, 'node_modules')].join(path.delimiter) },
+    });
+    return { ok: true };
+  } catch (e) { return { ok: false, err: String((e.stderr || e.message || '')).trim().split('\n').slice(-1)[0].slice(0, 200) }; }
+}
+
+exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, want = () => true }) => {
   const env = envArg || process.env;
   const repo = path.resolve(__dirname, '..', '..', '..');
   const root = rootArg || (env.RUN_DIR && fs.existsSync(path.join(env.RUN_DIR, 'src')) ? path.join(env.RUN_DIR, 'src') : repo);
@@ -240,20 +251,12 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
     const miss = missingFor(lane, present);
     if (miss.length) record(id, ...B(`pending ${miss.join('+')}: child-test code for ${miss.join(', ')} is not on the commit under test (${miss.map((l) => LANE_FILES[l][0]).join(', ')})`));
   }
-  // The coach app's assessment page and results dashboard (any-school picker, Round 7b): browser pages the mock lane
-  // never opens — it drives the bot over WhatsApp. Recorded BLOCKED by name so each stays visible in every run.
-  const APP_ONLY = 'the coach app\'s Learning assessment page / results dashboard, not WhatsApp: the mock lane never opens it — drive it in a browser on sandbox; unit-tested under dashboard/tests (sa-*)';
-  record('CT98', ...B(APP_ONLY)); record('CT99', ...B(APP_ONLY));
-  record('CT100', ...B(APP_ONLY)); record('CT101', ...B(APP_ONLY)); record('CT102', ...B(APP_ONLY));
-  record('CT103', ...B(APP_ONLY)); record('CT104', ...B(APP_ONLY)); record('CT105', ...B(APP_ONLY)); record('CT106', ...B(APP_ONLY));
-  record('CT108', ...B(APP_ONLY)); record('CT109', ...B(APP_ONLY)); record('CT110', ...B(APP_ONLY)); record('CT111', ...B(APP_ONLY));
-  record('CT112', ...B(APP_ONLY)); record('CT113', ...B(APP_ONLY)); record('CT114', ...B(APP_ONLY));
   if (done.size === SCENARIOS.length) return;
 
   // 2. Stack + data preconditions. Anything missing blocks the remaining ids with the reason.
   let stack = stackArg;
   if (!stack) { try { stack = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs')); } catch (_) { stack = null; } }
-  const sbUrl = env.NIETE_SANDBOX_SUPABASE_URL, sbKey = env.NIETE_SANDBOX_SUPABASE_SERVICE_ROLE_KEY, driver = env.E2E_DRIVER;
+  const { url: sbUrl, key: sbKey } = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'db-target.cjs')).dbCreds(env), driver = env.E2E_DRIVER;
   if (!stack || !stack.runDir || !stack.runDir()) return blockRest('no RUN_DIR: the CHILD_TEST_ENABLED switch is flipped with stack-control.restart, which needs a local stack (commit-e2e.sh)');
   if (!sbUrl || !sbKey || !driver) return blockRest('no sandbox creds (NIETE_SANDBOX_SUPABASE_*) or E2E_DRIVER — the SIM-school assignment and the DB assertions need them');
   if (/ihzciabopbttygxxgrkm|jlpenspfdcwxkopaidys/.test(sbUrl)) return blockRest('refused: the Supabase URL is a production project, not sandbox');
@@ -264,7 +267,14 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
 
   const [me] = await get(`users?select=id,region,preferred_language&phone_number=eq.${driver}`);
   if (!me) return blockRest('driver user not found in sandbox');
-  const [sim] = await get(`schools?select=id,name,emis&is_probable_test=eq.true&name=like.SIM*&limit=1`);
+  let [sim] = await get(`schools?select=id,name,emis&is_probable_test=eq.true&name=like.SIM*&limit=1`);
+  // On the local lane the database is this run's own, so the run seeds the SIM school itself with the same
+  // seeder the sandbox was seeded with (bd-z3ze4.2). On the shared sandbox it stays an operator step.
+  if (!sim && require(path.join(__dirname, '..', '..', 'engine', 'bin', 'db-target.cjs')).dbCreds(env).kind === 'local') {
+    const seeded = seedSimSchoolLocally(stack.runDir(), sbUrl, sbKey);
+    if (!seeded.ok) return blockRest('could not seed the SIM school on the local database: ' + seeded.err);
+    [sim] = await get(`schools?select=id,name,emis&is_probable_test=eq.true&name=like.SIM*&limit=1`);
+  }
   if (!sim) return blockRest('no SIM school in sandbox — run scripts/child-test/seed-sandbox.js (L3) first');
   const simExt = 'E2E-CT-' + driver;
   const assignSim = () => write('POST', 'leader_schools', { leader_user_id: me.id, school_ext_id: simExt, school_id: sim.id, school_name: sim.name, emis: sim.emis, source: 'niete_ict' });
@@ -294,11 +304,19 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
   const MARKS = 'needs real marks: child speech is never recorded into a cassette, so on this lane every scoring call for the stand-in note is a scripted vendor failure — drive on sandbox with sim-stack.sh (E2E_CASSETTE=off, real models); jest-proven';
 
   // One turn: everything the bot sent in reply, joined.
-  const turn = async (fn) => { await api.freshReset(); const r = await fn(); const rest = await api.fresh(); return { r, txt: [r && r.txt, ...rest.map((m) => m.txt)].filter(Boolean).join('\n'), list: (r && r.list) || (rest.find((m) => m.list) || {}).list || null, all: [r, ...rest].filter(Boolean) }; };
+  const turn = async (fn, a = api) => { await a.freshReset(); const r = await fn(); const rest = await a.fresh(); return { r, txt: [r && r.txt, ...rest.map((m) => m.txt)].filter(Boolean).join('\n'), list: (r && r.list) || (rest.find((m) => m.list) || {}).list || null, all: [r, ...rest].filter(Boolean), items: rest }; };
   const rowsOf = (list) => (list && (list.rows || (list.sections || []).flatMap((s) => s.rows || []))) || [];
   // L19 (CONTRACT §18): the row title is the child's full name; the roll, when the roster has one, leads the description.
   const ROLL = /^(?:Roll|رول)\s*([\d۰-۹]+)/;
   const t = () => Date.now();
+  // The SIM school's class teachers (classes → class_teachers → users), whose numbers the bot messages on "Send to …".
+  const simTeachers = async () => {
+    const cls = await get(`classes?select=id&school_id=eq.${sim.id}`);
+    if (!cls.length) return [];
+    const ct = await get(`class_teachers?select=teacher_user_id&is_active=eq.true&class_id=in.(${cls.map((c) => c.id).join(',')})`);
+    const ids = [...new Set(ct.map((x) => x.teacher_user_id))];
+    return ids.length ? get(`users?select=id,phone_number,preferred_language&id=in.(${ids.join(',')})`) : [];
+  };
   let s;
 
   // ── Jugnu door (CT304–CT316) ── jugnu-command.js answers a LEADER's whole-message Jugnu word once nothing else is
@@ -569,11 +587,12 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
       blockJ('not reached: an earlier Jugnu step stopped');
     }
   }
+  const clones = [];   // synthetic coaches made for the v2/v3 visits (local database only); unassigned in finally
 
   try {
     await api.resetFlow();
     // ── gate (text) ──
-    if (!done.has('CT20')) {
+    if (!done.has('CT20') && want('CT20')) {
       s = t();
       const off = await stack.restart('bot', { CHILD_TEST_ENABLED: '' });
       if (!off || !off.ok) record('CT20', ...B('stack-control.restart(bot) failed: ' + JSON.stringify(off).slice(0, 120)));
@@ -582,14 +601,14 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
     const on = await stack.restart('bot', { CHILD_TEST_ENABLED: 'true', CHILD_TEST_DRAW_SECRET: env.CHILD_TEST_DRAW_SECRET || 'e2e-mock-lane-only' });
     if (!on || !on.ok) return blockRest('could not restart the bot with CHILD_TEST_ENABLED=true: ' + JSON.stringify(on).slice(0, 120));
 
-    if (!done.has('CT21')) {
+    if (!done.has('CT21') && want('CT21')) {
       s = t(); await api.setRole('teacher');
       const before = (await get(`child_test_draws?select=id&school_id=eq.${sim.id}`)).length;
       const r = await turn(() => api.sendWait('/egra'));
       const after = (await get(`child_test_draws?select=id&school_id=eq.${sim.id}`)).length;
       record('CT21', ...V(RX.denyRole.test(r.txt) && after === before, { reply: r.txt.slice(0, 160), drawsBefore: before, drawsAfter: after }), t() - s);
     }
-    if (!done.has('CT22')) {
+    if (!done.has('CT22') && want('CT22')) {
       s = t(); await api.setRole('coach'); await api.setUser({ region: 'tanzania' });
       const r = await turn(() => api.sendWait('/egra'));
       await api.setUser({ region: me.region });
@@ -597,7 +616,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
     }
 
     // ── CT30: a school with no class list (the observe roster seed has no classes) ──
-    if (!done.has('CT30')) {
+    if (!done.has('CT30') && want('CT30')) {
       s = t(); await api.setRole('coach');
       const ro = await api.setRoster();
       if (!ro || !ro.ok) record('CT30', ...B('api.setRoster failed: ' + JSON.stringify(ro).slice(0, 120)));
@@ -605,7 +624,6 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
       await api.clearRoster();
     }
 
-    // ── today's list ──
     // ── Jugnu (CT304–CT316, bd-q8wt5e.41.6): a leader's "Jugnu" word gets one Learning Assessment button ──
     // bot/shared/handlers/jugnu-command.js. Driven on the run's local stack: the bot restarted with the child-test gate
     // naming the driver (CHILD_TEST_REGIONS with gilgit-baltistan, CHILD_TEST_COACH_IDS = the driver), the portal's
@@ -613,6 +631,9 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
     // driver's role/region set per case. Restored to the CT21 stack (CHILD_TEST_ENABLED on) before the chain below.
     if (want(JUGNU_IDS)) await driveJugnu();
 
+    // ── today's list ── everything below is one chain (list → children → marks → check). When the commit
+    // selected none of it, stop here; the finally still unassigns the SIM school and restores the driver.
+    if (!want(SCENARIOS.map(([id]) => id).filter((id) => !['CT20', 'CT21', 'CT22', 'CT30'].includes(id)))) return;
     await api.setRole('coach'); await unassignSim(); await assignSim();
 
     // ── the default list (v2, CT80/CT09) ── v2 is the default journey since bd-s1oo0.46.2 (switches.js journeyV2):
@@ -647,11 +668,33 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
 
     s = t();
     const aliasSame = [];
-    for (const cmd of ['بچوں کا ٹیسٹ', '/childtest']) { const r = await turn(() => api.sendWait(cmd)); aliasSame.push(JSON.stringify(rowsOf(r.list).map((x) => x.id)) === JSON.stringify(rows1.map((x) => x.id))); }
+    const aliasTurns = [];
+    for (const cmd of ['بچوں کا ٹیسٹ', '/childtest']) { const r = await turn(() => api.sendWait(cmd)); aliasTurns.push(r); aliasSame.push(JSON.stringify(rowsOf(r.list).map((x) => x.id)) === JSON.stringify(rows1.map((x) => x.id))); }
     record('CT10', ...V(aliasSame.every(Boolean), { aliasSame }), t() - s);
 
+    // ── CT62: no observation (CHILD_TEST_OBSERVE_LINK unset) → the drawn class's teacher is offered under the first list,
+    // once (the alias reopens above sent no second offer); the tap sends that teacher ONE message in list order.
+    s = t();
+    const offerOf = (r) => r.items.find((m) => (m.btns || []).some((x) => /^Send to /.test(x))) || null;
+    const offer = offerOf(L1);
+    if (!offer) record('CT62', 'FAIL', { reason: 'no "Send to <name>" offer under the first list', after: L1.items.map((m) => String(m.txt || '').slice(0, 60)) }, t() - s);
+    else {
+      const reoffers = aliasTurns.filter((r) => !!offerOf(r)).length;
+      const sendBtn = offer.btns.find((x) => /^Send to /.test(x));
+      const sent = await turn(() => api.tapAndWait(sendBtn));
+      const inbox = [];
+      for (const tc of await simTeachers()) { const got = await api.as(tc.phone_number).fresh(); if (got.length) inbox.push({ lang: tc.preferred_language, msgs: got.map((m) => m.txt || '') }); }
+      const names = main1.map((r) => String(r.title || '').replace(/\s*\(\d+ in this class\)\s*$/, ''));
+      const body = (inbox[0] && inbox[0].msgs[0]) || '';
+      const at = names.map((n) => body.indexOf(n));
+      record('CT62', ...V(/^Send to \S+/.test(sendBtn) && reoffers === 0 && inbox.length === 1 && inbox[0].msgs.length === 1
+        && at.every((x) => x >= 0) && at.every((x, i) => i === 0 || x > at[i - 1]) && /^Sent the order to .+\.$/m.test(sent.txt),
+        { button: sendBtn, offer: String(offer.txt || '').slice(0, 120), reoffersOnAliasReopen: reoffers, teachersMessaged: inbox.length, messages: inbox[0] && inbox[0].msgs.length, inOrder: at, reply: sent.txt.slice(0, 120) }), t() - s);
+    }
+
     // ── child 1: present → Urdu → English → maths (voice) → strip photo ──
-    const tapChild = (row) => turn(() => api.pickRowAndWait(row.title));
+    // By id: the list card can be many bubbles back by the time a later child is tapped (pickRowAndWait reads the last reply).
+    const tapChild = (row) => turn(async () => { await api.tapId('list', row.id, row.title); await api.sleep(4000); return null; });
     s = t();
     const c1 = main1[0];
     const p1 = await tapChild(c1);
@@ -663,40 +706,58 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
     // CT23 — a voice note in the wrong state is not claimed. Only meaningful before child 1's
     // Urdu block opens, so it is driven with the next child instead (see below).
     const v = { urdu: voice('urdu'), english: voice('english'), maths: voice('maths') };
+    // A scenario whose Thens include the marks: its conversation half is checked here; a FAIL there is a FAIL, and
+    // when it holds the scenario stays BLOCKED on the marks (MARKS) with the conversation evidence beside the reason.
+    const half = (id, ok, ev, ms) => (ok ? record(id, 'BLOCKED', { reason: MARKS, conversationHalf: 'held', ...ev }, ms) : record(id, 'FAIL', ev, ms));
+    const isImg = (m) => !!(m && (m.img || m.type === 'image' || /image/.test(m.type || '')
+      || (m.raw && m.raw.interactive && m.raw.interactive.header && m.raw.interactive.header.type === 'image')));
+    // The list and presence lines flag a child whose first name the class shares with "(<n> in this class)" (L25);
+    // the steps, the done line and the resume line name the child without it.
+    const base = (n) => String(n || '').replace(/\s*\(\d+ in this class\)\s*$/, '').trim();
     if (!v.urdu || !v.english || !v.maths) {
-      for (const id of ['CT05', 'CT06', 'CT15', 'CT16', 'CT23', 'CT01', 'CT07', 'CT08', 'CT17', 'CT18', 'CT27'])
-        record(id, ...B('no fixture voice notes: set CHILD_TEST_FIXTURES_DIR to golive/fixtures (real/<child>/{urdu,english,maths}.ogg); child audio never lives in git'));
+      for (const id of ['CT05', 'CT06', 'CT14', 'CT15', 'CT16', 'CT23', 'CT40', 'CT01', 'CT07', 'CT08', 'CT17', 'CT18', 'CT27'])
+        record(id, ...B('no voice-note fixture: neither CHILD_TEST_FIXTURES_DIR nor the stand-in under fixtures/whatsapp/niete/media/child-test (make-stand-in-fixtures.sh)'));
     } else {
+      if (usingStandIn) { const f = await stack.faults(STAND_IN_FAULTS); if (!f || !f.ok) console.error('child-test: faults not written: ' + JSON.stringify(f)); }
+      // ── CT14: "No printed card" on child 1's Urdu block — ≤ 3 card images, then the count line; the next tap the next 3
+      s = t();
+      const fb1 = await turn(() => api.tapAndWait('No printed card'));
+      const fb2 = await turn(() => api.tapAndWait('No printed card'));
+      const imgs1 = fb1.items.filter(isImg).length, imgs2 = fb2.items.filter(isImg).length;
+      const cards1 = /Cards\s*1[–-]3 of (\d+)/.exec(fb1.txt), cards2 = /Cards\s*4[–-]6 of (\d+)|Cards\s*\d+[–-]\d+ of (\d+)/.exec(fb2.txt);
+      const [ub0] = sess1 ? await get(`child_test_blocks?select=audio_r2_key&session_id=eq.${sess1.id}&block=eq.urdu`) : [];
+      record('CT14', ...V(imgs1 >= 1 && imgs1 <= 3 && !!cards1 && imgs2 >= 1 && imgs2 <= 3 && !!cards2 && cards2[0] !== cards1[0] && !(ub0 && ub0.audio_r2_key),
+        { tap1: { images: imgs1, line: cards1 && cards1[0] }, tap2: { images: imgs2, line: cards2 && cards2[0] }, urduAudioBeforeNote: (ub0 && ub0.audio_r2_key) || null, reply1: fb1.txt.slice(0, 120) }), t() - s);
+
       s = t();
       const u = await turn(() => api.upload(v.urdu, 'Audio'));
+      // CT40: with the printed card (CHILD_TEST_INCHAT_CARDS not on), a block costs two messages: the ack and the next line.
+      record('CT40', ...V(u.items.length === 2 && RX.ack.test(u.items[0].txt || '') && RX.english.test(u.items[1].txt || ''),
+        { messages: u.items.length, texts: u.items.map((x) => String(x.txt || '').slice(0, 60)) }), t() - s);
       const e = await turn(() => api.upload(v.english, 'Audio'));
       const m = await turn(() => api.upload(v.maths, 'Audio'));
+      await new Promise((r) => setTimeout(r, 2500));
       const blocks1 = sess1 ? await get(`child_test_blocks?select=block,audio_r2_key,ai_status,ai_marks,ai_reason&session_id=eq.${sess1.id}`) : [];
       const urduRow = blocks1.find((b) => b.block === 'urdu') || {};
-      record('CT05', ...V(RX.ack.test(u.txt) && RX.english.test(u.txt) && RX.ack.test(e.txt) && RX.maths.test(e.txt)
-        && /\/urdu\.ogg$/.test(urduRow.audio_r2_key || ''), { urduAck: u.txt.slice(0, 80), urduKey: urduRow.audio_r2_key || null, urduStatus: urduRow.ai_status || null }), t() - s);
-
       const mathsRow = blocks1.find((b) => b.block === 'maths') || {};
-      const pic = strip();
-      if (!pic) record('CT06', ...B('no strip photo fixture under CHILD_TEST_FIXTURES_DIR/strips'));
-      else {
-        s = t();
-        const ph = await turn(() => api.upload(pic, 'Photos & videos'));
-        const [mb] = sess1 ? await get(`child_test_blocks?select=photo_r2_key,ai_status&session_id=eq.${sess1.id}&block=eq.maths`) : [];
-        record('CT06', ...V(RX.photoAsk.test(m.txt) && !mathsRow.ai_marks && RX.photoSaved.test(ph.txt) && /maths-strip\.jpg$/.test((mb && mb.photo_r2_key) || ''),
-          { ask: m.txt.slice(0, 120), mathsPendingBeforePhoto: mathsRow.ai_reason || mathsRow.ai_status || null, photoKey: (mb && mb.photo_r2_key) || null }), t() - s);
-      }
+      const ev5 = { urduAck: u.txt.slice(0, 80), urduKey: urduRow.audio_r2_key || null, urduStatus: urduRow.ai_status || null, urduReason: urduRow.ai_reason || null };
+      const ok5 = RX.ack.test(u.txt) && RX.english.test(u.txt) && RX.ack.test(e.txt) && RX.maths.test(e.txt) && /\/urdu\.ogg$/.test(urduRow.audio_r2_key || '');
+      if (usingStandIn) half('CT05', ok5, ev5, t() - s); else record('CT05', ...V(ok5 && ['scored', 'partial'].includes(urduRow.ai_status), ev5), t() - s);
 
-      // child 2: CT23 (voice before the child starts), CT15 (child 1's photo arrives later is covered
-      // by CT06 ordering on this lane), CT16 (no photo → force).
+      // child 2 starts BEFORE child 1's strip photo: CT23 (a note while nothing waits for one), CT15 (child 1's photo
+      // after child 2's Urdu note lands on child 1), CT06 (the ask, then the photo completes child 1), CT16 (no photo).
       const c2 = main1[1];
-      if (c2) {
+      const pic = strip();
+      if (!c2 || !pic) {
+        for (const id of ['CT06', 'CT15', 'CT16', 'CT23']) record(id, ...B(!c2 ? 'the list had fewer than 2 children' : 'no strip photo fixture (CHILD_TEST_FIXTURES_DIR/strips or the stand-in)'));
+      } else {
         s = t();
         const stray = await turn(() => api.upload(v.urdu, 'Audio'));
         const strayClaimed = RX.ack.test(stray.txt) && /Urdu|اردو/.test(stray.txt);
-        record('CT23', ...V(!strayClaimed, { reply: stray.txt.slice(0, 160) }), t() - s);
+        const keysAfterStray = sess1 ? (await get(`child_test_blocks?select=block,audio_r2_key&session_id=eq.${sess1.id}`)).map((b) => b.block + ':' + (b.audio_r2_key || '')).sort() : [];
+        record('CT23', ...V(!strayClaimed && JSON.stringify(keysAfterStray) === JSON.stringify(blocks1.map((b) => b.block + ':' + (b.audio_r2_key || '')).sort()),
+          { reply: stray.txt.slice(0, 160), child1KeysUnchanged: true }), t() - s);
         await api.freshReset();
-        record('CT15', ...B('driven as order only: the mock lane sends child 1\'s photo before child 2 starts (CT06); the after-next-child order needs L4\'s per-session photo state exposed — drive on chrome'));
         s = t();
         await tapChild(c2); await turn(() => api.tapAndWait('Present'));
         const u2 = await turn(() => api.upload(v.urdu, 'Audio'));
@@ -721,10 +782,12 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
         s = t();
         await turn(() => api.upload(v.english, 'Audio')); await turn(() => api.upload(v.maths, 'Audio'));
         const np = await turn(() => api.tapAndWait('No strip photo'));
-        const [mb2] = sess2 ? await get(`child_test_blocks?select=ai_status,ai_marks&session_id=eq.${sess2.id}&block=eq.maths`) : [];
+        await new Promise((r) => setTimeout(r, 2500));
+        const [mb2] = sess2 ? await get(`child_test_blocks?select=ai_status,ai_marks,ai_reason&session_id=eq.${sess2.id}&block=eq.maths`) : [];
         const written = (mb2 && mb2.ai_marks && mb2.ai_marks.maths && mb2.ai_marks.maths.written) || [];
-        record('CT16', ...V(RX.noPhotoAck.test(np.txt) && !!mb2 && (mb2.ai_status === 'partial' || mb2.ai_status === 'scoring' || mb2.ai_status === 'pending')
-          && written.every((w) => w.verdict === 'unreadable'), { ack: np.txt.slice(0, 120), mathsStatus: mb2 && mb2.ai_status }), t() - s);
+        const ev16 = { ack: np.txt.slice(0, 120), mathsStatus: mb2 && mb2.ai_status, mathsReason: mb2 && mb2.ai_reason };
+        if (usingStandIn) half('CT16', RX.noPhotoAck.test(np.txt) && !!mb2 && mb2.ai_reason !== 'awaiting_photo', ev16, t() - s);
+        else record('CT16', ...V(RX.noPhotoAck.test(np.txt) && !!mb2 && mb2.ai_status === 'partial' && written.every((w) => w.verdict === 'unreadable'), ev16), t() - s);
       }
 
       // Marks + check Flow: need real marks and the stored Flow fixture.
@@ -734,15 +797,15 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
       const scored = sess1 ? (await get(`child_test_blocks?select=ai_status&session_id=eq.${sess1.id}`)).filter((b) => b.ai_status === 'scored' || b.ai_status === 'partial').length : 0;
       if (!fs.existsSync(flowFixture)) {
         const noFlow = B('no stored check Flow: register CHILD_TEST_CHECK_FLOW_ID on the sandbox WABA (L6/L0), then bot/scripts/e2e/flow-inventory.js fetch');
-        record('CT07', ...noFlow); record('CT08', ...noFlow); record('CT17', ...noFlow); record('CT18', ...noFlow); record('CT01', ...noFlow);
+        record('CT07', ...noFlow); record('CT08', ...noFlow); record('CT17', ...noFlow); record('CT01', ...noFlow);
       }
       if (scored < 3) {
         const noMarks = B(usingStandIn ? MARKS : `child 1 has ${scored}/3 blocks scored on this lane — the vendor answers are not recorded (commit-e2e.sh --features child-test --record, sandbox only)`);
-        record('CT27', ...noMarks);
         // The check Flow is stored and the emulator plays it, but its message is sent only once the scorer has marked the
         // child's three blocks, and here the scorer is what stops: nothing opens it.
         const noCheck = B('the check Flow is stored (fixtures/flows/CHILD_TEST_CHECK_FLOW_ID.json) and the emulator plays it, but the check message that opens it is sent only after the scorer has marked all three blocks, and on this lane child 1 has ' + scored + '/3 scored: ' + (usingStandIn ? MARKS : 'the vendor answers are not recorded'));
-        record('CT07', ...noCheck); record('CT08', ...noCheck); record('CT17', ...noCheck); record('CT18', ...noCheck); record('CT01', ...noCheck);
+        // CT27 and CT18 (pending marks, checks waiting) are driven on their own school by child-test-more.cjs (bd-kbo9h0.31.21).
+        record('CT07', ...noCheck); record('CT08', ...noCheck); record('CT17', ...noCheck); record('CT01', ...noCheck);
       }
       if (fs.existsSync(flowFixture) && scored === 3) {
         s = t();
@@ -750,11 +813,15 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
         const probe = op && op.ok ? await api.flowProbe() : { text: '' };
         record('CT07', ...V(!!(op && op.ok) && probe.screen === 'URDU', { open: op && (op.err || 'ok'), screen: probe.screen }), t() - s);
         const walk = B('check-Flow walk (untick a chip, edit a count, answer the empty fields, submit through DONE) is written once L6 publishes the field names to the stored fixture');
-        record('CT08', ...walk); record('CT17', ...walk); record('CT18', ...walk); record('CT27', ...walk); record('CT01', ...walk);
+        record('CT08', ...walk); record('CT17', ...walk); record('CT01', ...walk);
       }
     }
 
     // ── /cancel and /menu never release a drawn child (also clears a child left mid-block) ──
+    // CT28 is driven in its "Urdu block waiting" row (the state the known finding bd-q8wt5e.12 is about): with the voice
+    // notes now driven, no child is left mid-block here, so child 4 is put on its Urdu block first.
+    const c4 = main1[3];
+    if (c4) { await tapChild(c4); await turn(() => api.tapAndWait('Present')); }
     s = t();
     const statusBefore = await get(`child_test_draws?select=id,status&id=in.(${drawIds.join(',')})&order=id`);
     const cx = await turn(() => api.sendWait('/cancel'));
@@ -855,8 +922,10 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
           for (const { tc, ta } of tApis) { const out = await ta.fresh(); if (out.length) got.push({ teacher: tc.id, lang: tc.preferred_language, messages: out.length, children: (out[0].txt.match(/^\s*[\d۰-۹]+[.۔)]\s*(.+)$/gm) || []).length, ur: /[؀-ۿ]/.test(out[0].txt) }); }
           const ev81 = { reply: st.txt.slice(0, 120), rooms: rooms.length, teachersMessaged: got };
           const ok81 = /^Sent to .+\.$/m.test(st.txt) && got.length === rooms.length && got.every((g) => g.messages === 1 && g.ur === (g.lang !== 'en'));
-          if (rooms.length < 2) record('CT81', 'BLOCKED', { reason: 'the SIM school seeds one classroom per grade (seed-sandbox.js), so the two-room Given is not met; the one-room send is in the evidence', oneRoomHeld: ok81, ...ev81 }, t() - s);
-          else record('CT81', ...V(ok81, ev81), t() - s);
+          // The SIM school seeds one classroom per grade: with one room the two-room Given is not met here, so CT81 is
+          // driven on its own two-room school by child-test-more.cjs (bd-kbo9h0.31.21); a run whose SIM list does span
+          // two rooms is still judged here.
+          if (rooms.length >= 2) record('CT81', ...V(ok81, ev81), t() - s);
 
           // CT82 — Start: the setup picture once, "Start with <first name>"
           s = t();
@@ -1052,8 +1121,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
             { skip: sk && sk.first.split('\n').slice(0, 2), aliases: aliases.map((x) => x.word + ' → ' + x.first.split('\n')[0]), idleSkip: idle && idle.txt.slice(0, 120),
               row: { block: skRow.block, audio: !!skRow.audio_r2_key, aiStatus: skRow.ai_status || null, marks: skRow.ai_marks || null }, skippedRows }), 0);
           // CT55: a gap task (only when the bank on this commit marks one)
-          if (!gapCount) record('CT55', ...B('the item bank on this commit marks no v3 task as a gap, so there is nothing to skip'));
-          else {
+          // with no gap in this commit's bank, CT55 is driven by child-test-more.cjs on a bank with one gap (bd-kbo9h0.31.25)
+          if (gapCount) {
             const gRows = rowsC.filter((r) => r.ai_marks && r.ai_marks.gap);
             record('CT55', ...V(gRows.length === gapCount && gRows.every((r) => r.ai_marks.skipped_by_coach === true && !r.audio_r2_key), { gaps, rows: gRows.map((r) => r.block) }), 0);
           }
@@ -1068,7 +1137,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
 
     // ── own-school scenarios (bd-kbo9h0.31.2/.3/.10): rosters the SIM school does not have, and the v1 notes and strips
     // that need a fresh visit — each on a small school and a synthetic coach of its own, local database only.
-    const MORE = ['CT34', 'CT35', 'CT36', 'CT37', 'CT38', 'CT45', 'CT46', 'CT47', 'CT48', 'CT49', 'CT70', 'CT71', 'CT72', 'CT73', 'CT74', 'CT75', 'CT76'];
+    const MORE = ['CT34', 'CT35', 'CT36', 'CT37', 'CT38', 'CT45', 'CT46', 'CT47', 'CT48', 'CT49', 'CT70', 'CT71', 'CT72', 'CT73', 'CT74', 'CT75', 'CT76',
+      'CT81', 'CT13', 'CT31', 'CT50', 'CT24', 'CT39', 'CT27', 'CT42', 'CT18', 'CT63', 'CT25', 'CT26', 'CT55'];
     if (want(MORE)) {
       if (!isLocal) for (const id of MORE) record(id, ...B('builds its own school and coach (rosters the SIM school does not have); created only on the run\'s own local database, never on the shared sandbox'));
       else {
@@ -1096,40 +1166,29 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
     record('CT74', ...B(NOT_REACHED));
     record('CT75', ...B(NOT_REACHED));
     record('CT76', ...B(NOT_REACHED));
+    record('CT81', ...B(NOT_REACHED));
+    record('CT13', ...B(NOT_REACHED));
+    record('CT31', ...B(NOT_REACHED));
+    record('CT50', ...B(NOT_REACHED));
+    record('CT24', ...B(NOT_REACHED));
+    record('CT39', ...B(NOT_REACHED));
+    record('CT27', ...B(NOT_REACHED));
+    record('CT42', ...B(NOT_REACHED));
+    record('CT18', ...B(NOT_REACHED));
+    record('CT63', ...B(NOT_REACHED));
+    record('CT25', ...B(NOT_REACHED));
+    record('CT26', ...B(NOT_REACHED));
+    record('CT55', ...B(NOT_REACHED));
 
     record('CT02', ...B('needs the /observe2 field form and check walked to the brief inside THIS driver, with the stack on CHILD_TEST_OBSERVE_LINK=true: the Flows are stored and the walk exists (../niete_observe2_form.cjs, run by observe.cjs, which reaches "Debrief now" and the brief), but it is not wired into the child-test run'));
-    record('CT13', ...B('needs a child_test_sessions row ≥ 42 days old for the SIM school (no seed helper yet)'));
-    record('CT14', ...B('the mock cannot tell an album collage from separate images; the ≤ 3-in-a-row rule is a chrome check'));
-    record('CT24', ...B('needs a forged WhatsApp timestamp earlier than the English prompt; the mock stamps inbound messages now'));
-    record('CT25', ...B('needs a failing media send; the mock has no fault injection on POST /media'));
-    record('CT26', ...B('needs a failing Supabase write; the harness has no DB fault injection'));
-    record('CT31', ...B(env.CT_DEEP === '1' ? 'CT_DEEP drive not written yet' : 'consumes 3 extra SIM children per run; set CT_DEEP=1'));
     record('CT33', ...B('needs an observe2 visit of the drawn class\'s teacher with CHILD_TEST_OBSERVE_LINK=true; the field-form walk that makes one runs in observe.cjs, not here (as CT02). The no-observation send is CT62'));
-    record('CT39', ...B('needs a failing R2 upload; the harness has no fault injection on the media store'));
-    record('CT40', ...B('drive not written yet: needs per-block outbound send counts from the mock'));
     // Restart recovery and pre-fill modes (L17, L16): proven by tests/child-test/L17 + L16 and the L17 kill/restart mock run.
-    record('CT41', ...B('needs the bot killed between audio_saved and scoring; done outside this driver by lanes/L17/killproof.sh'));
-    record('CT42', ...B('needs a scorer that keeps failing; the harness has no fault injection on the scorer'));
-    record('CT43', ...B('needs the local stack restarted with CHILD_TEST_PREFILL_MODE=assist'));
+    record('CT41', ...B('"is still marked" needs real marks — ' + MARKS + '; the restart half (the bot killed between audio_saved and scoring) is done outside this driver by lanes/L17/killproof.sh'));
+    record('CT43', ...B('the stack can be restarted with CHILD_TEST_PREFILL_MODE=assist (stack.restart), but "every field Rumi marked arrives filled" and "the unsure ones are named" need marks Rumi made — ' + MARKS));
     // Separation (bd-s1oo0.25): proven by tests/child-test/L3b/machine-visit-key + L4 offer suites.
     record('CT44', ...B('needs the /observe2 visit walked to the brief end inside this driver (as CT02): the Flows are stored and the walk runs in observe.cjs, not wired here'));
-    record('CT50', ...B(env.CT_DEEP === '1' ? 'CT_DEEP drive not written yet' : 'consumes an alternate per run; set CT_DEEP=1'));
     // L21 (bd-s1oo0.27/.28): proven by tests/child-test/L21 (check-message, teacher-offer).
     record('CT61', ...B('the check message and the Flow\'s heading come only once a child\'s three blocks are scored, and the lane has no marks: child speech is never recorded into a cassette, so the stand-in\'s scoring is a scripted failure (as CT07). The check Flow itself is stored (fixtures/flows/CHILD_TEST_CHECK_FLOW_ID.json)'));
-    record('CT62', ...B('drive not written yet: needs a SIM class_teachers row and an outbound send to a second synthetic number, as CT33'));
-    // bd-s1oo0.43: proven by tests/child-test/L0/check-count-inputs.test.js; the client-side check needs a real WhatsApp client.
-    record('CT63', ...B('client-side Flow validation only runs in a real WhatsApp client (Chrome lane); the endpoint half is jest-proven'));
-    // L26 (bd-s1oo0.46.2): v2 is proven by tests/child-test/L26 (journey-v2 + integration-l3-v2). The v1
-    // scenarios above are driven with CHILD_TEST_BATTERY=v1 + CHILD_TEST_MATHS_MODE=strip on the stack; of v2 only
-    // the list (CT80, with CT09) is driven, on the defaults, before the switch.
-    record('CT81', ...B('v2 drive not written yet: proven by tests/child-test/L26 (journey-v2, integration-l3-v2)'));
-    record('CT82', ...B('v2 drive not written yet: proven by tests/child-test/L26 (journey-v2, integration-l3-v2)'));
-    record('CT83', ...B('v2 drive not written yet: proven by tests/child-test/L26 (journey-v2, integration-l3-v2)'));
-    record('CT84', ...B('v2 drive not written yet: proven by tests/child-test/L26 (journey-v2, integration-l3-v2)'));
-    record('CT85', ...B('v2 drive not written yet: proven by tests/child-test/L26 (journey-v2, integration-l3-v2)'));
-    record('CT86', ...B('v2 drive not written yet: proven by tests/child-test/L26 (journey-v2, integration-l3-v2)'));
-    record('CT87', ...B('v2 drive not written yet: proven by tests/child-test/L26 (journey-v2, integration-l3-v2)'));
-    record('CT88', ...B('v2 drive not written yet: proven by tests/child-test/L26 (journey-v2, integration-l3-v2)'));
     // L28 (bd-s1oo0.46.4): proven by tests/child-test/L28 (review.test.js). The drive needs L26's end-of-visit
     // call to sendReview and the review Flow PUBLISHED on sandbox (CHILD_TEST_REVIEW_FLOW_ID); its submit is an nfm_reply.
     record('CT90', ...B('needs real marks — which answers are doubtful comes from the scorer, and child speech is never recorded into a cassette; the review Flow is stored (fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json) and the emulator plays it, so the scorer alone stops it; the v2 visit end is driven in CT86; jest-proven in tests/child-test/L28'));
@@ -1147,6 +1206,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg }) 
     record('CT58', ...B('needs real marks (the unsettled items come from the scorer); the review Flow is stored (fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json) and the emulator plays it, so the scorer alone stops it; jest-proven in tests/child-test/L39 + tests/e2e-mock/child-test-v3-visit'));
 } finally {
     await unassignSim();
+    for (const c of clones) await write('DELETE', `leader_schools?school_ext_id=eq.${c.ext}`);
     try { await api.setUser({ preferred_language: me.preferred_language, region: me.region }); } catch (_) {}
     blockRest('not reached: an earlier step stopped the run');
   }

@@ -38,6 +38,10 @@ const TABLE = [
   { id: 'CT313', title: 'On the coach\'s second visit to a Gilgit-Baltistan school, \'Add a child\' opens the day\'s list again' },
   { id: 'CT315', title: 'At an ICT school with nobody on its roster in a grade, the Learning Assessment is exactly as before' },
   { id: 'CT311', title: 'A Gilgit-Baltistan school with children on its roster keeps the draw first: a 1-child list never replaces the drawn list' },
+  { id: 'CT98', title: 'A user on sa_any_school sees every live school with its EMIS and sector, and opens today\'s list at one they are not linked to' },
+  { id: 'CT99', title: 'Without sa_any_school, or at a test or closed school, nothing changes' },
+  { id: 'CT101', title: 'With sa_dash_filters on, the results dashboard\'s read carries each session\'s mode, coach and stops' },
+  { id: 'CT102', title: 'With sa_dash_filters on, each session says whether its child came from the random draw or was added' },
   { id: 'CT325', title: 'With sa_r29_story_read_on on, a session\'s Results show the story questions scored two ways' },
   { id: 'CT326', title: 'With sa_r29_story_read_on off, a session\'s Results show one comprehension score, as today' },
 ];
