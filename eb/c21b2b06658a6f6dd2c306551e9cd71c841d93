@@ -1,1 +1,3 @@
 {"ts":"2026-12-21T08:21:02Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current engine=2.14.0","sha":"ebc21b2b0665","branch":"bd-dste9p-quiz-mark-on-phone","user":"Amena Ahmed"}
+{"ts":"2026-12-21T08:21:09Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-login,teacher-training,portal-smoke spec_sync=true","sha":"ebc21b2b0665","branch":"bd-dste9p-quiz-mark-on-phone","user":"Amena Ahmed"}
+{"ts":"2026-12-21T08:21:16Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-login,teacher-training,portal-smoke spec_sync=true","sha":"ebc21b2b0665","branch":"bd-dste9p-quiz-mark-on-phone","user":"Amena Ahmed"}
