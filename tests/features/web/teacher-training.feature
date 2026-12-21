@@ -43,3 +43,32 @@ Feature: Teacher training
     When she opens Certificates and taps View or Download on that certificate
     Then the PDF prints her corrected name, with the same certificate code, level and date
     And the certificates list may show the old name until that first view or download
+
+  # TT06: on a weak signal a quick-check Check could spin for minutes before the next question (GB, Dec 2026): the
+  # portal's API client had no timeout. Start, Check and Submit now give each try 20 s and try again twice when the
+  # server never answered or answered 502/503/504 (portal/src/portal/newui/training/quizSend.ts). @unit-only: the
+  # demo stack cannot drop a connection mid-request. Unit: portal/src/portal/newui/training/quizSend.test.ts,
+  # portal/src/portal/newui/training/TrainingQuiz.test.tsx
+  @TT06 @unit-only
+  Scenario: Teacher app v2: on a weak signal a quick-check answer is sent again, and "Not sent" comes within a minute
+    Given demo teacher 03000000911 is taking a module quick check on a connection that drops
+    When she picks an answer and taps Check and the first send gets no reply within 20 seconds
+    Then the answer is sent again and marked, and the next question follows
+    When no send gets through after three tries
+    Then the screen says "Not sent" and Check can be tapped again
+
+  # TT07: a quick check marked on the phone (switch training_quiz_phone_marking, OFF until switched on). Start then
+  # sends each question's key; Check marks at once and the answer is saved on the server in the background, in
+  # order, kept on the phone until it is; the server marks it again and its verdict stands. @unit-only: the demo
+  # stack cannot drop the signal. Unit: portal/src/portal/newui/training/TrainingQuiz.test.tsx ("marked on the
+  # phone"), portal/src/portal/newui/training/quickCheckMarking.test.ts, tests/training/portal-quiz-phone-marking.test.js
+  @TT07 @unit-only
+  Scenario: Teacher app v2: with phone marking on, a quick check is marked at once and finishes when the signal returns
+    Given training_quiz_phone_marking is on for demo teacher 03000000911
+    And she is taking a module quick check on a connection that drops
+    When she picks an answer and taps Check
+    Then "Correct" or "Not correct" shows at once and she can go to the next question
+    When she answers the last question and taps Submit with no signal
+    Then the screen says "Saved · sends when online"
+    When the signal returns
+    Then her answers are saved in order, the server marks each one, and her result shows

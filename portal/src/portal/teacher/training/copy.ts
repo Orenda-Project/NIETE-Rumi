@@ -193,6 +193,7 @@ export const TRAINING_INNER_UR: TrainingWords = {
   submit: 'جمع کرائیں',
   sending: 'بھیجا جا رہا ہے…',
   notSent: 'نہیں بھیجا گیا',
+  savedWaiting: 'محفوظ · انٹرنیٹ ملنے پر',
   levelExamTitle: (n?: number) => `درجہ ${n ?? ''} کا امتحان`.replace(/\s+/g, ' ').trim(),
   examOf: (name?: string | null) => `${name ?? ''} امتحان`.trim(),
   moduleExamN: (n?: number | null) => (n != null ? `کورس ${n} کا امتحان` : 'کورس کا امتحان'),
