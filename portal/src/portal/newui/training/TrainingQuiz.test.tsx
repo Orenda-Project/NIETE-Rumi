@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, within, waitFor, fireEvent, configure } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { copyProblem, tapProblems } from "../checks/rules";
@@ -34,6 +34,7 @@ import { useAuth } from "../../hooks/useAuth";
 import api, { portal } from "../../services/api";
 import PortalTrainingPage from "../../pages/PortalTrainingPage";
 import { TRAINING_ROUTES } from "../../lib/trainingRoutes";
+import { quizSendTiming, QUIZ_SEND_PAUSE_MS } from "./quizSend";
 
 function Where() {
   return <output data-testid="where">{useLocation().pathname}</output>;
@@ -190,12 +191,109 @@ describe("Check", () => {
     expect(button("Check")).toBeEnabled();
   });
 
+  it("a check whose send timed out on a weak signal is sent again and marked, with no 'Not sent'", async () => {
+    renderAt(QUIZ);
+    await screen.findByText("A group is too loud. What first?");
+    vi.mocked(api.post).mockRejectedValueOnce(Object.assign(new Error("timeout of 20000ms exceeded"), { code: "ECONNABORTED" }));
+    pick(2);
+    fireEvent.click(button("Check"));
+    expect(await screen.findByTestId("training-quiz-verdict")).toBeInTheDocument();
+    expect(screen.queryByText("Not sent")).not.toBeInTheDocument();
+    const answers = posts.filter(([u]) => u === answerUrl);
+    expect(answers).toHaveLength(1); // the timed-out try never reached the mock's record; the retry did
+    expect(vi.mocked(api.post).mock.calls.at(-1)?.[2]).toEqual({ timeout: 20_000 });
+  });
+
   it("after a reload she is back where she was, earlier answers locked", async () => {
     startData = { ...startData, attempt: { id: "att-1", total_questions: 3, current_index: 1 }, answered: [{ question_id: 41, chosen_option: "1", is_correct: false }] };
     renderAt(QUIZ);
     expect(await screen.findByText("Who keeps the noise down?")).toBeInTheDocument();
     fireEvent.click(button("Back"));
     expect(choices()[1]).toHaveAttribute("data-verdict", "wrong");
+  });
+});
+
+/**
+ * training_quiz_phone_marking: the server sent each question's key, so Check marks on the phone at once and the
+ * answer is saved on the server in the background, in order, kept on the phone until it is. The server's verdict
+ * replaces the phone's. No signal at Submit: "Saved · sends when online", and the result once it returns.
+ */
+describe("marked on the phone (the server sent the keys)", () => {
+  const KEYED = SERVED.map((q) => ({ ...q, key: KEY[q.id] }));
+  const OUTBOX = "quick-check-outbox:att-1";
+  const noSignal = () => Object.assign(new Error("Network Error"), { code: "ERR_NETWORK" });
+  const answerPosts = () => posts.filter(([u]) => u === answerUrl).map(([, b]) => (b as { question_id: number }).question_id);
+  let base: (...a: unknown[]) => unknown;
+
+  beforeEach(() => {
+    quizSendTiming.pauseMs = 0;
+    localStorage.clear();
+    startData = { ...startData, questions: KEYED };
+    base = vi.mocked(api.post).getMockImplementation() as never;
+  });
+  afterEach(() => { quizSendTiming.pauseMs = QUIZ_SEND_PAUSE_MS; localStorage.clear(); });
+
+  it("Check marks at once, before the server has answered, and she can go on", async () => {
+    vi.mocked(api.post).mockImplementation(((url: string, ...rest: unknown[]) =>
+      (url.endsWith("/answer") ? new Promise(() => {}) : base(url, ...rest))) as never);
+    renderAt(QUIZ);
+    await screen.findByText("A group is too loud. What first?");
+    pick(2);
+    fireEvent.click(button("Check"));
+    expect(await screen.findByTestId("training-quiz-verdict")).toBeInTheDocument();
+    expect(choices()[2]).toHaveAttribute("data-verdict", "correct");
+    expect(localStorage.getItem(OUTBOX)).toContain('"question_id":41');
+    fireEvent.click(button("Next"));
+    expect(await screen.findByText("Who keeps the noise down?")).toBeInTheDocument();
+  });
+
+  it("the server's verdict replaces the phone's", async () => {
+    vi.mocked(api.post).mockImplementation(((url: string, ...rest: unknown[]) =>
+      (url.endsWith("/answer") ? Promise.resolve({ data: { success: true, is_correct: false, result: null } }) : base(url, ...rest))) as never);
+    renderAt(QUIZ);
+    await screen.findByText("A group is too loud. What first?");
+    pick(2);
+    fireEvent.click(button("Check"));
+    await waitFor(() => expect(choices()[2]).toHaveAttribute("data-verdict", "wrong"));
+    await waitFor(() => expect(localStorage.getItem(OUTBOX)).toBeNull());
+  });
+
+  it("with no signal the answers wait; Submit says saved; the result comes when the signal returns", async () => {
+    let online = false;
+    vi.mocked(api.post).mockImplementation(((url: string, ...rest: unknown[]) =>
+      (url.endsWith("/answer") && !online ? Promise.reject(noSignal()) : base(url, ...rest))) as never);
+    renderAt(QUIZ);
+    await screen.findByText("A group is too loud. What first?");
+    await checkAnswer(2); fireEvent.click(button("Next"));
+    await checkAnswer(0); fireEvent.click(button("Next"));
+    await checkAnswer(0, 2, 3);
+    fireEvent.click(button("Submit"));
+    expect(await screen.findByText("Saved · sends when online")).toBeInTheDocument();
+    expect(answerPosts()).toEqual([]);
+    expect(JSON.parse(localStorage.getItem(OUTBOX) || "[]")).toHaveLength(3);
+
+    online = true;
+    window.dispatchEvent(new Event("online"));
+    expect(await screen.findByTestId("newui-hero")).toBeInTheDocument();
+    expect(answerPosts()).toEqual([41, 43, 44]);
+    expect(localStorage.getItem(OUTBOX)).toBeNull();
+  });
+
+  it("reopened with answers still on the phone: shown checked, sent, and she lands on the next question", async () => {
+    localStorage.setItem(OUTBOX, JSON.stringify([{ question_id: 41, chosen_option: "2" }]));
+    renderAt(QUIZ);
+    expect(await screen.findByText("Who keeps the noise down?")).toBeInTheDocument();
+    await waitFor(() => expect(answerPosts()).toEqual([41]));
+    await waitFor(() => expect(localStorage.getItem(OUTBOX)).toBeNull());
+  });
+
+  it("no keys (the switch is off): every Check waits for the server and nothing is kept on the phone", async () => {
+    startData = { ...startData, questions: SERVED };
+    renderAt(QUIZ);
+    await screen.findByText("A group is too loud. What first?");
+    await checkAnswer(2);
+    expect(answerPosts()).toEqual([41]);
+    expect(localStorage.getItem(OUTBOX)).toBeNull();
   });
 });
 

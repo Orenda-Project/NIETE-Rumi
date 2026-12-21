@@ -584,6 +584,8 @@ export const TRAINING_COPY = {
   submit: 'Submit',
   sending: 'Sending…',
   notSent: 'Not sent',
+  /** Quick check marked on the phone: Submit tapped, answers kept on the phone until the signal returns. */
+  savedWaiting: 'Saved · sends when online',
   /** Exams (bd-5rz1v.25.3): "Level 2 exam", "English exam", "Module 1 exam". */
   levelExamTitle: (n?: number) => `Level ${n ?? ''} exam`.replace(/\s+/g, ' ').trim(),
   examOf: (name?: string | null) => `${name ?? ''} exam`.trim(),
