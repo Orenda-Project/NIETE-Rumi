@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Check, ChevronRight, CircleAlert, ClipboardCheck, Clock, Play, RotateCcw, X } from 'lucide-react';
-import { postQuiz } from './quizSend';
+import { isWorthRetrying, postQuiz } from './quizSend';
+import { markOnPhone } from './quickCheckMarking';
+import { readOutbox, writeOutbox, type PendingAnswer } from './quickCheckOutbox';
 import { List, Row } from '../List';
 import { Chip } from '../Chip';
 import { BottomButton } from '../BottomButton';
@@ -31,7 +33,8 @@ import { partAfter, percent, trainingBase, trainingPaths, useGet, type Level, ty
  *           next part, Try again (a new attempt). No "Practice" chip (deep-screens.html has one):
  *           since bd-2450 only a PASS completes the part and opens the next.
  */
-type Served = { id: number; question_text: string; multi?: boolean; options: Array<{ value: string; text: string }> };
+/** `key` is sent only when training_quiz_phone_marking is on for her: then the page marks on the phone. */
+type Served = { id: number; question_text: string; multi?: boolean; key?: string; options: Array<{ value: string; text: string }> };
 export type Attempt = { id: string; score: number; max_score: number; is_passed: boolean; completed_at: string; pass_pct?: number | null };
 type QuestionResult = { question_id: number; question_index: number; is_correct: boolean };
 type Finished = { attempt: Attempt; results: QuestionResult[] };
@@ -42,6 +45,7 @@ type StartData = {
   answered?: Array<{ question_id: number; chosen_option?: string | null; is_correct?: boolean }>;
 };
 type AnswerData = { is_correct?: boolean; result?: { attempt: Attempt; results?: QuestionResult[] } | null };
+type AnswerRefusal = { status?: number; data?: { already_answered?: boolean; chosen_option?: string; is_correct?: boolean } };
 type FinishData = { attempt: Attempt; results?: QuestionResult[] };
 type Detail = { id: string; title: string; course: { id: string; title: string } | null; level: { id: number; name: string } | null };
 
@@ -108,6 +112,56 @@ export function useQuickCheck() {
   const [notSent, setNotSent] = useState(false);
   const [saved, setSaved] = useState<Finished | null>(null);
   const [result, setResult] = useState<Finished | null>(null);
+  // Phone marking (training_quiz_phone_marking): answers checked on the phone wait here until the server has
+  // saved them, front first. `waiting` is how many; `offline` says the last send could not get through;
+  // `submitWanted` says she tapped Submit while some were still waiting.
+  const outbox = useRef<PendingAnswer[]>([]);
+  const draining = useRef(false);
+  const attemptRef = useRef<string | null>(null);
+  const [waiting, setWaiting] = useState(0);
+  const [offline, setOffline] = useState(false);
+  const [submitWanted, setSubmitWanted] = useState(false);
+
+  const keep = (list: PendingAnswer[]) => {
+    outbox.current = list;
+    setWaiting(list.length);
+    if (attemptRef.current) writeOutbox(attemptRef.current, list);
+  };
+
+  /** Send the waiting answers in order; the server's verdict replaces the phone's. Stops at the first that fails. */
+  const drain = useCallback(async () => {
+    const attempt = attemptRef.current;
+    if (draining.current || !attempt) return;
+    draining.current = true;
+    try {
+      while (outbox.current.length) {
+        const next = outbox.current[0];
+        let verdict: Verdict | null = null;
+        try {
+          const { data } = await postQuiz<AnswerData>(`/training/module/${id}/quiz-attempts/${attempt}/answer`, next);
+          verdict = { chosen_option: next.chosen_option, is_correct: !!data.is_correct };
+          if (data.result) setSaved({ attempt: data.result.attempt, results: data.result.results || [] });
+        } catch (err) {
+          const r = (err as { response?: AnswerRefusal })?.response;
+          if (r?.status === 409 && r.data?.already_answered) {
+            // Saved before (an earlier send that timed out after the server had it): that answer stands.
+            verdict = { chosen_option: String(r.data?.chosen_option ?? ''), is_correct: !!r.data?.is_correct };
+          } else if (isWorthRetrying(err)) {
+            setOffline(true);
+            return;
+          } else {
+            setNotSent(true);
+            return;
+          }
+        }
+        setVerdicts((v) => ({ ...v, [next.question_id]: verdict as Verdict }));
+        keep(outbox.current.slice(1));
+      }
+      setOffline(false);
+    } finally {
+      draining.current = false;
+    }
+  }, [id]);
 
   const open = useCallback(async () => {
     setOpening(true);
@@ -121,17 +175,39 @@ export function useQuickCheck() {
       const served: Served[] = data.questions || [];
       const done: Record<number, Verdict> = {};
       for (const a of data.answered || []) done[a.question_id] = { chosen_option: String(a.chosen_option ?? ''), is_correct: !!a.is_correct };
+      // Answers this phone marked and has not yet saved for this attempt: shown as checked, sent below. One the
+      // server already holds has arrived; the server's copy stands.
+      const keyOf = new Map(served.map((q) => [q.id, q.key]));
+      const left = readOutbox(data.attempt.id).filter((a) => !done[a.question_id] && typeof keyOf.get(a.question_id) === 'string');
+      for (const a of left) done[a.question_id] = { chosen_option: a.chosen_option, is_correct: markOnPhone(keyOf.get(a.question_id) as string, a.chosen_option) };
+      attemptRef.current = data.attempt.id;
       setPaper(served);
       setAttemptId(data.attempt.id);
       setVerdicts(done);
-      setIndex(Math.min(Number(data.attempt.current_index) || 0, Math.max(served.length - 1, 0)));
+      setSubmitWanted(false);
+      setOffline(false);
+      keep(left);
+      const firstOpen = served.findIndex((q) => !done[q.id]);
+      setIndex(left.length
+        ? (firstOpen < 0 ? Math.max(served.length - 1, 0) : firstOpen)
+        : Math.min(Number(data.attempt.current_index) || 0, Math.max(served.length - 1, 0)));
+      if (left.length) void drain();
     } catch {
       setOpenFailed(true);
     } finally {
       setOpening(false);
     }
-  }, [id]);
+  }, [id, drain]);
   useEffect(() => { void open(); }, [open]);
+
+  // While answers wait: try again when the phone says it is back online, and every 15 s.
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const retry = () => { void drain(); };
+    window.addEventListener('online', retry);
+    const timer = window.setInterval(retry, 15_000);
+    return () => { window.removeEventListener('online', retry); window.clearInterval(timer); };
+  }, [waiting, drain]);
 
   // After the result the server may have opened the next part (I-SAPS unit locks), so the course's
   // parts are read again for the result's Up next.
@@ -158,6 +234,14 @@ export function useQuickCheck() {
   const check = async () => {
     if (!q || verdict || sending || !picked.length || !attemptId) return;
     const chosen = valueOf(q, picked);
+    if (typeof q.key === 'string') {
+      // Marked here at once; saved on the server in the background (drain), whose verdict then stands.
+      setNotSent(false);
+      setVerdicts((v) => ({ ...v, [q.id]: { chosen_option: chosen, is_correct: markOnPhone(q.key as string, chosen) } }));
+      keep([...outbox.current.filter((a) => a.question_id !== q.id), { question_id: q.id, chosen_option: chosen }]);
+      void drain();
+      return;
+    }
     setSending(true);
     setNotSent(false);
     try {
@@ -165,7 +249,7 @@ export function useQuickCheck() {
       setVerdicts((v) => ({ ...v, [q.id]: { chosen_option: chosen, is_correct: !!data.is_correct } }));
       if (data.result) setSaved({ attempt: data.result.attempt, results: data.result.results || [] });
     } catch (err) {
-      const r = (err as { response?: { status?: number; data?: { already_answered?: boolean; chosen_option?: string; is_correct?: boolean } } })?.response;
+      const r = (err as { response?: AnswerRefusal })?.response;
       if (r?.status === 409 && r.data?.already_answered) {
         // Checked before (another tab, a reload): the first answer stands.
         setVerdicts((v) => ({ ...v, [q.id]: { chosen_option: String(r.data?.chosen_option ?? ''), is_correct: !!r.data?.is_correct } }));
@@ -178,6 +262,13 @@ export function useQuickCheck() {
   };
 
   const submit = async () => {
+    if (outbox.current.length) {
+      // Answers still on the phone: send them first; the result follows once they are saved (effect below).
+      setSubmitWanted(true);
+      setNotSent(false);
+      void drain();
+      return;
+    }
     if (saved) { setResult(saved); return; }
     if (sending || !attemptId) return;
     setSending(true);
@@ -194,12 +285,21 @@ export function useQuickCheck() {
 
   const again = () => { setIndex(0); void open(); };
 
-  return { moduleId, pathname, navigate, paths, id, detail, courseId, paper, setPaper, attemptId, setAttemptId, opening, setOpening, openFailed, setOpenFailed, index, setIndex, picks, setPicks, verdicts, setVerdicts, sending, setSending, notSent, setNotSent, saved, setSaved, result, setResult, open, modules, reloadModules, levels, qs, q, verdict, picked, last, partTitle, partUrl, back, check, submit, again };
+  // She tapped Submit while answers waited: once the last one is saved, carry on to the result.
+  useEffect(() => {
+    if (submitWanted && waiting === 0 && !result) { setSubmitWanted(false); void submit(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submitWanted, waiting, result]);
+  /** Submit tapped, answers still on the phone, and the last send could not get through. */
+  const savedWaiting = submitWanted && waiting > 0 && offline;
+
+  // While Submit waits on answers still sending (and the signal is there), the buttons read Sending.
+  return { moduleId, pathname, navigate, paths, id, detail, courseId, paper, setPaper, attemptId, setAttemptId, opening, setOpening, openFailed, setOpenFailed, index, setIndex, picks, setPicks, verdicts, setVerdicts, sending: sending || (submitWanted && waiting > 0 && !offline), setSending, notSent, setNotSent, saved, setSaved, result, setResult, open, modules, reloadModules, levels, qs, q, verdict, picked, last, partTitle, partUrl, back, check, submit, again, waiting, savedWaiting };
 }
 
 /** The view; every rule and read is useQuickCheck's, shared with the teacher app v2 (bd-fmf24g.12). */
 export default function TrainingQuiz() {
-  const { moduleId, paths, id, detail, courseId, opening, openFailed, index, setIndex, setPicks, sending, notSent, result, open, modules, levels, qs, q, verdict, picked, last, partTitle, partUrl, back, check, submit, again } = useQuickCheck();
+  const { moduleId, paths, id, detail, courseId, opening, openFailed, index, setIndex, setPicks, sending, notSent, result, open, modules, levels, qs, q, verdict, picked, last, partTitle, partUrl, back, check, submit, again, savedWaiting } = useQuickCheck();
   const counter = !result && qs.length ? <Chip>{TRAINING_COPY.of(index + 1, qs.length)}</Chip> : null;
 
   if (result) {
@@ -268,10 +368,11 @@ export default function TrainingQuiz() {
       {!opening && q ? (
         <div className="flex flex-col gap-3 md:max-w-[760px]">
           <QuestionDots label={TRAINING_COPY.questionOf(index + 1, qs.length)} total={qs.length} current={index} />
-          {q.multi || notSent ? (
+          {q.multi || notSent || savedWaiting ? (
             <div className="flex flex-wrap gap-1.5">
               {q.multi ? <Chip icon={Check}>{TRAINING_COPY.pickAll}</Chip> : null}
               {notSent ? <Chip tone="error" icon={CircleAlert}>{TRAINING_COPY.notSent}</Chip> : null}
+              {savedWaiting ? <Chip tone="waiting" icon={Clock}>{TRAINING_COPY.savedWaiting}</Chip> : null}
             </div>
           ) : null}
           <p dir="auto" className="whitespace-pre-line text-[19px] font-extrabold leading-[1.35] text-nu-surface-text rtl:font-bold rtl:leading-[2]">

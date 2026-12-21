@@ -77,7 +77,7 @@ const { CAPSTONE_MARKING_DEADLINE_MS } = require('../middleware/timeout');
 // requiring bot code here. Same precedent as CAPSTONE_PASS_PCT and
 // issueCertificate, already required from this file. Anything in it that needs a
 // DB read or the vendor's bar stays behind the internal API.
-const { isMultiKey } = require('../../bot/shared/services/training/paper-marking.service');
+const { isMultiKey, normalizeAnswerKey } = require('../../bot/shared/services/training/paper-marking.service');
 const { isGbTeacher } = require('../../bot/shared/services/lp-own-gb'); // bd-2zopnc
 const { readingsForCourse } = require('../../bot/shared/services/training/isaps-readings.rules');
 const { buildIsapsScoreSheet } = require('../../bot/shared/services/training/isaps-score-sheet.rules');
@@ -135,6 +135,7 @@ const {
   isAnalyticsOnlyUser,
   isRoleSwitchUser,
   ROLE_SWITCH_ROLES,
+  isQuizPhoneMarkingFor,
 } = require('../lib/feature-flags');
 const { readPrincipalRegions } = require('../lib/coach-card-principals'); // bd-e6gbqj
 // The lesson plan in the app and the activity Home (each off by default; see the file).
@@ -6851,19 +6852,25 @@ router.post('/training/module/:id/quiz-attempts/start', requirePortalAuth, async
     if (open && Number(open.current_question_index) < nextIndex) {
       await _catchUpCursor(attempt.id, nextIndex, (error) => _quizAttemptFailed('start_cursor', { correlationId, userId, moduleId, attemptId: attempt.id, error }));
     }
+    // training_quiz_phone_marking ON for her: each question also carries its key, in the bot's canonical form
+    // (a pick-all key sorted and de-duplicated), so the page marks at once on a weak signal. OFF: no key, as
+    // before. POST …/answer marks every answer again either way; the stored verdict is always the server's.
+    const phoneMarking = await isQuizPhoneMarkingFor(supabase, userId);
     return res.json({
       success: true,
       attempt: { id: attempt.id, total_questions: attempt.total_questions, current_index: nextIndex },
       // Options in the served order, each carrying its canonical 1-based value —
-      // the value the bot marks against. The key itself is never sent.
+      // the value the bot marks against.
       questions: paper.map(({ q, display_order }) => {
         const opts = Array.isArray(q.options) ? q.options : [];
         const order = display_order.length ? display_order : opts.map((_, i) => i + 1);
+        const multi = isMultiKey(q.correct_option);
         return {
           id: q.id,
           question_text: q.question_text || '',
-          multi: isMultiKey(q.correct_option),
+          multi,
           options: order.map((i) => ({ value: String(i), text: _optionText(opts[i - 1]) })),
+          ...(phoneMarking ? { key: multi ? normalizeAnswerKey(q.correct_option) : String(q.correct_option ?? '').trim() } : {}),
         };
       }),
       answered: done.map((r) => ({ question_id: r.question_id, chosen_option: r.chosen_option, is_correct: Boolean(r.is_correct) })),
