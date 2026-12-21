@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, ListVideo, Search } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, ListVideo, Play, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tray } from '../../ui/Tray';
 import { StatusChip } from '../../ui/StatusChip';
@@ -8,7 +8,7 @@ import { FOCUS } from '../../ui/styles';
 import { useCopy, useLang } from '../../i18n';
 import { useFlowV6 } from '../../../coach/flow/useCoachFlowV2';
 import { HELP } from '../copy';
-import { markHelpSeen, type HelpVideo } from '../api';
+import { loadWalkthrough, markHelpSeen, WALKTHROUGH_META, type HelpVideo, type WalkBand } from '../api';
 import { useHelp } from '../useHelp';
 import { HelpPlayer, HelpTrigger } from '../HelpButton';
 import { HELP_LIST_PATH } from '../names';
@@ -209,7 +209,73 @@ function IndicatorGuide({ band, focus, onBand, onBack }: {
   );
 }
 
-type View = 'menu' | Band;
+/** Queue #500 — one film's row in the tray: its label (the level in brackets), length, size and that it is narrated in Urdu. */
+function WalkRow({ band, here, onOpen }: { band: WalkBand; here: boolean; onOpen: () => void }) {
+  const H = useCopy(HELP);
+  const meta = WALKTHROUGH_META[band];
+  return (
+    <button type="button" data-testid="observe-walk-row" data-band={band} onClick={onOpen}
+      className={cn('flex min-h-[64px] w-full items-center gap-3 rounded-2xl border border-[#e5e7eb] bg-white px-3 py-2 text-start', FOCUS)}>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#33374a] text-white">
+        <Play className="h-5 w-5 translate-x-[1px] rtl:-translate-x-[1px]" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] font-semibold leading-snug text-[#1d2025]">{band === '1-5' ? H.walkPrimary : H.walkMH}</span>
+        <span className="mt-1 flex flex-wrap items-center gap-1.5">
+          {here ? <StatusChip text={H.thisVisit} tone="done" /> : null}
+          <span dir="ltr" className="flex gap-1.5">
+            <StatusChip text={H.length(meta.seconds)} tone="info" />
+            <StatusChip text={H.size(meta.bytes)} tone="info" />
+          </span>
+          <span className="text-[13px] text-[#6b7280]">{H.walkUrdu}</span>
+        </span>
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-[#9ca3af] rtl:rotate-180" aria-hidden="true" />
+    </button>
+  );
+}
+
+/** Queue #500 — a film open in the tray: its signed link is asked for now (a grey block meanwhile, no spinner), then the player. */
+function WalkPlayer({ band, onBack }: { band: WalkBand; onBack: () => void }) {
+  const H = useCopy(HELP);
+  const [state, setState] = useState<{ s: 'loading' } | { s: 'ready'; url: string } | { s: 'failed' }>({ s: 'loading' });
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setState({ s: 'loading' });
+    void loadWalkthrough(band).then((url) => { if (live) setState(url ? { s: 'ready', url } : { s: 'failed' }); });
+    return () => { live = false; };
+  }, [band, tries]);
+  return (
+    <div className="flex flex-col gap-2.5 pb-2" data-testid="observe-walk">
+      <button type="button" data-testid="walk-back" onClick={onBack} className={cn('flex min-h-[44px] items-center gap-1 self-start text-[15px] font-semibold text-[#33374a]', FOCUS)}>
+        <ChevronLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />{H.observeHowTo}
+      </button>
+      <p className="m-0 text-[17px] font-semibold leading-snug text-[#1d2025]">{band === '1-5' ? H.walkPrimary : H.walkMH}</p>
+      {state.s === 'loading' ? <div data-testid="walk-loading" aria-hidden="true" className="aspect-video w-full rounded-2xl bg-[#eceef2]" /> : null}
+      {state.s === 'ready' ? (
+        <video data-testid="walk-video" src={state.url} controls playsInline autoPlay preload="auto" className="max-h-[60vh] w-full rounded-2xl bg-black" />
+      ) : null}
+      {state.s === 'failed' ? (
+        <div className="flex flex-col items-start gap-2 py-4">
+          <p data-testid="walk-failed" className="m-0 text-[16px] text-[#6b7280]">{H.walkFailed}</p>
+          <button type="button" data-testid="walk-retry" onClick={() => setTries((n) => n + 1)}
+            className={cn('min-h-[48px] rounded-xl border border-[#33374a] px-4 text-[16px] font-semibold text-[#33374a]', FOCUS)}>{H.tryAgain}</button>
+        </div>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-1.5" dir="ltr">
+        <StatusChip text={H.length(WALKTHROUGH_META[band].seconds)} tone="info" />
+        <StatusChip text={H.size(WALKTHROUGH_META[band].bytes)} tone="info" />
+        <span className="text-[13px] text-[#6b7280]">{H.walkUrdu}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Queue #500 — 'walk-1-5' / 'walk-6-12': Dr Rifat Yasmeen's portal-walkthrough film for that level, played inside the tray. */
+type WalkView = `walk-${WalkBand}`;
+type View = 'menu' | Band | WalkView;
+const isWalk = (v: View): v is WalkView => v.startsWith('walk-');
 /** Where the tray opens: the menu, or a band's guide (with one indicator open). `n` remounts the guide on every open. */
 type At = { view: View; code: string | null; n: number };
 
@@ -220,7 +286,7 @@ export function ObserveHelpTray({ open, at, onView, onClose, band, video, showLi
   const order: Band[] = band === '6-12' ? ['6-12', '1-5'] : ['1-5', '6-12'];
   const view = at.view;
   return (
-    <Tray open={open} title={view === 'menu' ? H.observeHowTo : H.guide} onClose={onClose} testId="observe-help-tray" tall={view !== 'menu'}>
+    <Tray open={open} title={view === 'menu' ? H.observeHowTo : isWalk(view) ? H.walkthroughs : H.guide} onClose={onClose} testId="observe-help-tray" tall={view !== 'menu' && !isWalk(view)}>
       {view === 'menu' ? (
         <div className="flex flex-col gap-3 pb-2">
           {video ? <HelpPlayer video={video} /> : null}
@@ -241,6 +307,8 @@ export function ObserveHelpTray({ open, at, onView, onClose, band, video, showLi
               <ChevronRight className="h-5 w-5 shrink-0 text-[#9ca3af] rtl:rotate-180" aria-hidden="true" />
             </button>
           ))}
+          <p className="m-0 mt-2 text-[13px] font-bold uppercase tracking-[0.04em] text-[#6b7280] rtl:normal-case rtl:tracking-normal">{H.walkthroughs}</p>
+          {order.map((b) => <WalkRow key={b} band={b} here={band === b} onOpen={() => onView(`walk-${b}`)} />)}
           {showList ? (
             <Link to={HELP_LIST_PATH} onClick={onClose} data-testid="help-all" className={cn('flex min-h-[56px] items-center gap-3 rounded-2xl border border-[#e5e7eb] bg-white px-3 text-[16px] font-semibold text-[#1d2025]', FOCUS)}>
               <ListVideo className="h-6 w-6 text-[#33374a]" aria-hidden="true" />
@@ -248,6 +316,8 @@ export function ObserveHelpTray({ open, at, onView, onClose, band, video, showLi
             </Link>
           ) : null}
         </div>
+      ) : isWalk(view) ? (
+        <WalkPlayer key={`${view}-${at.n}`} band={view.slice(5) as WalkBand} onBack={() => onView('menu')} />
       ) : (
         <IndicatorGuide key={`${view}-${at.n}`} band={view} focus={at.code} onBand={(b) => onView(b)} onBack={() => onView('menu')} />
       )}
