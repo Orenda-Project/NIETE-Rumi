@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1372,7 +1389,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Look at our four new picture-words — one of them is the answer.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Say your guess to the class when called on.</li></ul></div>
 <div data-atom class="opn olast blk hook sp-0"><div class="lbl">Open with this question</div>
-           <div class="q"><ul class="kp"><li>See–Think–Wonder: open textbook p.56. Point to Pinky's banner and the four small pictures in the New words box.</li><li>Say: “Look at the pictures. I see…, I think…, I wonder….”</li><li>Children write one line each for I see, I think and I wonder in their copy, then say one line to the class when called on. Take two or three answers.</li><li>Read Pinky's question aloud: “Do you know any creatures with big mouths, sharp teeth and scaly skin?”</li><li>Link: “Today we learn these four new words, and we find the two small words hidden inside compound words like textbook.”</li></ul></div>
+           <div class="q"><ul class="kp"><li>See–Think–Wonder with the textbook (p.56): Pinky asks, ‘Do you know any creatures with big mouths, sharp teeth and scaly skin?’ Point to her question and to the four small pictures in the New words box: festival (a paper garland), crocodile, shrine (a small domed building), saint (a man with folded hands).</li><li>Say: “Look at the pictures. I see…, I think…, I wonder….”</li><li>Children think of one line each for I see, I think and I wonder, then say one line to the class when called on. Take two or three answers.</li><li>Read Pinky's question aloud: “Do you know any creatures with big mouths, sharp teeth and scaly skin?”</li><li>Link: “Today we learn these four new words, and we find the two small words hidden inside compound words like textbook.”</li></ul></div>
            </div>
 <div data-atom class="blk sp-2"><div class="lbl g">On the page · read aloud</div>
       <ul class="kp"><li>Pinky: “Hello friends! Pinky here to join you on this trip through different tales and celebrations in Pakistan. Come on! Do you know any creatures with big mouths, sharp teeth and scaly skin?”</li></ul></div><div class="foot"><div class="fl">Grade 2 English &middot; Ch.5 · Culture Craze with Pinky! &middot; pp. 55</div><div class="fr">page 2 of 5</div></div>
@@ -1397,7 +1414,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom id="v9-we" class="bar s-we sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">We Do</span>
     <span class="mins">12 min</span></div>
-<div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>After finishing Puzzle Time, each child practises naming-and-asking using a real classroom object and says it to the class when called on.</li><li>circulate, confirm each child names a REAL object and asks a genuine question (not just a statement)</li></ul><div class="scr"><div class="tn k-do"><span class="tx">Whole class breaks 'timetable' into its two smaller words together, then the teacher pre-teaches 'crocodile' and 'shrine' orally, tying them to Pinky's own riddle.</span></div></div></div>
+<div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>Each child practises naming-and-asking using a real classroom object and says it to the class when called on.</li><li>circulate, confirm each child names a REAL object and asks a genuine question (not just a statement)</li></ul><div class="scr"><div class="tn k-do"><span class="tx">Whole class breaks 'timetable' into its two smaller words together, then the teacher pre-teaches 'crocodile' and 'shrine' orally, tying them to Pinky's own riddle.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Now WE break a word together: TIMETABLE.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Say it with me slowly — TIME...</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">TABLE.</span></div></div></div>
