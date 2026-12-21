@@ -380,4 +380,4 @@ for (const [id, why] of [
   // WQ243-WQ248 turn Trail v2 on for their own run: trailv2.cjs.
 ]) on(id, 'off', async () => ({ blocked: why }));
 
-module.exports = { runs, modes };
+module.exports = { runs, modes, ensureProvenance };

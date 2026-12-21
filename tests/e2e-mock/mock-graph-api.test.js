@@ -160,8 +160,165 @@ describe('mock-graph-api: Meta field caps, in code points', () => {
   });
 });
 
-// (the media and inbound-injection suites of the sandbox mock are not promoted: staging's mock predates the voice
-// flag and the document/flow/list inject kinds they describe)
+describe('mock-graph-api: media (Phase 2)', () => {
+  const os = require('os'); const fs = require('fs'); const path = require('path');
+  const fixture = () => { const p = path.join(os.tmpdir(), 'e2e-fixture-' + Date.now() + '.txt'); fs.writeFileSync(p, 'these are not lesson-plan notes'); return p; };
+
+  test('the bot uploads bytes to /media, gets an id, and the send that references it is a doc reply with the bytes hashed', async () => {
+    const boundary = 'xxBOUNDARYxx';
+    const body = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="report.pdf"\r\nContent-Type: application/pdf\r\n\r\n`),
+      Buffer.from('%PDF-1.4 fake'),
+      Buffer.from(`\r\n--${boundary}\r\nContent-Disposition: form-data; name="messaging_product"\r\n\r\nwhatsapp\r\n--${boundary}--\r\n`),
+    ]);
+    const up = await fetch(`${base}/v21.0/${PH}/media`, { method: 'POST', headers: { 'Content-Type': 'multipart/form-data; boundary=' + boundary, Authorization: 'Bearer x' }, body });
+    expect(up.status).toBe(200);
+    const { id } = await up.json();
+    expect(id).toMatch(/^media\.mock\./);
+    const r = await post(`/v21.0/${PH}/messages`, { messaging_product: 'whatsapp', to: '923000000001', type: 'document', document: { id, filename: 'report.pdf', caption: 'Your coaching report' } });
+    expect(r.status).toBe(200);
+    const { items } = await get('/outbox');
+    expect(items[0]).toMatchObject({ type: 'document', txt: 'Your coaching report', doc: true, img: false, audio: false, pdf: true });
+    expect(items[0].media).toMatchObject({ id, filename: 'report.pdf', bytes: 13, mime: 'application/pdf' });
+    expect(items[0].media.sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  test('an image sent by link and an audio sent by id carry the flags the CDP reader would set', async () => {
+    await post(`/v21.0/${PH}/messages`, { messaging_product: 'whatsapp', to: '923000000001', type: 'image', image: { link: 'https://cdn.example/hero.png', caption: 'Hero' } });
+    await post(`/v21.0/${PH}/messages`, { messaging_product: 'whatsapp', to: '923000000001', type: 'audio', audio: { id: 'media.mock.none' } });
+    const { items } = await get('/outbox');
+    expect(items[0]).toMatchObject({ type: 'image', txt: 'Hero', img: true, media: { link: 'https://cdn.example/hero.png' } });
+    expect(items[1]).toMatchObject({ type: 'audio', txt: '', audio: true });
+  });
+
+  test('an audio sent with voice:true is recorded as a voice message; without it, as an audio file', async () => {
+    // WhatsApp renders a voice message (waveform + playback-speed control) only when the send says
+    // voice:true; the drivers assert on this flag, so the mock must carry it through.
+    await post(`/v21.0/${PH}/messages`, { messaging_product: 'whatsapp', to: '923000000001', type: 'audio', audio: { id: 'media.mock.a', voice: true } });
+    await post(`/v21.0/${PH}/messages`, { messaging_product: 'whatsapp', to: '923000000001', type: 'audio', audio: { id: 'media.mock.b' } });
+    const { items } = await get('/outbox');
+    expect(items[0]).toMatchObject({ type: 'audio', audio: true, voice: true });
+    expect(items[1]).toMatchObject({ type: 'audio', audio: true, voice: false });
+  });
+
+  test('a registered file is served back the way Meta does: GET /<id> → metadata with a url, GET url → the bytes', async () => {
+    const p = fixture();
+    const reg = await fetch(`${base}/media/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: p, mime: 'text/plain' }) });
+    expect(reg.status).toBe(200);
+    const { id, bytes } = await reg.json();
+    expect(bytes).toBe(31);
+    const meta = await (await fetch(`${base}/v21.0/${id}`, { headers: { Authorization: 'Bearer x' } })).json();
+    expect(meta).toMatchObject({ id, mime_type: 'text/plain', file_size: 31 });
+    expect(meta.url).toBe(`${base}/media/${id}/bytes`);
+    const dl = await fetch(meta.url, { headers: { Authorization: 'Bearer x' } });
+    expect(dl.status).toBe(200);
+    expect(await dl.text()).toBe('these are not lesson-plan notes');
+    expect((await fetch(`${base}/v21.0/media.mock.nope`)).status).toBe(404);
+  });
+});
+
+describe('mock-graph-api: inbound injection', () => {
+  let bot, received, botUrl;
+  beforeAll(async () => {
+    received = [];
+    bot = http.createServer((req, res) => {
+      let b = ''; req.on('data', (c) => { b += c; });
+      req.on('end', () => { received.push({ url: req.url, body: JSON.parse(b) }); res.writeHead(200); res.end('EVENT_RECEIVED'); });
+    });
+    await new Promise((r) => bot.listen(0, '127.0.0.1', r));
+    botUrl = 'http://127.0.0.1:' + bot.address().port;
+  });
+  afterAll(() => new Promise((r) => bot.close(r)));
+
+  test('POST /inject forwards a text webhook to the bot with the bot\'s phone_number_id', async () => {
+    const api2 = createMockGraphApi({ phoneNumberId: PH, botUrl });
+    const port = await api2.listen(0);
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/inject`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'text', from: '923000000001', text: '/menu' }) });
+      expect(r.status).toBe(200);
+      const j = await r.json();
+      expect(j).toMatchObject({ ok: true, status: 200 });
+      expect(j.messageId).toMatch(/^sim_/);
+      expect(received).toHaveLength(1);
+      expect(received[0].url).toBe('/webhook');
+      const msg = received[0].body.entry[0].changes[0].value;
+      expect(msg.metadata.phone_number_id).toBe(PH);
+      expect(msg.messages[0].text.body).toBe('/menu');
+      expect(msg.messages[0].from).toBe('923000000001');
+    } finally { await api2.close(); }
+  });
+
+  test('POST /inject kind=document reads a local file, registers it, and forwards a document message the handler can download', async () => {
+    received.length = 0;
+    const os = require('os'); const fs = require('fs'); const path = require('path');
+    const p = path.join(os.tmpdir(), 'notes-' + Date.now() + '.txt'); fs.writeFileSync(p, 'staff meeting notes');
+    const api2 = createMockGraphApi({ phoneNumberId: PH, botUrl });
+    const port = await api2.listen(0);
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/inject`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'document', from: '923000000001', path: p, mime: 'text/plain' }) });
+      const j = await r.json();
+      expect(j.ok).toBe(true);
+      expect(j.mediaId).toMatch(/^media\.mock\./);
+      const m = received[0].body.entry[0].changes[0].value.messages[0];
+      expect(m.type).toBe('document');
+      expect(m.document).toMatchObject({ id: j.mediaId, mime_type: 'text/plain', filename: path.basename(p), file_size: 19 });
+      const meta = await (await fetch(`http://127.0.0.1:${port}/v21.0/${j.mediaId}`)).json();
+      expect(meta.file_size).toBe(19);
+    } finally { await api2.close(); }
+  });
+
+  test('POST /inject kind=sticker forwards a sticker message (training T98: "a sticker gets no reply at all")', async () => {
+    received.length = 0;
+    const os = require('os'); const fs = require('fs'); const path = require('path');
+    const p = path.join(os.tmpdir(), 'sticker-' + Date.now() + '.webp'); fs.writeFileSync(p, 'RIFFxxxxWEBP');
+    const api2 = createMockGraphApi({ phoneNumberId: PH, botUrl });
+    const port = await api2.listen(0);
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/inject`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'sticker', from: '923000000001', path: p }) });
+      const j = await r.json();
+      expect(j.ok).toBe(true);
+      const m = received[0].body.entry[0].changes[0].value.messages[0];
+      expect(m.type).toBe('sticker');
+      expect(m.sticker).toMatchObject({ id: j.mediaId, mime_type: 'image/webp', animated: false });
+    } finally { await api2.close(); }
+  });
+
+  test('POST /inject kind=flow forwards a Flow completion (nfm_reply) with the response_json', async () => {
+    received.length = 0;
+    const api2 = createMockGraphApi({ phoneNumberId: PH, botUrl });
+    const port = await api2.listen(0);
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/inject`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'flow', from: '923000000001', flowId: '777', response_json: { flow_token: 'u:settings:1', language: 'en' } }) });
+      expect((await r.json()).ok).toBe(true);
+      const m = received[0].body.entry[0].changes[0].value.messages[0];
+      expect(m.interactive.type).toBe('nfm_reply');
+      expect(m.interactive.nfm_reply.name).toBe('flow_777');
+      expect(JSON.parse(m.interactive.nfm_reply.response_json)).toEqual({ flow_token: 'u:settings:1', language: 'en' });
+    } finally { await api2.close(); }
+  });
+
+  test('POST /inject kind=list forwards a list_reply', async () => {
+    received.length = 0;
+    const api2 = createMockGraphApi({ phoneNumberId: PH, botUrl });
+    const port = await api2.listen(0);
+    try {
+      await fetch(`http://127.0.0.1:${port}/inject`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'list', from: '923000000001', id: 'row3', title: 'Ask Anything' }) });
+      const m = received[0].body.entry[0].changes[0].value.messages[0];
+      expect(m.interactive.list_reply).toEqual({ id: 'row3', title: 'Ask Anything' });
+    } finally { await api2.close(); }
+  });
+
+  test('GET /health reports the outbox position and the bot it forwards to', async () => {
+    const h = await get('/health');
+    expect(h.ok).toBe(true);
+    expect(h.seq).toBe(0);
+  });
+});
 
 describe('mock-graph-api: an example.invalid media link in an interactive HEADER is refused too (bd-1r3k2h)', () => {
   // A question card rides the picker as the interactive message's header image (video-quiz-render
@@ -178,5 +335,58 @@ describe('mock-graph-api: an example.invalid media link in an interactive HEADER
     const r = await post(`/v21.0/${PH}/messages`, withHeader('https://cdn.example/card.png'));
     expect(r.status).toBe(200);
     expect((await get('/outbox')).items).toHaveLength(1);
+  });
+});
+
+describe('mock-graph-api: a scripted send refusal (bd-kbo9h0.31.22)', () => {
+  // Scenarios are about what the bot does when WhatsApp REFUSES a send: "when the 🙏 cannot be sent, the bot sends
+  // the thanks as text" (COA72/73/76), "when WhatsApp refuses the list twice" (OBS160), "a failed report send"
+  // (OBS28). The lane could not make a send fail except through an example.invalid media link. POST /refuse arms N
+  // refusals for sends matching {kind, to, type, interactive}; each is answered with Meta's error shape and never
+  // reaches the outbox or the signal log.
+  const reaction = (to = '923000000001', emoji = '🙏') => ({ messaging_product: 'whatsapp', to, type: 'reaction', reaction: { message_id: 'wamid.in.1', emoji } });
+  test('an armed reaction refusal fails exactly `times` reactions, then reactions succeed again', async () => {
+    const arm = await post('/refuse', { kind: 'reaction', times: 1 });
+    expect(arm.status).toBe(200);
+    const r1 = await post(`/v21.0/${PH}/messages`, reaction());
+    expect(r1.status).toBe(500);
+    expect((await r1.json()).error.code).toBe(131000);
+    expect((await get('/signals')).items).toEqual([]);
+    const r2 = await post(`/v21.0/${PH}/messages`, reaction());
+    expect(r2.status).toBe(200);
+    expect((await get('/signals')).items.map((s) => s.emoji)).toEqual(['🙏']);
+    expect((await get('/refuse')).items).toEqual([]);
+  });
+  test('a reaction refusal can name its emoji, so the receipt 👍 still goes and only the acknowledgement is refused', async () => {
+    await post('/refuse', { kind: 'reaction', emoji: '🙏', times: 1 });
+    expect((await post(`/v21.0/${PH}/messages`, reaction('923000000001', '👍'))).status).toBe(200);
+    expect((await post(`/v21.0/${PH}/messages`, reaction('923000000001', '🙏'))).status).toBe(500);
+    expect((await post(`/v21.0/${PH}/messages`, reaction('923000000001', '🙏'))).status).toBe(200);
+    expect((await get('/signals')).items.map((s) => s.emoji)).toEqual(['👍', '🙏']);
+  });
+  test('a message refusal matches on type and interactive kind, and leaves other sends alone', async () => {
+    await post('/refuse', { kind: 'message', type: 'interactive', interactive: 'list', times: 2, code: 131000, status: 500 });
+    const t = await post(`/v21.0/${PH}/messages`, text('still fine'));
+    expect(t.status).toBe(200);
+    const b = await post(`/v21.0/${PH}/messages`, buttons('Pick', ['A']));
+    expect(b.status).toBe(200);
+    for (let i = 0; i < 2; i++) {
+      const l = await post(`/v21.0/${PH}/messages`, list('H', 'B', 'F', 'Open', ['x']));
+      expect(l.status).toBe(500);
+    }
+    expect((await post(`/v21.0/${PH}/messages`, list('H', 'B', 'F', 'Open', ['x']))).status).toBe(200);
+    const out = await get('/outbox');
+    expect(out.items.map((i) => i.type)).toEqual(['text', 'interactive.button', 'interactive.list']);
+    expect((await get('/refuse')).refused).toBe(2);
+  });
+  test('`to` scopes a refusal to one recipient; {clear:true} and /reset disarm it', async () => {
+    await post('/refuse', { kind: 'message', to: '923000000002', times: 5 });
+    expect((await post(`/v21.0/${PH}/messages`, text('to someone else'))).status).toBe(200);
+    expect((await post(`/v21.0/${PH}/messages`, text('to two', '923000000002'))).status).toBe(500);
+    await post('/refuse', { clear: true });
+    expect((await post(`/v21.0/${PH}/messages`, text('to two', '923000000002'))).status).toBe(200);
+    await post('/refuse', { kind: 'message', times: 1 });
+    await post('/reset', {});
+    expect((await post(`/v21.0/${PH}/messages`, text('after reset'))).status).toBe(200);
   });
 });

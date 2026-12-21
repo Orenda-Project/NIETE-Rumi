@@ -378,6 +378,7 @@ async function playRoundGames(page, ctx, tt) {
   } else out.missing = 'not served (' + m.status + ')';
   return out;
 }
+module.exports.playRoundGames = playRoundGames;
 const storage = (page) => page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length })).catch(() => ({ local: -1, session: -1 }));
 
 // ── WQ255: the child's screens never lead back to the teacher's and remember nothing ─────────────────────────────────
@@ -562,6 +563,7 @@ async function passages(ctx) {
   const values = PASSAGES.map((r) => '(' + cols.map((c) => lit(r[c])).join(', ') + ')').join(',\n');
   await ctx.sql('insert into challenge_passages (' + cols.join(', ') + ') values ' + values + ' on conflict (passage_id) do update set ' + cols.filter((c) => c !== 'passage_id').map((c) => c + ' = excluded.' + c).join(', '));
 }
+module.exports.passages = passages; module.exports.PASSAGES = PASSAGES;
 const period = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 7);
 // One run row as the Challenge writes it (the v2 columns), for a Given that names the child's history.
 async function runRow(ctx, kid, { exercise = 'missing', status = 'scored', mode = 'check', record = true, at = 'now()', passage = null, classId = null, wcpm = null, periodId = null } = {}) {

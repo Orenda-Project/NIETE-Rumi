@@ -69,13 +69,70 @@ function inOrder(have, want) {
   return true;
 }
 
-// Go to `path` and wait until it SETTLES (lib.settledPath's rule, with the query).
+// Go to `path` and wait until it SETTLES (lib.settledPath's rule, with the query: the app has drawn and its /config
+// and /me have answered, bd-q8wt5e.33).
 async function go(page, ctx, path) {
+  const { settledPath, track } = require('../lib.cjs');
+  track(page);
   await page.goto(ctx.baseUrl + path, { waitUntil: 'domcontentloaded' });
-  const { settledPath } = require('../lib.cjs');
   return settledPath(page, '__never__', true);
 }
+
+// Do `act` and wait for the API answer the page's content is drawn from (bd-q8wt5e.33): an API path + ?query matching
+// `re` (and `method`, default GET), up to lib.BOOT_MAX_MS. Content that waits on a read is judged after that read, not after
+// a short fixed wait that a loaded machine outruns. Returns { status, ms }.
+async function afterRead(page, re, act, what, method = 'GET') {
+  const { BOOT_MAX_MS } = require('../lib.cjs');
+  const t0 = Date.now();
+  const got = page.waitForResponse((r) => r.request().method() === method && re.test(new URL(r.url()).pathname + new URL(r.url()).search), { timeout: BOOT_MAX_MS })
+    .catch(() => null);
+  await act();
+  const r = await got;
+  expect(r, (what || 'the page') + ': no answer to ' + method + ' ' + re + ' within ' + BOOT_MAX_MS / 1000 + ' s');
+  return { status: r.status(), ms: Date.now() - t0 };
+}
+// go() to `path`, then wait for the read its content is drawn from.
+async function goFor(page, ctx, path, re, what) {
+  let at;
+  const read = await afterRead(page, re, async () => { at = await go(page, ctx, path); }, what || path);
+  return { at, ...read };
+}
 const pathOf = (page) => { const u = new URL(page.url()); return u.pathname + u.search; };
+
+// Go to a switch-gated `path` and return where it settles ONLY once the page has had its switches (bd-q8wt5e.32).
+// A gated page (own step=goal, unit/new) draws first and leaves for its fallback only when its /config answer says
+// "off"; while /config is slow the address does not move, so go()'s settle (1.5 s unchanged) can return the gated
+// address before the gate has decided. That made GOAL03/OWN09 FAIL in a loaded full run and PASS alone. Here: wait
+// until the page has drawn `drawn` (a selector) AND every /api/portal/config read this load started has answered
+// (a page hook may read it again after the app's gate did), then settle.
+// Returns { at, configMs, config } (configMs = when the last read answered; config = its features, for `keys`).
+async function goGated(page, ctx, path, drawn, keys = []) {
+  const t0 = Date.now();
+  const isCfg = (r) => new URL(r.url()).pathname === '/api/portal/config';
+  let open = 0, done = 0, last = null;
+  const onReq = (r) => { if (isCfg(r)) open++; };
+  const onEnd = async (r) => {
+    if (!isCfg(r)) return;
+    const res = await r.response().catch(() => null);
+    const j = res ? await res.json().catch(() => null) : null;
+    last = { ms: Date.now() - t0, f: (j && j.features) || {} };
+    open--; done++;
+  };
+  const onFail = (r) => { if (isCfg(r)) { open--; done++; } };
+  page.on('request', onReq); page.on('requestfinished', onEnd); page.on('requestfailed', onFail);
+  try {
+    await page.goto(ctx.baseUrl + path, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector(drawn, { timeout: 30000 });
+    const deadline = Date.now() + 30000;
+    while ((open > 0 || !done || !last) && Date.now() < deadline) await page.waitForTimeout(100);
+    expect(done && open <= 0 && last, path + ': its /api/portal/config read had not answered after 30 s, so its switches cannot be judged');
+    const { settledPath } = require('../lib.cjs');
+    const at = await settledPath(page, '__never__', true);
+    return { at, configMs: last.ms, config: Object.fromEntries(keys.map((k) => [k, last.f[k]])) };
+  } finally {
+    page.off('request', onReq); page.off('requestfinished', onEnd); page.off('requestfailed', onFail);
+  }
+}
 
 // Health: no uncaught page error and no 5xx while the scenario ran, apart from `allow` (paths whose 5xx is the
 // scenario's own subject, e.g. the plan file the demo store does not hold).
@@ -141,5 +198,87 @@ async function flnCorpus(page, ctx) {
 // The viewer has drawn its buttons (Download PDF is on every plan screen, whether or not the file itself shows).
 async function viewerWait(page) { return seeText(page, /Download PDF/, 'the viewer', 30000); }
 
-module.exports = { flnCorpus, viewerWait, logMark, logSince, cassetteMiss, DEMO, MODES, expect, asRole, watch, e164, q, userId, withSettings, modeSettings, bodyText, waitText, seeText,
-  noText, menu, inOrder, go, pathOf, healthy, pickGradeSubject, openReadyPlan };
+// ── the plan's own file on this lane (bd-kbo9h0.31.24) ─────────────────────────────────────────────────────────────
+// The viewer reads a plan's PDF through the portal (GET /api/portal/curriculum/lp/<id>/file, /lp612/file/<render>),
+// which relays the link the bot minted ONLY when it is https to the configured bucket (dashboard/lib/lesson-plan-file.js
+// isLessonPlanStorageUrl). This lane's file store is plain http on 127.0.0.1, so the relay refuses it by design
+// ("refused a non-storage URL", 502) although the store holds the PDF (it reads it through to the content bucket:
+// <run>/r2-reads.log). servePlanFiles serves exactly that read with the bytes the run's store holds for the plan the
+// portal looked up — the object key the bot's own lookup names (niete_lp_assets / the render or own-plan row) — and
+// only when the portal answered 502. Every other answer (200, 404 not published, 409 not ready) is passed through.
+// What it cannot give: the open the portal records after a relayed file (niete_lp_opens source 'viewer'); a Then about
+// that row is not proved by a scenario that leans on this.
+function storeBase(ctx) {
+  const ports = fs.readFileSync(path.join(ctx.runDir, 'ports'), 'utf8').trim().split(/\s+/);
+  const env = fs.readFileSync(path.join(ctx.runDir, 'src', '.env'), 'utf8');
+  const bucket = ((env.match(/^R2_BUCKET_NAME=(.*)$/m) || [])[1] || '').replace(/["'\s]/g, '');
+  expect(ports[4] && bucket, 'the run has no file store port or bucket (' + ctx.runDir + '/ports, src/.env)');
+  return 'http://127.0.0.1:' + ports[4] + '/' + bucket + '/';
+}
+// A link the bot presigned against the store's https front (store-tls.cjs), as the driver reads it: the run's http store,
+// same path and query (the driver's own fetch does not trust the run's certificate). Any other link is returned as it is.
+function storeUrl(ctx, url) {
+  const u = new URL(url);
+  if (u.protocol !== 'https:' || u.hostname !== '127.0.0.1') return url;
+  const ports = fs.readFileSync(path.join(ctx.runDir, 'ports'), 'utf8').trim().split(/\s+/);
+  expect(ports[4], 'the run has no file store port (' + ctx.runDir + '/ports)');
+  return 'http://127.0.0.1:' + ports[4] + u.pathname + u.search;
+}
+// The object key behind one plan-file read, as the bot's lookup names it; null when there is none.
+async function planFileKey(ctx, pathname, search) {
+  let m = pathname.match(/\/api\/portal\/curriculum\/lp\/([^/]+)\/file$/);
+  if (m) {
+    const kind = new URLSearchParams(search).get('kind') === 'answer_key' ? 'answer_key' : 'lesson';
+    return (await ctx.sql('select r2_key from niete_lp_assets where lesson_id = ' + q(decodeURIComponent(m[1])) + ' and asset_kind = '
+      + q(kind) + ' and is_current order by created_at desc limit 1')) || null;
+  }
+  m = pathname.match(/\/api\/portal\/lp612\/file\/([0-9a-f-]{36})$/);
+  if (m) {
+    for (const t of ['niete_lp612_own_plans', 'niete_lp612_renders', 'niete_gb_lp_renders']) {
+      const k = await ctx.sql('select coalesce(r2_key, \'\') from ' + t + ' where id = ' + q(m[1]));
+      if (k) return k;
+    }
+  }
+  return null;
+}
+// Install on `page` (before the plan opens). Returns the plan file reads that delivered a PDF: [{ path, key, bytes, by }],
+// by 'portal' (its own relay answered 200; key null) or 'driver' (the 502 answered with the store's bytes).
+async function servePlanFiles(page, ctx) {
+  const served = [];
+  const base = storeBase(ctx);
+  await page.route(/\/api\/portal\/(curriculum\/lp\/[^/]+\/file|lp612\/file\/[^/?]+)(\?|$)/, async (route) => {
+    const res = await route.fetch();
+    // the portal relayed the file itself (the store behind https, store-tls.cjs): passed through, and listed as a read
+    if (res.status() === 200) {
+      const body = await res.body().catch(() => null);
+      if (body && body.slice(0, 4).toString() === '%PDF') served.push({ path: new URL(route.request().url()).pathname, key: null, bytes: body.length, by: 'portal' });
+      return route.fulfill({ response: res });
+    }
+    if (res.status() !== 502) return route.fulfill({ response: res });
+    const u = new URL(route.request().url());
+    const key = await planFileKey(ctx, u.pathname, u.search);
+    if (!key) return route.fulfill({ response: res });
+    const r = await fetch(base + key.split('/').map(encodeURIComponent).join('/'));
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (r.status !== 200 || buf.slice(0, 4).toString() !== '%PDF') return route.fulfill({ response: res });
+    served.push({ path: u.pathname, key, bytes: buf.length, by: 'driver' });
+    return route.fulfill({ status: 200, contentType: 'application/pdf', body: buf,
+      headers: { 'content-disposition': 'inline', 'cache-control': 'private, no-store' } });
+  });
+  return served;
+}
+
+// The grades 6–12 render a plan screen shows (bd-kbo9h0.31.30): the plan screen's address (/lessons/plan) carries no
+// ?render=, so it is read off the app's own lp612 calls, /lp612/status/<id> and /lp612/file/<id>. null for any other URL.
+const RENDER_CALL = /\/api\/portal\/lp612\/(?:status|file)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[/?]|$)/;
+function renderIdOf(url) { const m = RENDER_CALL.exec(String(url || '')); return m ? m[1] : null; }
+// Watch `page` (before the plan opens): every render id its lp612 calls name, once each, in order.
+function watchRenders(page) {
+  const seen = [];
+  const on = (r) => { const id = renderIdOf(r.url()); if (id && !seen.includes(id)) seen.push(id); };
+  page.on('request', on);
+  return { seen, last: () => seen[seen.length - 1] || null, stop: () => page.off('request', on) };
+}
+
+module.exports = { renderIdOf, watchRenders, storeUrl, servePlanFiles, planFileKey, storeBase, flnCorpus, viewerWait, logMark, logSince, cassetteMiss, DEMO, MODES, expect, asRole, watch, e164, q, userId, withSettings, modeSettings, bodyText, waitText, seeText,
+  noText, menu, inOrder, go, afterRead, goFor, goGated, pathOf, healthy, gradeTile, pickGradeSubject, openReadyPlan };
