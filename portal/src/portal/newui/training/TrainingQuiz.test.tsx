@@ -190,6 +190,19 @@ describe("Check", () => {
     expect(button("Check")).toBeEnabled();
   });
 
+  it("a check whose send timed out on a weak signal is sent again and marked, with no 'Not sent'", async () => {
+    renderAt(QUIZ);
+    await screen.findByText("A group is too loud. What first?");
+    vi.mocked(api.post).mockRejectedValueOnce(Object.assign(new Error("timeout of 20000ms exceeded"), { code: "ECONNABORTED" }));
+    pick(2);
+    fireEvent.click(button("Check"));
+    expect(await screen.findByTestId("training-quiz-verdict")).toBeInTheDocument();
+    expect(screen.queryByText("Not sent")).not.toBeInTheDocument();
+    const answers = posts.filter(([u]) => u === answerUrl);
+    expect(answers).toHaveLength(1); // the timed-out try never reached the mock's record; the retry did
+    expect(vi.mocked(api.post).mock.calls.at(-1)?.[2]).toEqual({ timeout: 20_000 });
+  });
+
   it("after a reload she is back where she was, earlier answers locked", async () => {
     startData = { ...startData, attempt: { id: "att-1", total_questions: 3, current_index: 1 }, answered: [{ question_id: 41, chosen_option: "1", is_correct: false }] };
     renderAt(QUIZ);
