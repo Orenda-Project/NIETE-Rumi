@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Check, ChevronRight, CircleAlert, ClipboardCheck, Clock, Play, RotateCcw, X } from 'lucide-react';
-import api from '../../services/api';
+import { postQuiz } from './quizSend';
 import { List, Row } from '../List';
 import { Chip } from '../Chip';
 import { BottomButton } from '../BottomButton';
@@ -36,6 +36,13 @@ export type Attempt = { id: string; score: number; max_score: number; is_passed:
 type QuestionResult = { question_id: number; question_index: number; is_correct: boolean };
 type Finished = { attempt: Attempt; results: QuestionResult[] };
 type Verdict = { chosen_option: string; is_correct: boolean };
+type StartData = {
+  attempt: { id: string; current_index?: number | null };
+  questions?: Served[];
+  answered?: Array<{ question_id: number; chosen_option?: string | null; is_correct?: boolean }>;
+};
+type AnswerData = { is_correct?: boolean; result?: { attempt: Attempt; results?: QuestionResult[] } | null };
+type FinishData = { attempt: Attempt; results?: QuestionResult[] };
 type Detail = { id: string; title: string; course: { id: string; title: string } | null; level: { id: number; name: string } | null };
 
 /**
@@ -110,7 +117,7 @@ export function useQuickCheck() {
     setPicks({});
     setNotSent(false);
     try {
-      const { data } = await api.post(`/training/module/${id}/quiz-attempts/start`);
+      const { data } = await postQuiz<StartData>(`/training/module/${id}/quiz-attempts/start`);
       const served: Served[] = data.questions || [];
       const done: Record<number, Verdict> = {};
       for (const a of data.answered || []) done[a.question_id] = { chosen_option: String(a.chosen_option ?? ''), is_correct: !!a.is_correct };
@@ -154,7 +161,7 @@ export function useQuickCheck() {
     setSending(true);
     setNotSent(false);
     try {
-      const { data } = await api.post(`/training/module/${id}/quiz-attempts/${attemptId}/answer`, { question_id: q.id, chosen_option: chosen });
+      const { data } = await postQuiz<AnswerData>(`/training/module/${id}/quiz-attempts/${attemptId}/answer`, { question_id: q.id, chosen_option: chosen });
       setVerdicts((v) => ({ ...v, [q.id]: { chosen_option: chosen, is_correct: !!data.is_correct } }));
       if (data.result) setSaved({ attempt: data.result.attempt, results: data.result.results || [] });
     } catch (err) {
@@ -176,7 +183,7 @@ export function useQuickCheck() {
     setSending(true);
     setNotSent(false);
     try {
-      const { data } = await api.post(`/training/module/${id}/quiz-attempts/${attemptId}/finish`);
+      const { data } = await postQuiz<FinishData>(`/training/module/${id}/quiz-attempts/${attemptId}/finish`);
       setResult({ attempt: data.attempt as Attempt, results: data.results || [] });
     } catch {
       setNotSent(true);
