@@ -638,6 +638,12 @@ EXTRA['coach-portal'] = [EXTRA['coach-portal'], ('../flows/coach-school-card.cjs
     "",
 ])]
 
+# bd-kbo9h0.31.30 — driver code for coach-portal NYU01–NYU03 (bd-o15qnr.55, Needs you stops growing). Their Gherkin is
+# written by hand in the spec and NOT carried here (bd-q8wt5e.22), so the entry adds the driver's require only.
+EXTRA['coach-portal'].append(('../flows/coach-needs-you.cjs', []))
+# and teacher-coaching NYU04 (a teacher's take on a coach's phone stays a Digital Coaching recording).
+EXTRA['teacher-coaching'] = [('../flows/teacher-coaching-kept.cjs', [])]
+
 # bd-q8wt5e.6.6 — driver code for the hand-written teacher-lessons and leader-portal scenarios. Their Gherkin is written by
 # hand in the specs and is NOT carried here yet (bd-q8wt5e.22: re-running this generator drops it), so these entries add
 # the drivers' requires only; the empty Gherkin lists keep the generated part of each spec as it is.

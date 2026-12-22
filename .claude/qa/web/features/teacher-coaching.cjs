@@ -12,5 +12,6 @@ const scenarios = [
   pagesScenario("TC04", "Teacher app v2: Start DC observation opens its one screen", "teacher", "teacherV2", [{ path: "/portal/teacher/coaching/new", heading: /^Start DC observation$/ }]),
   pagesScenario("TC05", "Teacher app v2: the link for a recording kept from WhatsApp opens the one screen", "teacher", "teacherV2", [{ path: "/portal/teacher/coaching/new?recording=whatsapp", heading: /^Start DC observation$/ }]),
 ];
+scenarios.push(...require("../flows/teacher-coaching-kept.cjs"));
 
 module.exports = { feature: "teacher-coaching", spec: 'tests/features/web/teacher-coaching.feature', scenarios };
