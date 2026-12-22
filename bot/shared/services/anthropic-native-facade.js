@@ -60,12 +60,16 @@
  * Anthropic list price, $/MTok, per the `claude-api` skill (cached 2026-06-24).
  * OpenRouter bills exactly these rates for the same models with `is_byok:false`, which is why
  * this lane buys credit-burn and not a better rate — see `16_direct_lane/COST.md`.
+ *
+ * `cacheRead` is a row's own cache-hit multiplier where Anthropic's pricing page lists one below the
+ * standard tenth (read 18 Dec 2026, bd-lk7e3f.35.1): Claude Sonnet 5.5 0.05x ($0.10), Claude Fable 5.1
+ * 0.025x ($0.25). Every other row reads at CACHE_READ_MULTIPLIER, as the page lists it.
  */
 const LIST_PRICE_PER_MTOK = Object.freeze({
-  'claude-fable-5-1': { input: 10.0, output: 50.0 },
+  'claude-fable-5-1': { input: 10.0, output: 50.0, cacheRead: 0.025 },
   'claude-fable-5': { input: 10.0, output: 50.0 },
   'claude-sonnet-5': { input: 2.0, output: 10.0 },
-  'claude-sonnet-5-5': { input: 2.0, output: 10.0 },
+  'claude-sonnet-5-5': { input: 2.0, output: 10.0, cacheRead: 0.05 },
   'claude-opus-5': { input: 5.0, output: 25.0 },
   'claude-opus-4-8': { input: 5.0, output: 25.0 },
   'claude-opus-4-7': { input: 5.0, output: 25.0 },
@@ -78,7 +82,10 @@ const LIST_PRICE_PER_MTOK = Object.freeze({
   'claude-haiku-5-5': { input: 0.10, output: 0.50, longContext: { above: 100000, input: 0.50, output: 2.50 } },
 });
 
-/** Cache multipliers on the INPUT rate. 5-minute writes are 1.25x, 1-hour writes 2.0x, reads 0.1x. */
+/**
+ * Cache multipliers on the INPUT rate. 5-minute writes are 1.25x, 1-hour writes 2.0x, reads 0.1x unless
+ * the model's row carries its own `cacheRead`.
+ */
 const CACHE_READ_MULTIPLIER = 0.1;
 const CACHE_WRITE_5M_MULTIPLIER = 1.25;
 const CACHE_WRITE_1H_MULTIPLIER = 2.0;
@@ -454,11 +461,13 @@ function priceUsd(model, usage) {
   const prompt = fresh + write5m + write1h + read;
   const price = listed.longContext && prompt > listed.longContext.above ? listed.longContext : listed;
   const inRate = price.input / 1e6;
+  // The row's own cache-hit multiplier where the pricing page lists one (bd-lk7e3f.35.1), else a tenth.
+  const readMultiplier = Number.isFinite(listed.cacheRead) ? listed.cacheRead : CACHE_READ_MULTIPLIER;
   return (
     fresh * inRate
     + write5m * inRate * CACHE_WRITE_5M_MULTIPLIER
     + write1h * inRate * CACHE_WRITE_1H_MULTIPLIER
-    + read * inRate * CACHE_READ_MULTIPLIER
+    + read * inRate * readMultiplier
     + out * (price.output / 1e6)
   );
 }
