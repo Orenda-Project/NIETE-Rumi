@@ -1329,6 +1329,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset -8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 
 /* ── mixed-script prose under RTL (the 2026-09 audit, class D3) ──────────────
    Each prose run follows ITS OWN first strong character
@@ -1389,13 +1406,13 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
       <div data-atom class="hero sp-0">
     <div class="h-col">
       <div class="h-top">
-        <div class="kicker">جماعت ۱ &middot; اردو</div>
-        <div class="h-loc">صفحہ ⁦۱۱۷⁩ &middot; <b>۴۰ منٹ</b></div>
+        <div class="kicker">جماعت ۱ | اردو</div>
+        <div class="h-loc">صفحہ ⁦۱۱۷⁩ | <b>۴۰ منٹ</b></div>
       </div>
       <div class="h-title">ارکان سازی — الفاظ کو آوازوں میں توڑنا اور ارکان جوڑ کر الفاظ بنانا</div>
     </div>
     <div class="h-meta">
-      <div>باب ۱۴ · چلیں گپ شپ کریں</div>
+      <div>باب ۱۴ | چلیں گپ شپ کریں</div>
       
     </div>
   </div>
@@ -1413,13 +1430,13 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom class="rescard pc pc-z sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 128.06px), min(45%, 128.06px)) minmax(0, 1fr)"><div class="kr"><b>رکن (ارکان)</b><span>لفظ کا ایک چھوٹا ٹکڑا۔</span></div></div></div></div>
 <div data-atom class="blk board pc pc-a sp-2"><div class="lbl">بورڈ پر لکھیے</div><div class="bd"><div class="btitle">تختے کا خاکہ</div><div class="bp"><span class="bn">۱</span>
         <div><div class="bhd">توڑیں (صفحہ ۱۱۷)</div>
-        <div class="bb"><span class="bk">آسمان</span><span class="bg">آ، س، م، ان</span><span class="bk">زمین</span><span class="bg">......</span></div></div></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۱۴ · چلیں گپ شپ کریں &middot; صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۱ از ۷</div></div>
+        <div class="bb"><span class="bk">آسمان</span><span class="bg">آ، س، م، ان</span><span class="bk">زمین</span><span class="bg">......</span></div></div></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۱۴ | چلیں گپ شپ کریں | صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۱ از ۷</div></div>
     </div></div>
 <div class="page" id="t2" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">ارکان سازی — الفاظ کو آوازوں میں توڑنا اور ارکان جوڑ کر الفاظ بنانا</span><span class="cc">&middot; جاری ہے</span></div><div data-atom class="blk board pc pc-z sp-0"><div class="bd"><div class="bp"><span class="bn">۲</span>
         <div><div class="bhd">جوڑیں (صفحہ ۱۱۷)</div>
-        <div class="bb"><span class="bk">با + رش</span><span class="bg">بارش</span><span class="bk">حَ + را + رَت</span><span class="bg">......</span><span class="bk">اِم + کان</span><span class="bg">......</span><span class="bk">خو + راک</span><span class="bg">......</span></div></div></div></div></div>
-<div data-atom class="blk sp-2"><div class="lbl">سبق کے اختتام پر بورڈ</div><figure class="dg" style="--fig-h:175px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 300.73" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="14.5" aria-label="توڑیں اور جوڑیں (صفحہ ۱۱۷)" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="520" height="300.73" fill="#FFFFFF"/><foreignObject x="12" y="0" width="496" height="49.3" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:17px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">توڑیں اور جوڑیں (صفحہ ۱۱۷)</div></foreignObject><g transform="translate(0,49.3)"><rect x="268" y="3" width="249" height="245.43" rx="6" fill="#FCFCFD" stroke="var(--navy, #0B2545)" stroke-width="1.6"/><foreignObject x="280" y="14" width="225" height="43.73" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">توڑیں</div></foreignObject><foreignObject x="280" y="66.72" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">آسمان: آ، س، م، ان</div></foreignObject><foreignObject x="280" y="111.15" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">زمین: ......</div></foreignObject><rect x="3" y="3" width="249" height="245.43" rx="6" fill="#FCFCFD" stroke="var(--amber, #F2A20C)" stroke-width="1.6"/><foreignObject x="15" y="14" width="225" height="43.73" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--amber, #F2A20C);font-weight:700;overflow:visible;white-space:normal">جوڑیں</div></foreignObject><foreignObject x="15" y="66.72" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">با + رش = بارش</div></foreignObject><foreignObject x="15" y="111.15" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">حَ + را + رَت = ......</div></foreignObject><foreignObject x="15" y="155.58" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">اِم + کان = ......</div></foreignObject><foreignObject x="15" y="200" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">خو + راک = ......</div></foreignObject></g></svg><figcaption>توڑیں اور جوڑیں: کتاب کے دو حصے، کتاب کی ترتیب میں۔</figcaption></figure></div>
+        <div class="bb"><span class="bk">با + رش</span><span class="bg">بارش</span><span class="bk">حَ + را + رَت</span><span class="bg">......</span><span class="bk">مَ + کان</span><span class="bg">......</span><span class="bk">خو + راک</span><span class="bg">......</span></div></div></div></div></div>
+<div data-atom class="blk sp-2"><div class="lbl">سبق کے اختتام پر بورڈ</div><figure class="dg" style="--fig-h:175px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 300.73" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="14.5" aria-label="توڑیں اور جوڑیں (صفحہ ۱۱۷)" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="520" height="300.73" fill="#FFFFFF"/><foreignObject x="12" y="0" width="496" height="49.3" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:17px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">توڑیں اور جوڑیں (صفحہ ۱۱۷)</div></foreignObject><g transform="translate(0,49.3)"><rect x="268" y="3" width="249" height="245.43" rx="6" fill="#FCFCFD" stroke="var(--navy, #0B2545)" stroke-width="1.6"/><foreignObject x="280" y="14" width="225" height="43.73" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">توڑیں</div></foreignObject><foreignObject x="280" y="66.72" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">آسمان: آ، س، م، ان</div></foreignObject><foreignObject x="280" y="111.15" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">زمین: ......</div></foreignObject><rect x="3" y="3" width="249" height="245.43" rx="6" fill="#FCFCFD" stroke="var(--amber, #F2A20C)" stroke-width="1.6"/><foreignObject x="15" y="14" width="225" height="43.73" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--amber, #F2A20C);font-weight:700;overflow:visible;white-space:normal">جوڑیں</div></foreignObject><foreignObject x="15" y="66.72" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">با + رش = بارش</div></foreignObject><foreignObject x="15" y="111.15" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">حَ + را + رَت = ......</div></foreignObject><foreignObject x="15" y="155.58" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">مَ + کان = ......</div></foreignObject><foreignObject x="15" y="200" width="225" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">خو + راک = ......</div></foreignObject></g></svg><figcaption>توڑیں اور جوڑیں: کتاب کے دو حصے، کتاب کی ترتیب میں۔</figcaption></figure></div>
 <div data-atom id="v9-open" class="bar s-i sp-4" data-sec="introduction">
     <span class="badge">۱</span><span class="nm">تعارف</span>
     <span class="mins">۴ منٹ</span></div>
@@ -1435,8 +1452,8 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom class="opn olast blk hook sp-0"><span class="dct">آغاز</span><div class="lbl">اس سوال سے آغاز کریں</div>
            <div class="q">کتاب کھولیں، صفحہ ۱۱۷۔ کل ہم نے یہاں پانچ نئے الفاظ سیکھے تھے۔ اب سبز خانے کے نیچے کی سطر پڑھ کر سنائیں: 'بچو! ہم الفاظ کو توڑیں گے اور دیکھیں گے کہ وہ کیسے بنے ہیں۔' تختے پر 'آسمان' لکھ کر پوچھیں: 'یہ لفظ کن کن ٹکڑوں سے بنا ہے؟ آج ہم الفاظ کو توڑیں گے بھی اور ٹکڑے جوڑ کر بنائیں گے بھی۔'</div>
            </div>
-<div data-atom class="blk sp-2"><div class="lbl g">کتاب میں · بلند آواز سے پڑھیں</div><ul class="kp"><li>کتاب (صفحہ ۱۱۷): “بچو! ہم الفاظ کو توڑیں گے اور دیکھیں گے کہ وہ کیسے بنے ہیں۔”</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>کتاب (صفحہ ۱۱۷): “بارش کو بنانے کے لیے ہمیں با اور رش کی آوازوں کو ملانا ہو گا۔”</li></ul></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۱۴ · چلیں گپ شپ کریں &middot; صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۲ از ۷</div></div>
+<div data-atom class="blk sp-2"><div class="lbl g">بلند آواز سے پڑھیں</div><ul class="kp"><li>کتاب (صفحہ ۱۱۷): “بچو! ہم الفاظ کو توڑیں گے اور دیکھیں گے کہ وہ کیسے بنے ہیں۔”</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>کتاب (صفحہ ۱۱۷): “بارش کو بنانے کے لیے ہمیں با اور رش کی آوازوں کو ملانا ہو گا۔”</li></ul></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۱۴ | چلیں گپ شپ کریں | صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۲ از ۷</div></div>
     </div></div>
 <div class="page" id="t3" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">ارکان سازی — الفاظ کو آوازوں میں توڑنا اور ارکان جوڑ کر الفاظ بنانا</span><span class="cc">&middot; جاری ہے</span></div><div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
@@ -1451,7 +1468,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">کچھ بچے سوچ سکتے ہیں کہ ٹکڑے کسی بھی ترتیب میں جوڑ دیں تو لفظ بن جائے گا، مگر 'رش با' کوئی لفظ نہیں؛ ٹکڑے ہمیشہ دائیں سے بائیں، کتاب کی ترتیب میں جوڑتے ہیں۔</span></div></div><div class="cfu"><span class="cl">یہ سوال پوچھیں</span>کھلا سوال: 'آسمان کو توڑا تو کتنے ٹکڑے بنے، اور پہلا ٹکڑا کون سا تھا؟' جواب: چار ٹکڑے (آ، س، م، ان)؛ پہلا ٹکڑا آ۔ اگر کوئی بچہ کہے 'دو ٹکڑے: آس، مان' تو کہیں: 'کتاب میں آسمان کو آ، س، م، ان میں توڑا ہے؛ ہر ٹکڑے پر انگلی رکھ کر میرے ساتھ گنیں۔'</div></div>
 <div data-atom class="blk sp-3"><div class="lbl g">عام غلطیاں اور آپ کا جوابی سوال</div><div class="grid3"><div class="mis">
       <div class="x"><span class="lbl">&#10007; طلبہ کیا کہتے یا لکھتے ہیں</span><p>آسمان کے دو ٹکڑے: آس، مان۔</p></div>
-      <div class="v"><span class="lbl">&#10003; آپ پوچھیں</span><p>کتاب میں کتنے ٹکڑے ہیں؟ آ، س، م، ان؛ ہر ایک پر انگلی رکھیں۔</p></div></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۱۴ · چلیں گپ شپ کریں &middot; صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۳ از ۷</div></div>
+      <div class="v"><span class="lbl">&#10003; آپ پوچھیں</span><p>کتاب میں کتنے ٹکڑے ہیں؟ آ، س، م، ان؛ ہر ایک پر انگلی رکھیں۔</p></div></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۱۴ | چلیں گپ شپ کریں | صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۳ از ۷</div></div>
     </div></div>
 <div class="page" id="t4" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">ارکان سازی — الفاظ کو آوازوں میں توڑنا اور ارکان جوڑ کر الفاظ بنانا</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-d cont" data-sec="development">
@@ -1459,8 +1476,8 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
       <div class="x"><span class="lbl">&#10007; طلبہ کیا کہتے یا لکھتے ہیں</span><p>رش با = بارش۔</p></div>
       <div class="v"><span class="lbl">&#10003; آپ پوچھیں</span><p>پہلے کون سا ٹکڑا آتا ہے؟ دائیں سے: با، پھر رش۔</p></div></div></div>
 <div data-atom class="grid3 sp-2"><div class="mis">
-      <div class="x"><span class="lbl">&#10007; طلبہ کیا کہتے یا لکھتے ہیں</span><p>اِم + کان = امکان۔</p></div>
-      <div class="v"><span class="lbl">&#10003; آپ پوچھیں</span><p>کتاب میں گھر کا معنی کیا تھا؟ مکان۔ م... کان... مکان۔</p></div></div></div>
+      <div class="x"><span class="lbl">&#10007; طلبہ کیا کہتے یا لکھتے ہیں</span><p>حَ + را + رَت = حرات۔</p></div>
+      <div class="v"><span class="lbl">&#10003; آپ پوچھیں</span><p>کتنے ٹکڑے ہیں؟ تین: حَ... را... رَت... حرارت۔</p></div></div></div>
 <div data-atom id="v9-we" class="bar s-we sp-4" data-sec="activity">
     <span class="badge">۳</span><span class="nm">مل کر کریں</span>
     <span class="mins">۱۳ منٹ</span></div>
@@ -1469,7 +1486,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اگر کوئی 'ز' اور 'م' کو ایک ٹکڑا کہے تو کہیں: 'آسمان کی طرح ایک ایک ٹکڑا الگ بولیں: ز... م...'</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">کتاب کی مشق ۲ (الف): تختے پر 'حَ، را، رَت' لکھیں۔ کہیں: 'اب جوڑیں: حَ... را... رَت...' (جماعت: حرارت۔) پوچھیں: 'حرارت کا معنی؟' (جماعت: گرمی۔)</span><div class="rp"><span class="wait"></span></div></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">کھلا سوال: 'حرارت میں کتنے ٹکڑے جوڑے، اور کس ترتیب میں؟' جواب: تین ٹکڑے، حَ پھر را پھر رَت۔ اگر کوئی 'را حَ رَت' کہے تو کہیں: 'دائیں سے بائیں چلیں، جیسے کتاب میں لکھا ہے۔'</span><div class="rp"><span class="wait"></span></div></div></div></div>
-<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اٹکنے والے بچے سے کہیں: 'پہلے ہر ٹکڑا الگ بولیں، پھر آہستہ آہستہ جوڑیں؛ میرے ساتھ بولیں۔' بولنا روکنے کے لیے: 'شاباش، اب سب خاموش؛ ہاتھ اوپر۔'</span></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۱۴ · چلیں گپ شپ کریں &middot; صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۴ از ۷</div></div>
+<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">اٹکنے والے بچے سے کہیں: 'پہلے ہر ٹکڑا الگ بولیں، پھر آہستہ آہستہ جوڑیں؛ میرے ساتھ بولیں۔' بولنا روکنے کے لیے: 'شاباش، اب سب خاموش؛ ہاتھ اوپر۔'</span></div></div></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۱۴ | چلیں گپ شپ کریں | صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۴ از ۷</div></div>
     </div></div>
 <div class="page" id="t5" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">ارکان سازی — الفاظ کو آوازوں میں توڑنا اور ارکان جوڑ کر الفاظ بنانا</span><span class="cc">&middot; جاری ہے</span></div><div data-atom id="v9-you" class="bar s-a sp-4" data-sec="activity">
@@ -1477,10 +1494,10 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
     <span class="mins">۱۳ منٹ</span></div>
 <div data-atom class="blk sp-2"><span class="mvt you">خود کریں</span><span class="dct">خود کام</span><div class="lbl g">کام کا آغاز کریں</div><ul class="kp"><li>کہیں: 'اب آپ کی باری۔ کاپی میں کتاب کی مشق ۲ کے باقی دو حصے لکھیں: ٹکڑے جوڑ کر پورا لفظ لکھیں۔ پھر دو نئے الفاظ توڑ کر ان کے ٹکڑے لکھیں۔'</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>پھر پانچ بچوں کو باری باری بلائیں؛ ہر بچہ ایک لفظ جوڑ کر یا توڑ کر جماعت کو سنائے۔ زبانی جانچ: (۱) ہر ٹکڑا الگ اور صاف؛ (۲) درست ترتیب؛ (۳) آخر میں پورا لفظ درست۔ کامیابی: پانچ میں سے چار بچے تینوں نکات پر پورے اتریں، ورنہ آسمان اور بارش کی مثال سب مل کر دوبارہ کریں۔</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>اگر بچہ 'اِم + کان' جوڑ کر 'امکان' کہے تو کہیں: 'کتاب کا جواب گھر والا لفظ ہے: مکان۔ م... کان... مکان۔'</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>کہیں: 'کتاب میں 'اِم' چھپا ہے؛ ہم 'مَ + کان' ملا کر مکان پڑھیں گے۔ مَ... کان... مکان۔'</li></ul></div>
 <div data-atom class="blk pr pc pc-a sp-2"><span class="mvt you">خود کریں</span><span class="dct">خود کام</span><span class="tag">انفرادی مشق</span>
           <div class="items"><div class="it"><div class="qr"><span class="n">۱.</span>
-            <span class="q">کتاب کی مشق ۲ (ب): اِم + کان کو جوڑ کر لکھیں۔</span>
+            <span class="q">کتاب کی مشق ۲ (ب): مَ + کان کو جوڑ کر لکھیں۔</span>
             
             </div>
             <div class="arow"><span class="al">جواب</span><span class="a">مکان۔</span></div></div></div></div>
@@ -1505,7 +1522,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
             </div>
             <div class="arow"><span class="al">جواب</span><span class="a">چاند۔</span></div></div></div></div>
 <div data-atom class="blk sp-3"><div class="lbl g">انفرادی فرق کے مطابق</div><div class="grid3"><div class="card"><span class="lbl">اگر بچے اٹک جائیں</span><p>تالی سے ٹکڑے: کمزور بچوں کے ساتھ ہر ٹکڑے پر ایک تالی بجائیں۔ معلم پہلے ٹکڑے بولیں، بچہ دہرائے، پھر جوڑ کر پورا لفظ بولے۔ لکھنے کی جگہ ٹکڑوں کے نیچے تالی کے نشان لگانے دیں۔</p></div></div></div>
-<div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">اگر جلد فارغ ہو جائیں</span><p>تیز بچوں سے کہیں: صفحہ ۱۱۷ کے نئے الفاظ میں سے 'بارش' اور 'خوراک' کو حروف میں توڑ کر کاپی میں لکھیں اور جماعت کو سنائیں۔ (بارش: ب، ا، ر، ش؛ خوراک: خ، و، ر، ا، ک)</p></div></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۱۴ · چلیں گپ شپ کریں &middot; صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۵ از ۷</div></div>
+<div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">اگر جلد فارغ ہو جائیں</span><p>تیز بچوں سے کہیں: صفحہ ۱۱۷ کے نئے الفاظ میں سے 'بارش' اور 'خوراک' کو حروف میں توڑ کر کاپی میں لکھیں اور جماعت کو سنائیں۔ (بارش: ب، ا، ر، ش؛ خوراک: خ، و، ر، ا، ک)</p></div></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۱۴ | چلیں گپ شپ کریں | صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۵ از ۷</div></div>
     </div></div>
 <div class="page" id="t6" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">ارکان سازی — الفاظ کو آوازوں میں توڑنا اور ارکان جوڑ کر الفاظ بنانا</span><span class="cc">&middot; جاری ہے</span></div><div data-atom id="v9-check" class="bar s-c sp-4" data-sec="conclusion">
@@ -1525,7 +1542,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
     <p class="offer">۱ اس سبق کی چالیس منٹ تک کی ریکارڈنگ بنائیے &larr; ۲ واٹس ایپ پر نیٹ کو بھیجیے — ⁦0320 6281951⁩ &larr; ۳ اسی دن جواب: کیا اچھا رہا، اور ایک بات جو آزمانی ہے</p></div>
 <div data-atom class="mats sp-4">
     <div class="cont">اگلے صفحات معاون مواد ہیں — یہ آپ کی تیاری کے لیے ہیں، کلاس میں پڑھ کر نہ سنائیں۔</div>
-  </div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۱۴ · چلیں گپ شپ کریں &middot; صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۶ از ۷</div></div>
+  </div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۱۴ | چلیں گپ شپ کریں | صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۶ از ۷</div></div>
     </div></div>
 <div class="page" id="s1" data-part="support"><div class="pad">
       <div data-atom class="p2head sp-0">
@@ -1539,7 +1556,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
       <p class="a">آسمان: آ، س، م، ان؛ با + رش = بارش۔</p></div></div>
 <div data-atom class="grid2 sp-2"><div class="card mk"><span class="lbl">گھر کا کام (۲)</span>
       <span class="refq">کاپی میں 'پانی' کو توڑ کر لکھیں۔</span>
-      <p class="a">پ، ا، ن، ی۔</p></div></div><div class="foot"><div class="fl">جماعت ۱ اردو &middot; باب ۱۴ · چلیں گپ شپ کریں &middot; صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۷ از ۷</div></div>
+      <p class="a">پ، ا، ن، ی۔</p></div></div><div class="foot"><div class="fl">جماعت ۱ اردو | باب ۱۴ | چلیں گپ شپ کریں | صفحات ⁦۱۱۷⁩</div><div class="fr">صفحہ ۷ از ۷</div></div>
     </div></div>
 </body>
 </html>

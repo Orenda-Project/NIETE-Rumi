@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1348,7 +1365,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     
   </div>
 <div data-atom class="rescard sp-2"><div class="rmat"><span class="lbl">To prepare</span><div class="mlist"><span class="mi">chalk</span><span class="mi">blackboard</span><span class="mi">grade 2 maths textbook pp.292-293</span><span class="mi">students' slates</span><span class="mi">20 bottle caps or small stones for pupils who need counters</span><span class="mi">wooden ruler for drawing bar-graph lines</span></div></div></div>
-<div data-atom class="rescard sp-1"><div class="vres"><span class="ico">&#128250;</span><span class="lbl">Video resource</span><a href="https://pub-0edccec5d5bd419782ba389c59faecac.r2.dev/videos/Grade3MathsShapesPictureGraphs.mp4">Picture Graphs</a><span class="vwhy">Reads and builds picture graphs where one symbol is one item - exactly this tally-and-pictograph day (G3 has no pictograph SLO).</span></div></div>
+<div data-atom class="rescard sp-1"><div class="vres"><span class="ico">&#128250;</span><span class="lbl">Video resource</span><a href="https://pub-0edccec5d5bd419782ba389c59faecac.r2.dev/videos/Grade3MathsShapesPictureGraphs.mp4">Picture Graphs</a><span class="vwhy">Reads and builds picture graphs. Today each cone stands for 2 ice creams, so stop the video before practice and point to the key.</span></div></div>
 <div data-atom class="rescard pc pc-a sp-1"><div class="rkw"><span class="ico">&#128273;</span><span class="lbl">Key words</span><div class="kwtab" style="grid-template-columns:minmax(min(45%, 140.51px), min(45%, 140.51px)) minmax(0, 1fr)"><div class="kr"><b>pictograph</b><span>a graph that uses small pictures or icons to show data</span></div></div></div></div>
 <div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 140.51px), min(45%, 140.51px)) minmax(0, 1fr)"><div class="kr"><b>key</b><span>the note that tells us how many real things each picture stands for</span></div></div></div></div>
 <div data-atom class="rescard pc pc-z sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 140.51px), min(45%, 140.51px)) minmax(0, 1fr)"><div class="kr"><b>bar graph</b><span>a graph that uses tall bars to show how much or how many</span></div></div></div></div>
@@ -1800,7 +1817,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="mins">13 min</span></div>
 <div data-atom class="blk pr pc pc-a sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><span class="tag">YOU DO · pupils work alone</span>
           <div class="items"><div class="it"><div class="qr"><span class="n">1.</span>
-            <span class="q">p.292 Q2: ‘Create a bar graph.’ Bunty 10, Babloo 8, Jojo 12, Pinky 6 points. Copy the grid with Number of Points up the side, 0 to 12 in twos, and draw the four bars. If a pupil stops Babloo's bar at 9, say: “Count up the side in twos: 2, 4, 6, 8.”</span>
+            <span class="q">p.292 Q2: ‘Create a bar graph.’ Bunty 10, Babloo 8, Jojo 12, Pinky 6 points. On the grid in your book (p.292), draw the four bars. If a pupil stops Babloo's bar at 9, say: “Count up the side in twos: 2, 4, 6, 8.”</span>
             
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">Bunty bar to 10, Babloo to 8, Jojo to 12, Pinky to 6. Each bar starts at 0.</span></div></div></div></div>
@@ -1827,7 +1844,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="badge">C</span><span class="nm">Check</span>
     <span class="mins">5 min</span></div>
 <div data-atom class="blk sp-2"><span class="dct">Exit</span><div class="lbl g">Remember</div>
-      <ul class="kp"><li>Read the key first: each cone stands for 2. Change pictures into real numbers, then add or take away. Mastery: 4 of 5 correct (the three You-do items and the exit item) before moving on.</li></ul></div>
+      <ul class="kp"><li>Read the key first: each cone stands for 2. Change pictures into real numbers, then add or take away. Mastery: all 4 correct (the three You-do items and the exit item) before moving on.</li></ul></div>
 <div data-atom class="blk exit sp-2"><div class="lbl">Exit ticket</div><div class="it"><span>1.</span><span>Teacher reads aloud: “You have done it if you read the key first and change pictures into real numbers before you add or take away.” Pupils show thumbs up, sideways or down: can I do it?<br>New item: a fruit picture graph key says each star stands for 2 mangoes. The Monday row has 4 stars and the Tuesday row has 3 stars. How many mangoes on each day? How many more on Monday? <span class="a">&rarr; Monday 4 × 2 = 8, Tuesday 3 × 2 = 6. 8 − 6 = 2 more on Monday. If a pupil says 1 more, say: “Change the stars into mangoes first.”</span></span></div></div>
 <div data-atom id="v9-hw" class="bar s-h sp-4" data-sec="homework">
     <span class="badge">H</span><span class="nm">Homework</span>

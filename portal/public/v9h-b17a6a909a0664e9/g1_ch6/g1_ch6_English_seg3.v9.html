@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1443,10 +1460,10 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-routine"><span class="rn">SHARE AND ASK · 3 minutes</span><ol class="rs"><li>Set up. Say: “Partner A, say: This is Pakistan's national ___. It is special because ___. Partner B, say: Thank you for sharing. Why do you like ___ best? Then swap.”</li><li>Run. Zainab and Ahmed show the class one turn first. Each partner chooses their own card topic, so the listener does not know the answer until it is said. Walk round and prompt any one-word answer with a quiet “Why?”</li><li>Repair. If a partner is stuck, say the whole frame aloud and let the child repeat it, changing only the last word.</li><li>Stop. Say: “Stop. Pencils down, eyes on me.”</li><li>Can-do. Say: “Now you can say: I can share something special about Pakistan and ask my partner why.”</li></ol></div></div></div>
 <div data-atom id="v9-you" class="bar s-a sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">You Do</span>
-    <span class="mins">13 min</span></div>
+    <span class="mins">11 min</span></div>
 <div data-atom class="blk sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><div class="lbl g">Set the task going</div><ul class="kp"><li>Groups of four, like the two circles pictured on p.72.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Minutes 1-5: each group picks ONE of the five teacher-made paper cards and runs p.72 Activity 1 — discuss using the page's two helping questions, then every child in the group says both frame sentences about the card's topic.</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Minutes 6-9: p.74 Activity 3 — in pairs inside the group, children decide what Pinky should say and what Jojo should do about the litter, rehearse it, and two pairs act it out for the class.</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Minutes 6-11: p.74 Activity 3 — in pairs inside the group, children decide what Pinky should say and what Jojo should do about the litter, rehearse it, and two pairs act it out for the class.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Teacher circulates with the frames, listening for 'th' and 'w/v' and prompting 'Why?'</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Say: “Sit in your circle of four, knees almost touching, like the children on the mat on page 72.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>One child holds your group's card up so everyone can see it.</li></ul></div>
@@ -1479,7 +1496,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="badge">A</span><span class="nm">You Do &middot; continued</span></div><div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">If they finish early</span><p>A harder instance of the same speaking SLO: the child gives a THREE-sentence share — frame 1, frame 2, and a new third sentence 'And also ___' with a second reason — then asks their own why-question to the next speaker in the circle, keeping the round going without the teacher.</p></div></div>
 <div data-atom id="v9-check" class="bar s-c sp-4" data-sec="conclusion">
     <span class="badge">C</span><span class="nm">Check</span>
-    <span class="mins">1 min</span></div>
+    <span class="mins">3 min</span></div>
 <div data-atom class="blk exit sp-2"><div class="lbl">Exit ticket</div><div class="it"><span>1.</span><span>Before you speak: thumbs up if you think you will get it right, thumbs down if you are not sure.<br>New partner, new place — not your house, not the cards, not Pinky's street: choose ONE thing in OUR school that you think is special (anything you can point to from where you sit or see every day).<br>Tell your partner both frames about it: 'This is ___. It is special because ___.'<br>Before collecting, read the success criteria aloud: “You are right if you name a real thing in our school AND give your own because, in both frames, clearly enough for your partner to say it back.” <span class="a">&rarr; Correct if the student says both frame sentences in English — names a real thing in the school AND gives their own because-reason — clearly enough that the partner can repeat the share back.</span></span></div></div>
 <div data-atom id="v9-hw" class="bar s-h sp-4" data-sec="homework">
     <span class="badge">H</span><span class="nm">Homework</span>
