@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1344,7 +1361,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="band two sp-2"><div class="jrn"><span class="lbl">Journey so far</span><div class="t">Grammar Playground: Pronouns, Possession &amp; Past Tense</div></div><div class="up"><span class="lbl">Coming up</span><div class="t">Connect and Create: My Dream-Town Mini-Essay</div></div></div>
 <div data-atom class="slo sp-2">
     <div class="lbl">Learning outcome &middot; E-02-WR-14</div>
-    <p>A past-simple verb tells us an action already finished - most add -ed (help-&gt;helped, play-&gt;played, share-&gt;shared).</p>
+    <p>A past-simple verb tells us an action already finished - most add -ed (help-&gt;helped, play-&gt;played); a verb that ends in e adds only -d (share-&gt;shared).</p>
     
   </div>
 <div data-atom class="rescard sp-2"><div class="rmat"><span class="lbl">To prepare</span><div class="mlist"><span class="mi">chalk</span><span class="mi">board</span><span class="mi">textbook pp.105-106</span><span class="mi">notebook</span></div></div></div>
@@ -1358,7 +1375,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
         <div class="bb"><span class="bk">yesterday</span><span class="bg">already finished</span></div></div></div></div></div>
 <div data-atom class="blk board pc pc-m sp-0"><div class="bd"><div class="bp"><span class="bn">2</span>
         <div>
-        <div class="bb"><span class="bk">share</span><span class="bg">?</span></div></div></div></div></div>
+        <div class="bb"><span class="bk">share</span><span class="bg">+ d → shared</span></div></div></div></div></div>
 <div data-atom class="blk board pc pc-m sp-0"><div class="bd"><div class="bp"><span class="bn">3</span>
         <div>
         <div class="bb"><span class="bk">help</span><span class="bg">?</span></div></div></div></div></div>
@@ -1370,12 +1387,12 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
         <div class="bb"><span class="bk">pick</span><span class="bg">?</span></div></div></div></div></div><div class="foot"><div class="fl">Grade 2 English &middot; Ch.8 · Dream Town Builders &middot; pp. 105</div><div class="fr">page 1 of 4</div></div>
     </div></div>
 <div class="page" id="t2" data-part="teach"><div class="pad">
-      <div class="contstrip"><span class="ct">Imagination Canvas: My Friendly Diary</span><span class="cc">&middot; continued</span></div><div data-atom class="blk sp-2"><div class="lbl">The board at the end of the lesson</div><figure class="dg" style="--fig-h:85px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 130.9" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="13" aria-label="PAST SIMPLE RULE" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="520" height="130.9" fill="#FFFFFF"/><text x="260" y="15.3" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">PAST SIMPLE RULE</text><text x="260" y="121.45" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="var(--mut, #6D6D6D)">The action already happened yesterday, so we add -ed: help becomes helped.</text><g transform="translate(0,31.45)"><line x1="175.5" y1="34.38" x2="193.85" y2="34.38" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="201.5,34.38 192.5,37.38 192.5,31.38" fill="var(--navy, #0B2545)"/><line x1="301.5" y1="34.38" x2="319.85" y2="34.38" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="327.5,34.38 318.5,37.38 318.5,31.38" fill="var(--navy, #0B2545)"/><rect x="79.5" y="4" width="92" height="60.75" rx="7" fill="#FFFFFF" stroke="var(--navy, #0B2545)" stroke-width="1.7"/><text x="125.5" y="24.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">verb</text><text x="125.5" y="48.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">help</text><rect x="205.5" y="4" width="92" height="60.75" rx="7" fill="#FFFFFF" stroke="var(--amber, #F2A20C)" stroke-width="1.7"/><text x="251.5" y="24.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--amber, #F2A20C)">add -ed</text><text x="251.5" y="48.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">+ed</text><rect x="331.5" y="4" width="109" height="60.75" rx="7" fill="#FFFFFF" stroke="var(--leaf, #1F7A4D)" stroke-width="1.7"/><text x="386" y="24.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--leaf, #1F7A4D)">past simple</text><text x="386" y="48.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">helped</text></g></svg></figure></div>
+      <div class="contstrip"><span class="ct">Imagination Canvas: My Friendly Diary</span><span class="cc">&middot; continued</span></div><div data-atom class="blk sp-2"><div class="lbl">The board at the end of the lesson</div><figure class="dg" style="--fig-h:97px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 148.45" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="13" aria-label="PAST SIMPLE RULE" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="520" height="148.45" fill="#FFFFFF"/><text x="260" y="15.3" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">PAST SIMPLE RULE</text><text x="260" y="121.45" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="var(--mut, #6D6D6D)">The action already happened yesterday, so we add -ed: help becomes helped.</text><text x="260" y="139" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="var(--mut, #6D6D6D)">Share ends in e, so add only -d: shared.</text><g transform="translate(0,31.45)"><line x1="175.5" y1="34.38" x2="193.85" y2="34.38" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="201.5,34.38 192.5,37.38 192.5,31.38" fill="var(--navy, #0B2545)"/><line x1="301.5" y1="34.38" x2="319.85" y2="34.38" fill="none" stroke="var(--navy, #0B2545)" stroke-width="1.8" stroke-linecap="round"/><polygon points="327.5,34.38 318.5,37.38 318.5,31.38" fill="var(--navy, #0B2545)"/><rect x="79.5" y="4" width="92" height="60.75" rx="7" fill="#FFFFFF" stroke="var(--navy, #0B2545)" stroke-width="1.7"/><text x="125.5" y="24.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">verb</text><text x="125.5" y="48.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">help</text><rect x="205.5" y="4" width="92" height="60.75" rx="7" fill="#FFFFFF" stroke="var(--amber, #F2A20C)" stroke-width="1.7"/><text x="251.5" y="24.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--amber, #F2A20C)">add -ed</text><text x="251.5" y="48.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">+ed</text><rect x="331.5" y="4" width="109" height="60.75" rx="7" fill="#FFFFFF" stroke="var(--leaf, #1F7A4D)" stroke-width="1.7"/><text x="386" y="24.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--leaf, #1F7A4D)">past simple</text><text x="386" y="48.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">helped</text></g></svg></figure></div>
 <div data-atom id="v9-open" class="bar s-i sp-4" data-sec="introduction">
     <span class="badge">I</span><span class="nm">Opening</span>
     <span class="mins">4 min</span></div>
 <div data-atom class="opn ofirst blk wu sp-2"><div class="lbl g">Warm-up</div><div class="it"><span class="n">1.</span>
-        <span class="q">She gave her pencil to him.</span>
+        <span class="q">Say it for yesterday: 'I help my mother.' → 'I helped my mother.'</span>
         <span class="kind">scaffold for today</span></div></div>
 <div data-atom class="opn olast blk hook sp-0"><div class="lbl">Open with this question</div>
            <div class="q">Pinky says: 'Yesterday, I shared my colour pencils with Ali.' Listen carefully — does she say 'share' or 'shared'? Something changed at the end of the word! With your partner, guess: if 'help' happened yesterday, what would the word become? Write your guess now — we will check it in a minute.</div>
@@ -1388,7 +1405,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Teacher tells and writes her OWN diary sentence on the board, line by line, circling every -ed ending as she writes it.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Yesterday, I helped Ahmad carry his heavy bag to class.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">He said thank you, and I felt proud.</span></div></div></div>
-<div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Listen to 'helped' - that little -ed tells us it already happened.</span></div></div><div class="cfu"><span class="cl">Ask this</span>Ask the child to name and explain her OWN past-simple verb inside her own true sentence, not only whether the sentence is grammatically complete - this shows whether she understands WHY the -ed ending belongs there.</div></div>
+<div data-atom class="blk exq pc pc-z sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Listen to 'helped' - that little -ed tells us it already happened. Share ends in e, so it adds only -d: shared.</span></div></div><div class="cfu"><span class="cl">Ask this</span>Ask the child to name and explain her OWN past-simple verb inside her own true sentence, not only whether the sentence is grammatically complete - this shows whether she understands WHY the -ed ending belongs there.</div></div>
 <figure data-atom class="dg sp-3" style="--fig-h:228px"><div class="ftop">
           <span class="ftag">Comparison</span>
           
@@ -1410,7 +1427,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="badge">A</span><span class="nm">You Do</span>
     <span class="mins">12 min</span></div>
 <div data-atom class="blk sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><div class="lbl g">Set the task going</div><ul class="kp"><li>Each child writes their OWN 3-4 sentence diary entry (Activity 1, p.105) about a real kind act they did yesterday, using at least one past-simple verb.</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>As a bonus, confident finishers also complete Activity 2's sentence frames (p.106).</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Everyone then says Activity 2's three sentences (p.106) aloud with a partner.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Say: “Think of one true kind thing YOU did yesterday. Start with 'Yesterday, I...' and use the -ed ending.”</li></ul></div>
 <div data-atom class="blk pr pc pc-a sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><span class="tag">YOU DO · pupils work alone</span>
           <div class="items"><div class="it"><div class="qr"><span class="n">1.</span>
@@ -1422,7 +1439,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div class="page" id="t4" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">Imagination Canvas: My Friendly Diary</span><span class="cc">&middot; continued</span></div><div class="bar s-a cont" data-sec="activity">
     <span class="badge">A</span><span class="nm">You Do &middot; continued</span></div><div data-atom class="blk pr pc pc-z sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">2.</span>
-            <span class="q">BONUS (Activity 2, p.106): 1. One friendly thing I can do is ____. 2. It's good to do this because ____. 3. I feel ____ when I help others.</span>
+            <span class="q">EVERYONE, ALOUD WITH A PARTNER (Activity 2, p.106): 1. One friendly thing I can do is ____. 2. It's good to do this because ____. 3. I feel ____ when I help others.</span>
             
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">Model (book's own example, present/future intention, not past-simple): 'One friendly thing I can do is pick up a toy someone dropped. It's good to do this because then no one will trip on it. I feel happy when I help others.'</span></div></div></div></div>
@@ -1436,7 +1453,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="badge">H</span><span class="nm">Homework</span>
     </div>
 <div data-atom class="blk sp-2"><div class="lbl g">Homework</div>
-      <ul class="kp"><li>p.106 KIND ACT box: draw AND write about one more kind act you did, starting with 'Yesterday, I ___' and using the -ed ending.</li></ul></div>
+      <ul class="kp"><li>p.106 KIND ACT box: draw one kind thing you can do, then finish the three p.106 sentences in your copy.</li></ul></div>
 <div data-atom class="coach sp-4"><div class="lbl">Coaching corner</div>
     <p class="ask"><span class="lbl">Ask yourself</span>Notice which children could SAY the past-tense form correctly but forgot the -ed ending when WRITING it - that is a spelling/encoding gap, not a grammar gap, and needs more dictation practice, not more grammar explanation.</p>
     <p class="offer">1 Record up to 40 minutes of this lesson &rarr; 2 Send it to NIETE on WhatsApp — ⁦0320 6281951⁩ &rarr; 3 Same-day tips back: what worked, and one thing to try</p></div><div class="foot"><div class="fl">Grade 2 English &middot; Ch.8 · Dream Town Builders &middot; pp. 105</div><div class="fr">page 4 of 4</div></div>

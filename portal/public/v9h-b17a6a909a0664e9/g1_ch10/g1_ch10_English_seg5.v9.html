@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1382,12 +1399,12 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
     <span class="badge">D</span><span class="nm">Explanation</span>
     <span class="mins">6 min</span><span class="mv">I Do</span></div>
-<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Use the page 133 orange dashed example box and model sound-to-blend-to-spelling with fac becoming face and fin becoming fine.</span></div></div></div><div class="foot"><div class="fl">Grade 1 English &middot; Ch.10 · Pinky's Garden of Wonders! &middot; pp. 133</div><div class="fr">page 2 of 6</div></div>
+<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Use the page 133 orange dashed example box and model sound-to-blend-to-spelling with fac becoming face and fin becoming fine.</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Point to the final E and circle it on the board.</span></div></div></div><div class="foot"><div class="fl">Grade 1 English &middot; Ch.10 · Pinky's Garden of Wonders! &middot; pp. 133</div><div class="fr">page 2 of 6</div></div>
     </div></div>
 <div class="page" id="t3" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">The Magical Silent 'e' (a_e, e_e, i_e, o_e, u_e)</span><span class="cc">&middot; continued</span></div><div class="bar s-d cont" data-sec="development">
-    <span class="badge">D</span><span class="nm">Explanation &middot; continued</span><span class="mv">I Do</span></div><div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Point to the final E and circle it on the board.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Read the exact page statement about E at the end of words.</span></div></div></div>
+    <span class="badge">D</span><span class="nm">Explanation &middot; continued</span><span class="mv">I Do</span></div><div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Read the exact page statement about E at the end of words.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I will look carefully at the page example: fac becomes face.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">First I read fac.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Now I add E at the end: face.</span></div></div></div>
@@ -1395,7 +1412,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Pinky tells us, 'When this E is at the end of some words, it doesn't make a sound.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Instead, it gives voice to the vowel in the word.'</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I will do the next one: fin becomes fine.</span></div></div></div>
-<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I see the final E in fine, so I read fine.</span></div></div></div>
+<div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I see the final E in fine, so I read fine. The E is quiet. It makes i say its name, the sound in 'like': fine.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Teacher writes 'pet' on the board and adds a final E to make 'Pete', filling in the one pattern page 133's examples don't show: e_e.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">We have seen a_e, i_e, o_e, and u_e today.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">There is one more: e_e!</span></div></div></div>
@@ -1414,7 +1431,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="blk exq pc pc-m sp-0"><ol start="8" style="margin-top:0"><li>Step 1: Read fin.</li></ol></div>
 <div data-atom class="blk exq pc pc-m sp-0"><ol start="9" style="margin-top:0"><li>Step 2: Put E at the end: fin + e = fine.</li></ol></div>
 <div data-atom class="blk exq pc pc-m sp-0"><ol start="10" style="margin-top:0"><li>Step 3: Circle the final e in fine.</li></ol></div>
-<div data-atom class="blk exq pc pc-z sp-0"><ol start="11" style="margin-top:0"><li>Step 4: Read fine.</li></ol><div class="cfu"><span class="cl">Ask this</span><ul class="kp"><li>Listen for students to identify the observable spelling change: a final E is added.</li><li>Check that they can read the page pairs and write the completed textbook answers hate, note, pipe, and tube.</li></ul></div></div><div class="foot"><div class="fl">Grade 1 English &middot; Ch.10 · Pinky's Garden of Wonders! &middot; pp. 133</div><div class="fr">page 3 of 6</div></div>
+<div data-atom class="blk exq pc pc-z sp-0"><ol start="11" style="margin-top:0"><li>Step 4: Read fine.</li></ol><div class="cfu"><span class="cl">Ask this</span><ul class="kp"><li>Listen for students to identify the observable spelling change: a final E is added.</li><li>Check that they can read the p.133 pairs (fac/face, fin/fine, hop/hope, cub/cube) and write hat → hate, not → note, pip → pipe, tub → tube.</li></ul></div></div><div class="foot"><div class="fl">Grade 1 English &middot; Ch.10 · Pinky's Garden of Wonders! &middot; pp. 133</div><div class="fr">page 3 of 6</div></div>
     </div></div>
 <div class="page" id="t4" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">The Magical Silent 'e' (a_e, e_e, i_e, o_e, u_e)</span><span class="cc">&middot; continued</span></div><div data-atom id="v9-we" class="bar s-we sp-4" data-sec="activity">
@@ -1443,18 +1460,18 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
       <div class="contstrip"><span class="ct">The Magical Silent 'e' (a_e, e_e, i_e, o_e, u_e)</span><span class="cc">&middot; continued</span></div><div data-atom id="v9-you" class="bar s-a sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">You Do</span>
     <span class="mins">9 min</span></div>
-<div data-atom class="blk sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><div class="lbl g">Set the task going</div><ul class="kp"><li>Students complete the remaining two actual textbook exercise items independently on slates: pip and tub.</li></ul></div>
+<div data-atom class="blk sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><div class="lbl g">Set the task going</div><ul class="kp"><li>Students complete the last two p.133 items alone on slates: pip ___ → pipe, tub ___ → tube.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>They then do a low-stakes, self-referenced two-minute fluency drill by reading the page word pairs once, then reading them again and noticing whether the second reading feels easier.</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Students encode the changed words from teacher dictation rather than copying.</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Students encode two new magic-E words (cape, kite) from teacher dictation rather than copying.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Say: "On your slate, complete the two page 133 words: pip and tub.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Add magic E at the end and write each changed word.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Then read your own pairs softly: pip, pipe; tub, tube.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>This is not a race.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Read each pair once, then read it again.</li></ul></div>
 <div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Notice your own second reading.</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Now listen and write, without looking: pipe.</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Listen and write: tube.</li></ul></div>
-<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Check your writing against page 133 after you finish."</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Now listen and write a new word: cape.</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Listen and write: kite.</li></ul></div>
+<div data-atom class="blk sp-0"><ul class="kp" style="margin-top:0"><li>Check with me: cape, kite. Is the E at the end?"</li></ul></div>
 <div data-atom class="blk pr pc pc-a sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><span class="tag">YOU DO · pupils work alone</span>
           <div class="items"><div class="it"><div class="qr"><span class="n">1.</span>
             <span class="q">Textbook p.133: Change hat with the magic E.</span>
@@ -1491,7 +1508,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="blk sp-2"><div class="lbl g">Homework</div>
       <ul class="kp"><li>Read the four completed textbook p.133 changes aloud to a family member: hate, note, pipe, tube. Point to the final E in each word.</li></ul></div>
 <div data-atom class="coach sp-4"><div class="lbl">Coaching corner</div>
-    <p class="ask"><span class="lbl">Ask yourself</span>After the lesson, note which students could point to the final E, read both forms of a page word pair, and encode pipe and tube from dictation.<br>Reteach with cover-and-uncover if students add E but cannot identify it at the end.</p>
+    <p class="ask"><span class="lbl">Ask yourself</span>After the lesson, note which students could point to the final E, read both forms of a page word pair, and encode cape and kite from dictation.<br>Reteach with cover-and-uncover if students add E but cannot identify it at the end.</p>
     <p class="offer">1 Record up to 40 minutes of this lesson &rarr; 2 Send it to NIETE on WhatsApp — ⁦0320 6281951⁩ &rarr; 3 Same-day tips back: what worked, and one thing to try</p></div><div class="foot"><div class="fl">Grade 1 English &middot; Ch.10 · Pinky's Garden of Wonders! &middot; pp. 133</div><div class="fr">page 6 of 6</div></div>
     </div></div>
 
