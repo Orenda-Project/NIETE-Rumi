@@ -1828,14 +1828,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     And if I move or cancel the visit meanwhile, the old notice is not sent
 
   # Unit: bot/tests/observe/bd-ehz254-42-outage-retry.test.js
-  @e2e @config-gated @unit-only @negative @P2 @OBS166
-  Scenario: A report link WhatsApp could not take during an outage is sent on a later sweep
+  # UPDATED 2026-12-22 (bd-kbo9h0.31.41.5): driven on the mock lane. Two app debriefs are seeded; the mock Graph API answers
+  # the first report link with Meta's 14 Dec outage (HTTP 500, #131000) and the second with a plain refusal (HTTP 400).
+  # The 10/30/90-minute tries wait on a clock this lane cannot move: bot/tests/observe/bd-ehz254-42-outage-retry.test.js.
+  @e2e @config-gated @data @negative @P2 @OBS166
+  Scenario: A report link WhatsApp could not take during an outage is given back for a later try; a plain refusal is not
     Given the NIETE bot chat is open on a coach account with coach reports in the app on
-    And I recorded a debrief in the app and have not opened its report
-    And WhatsApp answers the report link with an outage error
-    When the report sweep runs 10 minutes after the report is ready
-    Then the link is tried again 10, 30 and 90 minutes later until it goes, and only once it goes
-    And a plain refusal from WhatsApp is not tried again
+    And I recorded two debriefs in the app more than 10 minutes ago and have not opened their reports
+    And WhatsApp answers the first report link with an outage error and the second with a plain refusal
+    When the report sweep sends their links
+    Then the first report is saved as not yet messaged, so its link is tried again later
+    And the second report stays saved as messaged and is not tried again
+    And no report link reaches my chat while WhatsApp refuses them
 
   # Queue #498 (phase 2 of #423, bd-2uujx8): Rifat's ten debrief behaviours, behind app_settings.debrief_judge_v10 (off = today's eight).
   # @unit-only: the judge is a model call on a live transcript and the report is a portal page; proved where they live.

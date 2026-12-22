@@ -796,6 +796,9 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   if (want('COA144')) rec('COA144', "The coach's debrief and her own feedback never reach the teacher's portal", 'BLOCKED', { reason: NO_PORTAL }, 0);
   if (want('COA145')) rec('COA145', "The chapter's close-out lessons are named for what they are in the lesson list", 'BLOCKED',
       { reason: '@draft: not promoted to the lane; needs a recording whose lesson list reaches a chapter\'s segment 990/995 lessons. Unit: bot/tests/unit/lp-selection-format-segment-label.test.js' }, 0);
+
+  // ── bd-kbo9h0.31.41.6: COA149, the DC prompt store's seed on the run's own database (../niete_dc_prompt_store.cjs) ──
+  if (want('COA149')) await require('../niete_dc_prompt_store.cjs')({ rec, want, sleep });
 };
 
 /** COA142 (bd-q8wt5e.6.3) — two photos sent together on the photo step: each is kept, and ONE prompt counts both
