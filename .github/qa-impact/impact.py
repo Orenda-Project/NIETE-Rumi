@@ -17,7 +17,10 @@ It answers three questions, deterministically, and stops:
      carry an explicit `Spec-Sync: <feature>=none-needed (<why>)` trailer?
   3. WAS AN E2E RUN RECORDED?                   did the range append rows for
      those features to .claude/qa/ledgers/runs.jsonl (the durable proof the
-     runner writes)?
+     runner writes)? Or a row in .claude/qa/ledgers/none-needed.jsonl — the
+     per-feature reason `e2e-autorun.sh --declare` commits (bd-9157r.13.11).
+     That record answers questions 2 and 3; a `Spec-Sync:` trailer alone
+     answers only question 2, so a blanket excuse no longer clears the E2E.
 
 What it deliberately does NOT do: author a scenario (an agent following
 .claude/skills/gherkin-spec-sync does, because it is a judgement) or drive
@@ -182,8 +185,8 @@ def _row_key(row):
     return (row.get("run_id"), row.get("feature"), row.get("ts"), row.get("surface"))
 
 
-def _ledger_rows_in_range(repo, rng):
-    """The runs.jsonl rows that belong to this range, oldest first.
+def _ledger_rows_in_range(repo, rng, name="runs.jsonl"):
+    """The rows of ledger `name` (runs.jsonl, none-needed.jsonl) that belong to this range, oldest first.
     repo mode      the ledger is tracked in the bot repo → the rows ADDED by the range (`git diff rng -- runs.jsonl`).
                    A '+' row whose run also sits on a '-' line of the same diff is that row rewritten in place
                    (bd-5gyspy.3 masked phones and paths across the whole file), not a new run, so it is never proof.
@@ -196,7 +199,7 @@ def _ledger_rows_in_range(repo, rng):
     rows = []
     if m is not None and m.workspace_mode:
         shas = set(_git(repo, "rev-list", rng).stdout.split())
-        path = os.path.join(m.ledgers_abs, "runs.jsonl")
+        path = os.path.join(m.ledgers_abs, name)
         if os.path.isfile(path):
             for line in open(path, encoding="utf-8"):
                 line = line.strip()
@@ -209,7 +212,7 @@ def _ledger_rows_in_range(repo, rng):
                 if isinstance(row, dict) and (row.get("commit_sha") or "") in shas:
                     rows.append(row)
         return rows
-    r = _git(repo, "diff", rng, "--", LEDGER)
+    r = _git(repo, "diff", rng, "--", os.path.join(os.path.dirname(LEDGER), name))
     added, removed = [], set()
     for line in r.stdout.splitlines():
         if line.startswith(("+++", "---")) or line[:1] not in ("+", "-"):
@@ -225,6 +228,28 @@ def _ledger_rows_in_range(repo, rng):
         else:
             added.append(row)
     return [row for row in added if _row_key(row) not in removed]
+
+
+NN_MIN_REASON = 30   # the --declare minimum (hooks/e2e-autorun.sh E2E_DECLARE_MIN_REASON)
+
+
+def none_needed_records(repo, rng):
+    """{feature: reason} from .claude/qa/ledgers/none-needed.jsonl rows in the range — what `--declare` commits
+    (bd-9157r.13.11). The same bar the declare enforces, so a hand-written row cannot do what the CLI refuses: one
+    named feature per row, a reason of at least NN_MIN_REASON characters, and never the same reason as another
+    feature's (case and spacing ignored) — a shared reason disqualifies every feature that shares it."""
+    out, by_reason = {}, {}
+    for row in _ledger_rows_in_range(repo, rng, "none-needed.jsonl"):
+        if not isinstance(row, dict):
+            continue
+        f = str(row.get("feature") or "").strip()
+        why = " ".join(str(row.get("reason") or "").split())
+        if not re.match(r"^[A-Za-z0-9_-]+$", f) or len(why) < NN_MIN_REASON:
+            continue
+        out[f] = why
+        by_reason.setdefault(why.lower(), set()).add(f)
+    shared = {f for fs in by_reason.values() if len(fs) > 1 for f in fs}
+    return {f: w for f, w in out.items() if f not in shared}
 
 
 def ledger_rows_added(repo, rng):
@@ -338,6 +363,7 @@ def _analyse(repo, base, head, pr_body="", target_branch=""):
     seld = sel.to_dict()
     brief = ss.build_brief(seld, os.path.join(repo, _M["spec_dir"]), lambda p: "", repo=repo, rev_range=rng)
     tr = trailers(repo, rng, pr_body)
+    nn = none_needed_records(repo, rng)
     proof = ledger_rows_added(repo, rng)
     regr = ledger_regression(repo, rng)
     why = ledger_reasons(repo, rng)
@@ -359,15 +385,18 @@ def _analyse(repo, base, head, pr_body="", target_branch=""):
             status = "synced"
         elif name in tr or "*" in tr:
             status, reason = "none-needed", tr.get(name) or tr.get("*")
+        elif name in nn:
+            status, reason = "none-needed", nn[name]
         else:
             status = "stale"
         res["per_feature"][name] = {
             "only_shared": f["only_shared"], "spec_changed": spec_changed, "action": f["action"],
             "scenario_count": f["scenario_count"], "spec_status": status, "spec_reason": reason,
             "changed_files": [c["path"] for c in f["changed_files"]],
-            # a Spec-Sync none-needed declaration answers the E2E column too (bd-481a2c): no run is asked for.
-            "e2e_proof": proof.get(name, "not-needed" if status == "none-needed" else "missing"),
-            "e2e_reason": why.get(name, "") if name in proof else "",
+            # Only a committed none-needed RECORD answers the E2E column (bd-9157r.13.11, replacing bd-481a2c's
+            # "a Spec-Sync declaration answers it too"): one feature, its own reason, in this PR's commits.
+            "e2e_proof": proof.get(name, "not-needed" if name in nn else "missing"),
+            "e2e_reason": why.get(name, "") if name in proof else nn.get(name, ""),
             "regression": regr.get(name),
         }
     # The web lane (bd-hnhlgn.9): portal features, reported beside the WhatsApp ones. Never gates the spec check —
@@ -390,6 +419,8 @@ def _analyse(repo, base, head, pr_body="", target_branch=""):
             spec_status = "synced"
         elif name in tr or "*" in tr:
             spec_status, spec_reason = "none-needed", tr.get(name) or tr.get("*")
+        elif name in nn:
+            spec_status, spec_reason = "none-needed", nn[name]
         else:
             spec_status = "stale"
         res["web_per_feature"][name] = {
@@ -398,7 +429,8 @@ def _analyse(repo, base, head, pr_body="", target_branch=""):
             "spec": spec_rel, "spec_changed": spec_rel in paths,
             "scenario_count": _web_scenario_count(repo, name),
             "e2e_proof": (row.get("status") or "recorded") if row else (
-                "not-needed" if spec_status == "none-needed" else "missing"),
+                "not-needed" if name in nn else "missing"),
+            "e2e_reason": "" if row else nn.get(name, ""),
             "passed": summ.get("passed"), "total": summ.get("total"),
         }
     _missing_reasons(repo, rng, res)
@@ -441,14 +473,25 @@ def _missing_reasons(repo, rng, res):
     except Exception:  # noqa: BLE001
         mock_set = None
     for n in missing:
+        if res["per_feature"][n].get("spec_status") == "none-needed":
+            res["per_feature"][n]["e2e_reason"] = _NO_RECORD % n
+            continue
         if mock_set is not None and n not in mock_set:
             why = "not on the mock lane (no `@mock-lane` driver), so no run can record it"
         else:
             why = hook_notes.why_no_run(by_commit, n)
         res["per_feature"][n]["e2e_reason"] = why
     for n in web_missing:   # the portal lane has no @mock-lane marker; its reason is the notes' alone
+        if res["web_per_feature"][n].get("spec_status") == "none-needed":
+            res["web_per_feature"][n]["e2e_reason"] = _NO_RECORD % n
+            continue
         res["web_per_feature"][n]["e2e_reason"] = hook_notes.why_no_run(by_commit, n)
     res["hook_notes"] = {"commits": len(commits), "with_notes": sum(1 for c in commits if by_commit.get(c))}
+
+
+_NO_RECORD = ("no new scenarios declared, but no E2E none-needed record for %s is in this PR: drive the run, or "
+              "`e2e-autorun.sh --declare --session <id> '<feature>=none-needed (<its own why>)'` and push the commit "
+              "it makes (a Spec-Sync line alone no longer answers this column)")
 
 
 def _proof_verdict(feats):
