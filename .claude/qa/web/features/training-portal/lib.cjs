@@ -3,6 +3,7 @@
 // be read stale), the run's own bot modules (to check what the WhatsApp side draws from the same row), a 360 px phone,
 // and DOM measures.
 'use strict';
+const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const L = require('../web-quiz-child-page/lib.cjs');
@@ -44,10 +45,20 @@ async function payload(page, ctx, code) {
 }
 const find = (qz, start) => qz.questions.find((x) => x.text.startsWith(start));
 
-// The run's own bot module (its detached worktree <run>/src): the same code the WhatsApp side runs.
+// The run's own bot module (its detached worktree <run>/src): the same code the WhatsApp side runs. A module that requires
+// config/supabase (quiz-forward.js) aborts the whole runner (exit 78) without SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY, so
+// the runner is given the run's own local database first, from <run>/portal/.env (dev-portal.sh writes both there).
 function botModule(ctx, rel) {
   expect(ctx.runDir, 'no run dir on ctx (WEB_RUN_DIR)');
   if (!process.env.INTERNAL_API_KEY && ctx.internalKey) process.env.INTERNAL_API_KEY = ctx.internalKey;
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    let env = '';
+    try { env = fs.readFileSync(path.join(ctx.runDir, 'portal', '.env'), 'utf8'); } catch (_) { /* no portal env: the require reports it */ }
+    for (const k of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) {
+      const v = (new RegExp('^' + k + '=(.*)$', 'm').exec(env) || [])[1];
+      if (!process.env[k] && v) process.env[k] = v.trim().replace(/^["']|["']$/g, '');
+    }
+  }
   return require(path.join(ctx.runDir, 'src', 'bot', rel));
 }
 
