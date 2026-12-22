@@ -1329,6 +1329,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset -8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 
 /* ── mixed-script prose under RTL (the 2026-09 audit, class D3) ──────────────
    Each prose run follows ITS OWN first strong character
@@ -1389,13 +1406,13 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
       <div data-atom class="hero sp-0">
     <div class="h-col">
       <div class="h-top">
-        <div class="kicker">جماعت ۲ &middot; اردو</div>
-        <div class="h-loc">صفحہ ⁦۱۱۱⁩ &middot; <b>۴۰ منٹ</b></div>
+        <div class="kicker">جماعت ۲ | اردو</div>
+        <div class="h-loc">صفحہ ⁦۱۱۱⁩ | <b>۴۰ منٹ</b></div>
       </div>
       <div class="h-title">قواعد — واحد جمع</div>
     </div>
     <div class="h-meta">
-      <div>باب ۱۴ · ہدایتی بورڈ</div>
+      <div>باب ۱۴ | ہدایتی بورڈ</div>
       
     </div>
   </div>
@@ -1416,7 +1433,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
       <div class="bd">
       <div class="bp"><span class="bn">۱</span>
         <div>
-        <div class="bb"><span class="bx">۱۔ مؤنث، آخر میں 'ی' ← 'اں' لگائیں</span><span class="bx">۲۔ مذکّر، آخر میں 'ا، ہ' ← 'ے' لگائیں: لڑکا ← لڑکے</span><span class="bx">۳۔ مؤنث، آخر میں 'یا' ← 'ں' لگائیں: چڑیا ← چڑیاں</span><span class="bx">الفاظ: گڑیا، پُڑیا، بُڑھیا، چھتری، پتا، گھڑا</span><span class="bx">پہلے مل کر زبانی بنائیں، پھر نوٹ بک میں لکھیں۔</span></div></div></div></div></div><div class="foot"><div class="fl">جماعت ۲ اردو &middot; باب ۱۴ · ہدایتی بورڈ &middot; صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۱ از ۶</div></div>
+        <div class="bb"><span class="bx">۱۔ مؤنث، آخر میں 'ی' ← 'اں' لگائیں</span><span class="bx">۲۔ مذکّر، آخر میں 'ا، ہ' ← 'ے' لگائیں: لڑکا ← لڑکے</span><span class="bx">۳۔ مؤنث، آخر میں 'یا' ← 'ں' لگائیں: چڑیا ← چڑیاں</span><span class="bx">الفاظ: گڑیا، پُڑیا، بُڑھیا، چھتری، پتا، گھڑا</span><span class="bx">پہلے مل کر زبانی بنائیں، پھر نوٹ بک میں لکھیں۔</span></div></div></div></div></div><div class="foot"><div class="fl">جماعت ۲ اردو | باب ۱۴ | ہدایتی بورڈ | صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۱ از ۶</div></div>
     </div></div>
 <div class="page" id="t2" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">قواعد — واحد جمع</span><span class="cc">&middot; جاری ہے</span></div><div data-atom class="blk sp-2"><div class="lbl">سبق کے اختتام پر بورڈ</div><figure class="dg" style="--fig-h:295px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 425 275.68" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="14.5" aria-label="جمع کے تین قاعدے" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="425" height="275.68" fill="#FFFFFF"/><foreignObject x="12" y="0" width="401" height="49.3" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:17px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">جمع کے تین قاعدے</div></foreignObject><g transform="translate(0,49.3)"><rect x="293" y="3" width="129" height="220.38" rx="6" fill="#FCFCFD" stroke="var(--navy, #0B2545)" stroke-width="1.6"/><foreignObject x="305" y="14" width="105" height="43.73" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--navy, #0B2545);font-weight:700;overflow:visible;white-space:normal">ی ← یاں</div></foreignObject><foreignObject x="305" y="66.72" width="105" height="70.33" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">لڑکی ← لڑکیاں</div></foreignObject><foreignObject x="305" y="143.05" width="105" height="70.33" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">چھتری ← چھتریاں</div></foreignObject><rect x="148" y="3" width="129" height="220.38" rx="6" fill="#FCFCFD" stroke="var(--amber, #F2A20C)" stroke-width="1.6"/><foreignObject x="160" y="14" width="105" height="43.73" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--amber, #F2A20C);font-weight:700;overflow:visible;white-space:normal">ا، ہ ← ے</div></foreignObject><foreignObject x="160" y="66.72" width="105" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">لڑکا ← لڑکے</div></foreignObject><foreignObject x="160" y="111.15" width="105" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">گھڑا ← گھڑے</div></foreignObject><rect x="3" y="3" width="129" height="220.38" rx="6" fill="#FCFCFD" stroke="var(--leaf, #1F7A4D)" stroke-width="1.6"/><foreignObject x="15" y="14" width="105" height="43.73" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:16.5px;line-height:normal;color:var(--leaf, #1F7A4D);font-weight:700;overflow:visible;white-space:normal">یا ← یاں</div></foreignObject><foreignObject x="15" y="66.72" width="105" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">چڑیا ← چڑیاں</div></foreignObject><foreignObject x="15" y="111.15" width="105" height="38.43" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" lang="ur" dir="rtl" style="direction:rtl;text-align:center;font-family:'Noto Nastaliq Urdu', 'Gulzar', 'Noto Naskh Arabic', serif;font-size:14.5px;line-height:normal;color:var(--ink, #1A1A1A);overflow:visible;white-space:normal">گڑیا ← گڑیاں</div></foreignObject></g></svg></figure></div>
@@ -1438,7 +1455,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
     <span class="badge">۲</span><span class="nm">تدریس</span>
     <span class="mins">۶ منٹ</span><span class="mv">کر کے دکھائیں</span></div>
 <div data-atom class="blk bigidea sp-2"><span class="dct">مقصد</span><div class="lbl g"><svg class="bimark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 18.5h5M10.5 21.5h3M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.5 1.1 1.2 1.3 2l.1.3h5l.1-.3c.2-.8.6-1.5 1.3-2A6.5 6.5 0 0 0 12 2.5Z"/></svg>بنیادی تصور</div>
-      <p class="bip"><span class="bil">وہ فرق جو واضح کرنا ہے</span>پہلے دیکھیں: مذکّر یا مؤنث، اور آخری حرف؛ پھر قاعدہ لگائیں۔</p><p class="bip"><span class="bil">بچے کیا غلط سمجھتے ہیں</span>کچھ بچے ہر لفظ پر 'ے' لگا دیتے ہیں: گڑیا ← 'گڑیے'۔ درست: گڑیاں۔</p><p class="bip"><span class="bil">یوں کر کے دکھائیں</span>تین قاعدے پڑھیں اور لڑکا ← لڑکے، چڑیا ← چڑیاں، لڑکی ← لڑکیاں کر کے دکھائیں۔</p></div><div class="foot"><div class="fl">جماعت ۲ اردو &middot; باب ۱۴ · ہدایتی بورڈ &middot; صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۲ از ۶</div></div>
+      <p class="bip"><span class="bil">وہ فرق جو واضح کرنا ہے</span>پہلے دیکھیں: مذکّر یا مؤنث، اور آخری حرف؛ پھر قاعدہ لگائیں۔</p><p class="bip"><span class="bil">بچے کیا غلط سمجھتے ہیں</span>کچھ بچے ہر لفظ پر 'ے' لگا دیتے ہیں: گڑیا ← 'گڑیے'۔ درست: گڑیاں۔</p><p class="bip"><span class="bil">یوں کر کے دکھائیں</span>تین قاعدے پڑھیں اور لڑکا ← لڑکے، چڑیا ← چڑیاں، لڑکی ← لڑکیاں کر کے دکھائیں۔</p></div><div class="foot"><div class="fl">جماعت ۲ اردو | باب ۱۴ | ہدایتی بورڈ | صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۲ از ۶</div></div>
     </div></div>
 <div class="page" id="t3" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">قواعد — واحد جمع</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-d cont" data-sec="development">
@@ -1454,12 +1471,12 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
     <span class="badge">۳</span><span class="nm">مل کر کریں</span>
     <span class="mins">۱۲ منٹ</span></div>
 <div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">مل کر کریں</span><span class="dct">رہنمائی</span><span class="tag">مل کر کریں</span><ul class="setup"><li>کامیابی: زیادہ تر جماعت درست جمع بولے۔</li><li>سوچ کا سوال: 'گڑیا کی جمع گڑیے کیوں نہیں؟' جواب: گڑیا مؤنث ہے، آخر میں 'یا'، اس لیے قاعدہ ۳: گڑیاں۔</li></ul><div class="scr"><div class="tn k-say"><span class="tx">کہیں: 'میں لفظ بولوں گی، آپ آخری حرف بتائیں، ہاتھ اٹھاؤں تو سب مل کر جمع بولیں۔' کنٹرولڈ پریکٹس: سب مل کر ایک ہی جمع بولتے ہیں۔</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">گڑیا (یا، قاعدہ ۳): گڑیاں۔ چھتری (ی، قاعدہ ۱): چھتریاں۔ پتا (ا، قاعدہ ۲): پتے۔ ہر جمع بورڈ پر لکھیں۔</span></div></div></div><div class="foot"><div class="fl">جماعت ۲ اردو &middot; باب ۱۴ · ہدایتی بورڈ &middot; صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۳ از ۶</div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">گڑیا (یا، قاعدہ ۳): گڑیاں۔ چھتری (ی، قاعدہ ۱): چھتریاں۔ پتا (ا، قاعدہ ۲): پتے۔ ہر جمع بورڈ پر لکھیں۔</span></div></div></div><div class="foot"><div class="fl">جماعت ۲ اردو | باب ۱۴ | ہدایتی بورڈ | صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۳ از ۶</div></div>
     </div></div>
 <div class="page" id="t4" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">قواعد — واحد جمع</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-we cont" data-sec="activity">
     <span class="badge">۳</span><span class="nm">مل کر کریں &middot; جاری ہے</span></div><div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">جانچ: 'پتا کی جمع؟' جواب: پتے۔ اگر کوئی کہے 'پتاں' تو کہیں: 'پتا مذکّر ہے؛ قاعدہ ۲: "ے"۔'</span><div class="rp"><span class="wait"></span></div></div></div></div>
-<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-do"><span class="tx">پُڑیا، بُڑھیا، گھڑا: جماعت قاعدہ نمبر انگلیوں سے دکھائے اور مل کر جمع بولے۔ پھر ثنا، بلال اور عینک والے رضوان سے پوچھیں: 'گھر یا بازار کی کوئی چیز بتائیں جس کی جمع بنتی ہے؟' جواب مثلاً: 'روٹی، روٹیاں'؛ دکان دار بھی یوں گنتا ہے۔ ذہنی وقفہ (صفحہ ۱۱۱): اپنی جگہ کھڑے ہو کر ہوائی جہاز بنیں، پھر بیٹھ کر خود کام کریں۔</span></div></div></div>
+<div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-do"><span class="tx">پُڑیا، بُڑھیا، گھڑا: جماعت قاعدہ نمبر انگلیوں سے دکھائے اور مل کر جمع بولے۔ پھر ثنا، بلال اور عینک والے رضوان سے پوچھیں: 'گھر یا بازار کی کوئی چیز بتائیں جس کی جمع بنتی ہے؟' جواب مثلاً: 'روٹی، روٹیاں'؛ دکان دار بھی یوں گنتا ہے۔ کارڈ گیم (صفحہ ۱۱۲): استاد جمع کہیں (گلیاں، لڑکیاں، چڑیاں)، بچے واحد بتائیں (گلی، لڑکی، چڑیا)۔ ذہنی وقفہ (صفحہ ۱۱۱): اپنی جگہ کھڑے ہو کر ہوائی جہاز بنیں، پھر بیٹھ کر خود کام کریں۔</span></div></div></div>
 <div data-atom id="v9-you" class="bar s-a sp-4" data-sec="activity">
     <span class="badge">۳</span><span class="nm">خود کریں</span>
     <span class="mins">۱۲ منٹ</span></div>
@@ -1480,7 +1497,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
             </div>
             <div class="arow"><span class="al">جواب</span><span class="a">کمرے (مذکّر، آخر میں ہ)۔</span></div></div></div></div>
 <div data-atom class="blk sp-3"><div class="lbl g">انفرادی فرق کے مطابق</div><div class="grid3"><div class="card"><span class="lbl">اگر بچے اٹک جائیں</span><p>آخری حرف رنگین چاک سے گھیر دیں اور بورڈ پر وہی قاعدہ دکھائیں۔</p></div></div></div>
-<div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">اگر طریقہ رکاوٹ بنے</span><p>جو بچے لکھ نہیں پاتے، جمع زبانی بتائیں اور بورڈ سے تین لفظ نقل کریں۔</p></div></div><div class="foot"><div class="fl">جماعت ۲ اردو &middot; باب ۱۴ · ہدایتی بورڈ &middot; صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۴ از ۶</div></div>
+<div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">اگر طریقہ رکاوٹ بنے</span><p>جو بچے لکھ نہیں پاتے، جمع زبانی بتائیں اور بورڈ سے تین لفظ نقل کریں۔</p></div></div><div class="foot"><div class="fl">جماعت ۲ اردو | باب ۱۴ | ہدایتی بورڈ | صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۴ از ۶</div></div>
     </div></div>
 <div class="page" id="t5" data-part="teach"><div class="pad">
       <div class="contstrip"><span class="ct">قواعد — واحد جمع</span><span class="cc">&middot; جاری ہے</span></div><div class="bar s-a cont" data-sec="activity">
@@ -1501,7 +1518,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
     <p class="offer">۱ اس سبق کی چالیس منٹ تک کی ریکارڈنگ بنائیے &larr; ۲ واٹس ایپ پر نیٹ کو بھیجیے — ⁦0320 6281951⁩ &larr; ۳ اسی دن جواب: کیا اچھا رہا، اور ایک بات جو آزمانی ہے</p></div>
 <div data-atom class="mats sp-4">
     <div class="cont">اگلے صفحات معاون مواد ہیں — یہ آپ کی تیاری کے لیے ہیں، کلاس میں پڑھ کر نہ سنائیں۔</div>
-  </div><div class="foot"><div class="fl">جماعت ۲ اردو &middot; باب ۱۴ · ہدایتی بورڈ &middot; صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۵ از ۶</div></div>
+  </div><div class="foot"><div class="fl">جماعت ۲ اردو | باب ۱۴ | ہدایتی بورڈ | صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۵ از ۶</div></div>
     </div></div>
 <div class="page" id="s1" data-part="support"><div class="pad">
       <div data-atom class="p2head sp-0">
@@ -1512,7 +1529,7 @@ body, .hook .q, .hook .lf, .slo p, .tn, .ck .q, .srq .q, .exq h4, .exq .cfu,
     <span class="badge">الف</span><span class="nm">گھر کے کام کے مکمل جوابات</span><span class="rule"></span></div>
 <div data-atom class="grid2 sp-1"><div class="card mk"><span class="lbl">گھر کا کام: جمع بنائیں</span>
       <span class="refq">کاپی میں ان لفظوں کی جمع لکھیں: کھڑکی، بستہ، کپڑا۔</span>
-      <p class="a">کھڑکیاں، بستے، کپڑے۔</p></div></div><div class="foot"><div class="fl">جماعت ۲ اردو &middot; باب ۱۴ · ہدایتی بورڈ &middot; صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۶ از ۶</div></div>
+      <p class="a">کھڑکیاں، بستے، کپڑے۔</p></div></div><div class="foot"><div class="fl">جماعت ۲ اردو | باب ۱۴ | ہدایتی بورڈ | صفحات ⁦۱۱۱⁩</div><div class="fr">صفحہ ۶ از ۶</div></div>
     </div></div>
 </body>
 </html>
