@@ -31,7 +31,8 @@ import argparse, os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from niete_training_db import _creds, _req, _get  # noqa: E402
 
-TERMINAL = ("completed", "failed", "cancelled", "abandoned")
+# 'archived' is the lane's own status (reset-history): terminal here, so cancel-stuck never flips it to cancelled.
+TERMINAL = ("completed", "failed", "cancelled", "abandoned", "archived")
 
 
 def _user_id(creds, phone):
@@ -44,6 +45,23 @@ def sessions(creds, uid, limit=15):
     return _get(creds, "coaching_sessions",
                 "user_id=eq.%s&select=id,status,created_at,updated_at&order=created_at.desc&limit=%d" % (uid, limit))
 
+
+
+def reset_history(creds, uid, yes_write=False, phone=""):
+    """Archive the driver's COMPLETED sessions (see the module doc) and drop their audio_hash. The hash has to go too:
+    the bot's in-flight duplicate guard (audio-hash-cache.findInFlightCopies) counts any status other than
+    completed/cancelled/abandoned/failed as "still being checked" for 4 h, so an archived row that kept its hash closed
+    the next upload of the same fixture with "already being checked" and the run stalled at steps [] (8 Dec sweep:
+    COA19/20/27-29/10/66). Returns False when completed rows are left behind."""
+    done = _get(creds, "coaching_sessions", "user_id=eq.%s&status=eq.completed&select=id" % uid) or []
+    if not done: print("no completed sessions for %s — prior-feedback block is already empty" % (phone or uid)); return True
+    print(("would archive" if not yes_write else "archiving") + " %d completed session(s) → 'archived'" % len(done))
+    if not yes_write: print("dry run — re-run with --yes-write"); return True
+    _req("PATCH", "/rest/v1/coaching_sessions?user_id=eq.%s&status=eq.completed" % uid, creds,
+         body={"status": "archived", "audio_hash": None}, prefer="return=minimal")
+    left = _get(creds, "coaching_sessions", "user_id=eq.%s&status=eq.completed&select=id" % uid) or []
+    print("archived; completed sessions now: %d" % len(left))
+    return not left
 
 
 def _clear_history_cache(base_url, uid):
@@ -355,15 +373,7 @@ def main():
         for r in rows: print(r["created_at"][:19], r["id"][:8], r.get("status"))
         print("%d non-terminal" % len(stuck)); return
     if a.cmd == "reset-history":
-        done = _get(creds, "coaching_sessions", "user_id=eq.%s&status=eq.completed&select=id" % uid) or []
-        if not done: print("no completed sessions for %s — prior-feedback block is already empty" % a.phone); return
-        print(("would archive" if not a.yes_write else "archiving") + " %d completed session(s) → 'archived'" % len(done))
-        if not a.yes_write: print("dry run — re-run with --yes-write"); return
-        _req("PATCH", "/rest/v1/coaching_sessions?user_id=eq.%s&status=eq.completed" % uid, creds,
-             body={"status": "archived"}, prefer="return=minimal")
-        left = _get(creds, "coaching_sessions", "user_id=eq.%s&status=eq.completed&select=id" % uid) or []
-        print("archived; completed sessions now: %d" % len(left))
-        if left: sys.exit(1)
+        if not reset_history(creds, uid, yes_write=a.yes_write, phone=a.phone): sys.exit(1)
         return
     if a.cmd == "reset-first-use":
         seen = _get(creds, "user_feature_first_use",

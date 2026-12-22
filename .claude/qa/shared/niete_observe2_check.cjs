@@ -140,7 +140,35 @@ module.exports = async function observe2Check(ctx) {
   const priSel = (screens.find((x) => x.screen === 'PRIORITY') || {}).sel || {};
   const briefOk = /Work on first: Classroom management/.test(plainChat) && /Also work on: Wait time after a question/.test(plainChat);
   if (!(priSel.priority_final === 'Classroom management' && priSel.also_final_1 === 'Wait time after a question' && briefOk)) P('OBS135', false, ev({ priority: priSel, debriefTap: debriefTap && { ok: debriefTap.ok }, brief: short(plainChat, 2500) }));
-  else B('OBS135', 'the check and the brief carry the picks (driven and right); the teacher\'s report that must name "Classroom management" comes after the debrief recording and "Send report", which this walk does not reach', ev({ priority: priSel, debriefTap: debriefTap && { ok: debriefTap.ok }, brief: short(plainChat, 2500) }));
+  else {
+    // bd-kbo9h0.31.22: on to the teacher's report — the debrief recording, the coach card, "Send report", the preview. The
+    // report's horizon is the stored narrative the preview image was drawn from (narrative-store; observe2-horizon pins its
+    // title to "Work on first"); the levels are the session's scores, read at the check's submit and again at the preview.
+    const sid = row && row.coaching_session_id;
+    const sess = async () => { const r = sid ? await api.rows('coaching_sessions', { id: sid }) : null; return (r && r.ok && r.rows && r.rows[0] && r.rows[0].analysis_data) || {}; };
+    const scoresOf = (a) => JSON.stringify(a.scores || null);
+    const a0 = await sess();
+    await api.freshReset();
+    const dr = await api.upload(path.join(MEDIA, 'debrief', 'debrief_respectful_obs2.ogg'), 'Audio', 180000);
+    const card = await collect(480000, (m) => (m.btns || []).some((b) => /^Send report$/.test(b)) || !!m.img);
+    const hasSend = (m) => (m.btns || []).some((b) => /^Send report$/.test(b));
+    // the card and "Send report" land in one read: look through everything collected, not only the hit
+    let sendMsg = card.seen.find(hasSend) || null;
+    if (!sendMsg) { const more = await collect(60000, hasSend); sendMsg = more.hit; card.seen.push(...more.seen); }
+    let preview = null; let pv = { seen: [] };
+    if (sendMsg) { await api.freshReset(); await api.tapAndWait('Send report', 120000); pv = await collect(300000, (m) => (m.btns || []).some((b) => /^Send now$/.test(b))); preview = pv.hit; }
+    const a1 = await sess();
+    const n = a1.report_narrative || {};
+    const ev135 = ev({ priority: priSel, brief: short(plainChat, 1200), sessionId: sid, debrief: short(dr.txt, 160), coachCard: card.seen.some((m) => m.img),
+      preview: preview && short(preview.txt, 200), previewImage: pv.seen.some((m) => m.img), horizon: { title: n.horizon_title || null, note: short(n.horizon_note, 200) },
+      focus_area: a1.focus_area || null, scoresUnchanged: scoresOf(a0) === scoresOf(a1), scores: short(scoresOf(a1), 300) });
+    if (!sendMsg || !preview) B('OBS135', 'the check and the brief carry the picks (driven and right); the walk on to the teacher\'s report stopped: ' + (!sendMsg ? 'no "Send report" after the debrief recording' : 'no preview with "Send now"'), { ...ev135, chat: [...card.seen, ...pv.seen].map(brief).slice(-8) });
+    else {
+      P('OBS135', /Classroom management/.test(n.horizon_title || '') && ev135.scoresUnchanged && pv.seen.some((m) => m.img), ev135);
+      const cx = ((preview.raw && preview.raw.interactive && preview.raw.interactive.action && preview.raw.interactive.action.buttons) || []).find((b) => /^Cancel$/.test((b.reply || {}).title || ''));
+      if (cx) { await api.freshReset(); await api.tapId('button', cx.reply.id, 'Cancel'); await collect(6000, null); }
+    }
+  }
   } finally {
     if (fid && fid.ok) await sc.restart('worker', {});
   }
