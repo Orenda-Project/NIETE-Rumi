@@ -143,7 +143,7 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # A Principal is granted directly (operator, 2026-10-16) — it opens her school's My Patch.
     # @destructive: creates/updates the account.
 
-  @e2e @flow @destructive @P1
+  @e2e @flow @destructive @P1 @R30
   Scenario: Searching a school's EMIS code links the account to that school
     Given the NIETE bot chat is open
     And I am a fresh test teacher on the ROLE_SCHOOL screen
@@ -179,7 +179,7 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     # Operator, 2026-10-16: she can never add a school; she finishes without one and the school
     # features stay locked until a coach links her.
 
-  @e2e @flow @negative @P3 @wip @obsolete
+  @e2e @flow @negative @P3 @wip @obsolete @R31
   Scenario: A search that matches nothing offers only "My school isn't here"
     # OBSOLETE 2026-12-01 (bd-kbo9h0.19): a duplicate of R13, whose walk searches a school that does not exist and
     # checks that "My school isn't here" is the only way out (evidence onlyWayOut) before finishing. Kept (not
@@ -347,6 +347,9 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
   # bd-apnnh2.28.4: a Yes links only an unused account, so the question about a silent one (used before, quiet for
   # over 30 days) ends with the same request for a check, whatever the include-active setting says (R33).
 
+  # Data steps (bd-5b3u70.8, data E2E): "no other teacher's account is added, changed or removed" and "no number has two
+  # accounts" are read from the run's own database around Finish; her new account and the "other account" are the
+  # scenario's own. Off the run's own database they read NOT CHECKED in the evidence and never decide the verdict.
   @e2e @flow @P1 @destructive @R24
   Scenario: A first-time registrant next to an unused account in her name is asked "Is this you?"
     # Verified on mock (2026-12-01, run 20261201-052453-8c1dac8-mock, commit 8c1dac8) — promoted by promote-auto
@@ -365,6 +368,8 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     Then registration completes on that account, which now opens with my number
     And the welcome ends "This number is now linked to your existing account."
     And the empty account my phone had just made is retired
+    And no other teacher's account is added, changed or removed
+    And no number has two accounts
 
   @e2e @flow @P2 @R26
   Scenario Outline: An answer that cannot be acted on safely asks for a check and moves nothing
@@ -373,6 +378,8 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     When I answer "<answer>" and finish the Flow
     Then registration completes on my own account and both accounts keep their numbers
     And the welcome ends "I've asked for that account to be checked. If it's yours, it will be linked to this number."
+    And no other teacher's account is added, changed or removed
+    And no number has two accounts
 
     Examples:
       | the account                              | answer         |
@@ -386,6 +393,8 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     When I answer "No, it's someone else's" and finish the Flow
     Then registration completes on my own account and the other account is unchanged
     And the welcome is the usual one, with no line about another account
+    And no other teacher's account is added, changed or removed
+    And no number has two accounts
 
   @e2e @flow @negative @P2 @R28
   Scenario: An account used in the last 30 days is never offered
@@ -401,6 +410,8 @@ Feature: NIETE (ICT) WhatsApp bot — Registration
     Given I opened the registration Flow before v6 was published, and my school has an unused account in my name
     When I pick that school and finish the Flow
     Then the next screen after the school is the classes screen, and registration completes as before
+    And no other teacher's account is added, changed or removed
+    And no number has two accounts
 
   @e2e @flow @P2 @R32
   Scenario: With accounts in use included, an account used in the last 30 days is asked about, and a Yes asks for a check

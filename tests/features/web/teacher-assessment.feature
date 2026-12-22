@@ -302,7 +302,7 @@ Feature: Teacher assessment
     When the page-fit setting is switched off
     Then Check shows no Pages box and no warning
 
-  @sandbox @real-paper
+  @sandbox @real-paper @TA32
   # bd-ylyr8f (queue #473) — ICT Feedback sheet, Assessment Generator rows 19 (Javeria Nayyab: a picture-description
   # question printed with no picture) and 27 (Rabia Javed, point 1: pictures and diagrams to label). Amena 1 Dec: "a
   # teacher can add her own picture to a question". Behind app_settings assessment_teacher_pictures_enabled.
