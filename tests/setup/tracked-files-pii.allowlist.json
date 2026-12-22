@@ -20,6 +20,8 @@
   "bot/scripts/e2e/child-test-sim/seed-visit.js": 1,
   "bot/scripts/e2e/child-test-sim/sim-stack.sh": 2,
   "bot/scripts/e2e/lp-feedback-e2e.js": 1,
+  "bot/scripts/e2e/mock-console.html": 1,
+  "bot/scripts/e2e/mock-console.sh": 1,
   "bot/scripts/e2e/portal-demo-seed.js": 2,
   "bot/scripts/render/smoke-gamma-grounded-async.js": 1,
   "bot/scripts/render/smoke-gamma-grounded.js": 1,
