@@ -37,10 +37,6 @@ const NAMES = {
   T106: 'A child remembered on a phone plays the same teacher\'s next quiz in one tap',
   T102: 'The first finished attempt counts; a replay on another phone is practice',
   T103: 'The class league table',
-  T984: 'With the child home on, a class child\'s card still leads to the class table and the school league',
-  T985: 'A class child\'s home has "My class" and "My school" under the Next tile',
-  T986: 'The class table and the school league open in the child\'s language, titled with the child\'s class',
-  T987: 'A class table of more than one class lets the child see their own class; Play opens the quiz in the child\'s language',
   T104: 'The teacher\'s preview never counts as a child',
   T105: 'The web quiz API is closed without its key or secret, and an old code is friendly',
   T107: 'The quiz page names the teacher and the class the way the teacher\'s own texts do',
@@ -68,11 +64,6 @@ const NAMES = {
   T213: 'My "Who played?" tells me first how my class did and who has not played',
   T243: 'With the author gates on, my Urdu quiz page shows its title in Urdu',
   T950: 'With the practice door switch off, finishing a lesson quiz is exactly as before',
-  T951: 'With the switch on, a child in arm A sees no door',
-  T952: 'With the switch on, a child in arm B practises five fresh questions for the test',
-  T953: 'Two phones that share a child get the same practice arm',
-  T954: 'A child\'s practice round never counts as a quiz the teacher gave',
-  T955: 'After the restart, a child\'s arm from the first run is never reused',
 };
 const DRIVEN = ['T983', 'T101', 'T106', 'T102', 'T103', 'T104', 'T105', 'T107', 'T108', 'T109', 'T110', 'T163', 'T710', 'T950'];
 
@@ -83,16 +74,10 @@ const DRAWN = (what) => 'its Then steps are what the child\'s browser draws (wq.
 // The class-list scenarios are driven by niete_class_lists.cjs, which runs first (bd-kbo9h0.31.28): this reason stands only
 // when that block recorded nothing for one (it was not selected, or it ended early).
 const IDV2 = (what) => 'needs a teacher class list (' + what + '): niete_class_lists.cjs seeds it and drives this scenario, and did not record it on this run';
-const DOORS = (what) => 'needs the child home (web_quiz_home_v3) and the class doors (web_quiz_class_doors) on a hub token the bot mints for a phone-bound child (' + what + '), and the hub/door half is drawn by wq-home.js/wq.js on the portal; ' + LANE;
-const AB = (what) => 'needs the ict-quiz-practice-door-r2 A/B registry entry and arm draws (' + what + ') plus a grade 3 English lesson-plan quiz whose practice pool (test-practice/pool.repo.js) has items; the lane\'s seed holds no practice pool rows, so arm B has nothing to serve';
 const CLIPS = (what) => 'needs the worker\'s read-aloud publish job to record ElevenLabs clips (' + what + ') and the spoken text of each clip read back; the lane\'s cassettes hold no TTS for these question texts, and recording them was outside this bead\'s cassette budget';
 const BLOCKED_WHY = {
   T1257: 'needs a recorded lesson without a quiz on the driver (a coaching session with its transcript) and, after quiz_new_builds is switched back on, the transcript digest and generation model calls; the lane seeds no such recording here and its cassettes hold no digest for it (training-quiz-gen.cjs has the recorded-lesson levers; not wired for this scenario yet)',
   T694: 'the registration Flow is not on the mock lane for a phone the bot already decided a child (registration.cjs is excluded: the shared stack caches a registered teacher); bot/tests/quiz/child-quiz-home.test.js executes it',
-  T984: DOORS('the folded card\'s "See my class" / "School league"'),
-  T985: DOORS('"My class" / "My school" on the child\'s home'),
-  T986: DOORS('the home\'s links carrying its language'),
-  T987: 'needs web_quiz_class_doors on and a class table of class 3 and class 4 children, and its Then steps are the chips the page draws ("All", "Only Class 3") and where Play goes; the board\'s `only` field is reachable on the API but the chips and Play are wq.js on the portal; ' + LANE,
   T410: IDV2('"Are you <first name>?" inside my class 4-A'),
   T411: IDV2('two Alis / Sanas / Hinas with full names, fathers and list numbers'),
   T412: IDV2('"Who played?" on my preview link, "This is <name>", "Add to 4-A"'),
@@ -112,11 +97,6 @@ const BLOCKED_WHY = {
   T164: 'needs a class quiz handed to the teacher on WhatsApp (the message to forward is sent after a generated quiz); the lane has no generated class quiz at this point without the recorded-lesson cassettes (as T943 notes)',
   T194: 'needs the lesson bank\'s video quizzes: niete_more_videos.cjs seeds them from the web lane\'s fixture and drives this scenario, and did not record it on this run',
   T243: 'needs a class quiz the bot writes in Urdu from a lesson plan with quiz_author_gates_v2 on (a generation run whose author-gate title rewrite is the point), and the title is shown on the child\'s first screen; the lane\'s cassettes hold no Urdu lesson-plan generation for it',
-  T951: AB('arm A'),
-  T952: AB('arm B, five fresh questions'),
-  T953: AB('two phones bound to one child'),
-  T954: AB('two practice rounds in arm B'),
-  T955: AB('a first-run arm under ict-quiz-practice-door'),
 };
 
 // ── pure judges (a guard test loads these without a stack) ───────────────────────────────────

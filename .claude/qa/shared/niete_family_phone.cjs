@@ -1,7 +1,7 @@
 'use strict';
 /**
  * training.feature — the family phone binding scenarios on the mock lane (bd-kbo9h0.31.20):
- *   T700 T701 T702 T703 T704 T705 T706 T707 T757
+ *   T700 T701 T702 T703 T704 T705 T706 T707   (T757 moved to the web lane: web-quiz-child-page/challengedraw.cjs, bd-kbo9h0.31.27)
  *
  * They were hard-recorded BLOCKED: "a binding is made only from a JUGNU- code a child's web page mints". The page's
  * mint is one row in child_bind_codes (child-bind-codes.repo mint: code, canonical_id, minted_at, expires_at ≤ +1 h),
@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const OWNED = ['T700', 'T701', 'T702', 'T703', 'T704', 'T705', 'T706', 'T707', 'T757'];
+const OWNED = ['T700', 'T701', 'T702', 'T703', 'T704', 'T705', 'T706', 'T707'];
 const NAMES = {
   T700: 'A family phone binding is erased, never kept, when it is undone, stopped or expires',
   T701: 'With web_quiz_phone_bind on, a family\'s "JUGNU-" message saves the child\'s place and gets one reply',
@@ -27,7 +27,6 @@ const NAMES = {
   T705: 'With web_quiz_phone_bind on, a family phone gets at most 8 service replies in one Pakistan day',
   T706: 'With web_quiz_phone_bind on, the STOP reply says only that the phone was removed',
   T707: 'With web_quiz_phone_bind on, a JUGNU- code or STOP from an unknown phone keeps the phone key off the decision log',
-  T757: 'A saved place on a family phone ends on the 31 March that closes its school year',
 };
 
 // ── pure pieces (guarded by tests/e2e-mock/training-driver-family-phone.test.js) ─────────────────────────────
@@ -381,33 +380,6 @@ exports.run = async (ctx) => {
         && ev.notLastWord.saved === 0 && !(ev.notLastWord.code || {}).used_at && ev.lastWord.saved === 1 && ev.lastWord.one && ev.lastWord.savedLine && !ev.lastWord.quizJoin
         && ev.noSalt.restarted && ev.noSalt.saved === 0 && !(ev.noSalt.code || {}).used_at && !LINE.saved.test(txtOf(ns));
       R('T700')(ok ? 'PASS' : 'FAIL', ev, t() - s);
-    }
-
-    // ── T757 — a saved place ends on the 31 March that closes its school year ───────────────────────────────
-    if (want('T757')) {
-      const s = t(); const ev = {};
-      const Fy = familyPhone(); const KY = await newKid('Hamza'); await say(Fy, await mint(KY), 3000);
-      const live = (await bindingsOf(KY)).find((b) => b.revoked_at === null) || {};
-      const exp = Date.parse(live.expires_at);
-      ev.expiresAt = live.expires_at; ev.isMarch31PKT = Number.isFinite(exp) && /-03-31T18:59:59\.000Z$/.test(new Date(exp).toISOString());
-      const before = await SC.sweep('bind-expiry', { E2E_SWEEP_NOW: new Date(exp - 1000).toISOString() });
-      const stillRows = activeOn(await bindingsOf(KY), Fy).length;
-      const q1 = await say(Fy, '/quiz', 4000);
-      ev.oneSecondBefore = { sweep: before && before.result, active: stillRows, quiz: brief(q1) };
-      // an old erased row (> 13 months) to be deleted for good
-      const KD = await newKid('Iqra');
-      const [old] = await rest('POST', 'child_phone_bindings', [{ canonical_id: KD.id, phone_norm: null, phone_tomb: 'qa-old-tomb-' + RUN_TAG, via: 'save',
-        confirmed_at: new Date(exp - 500 * 864e5).toISOString(), expires_at: new Date(exp - 430 * 864e5).toISOString(),
-        revoked_at: new Date(exp - 420 * 864e5).toISOString(), revoked_by: 'stop' }], 'return=representation');
-      const after = await SC.sweep('bind-expiry', { E2E_SWEEP_NOW: new Date(exp + 1000).toISOString() });
-      const yRows = await bindingsOf(KY);
-      const cache = await SC.redis(['EXISTS', `student_ingress:${Fy}`]);
-      const at = logAt(); const q2 = await say(Fy, '/quiz', 4000);
-      const fresh = eventsNamed(logSince(at), 'student_ingress.decided').map((e) => e.fields);
-      ev.afterExpiry = { sweep: after && after.result, erased: yRows.filter((b) => erasedBy(b, 'expiry')).length, verdictCached: cache && cache.out, quiz: brief(q2), decidedAfresh: fresh };
-      ev.oldDeleted = ((await get('child_phone_bindings', `id=eq.${old.id}&select=id`)) || []).length === 0;
-      const checked = ev.isMarch31PKT && stillRows === 1 && q1.some(isHub) && ev.afterExpiry.erased === 1 && String(cache && cache.out) === '0' && fresh.length === 1 && ev.oldDeleted;
-      R('T757')(!checked ? 'FAIL' : 'BLOCKED', checked ? { reason: 'every Then step but the last is checked and right; "a stop finished as that child on that phone keeps the place until the next 31 March" is a renewal made when the child finishes a Challenge stop on the web page (web-quiz-bind-expiry renew), which the lane does not play. Unit: web-quiz-bind-expiry tests', ...ev } : ev, t() - s);
     }
 
     // ── T704's switch-off leg: with web_quiz_phone_bind off the /quiz reply is today's ──────────────────────

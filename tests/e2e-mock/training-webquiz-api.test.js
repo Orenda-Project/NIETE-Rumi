@@ -15,9 +15,9 @@ const W = require(MOD);
 // The ids of the bead's list (g-training-nodriver.tsv): web quiz API, child page, portal, identity v2, practice door —
 // less the 32 whose Then steps are on a portal page, moved with their ids to the web lane (tests/features/web/
 // training-portal.feature, bd-kbo9h0.31.26) and driven there.
-const IDS = ('T1257 T694 T710 T983 T101 T106 T102 T103 T984 T985 T986 T987 T104 T105 T107 T108 T109 T410 T411 T412 T497 '
-  + 'T498 T413 T414 T415 T170 T171 T189 T163 T164 T194 T110 T111 T165 T212 T210 T213 T243 T950 T951 T952 T953 T954 '
-  + 'T955').split(' ');
+const IDS = ('T1257 T694 T710 T983 T101 T106 T102 T103 T104 T105 T107 T108 T109 T410 T411 T412 T497 T498 T413 T414 T415 '
+  + 'T170 T171 T189 T163 T164 T194 T110 T111 T165 T212 T210 T213 T243 T950').split(' ');
+// less the nine that moved to the web lane with their ids (T984-T987, T951-T955: web-quiz-child-page.feature, bd-kbo9h0.31.27).
 
 describe('every parked id has a driver step: a real check or a BLOCKED with its reason', () => {
   test('the module names every one of those ids, each with its scenario title verbatim', () => {

@@ -599,4 +599,4 @@ for (const [id, why] of [
 ]) on(id, 'off', async () => ({ blocked: why }));
 
 // bind.cjs (keep my place, WQ220-WQ222) walks the same family phone and /quiz reply.
-module.exports = { runs, modes, family, chipFinish, whatsapp, hubUrlOf, phonesFor, freshKid };
+module.exports = { runs, modes, family, chipFinish, whatsapp, hubUrlOf, phonesFor, freshKid, ensureBindings };
