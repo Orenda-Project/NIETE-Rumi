@@ -352,3 +352,25 @@ Feature: Teacher home, analytics, more and profile
     But with the switch off or absent only a coach or a leader is offered it, as before
     # teacher-home.routes.js practiceUrl (the switch read beside the user read) and roleTag.
     # Unit: bot/tests/first-touch/teacher-home.routes.test.js ("Try it as a student" for every teacher). @wip.
+
+  # queue #499 (8b68137d): Taleemabad Wrapped, the teacher's own 2026 in counts (portal_teacher_wrapped, off by default;
+  # needs the teacher app v2). Counts only, first name only, no score or percentage. The public share page
+  # (portal_wrapped_public) is a separate switch, left off here, so no share link is handed out. The Home row lives in
+  # HomeActivity, which draws only with the Home card on (portal_teacher_home_card): with the card off there is no row.
+  # Unit: tests/portal/portal-teacher-wrapped.routes.test.js, teacher-wrapped.service.test.js, wrapped/*.test.tsx.
+  @TH26
+  Scenario: Teacher app v2: with Wrapped on, Home has "My 2026 Wrapped" and it opens her own year in counts
+    Given the teacher app v2, the Home card and Wrapped are on, and the public share page is off
+    And demo teacher 03000000911 is signed in
+    When she taps "My 2026 Wrapped" on Home
+    Then her Wrapped opens, addressed to her by her first name only
+    And it shows her own counts, with no percentage anywhere
+    And no link to a public share page is offered
+
+  @TH27
+  Scenario: Teacher app v2: with Wrapped off, Home has no Wrapped row and her Wrapped is not served
+    Given the teacher app v2 and the Home card are on, and Wrapped is off
+    And demo teacher 03000000911 is signed in
+    When she opens Home
+    Then there is no "My 2026 Wrapped" row
+    And asking for her Wrapped gets "not found"

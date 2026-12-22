@@ -260,3 +260,43 @@ Feature: Coach app
     And a first-visit or one-way box is grey and not counted, and the New behaviours carry a "New" tag and are not counted
     And "Lesson plan check" and "Classroom management" sit under "Not scored", and no talk time is shown
     And an older debrief opened afterwards still shows the eight behaviours with "8-behaviour version"
+
+  @CPB06 @data
+  Scenario: Coach app: the same debrief recording sent twice keeps the first send's outcome; a new recording starts fresh (queue #477)
+    Given demo coach 03000000901 has a saved visit waiting for its debrief
+    And she sent her debrief recording and it came back "too short"
+    When the same recording is sent again for that visit
+    Then the send is taken without starting a new debrief
+    And the visit still says the recording was too short, with the same time
+    When she sends a different recording for that visit
+    Then it starts a fresh debrief and the "too short" mark is cleared
+    And the visit now holds the new recording
+    # c1b38d53 (queue #477): startTalk remembers the sent recording (analysis_data.observer_debrief.talk_key); a repeat of
+    # the same key is a no-op. Before it, the repeat wiped the outcome and the queue dropped the job as a duplicate, so
+    # the visit sat on "Debrief: analysing" for good. Driven at the bot's /coaching/observe/talk/start, as the portal calls it.
+
+  # queue #490 (PR #6956, TDE v2 part 2): the TDE's recommended HITL visits. The nightly tick keeps one open row per teacher in
+  # tde_visit_recommendations (why, due); the coach app shows her patch's rows as "Visits recommended" on Home and puts those
+  # teachers first in her lists. Dark by default: app_settings tde_visits names the leaders who see it, and tde_live must be on.
+  # The row is seeded as the tick leaves it; the tick's six reasons are unit-tested (tests/teacher-development/*visit*).
+  @CPV01
+  Scenario: Coach app v2: with visit recommendations on for her, Home lists the teacher the TDE recommends, with the reason and due date
+    Given visit recommendations are on for demo coach 03000000901
+    And the TDE recommends a visit to a teacher in her schools because she has not been visited lately
+    When the coach opens Home
+    Then "Visits recommended" lists that teacher with "Not visited lately" and the day the visit is due
+    And her teacher lists put that teacher first
+
+  @CPV02
+  Scenario: Coach app v2: a recommended visit leaves Home once a coach observation of that teacher lands
+    Given visit recommendations are on for demo coach 03000000901 and the TDE recommends a visit to a teacher in her schools
+    And a coach observation of that teacher has started since the visit was recommended
+    When the coach opens Home
+    Then that teacher is no longer in "Visits recommended"
+
+  @CPV03
+  Scenario: Coach app v2: with visit recommendations not on for her, Home shows no Visits recommended and her lists keep their order
+    Given visit recommendations are on only for another coach, and the TDE recommends a visit to a teacher in demo coach 03000000901's schools
+    When the coach opens Home
+    Then there is no "Visits recommended" section
+    And her teacher lists come back in their usual order, with no recommendation

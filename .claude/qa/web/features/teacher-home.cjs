@@ -15,5 +15,6 @@ scenarios.push(...require("../flows/teacher-home-activity.cjs"));
 scenarios.push(...require("../flows/teacher-quiz-offer-card.cjs"));
 scenarios.push(...require("../flows/teacher-home-class-link.cjs"));
 scenarios.push(...require("../flows/teacher-quiz-home-foot.cjs"));
+scenarios.push(...require("../flows/teacher-home-wrapped.cjs"));
 
 module.exports = { feature: "teacher-home", spec: 'tests/features/web/teacher-home.feature', scenarios };

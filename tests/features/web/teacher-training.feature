@@ -43,22 +43,20 @@ Feature: Teacher training
     Then it lists the partner's required reading, each with a link
 
   # TT05: a certificate froze the account name at issue, so a corrected name never reached certificates already
-  # issued. It now follows the account name on the next view or download (certificate-pdf.service.js). @unit-only:
-  # the demo stack has no certificate issued under an older name to correct. Unit:
-  # tests/training/certificate-name-correction.test.js
-  @TT05 @unit-only
+  # issued. It now follows the account name on the next view or download (certificate-pdf.service.js), and the name
+  # it was issued with is kept once (teacher_name_issued, V1.10.20). UPDATED 2026-12-22 (bd-kbo9h0.31.41.7): driven on
+  # the web lane; the certificate is seeded on the run's own database as issuing leaves it (the demo stack holds none).
+  # Unit: tests/training/certificate-name-correction.test.js
+  @TT05 @data
   Scenario: Teacher app v2: after her name is corrected, a certificate she already holds opens with the corrected name
-    Given demo teacher 03000000911 holds a certificate issued under an older spelling of her name
-    And her account name has since been corrected
-    When she opens Certificates and taps View or Download on that certificate
-    Then the PDF prints her corrected name, with the same certificate code, level and date
-    And the certificates list may show the old name until that first view or download
+    Given demo teacher 03000000911 holds a certificate issued as "Aysha Khan"
+    And her account name has since been corrected to "Ayesha Khan"
+    When she opens that certificate from her Certificates
+    Then the certificate is saved with "Ayesha Khan" as its name, with the same certificate code, level and date
+    And "Aysha Khan", the name it was issued with, is kept on file with the time of the correction
+    When her name is corrected again and she opens it again
+    Then the certificate takes the newer name and "Aysha Khan" is still the name kept on file
 
-  # TT06: on a weak signal a quick-check Check could spin for minutes before the next question (GB, Dec 2026): the
-  # portal's API client had no timeout. Start, Check and Submit now give each try 20 s and try again twice when the
-  # server never answered or answered 502/503/504 (portal/src/portal/newui/training/quizSend.ts). @unit-only: the
-  # demo stack cannot drop a connection mid-request. Unit: portal/src/portal/newui/training/quizSend.test.ts,
-  # portal/src/portal/newui/training/TrainingQuiz.test.tsx
   @TT06 @unit-only
   Scenario: Teacher app v2: on a weak signal a quick-check answer is sent again, and "Not sent" comes within a minute
     Given demo teacher 03000000911 is taking a module quick check on a connection that drops
