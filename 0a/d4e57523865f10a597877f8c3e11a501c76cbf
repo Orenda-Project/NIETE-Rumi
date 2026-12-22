@@ -1,0 +1,1 @@
+{"ts":"2026-12-22T06:08:02Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.14.0 in: impact.py none_needed_policy.py hook_notes.py spec_sync.py validate_specs.py","sha":"0ad4e5752386","branch":"bd-kbo9h0.34.1-sep","user":"Mah Noor"}
