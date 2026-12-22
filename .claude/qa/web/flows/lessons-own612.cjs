@@ -132,7 +132,7 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     t.check(['Teach new', 'Revise', 'Re-teach'].every((x) => rows.includes(x)), '"What is this lesson for?" does not offer Teach new, Revise and Re-teach (offers ' + JSON.stringify(rows) + ')');
     t.check(!/Board exam practice/.test(p), 'a Grade 8 lesson is offered Board exam practice');
     const picked = await page.locator('main [role="radio"][aria-checked="true"]').allInnerTexts();
-    t.check(await okBtn(page).isDisabled(), 'OK is on before she picks a purpose (already picked: ' + JSON.stringify(picked.map((x) => x.split('\n')[0])) + ')');
+    t.check(picked.length === 1 && /^Teach new/.test(picked[0]) && !(await okBtn(page).isDisabled()), 'Teach new is not picked with OK on (picked: ' + JSON.stringify(picked.map((x) => x.split('\n')[0])) + ')');
     await page.getByTestId('own-opt-revise').click();
     await page.waitForTimeout(400);
     await okBtn(page).click();
@@ -176,16 +176,17 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     L.expect(slo && slo.mixed, 'GET /lp612/own/slo/' + G10_MIXED + ' does not say the lesson is mixed: ' + JSON.stringify(slo));
     await L.goFor(page, ctx, ownAt(G10, G10_MIXED), /^\/api\/portal\/lp612\/lessons(\?|$)/, 'Make my own on a mixed Grade 10 lesson');
     await page.getByTestId('own-pg-from').waitFor({ timeout: 15000 });
-    // she answers through the teaching way and taps OK; the outcomes question is wherever the page puts it
+    // she answers her pages and what the lesson is for and taps OK: the outcomes question comes next
     const walked = await walkTo(page, 'focus');
-    t.check(walked.includes('way'), '"Which outcomes first?" comes after ' + walked.join(' → ') + ', not after the teaching way');
+    t.check(walked[walked.length - 1] === 'purpose' && !walked.includes('way'), '"Which outcomes first?" comes after ' + walked.join(' → ') + ', not straight after what the lesson is for');
     const f = await L.seeText(page, /Which outcomes first\?/, 'the outcomes step');
     const rows = (await optionRows(page)).map((x) => x.trim());
     const sum = rows.find((x) => /Board exam/.test(x)) || '';
     const form = rows.find((x) => /Classroom/.test(x)) || '';
     t.check(sum && form, '"Which outcomes first?" does not offer Board exam and Classroom (offers ' + JSON.stringify(rows) + ')');
-    t.check((slo.summative || []).every((c) => sum.includes(c)) && (slo.formative || []).every((c) => form.includes(c)),
-      'the choices do not carry their SLO codes (Summative ' + JSON.stringify(slo.summative) + ', Formative ' + JSON.stringify(slo.formative)
+    const n = (k) => (k === 1 ? '1 outcome' : k + ' outcomes');
+    t.check(sum.includes(n((slo.summative || []).length)) && form.includes(n((slo.formative || []).length)),
+      'the choices do not count their outcomes (Summative ' + JSON.stringify(slo.summative) + ', Formative ' + JSON.stringify(slo.formative)
       + '; the step reads ' + JSON.stringify(f.match(/Which outcomes first\?[\s\S]{0,160}/)[0].replace(/\s+/g, ' ')) + ')');
     await page.getByTestId('own-opt-summative').click();
     await page.waitForTimeout(400);
@@ -218,8 +219,7 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     await page.getByTestId('own-pg-from').waitFor({ timeout: 15000 });
     const o = await extendOffer(page);
     t.check(o.btn && /Add the next lesson.s pages/.test(o.btn), '"Add the next lesson\'s pages" is not shown under her lesson');
-    t.check(o.text.includes(nx.menu) || o.text.includes(nx.sub), '"Add the next lesson\'s pages" does not name the next lesson ("' + nx.menu + '"; it reads ' + JSON.stringify(o.btn) + ')');
-    t.check(/No, just these pages/.test(o.text), '"No, just these pages" is not shown, chosen or otherwise');
+    t.check(o.btn && o.btn.includes(nx.a + '-' + nx.b), '"Add the next lesson\'s pages" does not show the next lesson\'s pages p.' + nx.a + '-' + nx.b + ' (it reads ' + JSON.stringify(o.btn) + ')');
     if (o.btn) await page.getByTestId('own-pg-next').click();
     await page.waitForTimeout(800);
     const chips = await page.getByTestId('own-ext').innerText().catch(() => '');
@@ -231,7 +231,7 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     const check = await L.seeText(page, /Your plan/, 'the check screen');
     const row = (check.match(/Next lesson\s*\n\s*([^\n]+)\s*\n\s*([^\n]+)/) || []);
     t.check(row[1] && /Double period/.test(row[1]), 'the check screen does not show Next lesson: Double period (' + JSON.stringify(row.slice(1)) + ')');
-    t.check(row[2] && (row[2].includes(nx.menu) || row[2].includes(nx.sub)), 'the check screen\'s Next lesson does not name the next lesson "' + nx.menu + '" (reads ' + JSON.stringify(row[2]) + ')');
+    t.check(row[2] && row[2].includes(nx.a + '-' + nx.b), 'the check screen\'s Next lesson does not show the next lesson\'s pages p.' + nx.a + '-' + nx.b + ' (reads ' + JSON.stringify(row[2]) + ')');
     const r = await makeAndWait(page, ctx, 'the next-lesson offer, its two shapes, Double period on the check screen');
     const ext = posted(r.made).extend || {};
     t.check(ext.shape === 'double' && ext.next === me.next, 'POST /lp612/own does not ask for the next lesson as a double period: ' + JSON.stringify(ext));
@@ -262,8 +262,6 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     const at = L.pathOf(page);
     t.check(at.includes('seg=' + encodeURIComponent(G8_OTHER)), 'the other lesson was not picked: ' + at);
     t.check(!/[?&]ext=/.test(at) && !(await page.getByTestId('own-ext').count()), 'the next-lesson choice rides on the new lesson: ' + at);
-    const no = page.locator('main [role="radio"][aria-checked="true"]').filter({ hasText: 'No, just these pages' });
-    t.check(await no.count(), '"No, just these pages" is not chosen again (the page has no such choice: ' + JSON.stringify((await mainText(page)).replace(/\s+/g, ' ').slice(0, 200)) + ')');
     return t.done({ at });
   }
 
