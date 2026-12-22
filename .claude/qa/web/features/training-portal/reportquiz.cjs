@@ -203,4 +203,77 @@ async function madeQuiz(ctx, h, lang, qs) {
   return { sc, code };
 }
 
+// @T117 — one quiz per lesson: the report screen's quiz block (quiz_portal_report_block, page mode) on a ready lesson with
+// no quiz yet; "Make a quiz" makes it with no WhatsApp message, the screen showing each step; then the WhatsApp offer for
+// the same lesson comes due (its quiz_offer job, put on this run's own queue as the scheduler does, run by the worker) and
+// makes no second quiz.
+function enqueueOffer(ctx, payload) {
+  const { execFileSync } = require('child_process');
+  const js = "const m=require('module').createRequire(process.cwd()+'/bot/x.js');m('dotenv').config({path:process.cwd()+'/.env',quiet:true});"
+    + "const p=JSON.parse(process.argv[1]);m('./shared/services/queue').queueJob(p.coachingSessionId,'quiz_offer',p,{delaySeconds:0,deduplicationId:p.coachingSessionId+'-e2e-'+Date.now()})"
+    + ".then(()=>process.exit(0),(e)=>{process.stderr.write('QUEUE_FAIL '+e.message);process.exit(1);});";
+  execFileSync(process.execPath, ['-e', js, JSON.stringify(payload)], { cwd: path.join(ctx.runDir, 'src'), stdio: ['ignore', 'ignore', 'pipe'], timeout: 60000 });
+}
+runs.T117 = async (page, ctx) => QH.withKeys(ctx, { ...SWITCH, quiz_portal_report_block: { on: true, mode: 'page' }, quiz_teacher_home: true, portal_teacher_v2: true, portal_coach_v2: false, portal_teacher_home_card: true }, async () => {
+  const me = await QH.uidOf(ctx, base.DEMO.teacher);
+  const sid = await QH.readyLesson(ctx, me);
+  const quizzesOf = async () => Number(await L.one(ctx, 'select count(*) from quizzes where coaching_session_id = ' + L.q(sid)));
+  expect(await quizzesOf() === 0, 'the lesson already has a quiz');
+  const wa0 = await outboxLast(ctx);
+  await base.asRole(page, ctx, 'teacher');
+  // the block's answer replaces today's button only within its 3 s wait: reload until the page-mode link is drawn
+  let link = null;
+  for (const end = Date.now() + 60000; !link && Date.now() < end;) {
+    await page.goto(ctx.baseUrl + '/portal/teacher/coaching/report/' + sid, { waitUntil: 'domcontentloaded' });
+    await base.bootIdle(page);
+    link = await page.waitForSelector('a[href*="/cq/"]', { state: 'visible', timeout: 8000 }).catch(() => null);
+  }
+  expect(link, 'the report screen drew no quiz block link (quiz_portal_report_block page mode)');
+  const card = (await link.innerText()).trim();
+  expect(card === 'Quiz this lesson', 'the report screen\'s quiz card reads "' + card + '"');
+  await Promise.all([page.waitForURL(/\/cq\//, { timeout: 30000 }), link.click()]);
+  const token = (new URL(page.url()).pathname.match(/\/cq\/([^/?#]+)/) || [])[1];
+  expect(token, 'the card did not open the quiz page: ' + new URL(page.url()).pathname);
+  await page.waitForSelector('#quiz form[action*="/make"] button', { timeout: 30000 });
+  // the steps the screen shows, read off the page as it moves, from the tap to the ready quiz
+  const steps = [];
+  let asked = false;
+  await page.click('#quiz form[action*="/make"] button');
+  for (const end = Date.now() + 240000; Date.now() < end;) {
+    const t = await page.$eval('#quiz', (e) => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');
+    if (t && steps[steps.length - 1] !== t) steps.push(t);
+    const st = await stateOf(page, ctx, token);
+    if (st === 'ready' || st === 'sent' || st === 'failed') break;
+    // the quiz's language asked on the screen: the teacher taps English, as on WhatsApp
+    if (st === 'ask') {
+      const en = await page.$('#quiz form[action*="/lang"] button[value="en"], #quiz form[action*="/lang"] button:has-text("English")');
+      if (en) await Promise.all([page.waitForLoadState('domcontentloaded'), en.click()]).catch(() => {});
+      else await page.request.post(ctx.baseUrl + '/cq/' + token + '/lang', { headers: { accept: 'application/json' }, data: { language: 'en' } });
+      asked = true;
+    }
+    await L.sleep(2000);
+    if (!(await page.$('#quiz'))) await page.goto(ctx.baseUrl + '/cq/' + token, { waitUntil: 'domcontentloaded' });
+  }
+  const final = await stateOf(page, ctx, token);
+  const workerRaw = (() => { try { return fs.readFileSync(path.join(ctx.runDir, 'worker.log'), 'utf8'); } catch (_) { return ''; } })();
+  if (final === 'failed' && /E2E_CASSETTE_MISS/.test(workerRaw)) {
+    return { blocked: 'the quiz made from the report screen runs the offer job, whose model call (the transcript digest) has no recorded answer on this lane (worker: E2E_CASSETTE_MISS, replay-strict); record it once with E2E_CASSETTE=record. Proved before it: the card reads "' + card + '", the tap opens the quiz page and starts the make, no WhatsApp message' };
+  }
+  expect(final === 'ready' || final === 'sent', 'the quiz was not made: the page is ' + final + ' (' + (steps[steps.length - 1] || '').slice(0, 120) + ')');
+  expect(steps.length >= 2 && /making/i.test(steps.join(' | ')), 'the screen did not show the steps: ' + JSON.stringify(steps.map((s) => s.slice(0, 60))));
+  expect(await quizzesOf() === 1, 'the tap made ' + (await quizzesOf()) + ' quizzes for the lesson');
+  const waMade = await outboxSince(ctx, wa0);
+  expect(!waMade.length, 'making the quiz sent WhatsApp messages: ' + waMade.map((x) => x.type + ':' + String(x.txt || '').slice(0, 40)).join(' | '));
+  // the WhatsApp offer for the same lesson comes due: the worker runs its job, which meets the lesson's claim
+  const log0 = L.workerLog(ctx).length;
+  enqueueOffer(ctx, { coachingSessionId: sid, userId: me, phone: '92' + base.DEMO.teacher.slice(1), language: 'en', source: 'offer' });
+  await until(async () => L.workerLog(ctx).slice(log0).includes(sid), 120000, 'the worker never ran the offer job for the lesson');
+  await L.sleep(5000);
+  const n = await quizzesOf();
+  expect(n === 1, 'the offer coming due made a second quiz (' + n + ' for the lesson)');
+  const waOffer = await outboxSince(ctx, wa0);
+  expect(!waOffer.length, 'the offer coming due sent WhatsApp messages: ' + waOffer.map((x) => x.type + ':' + String(x.txt || '').slice(0, 40)).join(' | '));
+  return { card, steps: steps.map((s) => s.slice(0, 70)), languageAsked: asked, final, quizzes: n, whatsapp: 0, offerJob: 'ran, no second quiz' };
+});
+
 module.exports = { runs, _withFault: withFault };
