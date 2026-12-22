@@ -50,6 +50,11 @@ WEB_SPEC_DIR = "tests/features/web"
 WEB_DRIVER_DIR = ".claude/qa/web/features"
 WEB_MACHINERY = (".claude/qa/web/lib.cjs", ".claude/qa/web/web-runner.cjs", "scripts/qa/e2e-web.sh")
 WEB_COMMAND = "npm run e2e:web --"
+# The web lane (bd-hnhlgn.6): portal features live beside the WhatsApp ones but are driven by `npm run e2e:web`
+# in a headless browser, not by an agent. A web feature exists when .claude/qa/web/features/<name>.cjs does.
+WEB_SPEC_DIR = "tests/features/web"
+WEB_DRIVER_DIR = ".claude/qa/web/features"
+WEB_MACHINERY = (".claude/qa/web/lib.cjs", ".claude/qa/web/web-runner.cjs", "scripts/qa/e2e-web.sh")
 SPEC_SUFFIX = ".feature"
 DOC_SUFFIXES = (".md",)   # prose, never runtime behaviour — even inside a mapped folder
 
@@ -494,6 +499,11 @@ class Selection(object):
     def web_commands(self):
         """The web lane's commands: one headless browser run per selected portal feature."""
         return ["%s %s" % (self.web_command, f) for f in self.web_features]
+
+    @property
+    def web_commands(self):
+        """The web lane's commands: one headless browser run per selected portal feature."""
+        return ["npm run e2e:web -- %s" % f for f in self.web_features]
 
     def to_dict(self):
         return {
