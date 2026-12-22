@@ -272,37 +272,46 @@ function extractJson(text) {
     return JSON.parse(t);
   } catch (_) { /* fall through to the brace scan */ }
 
-  const start = t.indexOf('{');
+  let start = t.indexOf('{');
   if (start < 0) throw fail('UNPARSEABLE', 'no JSON object in model output');
-  let depth = 0;
-  let inStr = false;
-  let esc = false;
-  for (let i = start; i < t.length; i++) {
-    const ch = t[i];
-    if (inStr) {
-      if (esc) esc = false;
-      else if (ch === '\\') esc = true;
-      else if (ch === '"') inStr = false;
-      continue;
-    }
-    if (ch === '"') inStr = true;
-    else if (ch === '{') depth += 1;
-    else if (ch === '}') {
-      depth -= 1;
-      if (depth === 0) {
-        const slice = t.slice(start, i + 1);
-        try {
-          return JSON.parse(slice);
-        } catch (e) {
-          // Last resort before failing the round: the reply may be a Python
-          // dict rather than JSON. Costs one scan; saves the whole ladder.
-          const rescued = pythonDictToJson(slice);
-          if (rescued) return JSON.parse(rescued);
-          throw fail('UNPARSEABLE', `JSON object in model output does not parse: ${e.message}`);
-        }
+  // bd-ehz254.55: a reply can open with prose that has braces of its own (LaTeX `\overparen{XAY}`).
+  // A balanced group that does not parse is skipped WHOLE and the scan goes on to the next '{'
+  // after it — never into it, so a broken lesson never yields one of its inner objects instead.
+  let firstErr = null;
+  while (start >= 0) {
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    let end = -1;
+    for (let i = start; i < t.length; i++) {
+      const ch = t[i];
+      if (inStr) {
+        if (esc) esc = false;
+        else if (ch === '\\') esc = true;
+        else if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') inStr = true;
+      else if (ch === '{') depth += 1;
+      else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) { end = i; break; }
       }
     }
+    if (end < 0) break;
+    const slice = t.slice(start, end + 1);
+    try {
+      return JSON.parse(slice);
+    } catch (e) {
+      // Last resort before skipping this group: the reply may be a Python
+      // dict rather than JSON. Costs one scan; saves the whole ladder.
+      const rescued = pythonDictToJson(slice);
+      if (rescued) return JSON.parse(rescued);
+      if (!firstErr) firstErr = e;
+    }
+    start = t.indexOf('{', end + 1);
   }
+  if (firstErr) throw fail('UNPARSEABLE', `JSON object in model output does not parse: ${firstErr.message}`);
   throw fail('UNPARSEABLE', 'unbalanced JSON in model output');
 }
 
