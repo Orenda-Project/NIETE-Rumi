@@ -86,7 +86,9 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     return fs.readFileSync(f);
   }
   async function pdfText(ctx, key) {
-    const pp = require(path.join(__dirname, '..', '..', '..', '..', 'bot', 'node_modules', 'pdf-parse'));
+    // pdf-parse is a bot dependency: this checkout's bot/node_modules, else the run's own bot (<run>/src/bot) — a worktree
+    // that never ran `npm ci` in bot/ has none of its own (bd-kbo9h0.31.24)
+    const pp = require(require.resolve('pdf-parse', { paths: [path.join(__dirname, '..', '..', '..', '..', 'bot'), path.join(ctx.runDir, 'src', 'bot')] }));
     const buf = storedFile(ctx, key);
     if (typeof pp === 'function') return (await pp(buf)).text;
     if (pp.PDFParse) return (await new pp.PDFParse({ data: buf }).getText()).text;
@@ -597,5 +599,7 @@ module.exports = function own612({ L, OWN, okBtn, makeBtn, walkToCheck, makePlan
     } finally { await undecide(ctx, plan.id); }
   }
 
-  return { MKO01, MKO02, MKO03, OWN15, OWN04, OWN06, OWN12, OWN16, OWN13, RLP01, RATE01, SHF04, SHF01, SHF02, headerNames };
+  return { MKO01, MKO02, MKO03, OWN15, OWN04, OWN06, OWN12, OWN16, OWN13, RLP01, RATE01, SHF04, SHF01, SHF02, headerNames,
+    // the made-plan steps, for the scenarios that need one of her plans first (teacher-lessons-ownch.cjs, bd-kbo9h0.31.24)
+    k5Plan, makeAndWait, ownRow, docJson612, passedPlan, asOther, REVIEWER, SHF_DAY, SHF_CHAPTER };
 };
