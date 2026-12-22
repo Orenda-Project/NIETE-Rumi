@@ -121,6 +121,12 @@ EXTRA_KNOWN_TAGS = set()
 # error as one edit from `@slow`, and no real id is within one edit of a gating tag.
 SCENARIO_ID_RE = re.compile(r"^[a-z]{1,5}\d{1,3}$")
 
+# A SCENARIO ID: `@COA16`, `@M09`, `@OBS04` — letters then digits, nothing else. It is what binds a
+# Gherkin scenario to its mock driver, so it is structural vocabulary rather than a label somebody
+# forgot to document (bd-bufzl). Checked AFTER the gating-typo rule on purpose: `@slow1` must still
+# error as one edit from `@slow`, and no real id is within one edit of a gating tag.
+SCENARIO_ID_RE = re.compile(r"^[a-z]{1,5}\d{1,3}$")
+
 # An @obsolete scenario must say why, on a comment line inside it. The sync never
 # deletes; it proposes. An unexplained proposal is indistinguishable from a bug
 # by the time anyone reads it.

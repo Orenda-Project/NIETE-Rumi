@@ -297,6 +297,8 @@ def build_brief(selection, spec_dir, differ, max_diff_lines=DEFAULT_MAX_DIFF_LIN
             "diff": diff,
             "diff_truncated": truncated,
             # The driver is half the deliverable: a scenario with no driver code never runs.
+            **driver_facts(repo, feature),
+            # The driver is half the deliverable: a scenario with no driver code never runs.
             **driver_facts(root, feature),
         })
 
