@@ -1,2 +1,3 @@
 {"ts":"2026-12-22T05:36:56Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training,teacher-home,teacher-training,coach-portal spec_sync=true","sha":"2b6fcc95aa1c","branch":"bd-kbo9h0.31.41-15134","user":"Mah Noor"}
 {"ts":"2026-12-22T05:37:20Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (the T956 spec change is in this same commit 2b6fcc9 as its driver; no further spec edit is owed)","sha":"2b6fcc95aa1c","branch":"bd-kbo9h0.31.41-15134","user":"Mah Noor"}
+{"ts":"2026-12-22T05:46:54Z","hook":"e2e-autorun","event":"cleared","switch":"","detail":"a467cdad-ee1f-461b-a476-d7dc0fae6751","sha":"2b6fcc95aa1c","branch":"bd-kbo9h0.31.41-15134","user":"Mah Noor"}
