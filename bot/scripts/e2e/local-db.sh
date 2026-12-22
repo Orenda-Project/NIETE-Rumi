@@ -37,7 +37,8 @@
 #
 # Exit codes: 2 usage · 3 baseline/seed source is not the sandbox, or the pull failed · 4 no Postgres 17 / pgvector / postgrest ·
 # 5 cluster failed to start · 6 golden build failed · 7 run database clone failed · 8 PostgREST/proxy not healthy ·
-# 9 no seed snapshot on this machine (refused — a run on an empty database passes far less, silently).
+# 9 no seed snapshot on this machine (refused — a run on an empty database passes far less, silently) ·
+# 11 the shared cluster has no free connections for another stack (refused before cloning; bd-q8wt5e.34).
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
@@ -53,6 +54,13 @@ POSTGREST_VERSION="${LOCAL_DB_POSTGREST_VERSION:-v16.4}"
 PGDG_SCRIPT="${LOCAL_DB_PGDG_SCRIPT:-/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh}"
 PG_PORT="${LOCAL_DB_PG_PORT:-54329}"
 REST_PORT="${LOCAL_DB_REST_PORT:-54330}"
+# Every stack (mock and web, every slot) shares ONE cluster (max_connections 100). PostgREST holds up to db-pool
+# connections plus one for its LISTEN channel; at 10 each, ~9 stacks filled the cluster and the rest got "sorry,
+# too many clients already" — a 46 s portal /config, failed sign-ins (bd-q8wt5e.34). A test stack serves one
+# driver: 3 is enough. LOCAL_DB_MIN_FREE: the free connections `up` demands before it starts (pool + its LISTEN
+# connection + 2 for this script's own psql calls), so a full cluster fails the run at once instead of hanging it.
+DB_POOL="${LOCAL_DB_POOL:-3}"
+MIN_FREE="${LOCAL_DB_MIN_FREE:-$((DB_POOL + 3))}"
 API_PORT="${E2E_SUPABASE_PORT:-54321}"
 SCHEMA="${LOCAL_DB_SCHEMA:-$REPO/supabase/baseline/schema.sql}"
 # The migration files the committed sandbox copy already carries, written by `baseline` (bd-5b3u70.6). Every migration
@@ -253,6 +261,22 @@ mint_key() {   # HS256 service_role JWT for supabase-js
     process.stdout.write(body + "." + c.createHmac("sha256", process.env.JWT_SECRET).update(body).digest("base64url"));'
 }
 
+# The connections a new client could still open: max_connections less the superuser-reserved slots less every
+# client backend but this query's own. A cluster that refuses even this query has none.
+free_connections() {
+  psql_ -d postgres -At -c "select current_setting('max_connections')::int
+      - current_setting('superuser_reserved_connections')::int - current_setting('reserved_connections')::int
+      - (select count(*) from pg_stat_activity where backend_type = 'client backend' and pid <> pg_backend_pid())" 2>/dev/null || echo 0
+}
+need_free_connections() {
+  local free; free=$(free_connections)
+  if [ "${free:-0}" -lt "$MIN_FREE" ]; then
+    log "the shared local Postgres (:$PG_PORT) has ${free:-0} free connections; this stack needs $MIN_FREE (PostgREST pool $DB_POOL + 1 + 2)."
+    log "  too many stacks are up on this machine — stop one (local-stack.sh down <run_dir>) or run fewer slots at once. Nothing was started."
+    exit 11
+  fi
+}
+
 wait_http() {   # $1 url, $2 seconds
   local i
   for i in $(seq 1 $(( $2 * 5 ))); do curl -s -o /dev/null "$1" && return 0; sleep 0.2; done
@@ -281,6 +305,7 @@ up() {
   cluster_up
   local g; g=$(golden_name); golden_ensure "$g"
   setup_unlock
+  need_free_connections   # exit 11 before anything of this run's exists
   local t1=$SECONDS
   local db="run_$(date +%s)_$$"
   psql_ -d postgres -c "create database $db template $g" >/dev/null 2>"$run_dir/db-clone.log" || { log "clone failed — $run_dir/db-clone.log"; exit 7; }
@@ -290,7 +315,7 @@ db-uri = "postgres://authenticator@127.0.0.1:$PG_PORT/$db"
 db-schemas = "public"
 db-anon-role = "anon"
 db-extra-search-path = "public, extensions"
-db-pool = 10
+db-pool = $DB_POOL
 jwt-secret = "$secret"
 server-host = "127.0.0.1"
 server-port = $REST_PORT
