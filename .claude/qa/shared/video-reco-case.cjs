@@ -68,6 +68,20 @@ const Q3_TRIES = {
     'Next class I will use think-pair-share: after a question everyone thinks alone for a moment, then talks it over with a partner, then pairs share with the class.',
     'My one thing for next class: before anyone answers aloud, students will discuss the question with the person next to them for one minute.'],
 };
+// bd-kbo9h0.31.29: the card is written about ONE fixed target (commitment-card.service targetBlock: "do NOT choose a
+// different area"), and the donor lesson's target is student reasoning — so no reflection alone gave a one-move card.
+// A teacher whose feedback loop carries an OPEN target from her previous lesson gets the card about THAT target
+// (UPTAKE_LOOP_ENABLED; coaching-trend loadPriorAction → next-step pickTarget). These tries seed that previous lesson
+// (niete_coaching_db seed-prior-target) on an indicator whose move is the Given's, with the same reflections.
+const LOOP_TRIES = {
+  wait: [{ indicator: 'F5', domain: 'teacher_subject_knowledge', name: 'Problem-Solving & Productive Struggle' },
+    { indicator: 'C1', domain: 'high_leverage_practices', name: "Quality Questioning (Bloom's Aligned)" }],
+  tps: [{ indicator: 'D1', domain: 'student_engagement', name: 'Diversity of Conceptual Expression' },
+    { indicator: 'C4', domain: 'high_leverage_practices', name: 'Student Agency & Voice' }],
+};
+const withLoop = (q3s, priors) => [...q3s, ...priors.flatMap((prior) => [q3s[0], q3s[2]].map((q3) => ({ q3, prior })))];
+Q3_TRIES.waitLoop = withLoop(Q3_TRIES.wait, LOOP_TRIES.wait);
+Q3_TRIES.tpsLoop = withLoop(Q3_TRIES.tps, LOOP_TRIES.tps);
 // What each ask looks like in the card the model writes from it — the Given is checked on the card, not assumed.
 const ASK = {
   wait: /\b(wait|pause)\b[^.]*\b(second|silence|quiet)|\bwait time\b/i,
@@ -81,7 +95,15 @@ const ASK = {
 // rightly serves nothing for (aligned.js: a move no clip shows). "A wait-time card" / "a think-pair-share card" is a card
 // whose ask is that move alone, so the Given is read that way and the next reflection is tried otherwise.
 const OTHER_MOVE = /full[- ]sentence|with a reason|\breason\b|\bexplain|own words|two versions|follow up|ask (them |students |once more )?["“']?why/i;
-const only = (rx) => ({ test: (s) => rx.test(String(s || '')) && !OTHER_MOVE.test(String(s || '')), toString: () => String(rx) + ' alone' });
+// bd-kbo9h0.31.29: "and nothing else" also rules out a card that chains steps — a second instruction after ";", ":",
+// "then" or ", ask/invite/hear/show/split …" (9 Dec: "give silent think time and one minute in pairs, then hear two
+// different student phrasings"; "show the fraction strip: split each part …; wait silently 5–8 seconds"). The trigger
+// clause ("Next class, when …,") is not a step.
+const mainOf = (s) => String(s || '').replace(/^\s*next class,?\s*(?:(?:when|after|while|as)\b[^,]*,\s*)?/i, '');
+const CHAINED = /;|:\s|\bthen\b(?!\s+(?:talk|discuss|share|turn|pair|tell)\w*\b)|,\s*(?:and\s+)?(?:ask|invite|prompt|hear|show|split|name|follow|model|use|have)\b/i;
+const oneStep = (s) => !CHAINED.test(mainOf(s));
+const only = (rx) => ({ test: (s) => rx.test(String(s || '')) && !OTHER_MOVE.test(String(s || '')) && oneStep(s), toString: () => String(rx) + ' alone' });
+module.exports.oneStep = oneStep;
 ASK.waitOnly = only(ASK.wait);
 ASK.tpsOnly = only(ASK.tps);
 // R9 / R9c chapters by what they show (aligned.js SUB_ASK): the first wait clip, and the clips of each move.
@@ -423,9 +445,14 @@ module.exports.run = async function runVideoReco(ctx) {
 
   // ════ R9 / R9c / R9d — aligned picks (sandbox's aligned set) ═════════════════════════════════════════════════════
   /** One aligned report: history seeded first, the reflection the card is written from, the switches. */
-  async function aligned({ history = [], q3, framework, profile = ENV.aligned }) {
+  async function aligned({ history = [], q3, framework, profile = ENV.aligned, prior = null }) {
     await ensureDonor(); await purge();
     for (const segId of history) await shown(segId);
+    if (prior) {
+      const p = await db('seed-prior-target', ['--indicator', prior.indicator, '--domain', prior.domain, '--name', prior.name], true);
+      if (!p || !p.created) throw new Error('could not seed the previous lesson\'s open target: ' + JSON.stringify(p).slice(0, 200));
+      profile = { ...profile, UPTAKE_LOOP_ENABLED: 'true' };
+    }
     const id = await seedCopy({ q3, framework });
     const rep = await report(id, profile);
     const card = await cardText(id);
@@ -435,9 +462,10 @@ module.exports.run = async function runVideoReco(ctx) {
   async function alignedUntil(opts, q3s, rx) {
     const tried = [];
     let r = null;
-    for (const q3 of q3s) {
-      r = await aligned({ ...opts, q3 });
-      tried.push({ q3: short(q3, 80), card: short(r.cardAction, 160), asks: rx.test(r.cardAction) });
+    for (const t of q3s) {
+      const { q3, prior = null } = typeof t === 'string' ? { q3: t } : t;
+      r = await aligned({ ...opts, q3, prior });
+      tried.push({ q3: short(q3, 80), openTarget: prior ? prior.indicator : undefined, card: short(r.cardAction, 160), asks: rx.test(r.cardAction) });
       if (rx.test(r.cardAction)) break;
     }
     r.tried = tried;
@@ -447,7 +475,7 @@ module.exports.run = async function runVideoReco(ctx) {
     : B(`the Given is not met: the card the model wrote from the reflection does not ask ${what}${r.tried ? ' (' + r.tried.length + ' reflections tried)' : ''}`, { card: r.card, row: pickRow(r.rep.reco), q3: 'see driver Q3', tried: r.tried }));
 
   await guard('COA104', async () => {
-    const r = await alignedUntil({}, Q3_TRIES.wait, ASK.waitOnly);
+    const r = await alignedUntil({}, Q3_TRIES.waitLoop, ASK.waitOnly);
     const g = givenCard(r, ASK.waitOnly, 'to wait a few seconds after a question (and nothing else)'); if (g) { set('COA104', ...g); return; }
     const row = r.rep.reco || {};
     const v2 = v2Segment(row.seg_id);
@@ -466,7 +494,7 @@ module.exports.run = async function runVideoReco(ctx) {
 
   await guard('COA105', async () => {
     const before = '791-s2';
-    const r = await alignedUntil({ history: [before] }, Q3_TRIES.tps, ASK.tpsOnly);
+    const r = await alignedUntil({ history: [before] }, Q3_TRIES.tpsLoop, ASK.tpsOnly);
     const g = givenCard(r, ASK.tpsOnly, 'for think-pair-share (and nothing else)'); if (g) { set('COA105', ...g); return; }
     const row = r.rep.reco || {};
     const checks = {
@@ -500,7 +528,7 @@ module.exports.run = async function runVideoReco(ctx) {
   });
 
   await guard('COA107', async () => {
-    const r = await alignedUntil({ history: [WAIT_FIRST] }, Q3_TRIES.wait, ASK.waitOnly);
+    const r = await alignedUntil({ history: [WAIT_FIRST] }, Q3_TRIES.waitLoop, ASK.waitOnly);
     const g = givenCard(r, ASK.waitOnly, 'to wait a few seconds after a question (and nothing else)'); if (g) { set('COA107', ...g); return; }
     const n = await noClipAnywhere(r.id, r.rep, ENV.aligned);
     const reason = r.rep.reco && r.rep.reco.none_reason;

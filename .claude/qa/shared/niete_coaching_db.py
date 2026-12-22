@@ -333,6 +333,24 @@ def cmd_purge_video_reco(creds, uid, a):
         _req("PATCH", "/rest/v1/coaching_sessions?id=eq.%s&user_id=eq.%s" % (s["id"], uid), creds, body={"status": "archived"}, prefer="return=minimal")
     print(_json.dumps({"deleted": len(rows), "archived_copies": len(seeded)}))
 
+def cmd_seed_prior_target(creds, uid, a):
+    """Her previous lesson with an OPEN feedback-loop target (--indicator/--domain/--name): one completed stub session whose
+    prioritized_action carries it, as uptake-loop buildRecord writes it. With UPTAKE_LOOP_ENABLED the next report's card is
+    written about that target (coaching-trend loadPriorAction → next-step pickTarget). Marked qa-vidrec: purge archives it."""
+    if not a.yes_write: print(_json.dumps({"dry_run": True})); return
+    when = (_dt.datetime.utcnow() - _dt.timedelta(seconds=60)).replace(microsecond=0).isoformat() + "Z"
+    target = {"indicator": a.indicator, "domain": a.domain, "name": a.name}
+    pa = {"framework": "fico", "target": target, "target_status": "open", "attempt": 1, "angle": "tell", "achieved_streak": 0,
+          "reason": "no_open_target", "action_spec": {"count_target": {}}, "qa_seed": VIDREC_MARK}
+    d = _donor(creds, uid, "latest") or {}
+    st, res = _post_soft(creds, "/rest/v1/coaching_sessions", [{"user_id": uid, "session_id": d.get("session_id"), "status": "completed",
+                         "conversation_state": {"qa_seed": VIDREC_MARK}, "prioritized_action": pa, "created_at": when, "completed_at": when}])
+    if st not in (200, 201): print(_json.dumps({"created": False, "http": st, "err": str(res)[:300]})); return
+    print(_json.dumps({"created": True, "id": (res or [{}])[0].get("id"), "target": target}))
+
+EXT_CMDS.update({"seed-prior-target": cmd_seed_prior_target})
+EXT_WRITES.update({"seed-prior-target"})
+
 EXT_CMDS.update({"donor-get": cmd_donor_get, "seed-report-session": cmd_seed_report_session, "seed-video-shown": cmd_seed_video_shown,
                  "video-reco-rows": cmd_video_reco_rows, "purge-video-reco": cmd_purge_video_reco, "session-card": cmd_session_card, "isolate-history": cmd_isolate_history})
 EXT_WRITES.update({"seed-report-session", "seed-video-shown", "purge-video-reco", "isolate-history"})
@@ -360,6 +378,8 @@ def main():
         if c == "seed-report-session":
             p.add_argument("--donor", default="latest"); p.add_argument("--q3"); p.add_argument("--q3-language", dest="q3_language")
             p.add_argument("--framework")
+        if c == "seed-prior-target":
+            p.add_argument("--indicator", required=True); p.add_argument("--domain", required=True); p.add_argument("--name", required=True)
         if c == "seed-video-shown":
             p.add_argument("--seg-id", dest="seg_id", required=True); p.add_argument("--module-id", dest="module_id", required=True)
             p.add_argument("--days-ago", dest="days_ago", default="7")

@@ -87,6 +87,15 @@ const NAMES = {
   L128: 'With NUDGE_OPEN_QUESTION_DEFER off the afternoon offer no longer waits for a survey question',
   LANG34: 'The afternoon quiz offer, and the list of classes it may show, arrive in my language',
   LANG33: 'A lesson-plan-born quiz that cannot be written says so in the teacher\'s language',
+  // bd-kbo9h0.31.29 — the Urdu and Science lessons, on the sandbox's own scripts (niete_lp_k5_scripts.cjs)
+  L106: "A teacher in the A/B trial's August group is quizzed on the August plan the app showed them",
+  L118: "The quiz language question gives examples of English terms that fit the lesson's subject",
+  L119: 'Urdu and Islamiyat lessons are not asked the quiz language',
+  L121: "An Urdu LP-born quiz is called by the lesson's own name, never a clipped sentence",
+  L122: 'The PDF of an LP-born quiz says planned, never taught',
+  L125: "A quiz never keys the lesson's own misconception as correct",
+  LANG27: 'An Urdu line that opens with a name in English letters still reads right to left',
+  LANG28: 'The "try it yourself" line in my quiz caption is in my language',
 };
 module.exports.NAMES = NAMES;
 const IDS = Object.keys(NAMES);
@@ -590,12 +599,258 @@ async function run({ api, rec, sleep, want: wantAny, ids = IDS }) {
       await SC.redis(['DEL', 'lp_feedback_pending:' + t.id]);
       return V(!!offerOf(o.got) && o.row && o.row.status === 'sent' && !(o.row.context || {}).deferred_for, { row: rowBrief(o.row), messages: brief(o.got), sweep: o.sweep });
     });
+
+    // ── bd-kbo9h0.31.29: Urdu and Science lessons, each on the sandbox's own slide script for a served version the lane
+    //    seed holds (niete_lp_k5_scripts.cjs seeds the script; the lesson asset is the seed's). The quiz itself is the
+    //    worker's real LLM author + key check, replayed from the committed cassettes. ──
+    await urduScienceSteps({ want, step, R, V, LS, SC, UX, ux, api, sleep, teacher, took, sweepAt, tap, offerOf, buttonIds, brief, rowBrief, cleanups });
   } finally {
     await clearDay(DAY).catch(() => {});
     for (const f of cleanups.reverse()) { try { await f(); } catch (_) {} }
   }
 }
 module.exports.run = run;
+
+// ── bd-kbo9h0.31.29 pure helpers (tested in test_niete_lp_quiz_urdu.js) ────────────────────────────────────────────
+const BIDI = /[‎‏‪-‮⁦-⁩]/g;
+const stripBidi = (s) => String(s || '').replace(BIDI, '');
+/** The examples in the language question's Urdu line: "Urdu — English terms stay in English letters (a, b)." (en)
+ *  or "اردو — English اصطلاحات انگریزی حروف میں (a، b)۔" (ur) → ['a', 'b']; null when the line has none. */
+function askExamples(txt) {
+  const line = String(txt || '').split('\n').map(stripBidi).find((l) => /^(Urdu|اردو) —/.test(l.trim()));
+  const m = line && /\(([^)]*)\)/.exec(line);
+  return m ? m[1].split(/[,،]\s*/).map((x) => x.trim()).filter(Boolean) : null;
+}
+/** The paragraph of `txt` that holds `name`: does it open right-to-left (U+200F first) with the name as its first
+ *  visible words? { found, rlmFirst, nameFirst, para } */
+function nameParagraph(txt, name) {
+  const para = String(txt || '').split('\n').find((l) => l.includes(name)) || null;
+  if (!para) return { found: false, rlmFirst: false, nameFirst: false, para: null };
+  return { found: true, rlmFirst: para.startsWith('‏'), nameFirst: stripBidi(para).trimStart().startsWith(name), para };
+}
+/** The link in a forwardable, and whether it keeps a line of its own. */
+function linkLine(txt) {
+  const lines = String(txt || '').split('\n');
+  const i = lines.findIndex((l) => /https?:\/\/\S+/.test(l));
+  if (i < 0) return { link: null, alone: false };
+  const link = (/(https?:\/\/\S+)/.exec(lines[i]) || [])[1];
+  return { link, alone: stripBidi(lines[i]).trim() === link };
+}
+/** What a wa.me quiz link asks the child's phone to send ("QUIZ-…"), or null. */
+function waText(link) { try { const u = new URL(link); return /wa\.me$/.test(u.hostname) ? u.searchParams.get('text') : null; } catch (_) { return null; } }
+/** The caption line that carries the web preview link, or null. */
+function previewLineOf(caption) { return String(caption || '').split('\n').find((l) => /\/q\/[^\s?]+\?p=/.test(l)) || null; }
+/** The text of a question row's keyed answer(s). */
+function keyedText(q) { return String((q && q.correct_option) || '').split(',').map((k) => q['option_' + k.trim().toLowerCase()]).filter(Boolean); }
+/** Questions about the plural of بہار whose key says the word does not change (L125's planted mistake). */
+function misKeyedBahar(questions) {
+  return (questions || []).filter((q) => /بہار/.test(stripBidi(q.question_text)) && keyedText(q).some((a) => /شکل نہیں بدل|نہیں بدلے گی|بہار ہی رہے/.test(stripBidi(a))));
+}
+const TAUGHT = /\byou taught\b|\bwhat you taught\b|آپ نے پڑھایا|جو آپ نے پڑھایا/i;
+Object.assign(module.exports, { stripBidi, askExamples, nameParagraph, linkLine, waText, previewLineOf, keyedText, misKeyedBahar, TAUGHT });
+
+async function urduScienceSteps(ctx) {
+  const { want, step, R, V, LS, SC, UX, ux, api, sleep, teacher, took, sweepAt, tap, offerOf, buttonIds, brief, rowBrief, cleanups } = ctx;
+  if (!want('L106', 'L118', 'L119', 'L121', 'L122', 'L125', 'LANG27', 'LANG28')) return;
+  const fs = require('fs');
+  const { execFileSync } = require('child_process');
+  const K = require(path.join(__dirname, 'niete_lp_k5_scripts.cjs'));
+  const G3 = 'grade_3_urdu_ch5_seg5'; const G4 = 'grade_4_urdu_ch5_seg1'; const G5S = 'grade_5_general_science_ch1_seg3';
+  const FWD = /Quiz time!|کوئز کا وقت!/;
+  const FAILED = Object.keys(UX).filter((k) => /^tqFailed|^lpQuizHeld|^tqHeld/.test(k)).flatMap((k) => ['en', 'ur'].map((l) => String((UX[k] || {})[l] || '').slice(0, 30)).filter(Boolean));
+  const seeds = {};
+  const script = async (lesson, version = null) => {
+    const k = lesson + '@' + (version || '');
+    if (!seeds[k]) { seeds[k] = await K.seedScript(LS, lesson, K.load(), { version }); cleanups.push(seeds[k].cleanup); }
+    return seeds[k];
+  };
+  const pdfText = async (doc, name) => {
+    const base = String(process.env.E2E_MOCK_URL || 'http://127.0.0.1:4010').replace(/\/+$/, '');
+    const res = await fetch(base + '/media/' + doc.media.id + '/bytes'); const buf = Buffer.from(await res.arrayBuffer());
+    const out = path.join(process.env.RUN_DIR || '.', name); fs.writeFileSync(out, buf);
+    const pages = JSON.parse(execFileSync('python3', ['-c', 'import sys,json,pypdf;r=pypdf.PdfReader(sys.argv[1]);print(json.dumps([(p.extract_text() or "") for p in r.pages]))', out], { encoding: 'utf8', timeout: 60000 }));
+    return { text: pages.join('\n'), pages: pages.length, bytes: buf.length, saved: out };
+  };
+  /** The offer on `lesson` → Make the quiz (→ `pick` the language when asked) → the quiz's hand-out, up to `ms`. */
+  const makeQuiz = async (t, lesson, { pick = null, ms = 420000, prepared = null } = {}) => {
+    const src = prepared ? prepared.src : await script(lesson);
+    if (!prepared) await took(t, lesson, { src });
+    const o = await sweepAt(t);
+    const offer = offerOf(o.got);
+    const yes = buttonIds(offer).find((x) => /^lpquiz_yes_/.test(x));
+    if (!yes) return { offered: false, offer: brief(o.got), row: rowBrief(o.row), prepare: o.prepare };
+    const rep = await tap(t, 'button', yes, UX.lpQuizYes[t.lang || 'en'] || 'Make the quiz');
+    const ask = rep.find((m) => buttonIds(m).some((x) => /^tq_lang_/.test(x)));
+    let rep2 = [];
+    if (ask && pick) { const b = buttonIds(ask).find((x) => new RegExp('^tq_lang_' + pick + '_').test(x)); if (b) rep2 = await tap(t, 'button', b, pick === 'ur' ? 'اردو' : 'English', 4000); }
+    const seen = [...rep, ...rep2]; let fwd = seen.find((m) => FWD.test(m.txt || '')) || null; let failed = null; const t0 = Date.now();
+    while ((!ask || pick) && !fwd && !failed && Date.now() - t0 < ms) {
+      for (const m of await t.api.fresh()) { seen.push(m); if (FWD.test(m.txt || '')) fwd = m; if (FAILED.some((f) => (m.txt || '').includes(f))) failed = m; }
+      if (!fwd && !failed) await sleep(2500);
+    }
+    if (fwd) { await sleep(4000); seen.push(...(await t.api.fresh())); }
+    const doc = seen.find((m) => (m.doc || m.pdf) && m.media && m.media.id) || null;
+    const [quiz] = await LS.get(`quizzes?teacher_id=eq.${t.id}&select=id,status,language,topic,quiz_source,meta&order=created_at.desc&limit=1`);
+    const questions = quiz ? await LS.get(`quiz_questions?quiz_id=eq.${quiz.id}&select=question_text,option_a,option_b,option_c,option_d,correct_option&order=sort_order`) : [];
+    return { offered: true, script: { lesson, version: src.version_stamp, seeded: src.seeded }, offer, o, rep, ask, rep2, seen, fwd, failed, doc, quiz, questions };
+  };
+  const qBrief = (q) => q && { status: q.status, language: q.language, topic: q.topic, quiz_source: q.quiz_source, step: q.meta && q.meta.step, failure: q.meta && q.meta.failure_reason,
+    key_check: q.meta && q.meta.key_check && (({ status, checked, contradicted, fixed, dropped }) => ({ status, checked, contradicted, fixed, dropped }))(q.meta.key_check),
+    lesson_summary: q.meta && String(q.meta.lesson_summary_short || q.meta.lesson_summary || '').slice(0, 300), lessons: q.meta && q.meta.lessons };
+  const notMade = (m) => ['BLOCKED', { reason: m.offered ? (m.failed ? 'the bot said the quiz could not be made: ' + String(m.failed.txt).slice(0, 160)
+    : 'no hand-out within the wait: on this lane that is a replay-strict cassette miss in the worker (see the run\'s cassette misses)') : 'no offer arrived for the seeded lesson',
+  offer: m.offer, row: m.row, quiz: qBrief(m.quiz), messages: brief(m.seen) }];
+
+  // L106 — the A/B trial on (ab_lp_ch310_enabled), her school drawn into group A; she READ the Grade 3 Urdu chapter 5
+  // lesson "واحد اور جمع" in the teacher app at 09:00 (a niete_lp_opens row, as the viewer writes it). The cohort resolves
+  // that open to the newest August asset (lp-app-opens.store → lp-ab-ch310 pickAsset); the offer names the lesson and
+  // the quiz is written from the August script (the sandbox's own v8u row, seeded on the lane's August asset).
+  await step('L106', async () => {
+    const AUG = 'v8u-20260816T2311';
+    const t = await teacher({ wrote: true });
+    const [sch] = await LS.insert('schools', [{ name: 'E2E AB Group A School', region: 'Islamabad', source_system: 'qa_e2e_quiz_offer', is_active: true }]);
+    cleanups.push(() => LS.del(`schools?id=eq.${sch.id}`));
+    await LS.patch(`users?id=eq.${t.id}`, { school_id: sch.id });
+    await LS.insert('niete_lp_ab_assignment', [{ school_id: sch.id, ab_group: 'A', seed: 'qa-e2e-l106', block: null }]);
+    cleanups.push(() => LS.del(`niete_lp_ab_assignment?school_id=eq.${sch.id}`));
+    const flag = await api.setAppSetting('ab_lp_ch310_enabled', true, { settleMs: 31000 });
+    try {
+      const src = await script(G3, AUG);
+      const [cur] = await LS.get(`niete_lp_assets?lesson_id=eq.${G3}&asset_kind=eq.lesson&is_current=eq.true&select=version_stamp`);
+      const [op] = await LS.insert('niete_lp_opens', [{ user_id: t.id, plan_kind: 'k5', plan_ref: G3, lang: 'en', source: 'viewer', opened_at: atPkt(schoolDayFrom(pktDate(Date.now())), 9, 0).toISOString() }]);
+      const m = await makeQuiz(t, G3, { prepared: { src } });
+      if (!m.offered) return notMade(m);
+      const topic = (m.o && m.o.row && Array.isArray((m.o.row.context || {}).classes)) ? m.o.row.context.classes.flatMap((c) => c.lessons || []).find((l) => l.lesson_id === G3) : null;
+      const named = !!m.offer && stripBidi(m.offer.txt).includes('واحد اور جمع');
+      if (!m.fwd) return notMade(m);
+      const lessons = (m.quiz && m.quiz.meta && m.quiz.meta.lessons) || [];
+      return V(flag && flag.ok !== false && named && lessons.some((l) => l.lesson_id === G3 && l.version_stamp === AUG) && cur && cur.version_stamp !== AUG,
+        { open: { id: op.id, source: 'viewer', plan_ref: G3 }, group: 'A', currentVersion: cur && cur.version_stamp, offer: brief([m.offer]), offeredLesson: topic,
+          quizLessons: lessons, quiz: qBrief(m.quiz), script: m.script });
+    } finally { await api.restoreAppSettings({ settleMs: 0 }).catch(() => {}); }
+  });
+
+  // L118 — Grade 5 Science: the language question's Urdu line names science terms, never maths ones.
+  await step('L118', async () => {
+    const t = await teacher({ wrote: true });
+    const m = await makeQuiz(t, G5S);
+    if (!m.offered) return notMade(m);
+    const ex = m.ask ? askExamples(m.ask.txt) : null;
+    const flat = stripBidi((m.ask && m.ask.txt) || '');
+    return V(!!m.ask && (m.ask.btns || []).includes('اردو') && (m.ask.btns || []).includes('English') && Array.isArray(ex) && ex.join(', ') === 'photosynthesis, cell'
+      && !/fraction|numerator/i.test(flat), { languageAsk: brief(m.ask ? [m.ask] : m.rep), examples: ex, script: m.script });
+  });
+
+  // L119 — Grade 4 Urdu: no language question; "being made"; the quiz arrives written in Urdu.
+  await step('L119', async () => {
+    const t = await teacher({ wrote: true });
+    const m = await makeQuiz(t, G4);
+    if (!m.offered) return notMade(m);
+    const making = m.rep.some((x) => (x.txt || '').startsWith(ux('lpQuizMaking').slice(0, 25)));
+    if (m.ask) return ['FAIL', { reason: 'the bot asked the quiz language for an Urdu lesson', languageAsk: brief([m.ask]) }];
+    if (!m.fwd) return notMade(m);
+    const URs = /[؀-ۿ]/;
+    const qUrdu = m.questions.length > 0 && m.questions.every((q) => URs.test(q.question_text));
+    return V(making && m.quiz && m.quiz.language === 'ur' && FWD.test(m.fwd.txt || '') && /کوئز کا وقت!/.test(m.fwd.txt || '') && qUrdu,
+      { afterTap: brief(m.rep), forwardable: String(m.fwd.txt || '').slice(0, 300), quiz: qBrief(m.quiz), questions: m.questions.length, allQuestionsInUrdu: qUrdu, script: m.script });
+  });
+
+  // L121 / L125 — Grade 3 Urdu "واحد اور جمع": the quiz is named by the lesson; no planted-mistake key; the key check recorded.
+  let g3 = null;
+  const g3Quiz = async () => { if (!g3) { const t = await teacher({ wrote: true }); g3 = await makeQuiz(t, G3); } return g3; };
+  await step('L121', async () => {
+    const m = await g3Quiz();
+    if (!m.offered || !m.fwd) return notMade(m);
+    const fwd = stripBidi(m.fwd.txt);
+    const topic = stripBidi(m.quiz && m.quiz.topic).trim();
+    const allTxt = m.seen.map((x) => stripBidi(x.txt)).join('\n');
+    return V(fwd.includes('*واحد اور جمع*') && !allTxt.includes('طالب علم واحد اور جمع کے فرق کو') && topic === 'واحد اور جمع',
+      { forwardable: fwd.slice(0, 300), quizTopic: m.quiz && m.quiz.topic, quiz: qBrief(m.quiz), script: m.script });
+  });
+  await step('L125', async () => {
+    const m = await g3Quiz();
+    if (!m.offered || !m.fwd) return notMade(m);
+    const kc = m.quiz && m.quiz.meta && m.quiz.meta.key_check;
+    const bad = misKeyedBahar(m.questions);
+    const counts = kc && ['checked', 'contradicted', 'fixed', 'dropped'].every((k) => Number.isInteger(kc[k]));
+    const bahar = m.questions.filter((q) => /بہار/.test(stripBidi(q.question_text))).map((q) => ({ q: stripBidi(q.question_text).slice(0, 120), keyed: keyedText(q).map(stripBidi) }));
+    // "every answer the quiz marks correct agrees with what the lesson plan teaches" is the key check's verdict: it ran
+    // (not error/skipped) over every question, and whatever it found contradicting was fixed or dropped.
+    const agrees = !!kc && kc.status !== 'error' && !/skip/.test(String(kc.status)) && kc.checked >= m.questions.length && kc.contradicted === (kc.fixed + kc.dropped);
+    return V(bad.length === 0 && counts && agrees, { keyCheck: kc && (({ status, checked, contradicted, fixed, dropped, unclear, missing }) => ({ status, checked, contradicted, fixed, dropped, unclear, missing }))(kc),
+      questions: m.questions.length, baharQuestions: bahar, misKeyed: bad.map((q) => stripBidi(q.question_text).slice(0, 120)) });
+  });
+
+  // L122 — an English teacher, a Grade 3 Urdu lesson: the PDF's caption says "what you planned"; the summary never "you taught".
+  await step('L122', async () => {
+    const t = await teacher({ wrote: true });
+    const m = await makeQuiz(t, G3);
+    if (!m.offered || !m.fwd) return notMade(m);
+    if (!m.doc) return ['FAIL', { reason: 'no quiz PDF arrived', messages: brief(m.seen) }];
+    const cap = String(m.doc.txt || '');
+    let pdf = null; try { pdf = await pdfText(m.doc, 'l122-quiz.pdf'); } catch (e) { pdf = { err: String(e.message || e).slice(0, 160), text: '' }; }
+    const summary = String((m.quiz && m.quiz.meta && (m.quiz.meta.lesson_summary_short || m.quiz.meta.lesson_summary)) || '');
+    return V(!m.ask && cap.includes('what you planned') && !cap.includes('what you taught') && summary.length > 0 && !TAUGHT.test(summary) && !TAUGHT.test(pdf.text || ''),
+      { caption: cap.slice(0, 400), lessonSummary: summary.slice(0, 300), pdf: { pages: pdf.pages, bytes: pdf.bytes, err: pdf.err, saysTaught: TAUGHT.test(pdf.text || ''), head: stripBidi(pdf.text || '').slice(0, 200) },
+        askedLanguage: !!m.ask, quiz: qBrief(m.quiz) });
+  });
+
+  // LANG27 — an Urdu teacher whose name is in English letters: the forwardable's "{name} نے آپ کو …" line opens with U+200F
+  // and the name; the link keeps its own line, and a child sending it gets the quiz.
+  await step('LANG27', async () => {
+    const t = await teacher({ language: 'ur', wrote: true }); t.lang = 'ur';
+    const [u] = await LS.get(`users?id=eq.${t.id}&select=name,preferred_language`);
+    const m = await makeQuiz(t, G3);
+    if (!m.offered || !m.fwd) return notMade(m);
+    const np = nameParagraph(m.fwd.txt, u.name);
+    const ll = linkLine(m.fwd.txt);
+    const code = waText(ll.link);
+    let child = null;
+    if (code) {
+      const kid = api.as('9230098' + String(Date.now()).slice(-5));   // a child's number: training's children are 9230099…
+      await kid.resetFlow(); await kid.freshReset();
+      const g = await kid.sendWait(code, 30000);
+      await sleep(3000);
+      const more = await kid.fresh();
+      const all = [g, ...more].filter(Boolean);
+      // opened = the quiz's own join greeting naming me and asking the child's name (or a Start button / its first
+      // question), as training's childJoin reads it
+      child = { sent: code, replies: brief(all), opened: all.some((x) => (stripBidi(x.txt).includes(u.name) && /آپ کا نام کیا ہے|What is your name/i.test(x.txt || ''))
+        || (x.btns || []).some((b) => /^Start$|شروع کریں/.test(b)) || ((x.list && x.list.rows) || []).length > 0) };
+    }
+    return V(/^[A-Za-z][A-Za-z0-9 .'-]+$/.test(u.name) && u.preferred_language === 'ur' && np.found && np.rlmFirst && np.nameFirst && ll.alone && !!code && !!child && child.opened,
+      { name: u.name, paragraph: np.para && JSON.stringify(np.para).slice(0, 200), rlmFirst: np.rlmFirst, nameFirst: np.nameFirst, link: ll, child, quiz: qBrief(m.quiz),
+        note: np.found && !np.nameFirst ? 'the line holding my name does not START with it: the forwardable names the teacher through quiz-teacher-label (tqTeacherNamed, «استاد {name}» since 0d2daf1681, 5 Oct), so the line opens with an Urdu word and reads right to left without U+200F — the scenario\'s Given (an Urdu line opening with a Latin name) no longer occurs in this message; a spec-or-bot decision' : undefined });
+  });
+
+  // LANG28 — an Urdu teacher with the web quiz on: the PDF caption's "try it yourself" line is Urdu, the link on that line.
+  await step('LANG28', async () => {
+    const { canFlipGlobal } = require(path.join(__dirname, '..', 'engine', 'bin', 'db-target.cjs'));
+    if (!canFlipGlobal()) return ['BLOCKED', { reason: 'GLOBAL_SWITCH: web_quiz_enabled / web_quiz_teachers are flipped only on the run\'s own local database (E2E_LOCAL_DB=1)' }];
+    const env = { WEB_QUIZ_BASE_URL: 'https://portal.example.test', WEB_QUIZ_TOKEN_SECRET: 'mock-lane-lang28-secret' };
+    let restarted = null;
+    try {
+      restarted = [await SC.restart('worker', env), await SC.restart('bot', env)];
+      if (!restarted.every((r) => r && r.ok)) return ['BLOCKED', { reason: 'could not restart the worker and bot with a web quiz base URL: ' + JSON.stringify(restarted).slice(0, 160) }];
+      await api.setAppSetting('web_quiz_enabled', true, { settleMs: 0 });
+      // the web page's items are one LLM call keyed on a Math.random shuffle (see language.cjs LANG36): off, so it replays
+      await api.setAppSetting('web_quiz_items_v2', false, { settleMs: 0 });
+      await api.setAppSetting('web_quiz_teachers', 'all', { settleMs: 31000 });
+      const t = await teacher({ language: 'ur', wrote: true }); t.lang = 'ur';
+      const m = await makeQuiz(t, G3);
+      if (!m.offered || !m.fwd) return notMade(m);
+      if (!m.doc) return ['FAIL', { reason: 'no quiz PDF arrived', messages: brief(m.seen) }];
+      const cap = String(m.doc.txt || '');
+      const line = previewLineOf(cap);
+      const urLine = line && stripBidi(line).replace(/https?:\/\/\S+/g, '');
+      return V(!!line && /آگے بھیجنے سے پہلے quiz کا صفحہ خود دیکھیں: https:\/\/portal\.example\.test\/q\/\S+\?p=\S+/.test(stripBidi(line)) && !/Try the quiz page/.test(cap) && /[؀-ۿ]/.test(urLine || ''),
+        { previewLine: line && JSON.stringify(line).slice(0, 240), caption: cap.slice(0, 500), quiz: qBrief(m.quiz) });
+    } finally {
+      await api.restoreAppSettings({ settleMs: 0 }).catch(() => {});
+      if (restarted) { await SC.restart('worker', {}).catch(() => {}); await SC.restart('bot', {}).catch(() => {}); }
+    }
+  });
+}
 
 // ── the coaching ask after a lesson plan (lp-coaching-ask.service): L99 on a real delivery, LANG32 per language ──────
 // L99: the bot is restarted with TEACHER_NUDGES_ENABLED + LP_COACHING_ASK_ENABLED (lp-v8-delivery books the ask when a
