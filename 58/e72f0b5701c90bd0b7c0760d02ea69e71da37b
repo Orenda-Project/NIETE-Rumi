@@ -1,0 +1,2 @@
+{"ts":"2026-12-22T06:16:22Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=observe spec_sync=true","sha":"58e72f0b5701","branch":"bd-kbo9h0.31.41-b","user":"Mah Noor"}
+{"ts":"2026-12-22T06:17:25Z","hook":"commit-e2e","event":"driver-missing","switch":"","detail":"not driven: a new scenario has no driver (observe)","sha":"58e72f0b5701","branch":"bd-kbo9h0.31.41-b","user":"Mah Noor"}
