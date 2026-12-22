@@ -1263,3 +1263,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And on the older skill focus list I still get the one-skill card
     # Queue #472: the lock only runs for focusForAnalysis().sinceSource === 'tde'; the control golden is
     # tests/teacher-development/fixtures/focus-isolation-hero.golden.json.
+
+  @e2e @data @P2 @COA149
+  Scenario: The coach's prompts are stored as exact, unchangeable versions, and only a person can put one live
+    Given the prompt store is empty
+    When the operator seeds it from the code
+    Then each prompt is saved as a version that is word for word the code's, and is labelled production
+    And each production label is written to the label history
+    When the operator seeds it again
+    Then no new version is added
+    And a label move to candidate under an agent's name is refused
+    And a stored version cannot be edited
