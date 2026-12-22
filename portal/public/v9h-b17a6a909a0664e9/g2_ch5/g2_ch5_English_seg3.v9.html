@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1347,7 +1364,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <p>A good answer looks back at the text to find proof, and a good opinion always gives a REAL reason, not just 'I liked it'.</p>
     
   </div>
-<div data-atom class="rescard sp-2"><div class="rmat"><span class="lbl">To prepare</span><div class="mlist"><span class="mi">chalk</span><span class="mi">board</span><span class="mi">textbook p.58 (yesterday's poem) and p.59</span><span class="mi">notebook</span><span class="mi">pencil</span></div></div></div>
+<div data-atom class="rescard sp-2"><div class="rmat"><span class="lbl">To prepare</span><div class="mlist"><span class="mi">chalk</span><span class="mi">board</span><span class="mi">textbook p.57 (yesterday's poem) and p.59</span><span class="mi">notebook</span><span class="mi">pencil</span></div></div></div>
 <div data-atom class="rescard pc pc-a sp-1"><div class="rkw"><span class="ico">&#128273;</span><span class="lbl">Key words</span><div class="kwtab" style="grid-template-columns:minmax(min(45%, 106.85px), min(45%, 106.85px)) minmax(0, 1fr)"><div class="kr"><b>opinion</b><span>what YOU think or feel about something, with a reason.</span></div></div></div></div>
 <div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 106.85px), min(45%, 106.85px)) minmax(0, 1fr)"><div class="kr"><b>legend</b><span>an old story passed down that may or may not be completely true.</span></div></div></div></div>
 <div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 106.85px), min(45%, 106.85px)) minmax(0, 1fr)"><div class="kr"><b>festival</b><span>a special day when people gather to celebrate together.</span></div></div></div></div>
@@ -1363,19 +1380,19 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
       <div class="contstrip"><span class="ct">Diving Deeper: Sharing Feelings &amp; Reflecting</span><span class="cc">&middot; continued</span></div><div data-atom class="blk sp-2"><div class="lbl">The board at the end of the lesson</div><figure class="dg" style="--fig-h:289px"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 366 232.4" width="100%" preserveAspectRatio="xMidYMid meet" role="img" data-min-font="12.5" aria-label="LOOK BACK AND FIND IT!" style="display:block;max-width:100%;height:auto;direction:ltr;unicode-bidi:isolate;font-family:Inter, 'Helvetica Neue', Arial, sans-serif"><rect x="0" y="0" width="366" height="232.4" fill="#FFFFFF"/><text x="183" y="15.3" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">LOOK BACK AND FIND IT!</text><text x="183" y="205.4" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="var(--mut, #6D6D6D)">The three questions on p.59, and the strategy: look</text><text x="183" y="222.95" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="var(--mut, #6D6D6D)">back at the poem and find the line.</text><g transform="translate(0,31.45)"><rect x="3" y="3" width="172" height="147.7" rx="6" fill="#FCFCFD" stroke="var(--navy, #0B2545)" stroke-width="1.6"/><text x="89" y="25.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--navy, #0B2545)">Time to Reflect</text><text x="89" y="46.1" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-style="italic" fill="var(--mut, #6D6D6D)">p.59</text><text x="89" y="71.76" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">a. Where did Pinky go?</text><text x="89" y="94.66" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">b. What did she learn?</text><text x="89" y="117.56" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">c. Why were the</text><text x="89" y="134.46" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">crocodiles special?</text><rect x="191" y="3" width="172" height="147.7" rx="6" fill="#FCFCFD" stroke="var(--amber, #F2A20C)" stroke-width="1.6"/><text x="277" y="25.89" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.02em" fill="var(--amber, #F2A20C)">Strategy</text><text x="277" y="52.51" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">Look back at the poem</text><text x="277" y="75.41" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">Find the line</text><text x="277" y="98.31" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">Then answer in a full</text><text x="277" y="115.21" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="var(--ink, #1A1A1A)">sentence</text></g></svg></figure></div>
 <div data-atom id="v9-open" class="bar s-i sp-4" data-sec="introduction">
     <span class="badge">I</span><span class="nm">Opening</span>
-    <span class="mins">5 min</span></div>
+    <span class="mins">4 min</span></div>
 <div data-atom class="opn ofirst blk wu sp-2"><div class="lbl g">Warm-up</div><div class="wstrat"><span class="wsl">Strategy</span>Choral recall of yesterday's lesson, then one pupil explains</div><div class="it"><span class="n">1.</span>
         <span class="q">Everyone: what do the Sheedi people do every year? <span class="a">&rarr; They celebrate with music and art, and dance and sing at the shrine.</span></span>
         <span class="kind">spaced review &middot; Day 2 · p.57</span></div><div class="it"><span class="n">2.</span>
         <span class="q">Which word in yesterday's poem has the y sounding like a long i? <span class="a">&rarr; by: 'With crocs by their side'.</span></span>
         <span class="kind">spaced review &middot; Day 2 · p.57</span></div></div>
 <div data-atom class="opn olast blk hook sp-0"><div class="lbl">Open with this question</div>
-           <div class="q"><ul class="kp"><li>See–Think–Wonder: show textbook p.59. Point to the four faces in Activity 2.</li><li>Say: “Look at the faces. I see…, I think…, I wonder….”</li><li>Children write one line each for I see, I think and I wonder in their copy, then say one line to the class when called on. Take two or three answers.</li><li>Ask: “When you first read about crocodiles at a festival, were you surprised, excited or unsure?”</li><li>Link: “Every reader feels differently about a story, and both feelings are okay as long as you can say WHY. Today we look back at the poem to answer, and give an opinion with a real reason.”</li></ul></div>
+           <div class="q"><ul class="kp"><li>See–Think–Wonder: show textbook p.59. Point to the four faces in Activity 2.</li><li>Say: “Look at the faces. I see…, I think…, I wonder….”</li><li>Children think of one line each for I see, I think and I wonder, then say it to the class when called on. Take two or three answers.</li><li>Ask: “When you first read about crocodiles at a festival, were you surprised, excited or unsure?”</li><li>Link: “Every reader feels differently about a story, and both feelings are okay as long as you can say WHY. Today we look back at the poem to answer, and give an opinion with a real reason.”</li></ul></div>
            </div>
 <div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
     <span class="badge">D</span><span class="nm">Explanation</span>
     <span class="mins">8 min</span><span class="mv">I Do</span></div>
-<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Re-read yesterday's poem (p.58) aloud once, with the class echo-reading each line — THEN model answering Q(a) using the Look-Back strategy: point to the exact line before writing the answer.</span></div></div></div>
+<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Re-read yesterday's poem (p.57) aloud once, with the class echo-reading each line — THEN model answering Q(a) using the Look-Back strategy: point to the exact line before writing the answer.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">First, let's re-read our poem together, just like yesterday — I read a line, you echo it back.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">Now, question (a): Where did Pinky go?</span><div class="rp"><span class="wait"></span></div></div></div></div><div class="foot"><div class="fl">Grade 2 English &middot; Ch.5 · Culture Craze with Pinky! &middot; pp. 59</div><div class="fr">page 2 of 5</div></div>
     </div></div>
@@ -1390,7 +1407,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom id="v9-we" class="bar s-we sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">We Do</span>
     <span class="mins">12 min</span></div>
-<div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>After Q(c) and the opinion sentence, each child reads their own written opinion sentence aloud to the class when called on (Activity 2's own personal-response format).</li><li>circulate and check each child's reason names something SPECIFIC from the poem or their own life, not a vague 'it was fun'</li></ul><div class="scr"><div class="tn hd"><span class="tx">Teacher</span><div class="rp">Class says</div></div><div class="tn k-do"><span class="tx">Together, look back at the poem to answer Q(b): what did Pinky learn about at the festival?</span></div></div></div>
+<div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>After the partner share, children say their opinion sentence aloud to the class when called on (Activity 2's own personal-response format).</li><li>circulate and check each child's reason names something SPECIFIC from the poem or their own life, not a vague 'it was fun'</li></ul><div class="scr"><div class="tn hd"><span class="tx">Teacher</span><div class="rp">Class says</div></div><div class="tn k-do"><span class="tx">Together, look back at the poem to answer Q(b): what did Pinky learn about at the festival?</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-do"><span class="tx">Guide the class to find and read the relevant lines before answering as a class.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">Now question (b) together.</span></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">Let's look back — which lines tell us what Pinky learned about?</span><div class="rp"><span class="wait"></span></div></div></div></div>
@@ -1405,13 +1422,13 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="badge">A</span><span class="nm">We Do &middot; continued</span></div><div data-atom class="blk exq we pc pc-z sp-0"><div class="scr"><div class="tn k-routine"><span class="rn">PARTNER SHARE · 3 minutes</span><ol class="rs"><li>Set up. Say: “Partner A, say: ‘I felt ___ about the poem because ___.’ Partner B, answer: ‘That's interesting! I felt ___ because ___.’ Then swap.” The teacher and one pupil show one turn first.</li><li>Each child decides their own feeling, so partners do not know each other's answer: a real gap. Repair. If a partner is stuck, say: “Look back at the poem. Which part did you like or not like?” Stop. Say: “Stop. Pencils down, eyes on me.”</li><li>Can-do: “I can say how the poem made me feel, and why.”</li></ol></div></div></div>
 <div data-atom id="v9-you" class="bar s-a sp-4" data-sec="activity">
     <span class="badge">A</span><span class="nm">You Do</span>
-    <span class="mins">14 min</span></div>
+    <span class="mins">13 min</span></div>
 <div data-atom class="blk pr pc pc-a sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><span class="tag">YOU DO · pupils work alone</span>
           <div class="items"><div class="it"><div class="qr"><span class="n">1.</span>
-            <span class="q">(guided) Q(b): What did Pinky learn about at the festival? Answer in a complete sentence (p.59).</span>
+            <span class="q">Q(a) and Q(b): Where did Pinky go? What did she learn about at the festival? Write both answers in complete sentences (p.59).</span>
             
             </div>
-            <div class="arow"><span class="al">Answer</span><span class="a">Pinky learned about the Sheedi people's yearly celebration at the shrine, where they dance and sing with the crocodiles to honour their roots and culture.</span></div></div></div></div>
+            <div class="arow"><span class="al">Answer</span><span class="a">(a) Pinky went to Manghopir. (b) Pinky learned about the Sheedi people's yearly celebration at the shrine, where they dance and sing with the crocodiles to honour their roots and culture.</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-m sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">2.</span>
             <span class="q">Q(c): Why were the crocodiles special in this tale? Answer in a complete sentence (p.59).</span>
             
@@ -1432,7 +1449,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 <div data-atom class="grid3 sp-2"><div class="card"><span class="lbl">If they finish early</span><p>A child who finishes early writes a SECOND opinion sentence about a different part of the poem (not the same part as their first sentence) and reads both aloud to the class when called on.</p></div></div>
 <div data-atom id="v9-check" class="bar s-c sp-4" data-sec="conclusion">
     <span class="badge">C</span><span class="nm">Check</span>
-    <span class="mins">1 min</span></div>
+    <span class="mins">3 min</span></div>
 <div data-atom class="blk exit sp-2"><div class="lbl">Exit ticket</div><div class="it"><span>1.</span><span>Before you write: thumbs up if you think you will get it right, thumbs down if not sure.<br>If YOU could visit Manghopir like Pinky did, would you want to go?<br>Write one sentence giving your reason.<br>Before collecting, read the success criteria aloud: “You are right if you say yes or no AND give one real reason from the poem or your own interests.” <span class="a">&rarr; The sentence clearly says yes or no AND gives one real, specific reason connected to the poem or the child's own interests.</span></span></div></div>
 <div data-atom id="v9-hw" class="bar s-h sp-4" data-sec="homework">
     <span class="badge">H</span><span class="nm">Homework</span>
