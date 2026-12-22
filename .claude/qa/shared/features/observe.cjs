@@ -1441,7 +1441,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
   await require('../niete_observe_send_levers.cjs')({ api, want, rr, rb, collect, brief,
     ids: [slId('OBS159'), slId('OBS160'), slId('OBS28')] });
   // ── bd-kbo9h0.31.41.5: OBS166, the coach-report sweep against a WhatsApp outage (../niete_observe_report_retry.cjs). ──
-  await require('../niete_observe_report_retry.cjs')({ api, want, rr, rb });
+  await require('../niete_observe_report_retry.cjs')({ api, want, rr, rb, ids: [slId('OBS166')] });
   // OBS65/OBS66 are driven inside the chain (Send report with the narrative faulted twice, then Regenerate);
   // notReached above records them BLOCKED when the chain stops before Send report.
 

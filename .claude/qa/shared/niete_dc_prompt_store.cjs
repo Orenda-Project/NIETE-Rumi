@@ -61,7 +61,7 @@ module.exports = async function dcPromptStore({ rec, want, sleep }) {
   if (!want(ID)) return;
   const s = Date.now();
   const db = runDb();
-  if (!db || !pgBin()) return rec(ID, NAME, 'BLOCKED', { reason: 'needs the run\'s own local database and Postgres 17\'s psql (E2E_ENV=local)', db: !!db, psql: !!pgBin() }, 0);
+  if (!db || !pgBin()) return rec('COA149', NAME, 'BLOCKED', { reason: 'needs the run\'s own local database and Postgres 17\'s psql (E2E_ENV=local)', db: !!db, psql: !!pgBin() }, 0);
   try {
     let applied = false;
     if (psql(db, "select to_regclass('public.prompt_versions') is not null") !== 't') {
@@ -73,7 +73,7 @@ module.exports = async function dcPromptStore({ rec, want, sleep }) {
     const count = () => Number(psql(db, 'select count(*) from prompt_versions'));
     const v0 = count();
     const first = inStore(db, 'return await seed.seed({ apply: true });');
-    if (first.threw) return rec(ID, NAME, 'FAIL', { step: 'seed', threw: first.threw, migrationApplied: applied }, Date.now() - s);
+    if (first.threw) return rec('COA149', NAME, 'FAIL', { step: 'seed', threw: first.threw, migrationApplied: applied }, Date.now() - s);
     const keys = first.report.map((r) => r.key);
     const v1 = count();
     const bad = psql(db, "select count(*) from prompt_versions where sha256 <> encode(sha256(convert_to(body, 'UTF8')), 'hex')");
@@ -89,14 +89,14 @@ module.exports = async function dcPromptStore({ rec, want, sleep }) {
       && Number(live) >= keys.length && Number(logged) >= keys.length
       && !second.threw && second.report.every((r) => r.action === 'kept') && v2 === v1
       && agent.moved === false && candidate === '0' && !edited;
-    rec(ID, NAME, ok ? 'PASS' : 'FAIL', {
+    rec('COA149', NAME, ok ? 'PASS' : 'FAIL', {
       migrationApplied: applied, keys: keys.length, versionsAdded: v1 - v0, goldens: first.goldens, shaMismatches: Number(bad),
       production: { labels: Number(live), historyRows: Number(logged) }, secondSeed: { added: v2 - v1, actions: [...new Set((second.report || []).map((r) => r.action))] },
       agentMove: agent, editRefused: !edited ? editError : 'NO — the version was edited',
       data: { checked: 6, tables: ['prompt_versions', 'prompt_labels', 'prompt_label_changes'] },
     }, Date.now() - s);
   } catch (e) {
-    rec(ID, NAME, 'FAIL', { threw: String((e.stderr && e.stderr.toString()) || e.message).slice(0, 300) }, Date.now() - s);
+    rec('COA149', NAME, 'FAIL', { threw: String((e.stderr && e.stderr.toString()) || e.message).slice(0, 300) }, Date.now() - s);
   }
 };
 module.exports.ID = ID;

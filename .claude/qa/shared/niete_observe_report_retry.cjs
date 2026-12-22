@@ -35,16 +35,16 @@ module.exports = async function reportRetry(ctx) {
   const { api, want, rr, rb } = ctx;
   if (!want(ID)) return;
   const LS = Seed.laneClient();
-  if (LS.refused) return rb(ID, LS.refused);
+  if (LS.refused) return rb('OBS166', LS.refused);
   const sc = SC(); const ports = sc && sc.ports();
-  if (!ports || !ports.mock) return rb(ID, 'needs the mock stack (RUN_DIR): the outage is the mock Graph API\'s refusal lever');
+  if (!ports || !ports.mock) return rb('OBS166', 'needs the mock stack (RUN_DIR): the outage is the mock Graph API\'s refusal lever');
   const drv = String(process.env.E2E_DRIVER || (api.tenant && api.tenant.driver) || '');
   await api.setRole('coach');
   const ro = await api.setRoster({ langs: ['en'] });
   const [coach] = await LS.get(`users?phone_number=eq.${drv}&select=id`);
   const T1 = ro && ro.teachers && ro.teachers[0];
   const [teacher] = T1 ? await LS.get(`users?phone_number=eq.${T1.phone}&select=id`) : [];
-  if (!coach || !teacher) return rb(ID, 'no coach or roster teacher on the run\'s database', { coach: !!coach, teacher: !!teacher });
+  if (!coach || !teacher) return rb('OBS166', 'no coach or roster teacher on the run\'s database', { coach: !!coach, teacher: !!teacher });
   const made = [];
   try {
     await api.setAppSetting('coach_reports_app', [coach.id]);
@@ -67,14 +67,14 @@ module.exports = async function reportRetry(ctx) {
       if (seen - (before.refused || 0) >= 2) break;
     }
     const tried = seen - (before.refused || 0);
-    if (tried < 2) return rr(ID, false, { reason: 'the sweep did not try both report links within 150 s', tried });
+    if (tried < 2) return rr('OBS166', false, { reason: 'the sweep did not try both report links within 150 s', tried });
     await sleep(25000);   // one more sweep tick: the given-back claim must not be taken again before its 10-minute try
     const rows = await LS.get(`coaching_sessions?id=in.(${made.join(',')})&select=id,coach_report_whatsapp_at`);
     const at = Object.fromEntries(rows.map((r) => [r.id, r.coach_report_whatsapp_at]));
     const out = await fetch(`http://127.0.0.1:${ports.mock}/outbox`).then((x) => x.json()).catch(() => null);
     const links = ((out && (out.items || out.outbox)) || []).filter((m) => m.to === drv && (m.raw && m.raw.interactive && m.raw.interactive.type) === 'cta_url');
     const ok = at[outage.id] === null && !!at[refusal.id] && links.length === 0;
-    rr(ID, ok, {
+    rr('OBS166', ok, {
       outage: { answered: 'HTTP 500 #131000', claimAfter: at[outage.id] === null ? 'given back' : at[outage.id] },
       refusal: { answered: 'HTTP 400 #131026', claimAfter: at[refusal.id] ? 'kept' : 'given back' },
       linksDelivered: links.length, sweepsTried: tried,
@@ -82,7 +82,7 @@ module.exports = async function reportRetry(ctx) {
       note: 'the 10/30/90-minute tries wait on a clock this lane cannot move: bot/tests/observe/bd-ehz254-42-outage-retry.test.js',
     });
   } catch (e) {
-    rr(ID, false, { reason: 'threw: ' + String((e && e.message) || e).slice(0, 200) });
+    rr('OBS166', false, { reason: 'threw: ' + String((e && e.message) || e).slice(0, 200) });
   } finally {
     await mockRefuse(ports.mock, { clear: true });
     if (made.length) await LS.del(`coaching_sessions?id=in.(${made.join(',')})`).catch(() => {});
