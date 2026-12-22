@@ -1,0 +1,2 @@
+{"ts":"2026-12-22T06:26:53Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=coaching,observe spec_sync=true","sha":"fc7106d23c83","branch":"bd-kbo9h0.31.41-b","user":"Mah Noor"}
+{"ts":"2026-12-22T06:27:10Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"observe=none-needed (the OBS166 spec change is in this same commit fc7106d as its driver; no further spec edit is owed)","sha":"fc7106d23c83","branch":"bd-kbo9h0.31.41-b","user":"Mah Noor"}
