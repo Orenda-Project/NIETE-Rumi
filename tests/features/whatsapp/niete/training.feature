@@ -1156,6 +1156,12 @@ Feature: NIETE (ICT) Teacher Training
     And no option says anything about a named child's behaviour
     And a question that did any of these is written again about the lesson's idea, or left out — it is never sent to the class
     And a story or word-problem character the lesson itself uses, and a person from history, can still be named
+    And a famous name such as «حکیم محمد سعید» or «حضرت محمد صلی اللہ علیہ وآلہ وسلم», and the word «اللہ», are never shown as «ایک بچہ» or "a child", even when a child in my class shares a word of the name
+    # bd-b5auce (22 Dec): transcript-quiz-famous-names keeps a name word after a title (حضرت, حکیم, وزیراعظم,
+    # قائد اعظم, Hazrat, Hakim…) or before an honorific (ﷺ, صلی اللہ, علیہ السلام, رضی اللہ, PBUH), and a word
+    # never a child alone («اللہ» from «عبد اللہ», «رسول», «میڈم») unless another word of the child's name is
+    # beside it; "Mr", «جناب», «محترمہ» are not titles (teachers use them for pupils). Proven in
+    # tests/quiz/transcript-quiz-pupils-public-figures.test.js.
     # transcript-quiz-pupils: the transcript digest keeps the lesson's characters in `people` and records the
     # children the recording names as one-way hashes only (`pupil_tokens`), scrubbing the names from the digest
     # and from the transcript excerpts the author reads; the author, the targeted rewrite and the picture repair
