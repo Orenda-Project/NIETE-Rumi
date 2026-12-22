@@ -92,6 +92,14 @@ def _web_cfg(repo=None):
         return w["spec_dir"], w["drivers_dir"], tuple(w.get("machinery") or WEB_MACHINERY)
     except (_tl.ManifestError, OSError):
         return WEB_SPEC_DIR, WEB_DRIVER_DIR, WEB_MACHINERY
+# The portal's web lane (bd-hnhlgn.10): same Phase 1, its own spec + driver locations. portal-smoke is the web lane's
+# fan-out (selected for shared plumbing / any unclaimed portal file), so it is flagged only_shared like "*" rules.
+WEB_SPEC_DIR = "tests/features/web"
+WEB_DRIVER_DIR = ".claude/qa/web/features"
+WEB_FALLBACK = "portal-smoke"
+WEB_MACHINERY = (".claude/qa/web/lib.cjs", ".claude/qa/web/web-runner.cjs", "scripts/qa/e2e-web.sh")
+# Scenario ids a web driver implements: `{ id: 'PL01', …}` or `pagesScenario("TL01", …)`.
+_WEB_ID_RE = re.compile(r"""(?:\bid:\s*|pagesScenario\(\s*)['"]([A-Z]{2}\d{1,3})['"]""")
 DEFAULT_MAX_DIFF_LINES = 400
 
 # Actions the agent can be handed for one feature.
@@ -357,6 +365,9 @@ def build_brief(selection, spec_dir, differ, max_diff_lines=DEFAULT_MAX_DIFF_LIN
             os.path.basename(p)[:-len(".feature")]
             for p in os.listdir(spec_dir) if p.endswith(".feature")
         ) if os.path.isdir(spec_dir) else [],
+        "existing_web_features": sorted(
+            f[: -len(".feature")] for f in os.listdir(os.path.join(root, WEB_SPEC_DIR)) if f.endswith(".feature")
+        ) if os.path.isdir(os.path.join(root, WEB_SPEC_DIR)) else [],
         "existing_web_features": sorted(
             f[: -len(".feature")] for f in os.listdir(os.path.join(root, _web_cfg(root)[0])) if f.endswith(".feature")
         ) if os.path.isdir(os.path.join(root, _web_cfg(root)[0])) else [],
