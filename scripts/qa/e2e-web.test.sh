@@ -118,6 +118,10 @@ for drv in "$ROOT"/.claude/qa/web/features/*.cjs; do
   [ -n "$s_ids" ] && [ -z "$extra" ] && [ -z "$missing" ] && ok "W10 $f: spec and driver name the same scenarios" \
     || no "W10 $f: spec and driver name the same scenarios" "driver runs, spec lacks [$extra] · spec has, driver lacks [$missing]"
 done
+# W10c — web-quiz-child-page's TABLE is exactly what its table.py makes from the spec: ids in spec order, titles verbatim
+#        (a title with double quotes came out single-quoted, and an id behind other tags was missed; bd-kbo9h0.31.27).
+wq_tab=$(python3 "$ROOT/.claude/qa/web/features/web-quiz-child-page/table.py" --check 2>&1) && ok "W10c web-quiz-child-page TABLE matches its spec" \
+  || no "W10c web-quiz-child-page TABLE matches its spec" "$wq_tab"
 # W11 — the portal is covered area by area: at least these drivers exist.
 for f in portal-login portal-smoke teacher-home teacher-lessons teacher-coaching teacher-training teacher-classes teacher-assessment coach-portal leader-portal portal-account web-quiz-child-page; do
   [ -f "$ROOT/.claude/qa/web/features/$f.cjs" ] && ok "W11 driver $f" || no "W11 driver $f"

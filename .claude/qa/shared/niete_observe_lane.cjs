@@ -45,13 +45,96 @@ async function putRunFile(key, file, env) {
   return { ok: res.ok, status: res.status };
 }
 
+/** OBS98 — open the graded observation's FICO form, read Section B's move lines and boxes, submit every screen untouched,
+ *  then read what the submit recorded (analysis_data.observer_edit_summary, lp_fidelity.observer_edited). */
+async function sectionBWalk({ api, rr, rb, collect, form, sid, LS }) {
+  const t0 = Date.now();
+  const R = require(path.join(__dirname, 'niete_observe_report.cjs'));
+  const before = (await LS.get(`coaching_sessions?id=eq.${sid}&select=analysis_data`))[0] || {};
+  const lp0 = (before.analysis_data || {}).lp_fidelity || {};
+  const fo = await api.openFlow('.', { from: form });
+  if (!fo.ok) { rb('OBS98', 'the FICO form did not open: ' + fo.err); return; }
+  const screens = []; let secB = null;
+  let p = await api.flowProbe();
+  for (let i = 0; i < 12 && p.screen && p.screen !== 'SUCCESS'; i++) {
+    const inputs = (p.items || []).filter((x) => x.kind === 'input');
+    screens.push(p.screen);
+    if (!secB && /Measured lesson-plan fidelity/.test(p.text || '')) secB = { screen: p.screen, text: p.text, moves: R.sectionBMoves(p.text, inputs) };
+    const ft = (p.items || []).find((x) => x.kind === 'footer');
+    if (!ft) break;
+    const c = await api.flowClick(ft.text, { settleMs: 3000 });
+    if (c && c.ok === false) { screens.push('refused: ' + c.err); break; }
+    p = await api.flowProbe();
+  }
+  await api.freshReset();
+  if (p.screen === 'SUCCESS') await api.flowClick('Done', { settleMs: 2000 });
+  const ack = await collect(90000, (m) => (m.btns || []).includes('Debrief now'));
+  const after = (await LS.get(`coaching_sessions?id=eq.${sid}&select=status,analysis_data`))[0] || {};
+  const ad = after.analysis_data || {};
+  const sum = ad.observer_edit_summary || null;
+  const lp1 = ad.lp_fidelity || {};
+  const ev = { screens, sectionB: secB && { screen: secB.screen, head: short(secB.text, 400), moves: secB.moves.map((m) => ({ k: m.k, move: short(m.move, 80), why: short(m.why, 140), evidence: short(m.evidence, 120) })) },
+    graderVerdicts: (lp0.moves || []).slice(0, (secB && secB.moves.length) || 0).map((m) => m.verdict), lpStatus: lp0.status,
+    submitted: { status: after.status, ack: ack.hit ? short(ack.hit.txt, 120) : null, observer_edit_summary: sum, observer_edited: lp1.observer_edited === true, fidelity_pct: [lp0.fidelity_pct, lp1.fidelity_pct] } };
+  if (lp0.status !== 'ok') { rb('OBS98', 'the Given is not met: the plan was linked but Section B was not measured (lp_fidelity.status ' + lp0.status + ')', ev); return; }
+  if (!secB) { rb('OBS98', 'the form showed no Section B move screen ("Measured lesson-plan fidelity") although the plan was graded', ev); return; }
+  const mv = secB.moves;
+  const reasons = mv.every((m) => !!m.why);
+  const boxes = mv.every((m) => m.evidenceBox && m.evidence !== null && (m.evidence.length > 0));
+  const verdicts = new Set(ev.graderVerdicts);
+  rr('OBS98', mv.length > 0 && reasons && boxes && !!sum && sum.fidelity_evidence_changed === 0 && sum.fidelity_verdicts_changed === 0 && !ev.submitted.observer_edited && lp1.fidelity_pct === lp0.fidelity_pct,
+    { ...ev, verdictsShown: [...verdicts], note: 'each move line\'s "Why:" is the grader\'s rationale for whatever verdict it gave; the box holds the quote (or the reason when nothing was heard); every screen was submitted untouched' }, Date.now() - t0);
+}
+
+/** OBS30 — cancel an observation whose FICO form was already sent (the visit Flow: Complete the form → the observation →
+ *  Cancel this observation → Yes, cancel it), then open the OLD form message twice: the chat gets the catalogue sentence
+ *  once (observe-mewaka-endpoint flow_terminal_refused, send-once for 300 s) and nothing is saved. */
+async function cancelThenReopen({ api, rr, rb, collect, visitMenu, form, sid, LS }) {
+  const t0 = Date.now();
+  const SENT = /This observation was cancelled, so the form can no longer be submitted\./;
+  const row = async () => (await LS.get(`coaching_sessions?id=eq.${sid}&select=status,updated_at,analysis_data->observer_edit_summary`))[0] || {};
+  const before = await row();
+  const steps = [];
+  api.closeFlow(); await api.resetFlow();
+  const m = await visitMenu();
+  if (!m.op || !m.op.ok) { rb('OBS30', 'the visit Flow did not open'); return; }
+  steps.push(['Complete the form', await api.flowClick('Complete the form', { settleMs: 2500 })]);
+  const list = await api.flowProbe();
+  steps.push(['the observation', await api.flowClick('', { id: sid, settleMs: 2500 })]);
+  const act = await api.flowProbe();
+  steps.push(['Cancel this observation', await api.flowClick('Cancel this observation', { settleMs: 2500 })]);
+  steps.push(['Yes, cancel it', await api.flowClick('Yes, cancel it', { settleMs: 3000 })]);
+  const done = await api.flowProbe();
+  api.closeFlow(); await api.resetFlow();
+  const cancelled = await row();
+  const ev = { sessionId: sid, statusBefore: before.status, statusAfterCancel: cancelled.status, workFormList: short(list.text, 200), actionScreen: act.screen,
+    cancelSteps: steps.map(([k, r]) => k + ': ' + (r && r.ok ? 'ok' : (r && r.err))), cancelOutcome: short(done.text, 160) };
+  if (cancelled.status !== 'cancelled') { rb('OBS30', 'the Given is not met: the observation was not cancelled through the visit Flow', ev); return; }
+  await api.freshReset();
+  const o1 = await api.openFlow('.', { from: form });
+  const p1 = o1.ok ? await api.flowProbe() : null;
+  api.closeFlow();
+  const c1 = await collect(30000, (x) => SENT.test(x.txt || ''));
+  await api.freshReset();
+  const o2 = await api.openFlow('.', { from: form });
+  api.closeFlow(); await api.resetFlow();
+  const c2 = await collect(20000, null);
+  const after = await row();
+  const firstSays = c1.seen.filter((x) => SENT.test(x.txt || '')).length;
+  const secondSays = c2.seen.filter((x) => SENT.test(x.txt || '')).length;
+  rr('OBS30', firstSays === 1 && secondSays === 0 && after.status === 'cancelled' && !after.observer_edit_summary && after.updated_at === cancelled.updated_at,
+    { ...ev, firstOpen: { ok: o1.ok, err: o1.err, screen: p1 && p1.screen }, chatAfterFirstOpen: c1.seen.map((x) => short(x.txt, 120)),
+      secondOpen: { ok: o2.ok, err: o2.err }, chatAfterSecondOpen: c2.seen.map((x) => short(x.txt, 120)),
+      saved: { status: after.status, observer_edit_summary: after.observer_edit_summary || null, rowUnchanged: after.updated_at === cancelled.updated_at } }, Date.now() - t0);
+}
+
 module.exports = async function laneSeeded(ctx) {
   const { api, want, rr, rb, visitMenu, toBrief, uploadAll, collect, isGate, isForm, brief, stackEnv } = ctx;
-  if (!want('OBS16', 'OBS17', 'OBS76', 'OBS95', 'OBS103', 'OBS104')) return;
+  if (!want('OBS16', 'OBS17', 'OBS76', 'OBS95', 'OBS103', 'OBS104', 'OBS98', 'OBS30')) return;
   const LS = Seed.laneClient();
   if (LS.refused) {
     rb('OBS16', LS.refused); rb('OBS17', LS.refused); rb('OBS76', LS.refused);
-    rb('OBS95', LS.refused); rb('OBS103', LS.refused); rb('OBS104', LS.refused);
+    rb('OBS95', LS.refused); rb('OBS103', LS.refused); rb('OBS104', LS.refused); rb('OBS98', LS.refused); rb('OBS30', LS.refused);
     return;
   }
   const drv = String(process.env.E2E_DRIVER || (api.tenant && api.tenant.driver) || '');
@@ -61,7 +144,7 @@ module.exports = async function laneSeeded(ctx) {
   const [school] = await LS.get(`schools?emis=eq.E2EOBS${drv}&select=id,name`);
   if (!ro || !ro.ok || !coach || !school) {
     const why = 'the fixture roster could not be seeded: ' + short(JSON.stringify({ ro, coach: !!coach, school: !!school }), 200);
-    for (const id of ['OBS16', 'OBS17', 'OBS76', 'OBS95', 'OBS103', 'OBS104']) rb(id, why);
+    for (const id of ['OBS16', 'OBS17', 'OBS76', 'OBS95', 'OBS103', 'OBS104', 'OBS98', 'OBS30']) rb(id, why);
     return;
   }
   const [T1, T2] = ro.teachers;
@@ -177,9 +260,9 @@ module.exports = async function laneSeeded(ctx) {
   }
 
   // ══ OBS95 · OBS103 · OBS104 · the lesson-plan step with Bilal's plans listed ══
-  if (want('OBS95', 'OBS103', 'OBS104')) {
+  if (want('OBS95', 'OBS103', 'OBS104', 'OBS98', 'OBS30')) {
     const sc = SC();
-    if (!sc || !sc.runDir()) { for (const id of ['OBS95', 'OBS103', 'OBS104']) rb(id, 'needs the mock stack (RUN_DIR): LP_FIDELITY_ENABLED is switched on by restarting the bot and worker'); return; }
+    if (!sc || !sc.runDir()) { for (const id of ['OBS95', 'OBS103', 'OBS104', 'OBS98', 'OBS30']) rb(id, 'needs the mock stack (RUN_DIR): LP_FIDELITY_ENABLED is switched on by restarting the bot and worker'); return; }
     const tB = api.as(T2.phone);
     const now = Date.now();
     const own = {
@@ -234,9 +317,9 @@ module.exports = async function laneSeeded(ctx) {
       const session = async (sid) => (await LS.get(`coaching_sessions?id=eq.${sid}&select=status,has_lesson_plan,lesson_plan_link_method,lesson_plan_r2_key,lesson_plan_extraction_status,lesson_plan_extraction_error,analysis_data->_fidelity_ref`))[0] || {};
 
       // ── OBS95 · her own plans on the list ──
-      if (want('OBS95')) {
+      if (want('OBS95', 'OBS30')) {
         const L = await toLpList();
-        if (!L.list) rb('OBS95', 'no lesson-plan list arrived after the photo gate' + (L.refused ? ' (the recording was refused as already analysed)' : ''), { seen: (L.seen || []).map(brief).slice(-6), err: L.err, seeds });
+        if (!L.list) { if (want('OBS30')) rb('OBS30', 'needs the OBS95 observation (its form sent, not submitted); no lesson-plan list arrived for it'); rb('OBS95', 'no lesson-plan list arrived after the photo gate' + (L.refused ? ' (the recording was refused as already analysed)' : ''), { seen: (L.seen || []).map(brief).slice(-6), err: L.err, seeds }); }
         else {
           const rows = planRows(L.list); const sid = sessionOfRow(rows[0] && rows[0].id);
           const ownRow = (p) => rows.find((r) => r.id === `lp_own_${p.id}_${sid}`);
@@ -263,19 +346,24 @@ module.exports = async function laneSeeded(ctx) {
               listedThatMustNotBe: hidden, confirm: confirm && short(plain(confirm.txt), 240), afterYes: after && short(after.txt, 160),
               session: sess, formArrived: !!form, seeds: { own: Object.fromEntries(Object.entries(own).map(([k, p]) => [k, { id: p.id, status: p.status, created_at: p.created_at }])), pdf: seeds.pdf } },
             Date.now() - t0);
+          // ── OBS30 · this observation's FICO form was sent and never submitted: cancel it, then open the old form ──
+          if (want('OBS30')) {
+            if (!form) rb('OBS30', 'no FICO form was sent for the OBS95 observation, so there is no "already sent" form to reopen', { session: sess });
+            else await cancelThenReopen({ api, rr, rb, collect, visitMenu, form, sid, LS });
+          }
         }
       }
 
       // ── OBS104 then OBS103 · pick A, change, pick B, Yes ──
-      if (want('OBS103', 'OBS104')) {
+      if (want('OBS103', 'OBS104', 'OBS98')) {
         const t1 = Date.now();
         const L = await toLpList();
-        if (!L.list) { for (const id of ['OBS104', 'OBS103']) rb(id, 'no lesson-plan list arrived after the photo gate' + (L.refused ? ' (the recording was refused as already analysed)' : ''), { seen: (L.seen || []).map(brief).slice(-6), err: L.err, seeds: { dlA: seeds.dlA, dlB: seeds.dlB } }); }
+        if (!L.list) { for (const id of ['OBS104', 'OBS103', 'OBS98']) rb(id, 'no lesson-plan list arrived after the photo gate' + (L.refused ? ' (the recording was refused as already analysed)' : ''), { seen: (L.seen || []).map(brief).slice(-6), err: L.err, seeds: { dlA: seeds.dlA, dlB: seeds.dlB } }); }
         else {
           const rows = planRows(L.list); const sid = sessionOfRow(rows[0] && rows[0].id);
           const rA = seeds.dlA && rows.find((r) => r.id === `lp_select_${seeds.dlA.asset_id}_${sid}`);
           const rB = seeds.dlB && rows.find((r) => r.id === `lp_select_${seeds.dlB.asset_id}_${sid}`);
-          if (!rA || !rB) { for (const id of ['OBS104', 'OBS103']) rb(id, 'the two seeded recent lesson plans were not both on the list', { rows: rows.map((r) => r.title + ' · ' + r.description), seeds: { dlA: seeds.dlA, dlB: seeds.dlB } }); }
+          if (!rA || !rB) { for (const id of ['OBS104', 'OBS103', 'OBS98']) rb(id, 'the two seeded recent lesson plans were not both on the list', { rows: rows.map((r) => r.title + ' · ' + r.description), seeds: { dlA: seeds.dlA, dlB: seeds.dlB } }); }
           else {
             const confirmShape = (m, r) => !!m && plain(m.txt).startsWith(`You have selected ${r.title}.`) && plain(m.txt).includes(r.description)
               && /Do you want to proceed\?/.test(plain(m.txt)) && JSON.stringify(m.btns) === JSON.stringify(['Yes', 'Change lesson plan']);
@@ -298,11 +386,17 @@ module.exports = async function laneSeeded(ctx) {
             rr('OBS103', confirmShape(cB.hit, rB) && noLinkYet && !linkedEarly && !!y.hit && s2.has_lesson_plan === true && s2.lesson_plan_link_method === 'selected_recent' && !!f.hit,
               { confirm: cB.hit && { txt: short(plain(cB.hit.txt), 240), btns: cB.hit.btns }, linkedBeforeYes: !noLinkYet || linkedEarly, afterYes: y.hit && short(y.hit.txt, 160),
                 session: s2, formArrived: !!f.hit, note: 'judged on the second pick of the OBS104 walk (the first was changed); the confirm\'s grade/chapter/pages line is the tapped row\'s own description' }, Date.now() - t2);
+            // ── OBS98 · the form of this graded observation: Section B's move lines carry the grader's reason; an untouched
+            //    evidence box is not an edit (observe-draft.service composeEditableFidelity / rescoreFidelityFromEdits) ──
+            if (want('OBS98')) {
+              if (!f.hit) rb('OBS98', 'no FICO form arrived after the plan was linked', { session: s2 });
+              else await sectionBWalk({ api, rr, rb, collect, form: f.hit, sid, LS });
+            }
           }
         }
       }
     } catch (e) {
-      for (const id of ['OBS95', 'OBS103', 'OBS104']) rb(id, 'the lesson-plan walk threw: ' + short(e && e.message, 200), { seeds });
+      for (const id of ['OBS95', 'OBS103', 'OBS104', 'OBS98', 'OBS30']) rb(id, 'the lesson-plan walk threw: ' + short(e && e.message, 200), { seeds });
     } finally {
       try { tB.db('seed-lp-download', ['--restore']); } catch (_) {}
       await LS.del(`niete_lp612_own_plans?correlation_id=eq.${Seed.MARK}&user_id=in.(${bilal.id},${ayesha.id})`).catch(() => {});

@@ -235,8 +235,9 @@ Feature: NIETE (ICT) WhatsApp bot — /status (what's running + cancel)
 
   # ═══════════════════════ SCHEDULED REMINDERS (the recovery sweep) ═══════════════════════
 
-  @e2e @wip @draft @config-gated @negative @P1 @STA15
+  @e2e @config-gated @negative @P1 @STA15
   Scenario: A teacher who stops answering the reflection questions gets ONE reminder, not one per worker
+    # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
     Given the NIETE bot chat is open
     And the runtime has COACHING_REMINDER_MINUTES=2
     And my coaching analysis has asked me its reflection question

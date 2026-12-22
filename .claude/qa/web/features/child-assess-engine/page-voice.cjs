@@ -40,10 +40,11 @@ const runs = {
       }));
   },
 
-  // CT171: an in-app browser's rule is not Chromium's; what Chromium can show is driven
+  // CT171: the Android in-app browser's rule, put on Chromium (inAppRule below): a media element plays only once a tap has
+  // unlocked it (navigator.userActivation.isActive at its play()); an unlocked element keeps playing later clips with no tap.
   async CT171(page, ctx) {
     return P.withSwitches(ctx, { sa_rdf_w3_forms: true, sa_r10_bigger_audio: true }, (b) => (b.ui || {}).r10_bigger_audio === true, () =>
-      L.phone(page, ctx, { mic: 'speech', gesture: true, init: P.probeInit() }, async (ph) => {
+      L.phone(page, ctx, { mic: 'speech', gesture: true, init: inAppRule() + '\n' + P.probeInit() }, async (ph) => {
         let instr = [];
         await ph.open({ block: 'rdf_auto', only: ['ma.missing4', 'ma.discrimination2'], reshape: (b) => { const t = audioOf(b, 'ma.discrimination2'); instr = [t.script && t.script.intro, t.instruction].filter(Boolean).map(key); return b; } });
         // the child taps through the first part; its last answer ends it and the screen moves on by itself
@@ -58,18 +59,57 @@ const runs = {
         await L.sleep(8000);
         const log = await P.probeLog(ph.page);
         const ev = await ph.events();
+        const rule = await ph.page.evaluate(() => window.__inApp || null);
         const said = log.audio.filter((a) => a.ev === 'playing' && instr.some((k) => k && a.src.includes(k.split('/').pop())));
         const refused = log.audio.filter((a) => a.ev === 'refused');
-        L.expect(said.length, 'Jugnu did not say the "Which is bigger" instruction (' + instr.join(', ') + ')');
-        const held = ev.filter((e) => e.type === 'voice_held').map((e) => e.value);
-        const firstTap = log.taps[0];
-        const refusedAfterTap = refused.filter((a) => firstTap != null && a.t > firstTap);
+        L.expect(rule && rule.on, 'the in-app rule was not on the page');
+        L.expect(said.length, 'Jugnu did not say the "Which is bigger" instruction (' + instr.join(', ') + ') under the in-app rule; refused: ' + refused.map((a) => a.src.slice(-16) + '@' + a.t).join(', '));
         const lastTapBefore = Math.max(...log.taps.filter((t) => t <= said[0].t));
         const quiet = said[0].t - lastTapBefore;
-        return { blocked: 'checked: with sa_r10_bigger_audio on and a gesture-required browser, the first part (missing number) was tapped through, its end moved the screen on by itself, and Jugnu said the "Which is bigger" instruction ' + quiet + ' ms after the last tap (' + said.map((a) => a.src).join(', ') + ' played). Plays the browser refused: ' + refused.length + ' (' + refused.map((a) => (a.src.startsWith('data:') ? 'silent-unlock' : a.src.slice(-16)) + '@' + a.t + (firstTap != null && a.t > firstTap ? ' after-first-tap' : ' before-any-tap')).join(', ') + '; first tap @' + firstTap + '); kept as voice_held: ' + JSON.stringify(held) + '. Not driven: the Android in-app browser\'s rule (a NEW media element plays only inside a tap) and so a clip it still refuses kept as voice_held "refused", because Chromium\'s user-gesture-required policy is the page\'s sticky activation, not a rule per element: after the child\'s first tap a new element may play with no tap behind it, so the in-app browser\'s refusal of the instruction (the case the switch fixes) cannot be made here; modelled in dashboard/tests/sa-r10-audio.service.test.js' };
+        // the instruction really had no tap behind it: the activation had lapsed when it played (the rule's own record)
+        const saidPlay = rule.plays.filter((x) => instr.some((k) => k && x.src.includes(k.split('/').pop())));
+        if (!saidPlay.length || saidPlay.some((x) => x.active)) {
+          return { blocked: 'checked: under the in-app rule Jugnu said the "Which is bigger" instruction ' + quiet + ' ms after the last tap. Not made: "no tap behind it" — the page was still inside that tap\'s activation (Chromium\'s transient activation lasts about 5 s) when the instruction played, so the rule let it through; the lane cannot hold the child\'s last answer and the next part\'s instruction more than 5 s apart', evidence: { plays: saidPlay, refused: rule.refused.length } };
+        }
+        const held = ev.filter((e) => e.type === 'voice_held').map((e) => e.value);
+        const ruleRefused = rule.refused;
+        // a clip the browser still refuses is kept as voice_held "refused" (one per refusal the page could not recover)
+        const keptRefused = held.filter((h) => h && (h.kind === 'refused' || h === 'refused'));
+        L.expect(ruleRefused.length > 0, 'no clip was refused under the in-app rule, so the "kept as voice_held refused" leg was not made');
+        L.expect(keptRefused.length > 0, 'clips were refused (' + ruleRefused.length + ') but no voice_held "refused" is on the session: ' + JSON.stringify(held));
+        return { instruction: said.map((a) => a.src), quiet_ms_after_last_tap: quiet, instruction_played_with_activation: saidPlay.map((x) => x.active),
+          refused_by_rule: ruleRefused.map((x) => (x.src.startsWith('data:') ? 'silent-unlock' : x.src.slice(-16)) + '@' + x.t), voice_held: held,
+          rule: 'an element plays only once a tap unlocked it (navigator.userActivation.isActive at its play()), as dashboard/tests/sa-r10-audio.service.test.js webview() models the Android in-app browser' };
       }));
   },
 };
 
+/**
+ * The Android in-app browser's media rule (mediaPlaybackRequiresUserGesture), on Chromium: an element whose play() is called
+ * with no transient user activation, and that no tap has unlocked before, is refused with NotAllowedError; one tap unlocks
+ * it for good. Installed BEFORE the probe, so the probe logs these refusals like the browser's own. Its record: window.__inApp.
+ */
+function inAppRule() {
+  return `(() => {
+  const rec = window.__inApp = { on: true, plays: [], refused: [] };
+  const unlocked = new WeakSet();
+  const now = () => Math.round(performance.now());
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    const active = !!(navigator.userActivation && navigator.userActivation.isActive);
+    const src = String(this.src || '').replace(location.origin, '');
+    if (!unlocked.has(this)) {
+      if (!active) {
+        rec.refused.push({ t: now(), src });
+        return Promise.reject(new DOMException('play() can only be initiated by a user gesture.', 'NotAllowedError'));
+      }
+      unlocked.add(this);
+    }
+    rec.plays.push({ t: now(), src, active });
+    return play.apply(this, arguments);
+  };
+})();`;
+}
+
 const order = { CT172: 50, CT171: 51 };
-module.exports = { runs, order };
+module.exports = { runs, order, inAppRule };

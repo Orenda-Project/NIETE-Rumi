@@ -31,7 +31,8 @@ import argparse, os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from niete_training_db import _creds, _req, _get  # noqa: E402
 
-TERMINAL = ("completed", "failed", "cancelled", "abandoned")
+# 'archived' is the lane's own status (reset-history): terminal here, so cancel-stuck never flips it to cancelled.
+TERMINAL = ("completed", "failed", "cancelled", "abandoned", "archived")
 
 
 def _user_id(creds, phone):
@@ -44,6 +45,23 @@ def sessions(creds, uid, limit=15):
     return _get(creds, "coaching_sessions",
                 "user_id=eq.%s&select=id,status,created_at,updated_at&order=created_at.desc&limit=%d" % (uid, limit))
 
+
+
+def reset_history(creds, uid, yes_write=False, phone=""):
+    """Archive the driver's COMPLETED sessions (see the module doc) and drop their audio_hash. The hash has to go too:
+    the bot's in-flight duplicate guard (audio-hash-cache.findInFlightCopies) counts any status other than
+    completed/cancelled/abandoned/failed as "still being checked" for 4 h, so an archived row that kept its hash closed
+    the next upload of the same fixture with "already being checked" and the run stalled at steps [] (8 Dec sweep:
+    COA19/20/27-29/10/66). Returns False when completed rows are left behind."""
+    done = _get(creds, "coaching_sessions", "user_id=eq.%s&status=eq.completed&select=id" % uid) or []
+    if not done: print("no completed sessions for %s — prior-feedback block is already empty" % (phone or uid)); return True
+    print(("would archive" if not yes_write else "archiving") + " %d completed session(s) → 'archived'" % len(done))
+    if not yes_write: print("dry run — re-run with --yes-write"); return True
+    _req("PATCH", "/rest/v1/coaching_sessions?user_id=eq.%s&status=eq.completed" % uid, creds,
+         body={"status": "archived", "audio_hash": None}, prefer="return=minimal")
+    left = _get(creds, "coaching_sessions", "user_id=eq.%s&status=eq.completed&select=id" % uid) or []
+    print("archived; completed sessions now: %d" % len(left))
+    return not left
 
 
 def _clear_history_cache(base_url, uid):
@@ -315,6 +333,24 @@ def cmd_purge_video_reco(creds, uid, a):
         _req("PATCH", "/rest/v1/coaching_sessions?id=eq.%s&user_id=eq.%s" % (s["id"], uid), creds, body={"status": "archived"}, prefer="return=minimal")
     print(_json.dumps({"deleted": len(rows), "archived_copies": len(seeded)}))
 
+def cmd_seed_prior_target(creds, uid, a):
+    """Her previous lesson with an OPEN feedback-loop target (--indicator/--domain/--name): one completed stub session whose
+    prioritized_action carries it, as uptake-loop buildRecord writes it. With UPTAKE_LOOP_ENABLED the next report's card is
+    written about that target (coaching-trend loadPriorAction → next-step pickTarget). Marked qa-vidrec: purge archives it."""
+    if not a.yes_write: print(_json.dumps({"dry_run": True})); return
+    when = (_dt.datetime.utcnow() - _dt.timedelta(seconds=60)).replace(microsecond=0).isoformat() + "Z"
+    target = {"indicator": a.indicator, "domain": a.domain, "name": a.name}
+    pa = {"framework": "fico", "target": target, "target_status": "open", "attempt": 1, "angle": "tell", "achieved_streak": 0,
+          "reason": "no_open_target", "action_spec": {"count_target": {}}, "qa_seed": VIDREC_MARK}
+    d = _donor(creds, uid, "latest") or {}
+    st, res = _post_soft(creds, "/rest/v1/coaching_sessions", [{"user_id": uid, "session_id": d.get("session_id"), "status": "completed",
+                         "conversation_state": {"qa_seed": VIDREC_MARK}, "prioritized_action": pa, "created_at": when, "completed_at": when}])
+    if st not in (200, 201): print(_json.dumps({"created": False, "http": st, "err": str(res)[:300]})); return
+    print(_json.dumps({"created": True, "id": (res or [{}])[0].get("id"), "target": target}))
+
+EXT_CMDS.update({"seed-prior-target": cmd_seed_prior_target})
+EXT_WRITES.update({"seed-prior-target"})
+
 EXT_CMDS.update({"donor-get": cmd_donor_get, "seed-report-session": cmd_seed_report_session, "seed-video-shown": cmd_seed_video_shown,
                  "video-reco-rows": cmd_video_reco_rows, "purge-video-reco": cmd_purge_video_reco, "session-card": cmd_session_card, "isolate-history": cmd_isolate_history})
 EXT_WRITES.update({"seed-report-session", "seed-video-shown", "purge-video-reco", "isolate-history"})
@@ -342,6 +378,8 @@ def main():
         if c == "seed-report-session":
             p.add_argument("--donor", default="latest"); p.add_argument("--q3"); p.add_argument("--q3-language", dest="q3_language")
             p.add_argument("--framework")
+        if c == "seed-prior-target":
+            p.add_argument("--indicator", required=True); p.add_argument("--domain", required=True); p.add_argument("--name", required=True)
         if c == "seed-video-shown":
             p.add_argument("--seg-id", dest="seg_id", required=True); p.add_argument("--module-id", dest="module_id", required=True)
             p.add_argument("--days-ago", dest="days_ago", default="7")
@@ -355,15 +393,7 @@ def main():
         for r in rows: print(r["created_at"][:19], r["id"][:8], r.get("status"))
         print("%d non-terminal" % len(stuck)); return
     if a.cmd == "reset-history":
-        done = _get(creds, "coaching_sessions", "user_id=eq.%s&status=eq.completed&select=id" % uid) or []
-        if not done: print("no completed sessions for %s — prior-feedback block is already empty" % a.phone); return
-        print(("would archive" if not a.yes_write else "archiving") + " %d completed session(s) → 'archived'" % len(done))
-        if not a.yes_write: print("dry run — re-run with --yes-write"); return
-        _req("PATCH", "/rest/v1/coaching_sessions?user_id=eq.%s&status=eq.completed" % uid, creds,
-             body={"status": "archived"}, prefer="return=minimal")
-        left = _get(creds, "coaching_sessions", "user_id=eq.%s&status=eq.completed&select=id" % uid) or []
-        print("archived; completed sessions now: %d" % len(left))
-        if left: sys.exit(1)
+        if not reset_history(creds, uid, yes_write=a.yes_write, phone=a.phone): sys.exit(1)
         return
     if a.cmd == "reset-first-use":
         seen = _get(creds, "user_feature_first_use",

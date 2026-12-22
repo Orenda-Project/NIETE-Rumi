@@ -11,6 +11,7 @@ const L = require('./lessons-lib.cjs');
 const M = require('../lib.cjs'); // mock WhatsApp (M.mock)
 
 const BAND = /Reading Hour & Numeracy/;
+const FLN_ME = /^\/api\/portal\/fln\/me$/; // the band's one read (portal fln/FlnBand.tsx)
 
 // No corpus on this stack → { blocked } naming it (after `done`), else null.
 async function corpusOr(page, ctx, done) {
@@ -109,14 +110,15 @@ const scenarios = [
       let rows;
       const blocked = await L.withSettings(ctx, { ...L.modeSettings('teacherV2'), ...FLN_ON }, async () => {
         await L.asRole(page, ctx, 'teacher');
-        await L.go(page, ctx, '/portal/teacher/lessons/new');
+        // the band is drawn from GET /api/portal/fln/me: judged after that answer (bd-q8wt5e.33)
+        await L.goFor(page, ctx, '/portal/teacher/lessons/new', FLN_ME, 'the New lesson plan page');
         on = await L.seeText(page, BAND, 'the New lesson plan page with portal_fln_lessons on');
       });
       if (blocked) return blocked;
       await L.withSettings(ctx, { ...L.modeSettings('teacherV2'), portal_fln_lessons: null }, async () => {
-        await L.go(page, ctx, '/portal/teacher/lessons/new');
+        // no band is judged only once /fln/me has answered (it said lessons:false), not after a fixed 1.5 s (bd-q8wt5e.33)
+        await L.goFor(page, ctx, '/portal/teacher/lessons/new', FLN_ME, 'the New lesson plan page');
         await L.seeText(page, /Select grade and subject/, 'the New lesson plan page');
-        await page.waitForTimeout(1500);
         await L.noText(page, BAND, 'the New lesson plan page with portal_fln_lessons removed');
         L.expect(!(await page.locator('section.fln-band').count()), 'an FLN band element is on the page with the switch removed');
         const cat = await apiStatus(page, ctx, '/fln/catalogue?grade=1&subject=rh-en');
@@ -164,7 +166,7 @@ const scenarios = [
       }
     }) },
 
-  { id: 'FLN05', title: 'A sound plays on tap, one at a time, and tapping it again restarts it',
+  { id: 'FLN05', title: 'A sound plays on tap, one at a time; tapping it again stops it, and the next tap plays it from the start',
     run: async (page, ctx) => L.withSettings(ctx, { ...L.modeSettings('teacherV2'), ...FLN_ON }, async () => {
       await L.asRole(page, ctx, 'teacher');
       const why = await corpusOr(page, ctx, '');
@@ -188,14 +190,21 @@ const scenarios = [
       const all1 = await states();
       L.expect(s1 === 'playing', 'the second sound did not play (its tile reads ' + s1 + ')');
       L.expect(all1.filter((x) => x === 'playing').length === 1 && all1[0] !== 'playing', 'more than one sound plays, or the first did not stop: ' + JSON.stringify(all1));
-      const pre = (await states())[1];
+      // a tap on the sound that is playing stops it (FlnPlayer.toggle), and nothing plays
       await tiles.nth(1).click();
-      await page.waitForTimeout(150);
-      const s2 = await waitState(1, ['playing', 'error', 'failed'], 3000);
+      const stopped = await waitState(1, ['idle'], 3000);
+      const allStop = await states();
+      L.expect(stopped === 'idle' && !allStop.includes('playing'), 'tapping the playing sound did not stop it: ' + JSON.stringify(allStop));
+      L.expect(await tiles.nth(1).getAttribute('aria-pressed') !== 'true', 'the stopped tile still shows it is playing');
+      // the next tap plays it from the start
+      await tiles.nth(1).click();
+      const s2 = await waitState(1, ['playing', 'error', 'failed']);
       const all2 = await states();
-      L.expect(s2 === 'playing', 'tapping the sound again while it was ' + pre + ' left it ' + s2 + ', not playing again from the start (FlnPlayer.toggle stops a playing clip)');
-      L.expect(all2.filter((x) => x === 'playing').length === 1, 'after the second tap more than one sound plays: ' + JSON.stringify(all2));
-      return { states: [s0, all1, all2] };
+      const t = await page.evaluate(() => { const a = [...document.querySelectorAll('audio')].find((x) => !x.paused); return a ? a.currentTime : null; });
+      L.expect(s2 === 'playing', 'the tap after the stop left the sound ' + s2 + ', not playing');
+      L.expect(t != null && t < 2, 'the sound did not play from the start (playing at ' + t + ' s)');
+      L.expect(all2.filter((x) => x === 'playing').length === 1, 'after the tap more than one sound plays: ' + JSON.stringify(all2));
+      return { states: [s0, all1, allStop, all2], restart_at_s: t };
     }) },
 
   { id: 'FLN07', title: 'The plan opens with every section closed; a tap opens one in place',
@@ -551,6 +560,49 @@ const scenarios = [
       return { blocked: 'a Download PDF button shows; the download steps have no driver code yet' };
     }) },
 ];
+
+// bd-t7zk3t.36 — the leaders' "Send a lesson plan" builder: a filter is dropped when another grade or subject is picked.
+// The list is GET /api/portal/fln/links?grade&subject[&has]: each pick is judged on the read it made and the rows it drew.
+async function sendState(page) {
+  const sounds = page.getByRole('button', { name: 'Has sounds', exact: true });
+  return { sounds: (await sounds.getAttribute('aria-pressed')) === 'true' };
+}
+async function afterLinks(page, act) {
+  const got = page.waitForResponse((r) => /\/api\/portal\/fln\/links\?/.test(r.url()), { timeout: 20000 }).catch(() => null);
+  await act();
+  const r = await got;
+  L.expect(r && r.status() === 200, 'the list was not read (' + (r ? r.status() : 'no read') + ')');
+  const q = new URL(r.url()).searchParams;
+  const j = await r.json().catch(() => ({}));
+  await page.waitForTimeout(600);
+  const shown = await page.locator('[data-testid^="fln-send-row-"]').count();
+  return { grade: q.get('grade'), subject: q.get('subject'), has: q.getAll('has').join(',') || q.get('has') || '', rows: (j.rows || []).length, shown };
+}
+scenarios.push({ id: 'LDR09', title: 'Send a lesson plan: picking another grade or subject clears the filters',
+  run: async (page, ctx) => L.withSettings(ctx, { ...L.modeSettings('coachV2'), ...SHARE_ON }, async () => {
+    await L.asRole(page, ctx, 'coach');
+    const why = await corpusOr(page, ctx, '');
+    if (why) return why;
+    await L.go(page, ctx, '/portal/fln/send');
+    await pickBuilder(page, 1, 'Reading Hour · English');
+    const steps = {};
+    steps.soundsOn = await afterLinks(page, () => page.getByRole('button', { name: 'Has sounds', exact: true }).click());
+    L.expect((await sendState(page)).sounds && steps.soundsOn.has, '"Has sounds" did not turn on: ' + JSON.stringify(steps.soundsOn));
+    steps.grade3 = await afterLinks(page, () => page.getByRole('group', { name: 'Grade', exact: true }).getByRole('button', { name: '3', exact: true }).click());
+    L.expect(!(await sendState(page)).sounds, '"Has sounds" is still on after picking Grade 3');
+    L.expect(steps.grade3.grade === '3' && !steps.grade3.has && steps.grade3.shown === steps.grade3.rows && steps.grade3.rows > 0,
+      'the list is not Grade 3\'s plans with no filter: ' + JSON.stringify(steps.grade3));
+    await afterLinks(page, () => page.getByRole('button', { name: 'Has sounds', exact: true }).click());
+    await page.getByRole('group', { name: 'Grade', exact: true }).getByRole('button', { name: '3', exact: true }).click();
+    await page.waitForTimeout(1200);
+    L.expect((await sendState(page)).sounds, '"Has sounds" went off after tapping Grade 3 again');
+    steps.numeracy = await afterLinks(page, () => page.getByRole('button', { name: 'Numeracy', exact: true }).click());
+    L.expect(!(await sendState(page)).sounds, '"Has sounds" is still on after picking Numeracy');
+    L.expect(steps.numeracy.grade === '3' && steps.numeracy.subject === 'num' && !steps.numeracy.has && steps.numeracy.rows > 0 && steps.numeracy.shown === steps.numeracy.rows,
+      'the list is not Grade 3 Numeracy\'s plans with no filter: ' + JSON.stringify(steps.numeracy));
+    L.healthy(page);
+    return steps;
+  }) });
 
 module.exports = scenarios;
 module.exports.pickBuilder = pickBuilder;

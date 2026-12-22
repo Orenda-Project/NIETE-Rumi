@@ -344,9 +344,7 @@ async function runSeeded({ api, rec, sleep, want }) {
   const R = (id, ...v) => { if (want(id)) rec(id, NAMES[id], ...v); };
 
   // Not drivable on this lane, with the reason.
-  R('STA15', 'BLOCKED', { reason: '@wip @draft, and the race it guards needs 2+ sqs-worker copies sweeping together with '
-    + 'COACHING_REMINDER_MINUTES=2; the mock lane runs ONE worker, where it passes either way (the spec says so). '
-    + 'Unit: the conditional-claim tests of stale-session.worker.js' }, 0);
+  if (want('STA15')) { s = t(); try { R('STA15', ...(await sta15({ api, sleep })), t() - s); } catch (e) { R('STA15', 'FAIL', { err: String(e.message || e).slice(0, 200) }, t() - s); } }
   R('STA16', 'BLOCKED', { reason: 'the recovery sweep (stale-session.worker.js) runs on its own timer inside the worker and '
     + 'has no trigger this lane can call, and "shows as stopped in the portal" needs the portal, which the mock '
     + 'lane does not run' }, 0);
@@ -462,4 +460,53 @@ async function runSeeded({ api, rec, sleep, want }) {
   });
 
   await clean();
+}
+
+// ── STA15 (bd-kbo9h0.31.23): ONE reminder however many worker copies sweep. Every copy of sqs-worker.js runs the same
+//    stale-session sweep (stale-session.worker.js runRecovery); the race is two of them reading "not reminded yet" at
+//    once. Here THREE copies run it at the same moment — three child processes against the run's own database
+//    (bot/scripts/e2e/sweep.js stale, stack-control sweep) — with COACHING_REMINDER_MINUTES=2 and one session that
+//    asked its reflection question 3 minutes ago, then a fourth sweep "on the next tick". Exactly one "incomplete
+//    coaching session" message with Continue Now / Get Report Now must reach the teacher.
+async function sta15({ api, sleep }) {
+  const path = require('path');
+  const SC = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs'));
+  const Seed = require(path.join(__dirname, '..', 'niete_lane_seed.cjs'));
+  const LS = Seed.laneClient();
+  if (LS.refused) return ['BLOCKED', { reason: LS.refused }];
+  if (!SC.runDir()) return ['BLOCKED', { reason: 'no RUN_DIR: the sweeps run against the mock stack (stack-control sweep)' }];
+  const drv = process.env.E2E_DRIVER;
+  const [me] = await LS.get(`users?select=id&phone_number=eq.${drv}`);
+  if (!me) return ['BLOCKED', { reason: 'driver user not found on the run database' }];
+  const ENV = { COACHING_REMINDER_MINUTES: '2' };
+  const mine = `coaching_sessions?lesson_plan_excerpt=eq.${Seed.MARK}&user_id=eq.${me.id}`;
+  try { api.db('cancel-stuck'); } catch (_) {}
+  try { api.resetConversation(); } catch (_) {}   // the sweep skips a teacher with a conversation turn in the last minutes
+  await LS.del(mine).catch(() => {});
+  // A recorded lesson has a transcript; the reminder names its subject from it (stale-session extractSessionContext).
+  const [row] = await LS.insert('coaching_sessions', Seed.staleSessionRows({ userId: me.id, hoursAgo: [3 / 60] })
+    .map((r) => ({ ...r, transcript_text: 'Today we will count numbers and add them. Count with me: one, two, three. Now add two and three.' })));
+  const continueOf = (m) => { const bs = (((m.raw || {}).interactive || {}).action || {}).buttons || []; const b = bs.find((x) => /^coaching_continue_/.test((x.reply || {}).id || '')); return b ? b.reply.id.slice('coaching_continue_'.length) : null; };
+  const watch = async (ms) => { const seen = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { seen.push(...(await api.fresh())); await sleep(1000); } return seen; };
+  try {
+    await api.freshReset();
+    const together = await Promise.all([SC.sweep('stale', ENV), SC.sweep('stale', ENV), SC.sweep('stale', ENV)]);
+    const first = await watch(15000);
+    const next = await SC.sweep('stale', ENV);   // the next tick
+    const later = await watch(10000);
+    const reminders = [...first, ...later].filter((m) => continueOf(m) === row.id);
+    const r0 = reminders[0] || {};
+    const btns = r0.btns || [];
+    const wording = /You have an incomplete coaching session/.test(r0.txt || '');
+    const [after] = await LS.get(`coaching_sessions?id=eq.${row.id}&select=reminder_sent_at,status`);
+    const sweeps = together.map((x) => (x && x.result && x.result.coaching) || x);
+    const ran = together.filter((x) => x && x.ok).length;
+    if (ran < 2) return ['BLOCKED', { reason: 'fewer than two of the concurrent sweeps ran, so there was no race to judge', sweeps }];
+    return V(reminders.length === 1 && wording && btns.some((b) => /Continue Now/i.test(b)) && btns.some((b) => /Get Report Now/i.test(b)) && !!(after && after.reminder_sent_at),
+      { reminders: reminders.map((m) => ({ txt: String(m.txt || '').slice(0, 160), btns: m.btns })), firstWindow: first.length, secondWindow: later.length,
+        concurrentSweeps: sweeps, nextTick: (next && next.result && next.result.coaching) || next, reminderSentAt: after && after.reminder_sent_at,
+        how: 'three copies of the stale-session sweep run at once in three processes, then a fourth; COACHING_REMINDER_MINUTES=2; one session idle 3 minutes at the reflective step' });
+  } finally {
+    await LS.del(mine).catch(() => {});
+  }
 }

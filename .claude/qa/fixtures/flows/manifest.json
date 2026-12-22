@@ -710,6 +710,37 @@
     },
     {
       "envVar": "REGISTRATION_FLOW_ID",
+      "flowId": "1492701779552399",
+      "name": "Registration",
+      "status": "PUBLISHED",
+      "version": "7.0",
+      "data_api_version": "3.0",
+      "kind": "endpoint",
+      "screens": 5,
+      "terminal": [
+        "SUCCESS"
+      ],
+      "components": [
+        "CheckboxGroup",
+        "Footer",
+        "Form",
+        "RadioButtonsGroup",
+        "TextBody",
+        "TextHeading",
+        "TextInput"
+      ],
+      "actions": [
+        "complete",
+        "data_exchange"
+      ],
+      "problems": [],
+      "validation_errors": 0,
+      "sha256": "f743a74be05ee5fb2bd0748c8253b942d85d56588dbfb8db947f28b786dfa59e",
+      "fetchedAt": "2026-10-26T18:54:53.577Z",
+      "repoCopy": "differs"
+    },
+    {
+      "envVar": "REGISTRATION_FLOW_ID",
       "flowId": "e2e-registration-v6",
       "name": "Registration v6 (repo copy, not fetched)",
       "status": "DRAFT",

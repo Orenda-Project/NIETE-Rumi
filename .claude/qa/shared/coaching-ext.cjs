@@ -54,7 +54,9 @@ const RX = {
   notLessonPlan: /doesn'?t look like a lesson plan|not a lesson plan|isn'?t a lesson plan|منصوبے جیسا نہیں لگتا/i,
   noPlanAck    : /without the lesson plan|بغیر.*منصوبہ|منصوبے کے بغیر/i,
   reportReady  : /Observation Report is ready|رپورٹ تیار/i,
-  survey       : /Was this coaching report useful|کوچنگ رپورٹ .*مفید|مفید/i,
+  // the report survey: "Was this coaching report useful to you?" until bd-v0toag.79 (16 Oct), "What do you think of this
+  // report?" (Accurate / Not accurate) since — the walker must see either, or COA31 reads "no survey arrived"
+  survey       : /Was this coaching report useful|What do you think of this report|کوچنگ رپورٹ .*مفید|مفید|اس رپورٹ کے بارے میں آپ کی کیا رائے/i,
   complete     : /coaching session is complete|کوچنگ سیشن یہاں مکمل/i,
   commit       : /Will you commit|عہد کریں/i,
   quizOffer    : /quiz for your (class|students)|make a quiz|کوئز/i,
@@ -70,6 +72,18 @@ const RX = {
   sendAsDoc    : /send (it|the recording) as a document|document instead|بطور دستاویز/i,
   reflectNudge : /Continue Now|Get Report Now/i,
 };
+// What the walker keeps of the photo offer, and COA56's reading of it (exported for tests/e2e-mock).
+// The WHOLE text: with a previous commitment the offer opens with the reminder and her commitment in English, which
+// pushed «… شامل کریں؟» past character 240 (run 20261126-2322-par, COA56). Evidence fields shorten it themselves.
+const photoPromptRecord = (x, btns) => ({ txt: String(x == null ? '' : x), btns });
+// COA30 needs the lesson's move list: without it lp-fidelity stops at lp_absent before the no-timestamps guard runs,
+// so the scenario cannot be judged (the local seed lacks niete_lp_fidelity_moves rows until it is re-published).
+const lpMovesMissing = (fid) => (fid && fid.status === 'lp_absent'
+  ? 'lp_fidelity stopped at lp_absent: the local DB has no niete_lp_fidelity_moves row for the linked lesson, so the no-timestamps guard never ran (re-publish the seed: supabase/baseline/seed-release.txt)'
+  : null);
+const GENDERED_UR = /چاہیں گے|چاہتے ہوں|کریں گے|چاہتی ہوں|کرتے ہیں|کرتی ہیں/;
+const photoOfferNeutral = (txt) => /شامل کریں؟/.test(String(txt || '')) && !GENDERED_UR.test(String(txt || ''));
+
 const PASTE_PLAN = [
   'Lesson Plan: Grade 5 Maths — Equivalent Fractions (40 minutes)',
   'Objectives: students identify equivalent fractions with strips and explain why 1/2 = 2/4.',
@@ -200,7 +214,7 @@ module.exports.run = async function runExt(ctx) {
         const m = RX.stepAny.exec(x); const stepNo = m && (m[1] || m[2] || m[3]);
         if (stepNo && !obs.steps.includes(stepNo)) { obs.steps.push(stepNo); note('step' + stepNo, r); }
         if (!obs.photoPrompt && RX.photoPrompt.test(x) && (r.btns || []).length) {
-          obs.photoPrompt = { txt: short(x, 240), btns: r.btns }; note('photoPrompt', r);
+          obs.photoPrompt = photoPromptRecord(x, r.btns); note('photoPrompt', r);
           if (o.photo === 'no') { const rep = await tapRow(r, RX.no); obs.photoReply = short(rep && rep.txt, 200); }
           else if (o.photo === 'ignore') { obs.photoAt = t(); }
           else if (o.photo === 'yes' || o.photo === 'screenshot') {
@@ -224,7 +238,7 @@ module.exports.run = async function runExt(ctx) {
             const opener = btnOf(r, /Select|منتخب/i);
             if (!opener) { obs.lpReply = { via: 'recent', err: 'the LP prompt was Yes/No, not a list — no recent lesson plan was offered', btns: r.btns }; const rep = await tapRow(r, RX.no, 90000); obs.lpSend = short(rep && rep.txt, 120); }
             else {
-              const list = await api.openList(opener); const rows = (list && list.rows) || []; const pick = rows.find((x) => !/upload|اپلوڈ|^No\b|^نہیں|new|none|no lesson/i.test(x));
+              const list = await api.openList(opener); const rows = (list && list.rows) || []; const pick = o.lpPick ? rows.find((x) => o.lpPick.test(x)) : rows.find((x) => !/upload|اپلوڈ|^No\b|^نہیں|new|none|no lesson/i.test(x));
               const rep = pick ? await api.pickRowAndWait(pick, 90000) : null;
               // bd-2c1gj (sandbox, 2026-09-30): the pick is CONFIRMED first — "You have selected *<plan>* … Do you want to proceed?"
               // with Yes / Change lesson plan. COA59 is judged from this exchange.
@@ -325,9 +339,15 @@ module.exports.run = async function runExt(ctx) {
     const iSurvey = idx(RX.survey, Math.max(iReport, 0)); const nSurvey = rows.filter((r) => RX.survey.test(r.txt || '')).length;
     const iComplete = idx(RX.complete, Math.max(iReport, 0));
     const iQuiz = idx(RX.quizOffer, Math.max(iReport, 0));
-    set('COA31', ...(iSurvey >= 0 ? V(iDebrief >= 0 && iSurvey > iDebrief && (iComplete < 0 || iSurvey < iComplete) && nSurvey === 1,
-        { reportIdx: iReport, debriefAudioIdx: iDebrief, surveyIdx: iSurvey, completeIdx: iComplete, surveyCount: nSurvey, survey: short(rows[iSurvey].txt, 120), btns: rows[iSurvey].btns })
-      : B('no "was this useful?" survey arrived in run 1', { rowsAfterReport: rows.slice(iReport).map((r) => short(r.txt, 60)) })));
+    // The Then quotes the survey ("What do you think of this report?", Accurate / Not accurate, bd-v0toag.79): judged as
+    // written, so any other copy is a FAIL with the drift named, for the spec owner.
+    const SPEC_SURVEY = 'What do you think of this report?';
+    const surveyCopy = iSurvey >= 0 && String(rows[iSurvey].txt || '').trim() === SPEC_SURVEY;
+    set('COA31', ...(iSurvey >= 0 ? V(iDebrief >= 0 && iSurvey > iDebrief && (iComplete < 0 || iSurvey < iComplete) && nSurvey === 1 && surveyCopy,
+        { reportIdx: iReport, debriefAudioIdx: iDebrief, surveyIdx: iSurvey, completeIdx: iComplete, surveyCount: nSurvey, survey: short(rows[iSurvey].txt, 120), btns: rows[iSurvey].btns,
+          orderOk: iDebrief >= 0 && iSurvey > iDebrief && (iComplete < 0 || iSurvey < iComplete) && nSurvey === 1, surveyCopyAsSpec: surveyCopy,
+          drift: surveyCopy ? undefined : 'the survey reads "' + short(rows[iSurvey].txt, 60) + '" (bd-v0toag.79, 16 Oct), not the spec\'s "' + SPEC_SURVEY + '"' })
+      : B('no "What do you think of this report?" survey arrived in run 1', { rowsAfterReport: rows.slice(iReport).map((r) => short(r.txt, 60)) })));
     const comp = iComplete >= 0 ? rows[iComplete] : null;
     const separateComplete = rows.filter((r) => RX.complete.test(r.txt || '') && !RX.commit.test(r.txt || '')).length;
     set('COA32', ...(comp ? V(RX.commit.test(comp.txt) && separateComplete === 0 && (iQuiz < 0 || iComplete < iQuiz) && latinOnly(comp.txt),
@@ -444,9 +464,9 @@ module.exports.run = async function runExt(ctx) {
       if (btnOf(dc, RX.yesAnalyze)) { await fresh(); await api.tapAndWait(btnOf(dc, RX.yesAnalyze), 90000); }
       const c = await collect((r) => RX.duplicate.test(r.txt || ''), 45000); dupTxt = (c.hit && c.hit.txt) || '';
     }
-    const gendered = /چاہیں گے|چاہتے ہوں|کریں گے|چاہتی ہوں|کرتے ہیں|کرتی ہیں/;
+    const gendered = GENDERED_UR;
     const photoTxt = (r3.photoPrompt && r3.photoPrompt.txt) || ''; const commitTxt = (r3.commit && r3.commit.txt) || ''; const lpTxt = (r3.lpPrompt && r3.lpPrompt.txt) || '';
-    const checks = { photoOffer: { txt: short(photoTxt, 120), neutral: /شامل کریں؟/.test(photoTxt) && !gendered.test(photoTxt) },
+    const checks = { photoOffer: { txt: short(photoTxt, 120), neutral: photoOfferNeutral(photoTxt) },
       commitment: { txt: short(commitTxt, 160), neutral: /عہد کریں؟/.test(commitTxt) && !gendered.test(commitTxt) },
       lpPrompt: { txt: short(lpTxt, 120), neutral: !!lpTxt && !gendered.test(lpTxt) },
       duplicate: { txt: short(dupTxt, 160), neutral: !!dupTxt && !gendered.test(dupTxt) } };
@@ -526,7 +546,10 @@ module.exports.run = async function runExt(ctx) {
     const a = (r5.session && r5.session.analysis) || {}; const fid = a.lp_fidelity || {};
     const txt = r5.reportText && r5.reportText.ok ? r5.reportText.text : '';
     const pctInLp = (txt.match(/[Ll]esson [Pp]lan[\s\S]{0,400}?(\d+\s*%)/) || [])[1] || null;
-    set('COA30', ...(r5.report && r5.session.has_lesson_plan
+    const movesMissing = lpMovesMissing(fid);
+    set('COA30', ...(r5.report && r5.session.has_lesson_plan && movesMissing
+      ? B(movesMissing, { status: fid.status, lpSectionPercent: pctInLp, transcriptHasStamps: /\[\d\d:\d\d\]/.test(String(r5.session.transcript_head || '')) })
+      : r5.report && r5.session.has_lesson_plan
       ? V(fid.status === 'ok' && (fid.fidelity_pct === null || fid.fidelity_pct === undefined) && fid.recording_unusable === true && String((fid.moderators || {}).note || fid.unusable_guard || '').length > 0 && !fid.model && !pctInLp,
           { status: fid.status, fidelity_pct: fid.fidelity_pct, recording_unusable: fid.recording_unusable, moderators: fid.moderators, unusable_guard: fid.unusable_guard, model: fid.model, runs: fid.runs, lpSectionPercent: pctInLp, framework: a.framework, analysisKeys: Object.keys(a), transcriptHasStamps: /\[\d\d:\d\d\]/.test(String(r5.session.transcript_head || '')), transcriptHead: short(r5.session.transcript_head, 120) })
       : B(r5.stalled || (r5.report ? 'lesson plan not linked on run 5' : 'no report on run 5 (the stamp-less ASR answer may have broken transcription)'), { steps: r5.steps, lp: r5.lpReply, faultsLeft: SC.faultsLeft() })));
@@ -886,7 +909,9 @@ module.exports.run = async function runExt(ctx) {
     await cleanSlate();
     const action = 'Ask two children to explain how they got their answer';
     // her previous session, finished, "Yes, I'll try!" said — the newest session with a prioritized_action
-    const [prior] = await LS.insert('coaching_sessions', [Seed.priorCommitmentRow({ userId: uid, action, createdAt: Date.now() - 2 * 60000 })]);
+    // 1 s ago, not 2 min: priorActionReminder takes the newest row by created_at, and a session an earlier block of the
+    // same run opened (COA75's P4) is younger than 2 min, so its commitment was quoted instead (bd-kbo9h0.31.39)
+    const [prior] = await LS.insert('coaching_sessions', [Seed.priorCommitmentRow({ userId: uid, action, createdAt: Date.now() - 1000 })]);
     try {
       await fresh();
       const up = await api.upload(FX.classroom, 'Document', 180000);
@@ -942,10 +967,165 @@ module.exports.run = async function runExt(ctx) {
     }
   });
 
+  // ══════════════════════════════════════════════════════════════════════════════════════════════
+  // F — the v10 "thing to try" (COA97–COA101, bd-kbo9h0.31.29): SYNTHETIC Grade 2 English recordings (macOS text-to-speech
+  //     of fictional scripts, fixtures/…/media/synthetic-lessons) graded against the sandbox's own Grade 2 English plan;
+  //     the driver's school drawn into a v10 group on the run's own database (niete_thing_to_try.cjs); plans requested
+  //     through the lesson-plan Flow. Nothing about a verdict is scripted: the grader, the pick and the judge decide.
+  // ══════════════════════════════════════════════════════════════════════════════════════════════
+  await guard(['COA97', 'COA98', 'COA99', 'COA100', 'COA101'], async () => {
+    const IDS = ['COA97', 'COA98', 'COA99', 'COA100', 'COA101'];
+    if (LS.refused) { for (const id of IDS) set(id, ...B(LS.refused)); return; }
+    const TTT = require(path.join(__dirname, 'niete_thing_to_try.cjs'));
+    const SYN = path.join(MEDIA, 'synthetic-lessons');
+    const REC = { skip: path.join(SYN, 'SYNTHETIC_g2_english_skip_partner.ogg'), did: path.join(SYN, 'SYNTHETIC_g2_english_did_partner.ogg'), g5: path.join(SYN, 'SYNTHETIC_g5_english.ogg') };
+    const G2 = 'grade_2_english_ch1_seg2'; const G5 = 'grade_5_english_ch1_seg1';
+    const CTA = 'جماعت چنیں|Pick Class|شروع کریں|Start';
+    const isDoc = (x) => !!(x && (x.pdf || x.doc));
+    const sessionPa = async (sid) => { if (!sid) return null; const [r] = await LS.get(`coaching_sessions?id=eq.${sid}&select=id,status,prioritized_action,lp_fidelity:analysis_data->lp_fidelity`); return r || null; };
+    const fidBrief = (f) => f && { status: f.status, lesson_id: f.lesson_id, fidelity_pct: f.fidelity_pct, moves: (f.moves || []).map((m) => ({ id: m.move_id, phase: m.phase, verdict: m.verdict, bucket: m.bucket, text: short(m.text, 90) })) };
+    /** Ask for one lesson through the Pick-Class Flow (each pick a regex on the row's text); the plan document and what came with it. */
+    const deliverPlan = async (picks, windowMs = 45000) => {
+      // each request is a fresh one: the delivery claim (lpv8_deliver:<uid>:*) and the survey memo of the last one are cleared
+      for (const pat of [`lpv8_deliver:${uid}:*`, `lp_feedback_asked:${uid}:*`]) {
+        const k = await SC.redis(['KEYS', pat]); const keys = (k && (k.out || k.value || k.result)) || [];
+        for (const key of (Array.isArray(keys) ? keys : String(keys).split(/\s+/).filter(Boolean))) await SC.redis(['DEL', key]);
+      }
+      await api.resetFlow(); await api.sendWait('/lp', 60000);
+      let op = await api.openFlow(CTA);
+      if (!op.ok) { await api.resetFlow(); await api.sendWait('/lp', 60000); op = await api.openFlow(CTA); }
+      if (!op.ok) return { ok: false, err: 'the lesson-plan Flow did not open: ' + op.err };
+      await api.freshReset();
+      const trail = [];
+      for (const rx of picks) {
+        const pr = await api.flowProbe();
+        // a number is the lesson's position in the chapter (the rows are its lesson names, "○ New words to know", …)
+        const lessons = (pr.items || []).filter((i) => i.text && !i.disabled && /^[○✓●◯]/.test(i.text.trim()));
+        const item = typeof rx === 'number' ? lessons[rx - 1] : (pr.items || []).find((i) => i.text && !i.disabled && rx.test(i.text.trim()));
+        const label = item && item.text.split('\n')[0].trim();
+        const c = label ? await api.flowClick(label, { settleMs: 3000 }) : { ok: false, err: 'no row ' + rx + ' on ' + pr.screen + ' (' + (pr.items || []).map((i) => short(i.text, 20)).join(' | ') + ')' };
+        trail.push({ screen: pr.screen, picked: label || null, ok: !!c.ok, err: c.ok ? undefined : c.err });
+        if (!c.ok) break;
+      }
+      api.closeFlow();
+      const seen = []; const t0 = t();
+      while (t() - t0 < windowMs) { seen.push(...(await fresh())); if (seen.some(isDoc)) { await sleep(3000); seen.push(...(await fresh())); break; } await sleep(1500); }
+      const doc = seen.find(isDoc);
+      return { ok: !!doc, trail, caption: doc ? String(doc.txt || '') : null, seen: seen.map((x) => (isDoc(x) ? 'document' : rowKind(x)) + ':' + short(x.txt, 80)) };
+    };
+    // Grade 2 English ch 1 lesson 3 (the lesson after the recorded one), Grade 5 English ch 1 lesson 1, Grade 2 Maths ch 1 lesson 1
+    const PLAN = { g2: [/^Grade 2\b/, /^English\b/, /^Ch(?:apter)?\s*1\b/, 3], g5: [/^Grade 5\b/, /^English\b/, /^Ch(?:apter)?\s*1\b/, 1], g2m: [/^Grade 2\b/, /^Math/i, /^Ch(?:apter)?\s*1\b/, 1] };
+    const linkPlan = (lessonId) => { try { api.db('seed-lp-download', ['--restore']); } catch (_) {} return dbJson(api, 'seed-lp-download', ['--lesson-id', lessonId]); };
+    const record = async (label, file, lessonId) => {
+      await cleanSlate();
+      const lp = linkPlan(lessonId);
+      const r = await pipeline({ label, file, photo: 'no', lp: 'recent', reflect: 'answer', budgetMs: 20 * 60 * 1000, stallMs: 6 * 60 * 1000, lpPick: /^(?!Upload new$|No lesson plan$)/ });
+      const row = await sessionPa(r.sessionId);
+      return { r, lp, row, pa: (row && row.prioritized_action) || null, fid: row && row.lp_fidelity };
+    };
+    /** The report page (/cr) the report links to: for groups C and D its card carries "★ Try one thing tomorrow" (slim-card). */
+    const crText = async (sid) => {
+      if (!sid || !SC.runDir()) return null;
+      const out = path.join(SC.runDir(), `ttt-cr-${Date.now()}.json`);
+      const src = path.join(SC.runDir(), 'src');
+      const sc = fs.existsSync(path.join(src, 'bot', 'scripts', 'e2e', 'page-get.js')) ? path.join(src, 'bot', 'scripts', 'e2e', 'page-get.js') : path.join(__dirname, '..', '..', '..', 'bot', 'scripts', 'e2e', 'page-get.js');
+      try { await run('node', [sc, 'cr', sid, out], { cwd: src, encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 }); } catch (_) { /* read below */ }
+      try { const j = JSON.parse(fs.readFileSync(out, 'utf8')); return j.ok && j.status === 200 ? String(j.html || '').replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ') : null; } catch (_) { return null; }
+    };
+    const runBrief = (x) => ({ session: x.r.sessionId, stalled: x.r.stalled || undefined, linked: x.r.lpReply, report: !!x.r.report, fidelity: fidBrief(x.fid), thing_to_try: x.pa && x.pa.thing_to_try });
+    const checkedOn = (sid) => (sid ? TTT.logEvents(runLog('worker.log'), 'coaching.thing_to_try.checked').filter((e) => e.sessionId === sid) : []);
+    const lane = await TTT.seedLane(LS, { uid, group: 'C' });
+    const rs = [await SC.restart('worker', { LP_FIDELITY_ENABLED: 'true' }), await SC.restart('bot', { LP_FIDELITY_ENABLED: 'true' })];
+    try {
+      if (!rs.every((x) => x && x.ok)) { for (const id of IDS) set(id, ...B('could not restart the bot and worker with LP_FIDELITY_ENABLED', { restart: rs })); return; }
+      // ── 1. the Grade 2 English recording that leaves out the We Do partner talk: it gives the thing to try ──
+      const r1 = await record('ttt-g2-skip', REC.skip, G2);
+      const thing1 = r1.pa && r1.pa.thing_to_try;
+      const given = !!(thing1 && thing1.text && /^grade_2_english_/.test(String(thing1.lesson_id || '')));
+      // say "Yes" to the commitment, as a teacher does (the "Quick reminder" of COA101 is the reminder of a yes)
+      if (r1.r.commit) { const yesBtn = btnOf(r1.r.commit, /Yes|ہاں|کوشش/i); if (yesBtn) await api.tapAndWait(yesBtn, 30000).catch(() => null); }
+      if (!given) {
+        const why = r1.r.report ? 'the Grade 2 English recording gave no thing to try (no must-happen plan move marked not done or partial with a practice tag)' : (r1.r.stalled || 'no report on the Grade 2 English recording');
+        for (const id of IDS) set(id, ...B('the Given is not met: ' + why, { run: runBrief(r1) }));
+        return;
+      }
+      // ── COA97: the next Grade 2 English plan ends with it; a Grade 5 English and a Grade 2 Maths plan do not name it ──
+      const p97 = { g2: await deliverPlan(PLAN.g2), g5: await deliverPlan(PLAN.g5), g2m: await deliverPlan(PLAN.g2m) };
+      const c97 = { g2EndsWithIt: p97.g2.ok && TTT.endsWithThing(p97.g2.caption, thing1.text), g5Silent: p97.g5.ok && !TTT.namesThing(p97.g5.caption, thing1.text), g2mSilent: p97.g2m.ok && !TTT.namesThing(p97.g2m.caption, thing1.text) };
+      set('COA97', ...(p97.g2.ok && p97.g5.ok && p97.g2m.ok ? V(Object.values(c97).every(Boolean), { checks: c97, thing: thing1, plans: p97, group: 'C', recording: 'SYNTHETIC_g2_english_skip_partner.ogg (text-to-speech of a fictional script)' })
+        : B('a plan did not arrive through the lesson-plan Flow', { plans: p97, thing: thing1 })));
+
+      // ── COA101: in group A, outside the draw, and with the test off, the Grade 2 English caption and the "Quick reminder" are the same ──
+      const reminderOf = async () => {
+        // the reminder goes right after transcription (transcription-processor priorActionReminder); the run is stopped there
+        await cleanSlate();
+        await api.upload(FX.classroom, 'Document', 180000);
+        const card = await collect((r) => btnOf(r, RX.yesAnalyze), 30000);
+        if (!card.ok) return { err: 'no Yes/Analyze card' };
+        await api.tapAndWait(btnOf(card.hit, RX.yesAnalyze), 60000);
+        const got = await collect((r) => /Quick reminder|یاد دہانی/i.test(r.txt || ''), 120000);
+        try { api.db('cancel-stuck'); } catch (_) {}
+        return { text: got.ok ? got.hit.txt : null, seen: got.seen.map((r) => rowKind(r) + ':' + short(r.txt, 60)).slice(0, 12) };
+      };
+      const variant = async (label, apply) => { await apply(); await sleep(31000); return { label, plan: await deliverPlan(PLAN.g2), reminder: await reminderOf() }; };
+      const vs = [];
+      vs.push(await variant('group A', () => lane.setGroup('A')));
+      vs.push(await variant('outside the draw', () => lane.setGroup(null)));
+      vs.push(await variant('test off', () => LS.patch('app_settings?key=eq.ab_v10_enabled', { value: false })));
+      await LS.patch('app_settings?key=eq.ab_v10_enabled', { value: true }); await lane.setGroup('C'); await sleep(31000);
+      const base = vs[2];
+      const c101 = { captionsSame: vs.every((v) => v.plan.ok && v.plan.caption === base.plan.caption), noThingInCaption: vs.every((v) => !TTT.namesThing(v.plan.caption, thing1.text)),
+        remindersSame: vs.every((v) => v.reminder.text && v.reminder.text === base.reminder.text) };
+      set('COA101', ...(vs.every((v) => v.plan.ok) && base.reminder.text ? V(Object.values(c101).every(Boolean), { checks: c101, variants: vs })
+        : B(!base.reminder.text ? 'no "Quick reminder" arrived with the test off (the reminder of a yes to the last commitment)' : 'a plan did not arrive', { variants: vs })));
+
+      // ── COA99: a Grade 5 English recording leaves the Grade 2 English ask alone ──
+      const r5 = await record('ttt-g5', REC.g5, G5);
+      const ev5 = checkedOn(r5.r.sessionId);
+      const p99 = await deliverPlan(PLAN.g2);
+      set('COA99', ...(r5.r.report ? V(ev5.length === 0 && !!(r5.fid && /^grade_5_english_/.test(String(r5.fid.lesson_id || ''))) && p99.ok && TTT.endsWithThing(p99.caption, thing1.text),
+        { checkedOnG5: ev5, g5Run: runBrief(r5), nextG2Plan: p99, thing: thing1, recording: 'SYNTHETIC_g5_english.ogg (text-to-speech)' })
+        : B(r5.r.stalled || 'no report on the Grade 5 English recording', { g5Run: runBrief(r5) })));
+
+      // ── COA98 + COA100: the same grade and subject again, the ask not done → kept, judged on its own words; then done ──
+      const r2 = await record('ttt-g2-skip-again', REC.skip, G2);
+      const thing2 = r2.pa && r2.pa.thing_to_try;
+      const ev2 = checkedOn(r2.r.sessionId);
+      // "my report's Try one thing tomorrow is the same thing to try, with its own step": the report page's card
+      const cr2 = await crText(r2.r.sessionId);
+      const tryAt = cr2 ? cr2.search(/Try one thing tomorrow/i) : -1;
+      const reportTry = cr2 && tryAt >= 0 ? short(cr2.slice(tryAt, tryAt + 500), 500) : (cr2 ? 'no "Try one thing tomorrow" on the page: ' + short(cr2, 300) : null);
+      const stepName = thing1.step && thing1.step.name;
+      const tryLine = cr2 === null ? null : tryAt >= 0 && reportTry.includes(String(thing1.text).slice(0, 40)) && (!stepName || reportTry.includes(stepName));
+      const p98 = await deliverPlan(PLAN.g2);
+      const r3 = await record('ttt-g2-did', REC.did, G2);
+      const thing3 = r3.pa && r3.pa.thing_to_try;
+      const ev3 = checkedOn(r3.r.sessionId);
+      const c98 = { keptAfterNotDone: !!thing2 && thing2.text === thing1.text && thing2.move_id === thing1.move_id && !!thing2.step,
+        reportShowsIt: tryLine === true, nextPlanStillNamesIt: p98.ok && TTT.endsWithThing(p98.caption, thing1.text),
+        newOrNoneAfterDone: !!thing3 && (thing3.text === null || thing3.text !== thing1.text), judgedDid: ev3.some((e) => e.outcome === 'did') };
+      set('COA98', ...(r2.r.report && r3.r.report ? V(Object.values(c98).every(Boolean), { checks: c98, thing1, thing2, thing3, reportPageReadable: cr2 !== null, reportTry, checked: { notDone: ev2, did: ev3 }, nextPlan: p98,
+        notDoneRun: runBrief(r2), didRun: runBrief(r3), recordings: 'SYNTHETIC_g2_english_skip_partner.ogg then SYNTHETIC_g2_english_did_partner.ogg (text-to-speech)' })
+        : B((r2.r.stalled || r3.r.stalled) || 'a Grade 2 English follow-up recording got no report', { notDoneRun: runBrief(r2), didRun: runBrief(r3) })));
+      const judged = [...ev2, ...ev3];
+      const jOk = (j) => j && j.judgedMoveId && typeof j.evidence === 'string' && j.evidence.trim() && typeof j.why === 'string' && j.why.trim() && /^(did|partly|not_done|couldnt_tell|not_graded)$/.test(String(j.outcome));
+      set('COA100', ...(judged.length ? V(judged.every(jOk), { checked: judged, ask: thing1, note: 'the second and third recordings are the same grade and subject as the one that set the ask' })
+        : B('no coaching.thing_to_try.checked event on the follow-up recordings (worker log)', { notDoneRun: runBrief(r2), didRun: runBrief(r3) })));
+    } finally {
+      try { api.db('seed-lp-download', ['--restore']); } catch (_) {}
+      await lane.restore();
+      try { await SC.restart('worker', {}); await SC.restart('bot', {}); } catch (_) {}
+      await cleanSlate();
+    }
+  });
+
   // final hygiene: nothing in flight, defaults restored
   try { api.db('cancel-stuck'); api.db('purge-nudges'); SC.clearFaults(); await api.setUser({ preferred_language: 'en', name: 'E2E Driver', conversation_state: null, conversation_state_expires_at: null }); } catch (_) {}
   return out;
 };
+module.exports.photoPromptRecord = photoPromptRecord;
+module.exports.photoOfferNeutral = photoOfferNeutral;
+module.exports.lpMovesMissing = lpMovesMissing;
 module.exports.ALL_IDS = ['COA58', 'COA60', 'COA19', 'COA20', 'COA21', 'COA23', 'COA24', 'COA16', 'COA25', 'COA26', 'COA27', 'COA28', 'COA29', 'COA30', 'COA31',
   'COA32', 'COA33', 'COA35', 'COA36', 'COA39', 'COA40', 'COA41', 'COA42', 'COA43', 'COA44', 'COA45', 'COA46', 'COA47', 'COA48', 'COA49',
   'COA50', 'COA51', 'COA52', 'COA53', 'COA54', 'COA55', 'COA56', 'COA66', 'COA67'];

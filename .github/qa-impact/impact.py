@@ -17,7 +17,10 @@ It answers three questions, deterministically, and stops:
      carry an explicit `Spec-Sync: <feature>=none-needed (<why>)` trailer?
   3. WAS AN E2E RUN RECORDED?                   did the range append rows for
      those features to .claude/qa/ledgers/runs.jsonl (the durable proof the
-     runner writes)?
+     runner writes)? Or a row in .claude/qa/ledgers/none-needed.jsonl — the
+     per-feature reason `e2e-autorun.sh --declare` commits (bd-9157r.13.11).
+     That record answers questions 2 and 3; a `Spec-Sync:` trailer alone
+     answers only question 2, so a blanket excuse no longer clears the E2E.
 
 What it deliberately does NOT do: author a scenario (an agent following
 .claude/skills/gherkin-spec-sync does, because it is a judgement) or drive
@@ -182,8 +185,8 @@ def _row_key(row):
     return (row.get("run_id"), row.get("feature"), row.get("ts"), row.get("surface"))
 
 
-def _ledger_rows_in_range(repo, rng):
-    """The runs.jsonl rows that belong to this range, oldest first.
+def _ledger_rows_in_range(repo, rng, name="runs.jsonl"):
+    """The rows of ledger `name` (runs.jsonl, none-needed.jsonl) that belong to this range, oldest first.
     repo mode      the ledger is tracked in the bot repo → the rows ADDED by the range (`git diff rng -- runs.jsonl`).
                    A '+' row whose run also sits on a '-' line of the same diff is that row rewritten in place
                    (bd-5gyspy.3 masked phones and paths across the whole file), not a new run, so it is never proof.
@@ -196,7 +199,7 @@ def _ledger_rows_in_range(repo, rng):
     rows = []
     if m is not None and m.workspace_mode:
         shas = set(_git(repo, "rev-list", rng).stdout.split())
-        path = os.path.join(m.ledgers_abs, "runs.jsonl")
+        path = os.path.join(m.ledgers_abs, name)
         if os.path.isfile(path):
             for line in open(path, encoding="utf-8"):
                 line = line.strip()
@@ -209,7 +212,7 @@ def _ledger_rows_in_range(repo, rng):
                 if isinstance(row, dict) and (row.get("commit_sha") or "") in shas:
                     rows.append(row)
         return rows
-    r = _git(repo, "diff", rng, "--", LEDGER)
+    r = _git(repo, "diff", rng, "--", os.path.join(os.path.dirname(LEDGER), name))
     added, removed = [], set()
     for line in r.stdout.splitlines():
         if line.startswith(("+++", "---")) or line[:1] not in ("+", "-"):
@@ -225,6 +228,62 @@ def _ledger_rows_in_range(repo, rng):
         else:
             added.append(row)
     return [row for row in added if _row_key(row) not in removed]
+
+
+NN_MIN_REASON = 30   # the --declare minimum (hooks/e2e-autorun.sh E2E_DECLARE_MIN_REASON)
+
+
+def none_needed_records(repo, rng):
+    """{feature: reason} from .claude/qa/ledgers/none-needed.jsonl rows in the range — what `--declare` commits
+    (bd-9157r.13.11). The same bar the declare enforces, so a hand-written row cannot do what the CLI refuses: one
+    named feature per row, a reason of at least NN_MIN_REASON characters, and never the same reason as another
+    feature's (case and spacing ignored) — a shared reason disqualifies every feature that shares it."""
+    out, by_reason = {}, {}
+    for row in _ledger_rows_in_range(repo, rng, "none-needed.jsonl"):
+        if not isinstance(row, dict):
+            continue
+        f = str(row.get("feature") or "").strip()
+        why = " ".join(str(row.get("reason") or "").split())
+        if not re.match(r"^[A-Za-z0-9_-]+$", f) or len(why) < NN_MIN_REASON:
+            continue
+        out[f] = why
+        by_reason.setdefault(why.lower(), set()).add(f)
+    shared = {f for fs in by_reason.values() if len(fs) > 1 for f in fs}
+    return {f: w for f, w in out.items() if f not in shared}
+
+
+def judge_skip(repo, rng, files, reason):
+    """bd-9157r.21: a none-needed reason judged against the feature's OWN changed files (none_needed_policy). Before
+    this, any reason passed: three child-test PRs (#2801, #2855, #2870) skipped their scenarios on "covered by Jest",
+    "the switch is default OFF" and "the spec covers only the WhatsApp door"."""
+    import none_needed_policy as nnp
+    files = list(files or [])
+    diff = _git(repo, "diff", "-U0", rng, "--", *files).stdout if files else ""
+    return nnp.judge(reason, files, diff)
+
+
+def none_needed_gaps(repo, rng, nn, files_of):
+    """{feature: [short sha]} of the range's commits that changed a declared feature's files with no record of their
+    own (bd-pgx91z). A record names the commit it was declared on (commit_sha), and covers that commit only: on
+    whatsapp-ai-bot #2869 a none-needed written for a one-word copy commit also passed the earlier commit that added a
+    whole quiz step. A record whose commit is no longer in the range (rebased, amended) cannot be matched to one and
+    covers the whole range, as every record did before. files_of(feature) is the feature's changed files."""
+    shas = {}
+    for row in _ledger_rows_in_range(repo, rng, "none-needed.jsonl"):
+        if isinstance(row, dict) and str(row.get("feature") or "").strip() in nn:
+            shas.setdefault(str(row["feature"]).strip(), set()).add(str(row.get("commit_sha") or "")[:12])
+    commits = _git(repo, "rev-list", "--reverse", rng).stdout.split()
+    same = lambda c, d: len(d) >= 7 and c.startswith(d)
+    gaps = {}
+    for f, declared in shas.items():
+        if not any(same(c, d) for c in commits for d in declared):
+            continue
+        files = set(files_of(f))
+        bare = [c[:9] for c in commits if not any(same(c, d) for d in declared)
+                and files & set(_git(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", c).stdout.split())]
+        if bare:
+            gaps[f] = bare
+    return gaps
 
 
 def ledger_rows_added(repo, rng):
@@ -338,6 +397,10 @@ def _analyse(repo, base, head, pr_body="", target_branch=""):
     seld = sel.to_dict()
     brief = ss.build_brief(seld, os.path.join(repo, _M["spec_dir"]), lambda p: "", repo=repo, rev_range=rng)
     tr = trailers(repo, rng, pr_body)
+    nn = none_needed_records(repo, rng)
+    files_of = {f["feature"]: [c["path"] for c in f["changed_files"]] for f in brief["features"]}
+    gaps = none_needed_gaps(repo, rng, nn, lambda n: files_of.get(n) or [])
+    nn = {n: w for n, w in nn.items() if n not in gaps}
     proof = ledger_rows_added(repo, rng)
     regr = ledger_regression(repo, rng)
     why = ledger_reasons(repo, rng)
@@ -346,29 +409,38 @@ def _analyse(repo, base, head, pr_body="", target_branch=""):
     res["engine"] = engine_versions(repo)
     res.update({"range": rng, "paths": paths, "features": seld["features"], "commands": seld["commands"],
                 "fallback": seld["fallback"], "unmapped": seld["unmapped"], "full_suite": seld["full_suite"],
-                "cassette_misses": ledger_misses(repo, rng)})
+                "cassette_misses": ledger_misses(repo, rng), "none_needed_gaps": gaps})
     for f in brief["features"]:
         if f.get("lane") == "web":
             continue   # reported in web_per_feature below
         name = f["feature"]
         spec_changed = "%s/%s.feature" % (_M["spec_dir"].replace(os.sep, "/"), name) in paths
-        reason = ""
+        reason, skip = "", None
         if f["only_shared"]:
             status = "only-shared"
         elif f["action"] == ss.VALIDATE_ONLY or spec_changed:
             status = "synced"
-        elif name in tr or "*" in tr:
-            status, reason = "none-needed", tr.get(name) or tr.get("*")
+        elif name in tr or "*" in tr or name in nn:
+            claimed = tr.get(name) or tr.get("*") or nn.get(name)
+            skip = judge_skip(repo, rng, [c["path"] for c in f["changed_files"]], claimed)
+            status, reason = ("none-needed", claimed) if skip["ok"] else ("stale", skip["why"])
         else:
             status = "stale"
+        refused = bool(skip) and not skip["ok"]
         res["per_feature"][name] = {
             "only_shared": f["only_shared"], "spec_changed": spec_changed, "action": f["action"],
             "scenario_count": f["scenario_count"], "spec_status": status, "spec_reason": reason,
             "changed_files": [c["path"] for c in f["changed_files"]],
-            # a Spec-Sync none-needed declaration answers the E2E column too (bd-481a2c): no run is asked for.
-            "e2e_proof": proof.get(name, "not-needed" if status == "none-needed" else "missing"),
-            "e2e_reason": why.get(name, "") if name in proof else "",
+            # Only a committed none-needed RECORD answers the E2E column (bd-9157r.13.11, replacing bd-481a2c's
+            # "a Spec-Sync declaration answers it too"): one feature, its own reason, in this PR's commits.
+            "e2e_proof": proof.get(name, "not-needed" if name in nn and not refused else "missing"),
+            "e2e_reason": why.get(name, "") if name in proof else ("" if refused else nn.get(name, "")),
             "regression": regr.get(name),
+            "skip_category": (skip or {}).get("category") if skip and skip["ok"] else None,
+            "skip_verified": bool(skip and skip["ok"] and skip["verified"]),
+            "skip_refused": refused,
+            "skip_warned": bool(skip and skip.get("warned")),
+            "skip_why": (skip or {}).get("why", "") if skip and skip.get("warned") else "",
         }
     # The web lane (bd-hnhlgn.9): portal features, reported beside the WhatsApp ones. Never gates the spec check —
     # web specs are not authored by the sync pipeline; the E2E proof follows the same --proof mode.
@@ -383,22 +455,31 @@ def _analyse(repo, base, head, pr_body="", target_branch=""):
         # the test code) being the change, or the spec changing with the code, is synced; a Spec-Sync declaration is
         # none-needed; otherwise the code moved under an unchanged spec — stale.
         b = web_brief.get(name) or {}
-        spec_reason = ""
+        spec_reason, skip = "", None
         if b.get("only_shared"):
             spec_status = "only-shared"
         elif b.get("action") == ss.VALIDATE_ONLY or spec_rel in paths:
             spec_status = "synced"
-        elif name in tr or "*" in tr:
-            spec_status, spec_reason = "none-needed", tr.get(name) or tr.get("*")
+        elif name in tr or "*" in tr or name in nn:
+            claimed = tr.get(name) or tr.get("*") or nn.get(name)
+            skip = judge_skip(repo, rng, list((seld.get("web_reasons") or {}).get(name) or []), claimed)
+            spec_status, spec_reason = ("none-needed", claimed) if skip["ok"] else ("stale", skip["why"])
         else:
             spec_status = "stale"
+        refused = bool(skip) and not skip["ok"]
         res["web_per_feature"][name] = {
             "spec_status": spec_status, "spec_reason": spec_reason, "only_shared": bool(b.get("only_shared")),
             "changed_files": list((seld.get("web_reasons") or {}).get(name) or []),
             "spec": spec_rel, "spec_changed": spec_rel in paths,
             "scenario_count": _web_scenario_count(repo, name),
             "e2e_proof": (row.get("status") or "recorded") if row else (
-                "not-needed" if spec_status == "none-needed" else "missing"),
+                "not-needed" if name in nn and not refused else "missing"),
+            "e2e_reason": "" if row or refused else nn.get(name, ""),
+            "skip_category": (skip or {}).get("category") if skip and skip["ok"] else None,
+            "skip_verified": bool(skip and skip["ok"] and skip["verified"]),
+            "skip_refused": refused,
+            "skip_warned": bool(skip and skip.get("warned")),
+            "skip_why": (skip or {}).get("why", "") if skip and skip.get("warned") else "",
             "passed": summ.get("passed"), "total": summ.get("total"),
         }
     _missing_reasons(repo, rng, res)
@@ -440,15 +521,35 @@ def _missing_reasons(repo, rng, res):
         mock_set = mock_feature_set()
     except Exception:  # noqa: BLE001
         mock_set = None
+    gaps = res.get("none_needed_gaps") or {}
     for n in missing:
+        if n in gaps:
+            res["per_feature"][n]["e2e_reason"] = _GAP % (", ".join(gaps[n]), n)
+            continue
+        if res["per_feature"][n].get("spec_status") == "none-needed":
+            res["per_feature"][n]["e2e_reason"] = _NO_RECORD % n
+            continue
         if mock_set is not None and n not in mock_set:
             why = "not on the mock lane (no `@mock-lane` driver), so no run can record it"
         else:
             why = hook_notes.why_no_run(by_commit, n)
         res["per_feature"][n]["e2e_reason"] = why
     for n in web_missing:   # the portal lane has no @mock-lane marker; its reason is the notes' alone
+        if n in gaps:
+            res["web_per_feature"][n]["e2e_reason"] = _GAP % (", ".join(gaps[n]), n)
+            continue
+        if res["web_per_feature"][n].get("spec_status") == "none-needed":
+            res["web_per_feature"][n]["e2e_reason"] = _NO_RECORD % n
+            continue
         res["web_per_feature"][n]["e2e_reason"] = hook_notes.why_no_run(by_commit, n)
     res["hook_notes"] = {"commits": len(commits), "with_notes": sum(1 for c in commits if by_commit.get(c))}
+
+
+_GAP = ("the none-needed record covers only the commit it was declared on; %s also changed %s with no run and no "
+        "record of its own: drive the run, or declare that commit too")
+_NO_RECORD = ("no new scenarios declared, but no E2E none-needed record for %s is in this PR: drive the run, or "
+              "`e2e-autorun.sh --declare --session <id> '<feature>=none-needed (<its own why>)'` and push the commit "
+              "it makes (a Spec-Sync line alone no longer answers this column)")
 
 
 def _proof_verdict(feats):
@@ -493,12 +594,22 @@ _SPEC_SHORT = {"synced": "updated", "none-needed": "not needed", "only-shared": 
                "stale": "NOT UPDATED"}
 
 
-def _spec_cell(name, status, reason=""):
-    """The PR comment's Gherkin-spec cell: what happened and, when stale, what to do."""
+def _spec_cell(name, status, reason="", row=None):
+    """The PR comment's Gherkin-spec cell: what happened and, when stale, what to do. A refused skip says why; an
+    accepted skip that could not be checked against the diff (refactor, revert) shows as a skip, never as a tick."""
+    row = row or {}
+    if status == "stale" and row.get("skip_refused"):
+        return ("❌ **Skip refused** — %s Write the scenarios for `%s.feature`, or give a skip category the diff "
+                "supports: `Spec-Sync: %s=none-needed (<category>: <why>)`." % (reason, name, name))
+    if status == "none-needed" and row.get("skip_warned"):
+        return "⚠️ Skipped — _%s_ — %s" % (reason, row.get("skip_why") or "would be refused once the stricter skip rule is on")
+    if status == "none-needed" and row.get("skip_category") and not row.get("skip_verified"):
+        return "⚠️ Skipped (%s, not checked against the diff) — _%s_" % (row["skip_category"], reason)
     if status == "stale":
         return ("❌ **Test scenarios not updated** — the %s code changed, but `%s.feature` didn't. "
                 "Add or update its scenarios, or, if nothing a teacher sees changed, add "
-                "`Spec-Sync: %s=none-needed (<why>)` to the PR description." % (name, name, name))
+                "`Spec-Sync: %s=none-needed (<category>: <why>)` to the PR description — the category is one of "
+                "refactor, logging, test-only, docs, revert." % (name, name, name))
     cell = "%s %s" % (_icon(status), _SPEC_WORDS.get(status, status))
     if reason:
         cell += " — _%s_" % reason
@@ -619,7 +730,7 @@ def _web_markdown(res, proof="warn"):
         w = wp[name]
         files = w["changed_files"]
         via = ", ".join("`%s`" % os.path.basename(p) for p in files[:3]) + (" +%d" % (len(files) - 3) if len(files) > 3 else "")
-        spec = _spec_cell(name, w["spec_status"], w.get("spec_reason") or "")
+        spec = _spec_cell(name, w["spec_status"], w.get("spec_reason") or "", w)
         cell = "%s %s" % (_icon(w["e2e_proof"]), _shown(w["e2e_proof"]))
         if w.get("total"):
             cell += " — %s/%s" % (w.get("passed"), w["total"])
@@ -697,7 +808,7 @@ def _render_markdown(res, freshness="warn", proof="warn"):
         via = "shared file only" if f["only_shared"] else ", ".join("`%s`" % os.path.basename(p) for p in f["changed_files"][:3])
         if len(f["changed_files"]) > 3 and not f["only_shared"]:
             via += " +%d" % (len(f["changed_files"]) - 3)
-        spec = _spec_cell(name, f["spec_status"], f["spec_reason"] or "")
+        spec = _spec_cell(name, f["spec_status"], f["spec_reason"] or "", f)
         # E2E-run cell answers only "did the mock run for this commit" (+ any regression note).
         proof_cell = "%s %s" % (_icon(f["e2e_proof"]), _shown(f["e2e_proof"]))
         if f.get("e2e_reason"):

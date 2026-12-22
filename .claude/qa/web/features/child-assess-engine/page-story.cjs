@@ -78,4 +78,4 @@ const runs = {
 };
 
 const order = { CT141: 13 };
-module.exports = { runs, order };
+module.exports = { runs, order, storyPolicy };

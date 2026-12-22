@@ -95,7 +95,8 @@ async function withSwitches(ctx, rows, until, fn, { form = 'sa.coach.G3.A.ur', m
       for (const end = Date.now() + ms; ;) {
         b = await battery(ctx, form).catch(() => null);
         if (b && until(b)) break;
-        if (Date.now() > end) throw new Error('the served battery ' + form + ' did not follow the switches ' + JSON.stringify(rows) + ' within ' + Math.round(ms / 1000) + ' s');
+        if (Date.now() > end) throw new Error('the served battery ' + form + ' did not follow the switches ' + JSON.stringify(rows) + ' within ' + Math.round(ms / 1000) + ' s'
+          + '; last served: ' + (b ? JSON.stringify({ ui: b.ui || null, r28: b.tasks.filter((t) => t.r28).map((t) => t.id), base_n: b.tasks.filter((t) => 'base_n' in t).map((t) => t.id) }) : 'none (the GET failed)'));
         await sleep(3000);
       }
     }
