@@ -11,6 +11,7 @@ const L = require('./lessons-lib.cjs');
 const M = require('../lib.cjs'); // mock WhatsApp (M.mock)
 
 const BAND = /Reading Hour & Numeracy/;
+const FLN_ME = /^\/api\/portal\/fln\/me$/; // the band's one read (portal fln/FlnBand.tsx)
 
 // No corpus on this stack → { blocked } naming it (after `done`), else null.
 async function corpusOr(page, ctx, done) {
@@ -109,14 +110,15 @@ const scenarios = [
       let rows;
       const blocked = await L.withSettings(ctx, { ...L.modeSettings('teacherV2'), ...FLN_ON }, async () => {
         await L.asRole(page, ctx, 'teacher');
-        await L.go(page, ctx, '/portal/teacher/lessons/new');
+        // the band is drawn from GET /api/portal/fln/me: judged after that answer (bd-q8wt5e.33)
+        await L.goFor(page, ctx, '/portal/teacher/lessons/new', FLN_ME, 'the New lesson plan page');
         on = await L.seeText(page, BAND, 'the New lesson plan page with portal_fln_lessons on');
       });
       if (blocked) return blocked;
       await L.withSettings(ctx, { ...L.modeSettings('teacherV2'), portal_fln_lessons: null }, async () => {
-        await L.go(page, ctx, '/portal/teacher/lessons/new');
+        // no band is judged only once /fln/me has answered (it said lessons:false), not after a fixed 1.5 s (bd-q8wt5e.33)
+        await L.goFor(page, ctx, '/portal/teacher/lessons/new', FLN_ME, 'the New lesson plan page');
         await L.seeText(page, /Select grade and subject/, 'the New lesson plan page');
-        await page.waitForTimeout(1500);
         await L.noText(page, BAND, 'the New lesson plan page with portal_fln_lessons removed');
         L.expect(!(await page.locator('section.fln-band').count()), 'an FLN band element is on the page with the switch removed');
         const cat = await apiStatus(page, ctx, '/fln/catalogue?grade=1&subject=rh-en');
