@@ -86,7 +86,7 @@ on('T984', 'off', async (page, ctx) => {
     const lp = ownL.offer.btns.filter((b) => b.primary);
     const play = ownL.offer.btns.find((b) => b.id === 'wq-play-s');
     expect(play && /^Play and add points for \S/.test(play.t) && lp.length === 1 && lp[0].id === 'wq-play-s', 'the league\'s play button / primary: ' + JSON.stringify(ownL.offer.btns));
-    const oneLine = await (async () => { const P = await L.newPhone(page); try { await P.page.goto(ctx.baseUrl + '/q/' + code + '/schools', { waitUntil: 'domcontentloaded' }); await waitScreen(P.page, 'M16'); await sleep(800); return P.page.evaluate(() => { const b = document.getElementById('wq-play-s'); if (!b) return null; const s = b.querySelector('.wq-btn-t') || b; const lh = parseFloat(getComputedStyle(s).lineHeight) || 20; return s.getBoundingClientRect().height < lh * 1.8; }); } finally { await P.close(); } })();
+    const oneLine = await (async () => { const P = await L.newPhone(page); try { await P.page.goto(ctx.baseUrl + '/q/' + code + '/schools', { waitUntil: 'domcontentloaded' }); await waitScreen(P.page, 'M16'); await sleep(800); return await P.page.evaluate(() => { const b = document.getElementById('wq-play-s'); if (!b) return null; const s = b.querySelector('.wq-btn-t') || b; const lh = parseFloat(getComputedStyle(s).lineHeight) || 20; return s.getBoundingClientRect().height < lh * 1.8; }); } finally { await P.close(); } })();
     expect(oneLine, '"Play and add points for <school>" breaks over two lines');
     // a sector code like "ict": a child of a school whose sector (schools.region) is "ict" opens the league from her card
     const TI = await F.teacher(ctx, { lists: [{ grade: 4, section: 'A', kids: ['Sara Ali'] }], quiz: { grade: '4' } });

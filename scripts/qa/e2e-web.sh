@@ -295,6 +295,8 @@ if [ -z "$SLOT" ]; then
   SLOT=5; for n in 5 6 7 8 9; do slot_held "$n" && continue; slot_free "$n" && { SLOT=$n; break; }; done
 fi
 case "$SLOT" in ''|*[!0-9]*) log "--slot must be a number"; exit 2;; esac
+# slot 35's mock is :4045, a port fetch() blocks ("fetch failed", cause "bad port"): every mock-WhatsApp scenario fails
+[ "$SLOT" = 35 ] && { log "slot 35 puts the mock WhatsApp on :4045, which fetch() refuses (bad port) — pick another --slot"; exit 2; }
 # a slot another live run has claimed (a mock run, or a web run still starting) is never shared; a parallel parent
 # claimed this child's slot for it (E2E_SLOT_CLAIMED)
 if [ -z "${E2E_SLOT_CLAIMED:-}" ] && slot_held "$SLOT"; then

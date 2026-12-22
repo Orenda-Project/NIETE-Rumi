@@ -119,6 +119,16 @@ async function main() {
       } catch (e) {
         row.status = 'FAIL';
         row.error = String((e && e.message) || e).split('\n')[0];
+        // a bare "fetch failed" says nothing: keep its cause (ECONNREFUSED 127.0.0.1:port) and the driver line it came from
+        if (e && !e.cause && /has been closed/.test(row.error)) {
+          const at = String(e.stack || '').split('\n').find((l) => /qa\/web\/.*\.cjs:\d+/.test(l));
+          if (at) row.error += ' (at ' + at.trim().replace(/^at\s+/, '').replace(/.*\/qa\/web\//, '') + ')';
+        }
+        if (e && e.cause) {
+          const at = String(e.stack || '').split('\n').find((l) => /qa\/web\/.*\.cjs:\d+/.test(l));
+          row.error += ' (' + String(e.cause.code || e.cause.message || e.cause) + (e.cause.address ? ' ' + e.cause.address + ':' + e.cause.port : '')
+            + (at ? '; at ' + at.trim().replace(/^at\s+/, '').replace(/.*\/qa\/web\//, '') : '') + ')';
+        }
         const ev = failEvidence(e); if (ev) row.evidence = ev;
         // Playwright's call log (why a click or a wait stalled: not visible, not stable, intercepted): kept, not just line 1
         const log = String((e && e.message) || e).split('\n').slice(1).map((l) => l.replace(/\x1b\[[0-9;]*m/g, '').trim()).filter((l) => /waiting|retrying|not |intercept|stable|visible|enabled|scroll|locator/i.test(l));
