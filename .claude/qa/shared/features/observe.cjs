@@ -193,6 +193,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
     OBS98: 'Every Section B move on the form says why the grader rated it that way',
     OBS159: 'Choosing someone else after the report preview shows a new preview for that teacher',
     OBS160: 'When WhatsApp refuses the list of my teachers, I am asked to type the details instead',
+    OBS166: 'A report link WhatsApp could not take during an outage is given back for a later try; a plain refusal is not',
     OBS37: 'A classroom recording the coach already had analysed is not analysed again',
     OBS38: "The already-analysed reply is in the coach's own language, not the teacher's",
     OBS39: 'A recording whose earlier observation was cancelled is analysed normally',
@@ -1439,6 +1440,8 @@ exports.run = async ({ api, rec, want = () => true }) => {
   const slId = (id) => id;
   await require('../niete_observe_send_levers.cjs')({ api, want, rr, rb, collect, brief,
     ids: [slId('OBS159'), slId('OBS160'), slId('OBS28')] });
+  // ── bd-kbo9h0.31.41.5: OBS166, the coach-report sweep against a WhatsApp outage (../niete_observe_report_retry.cjs). ──
+  await require('../niete_observe_report_retry.cjs')({ api, want, rr, rb });
   // OBS65/OBS66 are driven inside the chain (Send report with the narrative faulted twice, then Regenerate);
   // notReached above records them BLOCKED when the chain stops before Send report.
 

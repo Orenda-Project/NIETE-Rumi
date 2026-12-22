@@ -1585,3 +1585,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And on the older skill focus list I still get the one-skill card
     # Queue #472: the lock only runs for focusForAnalysis().sinceSource === 'tde'; the control golden is
     # tests/teacher-development/fixtures/focus-isolation-hero.golden.json.
+
+  # q484 (2055fab4): the Digital Coach's prompts can be stored as versions (prompt_versions, prompt_labels,
+  # prompt_label_changes; V1.10.21), written only by the operator's seed (bot/scripts/seed-dc-prompts.js). Serving them stays
+  # behind app_settings dc_prompt_source (default 'code'), unit-tested in bot/tests/dc-prompts/prompt-store.test.js. Driven on
+  # the mock lane by running the seed's own function against the run's database (the script refuses any other project).
+  @e2e @data @P2 @COA149
+  Scenario: The coach's prompts are stored as exact, unchangeable versions, and only a person can put one live
+    Given the prompt store is empty
+    When the operator seeds it from the code
+    Then each prompt is saved as a version that is word for word the code's, and is labelled production
+    And each production label is written to the label history
+    When the operator seeds it again
+    Then no new version is added
+    And a label move to candidate under an agent's name is refused
+    And a stored version cannot be edited
