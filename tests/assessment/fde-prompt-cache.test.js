@@ -156,7 +156,8 @@ test('(a) science on the direct lane: one warm call first, then the sections rea
   expect(out.tokenData.inputTokens).toBe(12005 + 3 * 12900);
   expect(out.tokenData.outputTokens).toBe(3 * 3000);
   const warmCost = (5 * 2 + 12000 * 2.5) / 1e6;
-  const sectionCost = (900 * 2 + 12000 * 0.2 + 3000 * 10) / 1e6;
+  // A Sonnet 5.5 cache read is $0.10 per MTok, 0.05x (Anthropic's pricing page, 18 Dec 2026; bd-lk7e3f.35.1).
+  const sectionCost = (900 * 2 + 12000 * 0.1 + 3000 * 10) / 1e6;
   expect(out.tokenData.cost).toBeCloseTo(warmCost + 3 * sectionCost, 10);
 });
 
