@@ -114,7 +114,8 @@ function blockSql(sessionId, b, i) {
     + "now() - interval '1 hour' + interval '" + (b.at != null ? b.at : i * 30) + " seconds')";
 }
 
-// One finished self-administered session per spec: { school (name), grade, block ('rdf_auto'), events: [], blocks: [...] }.
+// One finished self-administered session per spec: { school (name), grade, block ('rdf_auto'), events: [], blocks: [...],
+// algo (the draw's algo_version, e.g. 'ctd-added-on-spot-v1' for a child added on the spot; default the seed's own) }.
 // The child is one of that school's grade's own students (the n-th, so specs do not share one), on a draw of the
 // seed's own cycle, and the session names a visit of its own day (2000-01-01, so it never joins today's list).
 // Returns the session ids, in order.
@@ -131,7 +132,7 @@ async function seed(ctx, specs) {
     if (!kid) throw new Error('seed: no ' + (n + 1) + '-th Grade ' + s.grade + ' child at ' + (s.school || LA.SCHOOL));
     const [classId, studentId] = kid.split('|');
     const draw = await ctx.sql('insert into child_test_draws (cycle_id, region, school_id, class_id, grade, student_id, frame_size, draw_rank, seed_digest, algo_version, form, status, tested_at, list_slot) values ('
-      + q(SEED_CYCLE) + ", 'ict', " + q(sch) + ', ' + q(classId) + ', ' + Number(s.grade) + ', ' + q(studentId) + ', 8, ' + (900 + ids.length) + ", 'e2e-seed', 'e2e-seed-v1', 'A', 'tested', now(), 'main') returning id");
+      + q(SEED_CYCLE) + ", 'ict', " + q(sch) + ', ' + q(classId) + ', ' + Number(s.grade) + ', ' + q(studentId) + ', 8, ' + (900 + ids.length) + ", 'e2e-seed', " + q(s.algo || 'e2e-seed-v1') + ", 'A', 'tested', now(), 'main') returning id");
     const device = { block: s.block || 'rdf_auto', events: s.events || [] };
     const sid = await ctx.sql('insert into child_test_sessions (draw_id, coach_user_id, school_id, class_id, grade, student_id, form, channel, selection_method, frame_size, item_bank_version, status, started_at, finished_at, device, admin_mode, visit_key) values ('
       + q(draw) + ', ' + q(coachUser) + ', ' + q(sch) + ', ' + q(classId) + ', ' + Number(s.grade) + ', ' + q(studentId) + ", 'A', 'app', 'self', 8, 'sa-battery', "
