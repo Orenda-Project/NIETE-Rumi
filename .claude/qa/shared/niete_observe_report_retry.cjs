@@ -52,6 +52,9 @@ module.exports = async function reportRetry(ctx) {
     await api.sendWait('hi');   // her 24-hour window is open: the sweep sends the link button, not the template
     await mockRefuse(ports.mock, { clear: true });
     const before = await fetch(`http://127.0.0.1:${ports.mock}/refuse`).then((r) => r.json()).catch(() => ({ refused: 0 }));
+    // only what reaches the chat from here on counts: earlier observe scenarios of a full run sent report links too
+    const out0 = await fetch(`http://127.0.0.1:${ports.mock}/outbox`).then((x) => x.json()).catch(() => null);
+    const seq0 = Math.max(0, ...(((out0 && (out0.items || out0.outbox)) || []).map((m) => m.seq || 0)));
     // the sweep reads oldest first: the outage answers the older debrief, the refusal the newer one
     const outage = debriefRow({ coachId: coach.id, teacherId: teacher.id, doneMinAgo: 14 });
     const refusal = debriefRow({ coachId: coach.id, teacherId: teacher.id, doneMinAgo: 12 });
@@ -72,7 +75,7 @@ module.exports = async function reportRetry(ctx) {
     const rows = await LS.get(`coaching_sessions?id=in.(${made.join(',')})&select=id,coach_report_whatsapp_at`);
     const at = Object.fromEntries(rows.map((r) => [r.id, r.coach_report_whatsapp_at]));
     const out = await fetch(`http://127.0.0.1:${ports.mock}/outbox`).then((x) => x.json()).catch(() => null);
-    const links = ((out && (out.items || out.outbox)) || []).filter((m) => m.to === drv && (m.raw && m.raw.interactive && m.raw.interactive.type) === 'cta_url');
+    const links = ((out && (out.items || out.outbox)) || []).filter((m) => (m.seq || 0) > seq0 && m.to === drv && (m.raw && m.raw.interactive && m.raw.interactive.type) === 'cta_url');
     const ok = at[outage.id] === null && !!at[refusal.id] && links.length === 0;
     rr('OBS166', ok, {
       outage: { answered: 'HTTP 500 #131000', claimAfter: at[outage.id] === null ? 'given back' : at[outage.id] },
