@@ -1771,6 +1771,20 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
   # Queue #498 (phase 2 of #423, bd-2uujx8): Rifat's ten debrief behaviours, behind app_settings.debrief_judge_v10 (off = today's eight).
   # @unit-only: the judge is a model call on a live transcript and the report is a portal page; proved where they live.
   # Unit: bot/tests/observe/debrief-judge-v10-judge.test.js, debrief-judge-v10-wiring.test.js, debrief-judge-v10-card.test.js, debrief-judge-v10-rubric.test.js
+  @e2e @wip @draft @config-gated @data @negative @P2 @OBS166
+  Scenario: A report link WhatsApp could not take during an outage is given back for a later try; a plain refusal is not
+    # PARKED on staging 2026-12-28 (bd-kbo9h0.34.10): the outage retry it checks (#6957, bd-ehz254.42) is not on staging yet. Live on sandbox.
+    Given the NIETE bot chat is open on a coach account with coach reports in the app on
+    And I recorded two debriefs in the app more than 10 minutes ago and have not opened their reports
+    And WhatsApp answers the first report link with an outage error and the second with a plain refusal
+    When the report sweep sends their links
+    Then the first report is saved as not yet messaged, so its link is tried again later
+    And the second report stays saved as messaged and is not tried again
+    And no report link reaches my chat while WhatsApp refuses them
+
+  # Queue #498 (phase 2 of #423, bd-2uujx8): Rifat's ten debrief behaviours, behind app_settings.debrief_judge_v10 (off = today's eight).
+  # @unit-only: the judge is a model call on a live transcript and the report is a portal page; proved where they live.
+  # Unit: bot/tests/observe/debrief-judge-v10-judge.test.js, debrief-judge-v10-wiring.test.js, debrief-judge-v10-card.test.js, debrief-judge-v10-rubric.test.js
   @e2e @config-gated @unit-only @debrief @P1 @OBS167
   Scenario: With the ten-behaviour switch on, a new debrief is judged on the ten behaviours in four parts
     Given the NIETE bot chat is open on a coach account with the ten-behaviour switch on
