@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1348,7 +1365,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     
   </div>
 <div data-atom class="rescard sp-2"><div class="rmat"><span class="lbl">To prepare</span><div class="mlist"><span class="mi">chalk</span><span class="mi">board</span><span class="mi">textbook p.288</span><span class="mi">textbook p.289</span><span class="mi">student notebooks or slates</span></div></div></div>
-<div data-atom class="rescard sp-1"><div class="vres"><span class="ico">&#128250;</span><span class="lbl">Video resource</span><a href="https://pub-0edccec5d5bd419782ba389c59faecac.r2.dev/videos/Grade3MathsShapesPictureGraphs.mp4">Picture Graphs</a><span class="vwhy">Reads and builds picture graphs where one symbol is one item - exactly this tally-and-pictograph day (G3 has no pictograph SLO).</span></div></div>
+<div data-atom class="rescard sp-1"><div class="vres"><span class="ico">&#128250;</span><span class="lbl">Video resource</span><a href="https://pub-0edccec5d5bd419782ba389c59faecac.r2.dev/videos/Grade3MathsShapesPictureGraphs.mp4">Picture Graphs</a><span class="vwhy">Reads and builds picture graphs with a key; today's key is 1 smiley = 2 (G3 has no pictograph SLO).</span></div></div>
 <div data-atom class="rescard pc pc-a sp-1"><div class="rkw"><span class="ico">&#128273;</span><span class="lbl">Key words</span><div class="kwtab" style="grid-template-columns:minmax(min(45%, 169.56px), min(45%, 169.56px)) minmax(0, 1fr)"><div class="kr"><b>tally chart</b><span>A chart that uses tally marks and numbers to show how many items there are.</span></div></div></div></div>
 <div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 169.56px), min(45%, 169.56px)) minmax(0, 1fr)"><div class="kr"><b>tally mark</b><span>A line used to keep count.</span></div></div></div></div>
 <div data-atom class="rescard pc pc-m sp-0"><div class="rkw"><div class="kwtab" style="grid-template-columns:minmax(min(45%, 169.56px), min(45%, 169.56px)) minmax(0, 1fr)"><div class="kr"><b>picture graph</b><span>A graph that uses pictures or icons to show data.</span></div></div></div></div>
@@ -1378,7 +1395,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
         <span class="q">Fluency drill, 1 minute: count in twos from 2 to 20 together, then say 2 × 2, 3 × 2 and 7 × 2. <span class="a">&rarr; 2, 4, 6 ... 20. 2 × 2 = 4, 3 × 2 = 6, 7 × 2 = 14. Success check: most of the class answers together; if not, repeat once.</span></span>
         <span class="kind">scaffold for today</span></div></div>
 <div data-atom class="opn olast blk hook sp-0"><div class="lbl">Open with this question</div>
-           <div class="q">Open p.288. The storeroom has chairs, tables and fans, and the book says, ‘Let us use those tally marks and make a tally chart!’ How can we count all the chairs without losing our place? Tell the class your idea.</div>
+           <div class="q">Draw on the board what p.288 shows: 14 chairs in two rows of 7 and 4 fans. The storeroom has chairs, tables and fans, and the book says, ‘Let us use those tally marks and make a tally chart!’ How can we count all the chairs without losing our place? Tell the class your idea.</div>
            </div>
 <div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
     <span class="badge">D</span><span class="nm">Explanation</span>
@@ -1446,7 +1463,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="badge">A</span><span class="nm">We Do</span>
     <span class="mins">12 min</span></div>
 <div data-atom class="blk exq we pc pc-a sp-2"><span class="mvt we">We Do</span><span class="dct">Guided</span><span class="tag">WE DO · class practises together</span><ul class="setup"><li>Pupils write each tally and total on their slates and hold it up on the signal. Circulate: “What does one smiley stand for?” “Show me the bundle of 5 in your tally.”</li></ul><div class="scr"><div class="tn hd"><span class="tx">Teacher</span><div class="rp">Class says</div></div><div class="tn k-do"><span class="tx">Work the tables and fans rows together. Pupils draw each tally on their slates and hold it up on the signal.</span></div></div></div>
-<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">p.288: count the table pictures with me and draw the tally. How many tables?</span><div class="rp"><span class="pl">6: one bundle of 5 and 1 more.</span></div></div></div></div>
+<div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">p.288: read the tables row of the tally chart with me and draw the tally. How many tables?</span><div class="rp"><span class="pl">6: one bundle of 5 and 1 more.</span></div></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">p.288: count the fan pictures and draw the tally. How many fans?</span><div class="rp"><span class="pl">4: four marks, no bundle yet.</span></div></div></div></div>
 <div data-atom class="blk exq we pc pc-m sp-0"><div class="scr"><div class="tn k-ask"><span class="tx">p.289: the Tables row has 3 smileys. How many tables is that?</span><div class="rp"><span class="pl">3 × 2 = 6: count 2, 4, 6. It matches the tally chart.</span></div></div></div></div><div class="foot"><div class="fl">Grade 2 Math &middot; Ch.15 · Data Detectives: Unraveling the Numbers &middot; pp. 288</div><div class="fr">page 3 of 6</div></div>
     </div></div>
@@ -1496,7 +1513,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="mins">12 min</span></div>
 <div data-atom class="blk pr pc pc-a sp-2"><span class="mvt you">You Do</span><span class="dct">Independent</span><span class="tag">YOU DO · pupils work alone</span>
           <div class="items"><div class="it"><div class="qr"><span class="n">1.</span>
-            <span class="q">p.289: compare the chairs and the tables. How many more chairs than tables are there? If a pupil says 1, say: “Use the totals 14 and 6, not the smileys.”</span>
+            <span class="q">p.289: compare the chairs and the tables. How many more chairs than tables are there? If a pupil says 4, say: “Use the totals 14 and 6, not the smileys.”</span>
             
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">Chairs 14, tables 6. 14 − 6 = 8. There are 8 more chairs than tables.</span></div></div></div></div>
@@ -1511,7 +1528,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">14.</span></div></div></div></div>
 <div data-atom class="blk pr pc pc-z sp-0"><div class="items"><div class="it"><div class="qr"><span class="n">4.</span>
-            <span class="q">p.289: ‘We have the least amount of ___ in the storeroom.’ Which item fills the blank?</span>
+            <span class="q">Point to and read the sentence about the least amount on p.289. Which item is it?</span>
             
             </div>
             <div class="arow"><span class="al">Answer</span><span class="a">Fans: 4 is the smallest total (chairs 14, tables 6, fans 4).</span></div></div></div></div>
@@ -1530,7 +1547,7 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
     <span class="badge">H</span><span class="nm">Homework</span>
     </div>
 <div data-atom class="blk sp-2"><div class="lbl g">Homework</div>
-      <ul class="kp"><li>Read p.288 and p.289 aloud with someone at home. Say the totals for chairs, tables and fans, and say how many objects one smiley stands for.</li></ul></div>
+      <ul class="kp"><li>At home, tell someone about the storeroom tally chart from class. Say the totals for chairs, tables and fans, and say how many objects one smiley stands for.</li></ul></div>
 <div data-atom class="coach sp-4"><div class="lbl">Coaching corner</div>
     <p class="ask"><span class="lbl">Ask yourself</span>Check whether students read the key before counting picture-graph icons and whether they can use the tally-chart numbers to check a picture-graph answer.</p>
     <p class="offer">1 Record up to 40 minutes of this lesson &rarr; 2 Send it to NIETE on WhatsApp — ⁦0320 6281951⁩ &rarr; 3 Same-day tips back: what worked, and one thing to try</p></div>
