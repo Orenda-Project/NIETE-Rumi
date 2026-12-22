@@ -7,6 +7,8 @@
 set -uo pipefail
 # Hooks run here must never write the real clone's QA ledger or push its notes (bd-amxdhg).
 export QA_NOTES_OFF=1 QA_LEDGER="${TMPDIR:-/tmp}/qa-events.test.$$.jsonl"
+# …nor read this machine's live slot claims: a plan must not depend on which runs happen to be up (W24 sets its own).
+export E2E_SLOT_LOCK_DIR="${TMPDIR:-/tmp}/e2e-web-test-slots.$$"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SH="$ROOT/scripts/qa/e2e-web.sh"
 PASS=0; FAIL=0
@@ -200,7 +202,7 @@ case "$prefixes" in parallel-*) ok "W17d the shared id names the parallel run";;
 chk "W17e a single run still commits its own row" "$(bash "$SH" portal-login --print-plan 2>&1 | sed -nE 's/^LEDGER_COMMIT=//p')" "on"
 chk "W17f --run-id is honoured" "$(bash "$SH" portal-login --run-id my-run-portal-login --print-plan 2>&1 | sed -nE 's#^RUN_DIR=.*/##p')" "my-run-portal-login"
 # the real (non-plan) path: the same child flags as the plan, and exactly one parent commit after the wait loop
-grep -qE '^ +E2E_NO_COMMIT=1 bash "\$0" "\$f" --slot "\$s" --run-id' "$SH" && ok "W17g real children start commit-off with the shared run id" \
+grep -qE '^ +E2E_NO_COMMIT=1 (E2E_SLOT_CLAIMED=1 )?bash "\$0" "\$f" --slot "\$s" --run-id' "$SH" && ok "W17g real children start commit-off with the shared run id" \
   || no "W17g real child launch" "$(grep -n 'bash "\$0" "\$f" --slot "\$s"' "$SH")"
 chk "W17h commit-ledger-row.sh is called twice in all: the single-run record + the parallel parent" \
     "$(grep -c 'bash "\$REPO/.claude/qa/engine/bin/commit-ledger-row.sh"' "$SH")" "2"
@@ -260,6 +262,65 @@ const sqls = []; const ctx = { sql: async (t) => { sqls.push(t); return ''; } };
 Promise.resolve(typeof mod.before === 'function' && mod.before(ctx)).then(() =>
   console.log(sqls.some((t) => /ALTER TABLE web_quiz_challenge_runs ADD COLUMN IF NOT EXISTS/.test(t)) ? 'patched' : 'not patched'));
 " 2>&1)" "patched"
+
+# W22 — a failed run keeps its stack's server logs (bd-q8wt5e.21.1): teardown rm -rf'd the run dir, so a scenario that hit a
+#       portal 500 under load left only the browser's status code (TH03, parallel-20261127-122650). On a failure the logs
+#       (portal.log, bot.log, worker.log, the db/ logs …) are copied into the evidence dir first; a passing run keeps none.
+LR=$(mktemp -d); mkdir -p "$LR/run/db" "$LR/run/portal"
+echo "portal says 500" > "$LR/run/portal.log"; echo bot > "$LR/run/bot.log"; echo worker > "$LR/run/worker.log"
+echo rest > "$LR/run/db/postgrest.log"; echo SECRET=1 > "$LR/run/portal/.env"; echo key > "$LR/run/internal-key"
+bash "$SH" --save-logs "$LR/run" "$LR/ev-fail" 1 >/dev/null 2>&1
+chk "W22 a failed run keeps portal.log in its evidence" "$(cat "$LR/ev-fail/server-logs/portal.log" 2>/dev/null)" "portal says 500"
+chk "W22b and the bot, worker and db logs" \
+    "$(cd "$LR/ev-fail/server-logs" 2>/dev/null && ls bot.log worker.log db/postgrest.log 2>/dev/null | tr '\n' ' ')" "bot.log db/postgrest.log worker.log "
+chk "W22c never the run's secrets (portal/.env, internal-key)" \
+    "$(ls "$LR/ev-fail/server-logs/portal/.env" "$LR/ev-fail/server-logs/internal-key" 2>/dev/null | grep -c .)" "0"
+bash "$SH" --save-logs "$LR/run" "$LR/ev-pass" 0 >/dev/null 2>&1
+chk "W22d a passing run keeps no server logs" "$([ -d "$LR/ev-pass/server-logs" ] && echo kept || echo none)" "none"
+rm -rf "$LR"
+# the real teardown saves the logs BEFORE it removes the run dir
+chk "W22e teardown saves the logs before rm -rf of the run dir" \
+    "$(awk '/^# --- down/{d=1} d&&/save_logs /{s=NR} d&&/rm -rf "\$RUN_DIR"/{r=NR} END{print (s && r && s<r) ? "before" : "missing"}' "$SH")" "before"
+
+# W23 — a parallel run builds the portal ONCE (bd-q8wt5e.21.2): with portal/ dirty each child's freshness stamp was
+#       "dirty-<now>", never the parent's, so every child rebuilt at once and npm ci in one portal/node_modules clashed
+#       (ENOTEMPTY, then "vite: command not found": parallel-20261127-141022). The parent hands its stamp down; a child
+#       given it never rebuilds.
+pp=$(bash "$SH" portal-login,teacher-lessons,coach-portal --parallel --print-plan 2>&1)
+chk "W23 no parallel child rebuilds the portal" "$(printf '%s\n' "$pp" | grep -c '^PORTAL_REBUILD=0$')" "3"
+chk "W23b a child handed the parent's build stamp does not rebuild" \
+    "$(E2E_WEB_PORTAL_TREE=dirty-1 bash "$SH" portal-login --print-plan 2>&1 | sed -nE 's/^PORTAL_REBUILD=//p')" "0"
+chk "W23c a single run on its own still checks freshness" \
+    "$(bash "$SH" portal-login --print-plan 2>&1 | grep -c '^PORTAL_REBUILD=[01]$')" "1"
+
+# W24 — a web slot is CLAIMED machine-wide, in the lock dir the mock lane uses (bd-q8wt5e.21.3). The two lanes share one
+#       slot -> port rule, but the web lane only probed ports, and a stack listens on nothing for its first ~3 min. A mock
+#       run (run-suite.sh --parallel) took slot 6 while a web shard was booting there, found the web bot on :3106
+#       ("refusing to drive"), and its `down` killed every listener on the slot's ports: the web stack's bot, worker,
+#       mock, file store and Redis (parallel-20261130-100850-web-quiz-child-page-3of4: portal 502s from then on).
+SL=$(mktemp -d); sleep 600 </dev/null >/dev/null 2>&1 & HOLDER=$!
+mkdir -p "$SL/slot-5"; echo "$HOLDER" > "$SL/slot-5/pid"
+out=$(E2E_SLOT_LOCK_DIR="$SL" bash "$SH" portal-login --slot 5 --print-plan 2>&1); rc=$?
+chk "W24 a slot another live run has claimed is refused" "$rc" "2"
+case "$out" in *"claimed"*"$HOLDER"*) ok "W24b the refusal names the holder";; *) no "W24b names the holder" "$out";; esac
+mkdir -p "$SL/slot-6"; echo 999999 > "$SL/slot-6/pid"
+chk "W24c a stale claim (dead pid) does not block" \
+    "$(E2E_SLOT_LOCK_DIR="$SL" bash "$SH" portal-login --slot 6 --print-plan 2>&1 | sed -nE 's/^PORTAL_PORT=//p')" "4106"
+chk "W24d the lock dir is run-suite.sh's" "$(env -u E2E_SLOT_LOCK_DIR TMPDIR=/x bash "$SH" portal-login --slot 6 --print-plan 2>&1 | sed -nE 's/^SLOT_LOCK=//p')" "/x/e2e-mock-slots/slot-6"
+kill "$HOLDER" 2>/dev/null; rm -rf "$SL"
+grep -qE 'slot_claim "\$SLOT"' "$SH" && ok "W24e a single run claims its slot before the stack starts" || no "W24e single run claims its slot"
+grep -qE 'slot_claim "\$n"' "$SH" && grep -qE 'echo "\$!" > "\$SLOT_LOCKS/slot-\$s/pid"' "$SH" \
+  && ok "W24f the parallel parent claims each child's slot, then hands it the child's pid" || no "W24f parallel parent claims child slots"
+
+# W25 — a clone or worktree whose engine is not linked yet still records its run (bd-q8wt5e.21): the row step imports
+#       the engine's ledger.py from .claude/qa/engine, and a fresh worktree has no link until link-engine.sh runs —
+#       "ModuleNotFoundError: No module named 'ledger'" / "could not append the run row". The lane links it first.
+LT=$(mktemp -d); mkdir -p "$LT/c/scripts/qa" "$LT/c/.claude/qa/web/features"
+cp "$SH" "$ROOT/scripts/qa/link-engine.sh" "$LT/c/scripts/qa/"; git -C "$LT/c" init -q
+printf '%s' '{"feature":"portal-login","duration_ms":1,"results":[{"id":"PL01","status":"PASS"}]}' > "$LT/res.json"
+chk "W25 an unlinked clone links the engine and writes its row" \
+    "$(E2E_ENGINE="$(cd "$ROOT/.claude/qa/engine" 2>/dev/null && pwd -P)" bash "$LT/c/scripts/qa/e2e-web.sh" --row-from "$LT/res.json" --run-id r1 --commit c1 2>&1 | python3 -c "import json,sys; print(json.load(sys.stdin)['run_id'])" 2>&1 | tail -1)" "r1"
+rm -rf "$LT"
 
 # W5 — wired into npm, like e2e:mock.
 chk "W5 npm run e2e:web" "$(node -p "require('$ROOT/package.json').scripts['e2e:web']" 2>/dev/null)" "bash scripts/qa/e2e-web.sh"
