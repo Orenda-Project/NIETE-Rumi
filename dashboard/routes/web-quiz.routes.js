@@ -210,6 +210,8 @@ const API_ROUTES = [
   { method: 'post', path: '/api/wq/practice/start', limiter: 'session' },
   { method: 'post', path: '/api/wq/practice/finish', limiter: 'session' },
 ];
+// The routes a quiz page sends a sitting's token on: a 401 there clears the browser's cached files (bd-ehz254.58).
+const REFUSED_DROPS_CACHE = new Set(['/api/wq/answers', '/api/wq/finish']);
 
 // The shell's line under Jugnu, shown until wq.js boots (seconds on slow 4G), so the page never reads as stuck.
 const BOOT_COPY = { en: 'Opening the quiz…', ur: 'کوئز کھل رہا ہے…' };
@@ -1532,6 +1534,9 @@ function createWebQuizRouter(opts = {}) {
         if (out.status === 204) return res.status(204).end();
         if (out.bytes) return res.status(out.status).type(out.contentType).send(out.bytes);
         if (r.cache && out.status === 200) res.set('Cache-Control', r.cache);
+        // A sitting refused on its answers or finish (bd-ehz254.58): a browser that reopens its own cached copy of an
+        // older page (one without the drop-on-401) retried it for ever. Its cached files go, so the next open is today's page.
+        if (out.status === 401 && REFUSED_DROPS_CACHE.has(r.path)) res.set('Clear-Site-Data', '"cache"');
         if (out.status >= 500 && out.status !== 503) return res.status(502).json({ error: 'upstream_error' });
         // the hub answer a first open draws from (unlock, pick) names the look's files' version when it says adv: true
         if (r.path === '/api/wq/hub/:token') edgeKey(out.body);

@@ -1553,6 +1553,19 @@ Feature: Web child quiz page on the portal
     And the page still shows the question exactly as written
     But a line with no such maths keeps its clip, and a unit (36 m², 125 cm³), a range (30-39), a set {cat, dog} or "2s" is read as before
 
+  @WQ295
+  Scenario: A refused result clears an old saved copy of the page, so it stops retrying
+    Given a browser reopens a tab of the quiz page from its own saved copy, waiting to send a result
+    And the server refuses that sitting's answers or finish (401, its sitting is gone or expired)
+    When the page sends the result and is refused
+    Then the refusal tells the browser to clear its saved copies of the quiz files, and nothing else on the phone
+    And the next open of the link loads today's page, which drops the refused sitting and stops retrying
+    And the child's name and other saved answers on this phone are kept
+    But a refusal on any other quiz request, or any answer other than 401, clears nothing
+    # ADDED 2026-12-22 (bd-ehz254.58): one computer on class YN7UTQ retried a refused sitting every minute
+    # 28 Nov - 21 Dec from a pre-7-Dec saved copy. Clear-Site-Data: "cache" on 401 from /api/wq/answers and
+    # /api/wq/finish. Unit: web-quiz-refused-clear-cache.service.test.js, web-quiz-pending-401.service.test.js.
+
   @WQ204 @T650
   Scenario: An answer's right or wrong reaches the log
     Given a child answers a question on the web quiz page
