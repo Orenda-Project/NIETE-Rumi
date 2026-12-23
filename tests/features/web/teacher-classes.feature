@@ -92,3 +92,14 @@ Feature: Teacher classes and attendance
     Then the page says "WhatsApp us first", not a bare "Not sent"
     And the server answers 409 with the reason, never a 5xx
     And when our tap-to-get message went out instead, the page says "Tap our WhatsApp message"
+
+  # bd-ehz254.60 — one add-pupils row over 200 letters (prod 22 Dec: a whole list typed on one line) failed the save
+  # with "Could not add the students. Please try again.", which can never work. @unit-only: the refusal is a server
+  # answer the unit suite covers end to end (service, bot route, portal route): tests/classes/add-students-name-too-long.test.js
+  @unit-only
+  Scenario: Teacher app v2: a pupil name over 100 letters is refused with a reason, not "try again"
+    Given she is on Add students for her class
+    When she types a row longer than 100 letters and taps Save
+    Then the page says to put one child on each line, up to 100 letters each
+    And the server answers 400 with name_too_long, never a 5xx
+    And no child from that save is added to the class
