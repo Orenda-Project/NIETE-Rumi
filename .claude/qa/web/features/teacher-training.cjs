@@ -10,5 +10,6 @@ const scenarios = [
   pagesScenario("TT02", "Classic portal: Training opens", "teacher", "classic", [{ path: "/portal/training", heading: /^Training$/ }]),
 ];
 scenarios.push(...require("../flows/teacher-training-capstone.cjs"));
+scenarios.push(...require("../flows/teacher-training-cert-name.cjs"));
 
 module.exports = { feature: "teacher-training", spec: 'tests/features/web/teacher-training.feature', scenarios };
