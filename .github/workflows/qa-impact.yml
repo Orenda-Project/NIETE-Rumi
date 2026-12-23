@@ -27,9 +27,14 @@ name: qa-impact
 #
 #   spec freshness  BLOCK  — a feature's own files changed but its .feature did
 #                            not, and nobody declared none-needed  -> job fails
-#   e2e proof       WARN   — a runs.jsonl row for the feature in the range; a run
-#                            cannot precede the merge it tests, so this is
-#                            reported, never blocking (yet)
+#   e2e proof       BLOCK  — a runs.jsonl row for the feature in the range, or a
+#                            none-needed.jsonl record (e2e-autorun.sh --declare)
+#                            -> job fails without one. Was WARN until bd-321y20
+#                            (23 Dec 2026): a laptop with the hook switched off
+#                            (QA_HOOKS_OFF / E2E_AUTORUN_OFF) left no run, and 13
+#                            of the last 20 sandbox PRs merged that way. The run
+#                            is made on the branch before the PR, so it can come
+#                            first. Undecidable ranges still pass.
 #
 # The comment also carries a "Portal — web lane" table (bd-hnhlgn.9): portal features this PR touched, their
 # spec, and whether a web-lane run (`npm run e2e:web` / commit-e2e.sh, runs.jsonl surface "web") was recorded.
@@ -105,7 +110,7 @@ jobs:
           python3 "${{ steps.engine.outputs.bin }}/impact.py" --repo . \
             --base "origin/$BASE_REF" --head "$HEAD_SHA" \
             --pr-body-file "$RUNNER_TEMP/pr-body.txt" --target-branch "$BASE_REF" \
-            --format text --freshness block --proof warn \
+            --format text --freshness block --proof block \
             --md-out "$RUNNER_TEMP/impact.md" --json-out "$RUNNER_TEMP/impact.json"
           rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
@@ -168,6 +173,6 @@ jobs:
         run: |
           rc="${{ steps.impact.outputs.rc }}"
           if [ "$rc" != "0" ]; then
-            echo "::error::A mapped bot or portal feature changed but its Gherkin spec did not (and no Spec-Sync: none-needed declaration). See the PR comment for the exact /sync-specs command."
+            echo "::error::A mapped bot or portal feature changed, and either its Gherkin spec did not change (no Spec-Sync: none-needed declaration) or no E2E run is recorded for it (no runs.jsonl row and no none-needed record). Run the lane on this branch (npm run e2e:mock / npm run e2e:web), or declare why none is needed (e2e-autorun.sh --declare), and push the record. The PR comment lists which feature is missing what."
           fi
           exit "$rc"
