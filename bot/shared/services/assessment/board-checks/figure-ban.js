@@ -10,8 +10,8 @@
  *                             (a table or 3+ values) is printed in the item or its passage (round 7 ruling); a graph
  *                             someone in the passage draws, or one with no printed data, stays hard FIGURE_REF
  *   printed in words (bd-ml33lr.2)  "in the circuit" when the item or its passage describes the circuit in words, and
- *                             "the table" when the passage prints the table, are not missing figures: they fall to
- *                             Tier B (soft). "the circuit shown", a graph or a chart stays Tier A.
+ *                             "the table" when the passage prints the table, are not missing figures: no hard
+ *                             issue (the circuit still gets the soft Tier B note). "the circuit shown", a graph or a chart stays Tier A.
  * Urdu tokens are draft: needs fluent-Urdu review. Pure.
  */
 const { walk } = require('./_walk-local');
@@ -43,7 +43,7 @@ const TIER_A = [
 // "use the curve" needs inline data to be answerable (r2-studio F8): a `|` table or a list of 3+ numbers
 const CURVE = /\b(?:use|from|study|read|on|in) the (?:curve|graph|table|chart|plot)\b/i;
 const INLINE_DATA = /\||\d[\d.]*\s*[,;]\s*\d[\d.]*\s*[,;]\s*\d/;
-// bd-ml33lr.2: "the circuit" / "the table" the paper prints in words (prod 22 Nov-22 Dec: 16 of 17 N20 last-try fails)
+// bd-ml33lr.2: "the circuit" / "the table" the paper prints in words (prod 22 Nov-22 Dec: clears N20 on 15 of 17 failed papers)
 const CIRCUIT_REF = /\b(?:in|from|using|on) the circuit\b/i;
 const CIRCUIT_TEXT = new RegExp([
   '\\b(?:in series|in parallel|connect(?:s|ed)?|join(?:s|ed)?)\\b[^.?!]*\\b(?:resistors?|battery|cell|supply|lamps?|bulbs?|load|thermistor|LDR|wire)\\b',

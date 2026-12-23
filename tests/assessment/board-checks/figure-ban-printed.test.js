@@ -2,10 +2,11 @@
 /**
  * bd-ml33lr.2 (queue #672). NIETE prod: one teacher's G11 Physics ch11 chapter paper failed 5 times (15, 16, 17 and
  * twice on 22 Dec), and 17 G9/G11 science papers since 22 Nov, every time with N20 FIGURE_REF left on the last try.
- * In 16 of the 17 the "figure" is printed: "the current in the circuit" when the passage describes the circuit in
+ * In 15 of the 17 every such "figure" is printed: "the current in the circuit" when the passage describes the circuit in
  * words, or "the material in the table" when the passage prints the table. Those are answerable, so not a missing
  * figure. A circuit or table the paper does NOT print stays hard, and so does a graph or chart.
- * Passages are the 22 Dec ones, verbatim.
+ * Other flaws (answer leaks over the cap of 2, near-duplicates) still fail 9 of the 17; this file is about N20 only.
+ * THERMISTOR, LOAD and RESISTIVITY are the 22 Dec passages, verbatim.
  */
 const m = require('../../../bot/shared/services/assessment/board-checks/figure-ban');
 
