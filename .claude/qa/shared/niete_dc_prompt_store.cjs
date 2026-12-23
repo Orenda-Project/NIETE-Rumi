@@ -47,7 +47,9 @@ function psql(db, sql) {
 
 /** Run a few lines against the bot's own prompt store in a child process pointed at the run's database. */
 function inStore(db, body) {
-  const code = `const store = require('./shared/services/prompts/prompt-store'); const seed = require('./shared/services/prompts/dc-seed');
+  // by absolute path, so the engine-bridge test (which resolves ./ requires from this file's folder) reads it right
+  const mod = (m) => JSON.stringify(path.join(ROOT, 'bot', 'shared', 'services', 'prompts', m));
+  const code = `const store = require(${mod('prompt-store')}); const seed = require(${mod('dc-seed')});
 (async () => { ${body} })().then((o) => { process.stdout.write('@@RESULT@@' + JSON.stringify(o)); process.exit(0); }, (e) => { process.stdout.write('@@RESULT@@' + JSON.stringify({ threw: e.message })); process.exit(0); });`;
   const out = execFileSync(process.execPath, ['-e', code], { cwd: path.join(ROOT, 'bot'),
     env: { ...process.env, SUPABASE_URL: db.SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: db.SUPABASE_SERVICE_ROLE_KEY, SUPABASE_KEY: db.SUPABASE_SERVICE_ROLE_KEY },
