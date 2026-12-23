@@ -107,6 +107,10 @@ echo "engine bridge — GitHub's PR check runs from this repo's own copy, with n
 grep -l QA_ENGINE_TOKEN .github/workflows/*.yml >/dev/null 2>&1 && bad "a workflow still asks for QA_ENGINE_TOKEN: $(grep -l QA_ENGINE_TOKEN .github/workflows/*.yml | tr '\n' ' ')" \
   || ok "no workflow asks for a token"
 grep -q '\.github/qa-impact' .github/workflows/qa-impact.yml && ok "qa-impact.yml runs the copy" || bad "qa-impact.yml does not run .github/qa-impact/"
+# A hook switched off on a laptop (QA_HOOKS_OFF, E2E_AUTORUN_OFF) leaves no E2E run behind; the PR is where that is
+# caught, so a missing run fails the check instead of warning (bd-321y20).
+grep -q -- '--proof block' .github/workflows/qa-impact.yml && ok "qa-impact.yml blocks a PR with no E2E run" \
+  || bad "qa-impact.yml only warns when a PR has no E2E run (--proof block)"
 python3 .github/qa-impact/impact.py --repo . --base HEAD --head HEAD --format json 2>"$T/impact.err" \
   | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null \
   && ok "the copy runs on this repo's tenant layer by itself" || bad "the copy does not run here: $(tail -1 "$T/impact.err")"
