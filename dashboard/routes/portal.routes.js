@@ -4590,6 +4590,14 @@ router.post('/classes/:classId/students', requirePortalAuth, async (req, res) =>
     if (data.error === 'no_names') {
       return res.status(400).json({ success: false, error: 'Add at least one name, one per line.' });
     }
+    if (data.error === 'name_too_long') {
+      // bd-ehz254.60: "try again" can never work for this one; say what to change.
+      return res.status(400).json({
+        success: false,
+        code: 'name_too_long',
+        error: 'A name is too long. Put one child on each line, up to 100 letters each.',
+      });
+    }
     if (data.error === 'not_assigned') {
       return res.status(403).json({ success: false, error: 'You are not assigned to this class.' });
     }

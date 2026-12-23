@@ -79,3 +79,14 @@ Feature: Teacher classes and attendance
     When she taps "Open class"
     Then that class's page opens
     And no page error or 5xx happened
+
+  # bd-ehz254.60 — one add-pupils row over 200 letters (prod 22 Dec: a whole list typed on one line) failed the save
+  # with "Could not add the students. Please try again.", which can never work. @unit-only: the refusal is a server
+  # answer the unit suite covers end to end (service, bot route, portal route): tests/classes/add-students-name-too-long.test.js
+  @unit-only
+  Scenario: Teacher app v2: a pupil name over 100 letters is refused with a reason, not "try again"
+    Given she is on Add students for her class
+    When she types a row longer than 100 letters and taps Save
+    Then the page says to put one child on each line, up to 100 letters each
+    And the server answers 400 with name_too_long, never a 5xx
+    And no child from that save is added to the class
