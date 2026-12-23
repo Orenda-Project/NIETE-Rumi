@@ -670,6 +670,12 @@ web:
     - dashboard/index.js
     - dashboard/config/**
     - dashboard/public/wq/**                       # the child's quiz page, served as static files by web-quiz.routes.js
+    # The child's assessment page (/sa/play.html), served as static files by sa-engine.routes.js (bd-9n41kf). Its
+    # code only: the recorded clips and pictures under v*/ and img/ are content, and a clip swap is not a page change.
+    - dashboard/sa/*.js
+    - dashboard/sa/*.html
+    - dashboard/sa/*.css
+    - dashboard/sa/*.json
     - tests/features/web/**
   fallback: portal-smoke
   # Which SCENARIOS a changed file drives (select_scenarios.py, the WhatsApp rules): a path pinned here runs exactly
@@ -890,6 +896,22 @@ web:
       - portal/src/portal/pages/PortalPrivacy.tsx
       - portal/src/portal/pages/PortalDeleteAccount.tsx
       - portal/src/portal/lib/legalLinks.ts
+    # bd-9n41kf: the two child-assessment specs, mapped to the code their own "Covers:" headers name. Both are
+    # @wip @draft until promoted, so a change here asks for the spec sync and the run reports them as drafts.
+    child-assess-engine:                             # the child's page, offline-first, Jugnu's voice, the mic
+      - dashboard/sa/*.js
+      - dashboard/sa/*.html
+      - dashboard/sa/*.css
+      - dashboard/sa/*.json
+      - dashboard/routes/sa-engine.routes.js
+      - dashboard/routes/sa-battery-switches.js
+    child-assess-coach:                              # the coach app's Learning assessment and its Results
+      - portal/src/portal/pages/LeaderAssess*.tsx
+      - portal/src/portal/components/assess/**
+      - bot/shared/services/child-test/app/sa-api.service.js
+      - bot/shared/services/child-test/app/story-read-on-switch.js
+      - bot/shared/services/child-test/sa/egra-comp.js
+      - bot/shared/services/child-test/draw/**
     portal-smoke:
       - portal/src/App.tsx                             # every route
       - dashboard/routes/portal.routes.js              # ONE file serves most areas' data (lessons, curriculum, …) — a
