@@ -1,0 +1,1 @@
+{"ts":"2026-12-23T02:47:49Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=no-run fail=mock-lane warn=engine-current,session-hooks,ci-copy engine=2.2.2","sha":"6b2f0a2105d4","branch":"main","user":"Fahad Mahmood"}
