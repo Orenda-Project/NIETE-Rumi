@@ -166,6 +166,9 @@ function buildCoachCardHtml(fb, { lang = 'sw', brand } = {}) {
 
   const t = fb.try || {};
   const A = CARD_ASSETS;
+  // Queue #498: a ten-behaviour debrief draws the same card from its own view (four parts, New tags, grey boxes).
+  const V10 = rubricOn && require('./observe-coach-rubric-v10').isV10(fb) ? require('./observe-coach-card-v10').view(fb, S) : null;
+  if (V10) return buildV10CardHtml(fb, V10, { S, P, rtl, A, E, eyebrow, header, urFont: rtl ? `'NastaliqUrdu',` : '' });
   const m = rubricOn ? R.rubricMarks(fb.rubric) : null;
   const marksHtml = rubricOn && m.total ? `
     <div class="mk"><div class="mkh"><span class="sec">${E(S.coach_card_marks_label)}</span><span class="stars" dir="ltr">${starsHtml(m)}<b>${m.done}/${m.total}</b></span></div>
@@ -271,6 +274,49 @@ ${rubricOn ? rubricCss(rtl) : ''}.ft{border-top:1px solid #e7ebf4;padding:16px 3
     <div class="brand"><img src="data:image/png;base64,${A.logoNavy}" alt=""/><span>NIETE</span></div>
     <span class="lock">${rubricOn ? `${ICON.lock}<span>${E(S.coach_card_closing)}</span>` : `🔒 ${esc(S.coach_card_closing)}`}</span>
   </div>
+</div></body></html>`;
+}
+
+/** Queue #498: the ten-behaviour card, same family as above. Words and marks come from observe-coach-card-v10.view. */
+function buildV10CardHtml(fb, V, { S, P, rtl, A, E, eyebrow, header, urFont }) {
+  const cell = (r) => `<div class="cell ${r.state === 'done' ? 'on' : 'off'}" data-mark="${r.state === 'na' ? 'na' : r.state}"><span class="dot">${r.state === 'done' ? ICON.tick('#1d7a46', 14) : ''}</span><span>${E(r.name)}${r.tag ? ` <i class="nw">${E(r.tag)}</i>` : ''}${r.naText ? ` <i class="na">${E(r.naText)}</i>` : ''}</span></div>`;
+  const groupsHtml = V.groups.map((g) => `<div class="gh">${E(g.name)}</div><div class="grid">${g.rows.map(cell).join('')}</div>`).join('');
+  const starsV = [...Array(V.done).fill(true), ...Array(Math.max(0, V.total - V.done)).fill(false)].map((on) => ICON.star(on)).join('');
+  const marksHtml = V.total ? `<div class="mk"><div class="mkh"><span class="sec">${E(V.title)}</span><span class="stars" dir="ltr">${starsV}<b>${V.done}/${V.total}</b></span></div>${groupsHtml}${V.respect ? `<div class="ok">${ICON.tick('#1d7a46', 16)}<span>${E(V.respect)}</span></div>` : ''}${V.hasNew ? `<div class="nt">${E(V.newNote)}</div>` : ''}</div>` : '';
+  const missedHtml = V.missed.length ? `<div class="sec">${E(S.coach_card_missed_label)}</div>${V.missed.map((x) => `<div class="miss"><div class="mi">!</div><div><div class="wt">${E(x.name)}</div><div class="why"><b>${E(S.coach_card_why_label)}</b> ${E(x.why)}</div></div></div>`).join('')}` : '';
+  const tryHtml = V.focus ? `<div class="try"><div class="tl">${E(S.coach_card_try_label)}</div><h2>${E(V.focus.name)}</h2>${V.focus.tryLine ? `<p class="fw">${E(V.focus.tryLine)}</p>` : ''}</div>` : '';
+  const css = `@font-face{font-family:'Lexend';font-weight:400;src:url(data:font/ttf;base64,${A.lexR})}
+@font-face{font-family:'Lexend';font-weight:700;src:url(data:font/ttf;base64,${A.lexB})}
+@font-face{font-family:'NastaliqUrdu';font-weight:400;src:url(data:font/ttf;base64,${A.nastR})}
+@font-face{font-family:'NastaliqUrdu';font-weight:700;src:url(data:font/ttf;base64,${A.nastB})}
+*{margin:0;padding:0;box-sizing:border-box;font-family:${urFont}'Lexend','NastaliqUrdu','Segoe UI',-apple-system,sans-serif}
+.card{width:760px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 3px ${P.shadow}}
+.hd{background:${P.deep};color:#fff;padding:30px 38px 28px}
+.hd .top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.hd .top img{width:64px;height:auto;display:block}
+.hd .eb{font-size:13px;letter-spacing:${rtl ? '0' : '.16em'};${rtl ? '' : 'text-transform:uppercase;'}color:${P.eyebrow};font-weight:700;line-height:1.8}
+.hd h1{font-size:${rtl ? '36px' : '44px'};font-weight:700;line-height:${rtl ? '2' : '1.6'}}
+.hd .sub{font-size:16px;color:${P.sub};margin-top:6px;line-height:${rtl ? '2.3' : '1.9'}}
+.bd{padding:26px 38px 6px}
+.praise{background:${P.praiseBg};border-${rtl ? 'right' : 'left'}:4px solid #f2a65a;border-radius:10px;padding:16px 20px;font-size:${rtl ? '16.5px' : '17.5px'};line-height:${rtl ? '2.4' : '2'};color:${P.praiseText}}
+.sec{font-size:13px;color:${P.sec};font-weight:700;margin:26px 0 14px;letter-spacing:${rtl ? '0' : '.14em'};${rtl ? '' : 'text-transform:uppercase;'}}
+.try{background:#eef7f0;border-radius:14px;padding:20px 22px;margin:8px 0 16px}
+.try .tl{font-size:13px;color:#1d7a46;font-weight:700;letter-spacing:${rtl ? '0' : '.14em'};${rtl ? '' : 'text-transform:uppercase;'}}
+.try h2{font-size:${rtl ? '19px' : '22px'};color:#14532d;font-weight:700;margin:8px 0 6px;line-height:${rtl ? '2.3' : '1.9'}}
+.try p{font-size:${rtl ? '15px' : '15.5px'};color:#2f4a3a;line-height:${rtl ? '2.4' : '2'};margin-top:6px}
+${rubricCss(rtl)}.gh{font-size:13px;font-weight:700;color:${P.sec};margin:14px 0 6px}
+.cell i.nw{font-style:normal;font-size:11px;font-weight:700;color:#6e52e0;background:#f1edfd;border-radius:6px;padding:1px 6px}
+.cell i.na{font-style:normal;font-size:12px;color:#6a7284}
+.nt{font-size:13px;color:#6a7284;margin-top:12px}
+.ft{border-top:1px solid #e7ebf4;padding:16px 38px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ft .brand{display:flex;align-items:center;gap:9px}
+.ft .brand img{width:30px;height:auto}
+.ft .brand span{font-weight:700;color:${P.deep};font-size:16px;font-family:'Lexend',sans-serif}
+.ft .lock{font-size:14px;color:${P.lock};line-height:${rtl ? '2.2' : '1.9'}}`;
+  return `<!doctype html><html${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><style>${css}</style></head><body><div class="card">
+  <div class="hd"><div class="top"><img src="data:image/png;base64,${A.logoWhite}" alt=""/><div class="eb">${E(eyebrow)}</div></div><h1>${E(header)}</h1><div class="sub">${E(S.coach_card_subtitle)}</div></div>
+  <div class="bd"><div class="praise">${E(fb.praise_line || '')}</div>${marksHtml}${missedHtml}${tryHtml}</div>
+  <div class="ft"><div class="brand"><img src="data:image/png;base64,${A.logoNavy}" alt=""/><span>NIETE</span></div><span class="lock">${ICON.lock}<span>${E(S.coach_card_closing)}</span></span></div>
 </div></body></html>`;
 }
 

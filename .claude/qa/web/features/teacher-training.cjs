@@ -11,5 +11,6 @@ const scenarios = [
 ];
 scenarios.push(...require("../flows/teacher-training-capstone.cjs"));
 scenarios.push(...require("../flows/teacher-training-readings.cjs"));
+scenarios.push(...require("../flows/teacher-training-cert-name.cjs"));
 
 module.exports = { feature: "teacher-training", spec: 'tests/features/web/teacher-training.feature', scenarios };

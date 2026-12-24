@@ -28,6 +28,7 @@
  */
 
 const crypto = require('crypto');
+const { famousNameParts } = require('./transcript-quiz-famous-names');
 
 // ─── tokens and hashes ───────────────────────────────────────────────────────
 const MARKS = /[\u064B-\u065F\u0670\u06D6-\u06ED\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g;
@@ -62,21 +63,37 @@ function pupilTokens(pupilsNamed) {
   return [...out].sort();
 }
 
+// A famous name is never a child (bd-b5auce): transcript-quiz-famous-names.
+const PART_SPLIT = /(\s+|[،۔؟!?,.;:"'«»()[\]{}])/u;
+const shieldedParts = (parts, set) => famousNameParts(parts, {
+  norm: normToken, isPupil: (w) => w.length >= 2 && set.has(hashToken(w)), isGap: (p) => p === '' || PART_SPLIT.test(p),
+});
+
+/** The recorded children's name words in `text` that are not inside a public figure's name (normalised). */
+function childWordsIn(text, pupilHashes) {
+  const set = pupilHashes instanceof Set ? pupilHashes : new Set(pupilHashes || []);
+  if (typeof text !== 'string' || !set.size) return [];
+  const parts = text.split(PART_SPLIT);
+  const keep = shieldedParts(parts, set);
+  return parts.flatMap((p, i) => (keep.has(i) ? [] : tokens(p).filter((w) => set.has(hashToken(w)))));
+}
+
 /**
  * `text` with every word that is a recorded child's name replaced — a run of
  * them by one «ایک بچہ» (Urdu) or "a child" (English letters). What the author
- * and the stored digest read.
+ * and the stored digest read. A public figure's name is kept whole.
  */
 function scrubPupils(text, pupilHashes) {
   const set = pupilHashes instanceof Set ? pupilHashes : new Set(pupilHashes || []);
   if (typeof text !== 'string' || !set.size) return text;
-  const parts = text.split(/(\s+|[،۔؟!?,.;:"'«»()[\]{}])/u);
+  const parts = text.split(PART_SPLIT);
+  const keep = shieldedParts(parts, set);
   let out = '';
   let inRun = false;
   let held = '';   // the space after a name word, kept unless another word of the name follows
-  parts.forEach((part) => {
+  parts.forEach((part, i) => {
     const w = normToken(part);
-    if (w.length >= 2 && set.has(hashToken(w))) {
+    if (!keep.has(i) && w.length >= 2 && set.has(hashToken(w))) {
       if (!inRun) out += /\p{Script=Arabic}/u.test(part) ? 'ایک بچہ' : 'a child';
       inRun = true;
       held = '';
@@ -154,7 +171,7 @@ const CLASS_MARKER_UR = /(کلاس\s*میں|کلاس\s*کے|سبق\s*میں|سب
 const ABOUT_UR = /کے\s*بارے\s*میں/;
 const TEACHER_ASKED_UR = /(?:استاد|اُستاد|ٹیچر|میڈم|مِس|معلم)\s*(?:صاحب\s*)?نے\s+(\S+)(?:\s+(\S+))?\s+سے\s[^۔؟]*?(?:پوچھا|پوچھی|کہا)/;
 // A title or an honorific marks a public or historical figure, never a child in the room.
-const PUBLIC_FIGURE_UR = /(محترمہ|محترم|قائد\s*اعظم|قائدِ\s*اعظم|سر\s*سید|علامہ|حضرت|بیگم|مولانا|شیخ|ڈاکٹر|جناب|سلطان|شہید|رحمۃ\s*اللہ|رحمتہ\s*اللہ|رضی\s*اللہ|علیہ\s*السلام|صلی\s*اللہ|ﷺ)/;
+const PUBLIC_FIGURE_UR = /(محترمہ|محترم|قائد\s*اعظم|وزیر\s*اعظم|حکیم|قائدِ\s*اعظم|سر\s*سید|علامہ|حضرت|بیگم|مولانا|شیخ|ڈاکٹر|جناب|سلطان|شہید|رحمۃ\s*اللہ|رحمتہ\s*اللہ|رضی\s*اللہ|علیہ\s*السلام|صلی\s*اللہ|ﷺ)/;
 const NAME_EN = '([A-Z][a-z]+)(?:\\s+([A-Z][a-z]+))?';
 const MEANING_EN = new RegExp(`\\b[Ww]hat\\s+did\\s+${NAME_EN}\\s+(?:say|tell|think)\\b[^?]*\\bmeans?\\b`);
 const ANSWER_EN = new RegExp(`\\b[Ww]hat\\s+(?:answer|meaning|word|sentence|example)\\s+did\\s+${NAME_EN}\\s+(?:give|say|tell|share|make|use)\\b`);
@@ -195,7 +212,7 @@ function pupilAsSubject(q, { digest } = {}) {
     .map((t) => String(t || '')).filter(Boolean);
 
   // 1 — a child the recording names, anywhere a child reads
-  if (pupils.size && fields.some((t) => tokens(t).some((w) => !people.has(w) && !terms.has(w) && pupils.has(hashToken(w))))) {
+  if (pupils.size && fields.some((t) => childWordsIn(t, pupils).some((w) => !people.has(w) && !terms.has(w)))) {
     return 'it names a child from the recording';
   }
 
@@ -257,6 +274,6 @@ const PUPILS_RULE = 'THE CHILDREN IN THE ROOM ARE NEVER IN THE QUIZ. The quiz is
 const PUPILS_DIGEST_RULE = '- "pupils_named": every child (and any other person present) the RECORDING names — a child called on, praised or corrected («احمد، بورڈ پر آئیں»), and a child the teacher uses in an example sentence about the class («سارہ اپنی کاپی میں لکھ رہی ہے» is about a child in the room) — each once, as { "latin": the name in English letters, "ur": the same name in Urdu script }. A child in the room is never in "people". These names are never written into the quiz: they are recorded so the quiz can be checked for them. [] when none.';
 
 module.exports = {
-  normToken, hashToken, pupilTokens, scrubPupils, pupilAsSubject, pupilComplaint, PUPILS_RULE, PUPILS_DIGEST_RULE,
+  normToken, hashToken, pupilTokens, scrubPupils, childWordsIn, pupilAsSubject, pupilComplaint, PUPILS_RULE, PUPILS_DIGEST_RULE,
   GIVEN_NAMES_UR, GIVEN_NAMES_EN,
 };

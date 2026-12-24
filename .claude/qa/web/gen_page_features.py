@@ -702,6 +702,14 @@ EXTRA['coach-portal'] = [EXTRA['coach-portal'], ('../flows/coach-school-card.cjs
 # bd-kbo9h0.31.30 — driver code for coach-portal NYU01–NYU03 (bd-o15qnr.55, Needs you stops growing). Their Gherkin is
 # written by hand in the spec and NOT carried here (bd-q8wt5e.22), so the entry adds the driver's require only.
 EXTRA['coach-portal'].append(('../flows/coach-needs-you.cjs', []))
+# bd-kbo9h0.31.41.3 — TH26/TH27 (queue #499, Wrapped). Gherkin by hand in the spec.
+EXTRA['teacher-home'].append(('../flows/teacher-home-wrapped.cjs', []))
+# bd-kbo9h0.31.41.7 — TT05 (PR #6915, a corrected name reaches issued certificates). Gherkin by hand in the spec.
+EXTRA.setdefault('teacher-training', []).append(('../flows/teacher-training-cert-name.cjs', []))
+# bd-kbo9h0.31.41.1 — CPB06 (queue #477): the same debrief recording sent twice. Gherkin by hand in the spec.
+EXTRA['coach-portal'].append(('../flows/coach-debrief-repeat.cjs', []))
+# bd-kbo9h0.31.41.4 — CPV01–CPV03 (queue #490, TDE visit recommendations). Gherkin by hand in the spec.
+EXTRA['coach-portal'].append(('../flows/coach-visit-recs.cjs', []))
 # and teacher-coaching NYU04 (a teacher's take on a coach's phone stays a Digital Coaching recording).
 EXTRA['teacher-coaching'] = [('../flows/teacher-coaching-kept.cjs', [])]
 

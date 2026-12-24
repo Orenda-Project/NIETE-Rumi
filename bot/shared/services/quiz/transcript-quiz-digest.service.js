@@ -154,10 +154,10 @@ function normaliseDigest(raw, { storedSubject } = {}) {
   const pupils = pupilTokens(d.pupils_named);
   if (pupils.length) {
     const set = new Set(pupils);
-    const { hashToken } = require('./transcript-quiz-pupils');
-    const isPupil = (name) => String(name || '').split(/\s+/).some((w) => w && set.has(hashToken(w)));
-    out.people = out.people.filter((p) => !isPupil(p.latin) && !isPupil(p.ur));
     const scrub = (t) => scrubPupils(t, set);
+    // a public figure («حکیم محمد سعید») keeps its place even when a child shares a name word (bd-b5auce)
+    const isPupil = (name) => scrub(String(name || '')) !== String(name || '');
+    out.people = out.people.filter((p) => !isPupil(p.latin) && !isPupil(p.ur));
     out.topic_as_taught = scrub(out.topic_as_taught);
     out.examples_used = out.examples_used.map(scrub);
     out.misconceptions_surfaced = out.misconceptions_surfaced.map(scrub);

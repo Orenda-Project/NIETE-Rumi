@@ -76,7 +76,7 @@ const { CAPSTONE_MARKING_DEADLINE_MS } = require('../middleware/timeout');
 // requiring bot code here. Same precedent as CAPSTONE_PASS_PCT and
 // issueCertificate, already required from this file. Anything in it that needs a
 // DB read or the vendor's bar stays behind the internal API.
-const { isMultiKey } = require('../../bot/shared/services/training/paper-marking.service');
+const { isMultiKey, normalizeAnswerKey } = require('../../bot/shared/services/training/paper-marking.service');
 const { isGbTeacher } = require('../../bot/shared/services/lp-own-gb'); // bd-2zopnc
 const { readingsForCourse } = require('../../bot/shared/services/training/isaps-readings.rules');
 const { buildIsapsScoreSheet } = require('../../bot/shared/services/training/isaps-score-sheet.rules');
@@ -135,6 +135,7 @@ const {
   isLoginIntlNumbersEnabled,
   isRoleSwitchUser,
   ROLE_SWITCH_ROLES,
+  isQuizPhoneMarkingFor,
 } = require('../lib/feature-flags');
 const { readPrincipalRegions } = require('../lib/coach-card-principals'); // bd-e6gbqj
 // The lesson plan in the app and the activity Home (each off by default; see the file).
@@ -4550,6 +4551,14 @@ router.post('/classes/:classId/students', requirePortalAuth, async (req, res) =>
     if (data.error === 'no_names') {
       return res.status(400).json({ success: false, error: 'Add at least one name, one per line.' });
     }
+    if (data.error === 'name_too_long') {
+      // bd-ehz254.60: "try again" can never work for this one; say what to change.
+      return res.status(400).json({
+        success: false,
+        code: 'name_too_long',
+        error: 'A name is too long. Put one child on each line, up to 100 letters each.',
+      });
+    }
     if (data.error === 'not_assigned') {
       return res.status(403).json({ success: false, error: 'You are not assigned to this class.' });
     }
@@ -5550,7 +5559,9 @@ function _reportImageRawUrl(session) {
 }
 
 // bd-s42dye.1 — defined in lib/media-url.js so the Training Library presigns the same way.
-const { resolveMediaUrl: _resolveMediaUrl, isPdfSourceUrl: _isPdfSourceUrl } = require('../lib/media-url');
+const { resolveMediaUrl: _resolveMediaUrl } = require('../lib/media-url');
+// A video module's PDF handout is switched by app_settings 'training_pdf_handouts' (off | gb | all); a PDF-only module is not.
+const { handoutAccess: _handoutAccess } = require('../../bot/shared/services/training/handout-pdf.service');
 // bd-lbqlym (#425) — adaptive-bitrate (HLS) training videos, per-video switch app_settings.training_video_abr.
 const { abrFieldsFor: _abrFieldsFor, createFileHandler: _createAbrFileHandler } = require('../lib/training-abr');
 // Queue #203 — no-sound flashcard decks for one region's teachers, app_settings.training_flashcards (fails closed).
@@ -5755,12 +5766,13 @@ router.get('/training/modules', requirePortalAuth, async (req, res) => {
     try {
       if (userId) unitLockMap = (await TrainingRules.unitLocks(userId, parseInt(courseId, 10))) || {};
     } catch (_) { unitLockMap = {}; }
+    const canSeeHandout = await _handoutAccess(supabase, userId);
     const enriched = (modules || []).map(m => ({
       id: m.id, title: m.title, order_index: m.order_index,
       duration_seconds: m.duration_seconds,
       has_video: !!m.video_url,
       has_audio: !!m.audio_url,
-      has_pdf: _isPdfSourceUrl(m.source_media_url),
+      has_pdf: canSeeHandout(m),
       has_questions: qMap.has(m.id),
       completed_at: completedMap.get(m.id) || null,
       // bd-vej4h — the bot's lock for this unit, so a locked unit LOOKS locked.
@@ -5875,7 +5887,7 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
     // in source_media_url (video_url/audio_url NULL) — surface it as pdf_url
     // so the portal can render an open/download control (the WhatsApp side
     // delivers the same URL as a document).
-    const pdfSource = _isPdfSourceUrl(m.source_media_url) ? m.source_media_url : null;
+    const pdfSource = (await _handoutAccess(supabase, userId))(m) ? m.source_media_url : null;
     const [videoUrl, audioUrl, pdfUrl] = await Promise.all([
       _resolveMediaUrl(m.video_url, 3600),
       _resolveMediaUrl(m.audio_url, 3600),
@@ -6830,19 +6842,25 @@ router.post('/training/module/:id/quiz-attempts/start', requirePortalAuth, async
     if (open && Number(open.current_question_index) < nextIndex) {
       await _catchUpCursor(attempt.id, nextIndex, (error) => _quizAttemptFailed('start_cursor', { correlationId, userId, moduleId, attemptId: attempt.id, error }));
     }
+    // training_quiz_phone_marking ON for her: each question also carries its key, in the bot's canonical form
+    // (a pick-all key sorted and de-duplicated), so the page marks at once on a weak signal. OFF: no key, as
+    // before. POST …/answer marks every answer again either way; the stored verdict is always the server's.
+    const phoneMarking = await isQuizPhoneMarkingFor(supabase, userId);
     return res.json({
       success: true,
       attempt: { id: attempt.id, total_questions: attempt.total_questions, current_index: nextIndex },
       // Options in the served order, each carrying its canonical 1-based value —
-      // the value the bot marks against. The key itself is never sent.
+      // the value the bot marks against.
       questions: paper.map(({ q, display_order }) => {
         const opts = Array.isArray(q.options) ? q.options : [];
         const order = display_order.length ? display_order : opts.map((_, i) => i + 1);
+        const multi = isMultiKey(q.correct_option);
         return {
           id: q.id,
           question_text: q.question_text || '',
-          multi: isMultiKey(q.correct_option),
+          multi,
           options: order.map((i) => ({ value: String(i), text: _optionText(opts[i - 1]) })),
+          ...(phoneMarking ? { key: multi ? normalizeAnswerKey(q.correct_option) : String(q.correct_option ?? '').trim() } : {}),
         };
       }),
       answered: done.map((r) => ({ question_id: r.question_id, chosen_option: r.chosen_option, is_correct: Boolean(r.is_correct) })),
@@ -9811,6 +9829,7 @@ router.get('/config', async (req, res) => {
       lpFeedbackBarRaw,
       teacherHomeActivityRaw,
       teacherJourney,
+      teacherWrappedRaw,
       lpWhatsappPdfOff,
       lpViewerSlimRaw,
       lpOwnUnitRaw,
@@ -9885,6 +9904,8 @@ router.get('/config', async (req, res) => {
       LpAppSwitches.isLpFeedbackBarOn(supabase, userId),
       LpAppSwitches.isTeacherHomeActivityOn(supabase, userId),
       LpAppSwitches.isTeacherJourneyOn(supabase, userId),
+      // Teacher Wrapped (queue #499): her own 2026 in counts; rides with the teacher app.
+      LpAppSwitches.isTeacherWrappedOn(supabase, userId),
       // lp_whatsapp_pdf_off for her programme (never throws; false = today). Its own read, so it is not a rider.
       LpAppSwitches.isLpWhatsappPdfOffFor(supabase, userId),
       // The plan screen's slim layout (rides with the teacher app).
@@ -9970,6 +9991,7 @@ router.get('/config', async (req, res) => {
         lpFeedbackBar: teacherV2 && lpFeedbackBarRaw,
         teacherHomeActivity: teacherHomeCard && teacherHomeActivityRaw,
         teacherJourney,
+        teacherWrapped: teacherV2 && teacherWrappedRaw,
         // May the plan screen show Send on WhatsApp? false only when her programme's lesson-plan PDF is off on
         // WhatsApp; POST /share/whatsapp checks again.
         lpWhatsappSend: lpWhatsappPdfOff !== true,
@@ -10034,6 +10056,7 @@ router.get('/config', async (req, res) => {
         lpFeedbackBar: false,
         teacherHomeActivity: false,
         teacherJourney: false,
+        teacherWrapped: false,
         // Not a switch that turns something on: true is today (the server still refuses a send that is off).
         lpWhatsappSend: true,
         lpViewerSlim: false,

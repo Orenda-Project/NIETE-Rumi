@@ -1156,6 +1156,12 @@ Feature: NIETE (ICT) Teacher Training
     And no option says anything about a named child's behaviour
     And a question that did any of these is written again about the lesson's idea, or left out — it is never sent to the class
     And a story or word-problem character the lesson itself uses, and a person from history, can still be named
+    And a famous name such as «حکیم محمد سعید» or «حضرت محمد صلی اللہ علیہ وآلہ وسلم», and the word «اللہ», are never shown as «ایک بچہ» or "a child", even when a child in my class shares a word of the name
+    # bd-b5auce (22 Dec): transcript-quiz-famous-names keeps a name word after a title (حضرت, حکیم, وزیراعظم,
+    # قائد اعظم, Hazrat, Hakim…) or before an honorific (ﷺ, صلی اللہ, علیہ السلام, رضی اللہ, PBUH), and a word
+    # never a child alone («اللہ» from «عبد اللہ», «رسول», «میڈم») unless another word of the child's name is
+    # beside it; "Mr", «جناب», «محترمہ» are not titles (teachers use them for pupils). Proven in
+    # tests/quiz/transcript-quiz-pupils-public-figures.test.js.
     # transcript-quiz-pupils: the transcript digest keeps the lesson's characters in `people` and records the
     # children the recording names as one-way hashes only (`pupil_tokens`), scrubbing the names from the digest
     # and from the transcript excerpts the author reads; the author, the targeted rewrite and the picture repair
@@ -2923,13 +2929,13 @@ Feature: NIETE (ICT) Teacher Training
   # appearing. Only NIETE ones" and, asked about I-SAPS, "Yeah isaps as well"). A region rule, not a per-user flag:
   # bot/shared/services/training/region-vendor-gate.rules.js, applied in gateTeacherScopes (the Flow catalogue and the portal
   # lists), the certificates list and the coach school card. ICT is untouched; nothing is deleted.
-  # @unit-only: a GB number is not one of the mock lane's test accounts. Executed in tests/training/gb-hides-partner-*.test.js.
-  @training @config-gated @unit-only @wip @draft @P1 @T956
+  # UPDATED 2026-12-22 (bd-kbo9h0.31.41.2): driven on the mock lane by making the driver's own number GB (users.source
+  # 'main_rumi_gb', the registry's GB import source) and back. The certificates list and the coach school card are
+  # executed in tests/training/gb-hides-partner-certificates.test.js and gb-hides-partner-coach-card.test.js.
+  @e2e @training @data @P1 @T956
   Scenario: A Gilgit-Baltistan teacher's training list is the NIETE levels only
-    Given I teach in Gilgit-Baltistan and my programmes also list Oxbridge, Beaconhouse and the Teacher Development Programme
-    When I open Training
-    Then I see the NIETE levels and no other provider
-    And my certificates list shows my NIETE certificates only
-    And my coach's school card lists my trainings the same way
-    And the progress and certificates I already earned with the other providers are still on file
-    And a teacher in an Islamabad sector sees the same providers as before
+    Given my programmes list NIETE, Beaconhouse and Oxbridge, and I have finished a Beaconhouse module
+    And as a teacher in an Islamabad sector I see all three when I open Training
+    When I am a Gilgit-Baltistan teacher and I open Training
+    Then I see the NIETE programme and no other provider
+    And the Beaconhouse module I finished is still on file

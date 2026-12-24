@@ -1322,6 +1322,23 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
 .foot .fl{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .fr{ text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .foot .wm{ font-weight:800; color:var(--brand, var(--navy)); }
+/* LIGHT PRINT (bd-zrdvmi.54 / bd-40mww6, queue #221) — the same block as the bot's vendored copy
+   (NIETE bd-ain69z, SYNC §3.44, live 23 Nov). Plans printed almost black on a school printer (sheet
+   Lesson Plan row 962; Amena, 22 Nov: "lighter", English + Urdu). Every large solid fill (title,
+   section bars, "open with this question", check, coach, board label) ends white with a coloured edge
+   and dark ink. Words and layout unchanged: the edge is an inset box-shadow, never a border, so no
+   box grows by a pixel and no plan moves onto another page. */
+.hero, .hook, .ck, .srq, .coach{ background:#fff !important; color:var(--ink) !important;
+  box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.hero *, .hook *, .ck *, .srq *, .coach *{ color:var(--ink) !important; }
+.hook .lbl, .hook [class*="lbl"], .hero [class*="kick"]{ color:#8A5F04 !important; }
+.s-o, .s-w, .s-i, .s-d, .s-a, .s-c, .s-h{ background:#fff !important; color:var(--ink) !important;
+  --edge:var(--navy); box-shadow:inset 0 0 0 2px var(--edge), inset 8px 0 0 0 var(--edge) !important; }
+.s-o{ --edge:var(--s-note-ink); } .s-w{ --edge:var(--band-w); } .s-i{ --edge:var(--band-i); }
+.s-d{ --edge:var(--navy); } .s-a{ --edge:var(--leaf); } .s-c{ --edge:var(--band-c); } .s-h{ --edge:var(--mut); }
+.s-o *, .s-w *, .s-i *, .s-d *, .s-a *, .s-c *, .s-h *{ color:var(--ink) !important; }
+.bar .badge{ background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.board .lbl{ background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 -2px 0 var(--navy); }
 </style>
 <link rel="stylesheet" href="../fonts-da56006c.css"></head>
 <body>
@@ -1380,12 +1397,12 @@ figure.dg .legend .lbl{ color:var(--s-teach-ink); display:block; margin-bottom:2
         <span class="q">Fluency drill, 1 minute: count in sevens together from 7 to 28. <span class="a">&rarr; 7, 14, 21, 28. Success check: most of the class answers together; if not, repeat once.</span></span>
         <span class="kind">scaffold for today</span></div></div>
 <div data-atom class="opn olast blk hook sp-0"><div class="lbl">Open with this question</div>
-           <div class="q">Open p.232. The boy says, “We’ve found the perfect day for our picnic, everyone!” On p.233 Bunty and her friends circle 15 on the June calendar. How do you think they know which day of the week 15 June is? Tell the class what you think.</div>
+           <div class="q">Open p.232: the boy says, “We’ve found the perfect day for our picnic, everyone!” On p.233 Bunty and her friends circle 15 on the June calendar. How do you think they know which day of the week 15 June is? Tell the class what you think.</div>
            </div>
 <div data-atom id="v9-explain" class="bar s-d sp-4" data-sec="development">
     <span class="badge">D</span><span class="nm">Explanation</span>
     <span class="mins">7 min</span><span class="mv">I Do</span></div>
-<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Point to the June calendar on p.233 and draw the same June calendar on the board. Model only 15 June.</span></div></div></div>
+<div data-atom class="blk exq pc pc-a sp-2"><span class="mvt">I Do</span><span class="dct">Explain</span><span class="tag">Teacher models</span><div class="scr"><div class="tn k-do"><span class="tx">Point to the June calendar on p.233 and draw the same June calendar on the board. Our book prints 31 at the end of June by mistake; June has 30 days. Model only 15 June.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">The book says, ‘We planned our picnic for Saturday, 15th June so everyone can come!’ I will check it on the calendar.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">First I find the month: June. Next I find the date: 15. I do not guess the day from the number.</span></div></div></div>
 <div data-atom class="blk exq pc pc-m sp-0"><div class="scr"><div class="tn k-say"><span class="tx">I look straight up the column from 15 to the heading. The heading is the last S. The first S is Sunday and the last S is Saturday. So 15th June is Saturday.</span></div></div></div>

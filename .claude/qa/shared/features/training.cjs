@@ -2533,6 +2533,59 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
   if (want('T754') || want('T755') || want('T756') || want('T939')) await require('../niete_join_queue.cjs').run({ api, rec, want, t,
     canFlip: canFlip6, DBT: DBT6, SC: SC6, restart: restart6, flipAll: flipAll6, GATE_SETTLE });
 
+  // ── T956 (q481, 118c53b5): a Gilgit-Baltistan teacher's training list is NIETE only ─────────────────────────────────
+  // The region is the registry's answer (region.service regionForUser): the GB import source 'main_rumi_gb' makes her GB.
+  // The driver's own number is listed once as it is (Islamabad: the partner programmes show), then once as GB, then put
+  // back. Hide, never delete: her saved training progress is read before and after and must be the same rows.
+  if (want('T956')) {
+    s = t();
+    let ict = null, gb = null, before = null, after = null, src0 = null, crashed = null, seededGb = false;
+    const vendorsNow = async () => {
+      await api.resetFlow(); await api.freshReset();
+      await api.sendWait('/training');
+      const o = await openTraining();
+      if (!o.ok) return { ok: false, err: 'FLOW:' + o.err };
+      const p = await api.flowProbe();
+      api.closeFlow();
+      return { ok: true, items: ((p && p.items) || []).map(i => ({ id: i.id || null, text: String(i.text || '').slice(0, 60) })) };
+    };
+    const partner = (items) => items.filter(i => /^(OXBRIDGE|BEACONHOUSE|ISAPS)$/.test(String(i.id || '')) || /Oxbridge|Beacon ?house|I-SAPS|Teacher Development Programme/i.test(i.text));
+    const progress = async () => { const r = await api.rows('teacher_training_progress', { user_id: me.id }); return r.ok ? (r.rows || []).map(x => x.id).sort() : r; };
+    let me = null;
+    try {
+      const u = await api.rows('users', { phone_number: api.driver });
+      me = u.ok && u.rows && u.rows[0];
+      if (me) {
+        src0 = me.source == null ? null : me.source;
+        // one earned Beaconhouse module (Computer Science, level 21 as T07), so "still on file" has a row to keep
+        const mod = (dbJson('level-modules', ['--level', '21']) || [])[0];
+        if (mod) { const r = api.db('seed-module-pass', ['--module', String(mod.id)]); seededGb = !!(r && r.ok); await sleep(200); }
+        ict = await vendorsNow();
+        before = await progress();
+        await api.setUser({ source: 'main_rumi_gb' });
+        gb = await vendorsNow();
+        after = await progress();
+      }
+    } catch (e) { crashed = String((e && e.message) || e); }
+    finally {
+      if (me) { try { await api.setUser({ source: src0 }); } catch (_) {} }
+      if (seededGb) { try { api.db('revert-level', ['--level', '21']); } catch (_) {} }
+    }
+    const name = "A Gilgit-Baltistan teacher's training list is the NIETE levels only";
+    if (!me || crashed || !ict || !ict.ok || !gb || !gb.ok) {
+      rec('T956', name, 'BLOCKED', { reason: !me ? 'the driver\'s user row is not readable on this run (api.rows users)' : crashed ? 'threw: ' + crashed : 'could not open Training: ' + ((ict && ict.err) || (gb && gb.err)) }, t() - s);
+    } else {
+      const ictPartners = partner(ict.items), gbPartners = partner(gb.items);
+      const gbNiete = gb.items.some(i => /NIETE/i.test(i.text) || /^NIETE/i.test(String(i.id || '')));
+      const dataChecked = Array.isArray(before) && Array.isArray(after);
+      const sameProgress = dataChecked && JSON.stringify(before) === JSON.stringify(after);
+      rec('T956', name, ...V(ictPartners.length > 0 && gbPartners.length === 0 && gbNiete && (!dataChecked || (sameProgress && before.length > 0)),
+        { ict: ict.items.map(i => i.text), gb: gb.items.map(i => i.text), ictPartners: ictPartners.map(i => i.id || i.text),
+          data: dataChecked ? { checked: 1, progressRowsKept: sameProgress, rows: before.length, seededBeaconhouseModule: seededGb } : 'NOT CHECKED: ' + ((before && (before.notChecked || before.error)) || 'no answer'),
+          note: 'certificates list and the coach school card are unit-tested: tests/training/gb-hides-partner-certificates.test.js, gb-hides-partner-coach-card.test.js' }), t() - s);
+    }
+  }
+
   // ── recorded BLOCKED: what each needs that this lane cannot do ─────────────────────────────────────────
   {
     const PORTAL = 'its Then steps are on a portal page or a portal API route, and the mock lane runs only the bot and the worker (no dashboard/portal process)';

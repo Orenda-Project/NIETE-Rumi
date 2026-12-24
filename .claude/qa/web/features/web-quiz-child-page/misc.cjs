@@ -194,6 +194,30 @@ on('WQ291', 'off', async (page, ctx) => {
   return { videosStart: start.status, forged: forged.status, session: s.status };
 });
 
+// bd-ehz254.58 (queue #661): a refused sitting on answers or finish (401) tells the browser to drop its cached files, so
+// a restored tab running an old saved copy of the page loads today's page (which drops the sitting) on the next open.
+// Proved at the edge: a forged pass on answers and finish is 401 with Clear-Site-Data "cache"; a forged pass elsewhere
+// (videos/start) is 401 with no such header; a genuine sitting's answers are accepted with no such header.
+on('WQ295', 'off', async (page, ctx) => {
+  await L.setMode(ctx, page, 'off');
+  const post = async (p, body) => { const r = await page.request.post(ctx.baseUrl + '/api/wq/' + p, { data: body });
+    return { status: r.status(), csd: r.headers()['clear-site-data'] || null }; };
+  const quiz = await api(page, ctx, 'GET', 'quiz/' + CODES.OPEN); const qs = quiz.json.quiz.questions;
+  const s = await api(page, ctx, 'POST', 'session', { code: CODES.OPEN, new: { name: 'Gone295', cls: String(quiz.json.quiz.grade || ''), force: true } });
+  expect(s.status === 200 && s.json && s.json.st, 'no sitting to start from: ' + s.status);
+  const forged = String(s.json.st).slice(0, -2) + 'xx';
+  const one = [{ qid: qs[0].qid, slot: qs[0].correct_slot.split(',')[0], ms: 900 }];
+  const ans = await post('answers', { st: forged, a: one });
+  const fin = await post('finish', { st: forged });
+  const other = await post('videos/start', { code: CODES.OPEN, st: forged, vid: '00000000-0000-4000-8000-000000000295' });
+  const ok = await post('answers', { st: s.json.st, a: one });
+  expect(ans.status === 401 && ans.csd === '"cache"', 'refused answers: ' + ans.status + ' Clear-Site-Data ' + ans.csd);
+  expect(fin.status === 401 && fin.csd === '"cache"', 'refused finish: ' + fin.status + ' Clear-Site-Data ' + fin.csd);
+  expect(other.status === 401 && !other.csd, 'refused videos/start: ' + other.status + ' Clear-Site-Data ' + other.csd);
+  expect(ok.status < 300 && !ok.csd, 'genuine answers: ' + ok.status + ' Clear-Site-Data ' + ok.csd);
+  return { answers: [ans.status, ans.csd], finish: [fin.status, fin.csd], other: [other.status, other.csd], genuine: [ok.status, ok.csd] };
+});
+
 for (const [id, why] of [
   ['WQ174', 'the WhatsApp composer\'s own preview render cannot be driven from this lane (no WhatsApp); the og tags and the picture it would fetch are proved in WQ139/WQ141/WQ183'],
 ]) on(id, 'off', async () => ({ blocked: why }));

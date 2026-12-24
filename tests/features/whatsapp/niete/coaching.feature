@@ -731,7 +731,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # With no commitment card, the standalone getCoachingMessage('sessionComplete')
     # line is still sent before scheduleTranscriptQuiz() / suggestNext().
 
-  @e2e @negative @known-fail @P3 @COA15
+  @e2e @P3 @COA15
   Scenario: The commitment-card buttons on the report are handled
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
@@ -739,11 +739,10 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     When I tap "Yes" on the commitment card
     Then the bot records my commitment
     And my tap gets a ✅ reaction and no text acknowledgement
-    # ⚠ ORPHAN BUG on main: card_yes_/later_/no_ have NO handler there. Sandbox wires
-    # them (card-response.service handleCardButton). UPDATED 2026-10-01 (Meta bill cut
-    # N2-C11): the acknowledgement is a free ✅ reaction on the tap; the coachingCardAck*
-    # text goes only when no wamid is available or the reaction cannot go out.
-    # UPDATED 2026-10-02 (FX6): "Maybe later" → 👌 and "Not for me" → 🙏 (COA76) — never ✅.
+    # The answer is a free ✅ reaction on the tap (👌 later, 🙏 no); the coachingCardAck* text goes
+    # only when no wamid is available or the reaction cannot go out.
+    # Not behind app_settings.ab_v10_enabled: closing the v10 coaching test set it to {winner, test_id},
+    # which reads as off, and a gate on it dropped every tap (bd-go6gz).
 
   # ADDED 2026-10-02 (FX6, bd-w2daa.28): a ✅ on "Not for me" read as "agreed" (e2e run 4). Each answer has its
   # own reaction. "Maybe later" schedules nothing (only a "yes" is read back), so 👌 loses no promise.
@@ -1585,3 +1584,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And on the older skill focus list I still get the one-skill card
     # Queue #472: the lock only runs for focusForAnalysis().sinceSource === 'tde'; the control golden is
     # tests/teacher-development/fixtures/focus-isolation-hero.golden.json.
+
+  # q484 (2055fab4): the Digital Coach's prompts can be stored as versions (prompt_versions, prompt_labels,
+  # prompt_label_changes; V1.10.21), written only by the operator's seed (bot/scripts/seed-dc-prompts.js). Serving them stays
+  # behind app_settings dc_prompt_source (default 'code'), unit-tested in bot/tests/dc-prompts/prompt-store.test.js. Driven on
+  # the mock lane by running the seed's own function against the run's database (the script refuses any other project).
+  @e2e @data @P2 @COA149
+  Scenario: The coach's prompts are stored as exact, unchangeable versions, and only a person can put one live
+    Given the prompt store is empty
+    When the operator seeds it from the code
+    Then each prompt is saved as a version that is word for word the code's, and is labelled production
+    And each production label is written to the label history
+    When the operator seeds it again
+    Then no new version is added
+    And a label move to candidate under an agent's name is refused
+    And a stored version cannot be edited

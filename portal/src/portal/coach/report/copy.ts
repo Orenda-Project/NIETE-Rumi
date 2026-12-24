@@ -122,6 +122,19 @@ export const COACH_REPORT_EN = {
   lpMissedMost: "Missed most often:",
   lpMissedIn: (n: number, of: number) => `missed in ${n} of ${of} debriefs.`,
   lpNoPlanWeek: (n: number) => `No plan linked: ${n} ${n === 1 ? "debrief" : "debriefs"} (not counted as a miss).`,
+  // Queue #498: the ten-behaviour report (Rifat's four parts). Names and parts come with the data, in both languages.
+  v10Marks: "Your 10 behaviours",
+  v10New: "New",
+  v10FirstVisit: "First visit",
+  v10NotShown: "Not shown",
+  v10NewNote: "New behaviours show but do not count yet.",
+  v10NotScored: "Not scored",
+  v10Crm: "Classroom management",
+  v10Discussed: "Discussed",
+  v10NotDiscussed: "Not discussed",
+  v10OldVersion: "8-behaviour version",
+  v10Older: (n: number) => (n === 1 ? "1 debrief from before the switch is on the old 8 behaviours." : `${n} debriefs from before the switch are on the old 8 behaviours.`),
+  v10WeekAll: "See the full week (all 10)",
 };
 
 const COACH_REPORT_UR: Words<typeof COACH_REPORT_EN> = {
@@ -233,6 +246,18 @@ const COACH_REPORT_UR: Words<typeof COACH_REPORT_EN> = {
   lpMissedMost: "سب سے زیادہ رہ گیا:",
   lpMissedIn: (n: number, of: number) => `${of} میں سے ${n} ڈی بریف میں رہ گیا۔`,
   lpNoPlanWeek: (n: number) => `پلان نہیں جڑا: ${n} ڈی بریف (کمی میں نہیں گنا گیا)۔`,
+  v10Marks: "آپ کے دس رویے",
+  v10New: "نیا",
+  v10FirstVisit: "پہلا دورہ",
+  v10NotShown: "ریکارڈنگ میں نہیں",
+  v10NewNote: "نئے رویے دکھائے جاتے ہیں مگر ابھی گنے نہیں جاتے۔",
+  v10NotScored: "نمبر میں شامل نہیں",
+  v10Crm: "کلاس کا انتظام",
+  v10Discussed: "بات ہوئی",
+  v10NotDiscussed: "بات نہیں ہوئی",
+  v10OldVersion: "آٹھ رویوں والا ورژن",
+  v10Older: (n: number) => (n === 1 ? "سوئچ سے پہلے کی ایک ڈی بریف پرانے آٹھ رویوں پر ہے۔" : `سوئچ سے پہلے کی ${n} ڈی بریف پرانے آٹھ رویوں پر ہیں۔`),
+  v10WeekAll: "پورا ہفتہ دیکھیں (سب دس)",
 };
 
 export const COACH_REPORT = bilingual(COACH_REPORT_EN, COACH_REPORT_UR);
@@ -244,5 +269,5 @@ export const COPY_ENTRY: CopyEntry = {
   // title / readyDebrief / concern: the WhatsApp report's own wording («آپ کی ڈی بریف رپورٹ», «کھل کر کہنے کی بات»).
   longOk: ["title", "readyDebrief", "concern", "respect", "tapHint", "did", "missed", "focus", "foot",
     "completeNote", "dayHint", "smallWeek", "stays", "reached", "lastTen", "thenNext", "openModule", "respectWeek", "fullWeek", "weekFoot", "noDebriefs", "readyWeek", "stepsDraft", "complete", "weekSpan", "weekFocus", "doneIn", "notExtra", "same", "lastWeek", "howTo", "ofTheWeek", "ofDebriefs", "upBy", "downBy", "firstWeek", "noneLastWeek", "weekEyebrow", "weekDebriefs", "openWeek", "lastWeekCol", "thisWeek",
-    "lpComma", "lpMoves", "lpReminder", "lpNoPlanQuestion", "lpNaMismatch", "lpNaRecording", "lpNaUnavailable", "lpCueNameIt", "lpCueWait", "lpLine2", "lpPlanDoneLine", "lpNotScored", "lpSeeMoves", "lpNoPlanCard", "lpFull", "lpFullOf", "lpLastWeek", "lpMissedIn", "lpNoPlanWeek", "lpCovered", "lpThenWait", "lpNextTime", "lpDiscussion", "lpWeekTitle", "lpMissedMost", "lpMostMissed", "lpAsPlanned", "lpCheck"],
+    "lpComma", "lpMoves", "lpReminder", "lpNoPlanQuestion", "lpNaMismatch", "lpNaRecording", "lpNaUnavailable", "lpCueNameIt", "lpCueWait", "lpLine2", "lpPlanDoneLine", "lpNotScored", "lpSeeMoves", "lpNoPlanCard", "lpFull", "lpFullOf", "lpLastWeek", "lpMissedIn", "lpNoPlanWeek", "lpCovered", "lpThenWait", "lpNextTime", "lpDiscussion", "lpWeekTitle", "lpMissedMost", "lpMostMissed", "lpAsPlanned", "lpCheck", "v10NewNote", "v10Older", "v10WeekAll", "v10OldVersion", "v10NotShown", "v10FirstVisit", "v10NotDiscussed"],
 };

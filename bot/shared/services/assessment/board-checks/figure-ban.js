@@ -9,6 +9,9 @@
  *   soft GRAPH_FROM_DATA      a Tier A graph reference where the student is told to draw/plot that graph and its data
  *                             (a table or 3+ values) is printed in the item or its passage (round 7 ruling); a graph
  *                             someone in the passage draws, or one with no printed data, stays hard FIGURE_REF
+ *   printed in words (bd-ml33lr.2)  "in the circuit" when the item or its passage describes the circuit in words, and
+ *                             "the table" when the passage prints the table, are not missing figures: no hard
+ *                             issue (the circuit still gets the soft Tier B note). "the circuit shown", a graph or a chart stays Tier A.
  * Urdu tokens are draft: needs fluent-Urdu review. Pure.
  */
 const { walk } = require('./_walk-local');
@@ -28,7 +31,7 @@ const TIER_A = [
   /\bshown (?:below|above|here|alongside)\b/i,
   new RegExp(`\\b(?:given|following|accompanying|attached|above|below) (?:${FIG_EN}|illustration)\\b`, 'i'),
   new RegExp(`\\b${FIG_EN} (?:shown|given|above|below|alongside|attached)\\b`, 'i'),
-  /\b(?:in|from|using|on) the (?:figure|diagram|picture|image|map|graph|circuit)\b/i,
+  /\b(?:in|from|using|on) the (?:figure|diagram|picture|image|map|graph)\b/i,
   /\bsee the (?:map|figure|diagram|picture)\b/i,
   /\bgraph shown\b/i,
   /\bgiven graph\b/i,
@@ -40,6 +43,19 @@ const TIER_A = [
 // "use the curve" needs inline data to be answerable (r2-studio F8): a `|` table or a list of 3+ numbers
 const CURVE = /\b(?:use|from|study|read|on|in) the (?:curve|graph|table|chart|plot)\b/i;
 const INLINE_DATA = /\||\d[\d.]*\s*[,;]\s*\d[\d.]*\s*[,;]\s*\d/;
+// bd-ml33lr.2: "the circuit" / "the table" the paper prints in words (prod 22 Nov-22 Dec: clears N20 on 15 of 17 failed papers)
+const CIRCUIT_REF = /\b(?:in|from|using|on) the circuit\b/i;
+const CIRCUIT_TEXT = new RegExp([
+  '\\b(?:in series|in parallel|connect(?:s|ed)?|join(?:s|ed)?)\\b[^.?!]*\\b(?:resistors?|battery|cell|supply|lamps?|bulbs?|load|thermistor|LDR|wire)\\b',
+  '\\b(?:battery|cell|supply)\\b[^.?!]*\\d\\s*(?:V|volts?)\\b',
+].join('|'), 'i');
+const TABLE_REF = /\b(?:use|from|study|read|on|in) the table\b/i;
+const TABLE_TEXT = [
+  INLINE_DATA,
+  /(?:[^;\n]*\d[^;\n]*;){2}[^;\n]*\d/, // a; b; c with a number in each
+  /(?:^[^\n:]{1,40}:[^\n]+(?:\n|$)){3}/m, // three "Name: facts" lines
+];
+const printed = (re, ctx) => (Array.isArray(re) ? re.some((r) => r.test(ctx)) : re.test(ctx));
 const TIER_B = [/\b(?:figure|diagram|picture|graph|map|circuit|image|chart|sketch|flowchart)s?\b/i, ub(NOUN)];
 const TASK = /\b(?:draw|sketch|construct|plot|make|describe|explain|define|state|write|name)\b/i;
 const GRAPHY = /\b(?:graph|curve|chart|plot)\b/i;
@@ -50,11 +66,15 @@ const drawnFromData = (node, own) => {
 };
 const KEYS = ['image', 'image_description', 'picture', 'diagram', 'figure'];
 
-function firstHit(text) {
+function firstHit(text, ctx = text) {
   let best = null;
   const consider = (m) => { if (m && (best === null || m.index < best.index)) best = m; };
   TIER_A.forEach((re) => consider(re.exec(text)));
-  if (!INLINE_DATA.test(text)) consider(CURVE.exec(text));
+  if (!printed(CIRCUIT_TEXT, ctx)) consider(CIRCUIT_REF.exec(text));
+  if (!INLINE_DATA.test(text)) {
+    consider([...text.matchAll(new RegExp(CURVE.source, 'gi'))]
+      .find((c) => !(TABLE_REF.test(c[0]) && printed(TABLE_TEXT, ctx))));
+  }
   return best;
 }
 
@@ -74,8 +94,9 @@ function checkNode(node) {
   };
   const fields = childFields(node, { inherit: false });
   const own = fields.map((f) => f.text).join('\n');
+  const ctx = `${own}\n${str(node.stimulusText)}`;
   fields.forEach(({ field, text }) => {
-    const a = firstHit(text);
+    const a = firstHit(text, ctx);
     if (a) {
       const task = taskBefore(text, a.index);
       if (!task && GRAPHY.test(a[0]) && drawnFromData(node, own)) add('GRAPH_FROM_DATA', false, field, text, a.index);

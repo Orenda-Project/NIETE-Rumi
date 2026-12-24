@@ -14,4 +14,5 @@ module.exports = Object.freeze([
   ['quiz-join', 'quiz-join.routes', 'createQuizJoinRouter'],   // a child joins on their own: /quiz/join/:token (quiz_student_join, decided by the bot)
   ['quiz-teacher', 'quiz-teacher.routes', 'createQuizTeacherRouter'], // the teacher home: /quiz/teacher/:token(/send|/stories), /api/th/* (quiz_teacher_home)
   ['sa-game', 'sa-game.routes', 'createSaGameRouter'],       // the Big Test: /sa-game/:token, /sa-game/a|b/* (sa_game, decided by the bot)
+  ['wrapped-public', 'wrapped-public.routes', 'createWrappedPublicRouter'], // a teacher's shared Wrapped card: /w/:token(/try) (portal_wrapped_public, off)
 ].map(Object.freeze));

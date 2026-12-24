@@ -268,3 +268,59 @@ describe('GET /api/portal/training/modules — has_pdf flag', () => {
     expect(byId[43].has_video).toBe(false);
   });
 });
+
+describe('a video module with a PDF handout (switch training_pdf_handouts)', () => {
+  const VIDEO = `${R2_HOST}/mock-bucket/training/TALEEMABAD/42/v.mp4`;
+  const HANDOUT = `${R2_HOST}/mock-bucket/training/TALEEMABAD/42/h.pdf`;
+  const GB_USER = 'gb-teacher';
+  const ICT_USER = 'ict-teacher';
+
+  function seedHandout(mode) {
+    seedModule({ video_url: VIDEO, audio_url: null, source_media_url: HANDOUT });
+    tableStates.app_settings = { rows: mode === undefined ? [] : [{ key: 'training_pdf_handouts', value: mode }] , filterCols: ['key'] };
+    tableStates.users = { rows: [
+      { id: GB_USER, region: 'Gilgit-Baltistan', source: null },
+      { id: ICT_USER, region: 'Sihala', source: null },
+    ], filterCols: ['id'] };
+    tableStates.region_features = { rows: [
+      { region: 'sihala', organization: 'niete', display_name: 'Sihala', is_active: true, sort_order: 1 },
+      { region: 'gilgit-baltistan', organization: 'moawin', display_name: 'Gilgit-Baltistan', is_active: true, sort_order: 9 },
+    ] };
+    process.env.FLAG_CACHE_TTL_MS = '0';
+  }
+
+  it('shows no handout while the switch is off (no row): the page is exactly what it was', async () => {
+    seedHandout(undefined);
+    const { payload } = await invoke({ userId: GB_USER, params: { id: '42' } });
+    expect(payload.module.video_url).toBe(`presigned:${VIDEO}`);
+    expect(payload.module.pdf_url).toBeNull();
+  });
+
+  it("'gb': a GB teacher gets the presigned handout, an ICT teacher does not", async () => {
+    seedHandout('gb');
+    let r = await invoke({ userId: GB_USER, params: { id: '42' } });
+    expect(r.payload.module.pdf_url).toBe(`presigned:${HANDOUT}`);
+    r = await invoke({ userId: ICT_USER, params: { id: '42' } });
+    expect(r.payload.module.pdf_url).toBeNull();
+    expect(r.payload.module.video_url).toBe(`presigned:${VIDEO}`);
+  });
+
+  it("'all': an ICT teacher gets it too", async () => {
+    seedHandout('all');
+    const { payload } = await invoke({ userId: ICT_USER, params: { id: '42' } });
+    expect(payload.module.pdf_url).toBe(`presigned:${HANDOUT}`);
+  });
+
+  it('the module list badges has_pdf by the same rule, and a PDF-only module keeps its badge', async () => {
+    seedHandout('gb');
+    tableStates.training_modules = { rows: [
+      { id: 42, course_id: 7, title: 'Video', order_index: 0, duration_seconds: 60, video_url: VIDEO, audio_url: null, source_media_url: HANDOUT, is_active: true },
+      { id: 43, course_id: 7, title: 'Doc', order_index: 1, duration_seconds: 0, video_url: null, audio_url: null, source_media_url: `${R2_HOST}/mock-bucket/d.pdf`, is_active: true },
+    ] };
+    const q = { query: { course_id: '7' } };
+    let r = await invoke({ userId: GB_USER, params: q, routePath: '/training/modules' });
+    expect(r.payload.modules.map((m) => m.has_pdf)).toEqual([true, true]);
+    r = await invoke({ userId: ICT_USER, params: q, routePath: '/training/modules' });
+    expect(r.payload.modules.map((m) => m.has_pdf)).toEqual([false, true]);
+  });
+});
