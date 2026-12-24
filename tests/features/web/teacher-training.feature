@@ -57,7 +57,9 @@ Feature: Teacher training
     When her name is corrected again and she opens it again
     Then the certificate takes the newer name and "Aysha Khan" is still the name kept on file
 
-  @TT06 @unit-only
+  # TT06 and TT07 are driven on the web lane (.claude/qa/web/flows/teacher-training-weak-signal.cjs): the browser loses the
+  # reply, then the line. Unit: portal/src/portal/newui/training/quizSend.test.ts
+  @TT06
   Scenario: Teacher app v2: on a weak signal a quick-check answer is sent again, and "Not sent" comes within a minute
     Given demo teacher 03000000911 is taking a module quick check on a connection that drops
     When she picks an answer and taps Check and the first send gets no reply within 20 seconds
@@ -67,10 +69,10 @@ Feature: Teacher training
 
   # TT07: a quick check marked on the phone (switch training_quiz_phone_marking, OFF until switched on). Start then
   # sends each question's key; Check marks at once and the answer is saved on the server in the background, in
-  # order, kept on the phone until it is; the server marks it again and its verdict stands. @unit-only: the demo
-  # stack cannot drop the signal. Unit: portal/src/portal/newui/training/TrainingQuiz.test.tsx ("marked on the
-  # phone"), portal/src/portal/newui/training/quickCheckMarking.test.ts, tests/training/portal-quiz-phone-marking.test.js
-  @TT07 @unit-only
+  # order, kept on the phone until it is; the server marks it again and its verdict stands.
+  # Unit: portal/src/portal/newui/training/TrainingQuiz.test.tsx ("marked on the phone"),
+  # portal/src/portal/newui/training/quickCheckMarking.test.ts, tests/training/portal-quiz-phone-marking.test.js
+  @TT07
   Scenario: Teacher app v2: with phone marking on, a quick check is marked at once and finishes when the signal returns
     Given training_quiz_phone_marking is on for demo teacher 03000000911
     And she is taking a module quick check on a connection that drops
@@ -84,15 +86,18 @@ Feature: Teacher training
   # TT08 (queue #203, 17 Dec 2026): GB teachers on weak signal get a part's ideas as a few no-sound cards (~0.4 MB) before
   # the video. Behind app_settings.training_flashcards, which names regions, teachers and modules and fails closed; an ICT
   # teacher's part page is unchanged. Covers TrainingFlashcards.tsx, TrainingPart.tsx, PartPage.tsx and the module route.
-  # @unit-only: the demo stack has no GB teacher and no flashcards row. Unit: tests/training/portal-module-flashcards.test.js,
+  # Driven on the web lane (.claude/qa/web/flows/teacher-training-flashcards.cjs): the run's own database gets the row and
+  # makes the demo teacher a GB teacher, then puts both back. Unit: tests/training/portal-module-flashcards.test.js,
   # tests/dashboard/training-flashcards.test.js, portal/src/portal/components/TrainingFlashcards.test.tsx
-  @TT08 @unit-only
+  @TT08
   Scenario: A GB teacher sees a part's flashcards first and the video only on request; an ICT teacher's part is unchanged
-    Given app_settings.training_flashcards names region GB and module 16
+    Given app_settings.training_flashcards names region GB, module 16 and the part after it
     And a GB teacher is signed in
     When she opens part 16
     Then she sees its cards first, one at a time, with "1 / 8" and previous and next buttons
     And the video waits behind "Watch the full video" (uses more data)
     And the quick check still decides whether the part is done
+    When she has passed it, goes to the last card, opens the video and taps Up next
+    Then the next part starts on its own first card, with its video closed
     When an ICT teacher opens part 16
     Then the page is exactly as it was without the switch

@@ -706,6 +706,10 @@ EXTRA['coach-portal'].append(('../flows/coach-needs-you.cjs', []))
 EXTRA['teacher-home'].append(('../flows/teacher-home-wrapped.cjs', []))
 # bd-kbo9h0.31.41.7 — TT05 (PR #6915, a corrected name reaches issued certificates). Gherkin by hand in the spec.
 EXTRA.setdefault('teacher-training', []).append(('../flows/teacher-training-cert-name.cjs', []))
+# Queue #203 — TT08 (a GB teacher's no-sound cards; every part starts on its own first card). Gherkin by hand in the spec.
+EXTRA['teacher-training'].append(('../flows/teacher-training-flashcards.cjs', []))
+# TT06, TT07 (a quick check on a connection that drops; the browser loses the reply, then the line). Gherkin by hand in the spec.
+EXTRA['teacher-training'].append(('../flows/teacher-training-weak-signal.cjs', []))
 # bd-kbo9h0.31.41.1 — CPB06 (queue #477): the same debrief recording sent twice. Gherkin by hand in the spec.
 EXTRA['coach-portal'].append(('../flows/coach-debrief-repeat.cjs', []))
 # bd-kbo9h0.31.41.4 — CPV01–CPV03 (queue #490, TDE visit recommendations). Gherkin by hand in the spec.
