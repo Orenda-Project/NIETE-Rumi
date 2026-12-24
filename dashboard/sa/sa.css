@@ -980,3 +980,23 @@ button{font:inherit;color:inherit}
    page draws End this section in both): the language is switched before the task. */
 .sae.is-embed .sae-screen.sae-pick>.sae-top>.sae-r8-lang{display:none}
 /* end round 28, A12 */
+/* Round 30 (r30_sum_columns, bd-ht30g3; coach feedback 9 Dec): a + − × sum written top to bottom, as the textbook sets
+   it out. The numbers right-aligned in one column (tabular digits, so tens sit over tens), the sign in its own column
+   beside the last number, a rule across both, and the answer under the rule: the blank on a spoken sum, the keypad's
+   box on a typed one (its digits right-aligned too, under the units). The spoken sum's blank is drawn as the same
+   dashed box (its "___" stays in the text, hidden: in the card's font the underscores fall far below the rule). */
+.sae-colsum{display:inline-grid;grid-template-columns:auto auto;column-gap:.3em;align-items:center;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;line-height:1.08;letter-spacing:.04em;text-align:right;white-space:nowrap}
+.sae-colsum-row{display:contents}
+.sae-colsum-op{text-align:left;min-width:.6em}
+.sae-colsum-n{text-align:right}
+.sae-colsum-rule{grid-column:1/-1;height:0;border-top:.07em solid currentColor;margin:.2em 0 .14em}
+.sae-colsum-ans{grid-column:1/-1;justify-self:stretch;display:flex;justify-content:flex-end;align-items:center;line-height:1}
+.sae-colsum .sae-sum-blank{display:block;flex:1 1 auto;min-width:0;height:1.1em;line-height:1;overflow:hidden;color:transparent;border:.05em dashed var(--sae-line);border-radius:.15em}
+.sae-onecell .sae-colsum{display:grid;font-size:.78em}
+.sae-sumcol{display:flex;justify-content:center;margin:0;font-size:46px;font-weight:800;font-family:var(--sae-f)}
+.sae.is-r8-layout .sae-sumcol{font-weight:400}
+.sae-sumcol .sae-typed{flex:1 1 auto;place-items:center end;min-width:0;min-height:1.25em;padding:0 .12em;font-size:1em;border-radius:12px}
+.is-r8-digits .sae-sumcol .sae-typed{border-style:dashed}
+/* a short phone (360x640): the column takes no more height than today's one-line sum, so the keypad stays on screen */
+@media (max-height:700px){.sae-sumcol{font-size:32px}.sae-sumcol .sae-colsum{line-height:1}.sae-sumcol .sae-colsum-rule{margin:.14em 0 .1em}.sae-sumcol .sae-typed{min-height:1.15em}}
+/* end round 30 */
