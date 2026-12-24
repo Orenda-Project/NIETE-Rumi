@@ -2,3 +2,4 @@
 {"ts":"2026-12-24T03:17:26Z","hook":"post-commit","event":"skip","switch":"cherry-pick","detail":"","sha":"5bebb2983e8a","branch":"bd-go6gz-staging","user":"Amena Ahmed"}
 {"ts":"2026-12-24T03:17:27Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.14.0","sha":"5bebb2983e8a","branch":"bd-go6gz-staging","user":"Amena Ahmed"}
 {"ts":"2026-12-24T03:17:27Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.14.0","sha":"5bebb2983e8a","branch":"bd-go6gz-staging","user":"Amena Ahmed"}
+{"ts":"2026-12-24T03:18:22Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-go6gz-staging: coaching spec: NOT UPDATED e2e: missing (the author's hooks ran on these commits but never set up a run for coaching)","sha":"5bebb2983e8a","branch":"bd-go6gz-staging","user":"Amena Ahmed"}
