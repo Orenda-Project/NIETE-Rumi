@@ -160,8 +160,13 @@ const curriculumArgs = (curriculum) => (curriculum && curriculum !== 'ict' ? [{ 
  * rendered "🔒 Locked" and started anyway when tapped. On a throw we send 5xx
  * with no `ok` field at all, so a caller cannot mistake failure for permission.
  */
+const TRAINING_SLOW_MS = 2_000;
+
 function trainingRoute(name, handler) {
   return async (req, res) => {
+    // q586 — the portal gives up at 10 s; a slow handler here must say so, or a slow bot
+    // cannot be told apart from a request that never arrived.
+    const started = Date.now();
     try {
       const Training = require('./teacher-training-endpoint');
       return await handler(Training, req, res);
@@ -170,6 +175,11 @@ function trainingRoute(name, handler) {
       res.status(500).json({ success: false, error: 'Training lookup failed' });
       logError('Internal training API failed', { route: name, error: error?.message });
       return undefined;
+    } finally {
+      const ms = Date.now() - started;
+      if (ms >= TRAINING_SLOW_MS) {
+        try { logToFile('Internal training API slow', { route: name, ms }); } catch (_) { /* never breaks a reply */ }
+      }
     }
   };
 }
