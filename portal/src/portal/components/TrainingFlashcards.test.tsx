@@ -111,7 +111,7 @@ describe("PartPage (teacher app v2)", () => {
     const donePart = (id: string, title: string, over: Record<string, unknown>) => ({
       module: { ...DETAIL_M4, id, title, completed_at: "2026-10-02T10:00:00Z", ...over },
     });
-    // A course with no unit locks (NIETE): the parts after this one are open, so Up next has somewhere to go.
+    // The parts after this one are open here, so Up next has somewhere to go (which part is open is the server's rule).
     const open = (parts: Record<string, unknown>) => {
       http.get.mockImplementation(trainingGet({
         "/training/modules": { modules: MODULES_C3.map((m) => ({ ...m, lock: null })), exam: null, readings: null },

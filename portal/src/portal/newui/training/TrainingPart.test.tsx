@@ -194,7 +194,7 @@ describe("flashcards", () => {
     vi.mocked(api.get).mockImplementation(routes({
       "/training/module/m-4": { module: { ...DETAIL_M4, completed_at: "2026-10-02T10:00:00Z", flashcards: CARDS } },
       "/training/module/m-5": { module: { ...DETAIL_M4, id: "m-5", title: "Checking work", order_index: 4, flashcards: NEXT } },
-      // A course with no unit locks (NIETE): the part after this one is open.
+      // The part after this one is open here, so Up next has somewhere to go (which part is open is the server's rule).
       "/training/modules": { modules: MODULES_C3.map((m) => ({ ...m, lock: null })), exam: null, readings: null },
     }) as never);
     renderAt(PART);
