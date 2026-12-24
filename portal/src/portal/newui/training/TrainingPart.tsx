@@ -121,7 +121,7 @@ export default function TrainingPart() {
             {notSaved ? <Chip tone="error" icon={CircleAlert}>{TRAINING_COPY.notSaved}</Chip> : null}
           </div>
 
-          <TrainingFlashcards cards={d.flashcards}>
+          <TrainingFlashcards partId={d.id} cards={d.flashcards}>
             {d.video_url ? (
               <TrainingVideo src={d.video_url} hls={d.video_hls} fallback360={d.video_360p} className="aspect-video w-full rounded-2xl bg-nu-ink" testId="training-video" />
             ) : null}

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, fireEvent, render, screen, configure } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, configure } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import i18n from "i18next";
-import { DETAIL_M4, trainingGet } from "../../test/trainingFixtures";
+import { DETAIL_M4, MODULES_C3, trainingGet } from "../../test/trainingFixtures";
 
 /**
  * Queue #203 — the no-sound flashcard deck on a training part (GB pilot).
@@ -41,14 +41,14 @@ beforeEach(async () => {
 
 describe("TrainingFlashcards", () => {
   it("no cards: renders only its children", () => {
-    render(<TrainingFlashcards cards={undefined}><video data-testid="v" /></TrainingFlashcards>);
+    render(<TrainingFlashcards partId="m-4" cards={undefined}><video data-testid="v" /></TrainingFlashcards>);
     expect(screen.getByTestId("v")).toBeInTheDocument();
     expect(screen.queryByTestId("training-flashcards")).not.toBeInTheDocument();
     expect(screen.queryByTestId("training-flashcards-watch-video")).not.toBeInTheDocument();
   });
 
   it("cards first, alt text, lazy after card 1", () => {
-    render(<TrainingFlashcards cards={CARDS} />);
+    render(<TrainingFlashcards partId="m-4" cards={CARDS} />);
     const imgs = screen.getAllByTestId("training-flashcard");
     expect(imgs.map((i) => i.getAttribute("loading"))).toEqual(["eager", "lazy", "lazy"]);
     expect(imgs[0]).toHaveAttribute("alt", "Solve Basic Operations");
@@ -57,7 +57,7 @@ describe("TrainingFlashcards", () => {
   });
 
   it("‹ › move and announce the position; ends are disabled", () => {
-    render(<TrainingFlashcards cards={CARDS} />);
+    render(<TrainingFlashcards partId="m-4" cards={CARDS} />);
     const pos = screen.getByTestId("training-flashcards-position");
     expect(pos).toHaveTextContent("1 / 3");
     expect(pos).toHaveAttribute("aria-live", "polite");
@@ -71,7 +71,7 @@ describe("TrainingFlashcards", () => {
   });
 
   it("the video waits behind one button", () => {
-    render(<TrainingFlashcards cards={CARDS}><video data-testid="v" /></TrainingFlashcards>);
+    render(<TrainingFlashcards partId="m-4" cards={CARDS}><video data-testid="v" /></TrainingFlashcards>);
     expect(screen.queryByTestId("v")).not.toBeInTheDocument();
     const btn = screen.getByTestId("training-flashcards-watch-video");
     expect(btn).toHaveTextContent("Watch the full video");
@@ -103,5 +103,74 @@ describe("PartPage (teacher app v2)", () => {
     expect(screen.getByTestId("training-start-quiz")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("training-flashcards-watch-video"));
     expect(screen.getByTestId("training-video")).toBeInTheDocument();
+  });
+
+  // The page stays mounted from one part to the next: neither her place nor the opened video may follow her there.
+  describe("going straight on with Up next", () => {
+    const deck = (m: string, n: number) => Array.from({ length: n }, (_, i) => ({ src: `/training-cards/${m}/0${i}.webp`, alt: `${m}-${i}` }));
+    const donePart = (id: string, title: string, over: Record<string, unknown>) => ({
+      module: { ...DETAIL_M4, id, title, completed_at: "2026-10-02T10:00:00Z", ...over },
+    });
+    // A course with no unit locks (NIETE): the parts after this one are open, so Up next has somewhere to go.
+    const open = (parts: Record<string, unknown>) => {
+      http.get.mockImplementation(trainingGet({
+        "/training/modules": { modules: MODULES_C3.map((m) => ({ ...m, lock: null })), exam: null, readings: null },
+        ...parts,
+      }) as never);
+      render(
+        <MemoryRouter initialEntries={["/portal/training/unit/m-4"]}>
+          <Routes><Route path="/portal/training/unit/:moduleId" element={<PartPage />} /></Routes>
+        </MemoryRouter>,
+      );
+    };
+    const toLastCardAndVideo = async (count: number) => {
+      const next = await screen.findByTestId("training-flashcards-next");
+      for (let i = 1; i < count; i += 1) fireEvent.click(next);
+      expect(screen.getByTestId("training-flashcards-position")).toHaveTextContent(`${count} / ${count}`);
+      fireEvent.click(screen.getByTestId("training-flashcards-watch-video"));
+      expect(screen.getByTestId("training-video")).toBeInTheDocument();
+    };
+    const upNext = async (title: string) => fireEvent.click(await screen.findByRole("link", { name: new RegExp(title) }));
+    const startsFresh = async (src: string, count: number) => {
+      await waitFor(() => expect(screen.getAllByTestId("training-flashcard")[0]).toHaveAttribute("src", src));
+      expect(screen.getByTestId("training-flashcards-position")).toHaveTextContent(`1 / ${count}`);
+      expect(screen.queryByTestId("training-video")).not.toBeInTheDocument();
+      expect(screen.getByTestId("training-flashcards-watch-video")).toBeInTheDocument();
+    };
+
+    it("the next part starts its own cards at 1, with the video closed", async () => {
+      open({
+        "/training/module/m-4": donePart("m-4", "Noise and rules", { flashcards: deck("16", 8) }),
+        "/training/module/m-5": donePart("m-5", "Checking work", { flashcards: deck("2", 6) }),
+      });
+      await toLastCardAndVideo(8);
+      await upNext("Checking work");
+      await startsFresh("/training-cards/2/00.webp", 6);
+    });
+
+    it("the same after a part that has only a video", async () => {
+      open({
+        "/training/module/m-4": donePart("m-4", "Noise and rules", { flashcards: deck("16", 8) }),
+        "/training/module/m-5": donePart("m-5", "Checking work", { video_url: "https://r2.example/checking.mp4" }),
+        "/training/module/m-6": donePart("m-6", "Group projects", { flashcards: deck("12", 6) }),
+      });
+      await toLastCardAndVideo(8);
+      await upNext("Checking work");
+      await waitFor(() => expect(screen.getByTestId("training-video")).toHaveAttribute("src", "https://r2.example/checking.mp4"));
+      expect(screen.queryByTestId("training-flashcards")).not.toBeInTheDocument();
+      await upNext("Group projects");
+      await startsFresh("/training-cards/12/00.webp", 6);
+    });
+
+    it("with no cards on either part the same player carries on, as before", async () => {
+      open({
+        "/training/module/m-4": donePart("m-4", "Noise and rules", {}),
+        "/training/module/m-5": donePart("m-5", "Checking work", { video_url: "https://r2.example/checking.mp4" }),
+      });
+      const player = await screen.findByTestId("training-video");
+      await upNext("Checking work");
+      await waitFor(() => expect(screen.getByTestId("training-video")).toHaveAttribute("src", "https://r2.example/checking.mp4"));
+      expect(screen.getByTestId("training-video")).toBe(player);
+    });
   });
 });

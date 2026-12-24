@@ -48,7 +48,7 @@ export function PartPage() {
 
       {d ? (
         <>
-          <TrainingFlashcards cards={d.flashcards}>
+          <TrainingFlashcards partId={d.id} cards={d.flashcards}>
             {d.video_url ? (
               <TrainingVideo src={d.video_url} hls={d.video_hls} fallback360={d.video_360p} ariaLabel={C.video} className="aspect-video w-full rounded-2xl bg-[#1d2025]" testId="training-video" />
             ) : null}

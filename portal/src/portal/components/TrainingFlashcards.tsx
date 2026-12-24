@@ -14,14 +14,20 @@ export type Flashcard = { src: string; alt: string };
  * check still gates the part: the cards add nothing to completion.
  *
  * Swipe (scroll-snap) or the ‹ › buttons (44 px); "n / N" is announced politely; card 1 loads at once, the rest lazily.
+ *
+ * Up next swaps the part without leaving the page, so the deck is keyed by `partId`: each part starts on its own card 1
+ * with its video closed. Only the deck is keyed: with no deck the player carries on from part to part, as before.
  */
-export function TrainingFlashcards({ cards, children }: { cards?: Flashcard[] | null; children?: ReactNode }) {
+export function TrainingFlashcards({ partId, cards, children }: { partId: string; cards?: Flashcard[] | null; children?: ReactNode }) {
+  if (!cards || !cards.length) return <>{children}</>;
+  return <Deck key={partId} cards={cards}>{children}</Deck>;
+}
+
+function Deck({ cards, children }: { cards: Flashcard[]; children?: ReactNode }) {
   const T = useCopy(TRAINING_FLASHCARDS);
   const [at, setAt] = useState(0);
   const [showVideo, setShowVideo] = useState(false);
   const track = useRef<HTMLDivElement>(null);
-
-  if (!cards || !cards.length) return <>{children}</>;
   const total = cards.length;
 
   const go = (i: number) => {
