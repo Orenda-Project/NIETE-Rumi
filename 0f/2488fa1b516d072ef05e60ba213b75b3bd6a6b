@@ -1,0 +1,2 @@
+{"ts":"2026-12-24T09:44:08Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,coaching,language spec_sync=true","sha":"0f2488fa1b51","branch":"bd-kbo9h0.34.9-93524","user":"Mah Noor"}
+{"ts":"2026-12-24T09:44:29Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan,coaching,language spec_sync=true","sha":"0f2488fa1b51","branch":"bd-kbo9h0.34.9-93524","user":"Mah Noor"}
