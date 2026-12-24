@@ -607,16 +607,16 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # With no commitment card, the standalone getCoachingMessage('sessionComplete')
     # line is still sent before scheduleTranscriptQuiz() / suggestNext().
 
-  @e2e @negative @known-fail @P3 @COA15
+  @e2e @P3 @COA15
   Scenario: The commitment-card buttons on the report are handled
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have received a coaching report with a commitment card
     When I tap "Yes" on the commitment card
     Then the bot records my commitment
-    # ⚠ ORPHAN BUG: card_yes_/later_/no_ have NO handler (card-response.service.js is
-    # never called) → prioritized_action.teacher_response never becomes 'yes' and the
-    # agency reminder can't fire. Expected to FAIL until wired.
+    And the bot answers with a short text for that choice
+    # Not behind app_settings.ab_v10_enabled: closing the v10 coaching test set it to {winner, test_id},
+    # which reads as off, and a gate on it dropped every tap (bd-go6gz).
 
   @e2e @wip @draft @P1 @COA96
   Scenario: The lesson-plan list says a photo, a PDF, or typing the plan all work
