@@ -86,13 +86,14 @@ Feature: Teacher training
   # TT08 (queue #203, 17 Dec 2026): GB teachers on weak signal get a part's ideas as a few no-sound cards (~0.4 MB) before
   # the video. Behind app_settings.training_flashcards, which names regions, teachers and modules and fails closed; an ICT
   # teacher's part page is unchanged. Covers TrainingFlashcards.tsx, TrainingPart.tsx, PartPage.tsx and the module route.
-  # Driven on the web lane (.claude/qa/web/flows/teacher-training-flashcards.cjs): the run's own database gets the row and
-  # makes the demo teacher a GB teacher, then puts both back. Unit: tests/training/portal-module-flashcards.test.js,
+  # Driven on the web lane (.claude/qa/web/flows/teacher-training-flashcards.cjs): the run's own database gets the row,
+  # makes the demo teacher a GB teacher and marks the parts before 16 passed (a level opens one part at a time), then puts
+  # all of it back. Unit: tests/training/portal-module-flashcards.test.js,
   # tests/dashboard/training-flashcards.test.js, portal/src/portal/components/TrainingFlashcards.test.tsx
   @TT08
   Scenario: A GB teacher sees a part's flashcards first and the video only on request; an ICT teacher's part is unchanged
     Given app_settings.training_flashcards names region GB, module 16 and the part after it
-    And a GB teacher is signed in
+    And a GB teacher who has passed the parts before it is signed in
     When she opens part 16
     Then she sees its cards first, one at a time, with "1 / 8" and previous and next buttons
     And the video waits behind "Watch the full video" (uses more data)

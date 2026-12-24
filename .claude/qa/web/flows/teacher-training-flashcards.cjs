@@ -5,10 +5,11 @@
 // app_settings.training_flashcards has no row anywhere until the pilot is switched on, so the run writes one in THIS
 // run's own database: region GB, the demo teacher only, part 16 with its real committed deck and every other part of
 // that course with a second real deck (so whichever part Up next opens has cards). The demo teacher is made a GB teacher
-// the way the app stores it (users.region, the registry's spelling), and part 16 is marked done as a passed quick check
-// leaves it, which is what brings Up next. The route, the region registry, the page and the pictures are the real ones.
-// Last, the same row with the teacher back in ICT: the part answers what it answers with no row at all. Everything the
-// run changed is put back.
+// the way the app stores it (users.region, the registry's spelling). A level opens one part at a time, so the parts
+// before 16 are marked passed first, and 16 itself later, as a passed quick check leaves them; that is what opens the
+// part Up next goes to. The route, the lock, the region registry, the page and the pictures are the real ones. Last, the
+// same row with the teacher back in ICT: the part answers what it answers with no row at all. Everything the run changed
+// is put back.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -20,6 +21,13 @@ const PART = '16';
 const GB_REGION = 'Gilgit-Baltistan';
 const q = (s) => (s === null || s === undefined || s === '' ? 'null' : "'" + String(s).replace(/'/g, "''") + "'");
 const lines = (out) => String(out || '').split('\n').filter(Boolean);
+
+// The parts of a level that come before `id`, in the order the server opens them (teacher-training-endpoint.js,
+// loadModulesWithProgress).
+const partsBefore = (id) => 'with t as (select c.level_id, c.order_index co, c.id ci, coalesce(m.order_index, 0) mo, m.id mi'
+  + ' from training_modules m join training_courses c on c.id = m.course_id where m.id = ' + id + ')'
+  + ' select m.id from training_modules m join training_courses c on c.id = m.course_id join t on t.level_id = c.level_id'
+  + ' where m.is_active and c.is_active and (c.order_index, c.id, coalesce(m.order_index, 0), m.id) < (t.co, t.ci, t.mo, t.mi)';
 
 // a committed deck, as the switch row lists it
 const deck = (id) => fs.readdirSync(path.join(ROOT, 'portal/public/training-cards', id)).filter((f) => f.endsWith('.webp')).sort()
@@ -68,11 +76,14 @@ module.exports = [{
     expect(first.length > 1 && second.length > 1 && first.length !== second.length, 'the committed decks 16 and 2 are missing or the same size');
     const before = lines(await ctx.sql("select value from app_settings where key = '" + KEY + "'"))[0];
     const putRowBack = () => (before ? setSetting(ctx, KEY, before.replace(/'/g, "''")) : ctx.sql("delete from app_settings where key = '" + KEY + "'"));
-    let doneRows = [];
+    const added = []; // the progress rows this run writes
+    const markPassed = async (parts) => { added.push(...lines(await ctx.sql('insert into teacher_training_progress (user_id, module_id) '
+      + 'select ' + q(teacher) + '::uuid, p.id from (' + parts + ') p on conflict do nothing returning id'))); };
     try {
       await setSetting(ctx, KEY, JSON.stringify({ regions: ['gb'], teachers: [teacher],
         modules: Object.fromEntries(course.map(([id]) => [id, id === PART ? first : second])) }));
       await ctx.sql('update users set region = ' + q(GB_REGION) + ' where id = ' + q(teacher));
+      await markPassed(partsBefore(PART));
       await asRole(page, ctx, 'teacher', 'teacherV2');
 
       // part 16: the cards first, the video only behind its button, the quick check still there
@@ -88,7 +99,7 @@ module.exports = [{
       expect(!(await part(page, PART)).module.completed_at, 'seeing the cards marked the part done');
 
       // a passed quick check brings Up next; she is on the last card with the video open when she takes it
-      doneRows = lines(await ctx.sql('insert into teacher_training_progress (user_id, module_id) values (' + q(teacher) + ', ' + PART + ') on conflict do nothing returning id'));
+      await markPassed('select ' + PART + '::bigint id');
       await visit(page, ctx, url);
       await page.waitForSelector(at('training-flashcards-next'), { timeout: 15000 });
       for (let i = 2; i <= first.length; i++) { await page.click(at('training-flashcards-next')); await position(page, i + ' / ' + first.length); }
@@ -97,7 +108,7 @@ module.exports = [{
       await page.waitForSelector(at('training-video'), { state: 'attached', timeout: 10000 });
 
       // Up next: the page stays, the part changes; her place and the open video must not come along
-      const nextLink = page.locator('main a[href*="/training/unit/"], a[href*="/training/unit/"]:not([href$="/quiz"])').filter({ hasNotText: here[1] }).last();
+      const nextLink = page.locator('a[href*="/training/unit/"]:not([href$="/quiz"])').last();
       const nextId = ((await nextLink.getAttribute('href')) || '').split('/').pop();
       expect(course.some(([id]) => id === nextId && id !== PART), 'Up next does not open another part of the course: ' + nextId);
       await nextLink.click();
@@ -121,7 +132,7 @@ module.exports = [{
     } finally {
       await putRowBack().catch(() => {});
       await ctx.sql('update users set region = ' + q(region) + ' where id = ' + q(teacher)).catch(() => {});
-      for (const id of doneRows) await ctx.sql('delete from teacher_training_progress where id = ' + q(id)).catch(() => {});
+      if (added.length) await ctx.sql('delete from teacher_training_progress where id in (' + added.map(q).join(', ') + ')').catch(() => {});
     }
   },
 }];
