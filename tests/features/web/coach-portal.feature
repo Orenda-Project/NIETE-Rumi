@@ -300,3 +300,57 @@ Feature: Coach app
     When the coach opens Home
     Then there is no "Visits recommended" section
     And her teacher lists come back in their usual order, with no recommendation
+
+  # PR #7026 — principals on the coach's screens. Two app_settings region lists, both off by default:
+  # principals_visible_regions adds the School card's "Observations by principals" list and moves no count;
+  # coach_card_principals_teach_regions counts a principal as a teacher, on the School card and now on My schools and Home
+  # too. Written by hand; the web driver has no code for these yet (@draft). The rules are unit-tested
+  # (tests/portal/coach-school-card-service, bd-o15qnr-coach-v2-service; coach/card/principalsTeach.test.tsx).
+  @CPP01 @draft
+  Scenario: Coach app v2 with the School card on: a school in a listed region shows the observations its principal made, finished and not finished
+    Given the teacher app v2 is off and the coach app v2 is on
+    And the School card is on
+    And principals_visible_regions lists the region of a school of demo coach 03000000901
+    And that school's principal has made one finished and one unfinished observation of its teachers this month
+    And demo coach 03000000901 is signed in
+    When she opens that school and taps "This month"
+    Then "Observations by principals" says "1 finished · 1 not finished"
+    And each row names the teacher observed, the principal who observed and the day, and shows no score
+    When she taps the row marked "Finished"
+    Then that observation's report opens in the coach's view
+    And the row marked "Not finished" opens nothing
+    And no page error or 5xx happened
+
+  @CPP02 @draft
+  Scenario: Coach app v2 with the School card on: a listed school with no observations by its principal says so
+    Given the teacher app v2 is off and the coach app v2 is on
+    And the School card is on
+    And principals_visible_regions lists the region of a school of demo coach 03000000901
+    And that school's principal has made no observation this week
+    And demo coach 03000000901 is signed in
+    When she opens that school for This week
+    Then "Observations by principals" says "No observations by principals this week"
+
+  @CPP03 @draft
+  Scenario: Coach app v2 with the School card on: with principals_visible_regions off, the School card has no Observations by principals
+    Given the teacher app v2 is off and the coach app v2 is on
+    And the School card is on
+    And principals_visible_regions is not set
+    And the principal of a school of demo coach 03000000901 has made a finished observation this week
+    And demo coach 03000000901 is signed in
+    When she opens that school
+    Then there is no "Observations by principals" section
+    And the rest of the School card is as before
+
+  @CPP04 @draft
+  Scenario: Coach app v2: where principals teach, My schools and Home count the principal as a teacher, as the School card does
+    Given the teacher app v2 is off and the coach app v2 is on
+    And the School card is on
+    And demo coach 03000000901 has a school with 3 teachers and 1 principal
+    And coach_card_principals_teach_regions lists that school's region
+    And demo coach 03000000901 is signed in
+    When she opens /portal/coach/people
+    Then that school says 4 teachers
+    And the Teachers tab's number and the Home teacher count include the principal
+    When coach_card_principals_teach_regions is not set and she opens /portal/coach/people again
+    Then that school says 3 teachers, and the principal is still listed on the Teachers tab
