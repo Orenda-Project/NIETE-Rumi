@@ -731,7 +731,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # With no commitment card, the standalone getCoachingMessage('sessionComplete')
     # line is still sent before scheduleTranscriptQuiz() / suggestNext().
 
-  @e2e @negative @known-fail @P3 @COA15
+  @e2e @P3 @COA15
   Scenario: The commitment-card buttons on the report are handled
     # Verified on mock (2026-12-01, run 20261201-063222-6143e87-mock, commit 6143e87) — promoted by promote-auto
     Given the NIETE bot chat is open
@@ -739,11 +739,10 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     When I tap "Yes" on the commitment card
     Then the bot records my commitment
     And my tap gets a ✅ reaction and no text acknowledgement
-    # ⚠ ORPHAN BUG on main: card_yes_/later_/no_ have NO handler there. Sandbox wires
-    # them (card-response.service handleCardButton). UPDATED 2026-10-01 (Meta bill cut
-    # N2-C11): the acknowledgement is a free ✅ reaction on the tap; the coachingCardAck*
-    # text goes only when no wamid is available or the reaction cannot go out.
-    # UPDATED 2026-10-02 (FX6): "Maybe later" → 👌 and "Not for me" → 🙏 (COA76) — never ✅.
+    # The answer is a free ✅ reaction on the tap (👌 later, 🙏 no); the coachingCardAck* text goes
+    # only when no wamid is available or the reaction cannot go out.
+    # Not behind app_settings.ab_v10_enabled: closing the v10 coaching test set it to {winner, test_id},
+    # which reads as off, and a gate on it dropped every tap (bd-go6gz).
 
   # ADDED 2026-10-02 (FX6, bd-w2daa.28): a ✅ on "Not for me" read as "agreed" (e2e run 4). Each answer has its
   # own reaction. "Maybe later" schedules nothing (only a "yes" is read back), so 👌 loses no promise.
