@@ -250,8 +250,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # gpt-5.6-luna stays inside its run-to-run noise. @content-driven: which move a photo credits depends on the lesson;
     # assert the contract (a "[photo N]" citation on a credited move), never a specific move or score.
 
-  @e2e @wip @draft @P1 @COA21
+  @e2e @P1 @COA21
   Scenario: The same recording sent twice returns the report already made, not a second score
+    # Verified on mock (2026-12-24, run stg-b7-coaching-1501, commit 0f2488f) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have already received a coaching report for a classroom recording
     When I upload that exact same recording file again
@@ -272,8 +273,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # so resending it as 'classroom-observation.pdf' shipped PNG bytes labelled as
     # a PDF and no reader would open it — FEAT-098 again.
 
-  @e2e @wip @draft @P2 @COA22
+  @e2e @P2 @COA22
   Scenario: The same recording sent again weeks later still returns the report already made
+    # Verified on mock (2026-12-24, run stg-b7-coaching-1501, commit 0f2488f) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I received a coaching report for a classroom recording more than 7 days ago
     When I upload that exact same recording file again
@@ -283,8 +285,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # bd-hr97y — findRecentDuplicateSession has no created_at cutoff: a recording
     # is analysed once, ever, like the two /observe checks (HITL row 185).
 
-  @e2e @wip @draft @P2 @COA23
+  @e2e @P2 @COA23
   Scenario: A recording the bot has not scored before is still analysed normally
+    # Verified on mock (2026-12-24, run stg-b7-coaching-1501, commit 0f2488f) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I have already received a coaching report for a classroom recording
     When I upload a different classroom recording
@@ -305,8 +308,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # coaching-inflight-guard.js shouldDeferNewClassroomAudio (bd-2376) →
     # coaching_stillAnalysing ack. Stuck >30min or terminal → a new session is allowed.
 
-  @e2e @wip @draft @edge @P2 @COA10
+  @e2e @edge @P2 @COA10
   Scenario: A slash command during the reflective step ends the session
+    # Verified on mock (2026-12-24, run stg-b7-coaching-1501, commit 0f2488f) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I am at the coaching reflective step
     When I send any slash command (e.g. "/menu")
@@ -366,8 +370,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # coaching-session.service.js handleConfirmation:110 — cancel → status cancelled,
     # localized exitedNoAudio. (Counterpart to the "Yes, Analyze" pipeline scenario.)
 
-  @e2e @wip @draft @negative @P1 @COA24
+  @e2e @negative @P1 @COA24
   Scenario: A button left behind by a cancelled coaching session is refused on every tap
+    # Verified on mock (2026-12-24, run stg-b7-coaching-1501, commit 0f2488f) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I declined analysis, so my coaching session is cancelled
     And the earlier "Yes" photo prompt, "Continue" and "Get Report Now" buttons are still visible in the chat
@@ -521,8 +526,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # excluded the same way (reason instruction_text). Eval 9 found a teacher's upload that was a screenshot of an
     # earlier coaching report; the Eval 10 v2 prompt classified that image not_a_classroom_photo.
 
-  @e2e @wip @draft @negative @P1 @COA29
+  @e2e @negative @P1 @COA29
   Scenario: A grader answer that comes back empty is re-graded the same way, not on a more generous setting
+    # Verified on mock (2026-12-24, run stg-b7-coaching-1501, commit 0f2488f) — promoted by promote-auto
     Given the NIETE bot chat is open
     And I link a lesson plan to my classroom recording
     When the grader's first answer comes back empty and the second one succeeds
@@ -618,8 +624,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # Not behind app_settings.ab_v10_enabled: closing the v10 coaching test set it to {winner, test_id},
     # which reads as off, and a gate on it dropped every tap (bd-go6gz).
 
-  @e2e @wip @draft @P1 @COA96
+  @e2e @P1 @COA96
   Scenario: The lesson-plan list says a photo, a PDF, or typing the plan all work
+    # Verified on mock (2026-12-24, run stg-b7-coaching-1501, commit 0f2488f) — promoted by promote-auto
     Given the NIETE bot chat is open
     And an observation I started is waiting at the lesson-plan step with the teacher's recent lesson plans listed
     When I open the list
@@ -1020,8 +1027,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then I get one message telling me to use the NIETE app, with the NIETE Play Store link
     And the bot does not ask me to record my lesson
 
-  @e2e @P1 @COA142
+  @e2e @wip @draft @P1 @COA142
   Scenario: Photos sent together in one go are all kept, and the one prompt counts them all
+    # PARKED on staging 2026-12-24 (bd-kbo9h0.34.9): FAIL on the mock lane at 0f2488f (run stg-b7-coaching-1501) — one photo kept, no prompt. Live on sandbox.
     Given the NIETE bot chat is open
     And the coaching pipeline is waiting for my classroom photos
     When I pick 2 photos in the gallery and send them together
@@ -1278,8 +1286,9 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # Queue #472: the lock only runs for focusForAnalysis().sinceSource === 'tde'; the control golden is
     # tests/teacher-development/fixtures/focus-isolation-hero.golden.json.
 
-  @e2e @data @P2 @COA149
+  @e2e @wip @draft @data @P2 @COA149
   Scenario: The coach's prompts are stored as exact, unchangeable versions, and only a person can put one live
+    # PARKED on staging 2026-12-24 (bd-kbo9h0.34.9): the mock-lane run at 0f2488f (run stg-b7-coaching-1501) could not load 'dotenv' for the seed script. Live on sandbox.
     Given the prompt store is empty
     When the operator seeds it from the code
     Then each prompt is saved as a version that is word for word the code's, and is labelled production
