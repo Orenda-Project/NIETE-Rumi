@@ -1,1 +1,2 @@
 {"ts":"2026-12-23T07:27:03Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.15.1 in: select_e2e.py spec_sync.py validate_specs.py","sha":"23ba45685788","branch":"bd-kbo9h0.34.6-dec22","user":"Mah Noor"}
+{"ts":"2026-12-24T05:08:19Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.15.1","sha":"23ba45685788","branch":"bd-kbo9h0.34.6-dec22","user":"Mah Noor"}
