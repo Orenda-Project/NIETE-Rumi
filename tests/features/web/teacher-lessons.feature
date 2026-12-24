@@ -25,8 +25,9 @@ Feature: Teacher lesson plans
   # are not page-health rows, so gen_page_features.py cannot express them and the web driver has no code for them yet
   # (@draft). Re-running the generator rewrites this file — carry this block over when it does.
 
-  @FLN01 @draft @config-gated
+  @FLN01 @config-gated
   Scenario: FLN switch on: the New lesson plan page shows the FLN band; switch off: the page is unchanged
+    # Verified on web (2026-12-08, run 20261208-051329-ceda0e7-mock-web, commit ceda0e7) — promoted by promote-auto
     Given the teacher app v2 is on and the coach app v2 is off
     And portal_fln_lessons is true
     And the demo teacher is signed in
@@ -38,8 +39,9 @@ Feature: Teacher lesson plans
     Then no FLN band is shown and the page is the same as before the FLN release
     And the catalogue answers 404; /me says lessons:false
 
-  @FLN02 @draft @config-gated
+  @FLN02 @config-gated
   Scenario: A signed-in teacher opens an FLN plan from a deep link
+    # Verified on web (2026-12-08, run 20261208-051329-ceda0e7-mock-web, commit ceda0e7) — promoted by promote-auto
     Given the teacher app v2 is on and the coach app v2 is off
     And portal_fln_lessons is true
     And the demo teacher is signed in
@@ -60,8 +62,9 @@ Feature: Teacher lesson plans
     When they tap the second sound again
     Then it plays again from the start, and still only one sound plays
 
-  @FLN07 @draft @config-gated
+  @FLN07 @config-gated
   Scenario: The plan opens with every section closed; a tap opens one in place
+    # Verified on web (2026-12-08, run 20261208-051329-ceda0e7-mock-web, commit ceda0e7) — promoted by promote-auto
     Given portal_fln_lessons is true
     And the demo teacher is signed in
     When they open the plan page of a Reading Hour English grade 1 plan
@@ -77,8 +80,9 @@ Feature: Teacher lesson plans
   # Grade 5". Covers portal/src/portal/fln/FlnBandBody.tsx, FlnRoutes.tsx and the catalogue route's 400 above grade 5.
   # Since FLN09 (bd-4tsjcr) a teacher who teaches only Grades 6–12 sees no band, so the Grade 1 landing is shown
   # here with a teacher who has no classes.
-  @FLN08 @draft @config-gated
+  @FLN08 @config-gated
   Scenario: The FLN band offers Grades 1–5 only, and a teacher with no classes lands on Grade 1
+    # Verified on web (2026-12-08, run 20261208-051329-ceda0e7-mock-web, commit ceda0e7) — promoted by promote-auto
     Given portal_fln_lessons is true
     And the demo teacher is signed in and has no classes
     When they open /portal/teacher/lessons/new
@@ -95,8 +99,9 @@ Feature: Teacher lesson plans
   # a failed read (or one with no answer within 8 s) → Grade 1, as before. Lesson-plan history (what the read gives
   # when they have no class) never hides it. Leaders always see it, and plan links keep opening.
   # Covers portal/src/portal/fln/FlnBand.tsx and FlnBandBody.tsx (bandGrade, bandGradeForPairs, the 8 s deadline).
-  @FLN09 @draft @config-gated
+  @FLN09 @config-gated
   Scenario: A teacher who teaches only Grades 6–12 sees no FLN band; a Grade 3 class or a coach still gets it
+    # Verified on web (2026-12-08, run 20261208-051329-ceda0e7-mock-web, commit ceda0e7) — promoted by promote-auto
     Given portal_fln_lessons is true
     And the demo teacher is signed in and teaches only Grade 8
     When they open /portal/teacher/lessons/new
@@ -150,8 +155,9 @@ Feature: Teacher lesson plans
 
   # FLN10 (bd-s0ccn5.1): the Share sheet follows the K-5 WhatsApp switch (features.lpWhatsappSend).
   # Covers portal/src/portal/fln/share/ShareSheet.tsx (useLpWhatsappSend from teacher/lessons/viewerFlags).
-  @FLN10 @draft @config-gated
+  @FLN10 @config-gated
   Scenario: With WhatsApp sending off for her programme, the Share sheet keeps Copy link and drops Send on WhatsApp
+    # Verified on web (2026-12-08, run 20261208-051329-ceda0e7-mock-web, commit ceda0e7) — promoted by promote-auto
     Given portal_fln_lessons and portal_fln_share are on for the demo coach
     And lp_whatsapp_pdf_off lists the demo coach's programme
     And the demo coach is signed in
