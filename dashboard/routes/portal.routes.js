@@ -5564,6 +5564,8 @@ const { resolveMediaUrl: _resolveMediaUrl } = require('../lib/media-url');
 const { handoutAccess: _handoutAccess } = require('../../bot/shared/services/training/handout-pdf.service');
 // bd-lbqlym (#425) — adaptive-bitrate (HLS) training videos, per-video switch app_settings.training_video_abr.
 const { abrFieldsFor: _abrFieldsFor, createFileHandler: _createAbrFileHandler } = require('../lib/training-abr');
+// Queue #203 — no-sound flashcard decks for one region's teachers, app_settings.training_flashcards (fails closed).
+const { flashcardsFor: _flashcardsFor } = require('../lib/training-flashcards');
 
 /**
  * bd-2480 — the level gate, answered by the bot.
@@ -5895,6 +5897,8 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
     // bd-lbqlym — HLS + a 360p fallback, ONLY when app_settings.training_video_abr names this module; {} otherwise,
     // so the response is exactly what it was. The original video_url stays as the player's last fallback.
     const abrFields = await _abrFieldsFor(supabase, m);
+    // Queue #203 — { flashcards } only when app_settings.training_flashcards names this module, teacher and region; {} otherwise.
+    const flashcardFields = await _flashcardsFor(supabase, m, userId);
 
     // Whether this module has an active quiz — the frontend uses this to
     // decide between "complete via quiz" (quiz submit marks progress) and
@@ -5916,6 +5920,7 @@ router.get('/training/module/:id', requirePortalAuth, async (req, res) => {
         content_html: m.content_html || '',
         video_url: videoUrl,
         ...abrFields,
+        ...flashcardFields,
         audio_url: audioUrl,
         pdf_url: pdfUrl,
         has_questions: (activeQuestions || []).length > 0,

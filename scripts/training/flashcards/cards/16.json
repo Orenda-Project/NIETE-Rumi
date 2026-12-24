@@ -1,0 +1,72 @@
+{
+ "module": "16",
+ "title": "Solve Basic Operations",
+ "lang": "en",
+ "label": "Rumi · Numeracy",
+ "level": "NIETE Level 1",
+ "source": "Ported from the #181 light module (15 Dec 2026): one idea per card; each check is the module's own quick-check question; examples adapted for GB. No voice.",
+ "exampleLabel": "In a GB classroom (adapted)",
+ "cover": {
+  "sub": "Level 1 · Numeracy · light module",
+  "lines": ["7 cards, one idea each", "Read at your own pace, no sound needed", "Then the same quick check"],
+  "foot": "About half a megabyte in all. The full video stays available, optional."
+ },
+ "cards": [
+  {
+   "title": "Go concrete, then pictures, then numbers (CPA)",
+   "body": "Children first count real things. A picture comes next, and the written sum last, so the symbol means something.",
+   "example": "Give each pair 4 walnuts and then 3 more. They count all 7, draw 7 circles, then write 4 + 3 = 7.",
+   "do": "Let them touch and count real objects first.",
+   "dont": "Start on the board with digits only.",
+   "check": {"question": "Children count all the marbles together. Which CPA step is this?", "options": ["Abstract", "Pictorial", "Concrete", "Estimation"]}
+  },
+  {
+   "title": "Line up place values before you add",
+   "body": "Ones add to ones, tens to tens. Columns stop a child adding a ten to a one.",
+   "example": "For 234 + 567, draw three columns, H, T, O, on the board and write each digit under its own heading.",
+   "do": "Write hundreds under hundreds, tens under tens, ones under ones.",
+   "dont": "Let digits drift so the sum just looks neat.",
+   "check": {"question": "In 234 + 567, why write the digits in columns?", "options": ["To make the sum look neat", "To add same place values correctly", "To avoid carrying numbers", "To keep the teacher's work easy"]}
+  },
+  {
+   "title": "Teach subtraction as take away",
+   "body": "'Take away' is an action a child can see and do with their hands.",
+   "example": "Shop role-play: a child has 9 apricots, sells 4, and counts what is left. Pupils play buyer and seller.",
+   "do": "Act it out: buying, selling, taking away.",
+   "dont": "Give a lecture or more worksheets first.",
+   "check": {"question": "Pupils struggle to subtract in real-life sums. Which activity helps most?", "options": ["More subtraction worksheets", "Role-play buying and selling", "Read more maths books", "A lecture on subtraction"]}
+  },
+  {
+   "title": "Borrow when the top digit is too small",
+   "body": "3 ones cannot take away 9 ones, so we break one ten into ten ones.",
+   "example": "With bundles of 10 sticks: unbundle one ten into loose sticks, then take 9 away from 13.",
+   "do": "Show the ten being opened into ones.",
+   "dont": "Say 'just borrow' as a rule with no reason.",
+   "check": {"question": "6543 − 2789: why borrow from the tens for 3 − 9 in the ones?", "options": ["To make the sum longer", "Because 3 ones cannot take away 9 ones", "To change subtraction into addition", "To reduce the number of digits"]}
+  },
+  {
+   "title": "Multiplication is equal groups",
+   "body": "3 × 4 means 3 groups of 4. Seeing the groups makes the table make sense.",
+   "example": "Pupils make 3 piles of 4 river pebbles and count them all: 12.",
+   "do": "Build and count equal groups with objects.",
+   "dont": "Ask them to memorise tables first.",
+   "check": {"question": "To help pupils grasp multiplication, which exercise should you try?", "options": ["Memorise multiplication tables", "Use marbles to make and count equal groups", "Draw multiplication charts on the board", "Write definitions of multiplication"]}
+  },
+  {
+   "title": "Break a number by place value",
+   "body": "Big products become two easy ones: tens and ones, then add.",
+   "example": "23 × 15 = 23 × 10 + 23 × 5 = 230 + 115 = 345. Write the two parts one under the other.",
+   "do": "Split the number into tens and ones.",
+   "dont": "Guess, or swap multiplication for long addition.",
+   "check": {"question": "Solving 23 × 15 as 23 × 5 plus 23 × 10 uses which skill?", "options": ["Guessing to go faster", "Breaking numbers into parts by place value", "Replacing multiplication with addition", "Avoiding times tables"]}
+  },
+  {
+   "title": "Division is sharing into equal groups",
+   "body": "Sharing shows division is not multiplication. Watch for two mix-ups: always adding, and treating × and ÷ as the same.",
+   "example": "Share 12 apricot stones equally among 3 children with small blocks or stones in hand.",
+   "do": "Have pupils share real objects into groups.",
+   "dont": "Only explain it in words, or only show a video.",
+   "check": {"question": "Pupils struggle to divide. Which hands-on activity helps most?", "options": ["Pictures of division", "Explain division in words", "Use small blocks to divide into groups", "Show a video about division"]}
+  }
+ ]
+}

@@ -165,3 +165,48 @@ describe("the design rules", () => {
     }
   });
 });
+
+// Queue #203 — the no-sound flashcard deck (GB pilot): with `flashcards` the cards come first and the video waits.
+describe("flashcards", () => {
+  const CARDS = [{ src: "/training-cards/16/00.webp", alt: "Cover" }, { src: "/training-cards/16/01.webp", alt: "Card one" }];
+
+  it("without flashcards: the video, no deck", async () => {
+    renderAt(PART);
+    await screen.findByText("Part 4/7");
+    expect(screen.getByTestId("training-video")).toBeInTheDocument();
+    expect(screen.queryByTestId("training-flashcards")).not.toBeInTheDocument();
+  });
+
+  it("with flashcards: the deck, the video behind a button, the quick check still gates", async () => {
+    vi.mocked(api.get).mockImplementation(routes({ "/training/module/m-4": { module: { ...DETAIL_M4, flashcards: CARDS } } }) as never);
+    renderAt(PART);
+    expect(await screen.findByTestId("training-flashcards")).toBeInTheDocument();
+    expect(screen.getAllByTestId("training-flashcard")).toHaveLength(2);
+    expect(screen.queryByTestId("training-video")).not.toBeInTheDocument();
+    expect(screen.getByTestId("training-start-quiz")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("training-flashcards-watch-video"));
+    expect(screen.getByTestId("training-video")).toBeInTheDocument();
+  });
+
+  // The page stays mounted from one part to the next: neither her place nor the opened video may follow her there.
+  it("Up next: the next part starts its own cards at 1, with the video closed", async () => {
+    const NEXT = ["00", "01", "02"].map((n) => ({ src: `/training-cards/2/${n}.webp`, alt: `Next ${n}` }));
+    vi.mocked(api.get).mockImplementation(routes({
+      "/training/module/m-4": { module: { ...DETAIL_M4, completed_at: "2026-10-02T10:00:00Z", flashcards: CARDS } },
+      "/training/module/m-5": { module: { ...DETAIL_M4, id: "m-5", title: "Checking work", order_index: 4, flashcards: NEXT } },
+      // The part after this one is open here, so Up next has somewhere to go (which part is open is the server's rule).
+      "/training/modules": { modules: MODULES_C3.map((m) => ({ ...m, lock: null })), exam: null, readings: null },
+    }) as never);
+    renderAt(PART);
+    fireEvent.click(await screen.findByTestId("training-flashcards-next"));
+    expect(screen.getByTestId("training-flashcards-position")).toHaveTextContent("2 / 2");
+    fireEvent.click(screen.getByTestId("training-flashcards-watch-video"));
+    expect(screen.getByTestId("training-video")).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByTestId("training-up-next"));
+    await waitFor(() => expect(screen.getAllByTestId("training-flashcard")[0]).toHaveAttribute("src", NEXT[0].src));
+    expect(screen.getByTestId("training-flashcards-position")).toHaveTextContent("1 / 3");
+    expect(screen.queryByTestId("training-video")).not.toBeInTheDocument();
+    expect(screen.getByTestId("training-flashcards-watch-video")).toBeInTheDocument();
+  });
+});
