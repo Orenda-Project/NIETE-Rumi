@@ -1,0 +1,2 @@
+{"ts":"2026-12-24T10:57:04Z","hook":"post-commit","event":"armed","switch":"","detail":"features=teacher-training spec_sync=true","sha":"8fc3f10c3bb6","branch":"bd-okt2ur-08301","user":"tariqtaleemabad"}
+{"ts":"2026-12-24T10:57:20Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=teacher-training spec_sync=true","sha":"8fc3f10c3bb6","branch":"bd-okt2ur-08301","user":"tariqtaleemabad"}
