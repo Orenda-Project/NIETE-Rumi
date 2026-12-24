@@ -1244,6 +1244,45 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And no "doesn't look like a lesson plan" or "couldn't read the file" message is sent to the teacher
     And a teacher who uploaded her own plan on WhatsApp is still told, as before
 
+  @e2e @config-gated @flow @P1 @L145
+  Scenario: With Make my own on for me, a Grades 6-12 chapter opens with Make my own first, and one tap sends one link
+    Given "portal_lp_make_own" is true, "teachers", or lists me, and I am on the teacher app
+    When I open the lesson-plan Flow and pick a Grade 6-12 grade, subject and chapter
+    Then the first row on the chapter's lesson screen is "Make my own" ("اپنا پلان بنائیں" on an Urdu book), above the lessons
+    And the screen never shows more than 20 rows, and every lesson is still reachable through "More lessons"
+    When I tap "Make my own"
+    Then the Flow closes saying the button is in the chat
+    And I get exactly ONE message in my language with a "Make my own" button
+    When I tap the button
+    Then the portal's Make my own opens signed in, on that chapter, at its first question
+
+  @e2e @config-gated @negative @flow @P1 @L146
+  Scenario: With Make my own off or not for me, the chapter's lesson screen is exactly as before
+    Given "portal_lp_make_own" is absent, false, or a list without me, or I am not on the teacher app
+    When I open the lesson-plan Flow and pick a Grade 6-12 chapter
+    Then the lesson screen shows the lessons exactly as before, with no "Make my own" row
+    And a "Make my own" row left in my scrollback from before is refused and sends nothing
+
+  # bd-2zopnc — operator, 16 Nov: Make my own is not live for GB. "teachers" checks the role only, so the region is
+  # checked too (users.source / users.region / school region); a failed region read is off. Unit: bd-iceyyu-own-offer.test.js.
+  @e2e @config-gated @negative @flow @P1 @L147
+  Scenario: A GB teacher never sees Make my own, even with the switch on for teachers
+    Given "portal_lp_make_own" is "teachers" and I am a GB teacher on the teacher app
+    When I open the lesson-plan Flow and pick a Grade 6-12 chapter
+    Then the lesson screen shows the lessons exactly as before, with no "Make my own" row
+    And an ICT teacher with the same switch still sees "Make my own" first
+
+  @e2e @config-gated @P1 @L148
+  Scenario: A Make my own plan for a class of more than 70 fits one period with less to do
+    Given "portal_lp_make_own" is on for me and my Grades 1-5 day plan states its period in minutes
+    When I make my own plan for a class of more than 70 with only the textbook
+    Then the opening, I Do, We Do, You Do and the check each have minutes that add up to exactly that period
+    And You Do is still each child working alone in the book, with at most 2 questions
+    And there is at most one exit check and one homework task, and every check is whole-class, never child by child
+    And the plan has no slates and no more words than my day plan, and keeps its diagrams
+    # bd-snkn32.30 (G3 English tester: "cannot be covered in one class … large number of students").
+    # Unit: tests/lp612/own-period.test.js, tests/lp612/own-fits-one-period.test.js.
+
   @e2e @L26 @config-gated @P1 @unit-only
   Scenario: My own Grades 6-12 plan ends with a "Before they write" step
     Given "portal_lp_make_own" is on for me and I pick a Grades 6-12 lesson

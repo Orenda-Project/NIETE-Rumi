@@ -1020,6 +1020,20 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then I get one message telling me to use the NIETE app, with the NIETE Play Store link
     And the bot does not ask me to record my lesson
 
+  @e2e @P1 @COA142
+  Scenario: Photos sent together in one go are all kept, and the one prompt counts them all
+    Given the NIETE bot chat is open
+    And the coaching pipeline is waiting for my classroom photos
+    When I pick 2 photos in the gallery and send them together
+    Then each photo gets a 👍
+    And ONE prompt arrives about 5 seconds later: "📸 2 of 3 photos received. Would you like to add another photo?" with "Add another" / "Done"
+    And when I tap "Done", my coaching session has both photos
+    # Same for the coach's /observe photo step (it shares the gate) and for photos sent while the
+    # recording is still being processed (a 📸 on each, both kept). Unit:
+    # tests/meta-bill-cut/fx3-photo-burst-lock.test.js. capture.service appendPhotoLocked: fresh read
+    # under a per-session lock (in-process queue + Redis lock); no Redis / lock held too long →
+    # appended anyway. The photo that is absorbed into the burst shows no "typing…" of its own.
+
   # ── The report template with a "Make a quiz" button (ADDED 2026-11-22, bd-pdwwk4.2) ──
   # With the window closed the report goes as the approved share template. Behind app_settings
   # "quiz_offer_closed_window".report_template it goes as that template's quiz sibling instead: the same header
@@ -1263,3 +1277,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And on the older skill focus list I still get the one-skill card
     # Queue #472: the lock only runs for focusForAnalysis().sinceSource === 'tde'; the control golden is
     # tests/teacher-development/fixtures/focus-isolation-hero.golden.json.
+
+  @e2e @data @P2 @COA149
+  Scenario: The coach's prompts are stored as exact, unchangeable versions, and only a person can put one live
+    Given the prompt store is empty
+    When the operator seeds it from the code
+    Then each prompt is saved as a version that is word for word the code's, and is labelled production
+    And each production label is written to the label history
+    When the operator seeds it again
+    Then no new version is added
+    And a label move to candidate under an agent's name is refused
+    And a stored version cannot be edited
