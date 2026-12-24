@@ -1,4 +1,4 @@
-import type { CoachTeacher } from '../types';
+import { countsAsTeacher, type CoachTeacher } from '../types';
 import type { KpiItem, ChipTone } from '../../teacher/ui';
 import { scoreBandFor, type BandKey } from '../../lib/scoreBands';
 import { ANALYTICS_V2_COPY, type AnalyticsCopy } from '../../teacher/analytics/copy';
@@ -46,6 +46,6 @@ export const teacherPathOf = (ext: string) => `/portal/coach/analytics/teacher/$
 /** Teachers of the chosen school (all when `school` is ''), by name. */
 export function visibleTeachers(teachers: readonly CoachTeacher[], school: string): CoachTeacher[] {
   return teachers
-    .filter((t) => !t.isPrincipal && t.teacherExtId && (!school || (t.schoolExtId || t.schoolName || '') === school))
+    .filter((t) => countsAsTeacher(t) && t.teacherExtId && (!school || (t.schoolExtId || t.schoolName || '') === school))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

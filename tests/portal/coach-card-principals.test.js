@@ -4,7 +4,9 @@
  * "true", a string, an object, bad JSON or a failed read is no region at all (today's rule), so the switch can never
  * flip every region by accident. The route reads it and hands the list to the service as opts.principalRegions.
  */
-const { COACH_CARD_PRINCIPALS_TEACH_REGIONS_KEY, readPrincipalRegions } = require('../../dashboard/lib/coach-card-principals');
+const {
+  COACH_CARD_PRINCIPALS_TEACH_REGIONS_KEY, readPrincipalRegions, PRINCIPALS_VISIBLE_REGIONS_KEY, readVisiblePrincipalRegions,
+} = require('../../dashboard/lib/coach-card-principals');
 
 const clientOf = (rows, { fail = false } = {}) => ({
   from: () => {
@@ -47,12 +49,40 @@ describe('readPrincipalRegions', () => {
   });
 });
 
+describe('readVisiblePrincipalRegions: principals_visible_regions, principals shown apart from the teachers', () => {
+  const keyed = (rows) => ({
+    from: () => {
+      let key;
+      const chain = { select: () => chain, eq: (_c, k) => { key = k; return chain; }, maybeSingle: async () => ({ data: rows[key] === undefined ? null : { value: rows[key] }, error: null }) };
+      chain.single = chain.maybeSingle;
+      return chain;
+    },
+  });
+
+  test('its own key: neither switch turns the other on', async () => {
+    expect(PRINCIPALS_VISIBLE_REGIONS_KEY).toBe('principals_visible_regions');
+    const visible = keyed({ principals_visible_regions: ['Gilgit-Baltistan'] });
+    expect(await readVisiblePrincipalRegions(visible)).toEqual(['Gilgit-Baltistan']);
+    expect(await readPrincipalRegions(visible)).toEqual([]);
+    const teach = keyed({ coach_card_principals_teach_regions: ['Gilgit-Baltistan'] });
+    expect(await readVisiblePrincipalRegions(teach)).toEqual([]);
+  });
+
+  test.each([[true], ['true'], ['Gilgit-Baltistan'], [{ 0: 'Gilgit-Baltistan' }], ['[not json'], [[]], [undefined]])('%p is no region', async (value) => {
+    expect(await readVisiblePrincipalRegions(keyed({ principals_visible_regions: value }))).toEqual([]);
+  });
+
+  test('a failed read is no region, and never throws', async () => {
+    expect(await readVisiblePrincipalRegions(clientOf(null, { fail: true }))).toEqual([]);
+  });
+});
+
 describe('the school card routes hand the switch to the service', () => {
   const GB = ['Gilgit-Baltistan'];
   const seen = {};
   let router;
 
-  function build(principalRegions) {
+  function build(principalRegions, visiblePrincipalRegions) {
     jest.resetModules();
     const spy = (name) => jest.fn(async (...a) => { seen[name] = a[a.length - 1]; return { ok: name }; });
     jest.doMock('../../dashboard/services/coach-school-card.service', () => ({
@@ -62,7 +92,7 @@ describe('the school card routes hand the switch to the service', () => {
     }));
     jest.doMock('../../dashboard/services/where-to-coach.service', () => ({ getCoachFirst: spy('first'), getWhereToCoach: spy('where') }));
     const { createCoachSchoolCardRouter } = require('../../dashboard/routes/coach-school-card.routes');
-    router = createCoachSchoolCardRouter({ guards: [], query: jest.fn(), ...(principalRegions ? { principalRegions } : {}) });
+    router = createCoachSchoolCardRouter({ guards: [], query: jest.fn(), ...(principalRegions ? { principalRegions } : {}), ...(visiblePrincipalRegions ? { visiblePrincipalRegions } : {}) });
   }
 
   async function get(path, query = {}) {
@@ -88,6 +118,18 @@ describe('the school card routes hand the switch to the service', () => {
     const out = await get(path);
     expect(out.status).toBe(200);
     expect(seen[name].principalRegions).toEqual(GB);
+  });
+
+  test('the card alone also takes the regions whose principals are shown apart; a bad or failed read passes nothing', async () => {
+    build(undefined, async () => GB);
+    await get('/coach/school/:emis/card');
+    expect(seen.card.visiblePrincipalRegions).toEqual(GB);
+    expect(seen.card.principalRegions).toBeUndefined();
+    for (const reader of [async () => [], async () => { throw new Error('down'); }, async () => 'Gilgit-Baltistan']) {
+      build(undefined, reader);
+      await get('/coach/school/:emis/card'); // eslint-disable-line no-await-in-loop
+      expect(seen.card).not.toHaveProperty('visiblePrincipalRegions');
+    }
   });
 
   test.each(SCHOOL_ROUTES)('%s with no reader, an empty list or a reader that throws passes nothing new', async (path, name) => {

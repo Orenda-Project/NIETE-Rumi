@@ -114,6 +114,13 @@ const FDE_SESSIONS = [
 const GB_SESSIONS = [
   session('gc1', 'gt1', 'g1', null), session('gc2', 'gt2', 'g1', 'leader_observation'), session('gc3', 'gt3', 'g2', null),
 ];
+/** GB's principals: one at each school, the Gilgit one with work of their own. */
+const ZERO = { teachers: 0, lps_opened: 0, teachers_opened_lp: 0, training_modules: 0, teachers_trained: 0 };
+const PRINCIPALS_AT = {
+  g1: { teachers: 1, lps_opened: 7, teachers_opened_lp: 1, training_modules: 2, teachers_trained: 1 },
+  g2: { teachers: 1 },
+};
+const PRINCIPAL_SESSIONS = [session('gp1', 'gph1', 'g1', null), session('gp2', 'gph1', 'g1', null)];
 const sect = (b, c, d) => ({
   b_score: String(b), b_max: '40', b_assessed: null,
   c_score: String(c), c_max: '48', c_assessed: null,
@@ -219,6 +226,11 @@ const schoolRegion = (schoolId) => (data.schools.find((s) => s.id === schoolId) 
 // Answers every read of the five routes (each test file's poolRows, merged; order matters).
 function poolRows(sql, params) {
   const only = REGION_LIST(params);
+  // principals_visible_regions: the principals' own reads (their roster per school, their sessions).
+  if (/u\.role = 'principal'/.test(sql) && !/'teacher'/.test(sql)) {
+    if (/FROM coaching_sessions c\s+JOIN users u/i.test(sql)) return PRINCIPAL_SESSIONS.filter((s) => only.includes(schoolRegion(s.school_id)));
+    return data.schools.filter((s) => only.includes(s.region)).map((s) => ({ ...s, ...ZERO, ...PRINCIPALS_AT[s.id] }));
+  }
   if (only && /FROM coaching_sessions c\s+JOIN users u/i.test(sql)) return data.sessions.filter((s) => only.includes(schoolRegion(s.school_id)));
   if (only && /FROM schools/i.test(sql) && !/FROM coaching_sessions/i.test(sql)) return data.schools.filter((s) => only.includes(s.region));
   if (/'scores'/.test(sql)) return params[0].filter((id) => data.sessions.some((s) => s.id === id)).map(scoreRow);
@@ -666,6 +678,63 @@ describe("LP Engagement: another organization's view bands a teacher with no lev
 
 // The page words its numbers for the viewer's organization (Gilgit-Baltistan's, not Islamabad's), so it asks whose
 // view it is before it shows a word. One small read: the gate, then the registry.
+// Moawin's head office, 17 Dec: the dashboard targets teacher accounts only, so Total teachers and every share of it must
+// not move. Principals are shown beside them, from their own reads, where the switch lists the region.
+describe('principals_visible_regions: principals beside the teachers, never among them', () => {
+  const withRow = (value) => ({ rows: [...settings().rows, { key: 'principals_visible_regions', value }] });
+  const principalReads = () => queries.filter((q) => /u\.role = 'principal'/.test(q.sql) && !/'teacher'/.test(q.sql));
+  const ON = [GB];
+
+  it('GB: the principals and their own activity; every other number is the same', async () => {
+    const off = await answer('/analytics/schools', WINDOW, GB_VIEWER);
+    const on = await answer('/analytics/schools', WINDOW, GB_VIEWER, { appSettings: withRow(ON) });
+    const { principals, ...rest } = on.payload;
+    expect(principals).toEqual({ total: 2, lpsOpened: 7, openedLp: 1, dcObservations: 2, withDc: 1, trainingModules: 2, trained: 1 });
+    expect(rest).toEqual(off.payload);
+    expect(rest.overview.teachers).toBe(8);
+  });
+
+  it('an area shows that area\'s principals', async () => {
+    const out = await answer('/analytics/schools', { ...WINDOW, region: 'Baltistan' }, GB_VIEWER, { appSettings: withRow(ON) });
+    expect(out.payload.principals).toMatchObject({ total: 1, lpsOpened: 0, dcObservations: 0 });
+  });
+
+  it('their reads are narrowed to the view\'s own region', async () => {
+    await answer('/analytics/schools', WINDOW, GB_VIEWER, { appSettings: withRow([GB, 'B.K']) });
+    expect(principalReads().length).toBe(2);
+    for (const q of principalReads()) expect(q.params[q.params.length - 1]).toEqual([GB]);
+  });
+
+  it('FDE: identical with the row on or off, even when it names FDE\'s own sectors, and no principal is read', async () => {
+    for (const [p, query] of ENDPOINTS) {
+      for (const withLists of [false, true]) {
+        // eslint-disable-next-line no-await-in-loop
+        const off = await answer(p, query, FDE_VIEWER, { withLists });
+        const sqlOff = JSON.stringify(queries);
+        // eslint-disable-next-line no-await-in-loop
+        const on = await answer(p, query, FDE_VIEWER, { withLists, appSettings: withRow([...SIX, GB]) });
+        expect([p, JSON.stringify(on.payload)]).toEqual([p, JSON.stringify(off.payload)]);
+        expect(JSON.stringify(queries)).toBe(sqlOff);
+      }
+    }
+  });
+
+  it('no row, another region, a broadcast, a bare name or a failed read: GB\'s answer is as it was', async () => {
+    const off = await answer('/analytics/schools', WINDOW, GB_VIEWER);
+    expect(off.payload).not.toHaveProperty('principals');
+    for (const value of [[], ['Elsewhere'], true, 'true', GB, { 0: GB }]) {
+      // eslint-disable-next-line no-await-in-loop
+      const out = await answer('/analytics/schools', WINDOW, GB_VIEWER, { appSettings: withRow(value) });
+      expect(out.payload).toEqual(off.payload);
+      expect(principalReads()).toHaveLength(0);
+    }
+    const broken = { rows: [...settings().rows, { key: 'principals_visible_regions', readError: { message: 'timeout' } }] };
+    const out = await answer('/analytics/schools', WINDOW, GB_VIEWER, { appSettings: broken });
+    expect(out.statusCode).toBe(200);
+    expect(out.payload).toEqual(off.payload);
+  });
+});
+
 describe('GET /analytics/scope: whose view this is', () => {
   it('a GB account: moawin and its regions', async () => {
     const { statusCode, payload } = await answer('/analytics/scope', {}, GB_VIEWER);

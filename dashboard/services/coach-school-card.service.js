@@ -36,6 +36,7 @@
 
 // bd-33wxxi.1 — every principal check reads the role through one helper.
 const { isPrincipalRole } = require('../lib/leader-role');
+const { regionKey, regionSetOf } = require('../lib/coach-card-principals');
 const { getOverall, isV6Scored } = require('./coaching-frameworks.service');
 // bd-pni007 — an FDE (obs612) visit's result, rows and feedback as the portal shows them (pure).
 const { portalSummary } = require('../../bot/shared/services/observe/obs612/view');
@@ -198,6 +199,17 @@ const SQL = Object.freeze({
       FROM coaching_sessions c LEFT JOIN users ou ON ou.id = c.observer_user_id
      WHERE c.user_id = ANY($1::uuid[]) AND ${VISIT_HAPPENED}
      ORDER BY c.user_id, c.created_at DESC`,
+
+  // principals_visible_regions: the observations a principal made of these schools' people. Narrowed by who was observed
+  // (this coach's school), not by the principal's own school: a principal who moved since still shows on it.
+  principalObservations: `/* sc:principal-observations */
+    SELECT c.id, c.user_id, c.created_at AS at, c.status, u.name, u.phone_number, u.role, ou.name AS observer_name
+      FROM coaching_sessions c
+      JOIN users u ON u.id = c.user_id
+      JOIN users ou ON ou.id = c.observer_user_id
+     WHERE u.school_id = ANY($1::uuid[]) AND ${ROSTER}
+       AND ou.role = 'principal' AND ${VISIT_HAPPENED}
+       AND c.created_at >= $2::timestamptz AND c.created_at < $3::timestamptz`,
 
   // bd-17v39c.4.13 — MODULES COMPLETED: an active module of an active course (an inactive one never counts).
   training: `/* sc:training */
@@ -749,12 +761,6 @@ async function schoolContext(query, coachId, emis, rawLevel, { principalRegions 
   return contextOf(query, schools, String(emis), rawLevel, { principalRegions });
 }
 
-/** A region name as it is compared: trimmed, lower case ('' for anything that is not a string). */
-const regionKey = (v) => (typeof v === 'string' ? v.trim().toLowerCase() : '');
-
-/** The listed regions as a Set of keys; anything but a list of names is no region (fail-closed). */
-const regionSetOf = (list) => new Set((Array.isArray(list) ? list : []).map(regionKey).filter(Boolean));
-
 /**
  * bd-33wxxi.2 — the same context for a PRINCIPAL: her own school (users.school_id), or null when she is not a principal
  * or her row names no school. Her teachers are the school's teachers, as on the coach card (she is never one of them);
@@ -797,6 +803,7 @@ async function contextOf(query, schools, emis, rawLevel, { withTest = false, pri
     teachers: level ? staff.filter((t) => t.levels.includes(level)) : staff,
     principals,
     principalsInStaff,
+    regions: [...regionOfSchool.values()],
     roster: everyone.length,
     level,
     levels,
@@ -991,10 +998,31 @@ function overviewOf(period, prev, events, teachers) {
 /** The period and the same days before it as one read window (every count then keeps its own days). */
 const withPrevious = (period, prev) => ({ from: prev.from, to: period.to });
 
+/**
+ * The observations principals made at this school in the period, newest first: who made each, of whom, and whether the
+ * review is finished (only then does its report open). `open` ones are recorded but not finished, so they are in no
+ * average anywhere. No score here: the visits are on different rubrics, and each report says its own.
+ */
+async function principalObservationsOf(query, ctx, opts) {
+  const b = P.boundsOf(resolvePeriod(opts));
+  const atLevel = ctx.level ? new Set(ctx.teachers.map((t) => t.id)) : null;
+  const rows = rowsOf(await query(SQL.principalObservations, [ctx.school.ids, b.fromTs, b.toTs]))
+    .filter((r) => !atLevel || atLevel.has(r.user_id))
+    .sort((x, y) => byAt(y, x))
+    .map((r) => ({ id: r.id, date: P.pkDayOf(r.at), by: text(r.observer_name), of: displayNameOf(r), done: REVIEWED.includes(r.status) }));
+  const done = rows.filter((r) => r.done).length;
+  return { done, open: rows.length - done, rows };
+}
+
 /** GET /school/:emis/card */
 async function getSchoolCard(query, coachId, emis, opts = {}) {
   const ctx = await schoolContext(query, coachId, emis, opts.level, { principalRegions: opts.principalRegions });
-  return ctx ? cardOf(query, ctx, opts) : null;
+  if (!ctx) return null;
+  const card = await cardOf(query, ctx, opts);
+  // principals_visible_regions: only where this school's region is listed; absent otherwise, so the answer is as it was.
+  const on = regionSetOf(opts.visiblePrincipalRegions);
+  if (!ctx.regions.some((r) => on.has(r))) return card;
+  return { ...card, principalObservations: await principalObservationsOf(query, ctx, opts) };
 }
 
 /**

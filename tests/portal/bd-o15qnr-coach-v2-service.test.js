@@ -82,6 +82,7 @@ function fakeQuery(overrides = {}) {
   const q = async (sql, params) => {
     calls.push({ sql, params });
     const S = SVC.SQL;
+    if (S.TEACHING_PRINCIPALS && sql === S.TEACHING_PRINCIPALS) return { rows: (overrides.teaching || []).filter((r) => params[0].includes(r.id) && params[1].includes(r.region)) };
     if (sql === PATCH_TEACHERS_SQL) return { rows: overrides.patch || PATCH };
     if (sql === S.LEADER_SCHOOLS) return { rows: LEADER_SCHOOLS };
     if (sql === S.TEACHER_FACTS) return { rows: (overrides.facts || FACTS).filter((f) => params[0].includes(f.user_id)) };
@@ -220,6 +221,37 @@ describe('getCoachPeople — principals are not counted on the Schools tab', () 
   test('Home\'s teacher count leaves out principals: 5 teachers, 3 principals', async () => {
     const out = await SVC.getCoachHome(q(), ME, { today: TODAY });
     expect(out.counts.teachers).toBe(5);
+  });
+
+  // coach_card_principals_teach_regions already counts them on the School card; these screens then disagreed with it.
+  describe('in a region whose principals count as teachers (opts.principalRegions)', () => {
+    const teaching = [{ id: 'u-head110', region: 'gilgit-baltistan' }, { id: 'u-head620a', region: 'ict' }, { id: 'u-head620b', region: 'ict' }];
+    const on = { today: TODAY, principalRegions: ['Gilgit-Baltistan'] };
+    const db = () => fakeQuery({ patch, facts, teaching });
+
+    test('her school counts her and her scores; a school in another region is as before', async () => {
+      const { schools } = await SVC.getCoachPeople(db(), ME, on);
+      expect(schools.find((s) => s.emis === '110').teachers).toBe(4);
+      expect(schools.find((s) => s.emis === '110').avgHitl).toBe(70);
+      expect(schools.find((s) => s.emis === '620')).toMatchObject({ teachers: 2, avgHitl: null });
+    });
+
+    test('only she is marked as teaching, and she keeps her Principal flag', async () => {
+      const { teachers } = await SVC.getCoachPeople(db(), ME, on);
+      expect(teachers.filter((t) => t.teaches).map((t) => [t.name, t.isPrincipal])).toEqual([['Head I-10', true]]);
+    });
+
+    test('Home counts her too: 6 teachers', async () => {
+      expect((await SVC.getCoachHome(db(), ME, on)).counts.teachers).toBe(6);
+    });
+
+    test('no region listed: the same answer as today, and the region is never read', async () => {
+      const before = JSON.stringify(await SVC.getCoachPeople(db(), ME, { today: TODAY }));
+      const q2 = db();
+      expect(JSON.stringify(await SVC.getCoachPeople(q2, ME, { today: TODAY, principalRegions: [] }))).toBe(before);
+      expect(q2.calls.some((c) => c.sql === SVC.SQL.TEACHING_PRINCIPALS)).toBe(false);
+      expect(before).not.toMatch(/"teaches"/);
+    });
   });
 
   test('getCoachSchool returns all four people at I-10/1, the principal flagged; the school says 3', async () => {

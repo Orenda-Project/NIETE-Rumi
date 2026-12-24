@@ -8,8 +8,10 @@ import { PEOPLE } from "../people/copy";
 import { useLevelNames, type TeachingLevel } from "../people/level";
 import { EmptyRow } from "../people/rows";
 import { SearchBox, SectionLabel } from "../ui";
+import { HistoryList } from "../../teacher/ui";
+import { dayLabel, withPeriod } from "./period";
 import { CARD_FEATURES, FEATURE_OF, GLYPH } from "./parts";
-import type { CardFeature, CardTeacher, CoachObsTeacher, Overview, PeriodKey, SchoolScores } from "./types";
+import type { CardFeature, CardTeacher, CoachObsTeacher, Overview, PeriodKey, PrincipalObs, SchoolScores } from "./types";
 
 /**
  * bd-17v39c.4.13 (queue #19) — Rifat's School view on the School card, as the operator approved it (mockups v3, 5 Nov):
@@ -329,6 +331,42 @@ export function CoachObsTable({ rows, linkOf, state }: { rows: CoachObsTeacher[]
         );
       })}
     </section>
+  );
+}
+
+const PRINCIPAL_OBS_FIRST = 5;
+
+/**
+ * The observations principals made at this school in the period, apart from the coach observations (which count them too,
+ * under each teacher, without saying who observed). A finished one opens its report; an unfinished one says so and opens
+ * nothing, because it has no report yet. No score: these visits are on different rubrics, and each report says its own.
+ */
+export function PrincipalObservations({ obs, period, today }: {
+  obs: { done: number; open: number; rows: PrincipalObs[] }; period: PeriodKey; today: string | undefined;
+}) {
+  const C = useCopy(SCHOOL_CARD);
+  const [all, setAll] = useState(false);
+  const shown = all ? obs.rows : obs.rows.slice(0, PRINCIPAL_OBS_FIRST);
+  return (
+    <>
+      <SectionLabel>{C.principalObsName}</SectionLabel>
+      {obs.rows.length === 0 ? <EmptyRow icon={<span>·</span>} testId="no-principal-obs">{C.noPrincipalObs[period]}</EmptyRow> : (
+        <div data-testid="principal-observations" className="flex flex-col gap-2.5">
+          <p className="m-0 mx-1 -mt-2 text-[13px] font-semibold text-[#6b7280] rtl:leading-[1.8]">{C.principalObsSub(obs.done, obs.open)}</p>
+          <HistoryList showMore={!all && obs.rows.length > PRINCIPAL_OBS_FIRST} onShowMore={() => setAll(true)}
+            groups={[{
+              day: "",
+              items: shown.map((r) => ({
+                id: r.id, lead: "person" as const, title: r.of,
+                extra: [r.by ? C.byPerson(r.by) : null, dayLabel(r.date, today, C)].filter(Boolean).join(" · "),
+                chip: r.done ? { text: C.obsFinished, tone: "done" as const } : { text: C.obsNotFinished, tone: "waiting" as const },
+                action: r.done ? "chevron" as const : "none" as const,
+                to: r.done ? withPeriod(`/portal/coach/session/${encodeURIComponent(r.id)}`, period) : undefined,
+              })),
+            }]} />
+        </div>
+      )}
+    </>
   );
 }
 

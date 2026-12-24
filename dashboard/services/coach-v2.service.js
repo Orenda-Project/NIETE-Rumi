@@ -26,6 +26,7 @@ const { portalSummary } = require('../../bot/shared/services/observe/obs612/view
 // bd-o15qnr.45 — the fine step the observation page shows (pure, no requires), for a list row's stage.
 const { observeStep, talkOf } = require('../../bot/shared/services/observe/portal-observe-step');
 const { getPatchTeachers } = require('./leader-patch.service');
+const { regionSetOf } = require('../lib/coach-card-principals');
 const { ACTIVITY_CTE } = require('./lp-activity.service');
 // bd-o15qnr.23: "today" is the day in Pakistan, not the UTC date — overdue, Home's
 // today, the week and the team schedule all count from it.
@@ -245,6 +246,13 @@ const SQL = {
     WHERE c.user_id = ANY($1::uuid[])
       AND c.observation_type = 'leader_observation'
       AND c.status NOT IN ('failed', 'cancelled')
+  `,
+
+  // Which of these principals are at a school in a listed region ($2: trimmed, lower-case names).
+  TEACHING_PRINCIPALS: `
+    SELECT u.id
+    FROM users u JOIN schools sch ON sch.id = u.school_id
+    WHERE u.id = ANY($1::uuid[]) AND lower(btrim(sch.region)) = ANY($2::text[])
   `,
 
   TEACHER_TRAINING: `
@@ -564,6 +572,25 @@ async function loadTeachers(query, leaderUserId, today, role = 'coach') {
   return teachers;
 }
 
+/**
+ * The principals who count as teachers here: those at a school in one of `principalRegions` (app_settings
+ * coach_card_principals_teach_regions, read by the route), so My schools and Home agree with the School card. No region
+ * listed, or no principal in the patch: nobody, and nothing is read.
+ *
+ * @param {Array<{isPrincipal?: boolean, rumiUserId?: string}>} people
+ * @returns {Promise<Set<string>>} users.id
+ */
+async function teachingPrincipals(query, people, principalRegions) {
+  const regions = [...regionSetOf(principalRegions)];
+  const ids = regions.length ? people.filter((t) => t.isPrincipal && t.rumiUserId).map((t) => t.rumiUserId) : [];
+  if (!ids.length) return new Set();
+  const { rows } = await query(SQL.TEACHING_PRINCIPALS, [[...new Set(ids)], regions]);
+  return new Set((rows || []).map((r) => r.id));
+}
+
+/** Is this person one of the school's teachers, for a count or an average? */
+const countsAsTeacher = (t, teaching) => !t.isPrincipal || teaching.has(t.rumiUserId);
+
 /** bd-o15qnr.20 — the plans one teacher has used (null when she is not on Rumi). */
 async function lpOpenedOf(query, teacher) {
   if (!teacher || !teacher.rumiUserId) return null;
@@ -723,6 +750,7 @@ async function getCoachPeople(query, leaderUserId, opts = {}) {
     query(SQL.COACH_SESSIONS, [leaderUserId]),
   ]);
 
+  const teaching = await teachingPrincipals(query, teachers, opts.principalRegions);
   const teacherByUser = new Map(teachers.filter((t) => t.rumiUserId).map((t) => [t.rumiUserId, t]));
   const since = addDays(today, -SCHOOL_VISIT_WINDOW_DAYS);
   const visitsBySchool = new Map();
@@ -741,7 +769,8 @@ async function getCoachPeople(query, leaderUserId, opts = {}) {
     const own = teachers.filter((t) => t.schoolExtId === key || (emis && t.emis === emis));
     // bd-17v39c.4.16 — "N teachers", the Teachers number and the avg are role teacher only, as on
     // the School card since #44; principals stay in the people list (Edit teacher needs them).
-    const taught = own.filter((t) => !t.isPrincipal);
+    // Except where principals teach (teachingPrincipals), as on the card since #383.
+    const taught = own.filter((t) => countsAsTeacher(t, teaching));
     const visits = visitsBySchool.get(key) || [];
     const latest = visits.reduce((acc, r) => (!acc || isoStamp(r.created_at) > isoStamp(acc.created_at) ? r : acc), null);
     return {
@@ -755,7 +784,9 @@ async function getCoachPeople(query, leaderUserId, opts = {}) {
     };
   });
 
-  return { teachers: teachers.map(publicTeacher), schools };
+  // `teaches`: only on a principal who counts, so every other answer is exactly as it was.
+  const people = teachers.map((t) => (teaching.has(t.rumiUserId) ? { ...publicTeacher(t), teaches: true } : publicTeacher(t)));
+  return { teachers: people, schools };
 }
 
 /** One school (by EMIS) and its teachers; null when it is not one of hers. */
@@ -930,6 +961,7 @@ async function getCoachHome(query, leaderUserId, opts = {}) {
     query(SQL.LEADER_SCHOOLS, [leaderUserId]),
     query(SQL.NEXT_VISIT, [leaderUserId, today]),
   ]);
+  const teaching = await teachingPrincipals(query, patch, opts.principalRegions);
   const nextRow = nextRes && nextRes.rows && nextRes.rows[0];
   const todays = schedule.visits.filter((v) => v.scheduledFor === today);
   const currentId = (todays.find((v) => v.status === 'upcoming') || {}).id;
@@ -948,7 +980,7 @@ async function getCoachHome(query, leaderUserId, opts = {}) {
       waiting: live.filter((r, i) => needsHer(steps[i], opts.v7, opts.v7 ? stageOf(r) : null)).length,
       inProgress: steps.filter((s) => s === 'analysing').length,
       // bd-17v39c.4.16 — the same total as the Teachers tab's number: teachers only, never a principal.
-      teachers: patch.filter((t) => !t.isPrincipal).length,
+      teachers: patch.filter((t) => countsAsTeacher(t, teaching)).length,
       schools: holdingsNamingASchool(schoolsRes).length,
     },
   };

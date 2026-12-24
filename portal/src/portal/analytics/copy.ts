@@ -333,6 +333,17 @@ const EN = {
     },
   },
 
+  /** The Overview's Principals section: shown apart from the teachers, only when the server sends `principals`. */
+  principals: {
+    section: 'Principals (head teachers)',
+    note: 'Not counted in Total teachers.',
+    tiles: {
+      total: 'Principals', lps: 'LPs they opened', dc: 'Their DC observations', training: 'Modules they completed',
+      made: 'Observations they made',
+    },
+    observed: (n: string) => `${n} observed`,
+  },
+
   states: {
     loading: 'Loading the numbers',
     forbiddenTitle: 'Schools analytics',

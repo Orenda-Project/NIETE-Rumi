@@ -5,7 +5,7 @@ import { StatusChip } from "../../teacher/ui";
 import { useCopy } from "../../teacher/i18n";
 import { Tabs, ChoiceChips, Loading, useLoad, BottomLink } from "../ui";
 import { coach } from "../../services/api";
-import type { CoachSchool, CoachTeacher } from "../types";
+import { countsAsTeacher, type CoachSchool, type CoachTeacher } from "../types";
 import { PEOPLE } from "../people/copy";
 import PeopleFrame, { LoadFailed } from "../people/PeopleFrame";
 import { SchoolCard, SchoolGroup, EmptyRow, Notice, useNotice } from "../people/rows";
@@ -100,7 +100,7 @@ const CoachPeople = () => {
       <Tabs label={C.title} items={[
         { to: withLevel("/portal/coach/people", level), label: C.schoolsTab, count: data ? schools.length : undefined, active: tab === "schools" },
         // bd-17v39c.4.16 — teachers only, as each school's "N teachers"; the principal's row is still listed.
-        { to: withLevel("/portal/coach/people?tab=teachers", level), label: C.teachersTab, count: data ? teachers.filter((t) => !t.isPrincipal).length : undefined, active: tab === "teachers" },
+        { to: withLevel("/portal/coach/people?tab=teachers", level), label: C.teachersTab, count: data ? teachers.filter(countsAsTeacher).length : undefined, active: tab === "teachers" },
       ]} />
       {data && <LevelChips counts={counts} />}
       {failed && <LoadFailed onRetry={reload} />}

@@ -48,13 +48,15 @@ function todayOf(req, now) {
 }
 
 /**
- * @param {{ guards?: Function[], query: Function, memo?: object, now?: () => Date, levelStates?: (userId: string) => Promise<Array>, principalRegions?: () => Promise<string[]> }} deps
+ * @param {{ guards?: Function[], query: Function, memo?: object, now?: () => Date, levelStates?: (userId: string) => Promise<Array>, principalRegions?: () => Promise<string[]>, visiblePrincipalRegions?: () => Promise<string[]> }} deps
  *   levelStates: the bot's training level states for a teacher (bd-hl4a4y: her Training page's "Level N of M").
  *   principalRegions: the regions whose principals count as teachers (bd-e6gbqj, coach_card_principals_teach_regions);
  *   a failed read or anything but a list is none, which is the card as it was.
+ *   visiblePrincipalRegions: the regions whose card lists the observations principals made (principals_visible_regions),
+ *   read the same way.
  */
 function createCoachSchoolCardRouter(deps) {
-  const { guards = [], query, memo, now, levelStates, recordingRepairOn, principalRegions } = deps;
+  const { guards = [], query, memo, now, levelStates, recordingRepairOn, principalRegions, visiblePrincipalRegions } = deps;
   const router = express.Router();
 
   const optsOf = (req, res) => {
@@ -71,11 +73,12 @@ function createCoachSchoolCardRouter(deps) {
   };
   const coach = (req) => req.session.portalUserId;
   // bd-e6gbqj: the school pages count the principals of a switched-on region as teachers. opts unchanged when none is on.
-  const withRegions = async (opts) => {
-    if (!principalRegions) return opts;
-    const list = await Promise.resolve(principalRegions()).then((v) => (Array.isArray(v) ? v.filter((r) => typeof r === 'string' && r.trim()) : []), () => []);
-    return list.length ? { ...opts, principalRegions: list } : opts;
+  const withList = async (opts, name, reader) => {
+    if (!reader) return opts;
+    const list = await Promise.resolve(reader()).then((v) => (Array.isArray(v) ? v.filter((r) => typeof r === 'string' && r.trim()) : []), () => []);
+    return list.length ? { ...opts, [name]: list } : opts;
   };
+  const withRegions = (opts) => withList(opts, 'principalRegions', principalRegions);
   const answer = async (res, where, load) => {
     try {
       const out = await load();
@@ -91,7 +94,8 @@ function createCoachSchoolCardRouter(deps) {
     if (!EMIS_RX.test(emis)) return notFound(res);
     const opts = optsOf(req, res);
     if (!opts) return undefined;
-    return answer(res, 'school', async () => Card.getSchoolCard(query, coach(req), emis, await withRegions(opts)));
+    return answer(res, 'school', async () => Card.getSchoolCard(query, coach(req), emis,
+      await withList(await withRegions(opts), 'visiblePrincipalRegions', visiblePrincipalRegions)));
   });
 
   router.get('/coach/school/:emis/feature/:feature', ...guards, async (req, res) => {

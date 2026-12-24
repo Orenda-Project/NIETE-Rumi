@@ -15,7 +15,7 @@ import { card } from "./api";
 import { useCardLoad } from "./frame";
 import { usePeriod, withPeriod } from "./period";
 import { PeriodChips } from "./parts";
-import { CoachObsTable, OverviewCard, SchoolTeachers } from "./schoolView";
+import { CoachObsTable, OverviewCard, PrincipalObservations, SchoolTeachers } from "./schoolView";
 import type { PeriodKey, SchoolCardData, SchoolPrincipal } from "./types";
 import { WhereDoor } from "./whereDoor";
 import { WHERE } from "./whereCopy";
@@ -121,6 +121,9 @@ export default function SchoolCardPage() {
           {coachObs.length > 0
             ? <CoachObsTable rows={coachObs} linkOf={observationsLink} state={{ ...linkState, back: schoolPage(base) }} />
             : <EmptyRow icon={<span>·</span>} testId="no-coach-obs">{C.noKind.coach[period]}</EmptyRow>}
+
+          {/* Only where the server sends them (principals_visible_regions). */}
+          {data.principalObservations && <PrincipalObservations obs={data.principalObservations} period={period} today={data.period?.today} />}
 
           {/* bd-17v39c.4.14 — coach only (Rifat's pick 2A: its own page, so this view stays as a head would see it). */}
           <WhereDoor testId="first-door" to={withLevel(firstTo(emis), level)} label={W.openFirst} state={{ back: schoolPage(base) }} />
