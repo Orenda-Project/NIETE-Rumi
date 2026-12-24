@@ -1,0 +1,1 @@
+{"ts":"2026-12-24T10:20:50Z","hook":"pre-push","event":"ci-copy-behind","switch":"","detail":"ci-copy: .github/qa-impact/ differs from engine 2.15.1 in: select_e2e.py spec_sync.py validate_specs.py","sha":"562357e96e10","branch":"bd-kbo9h0.34.9-93524","user":"Mah Noor"}
