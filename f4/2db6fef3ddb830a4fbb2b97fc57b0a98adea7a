@@ -1,2 +1,3 @@
 {"ts":"2026-12-24T03:20:17Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=coaching spec_sync=true","sha":"f42db6fef3dd","branch":"bd-go6gz-spec","user":"Amena Ahmed"}
 {"ts":"2026-12-24T03:37:07Z","hook":"e2e-autorun","event":"declare-refused","switch":"syntax","detail":"coaching=commit b56e7053d is itself the spec sync for COA15 (merged as #7022); this branch changes no bot code, only spec text and a run row ","sha":"f42db6fef3dd","branch":"bd-go6gz-spec","user":"Amena Ahmed"}
+{"ts":"2026-12-24T03:37:07Z","hook":"e2e-autorun","event":"cleared-undeclared","switch":"","detail":"03e95f09-af1a-44e9-be52-91d3978aacfb","sha":"f42db6fef3dd","branch":"bd-go6gz-spec","user":"Amena Ahmed"}
