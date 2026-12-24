@@ -105,6 +105,17 @@ export function OverviewCard({ ov, scores, period, link, countsOnly = false, pri
     const before = s.prevAvg != null ? C.pctBefore[period](pct(s.prevAvg)) : null;
     return [C.obsN(s.count), before].filter(Boolean).join(" · ");
   };
+  // The Coach box: the FICO V3 average; with none, the FICO17 v6 visits' own average, labelled so. The two scales are
+  // never mixed: with both, V3 stays the number and v6 is a line of its own.
+  const coach = scores?.coach;
+  const v6 = coach?.v6 && coach.v6.avg != null ? coach.v6 : null;
+  const coachShown = coach?.avg == null && v6 ? { avg: v6.avg, v6: true } : { avg: coach?.avg ?? null, v6: false };
+  const coachLine = coach
+    ? [
+      scoreLine(coachShown.v6 && v6 ? { ...coach, prevAvg: v6.prevAvg } : coach),
+      !coachShown.v6 && v6 ? C.v6Beside(pct(v6.avg)) : null,
+    ].filter(Boolean).join(" · ")
+    : null;
   return (
     <section data-testid="overview" className={`${CARD} flex flex-col gap-1 p-4`}>
       {/* bd-17v39c.4.13.7 — not forced left to right: Urdu "14 میں سے 12" reads right to left like the rest */}
@@ -134,7 +145,8 @@ export function OverviewCard({ ov, scores, period, link, countsOnly = false, pri
         ) : (
           <>
             <Box kind="dc" name={C.digitalCoaching} number={pct(scores?.dc?.avg)} to={link?.("dc")} word={C.average} line={scoreLine(scores?.dc)} />
-            <Box kind="coach" name={C.coachObsName} number={pct(scores?.coach?.avg)} to={link?.("coach")} word={C.coachAverage} line={scoreLine(scores?.coach)} wide />
+            <Box kind="coach" name={C.coachObsName} number={pct(coachShown.avg)} to={link?.("coach")}
+              word={coachShown.v6 ? C.coachAverageV6 : C.coachAverage} line={coachLine} wide />
           </>
         )}
       </div>
