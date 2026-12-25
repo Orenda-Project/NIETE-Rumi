@@ -61,6 +61,15 @@ describe("coach Analytics", () => {
     expect(screen.queryByText("The Principal")).toBeNull();
   });
 
+  it("a principal who counts as a teacher (teaches) is in the tiles and the list, named as Principal", async () => {
+    API.getPeople.mockResolvedValue({ ...PEOPLE, teachers: PEOPLE.teachers.map((t) => (t.teacherExtId === "t3" ? { ...t, teaches: true } : t)) });
+    const { container } = open();
+    const row = await screen.findByRole("link", { name: /The Principal/ });
+    expect(row).toHaveTextContent("Principal · IMSG I-10/1 · 9 Observations · 9 DC");
+    expect(within(tile(container, "observations") as HTMLElement).getByText("12")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Ayesha/ })).not.toHaveTextContent("Principal");
+  });
+
   it("each teacher is a row with school, counts and a rating word, opening her page", async () => {
     open();
     const row = await screen.findByRole("link", { name: /Ayesha/ });

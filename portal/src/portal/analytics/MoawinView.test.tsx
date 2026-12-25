@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { analyticsCopy } from "./copy";
@@ -241,6 +241,50 @@ describe("Overview as Moawin", () => {
     expect(bal.textContent).toMatch(/126/);
     expect(bal.textContent).toMatch(/principals 5/);
     expect(bal.textContent).toMatch(/no v6 visit yet/i);
+  });
+});
+
+// Moawin's head office (17 Dec): the dashboard targets teacher accounts, so principals sit beside the teachers and never
+// among them. The server sends `principals` only where principals_visible_regions lists the region.
+describe("Principals, shown apart from the teachers", () => {
+  const PRINCIPALS = { total: 23, lpsOpened: 27, openedLp: 14, dcObservations: 12, withDc: 6, trainingModules: 9, trained: 4 };
+  const on = (p: Partial<typeof PRINCIPALS> = {}) => h.getSchools.mockImplementation(async (q: { region: string | null }) => ({ ...schools(q.region === "all" ? null : q.region), principals: { ...PRINCIPALS, ...p } }));
+
+  it("their own section: how many, their lesson plans, AI coaching and training, and the observations they made", async () => {
+    on();
+    renderPage();
+    const s = await screen.findByTestId("section-principals", {}, { timeout: 5000 });
+    expect(within(s).getByTestId("tile-principals")).toHaveTextContent("23");
+    expect(within(s).getByTestId("tile-principalLps")).toHaveTextContent(/27.*14 of 23 principals/);
+    expect(within(s).getByTestId("tile-principalDc")).toHaveTextContent(/12.*6 of 23 principals/);
+    expect(within(s).getByTestId("tile-principalTraining")).toHaveTextContent(/9.*4 of 23 principals/);
+    const made = within(s).getByTestId("tile-principalObservations");
+    await waitFor(() => expect(made).toHaveTextContent(/5.*1 waiting for review/), { timeout: 5000 });
+    expect(within(s).getByTestId("tile-principals")).toHaveTextContent("7 observed");
+    expect(s).toHaveTextContent("Not counted in Total teachers.");
+  });
+
+  it("Total teachers and every share of it stay as they were", async () => {
+    renderPage();
+    const read = () => ["teachers", "lpsOpened", "dcObservations", "trainingModules"].map((k) => screen.getByTestId(`tile-${k}`).textContent);
+    await screen.findByTestId("tile-teachers", {}, { timeout: 5000 });
+    const off = read();
+    expect(screen.queryByTestId("section-principals")).toBeNull();
+    cleanup();
+    on();
+    renderPage();
+    await screen.findByTestId("section-principals", {}, { timeout: 5000 });
+    expect(read()).toEqual(off);
+    expect(off[0]).toContain("101");
+  });
+
+  it("the observers read failed: a dash for what it would have said, never 0", async () => {
+    on();
+    h.getObservers.mockRejectedValue(new Error("down"));
+    renderPage();
+    const s = await screen.findByTestId("section-principals", {}, { timeout: 5000 });
+    await waitFor(() => expect(within(s).getByTestId("tile-principalObservations")).toHaveTextContent("—"), { timeout: 5000 });
+    expect(within(s).getByTestId("tile-principals")).not.toHaveTextContent("observed");
   });
 });
 

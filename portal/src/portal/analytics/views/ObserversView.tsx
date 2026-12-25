@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import type { ObserverAnalyticsResponse, ObserverCounts, ObserverMean, ObserverVisit, SchoolsAnalyticsRegion } from '../../types/portal';
+import type { ObserverAnalyticsResponse, ObserverCounts, ObserverMean, ObserverVisit, PrincipalsSummary, SchoolsAnalyticsRegion } from '../../types/portal';
 import type { AnalyticsWords } from '../copy';
 import type { ObserversState } from './useObservers';
 import { count, NO_VALUE } from '../format';
@@ -353,6 +353,33 @@ export function V6Tile({ c, read }: { c: AnalyticsWords; read: ObserversState })
       value={v && v.n > 0 && v.avg !== null ? pct(v.avg, c) : (o ? c.observers.noV6 : null)}
       label={c.observers.v6Tile}
       chips={o ? <>{v && v.n > 0 ? chip(c.scored(count(v.n, c))) : null}{o.v3.n > 0 && o.v3.avg !== null ? chip(c.observers.v3Chip(pct(o.v3.avg, c), count(o.v3.n, c))) : null}</> : null} />
+  );
+}
+
+/**
+ * The Overview's Principals section (principals_visible_regions): the principals beside the teachers, never among them.
+ * Two different things, kept apart: their own use of NIETE (`p`, the schools read) and the observations they made of
+ * others (the observers read, waiting for review said beside it, so an unfinished one is not simply missing).
+ */
+export function PrincipalsSection({ c, p, read }: { c: AnalyticsWords; p: PrincipalsSummary; read: ObserversState | null }) {
+  const o = read?.data?.overview ?? null;
+  const w = c.principals;
+  const of = (x: number) => chip(c.observers.ofPrincipals(count(x, c), count(p.total, c)));
+  return (
+    <Section id="principals" eyebrow={w.section} className="col-span-2 lg:col-span-4">
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5">
+        <Tile k="principals" className="col-span-2 lg:col-span-1" feature="attendance" value={count(p.total, c)} label={w.tiles.total}
+          chips={o ? chip(w.observed(count(o.principalsObserved, c))) : undefined} />
+        <Tile k="principalLps" feature="lessonPlans" value={count(p.lpsOpened, c)} label={w.tiles.lps} chips={of(p.openedLp)} />
+        <Tile k="principalDc" feature="coaching" value={count(p.dcObservations, c)} label={w.tiles.dc} chips={of(p.withDc)} />
+        <Tile k="principalTraining" feature="training" value={count(p.trainingModules, c)} label={w.tiles.training} chips={of(p.trained)} />
+        {read ? (
+          <Tile k="principalObservations" feature="assessment" value={o ? count(o.byObserver.principal, c) : null} label={w.tiles.made}
+            chips={o && o.awaitingReview.principal > 0 ? chip(c.observers.waiting(count(o.awaitingReview.principal, c))) : undefined} />
+        ) : null}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">{w.note}</p>
+    </Section>
   );
 }
 

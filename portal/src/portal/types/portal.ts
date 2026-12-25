@@ -773,6 +773,20 @@ export interface SchoolsAnalyticsOverview extends SchoolsAnalyticsCounts {
   schools: number;
 }
 
+/**
+ * The view's principals and their own activity in the window, by the teachers' definitions. Apart from every teacher
+ * number: none of these people is in `overview.teachers`. Scoped by the filter, as the overview is.
+ */
+export interface PrincipalsSummary {
+  total: number;
+  lpsOpened: number;
+  openedLp: number;
+  dcObservations: number;
+  withDc: number;
+  trainingModules: number;
+  trained: number;
+}
+
 /** One of the six ICT regions; all six are listed whatever the filter. Schools outside them are not counted anywhere. */
 export interface SchoolsAnalyticsRegion extends SchoolsAnalyticsCounts {
   region: string;
@@ -867,6 +881,8 @@ export interface SchoolsAnalyticsResponse {
   /** v8 — absent from an older server. */
   basis?: AnalyticsBasis;
   overview: SchoolsAnalyticsOverview;
+  /** Only where principals_visible_regions lists the view's region (never FDE's view). */
+  principals?: PrincipalsSummary;
   regions: SchoolsAnalyticsRegion[];
   schools: SchoolsAnalyticsSchool[];
 }
