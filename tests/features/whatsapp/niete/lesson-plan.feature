@@ -1308,9 +1308,11 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     And a "Make my own" row left in my scrollback from before is refused and sends nothing
 
   # bd-zrdvmi.135 (ICT feedback sheet, Lesson Plan row 858) — a Computer Science teacher in the computer lab can say so.
-  # Unit: tests/lp612/own-computer-lab.test.js; the portal's half is teacher-lessons @OWN20.
-  # parked: needs a real phone for the Flow and a model-written own plan, which the mock lane does not drive.
-  @e2e @config-gated @flow @draft @P2 @L165
+  # The portal's half is teacher-lessons @OWN20 (parked, no driver yet).
+  # parked: needs a real phone for the Flow and a model-written own plan.
+  # @no-mock-driver: the mock lane never renders the Flow, and the choice itself is on the portal's screen, not in chat.
+  # Unit: tests/lp612/own-computer-lab.test.js
+  @e2e @config-gated @flow @draft @no-mock-driver @P2 @L165
   Scenario: From a Computer Science chapter, Make my own lets me say my class is in the computer lab
     Given "portal_lp_make_own" is true, "teachers", or lists me, and I am on the teacher app
     When I open the lesson-plan Flow, pick Grade 6 Computer Science and a chapter, and tap "Make my own"
