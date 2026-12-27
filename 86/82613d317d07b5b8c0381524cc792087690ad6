@@ -1,0 +1,3 @@
+{"ts":"2026-12-27T17:23:21Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"8682613d317d","branch":"bd-zrdvmi.135-sandbox","user":"Amena Ahmed"}
+{"ts":"2026-12-27T17:27:02Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan spec_sync=true","sha":"8682613d317d","branch":"bd-zrdvmi.135-sandbox","user":"Amena Ahmed"}
+{"ts":"2026-12-27T17:32:13Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan spec_sync=true","sha":"8682613d317d","branch":"bd-zrdvmi.135-sandbox","user":"Amena Ahmed"}
