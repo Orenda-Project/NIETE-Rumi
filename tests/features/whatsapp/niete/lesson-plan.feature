@@ -1307,6 +1307,20 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     Then the lesson screen shows the lessons exactly as before, with no "Make my own" row
     And a "Make my own" row left in my scrollback from before is refused and sends nothing
 
+  # bd-zrdvmi.135 (ICT feedback sheet, Lesson Plan row 858) — a Computer Science teacher in the computer lab can say so.
+  # Unit: tests/lp612/own-computer-lab.test.js; the portal's half is teacher-lessons @OWN20.
+  # parked: needs a real phone for the Flow and a model-written own plan, which the mock lane does not drive.
+  @e2e @config-gated @flow @draft @P2 @L165
+  Scenario: From a Computer Science chapter, Make my own lets me say my class is in the computer lab
+    Given "portal_lp_make_own" is true, "teachers", or lists me, and I am on the teacher app
+    When I open the lesson-plan Flow, pick Grade 6 Computer Science and a chapter, and tap "Make my own"
+    And I tap the button and reach "What you have"
+    Then "Computers (computer lab)" is offered, not ticked
+    When I tick it and make my plan
+    Then the plan I get has the students sharing the computers in We do, with a line for a power cut
+    When I do the same from a Grade 7 General Science chapter
+    Then no computers are offered
+
   # bd-2zopnc — operator, 16 Nov: Make my own is not live for GB. "teachers" checks the role only, so the region is
   # checked too (users.source / users.region / school region); a failed region read is off. Unit: bd-iceyyu-own-offer.test.js.
   @e2e @config-gated @negative @flow @P1 @L147

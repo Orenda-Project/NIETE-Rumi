@@ -362,9 +362,9 @@ Feature: Teacher lesson plans
     Then the could-not-make screen shows, as before
 
   # bd-zrdvmi.135 (ICT feedback sheet, Lesson Plan row 858) — a Computer Science teacher in the computer lab could not say
-  # so, and the plan was written with no computer in it. @draft: the web driver has no code for it yet, and
-  # lessons-seed.cjs has no Computer Science chapter. Pinned by computerLab.test.tsx (portal) and
+  # so, and the plan was written with no computer in it. Pinned by computerLab.test.tsx (portal) and
   # tests/lp612/own-computer-lab.test.js.
+  # parked: the web driver has no code for it yet, and lessons-seed.cjs has no Computer Science chapter.
   @OWN20 @draft @config-gated
   Scenario: Make my own for grades 6–12 Computer Science: she can say her class is in the computer lab
     Given Make my own is on for demo teacher 03000000911
