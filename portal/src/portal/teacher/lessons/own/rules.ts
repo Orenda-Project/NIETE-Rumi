@@ -7,7 +7,7 @@
  */
 
 export const SIZES = ['up30', '31_50', '51_70', 'over70'] as const;
-export const RESOURCES = ['textbook', 'board', 'charts', 'objects', 'audio'] as const;
+export const RESOURCES = ['textbook', 'board', 'charts', 'objects', 'audio', 'computers'] as const;
 export const LEVELS = ['behind', 'on_track', 'ahead', 'mixed'] as const;
 export const PRIMARY_WAYS = ['tarl', 'cpa', 'phonics', 'games', 'story'] as const;
 /**
@@ -60,6 +60,9 @@ const isEarly = (grade: number) => grade >= 1 && grade <= 3;
 export const isSecondary = (grade: number) => grade >= 6;
 /** the band, from the grade once (as the bot's lp612-own-ways bandOf). */
 export const bandOf = (grade: number): GradeBand => (grade <= 5 ? 'primary' : grade <= 8 ? 'middle' : 'senior');
+/** What she can tick: computers only for grades 6–12 Computer Science, taught in the computer lab (bd-zrdvmi.135). */
+export const resourcesFor = ({ grade, subject }: { grade: number; subject: string }): Resource[] =>
+  RESOURCES.filter((r) => r !== 'computers' || (isSecondary(grade) && isComputer(subject)));
 /** Exam practice: Grade 8 (FDE centralised annual exam) and the board years 9–12. */
 export const hasExam = (grade: number) => grade >= 8;
 

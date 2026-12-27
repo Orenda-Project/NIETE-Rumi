@@ -47,6 +47,7 @@ export const OWN_COPY = {
   /* grades 6–12: the same codes, named for a subject classroom */
   resourceNames612: {
     textbook: 'Textbook', board: 'Board', charts: 'Charts or diagrams', objects: 'Lab things or models', audio: 'Phone (video or audio)',
+    computers: 'Computers (computer lab)',
   },
   objectsHint612: 'Magnets, beakers, a globe, a ruler',
   tickAll: 'Tick all you have',
@@ -186,6 +187,7 @@ export const OWN_COPY_UR: Words<typeof OWN_COPY> = {
   objectsHint: 'کنکر، تیلیاں، ڈھکن',
   resourceNames612: {
     textbook: 'نصابی کتاب', board: 'بورڈ', charts: 'چارٹ یا خاکے', objects: 'لیب کا سامان یا ماڈل', audio: 'فون (ویڈیو یا آڈیو)',
+    computers: 'کمپیوٹر (کمپیوٹر لیب)',
   },
   objectsHint612: 'مقناطیس، بیکر، گلوب، فٹا',
   tickAll: 'جو کچھ آپ کے پاس ہے، سب پر نشان لگائیں',
