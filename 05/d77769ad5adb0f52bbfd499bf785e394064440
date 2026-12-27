@@ -1,3 +1,4 @@
 {"ts":"2026-12-27T16:43:13Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,teacher-lessons spec_sync=true","sha":"05d77769ad5a","branch":"bd-zrdvmi.135-sandbox","user":"Amena Ahmed"}
 {"ts":"2026-12-27T16:43:26Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,teacher-lessons spec_sync=true","sha":"05d77769ad5a","branch":"bd-zrdvmi.135-sandbox","user":"Amena Ahmed"}
 {"ts":"2026-12-27T16:43:27Z","hook":"commit-e2e","event":"driver-missing","switch":"","detail":"not driven: a new scenario has no driver (lesson-plan)","sha":"05d77769ad5a","branch":"bd-zrdvmi.135-sandbox","user":"Amena Ahmed"}
+{"ts":"2026-12-27T16:56:48Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=lesson-plan,teacher-lessons spec_sync=true","sha":"05d77769ad5a","branch":"bd-zrdvmi.135-sandbox","user":"Amena Ahmed"}
