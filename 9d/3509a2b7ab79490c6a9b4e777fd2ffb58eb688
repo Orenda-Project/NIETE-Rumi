@@ -1,0 +1,2 @@
+{"ts":"2026-12-27T15:28:26Z","hook":"post-commit","event":"armed","switch":"","detail":"features=lesson-plan,teacher-lessons spec_sync=true","sha":"9d3509a2b7ab","branch":"bd-zrdvmi.135-sandbox","user":"Amena Ahmed"}
+{"ts":"2026-12-27T15:28:45Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: lesson-plan owe their Gherkin","sha":"9d3509a2b7ab","branch":"bd-zrdvmi.135-sandbox","user":"Amena Ahmed"}
