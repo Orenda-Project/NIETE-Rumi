@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<!-- Queue #203: one flashcard, rendered at 360 CSS px (x2) by build-deck.js. Rumi navy + gold, Inter; Urdu in Nastaliq. No voice line. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#001F3F;--gold:#F5B301}
+html,body{margin:0;background:#fff}
+.card{box-sizing:border-box;width:360px;min-height:600px;background:#fff;color:#1D2025;padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px;font-family:Inter,system-ui,sans-serif}
+html[lang=ur] .card{font-family:"Noto Nastaliq Urdu",serif;line-height:2.1}
+.top{display:flex;justify-content:space-between;align-items:center;font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#4a5a75}
+.top b{color:var(--navy)}
+.move{font:800 21px/1.22 Inter,sans-serif;color:var(--navy);margin:2px 0 0;text-wrap:balance}
+html[lang=ur] .move{font:600 20px/1.9 "Noto Nastaliq Urdu",serif}
+.rule{height:3px;width:44px;background:var(--gold);border-radius:2px}
+.blk{font-size:13.2px;line-height:1.42;margin:0}
+html[lang=ur] .blk{line-height:2.1}
+.k{display:block;font:600 10px/1.2 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#6b7891;margin-bottom:2px}
+.pic{width:100%;border-radius:10px;display:block}
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dd div{border-radius:10px;padding:7px 9px;font-size:12.4px;line-height:1.35}
+.dd .do{background:#e8f6ee}.dd .dont{background:#fdeeea}
+.dd b{display:block;font:700 10px/1.2 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.chk{margin-top:auto;background:var(--navy);color:#fff;border-radius:12px;padding:10px 12px;font-size:12.6px;line-height:1.38}
+.chk .k{color:var(--gold)}
+.chk ol{margin:4px 0 0;padding-inline-start:18px}
+.cover{background:var(--navy);color:#fff;justify-content:center}
+.cover .move{color:#fff;font-size:26px}
+.cover .top{color:#b9c6e0}.cover .top b{color:var(--gold)}
+.cover .sub{color:#dfe6f3}.cover ul{color:#fff;margin:6px 0 0;padding-inline-start:18px}.cover .foot{color:#b9c6e0;margin-top:18px}
+</style>
+</head>
+<body>{{card}}</body>
+</html>

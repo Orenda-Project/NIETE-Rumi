@@ -628,6 +628,9 @@ Feature: NIETE (ICT) Teacher Training
     # says tqCouldNotStartLater, a lesson plan lpQuizCouldNotStartLater; evening rounds and untapped offers are silent.
     # A build already past the check finishes. A stopped one gives back its /quiz remake, page retry or round try.
     # tests/quiz/quiz-build-switch*.test.js. @config-gated: the setting has to be changed on a test environment. @wip.
+    # Driven on mock (niete_training_build_switch.cjs, bd-kbo9h0.35.3): the off half passes (told why, no PDF or message to
+    # forward, the sent quiz still listed and its Resend link sends). Still @wip: back on, the quiz is written by the
+    # author model and the cassette's author calls predate today's prompt (replay-strict misses), so it never arrives.
 
   @e2e @quiz @copy @P2 @T74
   Scenario: The line after a quiz is sent says when the class report really comes
@@ -2051,11 +2054,12 @@ Feature: NIETE (ICT) Teacher Training
     # ADDED 2026-10-06: web-quiz-publish requestQuizAudio/runQuizAudioJob, CLIP_WORKERS 4; web-quiz-link quizLink({quizId}); sqs-worker case quiz_web_audio. @wip.
     # ADDED 2026-10-06: web-quiz-publish compactClip (bundled ffmpeg; original kept if it fails), CLIP_FORMAT in the key, AUDIO_VERSION 3. @wip.
 
-  @e2e @quiz @wip @draft @config-gated @P1 @T100
+  @e2e @quiz @config-gated @P1 @T100
   Scenario: With the web quiz switched on for me, the message I forward opens the quiz page instead of a WhatsApp chat
+    # Verified on mock (2026-12-28, run 20261228-1243-training-s6, commit 394e92a) — promoted by hand (bd-kbo9h0.35)
     Given the web quiz is switched on and I am one of the teachers it is on for
     When I make a class quiz for one of my lessons and receive the message to forward to my class
-    Then the message is word for word the one I would get today, except that its link opens the quiz page (…/q/<code>)
+    Then the message is word for word the one I would get today, except that its link opens the quiz page (…/q/<code>) and its last line asks only for the child's name (T164)
     And the PDF's caption, which only I see, carries a link to try the quiz page myself before I forward it
     And a child who taps "Invite a friend" forwards the same kind of link
     But when the web quiz is off, or I am not on its list, every link is the WhatsApp one as before, and the caption has no preview line
@@ -2098,8 +2102,9 @@ Feature: NIETE (ICT) Teacher Training
     Then the log keeps iab as 1 for WhatsApp's browser and 0 for the phone's browser
     # web-quiz.service cleanEvent. Unit: bot/tests/quiz/web-quiz/web-quiz.service.test.js (E8 iab). @wip.
 
-  @api @quiz @web @wip @draft @config-gated @P1 @T164 @no-mock-driver
+  @e2e @quiz @config-gated @P1 @T164
   Scenario: The message I forward for the web quiz says the child is asked only their name
+    # Verified on mock (2026-12-28, run 20261228-1243-training-s6, commit 394e92a) — promoted by hand (bd-kbo9h0.35)
     Given the web quiz is on for me
     When I get my class quiz and its message to forward
     Then the message carries the web link and says the child will be asked their name first, in the quiz's language
@@ -2562,8 +2567,9 @@ Feature: NIETE (ICT) Teacher Training
     When I send "/quiz"
     Then I get the /quiz Flow of my lessons, or the lessons list when the Flow is off, and no home buttons
 
-  @e2e @quiz @config-gated @wip @draft @P1 @T332
+  @e2e @quiz @config-gated @P1 @T332
   Scenario: "My quiz reports" lists my sent quizzes with who played, and a tap sends that quiz's live report
+    # Verified on mock (2026-12-28, run 20261228-1243-training-s6, commit 394e92a) — promoted by hand (bd-kbo9h0.35)
     Given the teacher report is on for me and I have sent quizzes to my class
     When I tap "My quiz reports"
     Then I get a list of my sent quizzes, newest first, each titled with its date and subject
@@ -2591,8 +2597,12 @@ Feature: NIETE (ICT) Teacher Training
     When it reaches the bot from my phone
     Then I am told the quiz could not be found, and no report link is sent
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T698
+  @obsolete @e2e @quiz @config-gated @wip @draft @P2 @T698
   Scenario: With web_quiz_identity_canon on, a child merged into a class-list child is known by that child's id
+    # OBSOLETE 2026-12-28 (bd-kbo9h0.35.5): a duplicate of @WQ217 @T765 (tests/features/web/web-quiz-child-page.feature,
+    # live on the web lane, web-quiz-child-page/canon.cjs): the same fold through the hub with canon on — the merged
+    # record maps to the class-list child, one hop only — and the ids as before with it off. Kept (not deleted) for the
+    # audit trail; proposed for deletion.
     Given web_quiz_hub and web_quiz_identity_canon are on
     And a loose child record was merged into a class-list child
     When the server folds the ids a hub link or a session carries
@@ -2658,8 +2668,9 @@ Feature: NIETE (ICT) Teacher Training
     Then the home button opens a page for the phone's children, four at most, and the dropped child is logged
     But with web_quiz_phone_bind off the /quiz reply is exactly as before
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T705
+  @e2e @quiz @config-gated @P2 @T705
   Scenario: With web_quiz_phone_bind on, a family phone gets at most 8 service replies in one Pakistan day
+    # Verified on mock (2026-12-28, run 20261228-1243-training-s6, commit 394e92a) — promoted by hand (bd-kbo9h0.35)
     Given web_quiz_phone_bind is on
     And a phone has already been sent 8 binder replies today
     When the phone sends "stop" or a JUGNU- code again
@@ -2726,17 +2737,7 @@ Feature: NIETE (ICT) Teacher Training
 
   # @T940, @T941 moved, ids and text unchanged, to the web lane: tests/features/web/training-portal.feature (bd-kbo9h0.31.26).
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T964
-  Scenario: The hub's lantern names the story of the tile under it
-    Given app_settings "web_quiz_challenge_v2" and "web_quiz_challenge_story" are true
-    And this week's read story and a newer listen story are both new to me
-    When I open my hub
-    Then the lantern says "A new story is here:" with this week's read story, the story on the tile just under it
-    And the listen story keeps its NEW mark on its own tile
-    When I have already opened this week's read story
-    Then the lantern names no other story and shows its numbers or next-day line instead
-    And a game waiting on my Trail still comes first in the lantern
-    # web-quiz-hub-play.js playFor (ownTile, newestOf) + shelfOf; unit: web-quiz-hub-lantern-tile.test.js, web-quiz-hub-play.test.js
+  # @T964 moved, id and text unchanged, to the web lane: tests/features/web/web-quiz-child-page.feature (bd-kbo9h0.35.5).
 
   # ── Challenge clip warm job (app_settings web_quiz_challenge_clip_warm, off by default) ──────────────────
 
@@ -2860,6 +2861,10 @@ Feature: NIETE (ICT) Teacher Training
     # inside WhatsApp's own browser). The line rides the hand-out caption, the library share line and the nudge; no new
     # message. @config-gated: the switch is one app_settings row. Unit: bot/tests/qfix-forward/forward-messages.test.js,
     # forward-route.test.js.
+    # Driven on mock (niete_training_handout_first_send.cjs, bd-kbo9h0.35.1): the line, the message last and unchanged, and
+    # no line with the switch off all pass. Still @wip, a decision owed: the one tap is a route of the teacher home's
+    # router, so with quiz_teacher_home off it answers 404 {off:true}; with it on, 302 to wa.me/?text=<the class message>.
+    # Either this Given also needs quiz_teacher_home, or the tap must work without it.
 
   # @T944 was @T1191 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
   @e2e @quiz @copy @wip @draft @P2 @T944

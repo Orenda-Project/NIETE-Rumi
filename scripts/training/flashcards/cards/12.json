@@ -1,0 +1,57 @@
+{
+ "module": "12",
+ "title": "Group Activities",
+ "draft": true,
+ "lang": "en",
+ "label": "Rumi · Group reading",
+ "level": "NIETE Level 1",
+ "source": "DRAFT for the sandbox test (task #203, 17 Dec 2026), not yet checked by the pedagogy owner. One idea per card, written from the module's own quick-check questions (training_questions, module 12); each check is one of those questions word for word, choosing only questions whose options are stored whole; examples adapted for GB.",
+ "exampleLabel": "In a GB classroom (adapted)",
+ "cover": {
+  "sub": "Level 1 · Group reading · light module",
+  "lines": ["5 cards, one idea each", "Read at your own pace, no sound needed", "Then the same quick check"],
+  "foot": "The full video stays available, optional."
+ },
+ "cards": [
+  {
+   "title": "Your job is to facilitate",
+   "body": "In group reading the teacher supports and guides. Children learn by reading and talking to each other.",
+   "example": "Groups of five read a short story from the textbook while you move from group to group.",
+   "do": "Guide, prompt and encourage.",
+   "dont": "Stand at the front as a silent observer or strict judge.",
+   "check": {"question": "In the context of a group reading activity, which of the following roles should a teacher primarily take?", "options": ["A silent observer", "A passive listener", "A supportive facilitator", "A strict evaluator"]}
+  },
+  {
+   "title": "Give everyone a turn",
+   "body": "When each child reads a part, no one can hide behind the confident readers.",
+   "example": "Each child in the group reads one paragraph aloud, then passes the book to the next child.",
+   "do": "Take turns, paragraph by paragraph, in small groups.",
+   "dont": "Let one child read the whole passage while others listen.",
+   "check": {"question": "You are planning a group reading activity to encourage participation in your classroom. How would you ensure every student takes part actively during the session?", "options": ["Assign one student to read the entire passage aloud.", "Have students take turns reading paragraphs within small groups.", "Ask for volunteers to read and allow students to pick their groups.", "Read the passage yourself and ask comprehension questions afterward."]}
+  },
+  {
+   "title": "Talk between paragraphs",
+   "body": "A short question after each paragraph keeps the whole group thinking, not only the reader.",
+   "example": "After each paragraph ask the group: What happened? What will happen next?",
+   "do": "Pause for a quick discussion after each part.",
+   "dont": "Check only accuracy and speed of reading.",
+   "check": {"question": "You notice that students are often disengaged during group reading activities. What change would you make to improve their involvement?", "options": ["Select very challenging materials to read.", "Incorporate interactive elements like discussions between paragraphs.", "Allow students to read different materials of their choice.", "Focus solely on accuracy and fluency during readings."]}
+  },
+  {
+   "title": "Start shy readers small",
+   "body": "A short first passage lets a shy child succeed. Grow the length as confidence grows.",
+   "example": "Give a shy reader two lines today, four lines next week, then a full paragraph.",
+   "do": "Begin short and build up.",
+   "dont": "Give a long section to force them out of shyness, or leave them out.",
+   "check": {"question": "A student in your class is shy and rarely participates in group reading activities. What strategy would you apply to boost their confidence and involvement?", "options": ["Encourage them to read longer sections to overcome shyness.", "Pair them with loud and confident students.", "Give them shorter passages to start with and gradually increase.", "Ignore their lack of participation to avoid embarrassment."]}
+  },
+  {
+   "title": "Small groups help each other",
+   "body": "In a small group children explain words and ideas to each other, so understanding grows for everyone.",
+   "example": "When one child gets stuck on a word, another in the group helps sound it out before asking you.",
+   "do": "Let the group try first, then step in.",
+   "dont": "Treat group reading as a way to keep children quiet.",
+   "check": {"question": "What is an advantage of having students read in small groups rather than individually?", "options": ["Students can distract each other easier.", "It takes longer to complete the task.", "Students can support each other's understanding.", "It makes it harder for the teacher to monitor participation."]}
+  }
+ ]
+}
