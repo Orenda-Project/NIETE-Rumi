@@ -2098,7 +2098,7 @@ Feature: NIETE (ICT) Teacher Training
     Then the log keeps iab as 1 for WhatsApp's browser and 0 for the phone's browser
     # web-quiz.service cleanEvent. Unit: bot/tests/quiz/web-quiz/web-quiz.service.test.js (E8 iab). @wip.
 
-  @api @quiz @web @wip @draft @config-gated @P1 @T164 @no-mock-driver
+  @e2e @quiz @wip @draft @config-gated @P1 @T164
   Scenario: The message I forward for the web quiz says the child is asked only their name
     Given the web quiz is on for me
     When I get my class quiz and its message to forward
@@ -2591,8 +2591,12 @@ Feature: NIETE (ICT) Teacher Training
     When it reaches the bot from my phone
     Then I am told the quiz could not be found, and no report link is sent
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T698
+  @obsolete @e2e @quiz @config-gated @wip @draft @P2 @T698
   Scenario: With web_quiz_identity_canon on, a child merged into a class-list child is known by that child's id
+    # OBSOLETE 2026-12-28 (bd-kbo9h0.35.5): a duplicate of @WQ217 @T765 (tests/features/web/web-quiz-child-page.feature,
+    # live on the web lane, web-quiz-child-page/canon.cjs): the same fold through the hub with canon on — the merged
+    # record maps to the class-list child, one hop only — and the ids as before with it off. Kept (not deleted) for the
+    # audit trail; proposed for deletion.
     Given web_quiz_hub and web_quiz_identity_canon are on
     And a loose child record was merged into a class-list child
     When the server folds the ids a hub link or a session carries
@@ -2726,17 +2730,7 @@ Feature: NIETE (ICT) Teacher Training
 
   # @T940, @T941 moved, ids and text unchanged, to the web lane: tests/features/web/training-portal.feature (bd-kbo9h0.31.26).
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T964
-  Scenario: The hub's lantern names the story of the tile under it
-    Given app_settings "web_quiz_challenge_v2" and "web_quiz_challenge_story" are true
-    And this week's read story and a newer listen story are both new to me
-    When I open my hub
-    Then the lantern says "A new story is here:" with this week's read story, the story on the tile just under it
-    And the listen story keeps its NEW mark on its own tile
-    When I have already opened this week's read story
-    Then the lantern names no other story and shows its numbers or next-day line instead
-    And a game waiting on my Trail still comes first in the lantern
-    # web-quiz-hub-play.js playFor (ownTile, newestOf) + shelfOf; unit: web-quiz-hub-lantern-tile.test.js, web-quiz-hub-play.test.js
+  # @T964 moved, id and text unchanged, to the web lane: tests/features/web/web-quiz-child-page.feature (bd-kbo9h0.35.5).
 
   # ── Challenge clip warm job (app_settings web_quiz_challenge_clip_warm, off by default) ──────────────────
 

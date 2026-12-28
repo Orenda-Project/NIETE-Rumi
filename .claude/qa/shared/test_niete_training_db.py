@@ -236,6 +236,66 @@ def test_seed_class_quiz_rows_unchanged_without_the_flag():
     assert all(r["media"] is None for r in rows), [r["media"] for r in rows]
 
 
+def test_seed_class_quiz_unsent_is_a_ready_quiz_with_no_share_code():
+    # bd-kbo9h0.35.1: T100/T164/T943 judge the FIRST hand-out (transcript-quiz-handoff sendHandoff firstSend), which
+    # only a quiz_generate job on a quiz with no code runs. A quiz already status 'ready' / meta.step 'ready' skips
+    # authoring (transcript-quiz-generate processQuiz), so --unsent seeds exactly that: questions, no code, no message.
+    import io, contextlib
+    posted, patched = {}, []
+    def fake_req(method, path, creds, body=None, prefer=None):
+        table = path.split("/rest/v1/")[1].split("?")[0]
+        if method == "POST": posted.setdefault(table, []).extend(body or [])
+        if method == "PATCH": patched.append(table)
+        if table == "quizzes" and method == "POST": return [{"id": "11111111-1111-4111-8111-111111111111"}], 201
+        if table == "quiz_share_codes": return [{"id": "22222222-2222-4222-8222-222222222222"}], 201
+        return None, 204
+    o_req, o_get, o_uid = t._req, t._get, t._uid
+    t._req = fake_req; t._get = lambda c, tbl, q: [{"name": "E2E Driver"}]; t._uid = lambda c, p: "u1"
+    try:
+        class A: phone = "923000000000"; restore = False; yes_write = True; broken_q = False; topic = None; child_prefix = None; language = "en"; media_language = False; unsent = True
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            t.cmd_seed_class_quiz(("u", "k"), A())
+    finally:
+        t._req, t._get, t._uid = o_req, o_get, o_uid
+    q = posted["quizzes"][0]
+    assert q["status"] == "ready" and q["meta"]["step"] == "ready", q
+    assert "share_code_id" not in q["meta"] and "student_message" not in q["meta"], q["meta"]
+    # a made quiz carries its digest: without one, quiz_generate digests again and an lp_v8 row with no plan fails there
+    d = q["meta"].get("digest") or {}
+    assert d.get("subject") == "maths" and d.get("topic_as_taught") == q["topic"] and d.get("grade_band"), q["meta"]
+    assert "quiz_share_codes" not in posted and "quizzes" not in patched, (list(posted), patched)
+    assert len(posted["quiz_questions"]) == 4
+    import json as _j
+    assert _j.loads(out.getvalue())["code"] is None
+
+
+def test_seed_class_quiz_plays_writes_finished_sessions_on_its_own_code():
+    # bd-kbo9h0.35.2: T332 ("My quiz reports") counts finished sessions on the quiz's class code
+    # (teacher-report.data countedSessions: status completed, one per child, never an invited friend's).
+    import io, contextlib
+    posted = {}
+    def fake_req(method, path, creds, body=None, prefer=None):
+        table = path.split("/rest/v1/")[1].split("?")[0]
+        if method == "POST": posted.setdefault(table, []).extend(body or [])
+        if table == "quizzes" and method == "POST": return [{"id": "11111111-1111-4111-8111-111111111111"}], 201
+        if table == "quiz_share_codes": return [{"id": "22222222-2222-4222-8222-222222222222"}], 201
+        return None, 204
+    o_req, o_get, o_uid = t._req, t._get, t._uid
+    t._req = fake_req; t._get = lambda c, tbl, q: [{"name": "E2E Driver"}]; t._uid = lambda c, p: "u1"
+    try:
+        class A: phone = "923000000000"; restore = False; yes_write = True; broken_q = False; topic = None; child_prefix = None; language = "en"; media_language = False; plays = 2
+        with contextlib.redirect_stdout(io.StringIO()):
+            t.cmd_seed_class_quiz(("u", "k"), A())
+    finally:
+        t._req, t._get, t._uid = o_req, o_get, o_uid
+    ss = posted.get("quiz_sessions") or []
+    assert len(ss) == 2, ss
+    assert all(x["status"] == "completed" and x["share_code_id"] == "22222222-2222-4222-8222-222222222222" for x in ss), ss
+    assert len({x["student_name"] for x in ss}) == 2 and all(x["total_questions_answered"] == 4 for x in ss), ss
+    assert all("invited_by_student_id" not in x for x in ss), ss
+
+
 class _FakeRest:
     """Records every write; answers reads from a {table: rows} map (filters on eq./like. only, which is all the
     commands below send). Stands in for _get/_req, the helper's one network boundary."""

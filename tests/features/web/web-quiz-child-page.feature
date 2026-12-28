@@ -2654,6 +2654,19 @@ Feature: Web child quiz page on the portal
     Then it stops recording at the same limit a child's first tap has
     And the clips it did not record are counted as missing
 
+  # The lantern over the tile (moved from training.feature, bd-kbo9h0.35.5): driver web-quiz-child-page/trailv2.cjs
+  @T964 @e2e @quiz @config-gated @wip @draft @P2
+  Scenario: The hub's lantern names the story of the tile under it
+    Given app_settings "web_quiz_challenge_v2" and "web_quiz_challenge_story" are true
+    And this week's read story and a newer listen story are both new to me
+    When I open my hub
+    Then the lantern says "A new story is here:" with this week's read story, the story on the tile just under it
+    And the listen story keeps its NEW mark on its own tile
+    When I have already opened this week's read story
+    Then the lantern names no other story and shows its numbers or next-day line instead
+    And a game waiting on my Trail still comes first in the lantern
+    # web-quiz-hub-play.js playFor (ownTile, newestOf) + shelfOf; unit: web-quiz-hub-lantern-tile.test.js, web-quiz-hub-play.test.js
+
   # A saved place on a family phone, and the class round outside its turn (moved from training.feature, bd-kbo9h0.31.27): driver web-quiz-child-page/challengedraw.cjs
   @T757 @e2e @quiz @config-gated @P2
   Scenario: A saved place on a family phone ends on the 31 March that closes its school year
