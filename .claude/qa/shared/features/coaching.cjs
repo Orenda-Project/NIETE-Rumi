@@ -641,7 +641,11 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   E('COA60', 'The two coaching entry points quote different minimum audio lengths (@known-issue)');
   // bd-5lrgh — needs a mismatched recording + a live grader run + the rendered report; unit-tested in
   // tests/coaching/bd-5lrgh-lp-mismatch-reason.test.js until coaching-ext drives it.
-  E('COA61', 'A recording of a different lesson from the selected plan is explained as a mismatch, not with the plan');
+  if (want('COA61')) rec('COA61', 'A recording the grader reads as a different lesson keeps its score and adds one soft line', 'BLOCKED',
+      { reason: 'not driven: needs (1) a lesson plan of ANOTHER lesson linked to the fixture recording (a seeded lesson-plan download '
+              + 'for a non-fractions lesson, picked from the list with LP_FIDELITY_ENABLED) and a recorded grader answer that sets '
+              + 'moderators.note = lesson_mismatch, and (2) a coach visit flagged the same way through /observe (observe.feature\'s walk) '
+              + 'to show it has no such line. Unit: tests/coaching/bd-5lrgh-lp-mismatch-reason.test.js' }, 0);
   E('COA19', 'A report built without the reflection never claims a total of three questions');
   E('COA20', 'A lesson-plan move is credited from what a classroom photo shows');
   E('COA21', 'The same recording sent twice returns the report already made, not a second score');
@@ -654,7 +658,7 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   E('COA28', 'A screenshot sent as a classroom photo is kept out of both scorers');
   E('COA29', 'A grader answer that comes back empty is re-graded the same way, not on a more generous setting');
   E('COA30', 'A recording whose transcript carries no timestamps is "not scored", never 0%');
-  E('COA31', 'The "was this useful?" survey comes right after the voice debrief');
+  E('COA31', 'The "What do you think of this report?" survey comes right after the voice debrief');
   E('COA32', 'The commitment question opens by saying the coaching session is over');
   E('COA33', 'A lesson plan typed into the chat is attached to the waiting observation');
   E('COA35', 'Pasted text that is not a lesson plan gets the same rejection as a file');
@@ -683,9 +687,6 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   // bd-hr97y: needs a COMPLETED coaching report older than 7 days for the driver account. The mock lane starts
   // from a fresh session and cannot age one; the no-window lookup is covered by
   // tests/coaching/bd-hr97y-dc-dedupe-no-window.test.js, which runs the real call site.
-  rec('COA22', 'The same recording sent again weeks later still returns the report already made', 'BLOCKED',
-      { reason: 'needs a completed DC report older than 7 days on the driver account; the mock lane cannot age a '
-              + 'session. Covered by tests/coaching/bd-hr97y-dc-dedupe-no-window.test.js (real processTranscription).' }, 0);
   // The closer's voice arriving late (the gateway's 25 s deadline) is applied only with the cassette off
   // (bot/shared/services/tts/index.js), so this lane never exercises it; tests/tts/gateway.test.js covers the deadline.
   rec('COA17', 'The acknowledgement of my answer arrives as text when its voice is not ready in time, and the report still follows', 'BLOCKED',
@@ -710,62 +711,37 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   else rec('COA62', COA62, 'BLOCKED', { reason: APP_REDIRECT_WHY, setAppSetting: r62.reason }, 0);
 
 
-  // ── appended by scaffold-driver.py --sync: these scenarios exist in the .feature
-  //    but had no driver. Implement each one, then turn BLOCKED into V(...).
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA63', 'Photos sent seconds apart get ONE receipt prompt with the running count', 'BLOCKED',
-      { reason: 'not yet driven on the mock lane — needs two photo uploads inside COACHING_PHOTO_PROMPT_DEBOUNCE_MS; unit: tests/coaching/meta-bill-nc4-photo-step.test.js' }, 0);
-
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA64', 'The third photo\'s "maximum reached" line opens the lesson-plan question', 'BLOCKED',
-      { reason: 'not yet driven on the mock lane — needs three photo uploads on the photo step; unit: tests/coaching/meta-bill-nc4-photo-step.test.js' }, 0);
-
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA65', '"Add another" and a photo sent during the analysis are acknowledged with a 📸 reaction', 'BLOCKED',
-      { reason: 'the mock lane does not observe reactions (feature-runner filters them out) — verify on the sandbox handset; unit: tests/coaching/meta-bill-nc4-photo-step.test.js + meta-bill-wamid-wiring.test.js' }, 0);
-
+  // ── bd-kbo9h0.31.22: the photo step, the sweeps, the report job run twice, the first-use film, the survey and the
+  //    commitment card — each judged on what the mock Graph API saw (reactions, typing, button ids, refused sends):
+  //    niete_coaching_signals.cjs. Literal ids below, so the coverage gate sees every one.
+  const SIG_IDS = ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76'];
+  let sig = new Map(); let sigErr = null;
+  if (DEEP && want(SIG_IDS)) {
+    try { sig = await require('../niete_coaching_signals.cjs').run({ api, sleep, want }); }
+    catch (e) { sigErr = e; }
+  }
+  const SIG = (id, name) => { if (!want(id)) return; const r = sig.get(id);
+    rec(id, name, DEEP ? (r ? r[0] : 'BLOCKED') : 'SKIP',
+        DEEP ? (r ? r[1] : { reason: 'niete_coaching_signals did not record it' + (sigErr ? ' — it threw: ' + String(sigErr.message).slice(0, 200) : '') })
+             : { why: '@wip/@draft — run with DEEP=1' }, (r && r[2] && r[2].ms) || 0, r && r[2]); };
+  // bd-hr97y: the first report is aged 8 days on the run's own database (it used to need a real 7-day-old report).
+  SIG('COA22', 'The same recording sent again weeks later still returns the report already made');
+  SIG('COA63', 'Photos sent seconds apart get ONE receipt prompt with the running count');
+  SIG('COA64', 'The third photo\'s "maximum reached" line opens the lesson-plan question');
+  SIG('COA65', '"Add another" and a photo sent during the analysis are acknowledged with a 📸 reaction');
   // Meta bill cut (2026-10-01) — driven in coaching-ext (bd-kbo9h0.31.9): a seeded prior commitment, then a recording.
   E('COA66', 'Last time\'s commitment opens the photo question');
-
   // Meta bill cut (2026-10-01) — driven in coaching-ext (bd-kbo9h0.31.9): three seeded stale sessions, the stale sweep twice.
   E('COA67', 'Several stale sessions bring ONE reminder, about the newest');
-
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA68', 'An unconfirmed recording that the bot goes ahead with sends ONE notice, in my language', 'BLOCKED',
-      { reason: "not yet driven on the mock lane — needs an aged initiated session + SC.sweep('stale'); unit: tests/coaching/meta-bill-nc5-sweeper-repeats.test.js" }, 0);
-
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA69', 'A session auto-completed after 12 hours says so on the report, not in a separate message', 'BLOCKED',
-      { reason: "not yet driven on the mock lane — needs a 12h-idle session + SC.sweep('stale') and the report caption; unit: tests/coaching/meta-bill-nc2-report-caption.test.js" }, 0);
-
-  // Meta bill cut (2026-10-01) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA70', 'Each report piece arrives once even if the report job runs twice', 'BLOCKED',
-      { reason: 'not yet driven on the mock lane — needs a report job redelivered for one session; unit: tests/coaching/meta-bill-nc2-report-caption.test.js + meta-bill-nc5-sweeper-repeats.test.js' }, 0);
-
-  // Meta bill cut (2026-10-01, lane I5) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA71', 'The first AI-coaching request sends the intro film with its introducing line as the caption', 'BLOCKED',
-      { reason: 'first-use only: needs the driver account\'s ai_coaching first-use marker reset before the chip tap '
-          + '(a reversible seed not wired into this driver yet); the one-message shape is pinned by '
-          + 'tests/coaching/first-use-intro-one-message.test.js' }, 0);
-
-
-  // Meta bill cut FX4 (2026-10-02, bd-w2daa.26) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA72', '"👍 Yes" on the coaching-report survey is answered with a 🙏, not a message', 'BLOCKED',
-      { reason: 'needs a completed coaching session whose report survey is on screen (a full audio run on the mock lane); '
-          + 'pinned by tests/meta-bill-cut/fx4-round3.test.js (FX4-2, through the real /webhook, en + ur, refusal fallback)' }, 0);
-  rec('COA73', 'The reason I type after "👎 Not really" is answered with a 🙏', 'BLOCKED',
-      { reason: 'same precondition as COA72 plus the open reason window; pinned by tests/meta-bill-cut/fx4-round3.test.js (FX4-2)' }, 0);
-  rec('COA74', 'After I paste my lesson plan as text, "typing…" shows until Step 2/5 arrives', 'BLOCKED',
-      { reason: 'the mock lane records sends, not the typing indicator\'s timing on screen; '
-          + 'pinned by tests/meta-bill-cut/fx4-round3.test.js (FX4-1 "a PASTED plan")' }, 0);
-
-  // Meta bill cut FX6 (2026-10-02, bd-w2daa.28) — not yet driven; replace BLOCKED with V(...) once it is.
-  rec('COA75', 'After my 👎 reason, my next message is not taken as another reason', 'BLOCKED',
-      { reason: 'needs a completed coaching session with its report survey answered 👎 + a reason, then a new session (a full audio run twice on the mock lane); '
-          + 'pinned by tests/meta-bill-cut/fx6-round4.test.js (FX6-4, through the real /webhook) and tests/coaching/coaching-feedback.test.js' }, 0);
-  rec('COA76', 'Each commitment-card answer gets its own reaction', 'BLOCKED',
-      { reason: 'the mock lane does not observe reactions (feature-runner filters them out) — verify on the sandbox handset; '
-          + 'pinned by tests/meta-bill-cut/fx6-round4.test.js (FX6-1: ✅ / 👌 / 🙏, refusal → each answer\'s own text, en + ur)' }, 0);
+  SIG('COA68', 'An unconfirmed recording that the bot goes ahead with sends ONE notice, in my language');
+  SIG('COA69', 'A session auto-completed after 12 hours says so on the report, not in a separate message');
+  SIG('COA70', 'Each report piece arrives once even if the report job runs twice');
+  SIG('COA71', 'The first AI-coaching request sends the intro film with its introducing line as the caption');
+  SIG('COA72', '"Accurate" on the coaching-report survey is answered with a 🙏, not a message');
+  SIG('COA73', 'The reason I type after "👎 Not really" is answered with a 🙏');
+  SIG('COA74', 'After I paste my lesson plan as text, "typing…" shows until Step 2/5 arrives');
+  SIG('COA75', 'After my "Not accurate" reason, my next message is not taken as another reason');
+  SIG('COA76', 'Each commitment-card answer gets its own reaction');
 
   // bd-x74wv (2026-10-05) — not drivable on any lane; replace BLOCKED with V(...) only if one can race two senders.
   rec('COA77', 'Two teachers\' voice notes arriving in the same moment are each heard from their own voice', 'BLOCKED',
@@ -773,27 +749,177 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
           + 'two senders that tightly; pinned by tests/handlers/voice-note-temp-collision.test.js (real handler + '
           + 'AudioService, Date.now pinned) and tests/handlers/audio-service-temp-collision.test.js' }, 0);
 
-  // bd-qmahx1: placeholders for #3317's video-recommendation scenarios (bd-gzfdu9), so the coverage gate sees them.
-  rec('COA90', 'With the clip on, the report is followed by ONE "watch this" message with a video card', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA91', 'The report image itself shows the clip under "Try one thing tomorrow"', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA92', 'The Watch button opens the clip at the right moment, in my language', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA93', 'An Urdu-speaking teacher gets the clip in Urdu, right to left', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA94', 'The clip message goes once, and never after a report that did not arrive', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA95', 'With the clip off, the report is exactly as before', 'BLOCKED', { reason: 'no driver yet: the video-recommendation scenarios were added in #3317 (bd-gzfdu9) as @wip @draft Gherkin without driver code; this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  // bd-7g913e: was a second @COA72 (two scenarios shared the id, so this one never appeared in a run).
-  rec('COA96', 'The lesson-plan list says a photo, a PDF, or typing the plan all work', 'BLOCKED', { reason: 'no driver yet: this scenario shared @COA72 with the survey 🙏 scenario until bd-7g913e, so it never had driver code of its own; this placeholder only makes it visible in every run, it is not coverage' }, 0);
-  // bd-v0toag.100.8: the thing to try per grade+subject, held till done, judged on the ask.
-  rec('COA97', 'The thing to try shows only on plans of its own grade and subject', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA98', 'The thing to try stays on my plans until a recording shows I did it', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA99', 'A recording in another subject or grade leaves my thing to try alone', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA100', 'The ask itself is judged, not a move that shares its practice', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA101', 'Outside groups C and D nothing about the thing to try changes', 'BLOCKED', { reason: 'no driver yet: bd-v0toag.100.8 added these @wip @draft scenarios with the fix; the unit suites (tests/coaching/thing-to-try*.test.js, tests/portal/bd-v0toag.8-thing-to-try.test.js) cover them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA107', 'A teacher who already watched the wait-time clip gets no second one until a second clip has cleared', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.5 (VIDREC R9c) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA108', 'My own report on an observation form the clips cannot read gets no clip, and the skip is recorded', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.5 (VIDREC R9c) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA109', 'After my first clip, a wait tacked onto another step gets no wait-time clip', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.6 (VIDREC R9d) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA110', 'With later visits switched off, a teacher who already got a clip gets no other', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.6 (VIDREC R9d) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  // bd-tp4w7n.1 (VIDREC R9): aligned picks behind VIDEO_RECO_ALIGNED — the shown move, the next video, else silence.
-  rec('COA104', 'A wait-time card gets the clip that shows a teacher holding the silence, and says so', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.1 (VIDREC R9) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA105', 'A teacher who has already watched the best clip gets the next one from a different video', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.1 (VIDREC R9) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
-  rec('COA106', 'A card no clip shows stays silent rather than getting a near-miss', 'BLOCKED', { reason: 'no driver yet: bd-tp4w7n.1 (VIDREC R9) added these @wip @draft scenarios behind VIDEO_RECO_ALIGNED with the fix; the unit suite tests/coaching/video-reco/r9-aligned.test.js covers them, this placeholder only makes them visible in every run, it is not coverage' }, 0);
+  // ══ bd-kbo9h0.31.1: the recommended clip (VIDREC, bd-gzfdu9 / R9 bd-tp4w7n) — video-reco-case.cjs drives it ══════════
+  // Each report runs in a child process with the scenario's VIDEO_RECO_* switches (bot/scripts/e2e/report-job.js) on a
+  // copy of a session this run analysed; the verdicts are read from the outbox, the session's video_recommendations row,
+  // the report image's strip and the /v and /cr pages. Literal ids below, so the coverage gate sees every one.
+  const VR_IDS = ['COA90', 'COA91', 'COA92', 'COA93', 'COA94', 'COA95', 'COA104', 'COA105', 'COA106', 'COA107', 'COA108', 'COA109', 'COA110'];
+  let vr = new Map(); let vrErr = null;
+  if (DEEP && want(VR_IDS)) {
+    try { vr = await require('../video-reco-case.cjs').run({ api, sleep, want }); }
+    catch (e) { vrErr = e; }
+  }
+  const VR = (id, name) => { if (!want(id)) return; const r = vr.get(id);
+    rec(id, name, DEEP ? (r ? r[0] : 'BLOCKED') : 'SKIP',
+        DEEP ? (r ? r[1] : { reason: 'video-reco-case did not record it' + (vrErr ? ' — it threw: ' + String(vrErr.message).slice(0, 200) : '') })
+             : { why: '@wip/@draft — run with DEEP=1' }, (r && r[2] && r[2].ms) || 0, r && r[2]); };
+  VR('COA90', 'With the clip on, the report is followed by ONE "watch this" message with a video card');
+  VR('COA91', 'The report image itself shows the clip under "Try one thing tomorrow"');
+  VR('COA92', 'The Watch button opens the clip at the right moment, in my language');
+  VR('COA93', 'An Urdu-speaking teacher gets the clip in Urdu, right to left');
+  VR('COA94', 'The clip message goes once, and never after a report that did not arrive');
+  VR('COA95', 'With the clip off, the report is exactly as before');
+  VR('COA104', 'A wait-time card gets the clip that shows a teacher holding the silence, and says so');
+  VR('COA105', 'A teacher who has already watched the best clip gets the next one from a different video');
+  VR('COA106', 'A card no clip shows stays silent rather than getting a near-miss');
+  VR('COA107', 'A teacher who already watched the wait-time clip gets no second one until a second clip has cleared');
+  VR('COA108', 'My own report on an observation form the clips cannot read gets no clip, and the skip is recorded');
+  VR('COA109', 'After my first clip, a wait tacked onto another step gets no wait-time clip');
+  VR('COA110', 'With later visits switched off, a teacher who already got a clip gets no other');
+  // bd-7g913e: was a second @COA72 (two scenarios shared the id); driven since bd-kbo9h0.31.1.
+  if (want('COA96')) { if (DEEP) await driveLpListRow({ api, rec, sleep }); else rec('COA96', 'The lesson-plan list says a photo, a PDF, or typing the plan all work', 'SKIP', { why: '@wip/@draft — run with DEEP=1' }, 0); }
+  // bd-v0toag.100.8: the thing to try per grade+subject, held till done, judged on the ask — driven in coaching-ext block F
+  // (bd-kbo9h0.31.29): SYNTHETIC Grade 2 / Grade 5 English recordings graded against the sandbox's own plans, the driver's
+  // school drawn into a v10 group on the run's own database, plans requested through the lesson-plan Flow.
+  E('COA97', 'The thing to try shows only on plans of its own grade and subject');
+  E('COA98', 'The thing to try stays on my plans until a recording shows I did it');
+  E('COA99', 'A recording in another subject or grade leaves my thing to try alone');
+  E('COA100', 'The ask itself is judged, not a move that shares its practice');
+  E('COA101', 'Outside groups C and D nothing about the thing to try changes');
+
+  // ── bd-q8wt5e.6.3: COA142–COA145 ──
+  if (want('COA142')) await drivePhotoBurst({ api, rec, sleep });
+  const NO_PORTAL = 'the teacher portal (dashboard/ server: Coaching list and report page) is not on the mock lane\'s stack, which runs '
+    + 'the bot and the mock Graph API only; the web lane (.claude/qa/web) drives portal pages. Needs a coach observation sent '
+    + 'through /observe as well, which observe.feature owns';
+  if (want('COA143')) rec('COA143', "A coach's observation appears in the teacher's portal only once the report is sent to her", 'BLOCKED', { reason: NO_PORTAL }, 0);
+  if (want('COA144')) rec('COA144', "The coach's debrief and her own feedback never reach the teacher's portal", 'BLOCKED', { reason: NO_PORTAL }, 0);
+  if (want('COA145')) rec('COA145', "The chapter's close-out lessons are named for what they are in the lesson list", 'BLOCKED',
+      { reason: '@draft: not promoted to the lane; needs a recording whose lesson list reaches a chapter\'s segment 990/995 lessons. Unit: bot/tests/unit/lp-selection-format-segment-label.test.js' }, 0);
+
+  // ── bd-kbo9h0.31.41.6: COA149, the DC prompt store's seed on the run's own database (../niete_dc_prompt_store.cjs) ──
+  if (want('COA149')) await require('../niete_dc_prompt_store.cjs')({ rec, want, sleep });
 };
+
+/** COA142 (bd-q8wt5e.6.3) — two photos sent together on the photo step: each is kept, and ONE prompt counts both
+ *  (capture.service appendPhotoLocked + promptOncePerBurst). A fresh analysis is started on the driver's own account;
+ *  the photo step is answered "Yes", then both photos are injected at once. Everything is cancelled afterwards. */
+async function drivePhotoBurst({ api, rec, sleep }) {
+  const NAME = 'Photos sent together in one go are all kept, and the one prompt counts them all';
+  const s = Date.now();
+  const P = require('path');
+  const jsonOf = (o) => { try { const l = String(o.out || '').trim().split('\n').reverse().find((x) => x.trim().startsWith('{')); return l ? JSON.parse(l) : null; } catch (_) { return null; } };
+  const btn = (r, rx) => ((r && r.btns) || []).find((b) => rx.test(b));
+  try {
+    try { api.db('cancel-stuck'); api.db('reset-history'); } catch (_) {}
+    await api.resetFlow();
+    await api.freshReset();
+    const up = await api.upload(P.join(MEDIA, 'hameeda_16min.m4a'), 'Document', 180000);
+    let card = up;
+    for (let w = 0; !btn(card, /Yes,? Analyze|تجزیہ کریں/i) && w < 30000; w += 1000) { const b = (await api.fresh()).find((r) => btn(r, /Yes,? Analyze|تجزیہ کریں/i)); if (b) card = b; else await sleep(1000); }
+    if (!btn(card, /Yes,? Analyze|تجزیہ کریں/i)) { rec('COA142', NAME, 'BLOCKED', { reason: 'no "Yes, Analyze" card after the upload', reply: (up.txt || '').slice(0, 120) }, Date.now() - s); return; }
+    await api.tapAndWait(btn(card, /Yes,? Analyze|تجزیہ کریں/i), 120000);
+    let offer = null;
+    for (let w = 0; !offer && w < 150000; w += 1500) {
+      offer = (await api.fresh()).find((r) => /add up to \d+ photos|تصاویر بھی شامل|تصویر/i.test(r.txt || '') && (r.btns || []).length);
+      if (!offer) await sleep(1500);
+    }
+    if (!offer) {
+      rec('COA142', NAME, 'BLOCKED', { reason: 'the photo step never came: the session stalled before it, which on this lane is the stale coaching '
+        + 'cassettes (prompts changed since ~30 Sep; re-record is bd-q8wt5e.13, not done live here)' }, Date.now() - s);
+      return;
+    }
+    if (btn(offer, /^(Yes|ہاں|جی ہاں)$/i)) await api.tapAndWait(btn(offer, /^(Yes|ہاں|جی ہاں)$/i), 4000).catch(() => null);
+    await api.freshReset();
+    const [a, b] = await Promise.all([api.upload(P.join(MEDIA, 'textbook_page.png'), 'Photos & videos', 60000),
+                                      api.upload(P.join(MEDIA, 'board_fractions.png'), 'Photos & videos', 60000)]);
+    await sleep(9000);   // past the burst debounce (COACHING_PHOTO_PROMPT_DEBOUNCE_MS, 5 s) and the prompt it sends
+    const seen = [a, b, ...(await api.fresh())].filter((x) => x && x.txt);
+    const uniq = seen.filter((x, i, arr) => arr.findIndex((y) => (y.seq != null && y.seq === x.seq) || (y.txt === x.txt && y.seq == null)) === i);
+    const prompts = uniq.filter((x) => /photos? received|تصاویر موصول|تصویر موصول/i.test(x.txt));
+    const two = prompts.filter((x) => /2 of 3 photos received|2 of 3/i.test(x.txt));
+    const promptBtns = (two[0] && two[0].btns) || [];
+    const done = btn(two[0], /^Done$|مکمل/i);
+    if (done) await api.tapAndWait(done, 60000).catch(() => null);
+    const sess = jsonOf(api.db('session-get')) || {};
+    const photos = ((sess.conversation_state || {}).classroom_photos) || [];
+    rec('COA142', NAME, ...((prompts.length === 1 && two.length === 1 && promptBtns.some((x) => /Add another|مزید تصویر/i.test(x)) && !!done && photos.length === 2)
+      ? ['PASS'] : ['FAIL']).concat([{ prompts: prompts.map((x) => ({ txt: x.txt.slice(0, 120), btns: x.btns })), photosKept: photos.length,
+        sessionId: sess.id || null, notChecked: 'the 👍 on each photo is a reaction: the mock Graph API counts reactions but keeps no emoji' }]), Date.now() - s);
+  } catch (e) {
+    rec('COA142', NAME, 'FAIL', { err: String(e.message || e).slice(0, 200) }, Date.now() - s);
+  } finally {
+    try { api.db('cancel-stuck'); } catch (_) {}
+    await api.resetFlow();
+  }
+}
+
+/** COA96 (bd-kbo9h0.31.1) — the lesson-plan list a teacher with recent plans gets: its "Upload new" row says a photo, a PDF
+ *  or a typed plan all work, in English and in Urdu (lp-selection-list.service.js). A recent plan is seeded so the list,
+ *  not the Yes/No prompt, is sent; a recording the run has not scored is confirmed and the photo step declined; the row is
+ *  read off the list message itself (its description), then the session is cancelled. Once per language, through the
+ *  product's own /language picker; the account is put back to English. */
+async function driveLpListRow({ api, rec, sleep }) {
+  const NAME = 'The lesson-plan list says a photo, a PDF, or typing the plan all work';
+  const WANT = { en: 'A photo or PDF of the plan, or type it', ur: 'منصوبے کی تصویر یا PDF بھیجیں، یا لکھ دیں' };
+  const s = Date.now();
+  const P = require('path');
+  const btn = (r, rx) => ((r && r.btns) || []).find((b) => rx.test(b));
+  const setLanguage = async (rowRx) => {
+    const r = await api.sendWait('/language', 60000);
+    const opener = (r.btns || []).find((b) => /Languages|زبانیں/.test(b)) || 'Languages';
+    const list = await api.openList(opener);
+    const row = ((list && list.rows) || []).find((x) => rowRx.test(x));
+    if (!row) return false;
+    await api.pickRowAndWait(row, 60000);
+    await api.resetFlow();
+    return true;
+  };
+  const seen = {};
+  // The recent plans the list offers are her lesson-plan DOWNLOADS only while LP fidelity is on (lp-step _recentLpsFor):
+  // the bot (photo-step tap) and the worker run with LP_FIDELITY_ENABLED, as coaching-ext's "recent" run does; put back after.
+  const SC = require(P.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs'));
+  if (!SC.runDir()) { rec('COA96', NAME, 'BLOCKED', { reason: 'no RUN_DIR: LP_FIDELITY_ENABLED is switched by stack-control.restart, which needs the mock stack' }, 0); return; }
+  const on = [await SC.restart('worker', { LP_FIDELITY_ENABLED: 'true' }), await SC.restart('bot', { LP_FIDELITY_ENABLED: 'true' })];
+  if (!on.every((r) => r && r.ok)) { try { await SC.restart('worker', {}); await SC.restart('bot', {}); } catch (_) {} rec('COA96', NAME, 'BLOCKED', { reason: 'could not restart the bot and worker with LP_FIDELITY_ENABLED', restart: on }, 0); return; }
+  try {
+    try { api.db('seed-lp-download', ['--lesson-id', 'grade_4_math_ch5_seg1']); } catch (_) {}   // a recent plan → the list
+    for (const [lang, rowRx] of [['en', /English|انگریزی/], ['ur', /اردو|Urdu/]]) {
+      try { api.db('cancel-stuck'); } catch (_) {}
+      if (!(await setLanguage(rowRx))) { seen[lang] = { err: 'no ' + lang + ' row in the /language picker' }; continue; }
+      await api.freshReset();
+      const up = await api.upload(P.join(MEDIA, 'hameeda_15min_alt.m4a'), 'Document', 180000);
+      let card = up;
+      for (let w = 0; !btn(card, /Yes,? Analyze|تجزیہ کریں/i) && w < 30000; w += 1000) { const b = (await api.fresh()).find((r) => btn(r, /Yes,? Analyze|تجزیہ کریں/i)); if (b) card = b; else await sleep(1000); }
+      if (!btn(card, /Yes,? Analyze|تجزیہ کریں/i)) { seen[lang] = { err: 'no "Yes, Analyze" card', reply: (up.txt || '').slice(0, 160) }; continue; }
+      await api.fresh();
+      await api.tapAndWait(btn(card, /Yes,? Analyze|تجزیہ کریں/i), 120000);
+      let lpList = null; let lpPrompt = null;
+      for (let w = 0; !lpPrompt && w < 120000; w += 1500) {
+        for (const r of await api.fresh()) {
+          const x = r.txt || '';
+          if (/add up to \d+ photos|تصاویر بھی شامل|تصویر/i.test(x) && btn(r, /^(No|نہیں)$/i)) { await api.tapAndWait(btn(r, /^(No|نہیں)$/i), 60000); continue; }
+          if (r.list || /link a recent lesson plan|lesson plan for this class|سبق کا منصوبہ/i.test(x)) { lpPrompt = { txt: x.slice(0, 200), btns: r.btns }; lpList = r.list; break; }
+        }
+        if (!lpPrompt) await sleep(1500);
+      }
+      const rows = (lpList && lpList.rows) || [];
+      const upload = rows.find((r) => /^lp_upload_/.test(String(r.id || ''))) || null;
+      seen[lang] = { prompt: lpPrompt, isList: !!lpList, rows: rows.map((r) => ({ title: r.title, description: r.description })), uploadRow: upload && { title: upload.title, description: upload.description } };
+      try { api.db('cancel-stuck'); } catch (_) {}
+      await sleep(1500); await api.fresh();
+    }
+  } catch (e) {
+    seen.err = String(e && e.message || e).slice(0, 200);
+  } finally {
+    try { api.db('cancel-stuck'); } catch (_) {}
+    try { await (async () => { const r = await api.sendWait('/language', 60000); const o = (r.btns || []).find((b) => /Languages|زبانیں/.test(b)) || 'Languages'; const l = await api.openList(o); const row = ((l && l.rows) || []).find((x) => /English|انگریزی/.test(x)); if (row) await api.pickRowAndWait(row, 60000); })(); } catch (_) {}
+    try { api.db('seed-lp-download', ['--restore']); } catch (_) {}
+    await api.resetFlow();
+    try { await SC.restart('worker', {}); await SC.restart('bot', {}); } catch (_) {}
+  }
+  const listed = ['en', 'ur'].every((l) => seen[l] && seen[l].isList && seen[l].uploadRow);
+  if (!listed) { rec('COA96', NAME, 'BLOCKED', { reason: 'the lesson-plan step did not arrive as the list (the Given: recent plans listed) in both languages', seen }, Date.now() - s); return; }
+  const ok = seen.en.uploadRow.description === WANT.en && seen.ur.uploadRow.description === WANT.ur;
+  rec('COA96', NAME, ok ? 'PASS' : 'FAIL', { expected: WANT, en: seen.en.uploadRow, ur: seen.ur.uploadRow }, Date.now() - s);
+}
