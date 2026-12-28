@@ -2,7 +2,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { count, score } from '../format';
 import { Section, Tile } from '../Section';
 import { chip, lpNoteChip, scoredChip, type CoachingState, type TabProps } from './shared';
-import { ByArea, ObserversHumanTile, V6Tile } from './ObserversView';
+import { ByArea, ObserversHumanTile, PrincipalsSection, V6Tile } from './ObserversView';
 import type { ObserversState } from './useObservers';
 
 /**
@@ -15,6 +15,7 @@ import type { ObserversState } from './useObservers';
  * bd-97daxo.33 — the observers view (a non-FDE view; `observers` given): Human observations count every finished visit with
  * principals and FMOs beside it, FICO17 v6 replaces Avg HITL, and a BY AREA section sets the areas side by side.
  * FDE's view (observers null) is exactly as before.
+ * Where the server sends `principals`, they have a section of their own, outside every teacher number above it.
  */
 export function OverviewTab({ c, data, lpOpensNote, coaching, observers = null }: TabProps & { coaching: CoachingState; observers?: ObserversState | null }) {
   const o = data.overview;
@@ -67,6 +68,8 @@ export function OverviewTab({ c, data, lpOpensNote, coaching, observers = null }
           </div>
         )}
       </Section>
+
+      {data.principals ? <PrincipalsSection c={c} p={data.principals} read={observers} /> : null}
 
       {observers && data.regions.length > 1 ? (
         <Section id="by-area" eyebrow={c.observers.byArea} className="col-span-2 lg:col-span-4">
