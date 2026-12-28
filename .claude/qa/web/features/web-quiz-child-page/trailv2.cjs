@@ -881,6 +881,49 @@ on('WQ233', 'off', async (page, ctx) => {
   }
 });
 
+// T964 (moved from training.feature, bd-kbo9h0.35.5): the lantern names the story of the tile just under it — this
+// week's read story — even when a newer listen story is also new; once that read story is opened it names no other.
+on('T964', 'off', async (page, ctx) => {
+  await schema(ctx);
+  await passages(ctx);
+  // the listen story is the newer release: an hour old, against the read story's fixture date
+  await ctx.sql("update challenge_passages set released_at = now() - interval '1 hour' where passage_id = 'en.listen.1.story01'");
+  await F.switches(ctx, { ...HUBV2, web_quiz_challenge_story: true });
+  try {
+    const out = {};
+    const A = await kidOf(ctx, 3, ['Ayesha Noor']);
+    const kid = A.kids[0];
+    // a game waiting on the Trail still comes first
+    await hubOf(page, ctx, kid);
+    await page.waitForSelector('#wqp-next', { state: 'attached', timeout: WAIT });
+    const a = await lanternText(page);
+    expect(/^🏮 ?(A game is|Games are) waiting for you on the Trail\.$/.test(String(a || '').replace(/\s+/g, ' ')), 'a Trail game waiting is not first: ' + a);
+    out.trailFirst = a;
+    // nothing waiting: the lantern names this week's read story, the tile under it; the newer listen story keeps its NEW
+    for (const ex of STOP_IDS) await runRow(ctx, kid, { exercise: ex });
+    let P = await freshHub(page, ctx, kid);
+    const b = await lanternText(P.page);
+    await P.page.waitForSelector('.wqp-shelf .wqp-tile', { state: 'attached', timeout: WAIT });
+    const tiles = await shelfTiles(P.page); await P.close();
+    expect(/^🏮 ?A new story is here: The Little Pot$/.test(b || ''), 'the lantern does not name the read story under it: ' + b);
+    expect(!/Ice Cream in the Sun/.test(b || ''), 'the lantern names the newer listen story: ' + b);
+    const listen = tiles.find((x) => x.pid === 'en.listen.1.story01');
+    expect(listen && listen.tag, 'the listen story lost its NEW mark: ' + JSON.stringify(tiles));
+    out.named = b; out.tiles = tiles.map((x) => (x.pid || x.text) + (x.tag ? ' NEW' : ''));
+    // the read story opened: the lantern names no other story, it shows its numbers or next-day line
+    await runRow(ctx, kid, { exercise: 'read', status: 'served', mode: 'practice', record: false, passage: 'en.read.1.story01' });
+    P = await freshHub(page, ctx, kid);
+    const c = await lanternText(P.page); await P.close();
+    expect(!/A new story is here/.test(c || '') && !/Ice Cream in the Sun/.test(c || ''), 'after the read story is opened the lantern names a story: ' + c);
+    expect(/Numbers with Jugnu|Tomorrow: a new story|Next story arrives on/.test(c || ''), 'no numbers or next-day line: ' + c);
+    out.afterOpened = c;
+    return out;
+  } finally {
+    await passages(ctx).catch(() => {});
+    await F.switches(ctx, { web_quiz_challenge_story: null, web_quiz_challenge_v2: null });
+  }
+});
+
 // ── the Trail v2 Challenge page (wq-trail.js) ─────────────────────────────────────────────────────────────────────
 const SC = (name) => '.wqc[data-screen="' + name + '"]';
 const scr = (page) => page.$eval('.wqc[data-screen]', (e) => e.getAttribute('data-screen')).catch(() => null);

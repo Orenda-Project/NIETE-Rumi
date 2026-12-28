@@ -864,7 +864,7 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
   // friend) on the same mock stack. Lesson-plan states (offered / failed) are seeded with the
   // lesson references of a REAL lesson-plan quiz, so "Make it" can genuinely generate (worker +
   // LLM via cassette replay-on-miss). What still cannot be reached is said so, per scenario.
-  if (want('T25', 'T28', 'T29', 'T35', 'T36', 'T37', 'T38', 'T39', 'T40', 'T41', 'T42', 'T43', 'T44', 'T45', 'T46', 'T47', 'T48', 'T49', 'T50', 'T51', 'T52', 'T53', 'T54', 'T55', 'T56', 'T57', 'T58', 'T59', 'T60', 'T61', 'T62', 'T63', 'T64', 'T65', 'T66', 'T67', 'T68', 'T69', 'T70', 'T71', 'T72', 'T73', 'T74', 'T75', 'T76', 'T77', 'T78', 'T79', 'T80', 'T81', 'T82', 'T83', 'T84')) {
+  if (want('T100', 'T164', 'T943', 'T1257', 'T25', 'T28', 'T29', 'T35', 'T36', 'T37', 'T38', 'T39', 'T40', 'T41', 'T42', 'T43', 'T44', 'T45', 'T46', 'T47', 'T48', 'T49', 'T50', 'T51', 'T52', 'T53', 'T54', 'T55', 'T56', 'T57', 'T58', 'T59', 'T60', 'T61', 'T62', 'T63', 'T64', 'T65', 'T66', 'T67', 'T68', 'T69', 'T70', 'T71', 'T72', 'T73', 'T74', 'T75', 'T76', 'T77', 'T78', 'T79', 'T80', 'T81', 'T82', 'T83', 'T84')) {
     const N = (tid, title) => (verdict, ev, ms) => rec(tid, title, ...(Array.isArray(verdict) ? verdict : [verdict, ev]), ms);
     const T = {
       T35: 'A lesson-plan quiz still waiting for its language is asked again from /quiz, never "still being made"',
@@ -1246,6 +1246,12 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     if (want('T25', 'T28', 'T29', 'T46', 'T47', 'T48', 'T49', 'T50', 'T51', 'T52', 'T53', 'T54', 'T55', 'T59', 'T60', 'T61', 'T62', 'T63', 'T64', 'T65', 'T66', 'T67', 'T68', 'T69', 'T70', 'T71', 'T72', 'T73', 'T74', 'T75', 'T76', 'T77', 'T78', 'T79', 'T80', 'T81', 'T82', 'T83', 'T84')) try {
       await require('../training-quiz-gen.cjs').run({ api, R, seenIds, want, sleep, t, dbJson, waitFresh, child, childJoin, childAnswer, openLesson, chooseAction, clickFooter, waitOn, isChildQ, isEnd, pdfText, CHILD_PREFIX });
     } catch (e) { genErr = String((e && e.message) || e).slice(0, 200); }
+
+    // ── T100 T164 T943 — the FIRST hand-out with the web quiz and the one tap switched on and off (bd-kbo9h0.35.1): a
+    // ready quiz seeded with no code, its quiz_generate job put in front of the real worker (niete_training_handout_first_send.cjs)
+    if (want('T100') || want('T164') || want('T943')) await require('../niete_training_handout_first_send.cjs').run({ api, rec, want, sleep, t, dbJson, child, childJoin, childAnswer, waitOn, isEnd, KEY_TEXT });
+    // ── T1257 — quiz_new_builds off then on, through the /quiz Flow on a seeded recording (niete_training_build_switch.cjs, bd-kbo9h0.35.3)
+    if (want('T1257')) await require('../niete_training_build_switch.cjs').run({ api, rec, want, sleep, t, dbJson, openLesson, chooseAction });
     if (!seenIds.has('T46')) R('T46')('BLOCKED', { reason: 'the generation cluster did not reach it' + (genErr ? ' — it threw: ' + genErr : '') }, 0);
     if (!seenIds.has('T47')) R('T47')('BLOCKED', { reason: 'the generation cluster did not reach it' + (genErr ? ' — it threw: ' + genErr : '') }, 0);
     if (!seenIds.has('T48')) R('T48')('BLOCKED', { reason: 'the generation cluster did not reach it' + (genErr ? ' — it threw: ' + genErr : '') }, 0);
@@ -1864,11 +1870,6 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
   }
 
 
-  // ── appended by scaffold-driver.py --sync: these scenarios exist in the .feature
-  //    but had no driver. Implement each one, then turn BLOCKED into V(...).
-  // TODO: drive this scenario, then replace BLOCKED with V(<pass?>, { ...evidence }).
-  rec('T100', 'With the web quiz switched on for me, the message I forward opens the quiz page instead of a WhatsApp chat', 'BLOCKED',
-      { reason: 'config-gated: needs app_settings web_quiz_enabled + web_quiz_teachers on the lane DB; unit-covered by tests/quiz/web-quiz-link.test.js' }, 0);
 
   // ══ T400–T406 — which class is this hand-out for (the share code's class, asked once) ═══════════
   // Driven through the bot's REAL hand-out modules (video-quiz-share deliverClassLink, transcript-quiz-
@@ -2316,6 +2317,7 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
         }
         // T248 moved to the web lane (training-portal.feature, bd-kbo9h0.31.26): driven there whole, the template through the mock.
       } finally {
+        if (ctx332.seeded) { try { api.db('seed-class-quiz', ['--restore']); } catch (_) {} }
         await api.restoreAppSettings({ settleMs: 0 });
         if (restarted && restarted.ok) await restart6({});
         await api.resetFlow();
@@ -2346,6 +2348,7 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
         : (x.type === 'template' && x.template && (x.template.params || []).some((p) => typeof p === 'string' && p.length >= 16) ? 'template' : null));
       // the shape /quiz had before the home: the Flow card (a flow CTA) or the lesson list — its type and first line
       const shapeOf = (seen) => seen.filter((x) => !hasAnyHomeBtn(x)).map((x) => ({ type: x.type, head: String(x.txt || '').split('\n')[0].slice(0, 80), btns: x.btns }));
+      const ctx332 = { seeded: false };
       const restarted = await restart6({ WEB_QUIZ_BASE_URL: LANE_BASE, WEB_QUIZ_TOKEN_SECRET: 'mock-lane-teacher-report-secret' });
       try {
         const door = await flipAll6([['quiz_one_door', false], ['teacher_report_teachers', [NOT_ME]]], GATE_SETTLE);
@@ -2397,6 +2400,15 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
         }
         if (want('T332')) {
           s = t();
+          // ten sent quizzes, so the list pages ("Older quizzes…"); the newest has two finished plays, the rest none
+          // (seed-class-quiz --plays, bd-kbo9h0.35.2). Restored in the block's finally (keyed on meta.qa_seed 'class').
+          const seeded332 = [];
+          for (let i = 0; i < 10; i++) {
+            const q = dbJson('seed-class-quiz', ['--language', 'en', '--topic', 'QA report quiz ' + (i + 1), ...(i === 9 ? ['--plays', '2'] : [])]);
+            if (q && q.quizId) seeded332.push(q);
+            await sleep(1100);   // created_at apart, so "newest first" has an order to keep
+          }
+          ctx332.seeded = true;
           await home();
           const r = await tap6(api, HOME[1], 9000);
           const list = r.seen.find((x) => x.list && x.list.rows);
@@ -2408,13 +2420,17 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
           else {
             const rows = list.list.rows.filter((x) => !/^tqr_page_/.test(x.id || ''));
             const STATUS = /no one yet|ابھی کسی نے نہیں کھیلا|\d+ (of \d+ )?played|نے کھیلا/;
+            // the newest is the one two children finished (scores 3 and 4 of 4: avg 88%); the nine before it say "no one yet"
+            const seededRows = rows.filter((x) => /QA report quiz/.test(String(x.title || '') + String(x.description || '')));
+            const newestPlayed = !!rows[0] && /QA report quiz 10/.test(String(rows[0].title || '') + String(rows[0].description || '')) && /\b2 played · avg 8[78]%/.test(String(rows[0].description || ''));
+            const noOneYet = seededRows.slice(1).length > 0 && seededRows.slice(1).every((x) => /no one yet/.test(String(x.description || '')));
             const rowsOk = rows.length > 0 && rows.every((x) => String(x.title || '').trim() && STATUS.test(String(x.description || '')));
             const older = list.list.rows.some((x) => /^tqr_page_/.test(x.id || ''));
             const pick = rows[0] ? await (async () => { await api.freshReset(); await api.pickRowAndWait(rows[0].title).catch(() => null); return collect6(api, 8000); })() : [];
             const link = pick.map(reportLink).filter(Boolean);
             const counts = pick.some((x) => /played|still to play|no one has played yet|نے کھیلا|ابھی باقی/.test(String(x.txt || '') + JSON.stringify((x.template && x.template.params) || [])));
-            rec('T332', N.T332, ...V(rowsOk && (rows.length <= 9 || older) && link.length === 1 && counts,
-              { rows: rows.map((x) => ({ title: x.title, desc: x.description })), olderRow: older, link, counts, picked: brief6(pick),
+            rec('T332', N.T332, ...V(rowsOk && older && newestPlayed && noOneYet && link.length === 1 && counts,
+              { rows: rows.map((x) => ({ title: x.title, desc: x.description })), olderRow: older, newestPlayed, noOneYet, seeded: seeded332.length, link, counts, picked: brief6(pick),
                 newestFirst: 'not re-derived: the row order is the bot\'s query order (loadSentQuizzes, sent_at desc)' }), t() - s);
           }
         }
@@ -2596,15 +2612,13 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     // a scenario a driver above already recorded (niete_class_lists.cjs records T699) keeps that verdict
     const b6 = (id, name, reason) => { if (want(id) && !seenIds.has(id)) rec(id, name, 'BLOCKED', { reason }, 0); };
     b6('T262', 'A portal module-exam question with nothing to pick from is answered in writing and saves', PORTAL + ' (TrainingModuleExam, submitModuleExamPaper); unit: tests/training/portal-exam-no-options-is-written.test.js');
-    b6('T698', 'With web_quiz_identity_canon on, a child merged into a class-list child is known by that child\'s id', 'it is a server-side id fold for hub links and sessions (canonicalStudentIds) with no WhatsApp message to observe; ' + CHILD_WEB);
+    b6('T698', 'With web_quiz_identity_canon on, a child merged into a class-list child is known by that child\'s id', '@obsolete: a duplicate of @WQ217 @T765, driven on the web lane (web-quiz-child-page/canon.cjs)');
     b6('T699', 'With web_quiz_identity_canon on, a new name typed again on the same phone for the same teacher is the same child', 'the name is typed on the child\'s web quiz page; ' + CHILD_WEB);
-    b6('T964', 'The hub\'s lantern names the story of the tile under it', 'the lantern is on the child\'s hub page; ' + CHILD_WEB);
     b6('T923', 'A run that comes by the class link inside my class\'s open week is stored in the class-week sample', 'the run is served to the child\'s web game from the class link; ' + CHILD_WEB);
     b6('T921', 'The term\'s class round draw is refused when the school break list is missing or a class week falls in a break', 'the draw is web-quiz-class-round-sampler.js runTermDraw, and nothing in the product calls it: no operator script, route, job or sweep (rg runTermDraw finds only its own module and its unit test), so the lane has no entry point to drive; calling the function from the driver would be the unit test (class-round-draw-breaks.test.js), not an E2E. Missing piece: the operator\'s draw command');
     b6('T922', 'A drawn class\'s teacher invitation needs the operator\'s dated go for this term', 'the invitation is web-quiz-class-round-sampler.js inviteTeacher, and nothing in the product calls it (no operator script, route or job), and with no injected send it returns the stub (template not yet approved), so there is no invitation path to drive end to end. Missing piece: a caller of inviteTeacher and the approved jugnu_round_invite template');
     b6('T937', 'With web_quiz_events_v2 on, my Undo of a child\'s saved place is counted like the family\'s own undo', 'the "Undo" is the Jugnu tab\'s POST /api/internal/tr/unbind/:token, which the lane\'s bot serves; not driven yet: it needs a signed teacher-report token and a child on my class list with a saved place (the saved place itself is now seedable, see niete_family_phone.cjs)');
     b6('T963', 'A read that was not a reading earns no sticker on my card and nothing in my Book', 'the read result card and the Book are on the child\'s web page; ' + CHILD_WEB);
-    b6('T943', 'With the one-tap send on, the quiz I am handed carries one tap to my class group', 'needs a quiz PDF hand-out on the driver (a recorded lesson\'s quiz, a library quiz send, or the six-hour nudge), none of which this block can make without the recorded-lesson cassettes. Unit: bot/tests/qfix-forward/forward-messages.test.js');
     b6('T944', 'In Urdu, the message my class reads says کوئز, never a Latin word', 'needs an Urdu quiz hand-out on the driver (as T943). Unit: bot/tests/qfix-forward/forward-urdu-words.test.js');
   }
 
