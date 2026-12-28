@@ -1,0 +1,3 @@
+{"ts":"2026-12-28T07:35:27Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training,web-quiz-child-page spec_sync=true","sha":"eef0b5e6f5aa","branch":"bd-kbo9h0.35-40790","user":"Mah Noor"}
+{"ts":"2026-12-28T07:35:46Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training,web-quiz-child-page spec_sync=true","sha":"eef0b5e6f5aa","branch":"bd-kbo9h0.35-40790","user":"Mah Noor"}
+{"ts":"2026-12-28T07:36:19Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (test-only commit: drivers and seeds; the spec edits — T698 obsolete, T164 tags, T964 moved — are in this same commit eef0b5e)","sha":"eef0b5e6f5aa","branch":"bd-kbo9h0.35-40790","user":"Mah Noor"}
