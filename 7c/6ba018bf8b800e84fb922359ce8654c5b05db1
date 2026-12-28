@@ -1,0 +1,2 @@
+{"ts":"2026-12-28T09:08:16Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"7c6ba018bf8b","branch":"bd-kbo9h0.35-40790","user":"Mah Noor"}
+{"ts":"2026-12-28T09:09:24Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (file rename only: two driver modules renamed niete_*, the spec's comments follow the new names)","sha":"7c6ba018bf8b","branch":"bd-kbo9h0.35-40790","user":"Mah Noor"}
