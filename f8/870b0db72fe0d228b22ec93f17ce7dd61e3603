@@ -1,3 +1,4 @@
 {"ts":"2026-12-28T10:48:11Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training,web-quiz-child-page spec_sync=true","sha":"f8870b0db72f","branch":"HEAD","user":"tariqtaleemabad"}
 {"ts":"2026-12-28T10:48:14Z","hook":"post-commit","event":"armed","switch":"","detail":"features=coach-portal spec_sync=true","sha":"f8870b0db72f","branch":"HEAD","user":"tariqtaleemabad"}
 {"ts":"2026-12-28T10:54:34Z","hook":"e2e-autorun","event":"cleared-gone","switch":"","detail":"f1b8dd44-5763-4238-8f99-4815ce9a0e7b","sha":"f8870b0db72f","branch":"bd-ayxmon-52599","user":"tariqtaleemabad"}
+{"ts":"2026-12-28T10:54:35Z","hook":"e2e-autorun","event":"cleared-gone","switch":"","detail":"git-f8870b0db72f","sha":"f8870b0db72f","branch":"bd-ayxmon-52599","user":"tariqtaleemabad"}
