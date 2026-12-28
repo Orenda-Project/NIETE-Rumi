@@ -2054,11 +2054,12 @@ Feature: NIETE (ICT) Teacher Training
     # ADDED 2026-10-06: web-quiz-publish requestQuizAudio/runQuizAudioJob, CLIP_WORKERS 4; web-quiz-link quizLink({quizId}); sqs-worker case quiz_web_audio. @wip.
     # ADDED 2026-10-06: web-quiz-publish compactClip (bundled ffmpeg; original kept if it fails), CLIP_FORMAT in the key, AUDIO_VERSION 3. @wip.
 
-  @e2e @quiz @wip @draft @config-gated @P1 @T100
+  @e2e @quiz @config-gated @P1 @T100
   Scenario: With the web quiz switched on for me, the message I forward opens the quiz page instead of a WhatsApp chat
+    # Verified on mock (2026-12-28, run 20261228-1243-training-s6, commit 394e92a) — promoted by hand (bd-kbo9h0.35)
     Given the web quiz is switched on and I am one of the teachers it is on for
     When I make a class quiz for one of my lessons and receive the message to forward to my class
-    Then the message is word for word the one I would get today, except that its link opens the quiz page (…/q/<code>)
+    Then the message is word for word the one I would get today, except that its link opens the quiz page (…/q/<code>) and its last line asks only for the child's name (T164)
     And the PDF's caption, which only I see, carries a link to try the quiz page myself before I forward it
     And a child who taps "Invite a friend" forwards the same kind of link
     But when the web quiz is off, or I am not on its list, every link is the WhatsApp one as before, and the caption has no preview line
@@ -2101,8 +2102,9 @@ Feature: NIETE (ICT) Teacher Training
     Then the log keeps iab as 1 for WhatsApp's browser and 0 for the phone's browser
     # web-quiz.service cleanEvent. Unit: bot/tests/quiz/web-quiz/web-quiz.service.test.js (E8 iab). @wip.
 
-  @e2e @quiz @wip @draft @config-gated @P1 @T164
+  @e2e @quiz @config-gated @P1 @T164
   Scenario: The message I forward for the web quiz says the child is asked only their name
+    # Verified on mock (2026-12-28, run 20261228-1243-training-s6, commit 394e92a) — promoted by hand (bd-kbo9h0.35)
     Given the web quiz is on for me
     When I get my class quiz and its message to forward
     Then the message carries the web link and says the child will be asked their name first, in the quiz's language
@@ -2565,8 +2567,9 @@ Feature: NIETE (ICT) Teacher Training
     When I send "/quiz"
     Then I get the /quiz Flow of my lessons, or the lessons list when the Flow is off, and no home buttons
 
-  @e2e @quiz @config-gated @wip @draft @P1 @T332
+  @e2e @quiz @config-gated @P1 @T332
   Scenario: "My quiz reports" lists my sent quizzes with who played, and a tap sends that quiz's live report
+    # Verified on mock (2026-12-28, run 20261228-1243-training-s6, commit 394e92a) — promoted by hand (bd-kbo9h0.35)
     Given the teacher report is on for me and I have sent quizzes to my class
     When I tap "My quiz reports"
     Then I get a list of my sent quizzes, newest first, each titled with its date and subject
@@ -2665,8 +2668,9 @@ Feature: NIETE (ICT) Teacher Training
     Then the home button opens a page for the phone's children, four at most, and the dropped child is logged
     But with web_quiz_phone_bind off the /quiz reply is exactly as before
 
-  @e2e @quiz @config-gated @wip @draft @P2 @T705
+  @e2e @quiz @config-gated @P2 @T705
   Scenario: With web_quiz_phone_bind on, a family phone gets at most 8 service replies in one Pakistan day
+    # Verified on mock (2026-12-28, run 20261228-1243-training-s6, commit 394e92a) — promoted by hand (bd-kbo9h0.35)
     Given web_quiz_phone_bind is on
     And a phone has already been sent 8 binder replies today
     When the phone sends "stop" or a JUGNU- code again

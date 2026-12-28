@@ -2655,8 +2655,9 @@ Feature: Web child quiz page on the portal
     And the clips it did not record are counted as missing
 
   # The lantern over the tile (moved from training.feature, bd-kbo9h0.35.5): driver web-quiz-child-page/trailv2.cjs
-  @T964 @e2e @quiz @config-gated @wip @draft @P2
+  @T964 @e2e @quiz @config-gated @P2
   Scenario: The hub's lantern names the story of the tile under it
+    # Verified on web (2026-12-28, run 20261228-125046-web-quiz-child-page, commit c9364a4) — promoted by hand (bd-kbo9h0.35)
     Given app_settings "web_quiz_challenge_v2" and "web_quiz_challenge_story" are true
     And this week's read story and a newer listen story are both new to me
     When I open my hub
