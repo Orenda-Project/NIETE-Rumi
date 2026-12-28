@@ -1248,10 +1248,10 @@ exports.run = async ({ api, rec: rec0, sleep, want = () => true, lang = 'en' }) 
     } catch (e) { genErr = String((e && e.message) || e).slice(0, 200); }
 
     // ── T100 T164 T943 — the FIRST hand-out with the web quiz and the one tap switched on and off (bd-kbo9h0.35.1): a
-    // ready quiz seeded with no code, its quiz_generate job put in front of the real worker (training-handout-first-send.cjs)
-    if (want('T100') || want('T164') || want('T943')) await require('../training-handout-first-send.cjs').run({ api, rec, want, sleep, t, dbJson, child, childJoin, childAnswer, waitOn, isEnd, KEY_TEXT });
-    // ── T1257 — quiz_new_builds off then on, through the /quiz Flow on a seeded recording (training-build-switch.cjs, bd-kbo9h0.35.3)
-    if (want('T1257')) await require('../training-build-switch.cjs').run({ api, rec, want, sleep, t, dbJson, openLesson, chooseAction });
+    // ready quiz seeded with no code, its quiz_generate job put in front of the real worker (niete_training_handout_first_send.cjs)
+    if (want('T100') || want('T164') || want('T943')) await require('../niete_training_handout_first_send.cjs').run({ api, rec, want, sleep, t, dbJson, child, childJoin, childAnswer, waitOn, isEnd, KEY_TEXT });
+    // ── T1257 — quiz_new_builds off then on, through the /quiz Flow on a seeded recording (niete_training_build_switch.cjs, bd-kbo9h0.35.3)
+    if (want('T1257')) await require('../niete_training_build_switch.cjs').run({ api, rec, want, sleep, t, dbJson, openLesson, chooseAction });
     if (!seenIds.has('T46')) R('T46')('BLOCKED', { reason: 'the generation cluster did not reach it' + (genErr ? ' — it threw: ' + genErr : '') }, 0);
     if (!seenIds.has('T47')) R('T47')('BLOCKED', { reason: 'the generation cluster did not reach it' + (genErr ? ' — it threw: ' + genErr : '') }, 0);
     if (!seenIds.has('T48')) R('T48')('BLOCKED', { reason: 'the generation cluster did not reach it' + (genErr ? ' — it threw: ' + genErr : '') }, 0);

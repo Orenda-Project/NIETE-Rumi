@@ -76,7 +76,7 @@ const DRAWN = (what) => 'its Then steps are what the child\'s browser draws (wq.
 const IDV2 = (what) => 'needs a teacher class list (' + what + '): niete_class_lists.cjs seeds it and drives this scenario, and did not record it on this run';
 const CLIPS = (what) => 'needs the worker\'s read-aloud publish job to record ElevenLabs clips (' + what + ') and the spoken text of each clip read back; the lane\'s cassettes hold no TTS for these question texts, and recording them was outside this bead\'s cassette budget';
 const BLOCKED_WHY = {
-  T1257: 'training-build-switch.cjs drives it (the class-quiz block) and did not record it on this run',
+  T1257: 'niete_training_build_switch.cjs drives it (the class-quiz block) and did not record it on this run',
   T694: 'the registration Flow is not on the mock lane for a phone the bot already decided a child (registration.cjs is excluded: the shared stack caches a registered teacher); bot/tests/quiz/child-quiz-home.test.js executes it',
   T410: IDV2('"Are you <first name>?" inside my class 4-A'),
   T411: IDV2('two Alis / Sanas / Hinas with full names, fathers and list numbers'),
@@ -94,7 +94,7 @@ const BLOCKED_WHY = {
   T171: CLIPS('every clip of a quiz on its first open, each wrong option\'s feedback slot'),
   T111: CLIPS('the question and option clips with the maths read as words'),
   T189: 'needs a video-bank lesson with a web copy beside it (student_videos web copy keys) and the lane\'s file store holding both videos to presign; the seed has no web copy rows, and which file plays is the page\'s player',
-  T164: 'training-handout-first-send.cjs drives it (the class-quiz block) and did not record it on this run',
+  T164: 'niete_training_handout_first_send.cjs drives it (the class-quiz block) and did not record it on this run',
   T194: 'needs the lesson bank\'s video quizzes: niete_more_videos.cjs seeds them from the web lane\'s fixture and drives this scenario, and did not record it on this run',
   T243: 'needs a class quiz the bot writes in Urdu from a lesson plan with quiz_author_gates_v2 on (a generation run whose author-gate title rewrite is the point), and the title is shown on the child\'s first screen; the lane\'s cassettes hold no Urdu lesson-plan generation for it',
 };
