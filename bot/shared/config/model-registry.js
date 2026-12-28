@@ -69,7 +69,7 @@ const JOBS = {
     settingsAtSite: true,
   },
   'roster.extract': {
-    env: 'ROSTER_VISION_MODEL', default: 'google/gemini-3.1-flash-lite-preview',
+    env: 'ROSTER_VISION_MODEL', default: 'google/gemini-3.1-flash-lite', // bd-lk7e3f.32.18.1: the preview's last day is 28 Dec; matches prod llm_per_job
     site: 'shared/services/roster/roster-extraction.service.js:35',
   },
   'quiz.transcript': {
@@ -390,7 +390,7 @@ const FALLBACK = {
   'lp.fidelity':      null,  // already OpenAI, the floor
   'lp.extractVision': 'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn; differs from the default on purpose
   'vision.analyse':   'openai/gpt-6-luna',  // bd-lk7e3f.32.6: its new default; gpt-4.1-mini retires on 14 Jan 2027
-  'roster.extract':   'google/gemini-3.1-flash-lite-preview',
+  'roster.extract':   'google/gemini-3.5-flash-lite',  // bd-lk7e3f.32.18.1: the preview's last day is 28 Dec; differs from the default on purpose
   'quiz.transcript':  'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn; differs from the default on purpose
   // New job, no validated predecessor: a supplier outage fails the solve, and the solve
   // FAILS OPEN (the quiz ships as authored, recorded as meta.key_verify.status 'error').

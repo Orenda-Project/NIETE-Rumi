@@ -13,6 +13,7 @@ const { JOBS, fallbackForJob } = require('../shared/config/model-registry');
 
 const WITHDRAWN = [
   'google/gemini-2.5-flash', // OpenRouter, 1 Dec 2026
+  'google/gemini-3.1-flash-lite-preview', // OpenRouter, 28 Dec 2026
 ];
 
 describe('no job runs on a withdrawn model', () => {
@@ -31,5 +32,11 @@ describe('no job runs on a withdrawn model', () => {
     expect(fallbackForJob('quiz.transcript')).toBe('google/gemini-3.5-flash-lite');
     expect(JOBS['lp.extractVision'].default).toBe('google/gemini-3.1-flash-lite');
     expect(fallbackForJob('lp.extractVision')).toBe('google/gemini-3.5-flash-lite');
+  });
+
+  // Production's row has named this model for the class list since 27 Dec 18:49Z (bd-lk7e3f.32.18).
+  it('the class list reader does too', () => {
+    expect(JOBS['roster.extract'].default).toBe('google/gemini-3.1-flash-lite');
+    expect(fallbackForJob('roster.extract')).toBe('google/gemini-3.5-flash-lite');
   });
 });
