@@ -306,6 +306,7 @@ Feature: Coach app
   # coach_card_principals_teach_regions counts a principal as a teacher, on the School card and now on My schools and Home
   # too. Written by hand, driven by .claude/qa/web/flows/coach-principals.cjs. The rules are unit-tested
   # (tests/portal/coach-school-card-service, bd-o15qnr-coach-v2-service; coach/card/principalsTeach.test.tsx).
+  # Verified on web (2026-12-28, run 20261228-102600-2194b0b-mock-web-coach-portal): CPP01 to CPP04, promoted by hand.
   @CPP01
   Scenario: Coach app v2 with the School card on: a school in a listed region shows the observations its principal made, finished and not finished
     Given the teacher app v2 is off and the coach app v2 is on
