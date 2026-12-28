@@ -304,9 +304,9 @@ Feature: Coach app
   # PR #7026 — principals on the coach's screens. Two app_settings region lists, both off by default:
   # principals_visible_regions adds the School card's "Observations by principals" list and moves no count;
   # coach_card_principals_teach_regions counts a principal as a teacher, on the School card and now on My schools and Home
-  # too. Written by hand; the web driver has no code for these yet (@draft). The rules are unit-tested
+  # too. Written by hand, driven by .claude/qa/web/flows/coach-principals.cjs. The rules are unit-tested
   # (tests/portal/coach-school-card-service, bd-o15qnr-coach-v2-service; coach/card/principalsTeach.test.tsx).
-  @CPP01 @draft
+  @CPP01
   Scenario: Coach app v2 with the School card on: a school in a listed region shows the observations its principal made, finished and not finished
     Given the teacher app v2 is off and the coach app v2 is on
     And the School card is on
@@ -321,7 +321,7 @@ Feature: Coach app
     And the row marked "Not finished" opens nothing
     And no page error or 5xx happened
 
-  @CPP02 @draft
+  @CPP02
   Scenario: Coach app v2 with the School card on: a listed school with no observations by its principal says so
     Given the teacher app v2 is off and the coach app v2 is on
     And the School card is on
@@ -331,7 +331,7 @@ Feature: Coach app
     When she opens that school for This week
     Then "Observations by principals" says "No observations by principals this week"
 
-  @CPP03 @draft
+  @CPP03
   Scenario: Coach app v2 with the School card on: with principals_visible_regions off, the School card has no Observations by principals
     Given the teacher app v2 is off and the coach app v2 is on
     And the School card is on
@@ -342,7 +342,7 @@ Feature: Coach app
     Then there is no "Observations by principals" section
     And the rest of the School card is as before
 
-  @CPP04 @draft
+  @CPP04
   Scenario: Coach app v2: where principals teach, My schools and Home count the principal as a teacher, as the School card does
     Given the teacher app v2 is off and the coach app v2 is on
     And the School card is on

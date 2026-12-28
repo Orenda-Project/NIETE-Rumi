@@ -710,6 +710,8 @@ EXTRA.setdefault('teacher-training', []).append(('../flows/teacher-training-cert
 EXTRA['coach-portal'].append(('../flows/coach-debrief-repeat.cjs', []))
 # bd-kbo9h0.31.41.4 — CPV01–CPV03 (queue #490, TDE visit recommendations). Gherkin by hand in the spec.
 EXTRA['coach-portal'].append(('../flows/coach-visit-recs.cjs', []))
+# CPP01–CPP04 (PR #7026, principals on the coach's screens). Gherkin by hand in the spec.
+EXTRA['coach-portal'].append(('../flows/coach-principals.cjs', []))
 # and teacher-coaching NYU04 (a teacher's take on a coach's phone stays a Digital Coaching recording).
 EXTRA['teacher-coaching'] = [('../flows/teacher-coaching-kept.cjs', [])]
 
