@@ -1,0 +1,2 @@
+{"ts":"2026-12-28T10:40:34Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-login,coach-portal,portal-smoke spec_sync=true","sha":"a5e533da2627","branch":"HEAD","user":"tariqtaleemabad"}
+{"ts":"2026-12-28T10:46:36Z","hook":"e2e-autorun-stop","event":"cleared-gone","switch":"","detail":"git-a5e533da2627","sha":"a5e533da2627","branch":"bd-ayxmon-52599","user":"tariqtaleemabad"}
