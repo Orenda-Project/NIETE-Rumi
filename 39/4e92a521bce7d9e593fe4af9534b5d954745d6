@@ -1,0 +1,3 @@
+{"ts":"2026-12-28T07:43:06Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"394e92a521bc","branch":"bd-kbo9h0.35-40790","user":"Mah Noor"}
+{"ts":"2026-12-28T07:43:06Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training spec_sync=true","sha":"394e92a521bc","branch":"bd-kbo9h0.35-40790","user":"Mah Noor"}
+{"ts":"2026-12-28T07:44:05Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (394e92a is itself a spec commit: comments on why T1257 and T943 stay parked; no step or behaviour changed)","sha":"394e92a521bc","branch":"bd-kbo9h0.35-40790","user":"Mah Noor"}
