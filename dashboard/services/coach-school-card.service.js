@@ -36,7 +36,7 @@
 
 // bd-33wxxi.1 — every principal check reads the role through one helper.
 const { isPrincipalRole } = require('../lib/leader-role');
-const { getOverall, isV6Scored } = require('./coaching-frameworks.service');
+const { getOverall, isV6Scored, ownRubricOf } = require('./coaching-frameworks.service');
 // bd-pni007 — an FDE (obs612) visit's result, rows and feedback as the portal shows them (pure).
 const { portalSummary } = require('../../bot/shared/services/observe/obs612/view');
 const { createScoreMemo } = require('./schools-analytics.service');
@@ -69,6 +69,8 @@ const HUMAN_OBSERVATION = 'leader_observation';
 const DEAD_VISIT = Object.freeze(['cancelled', 'abandoned', 'failed', 'test_cleanup']);
 /** Reviewed by the coach: only then is a visit's score hers (coach-v2 TERMINAL_STATUSES). */
 const REVIEWED = Object.freeze(['completed', 'observer_review_complete']);
+/** A FICO17 v6 score (its own scale): averaged apart from FICO V3, never with it. */
+const V6_RUBRIC = 'fico17_v6';
 const CD_GROUPS = Object.freeze(['C', 'D']);
 const ROSTER_ROLES = `('teacher', 'principal')`;
 
@@ -414,6 +416,13 @@ function isCoachObservation(row) {
 }
 const isFieldForm = (info) => !!info && isFieldFormRubric(info.rubric);
 const visitScore = (row, scored) => (row && REVIEWED.includes(row.status) && scored ? round(scored.pct) : null);
+/**
+ * A reviewed FICO17 v6 visit's own score (its overall_percentage, out of its own maximum), else null. Never a FICO V3
+ * number and never averaged with one: the school's Coach scores carry it as `v6`, beside the V3 `avg` (the
+ * observer-analytics v6 rule). GB's coaches score on v6 from 16 Nov 2026, so without it their Coach average is blank.
+ */
+const v6VisitScore = (row, scored) => (row && REVIEWED.includes(row.status) && scored && scored.info
+  && typeof scored.info.v6Pct === 'number' ? round(scored.info.v6Pct) : null);
 
 /**
  * MODULES COMPLETED (bd-17v39c.4.13; operator 5 Nov: one training metric everywhere). Distinct modules she finished in
@@ -679,7 +688,15 @@ function infoOf(r) {
     sections[code] = sectionPctOf(r[`${k}_score`], r[`${k}_max`], r[`${k}_assessed`]);
   }
   // own: the rubric of its own this score is on (queue #282 / bd-ra8xu.64.2: a v6 self-recording is DC use), else null.
-  return { sections, grade: text(r.grade), subject: text(r.subject), rubric: text(r.rubric), own: getOverall({ scores: r.scores }).rubric || null };
+  return { sections, grade: text(r.grade), subject: text(r.subject), rubric: text(r.rubric), own: getOverall({ scores: r.scores }).rubric || null, v6Pct: v6PctOf(r) };
+}
+
+/** A FICO17 v6 score row's own overall_percentage (scores.rubric or observe2.rubric 'fico17_v6'), else null. */
+function v6PctOf(r) {
+  const scores = r && r.scores && typeof r.scores === 'object' && !Array.isArray(r.scores) ? r.scores : null;
+  if (!scores || ownRubricOf({ scores, observe2: { rubric: r.rubric } }) !== V6_RUBRIC) return null;
+  const v = num(scores.overall_percentage);
+  return v != null && v >= 0 && v <= 100 ? v : null;
 }
 
 function overallOf(scores) {
@@ -927,10 +944,16 @@ function schoolScoresOf(kind, act, period, teachers) {
   const now = list.filter(inP);
   const points = now.filter((s) => scoreOf(s) != null).sort(byAt)
     .map((s) => ({ id: s.id, date: s.day, score: scoreOf(s), teacherExtId: extOf.get(s.user_id) || null }));
+  // Coach: the reviewed FICO17 v6 visits' own average beside the V3 one (never mixed in), and how many it is over.
+  const v6Of = (s) => v6VisitScore(s, act.scored.get(s.id));
+  const v6 = kind === 'coach'
+    ? { v6: { avg: mean(now.map(v6Of)), prevAvg: mean(list.filter(inPrev).map(v6Of)), n: now.filter((s) => v6Of(s) != null).length } }
+    : {};
   return {
     count: now.length,
     avg: mean(now.map(scoreOf)),
     prevAvg: mean(list.filter(inPrev).map(scoreOf)),
+    ...v6,
     makers: new Set(now.map((s) => s.user_id)).size,
     points,
     series: period.buckets.map((_, i) => mean(points.filter((p) => P.bucketIndexOf(period, p.date) === i).map((p) => p.score))),

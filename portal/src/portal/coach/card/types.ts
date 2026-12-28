@@ -74,6 +74,9 @@ export type SchoolScores = {
   avg: number | null;
   prevAvg: number | null;
   makers: number;
+  /** Coach only: the reviewed FICO17 v6 visits' own average (its own scale), beside `avg` (FICO V3), never mixed in.
+   *  Absent from an older server and from Digital Coaching. */
+  v6?: { avg: number | null; prevAvg: number | null; n: number };
   points: { id: string; date: string; score: number; teacherExtId: string | null }[];
   series: (number | null)[];
 };
