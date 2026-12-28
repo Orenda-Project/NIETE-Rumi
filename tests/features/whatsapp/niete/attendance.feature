@@ -449,6 +449,7 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
 
   @unit-only @e2e @wip @flow @negative @P2 @ATT39
   Scenario: A register photo is still read when the usual reader is unavailable
+    # parked: held by the unit test below; no lane can make the AI supplier refuse one model and serve another
     # @unit-only: needs the AI supplier to refuse one model and serve another in the same read; the lane replays recorded answers and cannot force that. Unit: tests/roster/roster-extraction-backup.test.js
     Given a coach has sent a clear photo of a class register in the class list Flow (/roster)
     And the AI model that usually reads it is withdrawn, down or rate limited
