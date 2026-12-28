@@ -628,6 +628,9 @@ Feature: NIETE (ICT) Teacher Training
     # says tqCouldNotStartLater, a lesson plan lpQuizCouldNotStartLater; evening rounds and untapped offers are silent.
     # A build already past the check finishes. A stopped one gives back its /quiz remake, page retry or round try.
     # tests/quiz/quiz-build-switch*.test.js. @config-gated: the setting has to be changed on a test environment. @wip.
+    # Driven on mock (training-build-switch.cjs, bd-kbo9h0.35.3): the off half passes (told why, no PDF or message to
+    # forward, the sent quiz still listed and its Resend link sends). Still @wip: back on, the quiz is written by the
+    # author model and the cassette's author calls predate today's prompt (replay-strict misses), so it never arrives.
 
   @e2e @quiz @copy @P2 @T74
   Scenario: The line after a quiz is sent says when the class report really comes
@@ -2854,6 +2857,10 @@ Feature: NIETE (ICT) Teacher Training
     # inside WhatsApp's own browser). The line rides the hand-out caption, the library share line and the nudge; no new
     # message. @config-gated: the switch is one app_settings row. Unit: bot/tests/qfix-forward/forward-messages.test.js,
     # forward-route.test.js.
+    # Driven on mock (training-handout-first-send.cjs, bd-kbo9h0.35.1): the line, the message last and unchanged, and
+    # no line with the switch off all pass. Still @wip, a decision owed: the one tap is a route of the teacher home's
+    # router, so with quiz_teacher_home off it answers 404 {off:true}; with it on, 302 to wa.me/?text=<the class message>.
+    # Either this Given also needs quiz_teacher_home, or the tap must work without it.
 
   # @T944 was @T1191 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
   @e2e @quiz @copy @wip @draft @P2 @T944
