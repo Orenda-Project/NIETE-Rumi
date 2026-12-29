@@ -185,6 +185,8 @@ process.stdout.write(Buffer.from(privateKey).toString("base64")+" "+Buffer.from(
     echo "E2E_CASSETTE=$cassette_mode"
     echo "E2E_CASSETTE_DIR=$cassette_dir"
     echo "E2E_CASSETTE_MISS_LOG=$run_dir/cassette-misses.jsonl"
+    # Each miss's full request, one file per key, so a missing answer can be written by hand (bd-kbo9h0.36).
+    echo "E2E_CASSETTE_MISS_DUMP=$run_dir/cassette-miss-requests"
     # Profiling (bd-5zzbvq): every cassette-mediated vendor call, with replay ms and the recorded live ms.
     echo "E2E_CASSETTE_TRACE_LOG=$run_dir/cassette-trace.jsonl"
     # Feature flags the mock lane tests as SHIPPED, not inherited from whatever is (or isn't) in the
