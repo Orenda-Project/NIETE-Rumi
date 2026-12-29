@@ -1388,7 +1388,9 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
               if (!o.steps[hd[2]]) o.steps[hd[2]] = cur;
               await onStep(hd, cur);
               const typed = act(hd[2]);
-              const nx = typed ? await sayB(c, typed) : await turn(() => c.upload(voice('urdu'), 'Audio'), c);   // v3: one note per step, as before
+              // v3: one note per step, the step's own block's note (the stand-in is one note for all)
+              const blockNote = /^English/.test(hd[1]) ? 'english' : /^Maths/.test(hd[1]) ? 'maths' : 'urdu';
+              const nx = typed ? await sayB(c, typed) : await turn(() => c.upload(voice(blockNote), 'Audio'), c);
               const txt = nx.items.map((m) => m.txt || '').join('\n');
               if (typed) o.typed.push({ word: typed, title: hd[2], replies: nx.items.length, first: (nx.items[0] || {}).txt || '' });
               else o.acks.push({ task: hd[2], ok: new RegExp(`🎧 Got it · ${esc(hd[2])}`).test(txt), last: false });
@@ -1472,6 +1474,16 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           record('CT56', ...V(!!nudge && head('Urdu', 2, 5, 'Letters').test(nudge.txt || '') && /Did the recording stop\?/.test(nudge.txt || '')
             && new RegExp(`^${esc(nm)} is on Urdu 2 of 5 \\(Letters\\)\\.`).test(rl) && JSON.stringify((resume.line && resume.line.btns) || []) === JSON.stringify(['Continue', 'Stop this child'])
             && head('Urdu', 2, 5, 'Letters').test((resume.resent && resume.resent.txt) || ''), { nudge: nudge && nudge.txt.split('\n')[0], resume: rl, resent: String((resume && resume.resent && resume.resent.txt) || '').split('\n')[0] }), 0);
+          // CT57 / CT58 (bd-kbo9h0.36): children 3-5 by notes, then the results text and the paged review
+          if (want(['CT57', 'CT58']) && !usingStandIn) {
+            s = t();
+            let next = k2 && k2.next, kids = k2 ? 2 : 1;
+            await c.freshReset();
+            while (next && kids < 5) { const k = await runChild(next, () => null); kids += 1; next = k.next; }
+            const after = await waitFor(c, /need(?:s)? your ear|Results|نتائج/, 180000);
+            const msgs = [...(after.seen || [])].map((m) => ({ txt: String(m.txt || ''), btns: m.btns || [], flow: !!m.flow }));
+            record('CT57', 'BLOCKED', { reason: 'probe: v3 results wording', kids, msgs: msgs.map((m) => ({ len: m.txt.length, head: m.txt.slice(0, 700), btns: m.btns })) }, t() - s);
+          }
         }
       }
     }

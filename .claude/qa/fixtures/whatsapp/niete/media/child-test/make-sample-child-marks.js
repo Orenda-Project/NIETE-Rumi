@@ -107,7 +107,45 @@ function wordProblem(t) {
   return answer ? { answer, verdict: 'correct', confidence: 0.9 } : null;
 }
 
+// v3 tasks (scoring/tasks/prompts.js): one shape for all — {"found", "items": [{i, heard, v, conf}]}, plus
+// last_attempted / <x>_correct on the timed ones. The sample child gets every item right; on the five untimed tasks
+// that go to the coach's review (harder addition and subtraction, which is bigger, missing number, word problems)
+// item 2 is unsure (conf 0.5) — 5 per child, 25 over a five-child visit (CT58). Timed tasks are provisional, never
+// reviewed, and all sure.
+const V3_UNSURE = /ADDITION \(level 2\)|SUBTRACTION \(level 2\)|NUMBER DISCRIMINATION|MISSING NUMBER|WORD PROBLEMS/;
+function v3task(t) {
+  // the letters card's second variant, row by row (letters.js: two variants must agree): rows 1-6 read, all right — the
+  // same 60 letters as the per-position variant
+  const rows = t.match(/For EVERY row 1-(\d+)/);
+  if (rows) {
+    const cards = [...t.matchAll(/^Row (\d+): (.*)$/gm)].map((m) => ({ row: Number(m[1]), letters: m[2].split(/\s+(?=\S+\()/).map((x) => x.replace(/\(.*$/, '')) }));
+    return { found: true, rows: Array.from({ length: Number(rows[1]) }, (_, k) => {
+      const card = cards.find((c) => c.row === k + 1);
+      const read = k < 6;
+      return { row: k + 1, heard: read && card ? card.letters.join(' ') : '', v: Array(10).fill(read ? 'c' : 's'), conf: 0.92 };
+    }) };
+  }
+  const n = Number((t.match(/(?:question number 1-|EVERY position 1-|EVERY number 1-|EVERY word 1-|EVERY item 1-)(\d+)/) || [])[1])
+    || [...t.matchAll(/^(\d+)\. /gm)].length;
+  if (!n) return null;
+  const answers = Object.fromEntries([...t.matchAll(/^(\d+)\. .*-> (\S+)\s*$/gm)].map((m) => [Number(m[1]), m[2]]));
+  const listed = Object.fromEntries([...t.matchAll(/(?:^|\s)(\d+): (\S+)/g)].map((m) => [Number(m[1]), m[2]]));   // letters / words cards
+  const timed = /\btimed\b/i.test(t);
+  const reached = timed ? Math.min(n, n > 50 ? 60 : n) : n;
+  const unsure = V3_UNSURE.test(t);
+  const items = Array.from({ length: n }, (_, k) => {
+    const i = k + 1;
+    if (i > reached) return { i, heard: '', v: 's', conf: 0.9 };
+    return { i, heard: String(answers[i] || listed[i] || i), v: 'c', conf: unsure && i === 2 ? 0.5 : 0.92 };
+  });
+  const body = { found: true, items };
+  if (/"last_attempted"/.test(t)) body.last_attempted = reached;
+  for (const f of ['letters_correct', 'sums_correct', 'words_correct', 'numbers_correct']) if (t.includes(`"${f}"`)) body[f] = reached;
+  return body;
+}
+
 const KINDS = [
+  ['v3task', /is doing the (?:timed )?\S.* task|LISTENING-comprehension test/, v3task],
   ['story', /is reading aloud from a printed .* text for 60 seconds/, story],
   ['comprehension', /marking an oral reading-comprehension test/, comprehension],
   ['phonics', /doing two short .* tasks with a coach/, phonics],
