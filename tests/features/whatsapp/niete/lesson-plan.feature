@@ -1628,6 +1628,8 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
   # (29 Dec 2026): the model that reads it thinks before it writes, inside the reply's own limit. On a long plan 4,000 tokens
   # could run out, and the plan was kept without its last parts. The limit is 12,000 now.
   # @unit-only: the lane replays recorded model answers, so no lane can make the model run out of room.
+  # The reader itself does run in the lane, in the coaching scenarios that send a plan. Its two recorded answers are found by a
+  # hash of the whole request: change the prompt or the limit and they need the new hash, or COA13 cannot be checked.
   # Unit: tests/llm/lp-extract-text-luna-bd-lk7e3f.32.13.4.test.js
   @e2e @content-driven @unit-only @P2 @L166
   Scenario: A long lesson plan sent with a recording is read to its end
