@@ -1208,8 +1208,12 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
                 u03: u03 && { asked: u03.ai_marks.comp_asked, notReached: u03.ai_marks.comp_not_reached },
                 u04: u04 && { asked: u04.ai_marks.comp_asked, notReached: u04.ai_marks.comp_not_reached, q3: q3(u04), coachQ3: ((u04.coach_marks && u04.coach_marks.questions) || []).find((q) => /-q3$/.test(q.id)) || null },
                 u05: u05 && { asked: u05.ai_marks.comp_asked, notReached: u05.ai_marks.comp_not_reached, q3: q3(u05) }, noQ3Item };
+              // each condition names where its line ends: the last printed word of the line ② / ③ needs (reach.js anchorFor)
+              const G5U = require(path.join(__dirname, '..', '..', '..', 'bot', 'shared', 'data', 'child-test', 'item-bank.v1.json')).grades['5'].forms.A.urdu;
+              const lastWord = (k) => String(G5U.story.tokens[G5U.story.lines[k - 1].to] || '').replace(/[۔،؟!.,]+$/, '');
               const stepOk = /Look where the child's finger is/.test(step) && (step.match(/Only if the child read past:/g) || []).length === 2
-                && !/Only if the child read past:[^\n]*\n[^\n]*①/.test(step);
+                && !/Only if the child read past:[^\n]*\n[^\n]*①/.test(step)
+                && [2, 3].every((n) => step.includes(lastWord(G5U.questions[n - 1].needs_line)));
               record('CT95', ...V(stepOk && !!u03 && u03.ai_marks.comp_asked === 3 && !u03.ai_marks.comp_not_reached
                 && lines.some((l) => /Urdu \d+ words\/min, answers \d of 3 asked$/.test(urduPart(l))), evR), t() - s);
               record('CT96', ...V(!!u04 && u04.ai_marks.comp_asked === 2 && u04.ai_marks.comp_not_reached === 1 && !!q3(u04) && q3(u04).asked === false && q3(u04).verdict !== 'wrong'
