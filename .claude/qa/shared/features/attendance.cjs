@@ -1,5 +1,5 @@
 // @mock-lane — mock-capable driver (uses the mock API, not the browser DOM). Its presence enrols this feature in the mock lane; E2E_MOCK_FEATURES is derived from this marker, so there is no hardcoded list.
-/* attendance.feature — 38 @e2e scenarios, ATT01–ATT38, all @wip @draft (bd-q8wt5e.5.1).
+/* attendance.feature — 39 @e2e scenarios, ATT01–ATT39 (bd-q8wt5e.5.1).
  *
  * The spec was written from the code of 2026-08-04, and attendance has been rebuilt since. Today
  * (attendance-router.service.js + attendance-entry.service.js + attendance-marking-endpoint.js):
@@ -111,7 +111,7 @@ function day(n = 0) {
 
 exports.run = async ({ api, rec, want = () => true }) => {
   const t = () => Date.now();
-  const ALL = [...Array.from({ length: 38 }, (_, i) => 'ATT' + String(i + 1).padStart(2, '0')), 'ATT06b'];
+  const ALL = [...Array.from({ length: 39 }, (_, i) => 'ATT' + String(i + 1).padStart(2, '0')), 'ATT06b'];
   const NAMES = {
     ATT01: 'A teacher saying "attendance" enters the student-marking flow',
     ATT02: 'A teacher with no classes is sent the class-setup Flow',
@@ -152,6 +152,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
     ATT36: 'An out-of-range teacher number is rejected, not misapplied',
     ATT37: 'A principal is never silently marked into the student flow',
     ATT38: 'A class-register button tapped after the class is gone falls back to staff',
+    ATT39: 'A register photo is still read when the usual reader is unavailable',
   };
   const done = new Set();
   const R = (id, verdict, ev, ms) => { done.add(id); rec(id, NAMES[id], verdict, ev, ms); };
@@ -168,9 +169,11 @@ exports.run = async ({ api, rec, want = () => true }) => {
     ATT28: 'needs two principals at different schools saving in the same second so their same-named registers race on '
          + 'disk; the lane cannot time two deliveries that closely. The proof is jest: '
          + 'tests/attendance/register-delivery-temp-race.test.js',
+    ATT39: 'needs the AI supplier to refuse one model and serve another in the same read; the lane replays recorded '
+         + 'answers. The proof is jest: tests/roster/roster-extraction-backup.test.js',
   };
   cannot('ATT11', CANNOT.ATT11); cannot('ATT12', CANNOT.ATT12);
-  cannot('ATT28', CANNOT.ATT28);
+  cannot('ATT28', CANNOT.ATT28); cannot('ATT39', CANNOT.ATT39);
 
   const db = makeDb();
   const drv = String(api.driver || process.env.E2E_DRIVER || '');
