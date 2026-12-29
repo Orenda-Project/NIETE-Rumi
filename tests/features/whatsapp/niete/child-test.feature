@@ -703,6 +703,7 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     When the last child's maths note is marked
     Then I get ONE message with each child's results and "3 answers need your ear (about a minute)"
     And its button "Check answers" opens a single screen with exactly 3 items
+    # An item where nothing was heard reads "Heard: nothing clear" (ux-strings childTestReviewHeardNothing).
     And each item shows the child's full name and part ("Ayesha Khan · Urdu question 2"), the question, and "Heard: «…»"
     And each item offers Right / Wrong / Didn't answer, none pre-selected
     And no item asks for a count (story words, letters or words)

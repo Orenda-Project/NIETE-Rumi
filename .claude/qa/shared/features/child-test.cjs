@@ -1155,7 +1155,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
               const dR = emR ? emR.data() : {};
               const shown = Array.from({ length: 15 }, (_, i) => i + 1).filter((i) => dR[`i${i}_v`] === true || dR[`i${i}_v`] === 'true');
               const who = shown.map((i) => String(dR[`i${i}_who`] || '')).filter((w) => / · (?:Urdu|English|Maths) /.test(w));
-              const heard = shown.map((i) => String(dR[`i${i}_h`] || '')).filter((h) => /^Heard: «.*»$/.test(h));
+              const heard = shown.map((i) => String(dR[`i${i}_h`] || '')).filter((h) => /^Heard: (?:«.*»|nothing clear)$/.test(h));   // ux-strings childTestReviewHeard / …HeardNothing
               const ev90 = { need, open: opR && (opR.err || 'ok'), items: items.length, shown: shown.length, who: who.slice(0, 4), heard: heard.slice(0, 2), sample: items.slice(0, 2),
                 inputs: p.items.filter((x) => x.kind === 'input').map((x) => x.name) };
               record('CT90', ...V(!!emR && need > 0 && items.length === need && shown.length === need && who.length === need && heard.length === need
