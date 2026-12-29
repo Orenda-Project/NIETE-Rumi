@@ -1303,6 +1303,57 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
       }
     }
 
+    // CT41 (bd-kbo9h0.36): a stored Urdu note whose scoring job is lost, then a real restart. The lane cannot kill the
+    // bot inside the milliseconds between the save and the (replayed) score, so the first attempt is made to fail — the
+    // state a dead process leaves: a stored note with no marks — and the bot and worker are then restarted for real.
+    // The restarted bot's sweep (conversation/recovery.js) must mark it once, within about a minute, and send the check once.
+    if (want('CT41')) {
+      if (!isLocal || usingStandIn) record('CT41', ...B(!isLocal ? 'needs a fresh coach on the run\'s own local database' : 'needs the sample child notes (CHILD_TEST_FIXTURES_DIR)'));
+      else {
+        s = t();
+        const V1R = { CHILD_TEST_ENABLED: 'true', CHILD_TEST_DRAW_SECRET: env.CHILD_TEST_DRAW_SECRET || 'e2e-mock-lane-only', CHILD_TEST_BATTERY: 'v1', CHILD_TEST_MATHS_MODE: 'strip' };
+        await stack.restart('bot', V1R); await stack.restart('worker', V1R);
+        const cf = await cloneCoach('f');
+        if (cf.err) record('CT41', ...B('could not set up the coach: ' + cf.err));
+        else {
+          const a = cf.api;
+          const L = await sayB(a, '/egra');
+          const row = rowsOf(L.list).find((r) => /^ctst_child:/.test(r.id));
+          await turn(async () => { await a.tapId('list', row.id, row.title); await a.sleep(3000); return null; }, a);
+          await tapB(a, 'Present');
+          const urduSha = require('crypto').createHash('sha256').update(fs.readFileSync(voice('urdu', 0))).digest('hex');
+          await stack.faults([{ kind: 'asr', match: urduSha, times: 1, throw: 'e2e: the scoring job died with its process (CT41)' }]);
+          await turn(() => a.upload(voice('urdu', 0), 'Audio'), a);
+          await a.sleep(2000);
+          const [sess] = await get(`child_test_sessions?select=id&draw_id=eq.${row.id.split(':')[1]}`);
+          const urduRow = async () => ((sess ? await get(`child_test_blocks?select=ai_status,ai_marks&session_id=eq.${sess.id}&block=eq.urdu`) : [])[0]) || {};
+          const before = await urduRow();
+          const restarted = Date.now();
+          await stack.restart('bot', V1R); await stack.restart('worker', V1R);
+          await turn(() => a.upload(voice('english', 0), 'Audio'), a);
+          await turn(() => a.upload(voice('maths', 0), 'Audio'), a);
+          await a.freshReset();
+          await turn(() => a.upload(path.join(STAND_IN, 'strip-no-1.jpg'), 'Photos & videos'), a);
+          let after = {}, markedAt = null; const checks = [];
+          for (const end = Date.now() + 150000; Date.now() < end;) {
+            await a.sleep(10000);
+            for (const m of await a.fresh()) if ((m.btns || []).some((b) => /^(?:Check|جانچ)/.test(b))) checks.push(String(m.txt || '').split('\n')[0]);
+            after = await urduRow();
+            if (after.ai_marks && !markedAt) markedAt = Date.now();
+            if (markedAt && checks.length && Date.now() - markedAt > 20000) break;
+          }
+          const log = (() => { try { return fs.readFileSync(path.join(stack.runDir(), 'bot.log'), 'utf8').replace(/\x1b\[[0-9;]*m/g, ''); } catch (_) { return ''; } })();
+          const count = (re) => (log.match(re) || []).length;
+          const sid = sess ? sess.id : 'none';
+          const scoredUrdu = count(new RegExp(`child_test\\.block\\.scored"[\\s\\S]{0,400}?${sid}[\\s\\S]{0,200}?block: "urdu"`, 'g'));
+          const sent = count(new RegExp(`child_test\\.check_sent"[\\s\\S]{0,300}?${sid}`, 'g'));
+          const ev41 = { before: { status: before.ai_status, marked: !!before.ai_marks }, after: after.ai_status, secondsToMarks: markedAt ? Math.round((markedAt - restarted) / 1000) : null,
+            urduScoredEvents: scoredUrdu, checksSeen: checks.length, checkSentLogs: sent };
+          record('CT41', ...V(!before.ai_marks && !!after.ai_marks && markedAt && markedAt - restarted <= 90000 && checks.length === 1 && sent === 1, ev41), t() - s);
+        }
+      }
+    }
+
     if (want(V3_IDS)) {
       if (!isLocal) for (const id of V3_IDS) record(id, ...B('needs a third synthetic coach (a fresh visit and draw); created only on the run\'s own local database, never on the shared sandbox'));
       else if (!voice('urdu')) for (const id of V3_IDS) record(id, ...B('no voice-note fixture (stand-in missing)'));

@@ -471,6 +471,8 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   @e2e @wip @draft @audio @destructive @config-gated @P1 @CT41
   Scenario: A voice note saved just before Rumi restarts is still marked, and the check still arrives
+    # Mock lane (bd-kbo9h0.36): the lane cannot kill Rumi inside the milliseconds between the save and the replayed score, so
+    # the first scoring attempt is made to fail (the state a dead process leaves), then the bot and worker restart for real.
     Given the Urdu voice note was stored and Rumi restarted before marking it
     When the English and maths notes and the strip photo are sent after the restart
     Then the Urdu block is marked once, within about a minute of the restart
