@@ -397,3 +397,16 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     Then the bot opens the staff register rather than a class register that is no longer mine
     # resolveRegisterChoice re-reads the user AND the classes: a reply button is a
     # durable artifact on a handset, so the id is never trusted on its own.
+
+  @unit-only @e2e @wip @flow @negative @P2
+  Scenario: A register photo is still read when the usual reader is unavailable
+    # parked: held by the unit test below; no lane can make the AI supplier refuse one model and serve another
+    # @unit-only: needs the AI supplier to refuse one model and serve another in the same read; the lane replays recorded answers and cannot force that. Unit: tests/roster/roster-extraction-backup.test.js
+    Given a coach has sent a clear photo of a class register in the class list Flow (/roster)
+    And the AI model that usually reads it is withdrawn, down or rate limited
+    When the photo is read
+    Then the children's names from the page are shown for review, read by the backup model
+    And the coach is not told "That photo could not be read"
+    # ADDED 2026-12-28 (bd-lk7e3f.32.18.1). Until then roster.extract had no working backup: the registry named one
+    # and roster-extraction.service.js never passed it, so a withdrawn model sent the coach to retake a photo that was
+    # fine. An answer the reader cannot parse is NOT handed to the backup; it is still reported on that page.
