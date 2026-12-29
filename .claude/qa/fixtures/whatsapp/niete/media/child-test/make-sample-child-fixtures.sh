@@ -15,6 +15,9 @@ T=$(mktemp -d)
 say -v Lekha -o "$T/urdu.aiff"    "Ammi ghar aayi. Ali ne kitaab parhi. Bachay school jaatay hain. Main chai peeta hoon."
 say -v Aman  -o "$T/english.aiff" "The cat is on the mat. I can run. We go to school. Sam has a red ball."
 say -v Aman  -o "$T/maths.aiff"   "Seven. Twelve. Five plus three is eight. Nine minus four is five. Forty two."
-for b in urdu english maths; do ffmpeg -loglevel error -y -i "$T/$b.aiff" -ac 1 -ar 16000 -c:a libopus -b:a 16k -map_metadata -1 -fflags +bitexact "$K/$b.ogg"; done
+# Padded with silence to a real block's length (urdu/english 150 s, maths 180 s): the scorer reads per-minute
+# rates off the transcript's timings, which make-sample-child-cassettes.js lays out inside these lengths.
+for b in urdu:150 english:150 maths:180; do n=${b%%:*}; d=${b##*:}
+  ffmpeg -loglevel error -y -i "$T/$n.aiff" -af "apad=whole_dur=$d" -ac 1 -ar 16000 -c:a libopus -b:a 16k -map_metadata -1 -fflags +bitexact "$K/$n.ogg"; done
 cp strip-no-1.jpg sample/strips/strip-no-1.jpg
 rm -rf "$T"; ls -l "$K" sample/strips
