@@ -1024,7 +1024,10 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           const rooms = (String(listMsg.txt || '').match(/^\*[^*\n]+\*\s*·\s*(?:Teacher:|ask the head teacher)/gm) || []);
           const names = (String(listMsg.txt || '').match(/^\d+\.\s+(.+)$/gm) || []).map((x) => x.replace(/^\d+\.\s+/, '').replace(/\s*\(\d+ in this class\)$/, ''));
           const sawCheck = [];   // CT86: no per-child check during the visit
-          const noteCheck = (r) => { for (const m of r.items) if (m.flow || /\bCheck\b|جانچ/.test((m.btns || []).join(' '))) sawCheck.push(String(m.txt || '').slice(0, 60)); return r; };
+          // the visit's own results + review message ("N answers need your ear", "Check answers") is not a per-child check
+          const VISIT_END = /answers? needs? your ear|^Results:/m;
+          const noteCheck = (r) => { for (const m of r.items) if (!VISIT_END.test(m.txt || '') && (m.flow || /\bCheck\b|جانچ/.test((m.btns || []).join(' ')))) sawCheck.push(String(m.txt || '').slice(0, 60)); return r; };
+          let lastNoteItems = [];
 
           // CT81 — Send to the teachers
           s = t();
@@ -1114,21 +1117,27 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
             if (!hs.items.some((m) => /^\*1\/3 /.test(m.txt || ''))) break;
             noteCheck(await noteOf(b)); noteCheck(await noteOf(b));
             const fin = noteCheck(await noteOf(b));
+            lastNoteItems = fin.items;
             kids += 1;
             endMsg = fin.items.find((m) => /^🎉 All \d+ children done \(\d+ min\)\. Thank the teachers\./.test(m.txt || '')) || null;
           }
           // the summary waits (off the critical path) for every child's marks; on this lane the stand-in's scoring fails
           // and is retried to its terminal state, so the summary comes after the retries (≤ ~3 min)
-          const tail = endMsg ? await waitFor(b, /not scored|Results:|answers need your ear|—/, 240000) : { hit: null, seen: [] };
+          const resultsIn = lastNoteItems.some((m) => /^Results:/m.test(m.txt || ''));   // replayed marks: already here
+          const tail = endMsg && !resultsIn ? await waitFor(b, /not scored|Results:|answers need your ear|—/, 240000) : { hit: null, seen: [] };
           const ev86 = { end: endMsg && endMsg.txt, children: kids, perChildChecks: sawCheck, summary: tail.hit ? String(tail.hit.txt).slice(0, 200) : null, after: tail.seen.length };
           if (!usingStandIn && endMsg) {
-            // real marks (bd-kbo9h0.36): the summary, then one review message when an answer needs the coach's ear
-            const review = await waitFor(b, /need(?:s)? your ear|Check answers/, 240000);
-            ev86.review = review.hit ? { txt: String(review.hit.txt).slice(0, 300), btns: review.hit.btns } : null;
-            ev86.seen = (tail.seen || []).concat(review.seen || []).map((m) => String(m.txt || '').split('\n')[0]).slice(0, 12);
+            // real marks (bd-kbo9h0.36): replayed marks are in at once, so the results + review message can land in the
+            // same turn as the last note; it must come AFTER the end message, once.
+            const after = [...lastNoteItems.slice(lastNoteItems.indexOf(endMsg) + 1), ...(tail.seen || []), ...(tail.hit ? [tail.hit] : [])];
+            const ends = after.filter((m) => /^Results:/m.test(m.txt || ''));
+            const rv = ends[0] || null;
+            ev86.results = rv ? { txt: String(rv.txt).slice(0, 300), btns: rv.btns } : null;
+            ev86.resultsMessages = new Set(ends.map((m) => m.txt)).size;
+            record('CT86', ...V(sawCheck.length === 0 && !!rv && ev86.resultsMessages === 1 && /^\d+ answers? needs? your ear/.test(rv.txt || '')
+              && (rv.btns || []).some((x) => /Check answers/i.test(x)), ev86), t() - s);
           }
           if (!endMsg || sawCheck.length) record('CT86', 'FAIL', ev86, t() - s);
-          else if (!usingStandIn) record('CT86', 'BLOCKED', { reason: 'probe: summary and review wording', ...ev86 }, t() - s);
           else record('CT86', 'BLOCKED', { reason: MARKS + ' (the summary "once the marks are in" and the review need real marks)', conversationHalf: 'held', ...ev86 }, t() - s);
         }
       }
