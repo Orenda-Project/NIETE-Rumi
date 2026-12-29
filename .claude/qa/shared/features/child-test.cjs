@@ -1193,6 +1193,29 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
               record('CT92', ...V(!!again && /These answers were saved earlier\. Nothing was changed\./.test(again.txt || '')
                 && JSON.stringify(after2.map((x) => [x.session_id, x.block, x.coach_marks]).sort()) === JSON.stringify(after.map((x) => [x.session_id, x.block, x.coach_marks]).sort()),
                 { reply: again && String(again.txt).slice(0, 120), open: op2 && (op2.err || 'ok') }), t() - s);
+              // CT95–CT97 (bd-kbo9h0.36): reach, on the sample children 03 (whole story, all asked), 04 (stops before ③'s
+              // line, ① ② asked) and 05 (stops there, all asked) — the visit's 2nd, 3rd and 4th sessions.
+              s = t();
+              const sessO = await get(`child_test_sessions?select=id,created_at&coach_user_id=eq.${cb.user.id}&order=created_at`);
+              const urduOf = async (k) => { const x = sessO[k]; if (!x) return null; const [u] = await get(`child_test_blocks?select=ai_marks,coach_marks&session_id=eq.${x.id}&block=eq.urdu`); return u || null; };
+              const [u03, u04, u05] = [await urduOf(1), await urduOf(2), await urduOf(3)];
+              const q3 = (u) => ((u && u.ai_marks && u.ai_marks.questions) || []).find((q) => /-q3$/.test(q.id)) || null;
+              const lines = String(rv.txt).split('\n').filter((l) => /^Child /.test(l));
+              const urduPart = (l) => (l.split(' · ').find((x) => /\bUrdu \d+ words\/min/.test(x)) || l);
+              const step = String((s1 && s1.txt) || '');
+              const noQ3Item = !who.some((w) => /Urdu question 3$/.test(w));
+              const evR = { lines: lines.map(urduPart), step: step.split('\n').filter((l) => /finger|Only if|①|②|③/.test(l)),
+                u03: u03 && { asked: u03.ai_marks.comp_asked, notReached: u03.ai_marks.comp_not_reached },
+                u04: u04 && { asked: u04.ai_marks.comp_asked, notReached: u04.ai_marks.comp_not_reached, q3: q3(u04), coachQ3: ((u04.coach_marks && u04.coach_marks.questions) || []).find((q) => /-q3$/.test(q.id)) || null },
+                u05: u05 && { asked: u05.ai_marks.comp_asked, notReached: u05.ai_marks.comp_not_reached, q3: q3(u05) }, noQ3Item };
+              const stepOk = /Look where the child's finger is/.test(step) && (step.match(/Only if the child read past:/g) || []).length === 2
+                && !/Only if the child read past:[^\n]*\n[^\n]*①/.test(step);
+              record('CT95', ...V(stepOk && !!u03 && u03.ai_marks.comp_asked === 3 && !u03.ai_marks.comp_not_reached
+                && lines.some((l) => /Urdu \d+ words\/min, answers \d of 3 asked$/.test(urduPart(l))), evR), t() - s);
+              record('CT96', ...V(!!u04 && u04.ai_marks.comp_asked === 2 && u04.ai_marks.comp_not_reached === 1 && !!q3(u04) && q3(u04).asked === false && q3(u04).verdict !== 'wrong'
+                && noQ3Item && lines.some((l) => /answers \d of 2 asked \(1 not reached\)$/.test(urduPart(l))), evR), 0);
+              record('CT97', ...V(!!u05 && u05.ai_marks.comp_asked === 2 && u05.ai_marks.comp_not_reached === 1 && !!q3(u05) && q3(u05).asked === true
+                && q3(u05).beyond_reach === true && q3(u05).verdict === 'correct' && noQ3Item, evR), 0);
             }
           }
           if (!endMsg || sawCheck.length) record('CT86', 'FAIL', ev86, t() - s);

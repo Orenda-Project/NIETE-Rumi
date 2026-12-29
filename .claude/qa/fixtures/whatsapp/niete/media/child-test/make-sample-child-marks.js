@@ -39,10 +39,12 @@ function story(t) {
   const block = BANK[langOf(t)];
   const printed = [...t.matchAll(/(\d+):(\S+)/g)].map((m) => ({ i: Number(m[1]), w: m[2] }));
   // The sample child reads the v1 card's story (its first READ_UPTO printed words); a longer card (v2/v3) is cut off there.
-  const words = printed.map(({ i, w }) => ({ i, w, v: i > READ_UPTO || SKIPPED.has(w) ? 'skipped' : MISREAD.has(w) ? 'wrong' : 'correct' }));
+  // Past READ_UPTO every word is marked WRONG, not skipped — as a real model does for words it did not hear — and the
+  // scorer's own cap (story.js capAttempted: the words heard from the child, + 2) cuts it to how far this child read.
+  const words = printed.map(({ i, w }) => ({ i, w, v: i > READ_UPTO ? 'wrong' : SKIPPED.has(w) ? 'skipped' : MISREAD.has(w) ? 'wrong' : 'correct' }));
   const correct = words.filter((x) => x.v === 'correct').length;
   if (!block) return null;
-  return { words, words_correct: correct, words_attempted: Math.min(words.length, READ_UPTO), notes: 'read steadily, misread one word and left one out' };
+  return { words, words_correct: correct, words_attempted: words.length, notes: 'read steadily, misread one word and left one out' };
 }
 
 // Each question's verdict from what the child said after it in the transcript: an accepted answer is right and sure;

@@ -100,18 +100,22 @@ function maths() {
 // right; the oral maths follows the coach's script (item bank maths.oral.script) so every item is found. `doubt`
 // lists the maths items the scorer is left unsure of (under the 0.7 bar, scoring/maths-oral.js CONF): 'os<n>' a
 // wrong sum (sumWrong 0.65), 'owp<n>' silence with no «اگلا» from the coach (noneSilent 0.6).
-function g5Story(block, grade = '5') {
+// `read`: printed words the child gets through (60 by default: the first question's lines only); `ask`: which
+// questions the coach asks (all three by default). Children 03-05's Urdu are the reach cases (CT95-CT97).
+function g5Story(block, grade = '5', { read = 60, ask = [0, 1, 2] } = {}) {
   const b = GRADES[grade].forms.A[block];
-  const [q1, q2, q3] = b.questions;
   return [
     ...(b.script.greet ? [coach(b.script.greet), child('جی')] : []),
-    coach(b.script.start), child(b.story.tokens.slice(0, 60).join(' '), 0.95, 1500), coach(b.script.stop),
+    coach(b.script.start), child(b.story.tokens.slice(0, read).join(' '), 0.95, 1500), coach(b.script.stop),
     coach(b.script.questions_intro),
-    coach(q1.prompt), child(q1.accept[0]),
-    coach(q2.prompt), child(q2.accept[0]),
-    coach(q3.prompt), child(q3.accept[0]),
+    ...ask.flatMap((n) => [coach(b.questions[n].prompt), child(b.questions[n].accept[0])]),
   ];
 }
+const REACH = {   // Urdu, Grade 5: ② needs 85 words read, ③ needs 148 (item bank story.lines)
+  '03': { read: 176 },                   // CT95: the whole story, all three asked
+  '04': { read: 110, ask: [0, 1] },      // CT96: stops before ③'s line, ① and ② asked
+  '05': { read: 110 },                   // CT97: stops before ③'s line, all three asked anyway
+};
 function g5Maths(doubt, grade = '5') {
   const o = GRADES[grade].forms.A.maths.oral;
   const sc = o.script;
@@ -145,7 +149,7 @@ const KIDS = {
     ['17', [], '3'], ['18', [], '3'], ['19', [], '3'], ['20', [], '3'], ['21', [], '3'],
     ['22', ['os1', 'os2', 'os3', 'os4'], '3'], ['23', ['os1', 'os2', 'os3', 'os4'], '3'], ['24', ['os2', 'os3', 'owp1', 'owp2'], '3'],
     ['25', ['os3', 'os4', 'owp2'], '3'], ['26', ['os1', 'os4', 'owp1'], '3']].map(([n, doubt, grade = '5']) => [`e2e-child-${n}`,
-    { english: ['en', () => g5Story('english', grade)], urdu: ['ur', () => g5Story('urdu', grade)], maths: ['ur', () => g5Maths(doubt, grade)] }])),
+    { english: ['en', () => g5Story('english', grade)], urdu: ['ur', () => g5Story('urdu', grade, REACH[n])], maths: ['ur', () => g5Maths(doubt, grade)] }])),
 };
 
 fs.mkdirSync(OUT, { recursive: true });
