@@ -1209,7 +1209,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
                 u04: u04 && { asked: u04.ai_marks.comp_asked, notReached: u04.ai_marks.comp_not_reached, q3: q3(u04), coachQ3: ((u04.coach_marks && u04.coach_marks.questions) || []).find((q) => /-q3$/.test(q.id)) || null },
                 u05: u05 && { asked: u05.ai_marks.comp_asked, notReached: u05.ai_marks.comp_not_reached, q3: q3(u05) }, noQ3Item };
               // each condition names where its line ends: the last printed word of the line ② / ③ needs (reach.js anchorFor)
-              const G5U = require(path.join(__dirname, '..', '..', '..', 'bot', 'shared', 'data', 'child-test', 'item-bank.v1.json')).grades['5'].forms.A.urdu;
+              const G5U = require(path.join(__dirname, '..', '..', '..', '..', 'bot', 'shared', 'data', 'child-test', 'item-bank.v1.json')).grades['5'].forms.A.urdu;
               const lastWord = (k) => String(G5U.story.tokens[G5U.story.lines[k - 1].to] || '').replace(/[۔،؟!.,]+$/, '');
               const stepOk = /Look where the child's finger is/.test(step) && (step.match(/Only if the child read past:/g) || []).length === 2
                 && !/Only if the child read past:[^\n]*\n[^\n]*①/.test(step)
@@ -1605,7 +1605,11 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     // L36/L39 (bd-s1oo0.50.2, .50.5): the v3 visit is driven above (CT51–CT56); the results and the review need marks.
     record('CT57', ...B('needs real marks for every task (rates, ≈ provisional, answers asked); on this lane the stand-in\'s scoring is a scripted failure; the v3 visit itself is driven in CT51–CT56; jest-proven in tests/child-test/L39 + tests/e2e-mock/child-test-v3-visit'));
     record('CT58', ...B('needs real marks (the unsettled items come from the scorer); the review Flow is stored (fixtures/flows/CHILD_TEST_REVIEW_FLOW_ID.json) and the emulator plays it, so the scorer alone stops it; jest-proven in tests/child-test/L39 + tests/e2e-mock/child-test-v3-visit'));
-} finally {
+} catch (e) {
+    // a driver bug must say where it stopped, not only "not reached" for every later scenario
+    console.error('child-test: the run stopped on an error: ' + (e && e.stack ? e.stack : e));
+    throw e;
+  } finally {
     await unassignSim();
     for (const c of clones) await write('DELETE', `leader_schools?school_ext_id=eq.${c.ext}`);
     try { await api.setUser({ preferred_language: me.preferred_language, region: me.region }); } catch (_) {}
