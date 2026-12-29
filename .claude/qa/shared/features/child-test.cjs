@@ -1004,7 +1004,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     // old one-note-for-every-step sent the Urdu recording as the English and maths parts.
     let notesSent = 0;
     const V2_BLOCKS = ['urdu', 'english', 'maths'];
-    const noteOf = (a) => { const n = notesSent++; return turn(() => a.upload(voice(V2_BLOCKS[n % 3], Math.floor(n / 3)), 'Audio'), a); };
+    // sample children 02-06 (index 1-5) are the v2 visit's Grade 5 children; 01 is the v1 visit's
+    const noteOf = (a) => { const n = notesSent++; return turn(() => a.upload(voice(V2_BLOCKS[n % 3], 1 + Math.floor(n / 3)), 'Audio'), a); };
     const tapB = (a, label) => turn(() => a.tapAndWait(label), a);
     const sayB = (a, text) => turn(() => a.sendWait(text), a);
 
@@ -1149,12 +1150,15 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
               const radios = [...new Set(p.items.filter((x) => x.kind === 'option').map((x) => x.name))];
               const opts = (n) => p.items.filter((x) => x.kind === 'option' && x.name === n);
               const items = radios.map((n) => ({ name: n, options: opts(n).map((o) => o.title), selected: opts(n).some((o) => o.selected) }));
-              const text = String(p.text || '');
-              const who = (text.match(/^.+ · (?:Urdu|English|Maths) (?:question|sum|pair|word problem|item)[^\n]*$/gm) || []);
-              const heard = (text.match(/Heard: «[^»]*»/g) || []);
-              const ev90 = { need, open: opR && (opR.err || 'ok'), items: items.length, who: who.slice(0, 4), heard: heard.length, sample: items.slice(0, 2),
+              // who / question / heard come from the screen's data: the item's "Heard" line is the radio's description,
+              // which the emulator's text does not carry.
+              const dR = emR ? emR.data() : {};
+              const shown = Array.from({ length: 15 }, (_, i) => i + 1).filter((i) => dR[`i${i}_v`] === true || dR[`i${i}_v`] === 'true');
+              const who = shown.map((i) => String(dR[`i${i}_who`] || '')).filter((w) => / · (?:Urdu|English|Maths) /.test(w));
+              const heard = shown.map((i) => String(dR[`i${i}_h`] || '')).filter((h) => /^Heard: «.*»$/.test(h));
+              const ev90 = { need, open: opR && (opR.err || 'ok'), items: items.length, shown: shown.length, who: who.slice(0, 4), heard: heard.slice(0, 2), sample: items.slice(0, 2),
                 inputs: p.items.filter((x) => x.kind === 'input').map((x) => x.name) };
-              record('CT90', ...V(!!emR && need > 0 && items.length === need && who.length === need && heard.length === need
+              record('CT90', ...V(!!emR && need > 0 && items.length === need && shown.length === need && who.length === need && heard.length === need
                 && items.every((it) => JSON.stringify(it.options) === JSON.stringify(['Right', 'Wrong', "Didn't answer"]) && !it.selected)
                 && ev90.inputs.length === 0, ev90), t() - s);
               // CT91 — mark every item (Right) and save once

@@ -20,8 +20,10 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 const cassette = require(path.join(ROOT, 'bot/shared/services/e2e-cassette.js'));
-const BANK = require(path.join(ROOT, 'bot/shared/data/child-test/item-bank.v1.json')).grades['3'].forms.A;
-const KID = path.join(__dirname, 'sample', 'real', 'e2e-child-01');
+const GRADES = require(path.join(ROOT, 'bot/shared/data/child-test/item-bank.v1.json')).grades;
+const BANK = GRADES['3'].forms.A;
+const G5 = GRADES['5'].forms.A;
+const REAL = path.join(__dirname, 'sample', 'real');
 const OUT = path.join(ROOT, '.claude', 'qa', 'fixtures', 'cassettes');
 
 // One block's turns → Soniox-shaped tokens: one token per word, a leading space after the first, ~380 ms a word.
@@ -93,16 +95,63 @@ function maths() {
   ];
 }
 
-const BLOCKS = { english: ['en', english], urdu: ['ur', urdu], maths: ['ur', maths] };
+// ── Grade 5 (the v2 visit, children 02-06) ─────────────────────────────────────────────────────────────────────
+// They read the story's first 60 words (so the later questions are not reached) and answer the reached question
+// right; the oral maths follows the coach's script (item bank maths.oral.script) so every item is found. `doubt`
+// lists the maths items the child gets unsure: 'oc4' names the smaller number, 'os3' a wrong sum, 'owp2' silence
+// and the coach's «اگلا».
+function g5Story(block) {
+  const b = G5[block];
+  const [q1, q2, q3] = b.questions;
+  return [
+    ...(b.script.greet ? [coach(b.script.greet), child('جی')] : []),
+    coach(b.script.start), child(b.story.tokens.slice(0, 60).join(' '), 0.95, 1500), coach(b.script.stop),
+    coach(b.script.questions_intro),
+    coach(q1.prompt), child(q1.accept[0]),
+    coach(q2.prompt), child(q2.accept[0]),
+    coach(q3.prompt), child(q3.accept[0]),
+  ];
+}
+function g5Maths(doubt) {
+  const o = G5.maths.oral;
+  const sc = o.script;
+  const turns = [coach(sc.start)];
+  for (const c of o.compare) {
+    const id = c.id.split('-')[1];
+    turns.push(coach(`${c.label}. ${sc.compare}`), child(String(doubt.includes(id) ? Math.min(c.a, c.b) : c.answer), doubt.includes(id) ? 0.5 : 0.95));
+  }
+  for (const c of o.sums) {
+    const id = c.id.split('-')[1];
+    turns.push(coach(`${c.label}. ${sc.sum}`), child(String(doubt.includes(id) ? c.answer + 10 : c.answer), doubt.includes(id) ? 0.5 : 0.95));
+  }
+  turns.push(coach(sc.wp_intro));
+  for (const w of o.word_problems) {
+    const id = w.id.split('-')[1];
+    turns.push(coach(w.prompt_ur, 5000));
+    if (doubt.includes(id)) turns.push(coach(sc.next));
+    else turns.push(child(String(w.answer)));
+  }
+  turns.push(coach(sc.stop));
+  return turns;
+}
+
+const KIDS = {
+  'e2e-child-01': { english: ['en', english], urdu: ['ur', urdu], maths: ['ur', maths] },
+  ...Object.fromEntries([['02', ['oc4', 'os3', 'owp2']], ['03', []], ['04', []], ['05', []], ['06', []]].map(([n, doubt]) => [`e2e-child-${n}`,
+    { english: ['en', () => g5Story('english')], urdu: ['ur', () => g5Story('urdu')], maths: ['ur', () => g5Maths(doubt)] }])),
+};
 
 fs.mkdirSync(OUT, { recursive: true });
-for (const [block, [lang, build]] of Object.entries(BLOCKS)) {
-  const file = path.join(KID, block + '.ogg');
-  const keyParts = cassette.audioKey(file, { enableDiarization: true, language: lang, roles: null });
-  const key = cassette.keyFor('asr', keyParts);
-  const tokens = tokensFor(build(), lang);
-  const value = { text: tokens.map((t) => t.text).join(''), language: lang, tokens };
-  const record = { kind: 'asr', key, recordedAt: '2026-12-29T00:00:00.000Z', liveMs: 0, handWritten: 'make-sample-child-cassettes.js', request: keyParts, value };
-  fs.writeFileSync(path.join(OUT, key + '.json'), JSON.stringify(record));
-  console.log(block, key, tokens.length + ' tokens', Math.round(tokens[tokens.length - 1].end_ms / 1000) + 's');
+for (const [dir, blocks] of Object.entries(KIDS)) {
+  for (const [block, [lang, build]] of Object.entries(blocks)) {
+    const file = path.join(REAL, dir, block + '.ogg');
+    if (!fs.existsSync(file)) { console.log(dir, block, 'no note — run make-sample-child-fixtures.sh'); continue; }
+    const keyParts = cassette.audioKey(file, { enableDiarization: true, language: lang, roles: null });
+    const key = cassette.keyFor('asr', keyParts);
+    const tokens = tokensFor(build(), lang);
+    const value = { text: tokens.map((t) => t.text).join(''), language: lang, tokens };
+    const record = { kind: 'asr', key, recordedAt: '2026-12-29T00:00:00.000Z', liveMs: 0, handWritten: 'make-sample-child-cassettes.js', request: keyParts, value };
+    fs.writeFileSync(path.join(OUT, key + '.json'), JSON.stringify(record));
+    console.log(dir, block, key.slice(0, 16), tokens.length + ' tokens', Math.round(tokens[tokens.length - 1].end_ms / 1000) + 's');
+  }
 }

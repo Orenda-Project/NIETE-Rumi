@@ -10,14 +10,19 @@
 #   bash .claude/qa/fixtures/whatsapp/niete/media/child-test/make-sample-child-fixtures.sh
 set -euo pipefail
 cd "$(dirname "$0")"
-K=sample/real/e2e-child-01; mkdir -p "$K" sample/strips
+# Six synthetic children. 01 takes the v1 (Grade 3) visit; 02-06 the v2 (Grade 5) one (child-test.cjs noteOf). Each
+# reads a different made-up line, so each note has its own bytes and its own hand-written transcript.
+mkdir -p sample/strips
 T=$(mktemp -d)
-say -v Lekha -o "$T/urdu.aiff"    "Ammi ghar aayi. Ali ne kitaab parhi. Bachay school jaatay hain. Main chai peeta hoon."
-say -v Aman  -o "$T/english.aiff" "The cat is on the mat. I can run. We go to school. Sam has a red ball."
-say -v Aman  -o "$T/maths.aiff"   "Seven. Twelve. Five plus three is eight. Nine minus four is five. Forty two."
-# Padded with silence to a real block's length (urdu/english 150 s, maths 180 s): the scorer reads per-minute
-# rates off the transcript's timings, which make-sample-child-cassettes.js lays out inside these lengths.
-for b in urdu:150 english:150 maths:180; do n=${b%%:*}; d=${b##*:}
-  ffmpeg -loglevel error -y -i "$T/$n.aiff" -af "apad=whole_dur=$d" -ac 1 -ar 16000 -c:a libopus -b:a 16k -map_metadata -1 -fflags +bitexact "$K/$n.ogg"; done
+for n in 01 02 03 04 05 06; do
+  K=sample/real/e2e-child-$n; mkdir -p "$K"
+  say -v Lekha -o "$T/urdu.aiff"    "Bachcha number $n. Ammi ghar aayi. Ali ne kitaab parhi. Bachay school jaatay hain."
+  say -v Aman  -o "$T/english.aiff" "Child number $n. The cat is on the mat. I can run. We go to school."
+  say -v Aman  -o "$T/maths.aiff"   "Child number $n. Seven. Twelve. Five plus three is eight. Forty two."
+  # Padded with silence to a real block's length (urdu/english 150 s, maths 180 s): the scorer reads per-minute
+  # rates off the transcript's timings, which make-sample-child-cassettes.js lays out inside these lengths.
+  for b in urdu:150 english:150 maths:180; do m=${b%%:*}; d=${b##*:}
+    ffmpeg -loglevel error -y -i "$T/$m.aiff" -af "apad=whole_dur=$d" -ac 1 -ar 16000 -c:a libopus -b:a 16k -map_metadata -1 -fflags +bitexact "$K/$m.ogg"; done
+done
 cp strip-no-1.jpg sample/strips/strip-no-1.jpg
-rm -rf "$T"; ls -l "$K" sample/strips
+rm -rf "$T"; ls -l sample/real/* sample/strips

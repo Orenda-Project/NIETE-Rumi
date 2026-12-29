@@ -17,7 +17,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
-const BANK = require(path.join(ROOT, 'bot/shared/data/child-test/item-bank.v1.json')).grades['3'].forms.A;
+const GRADES = require(path.join(ROOT, 'bot/shared/data/child-test/item-bank.v1.json')).grades;
+const BANK = GRADES['3'].forms.A;
 const OUT = path.join(ROOT, '.claude', 'qa', 'fixtures', 'cassettes');
 
 const READ_UPTO = 60;                                 // printed words the sample child got through (the v1 story)
@@ -44,16 +45,23 @@ function story(t) {
   return { words, words_correct: correct, words_attempted: Math.min(words.length, READ_UPTO), notes: 'read steadily, misread one word and left one out' };
 }
 
+// Each question's verdict from what the child said after it in the transcript: an accepted answer is right and sure;
+// child 01's English Q3 ("because he did good work", not word for word in the bank) is right but unsure; anything
+// else is wrong. A question the coach never asked is not asked.
+const ALL_Q = new Map(Object.values(GRADES).flatMap((g) => Object.values(g.forms)).flatMap((f) => [...f.urdu.questions, ...f.english.questions]).map((q) => [q.id, q]));
 function comprehension(t) {
-  const lang = langOf(t);
-  const mark = { english: [['trees', 'correct', 0.95], ['a small plant', 'correct', 0.95], ['because he did good work', 'correct', 0.55]],
-    urdu: [['اپنے والد کے ساتھ', 'correct', 0.95], ['کشتی', 'correct', 0.95], ['پتہ نہیں', 'wrong', 0.6]] }[lang];
-  // Ids from the prompt (a v2/v3 card asks more, and other, questions than the v1 bank); the first three take the v1
-  // answers above, any further one was never answered.
+  const lines = [...t.matchAll(/^\[(\d+)s\] (spk\d): (.*)$/gm)].map((m) => ({ spk: m[2], txt: m[3] }));
   const ids = [...t.matchAll(/^\d+\. \[([^\]]+)\]/gm)].map((m) => m[1]);
-  return { questions: (ids.length ? ids : BANK[lang].questions.map((q) => q.id)).map((id, n) => (mark[n]
-    ? { id, asked: true, answer: mark[n][0], verdict: mark[n][1], confidence: mark[n][2] }
-    : { id, asked: false, answer: '', verdict: 'no_answer', confidence: 0.9 })) };
+  const lang = langOf(t);
+  return { questions: (ids.length ? ids : BANK[lang].questions.map((q) => q.id)).map((id) => {
+    const q = ALL_Q.get(id);
+    const at = q ? lines.findIndex((l) => l.spk === 'spk1' && l.txt.includes(q.prompt)) : -1;
+    const ans = at >= 0 ? (lines.slice(at + 1).find((l) => l.spk === 'spk2') || {}).txt : null;
+    if (!ans) return { id, asked: at >= 0, answer: '', verdict: 'no_answer', confidence: 0.9 };
+    if ((q.accept || []).includes(ans.trim())) return { id, asked: true, answer: ans, verdict: 'correct', confidence: 0.95 };
+    if (/because he did good work/.test(ans)) return { id, asked: true, answer: ans, verdict: 'correct', confidence: 0.55 };
+    return { id, asked: true, answer: ans, verdict: 'wrong', confidence: 0.6 };
+  }) };
 }
 
 function phonics(t) {
