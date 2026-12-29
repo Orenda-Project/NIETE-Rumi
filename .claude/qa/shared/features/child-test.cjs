@@ -809,6 +809,9 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
       }
       if (fs.existsSync(flowFixture) && scored === 3) {
         s = t();
+        // With real marks every scored child gets a Check message, and openFlow takes the newest — child 2's by now.
+        // Tapping child 1 (tested, check unfinished) re-sends ITS check (machine.js), so the walk below is child 1's.
+        if (!usingStandIn) await tapChild(c1);
         const op = await api.openFlow('جانچ کریں|Check');
         const probe = op && op.ok ? await api.flowProbe() : { text: '' };
         record('CT07', ...V(!!(op && op.ok) && probe.screen === 'URDU', { open: op && (op.err || 'ok'), screen: probe.screen }), t() - s);
@@ -850,7 +853,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           const edits = blocksAfter.flatMap((b) => (b.coach_edits || []).map((e) => ({ block: b.block, ...e })));
           const editsOk = edits.length > 0 && edits.every((e) => 'path' in e && 'ai' in e && 'coach' in e);
           const unsure = ['u_q3', 'e_q3'];
-          const ev17 = { arrival, answered, refused };
+          const ev17 = { arrival, answered, refused, aiQuestions: blocksBefore.map((b) => [b.block, ((b.ai_marks && b.ai_marks.questions) || []).map((q) => `${q.id}:${q.verdict}:${q.confidence}`)]) };
           record('CT17', ...V(!refused && unsure.every((n) => Object.values(arrival).some((a) => a.empty.includes(n)))
             && ['u_q1', 'e_q1'].every((n) => !Object.values(arrival).some((a) => a.empty.includes(n)))
             && Object.values(arrival).filter((a) => a.empty.length).every((a) => a.footerDisabled)

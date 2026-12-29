@@ -21,6 +21,7 @@ const BANK = require(path.join(ROOT, 'bot/shared/data/child-test/item-bank.v1.js
 const OUT = path.join(ROOT, '.claude', 'qa', 'fixtures', 'cassettes');
 
 const SKIPPED = new Set(['slowly', 'کنارے']);         // the word each story transcript leaves out
+const MISREAD = new Set(['woke', 'ٹھنڈی']);            // one word each story is marked wrong on (a story chip to tick)
 
 const textOf = (req) => (req.messages || []).map((m) => (typeof m.content === 'string' ? m.content
   : (m.content || []).map((c) => c.text || '').join(' '))).join('\n');
@@ -29,10 +30,10 @@ const langOf = (t) => (/\bUrdu\b|\(urdu block\)/.test(t) ? 'urdu' : /\bEnglish\b
 function story(t) {
   const block = BANK[langOf(t)];
   const printed = [...t.matchAll(/(\d+):(\S+)/g)].map((m) => ({ i: Number(m[1]), w: m[2] }));
-  const words = printed.map(({ i, w }) => ({ i, w, v: SKIPPED.has(w) ? 'skipped' : 'correct' }));
+  const words = printed.map(({ i, w }) => ({ i, w, v: SKIPPED.has(w) ? 'skipped' : MISREAD.has(w) ? 'wrong' : 'correct' }));
   const correct = words.filter((x) => x.v === 'correct').length;
   if (!block) return null;
-  return { words, words_correct: correct, words_attempted: words.length, notes: 'read steadily, left one word out' };
+  return { words, words_correct: correct, words_attempted: words.length, notes: 'read steadily, misread one word and left one out' };
 }
 
 function comprehension(t) {
