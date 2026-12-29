@@ -98,8 +98,8 @@ function maths() {
 // ── Grade 5 (the v2 visit, children 02-06) ─────────────────────────────────────────────────────────────────────
 // They read the story's first 60 words (so the later questions are not reached) and answer the reached question
 // right; the oral maths follows the coach's script (item bank maths.oral.script) so every item is found. `doubt`
-// lists the maths items the child gets unsure: 'oc4' names the smaller number, 'os3' a wrong sum, 'owp2' silence
-// and the coach's «اگلا».
+// lists the maths items the scorer is left unsure of (under the 0.7 bar, scoring/maths-oral.js CONF): 'os<n>' a
+// wrong sum (sumWrong 0.65), 'owp<n>' silence with no «اگلا» from the coach (noneSilent 0.6).
 function g5Story(block) {
   const b = G5[block];
   const [q1, q2, q3] = b.questions;
@@ -128,8 +128,7 @@ function g5Maths(doubt) {
   for (const w of o.word_problems) {
     const id = w.id.split('-')[1];
     turns.push(coach(w.prompt_ur, 5000));
-    if (doubt.includes(id)) turns.push(coach(sc.next));
-    else turns.push(child(String(w.answer)));
+    if (!doubt.includes(id)) turns.push(child(String(w.answer)));
   }
   turns.push(coach(sc.stop));
   return turns;
@@ -137,7 +136,7 @@ function g5Maths(doubt) {
 
 const KIDS = {
   'e2e-child-01': { english: ['en', english], urdu: ['ur', urdu], maths: ['ur', maths] },
-  ...Object.fromEntries([['02', ['oc4', 'os3', 'owp2']], ['03', []], ['04', []], ['05', []], ['06', []]].map(([n, doubt]) => [`e2e-child-${n}`,
+  ...Object.fromEntries([['02', ['os3', 'os4', 'owp2']], ['03', []], ['04', []], ['05', []], ['06', []]].map(([n, doubt]) => [`e2e-child-${n}`,
     { english: ['en', () => g5Story('english')], urdu: ['ur', () => g5Story('urdu')], maths: ['ur', () => g5Maths(doubt)] }])),
 };
 
