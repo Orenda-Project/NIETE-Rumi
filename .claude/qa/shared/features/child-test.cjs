@@ -811,6 +811,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
         s = t();
         // With real marks every scored child gets a Check message, and openFlow takes the newest — child 2's by now.
         // Tapping child 1 (tested, check unfinished) re-sends ITS check (machine.js), so the walk below is child 1's.
+        const waiting = (txt) => { const m = String(txt || '').match(/Checks waiting:\s*(\d+)/i); return m ? Number(m[1]) : null; };
+        const waitingBefore = usingStandIn ? null : waiting((await turn(() => api.sendWait('/egra'))).txt);
         if (!usingStandIn) await tapChild(c1);
         const op = await api.openFlow('جانچ کریں|Check');
         const probe = op && op.ok ? await api.flowProbe() : { text: '' };
@@ -822,7 +824,9 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           // answers them, ticks one story chip (chips are shown, never pre-ticked: thresholds.js story.flagged), changes the
           // English words-correct count, and submits through DONE.
           s = t();
-          const blocksBefore = await get(`child_test_blocks?select=block,ai_marks&session_id=eq.${sess1.id}`);
+          // The child whose check is open, from the Flow's own data — not assumed (several checks may be waiting).
+          const sid = (em.data && em.data().session_id) || sess1.id;
+          const blocksBefore = await get(`child_test_blocks?select=block,ai_marks&session_id=eq.${sid}`);
           const footerOf = (p) => p.items.find((x) => x.kind === 'footer') || {};
           const valueOf = (p, name) => { const i = p.items.find((x) => x.kind === 'input' && x.name === name); return i ? (i.value === undefined ? '' : String(i.value)) : null; };
           const arrival = {}; const answered = []; let tickedChip = null, eWc = null, refused = null;
@@ -848,7 +852,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           }
           api.closeFlow();
           await new Promise((r) => setTimeout(r, 4000));
-          const blocksAfter = await get(`child_test_blocks?select=block,ai_marks,coach_marks,coach_edits,checked_at&session_id=eq.${sess1.id}`);
+          const blocksAfter = await get(`child_test_blocks?select=block,ai_marks,coach_marks,coach_edits,checked_at&session_id=eq.${sid}`);
+          const waitingAfter = waiting((await turn(() => api.sendWait('/egra'))).txt);
           const aiSame = blocksBefore.every((b) => JSON.stringify((blocksAfter.find((a) => a.block === b.block) || {}).ai_marks) === JSON.stringify(b.ai_marks));
           const edits = blocksAfter.flatMap((b) => (b.coach_edits || []).map((e) => ({ block: b.block, ...e })));
           const editsOk = edits.length > 0 && edits.every((e) => 'path' in e && 'ai' in e && 'coach' in e);
@@ -859,8 +864,9 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
             && Object.values(arrival).filter((a) => a.empty.length).every((a) => a.footerDisabled)
             && unsure.every((n) => edits.some((e) => String(e.path).includes(n.slice(2)) || answered.includes(n))), ev17), t() - s);
           record('CT08', ...V(!refused && blocksAfter.length === 3 && blocksAfter.every((b) => b.coach_marks && b.checked_at) && aiSame && editsOk
-            && edits.some((e) => /words_correct/.test(e.path) && e.block === 'english') && !!tickedChip,
-            { tickedChip, eWc, aiSame, edits: edits.slice(0, 8), checked: blocksAfter.map((b) => b.block + ':' + !!b.checked_at) }), t() - s);
+            && edits.some((e) => /words_correct/.test(e.path) && e.block === 'english') && !!tickedChip
+            && waitingBefore != null && waitingAfter === waitingBefore - 1,
+            { session: sid, waitingBefore, waitingAfter, tickedChip, eWc, aiSame, edits: edits.slice(0, 8), checked: blocksAfter.map((b) => b.block + ':' + !!b.checked_at) }), t() - s);
         }
       }
     }

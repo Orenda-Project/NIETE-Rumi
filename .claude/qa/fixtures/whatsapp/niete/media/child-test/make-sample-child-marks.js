@@ -25,7 +25,12 @@ const MISREAD = new Set(['woke', 'ٹھنڈی']);            // one word each sto
 
 const textOf = (req) => (req.messages || []).map((m) => (typeof m.content === 'string' ? m.content
   : (m.content || []).map((c) => c.text || '').join(' '))).join('\n');
-const langOf = (t) => (/\bUrdu\b|\(urdu block\)/.test(t) ? 'urdu' : /\bEnglish\b|\(english block\)/.test(t) ? 'english' : 'maths');
+// The block's language from the phrase that names it — never a bare "Urdu" (English rubrics say "an answer in Urdu or
+// English is accepted").
+const langOf = (t) => {
+  const m = t.match(/test in (Urdu|English)\b|printed (Urdu|English) text|short (Urdu|English) tasks|\((urdu|english|maths) block\)/i);
+  return m ? (m[1] || m[2] || m[3] || m[4]).toLowerCase() : 'maths';
+};
 
 function story(t) {
   const block = BANK[langOf(t)];

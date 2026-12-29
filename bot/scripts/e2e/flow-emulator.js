@@ -336,6 +336,8 @@ function createEmulator(flowJson, opts) {
       return probe();
     },
     isOpen: () => st.open,
+    /** The current screen's data (read-only copy): what the endpoint sent, e.g. a check's session_id. */
+    data: () => ({ ...(st.data || {}) }),
     /** A RAW data_exchange from the current screen with a payload no rendered control would send — what a
      *  stale or tampered client could post (a grade the picker no longer offers). Returns the endpoint's
      *  reply as-is and never moves the Flow; the screen-driving methods above stay the normal path. */
