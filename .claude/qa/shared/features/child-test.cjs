@@ -812,8 +812,53 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
         const op = await api.openFlow('جانچ کریں|Check');
         const probe = op && op.ok ? await api.flowProbe() : { text: '' };
         record('CT07', ...V(!!(op && op.ok) && probe.screen === 'URDU', { open: op && (op.err || 'ok'), screen: probe.screen }), t() - s);
-        const walk = B('check-Flow walk (untick a chip, edit a count, answer the empty fields, submit through DONE) is written once L6 publishes the field names to the stored fixture');
-        record('CT08', ...walk); record('CT17', ...walk); record('CT01', ...walk);
+        const em = op && op.ok ? api.flow() : null;
+        if (!em) { const walk = B('the check Flow did not open: ' + JSON.stringify(op)); record('CT08', ...walk); record('CT17', ...walk); }
+        else {
+          // CT17 + CT08 in one walk (bd-kbo9h0.36): on arrival the unsure fields are empty and hold the Footer; the coach
+          // answers them, ticks one story chip (chips are shown, never pre-ticked: thresholds.js story.flagged), changes the
+          // English words-correct count, and submits through DONE.
+          s = t();
+          const blocksBefore = await get(`child_test_blocks?select=block,ai_marks&session_id=eq.${sess1.id}`);
+          const footerOf = (p) => p.items.find((x) => x.kind === 'footer') || {};
+          const valueOf = (p, name) => { const i = p.items.find((x) => x.kind === 'input' && x.name === name); return i ? (i.value === undefined ? '' : String(i.value)) : null; };
+          const arrival = {}; const answered = []; let tickedChip = null, eWc = null, refused = null;
+          for (let i = 0; i < 6 && em.isOpen(); i++) {
+            const p = em.probe();
+            if (p.screen === 'DONE') { await api.flowClick(footerOf(p).text || 'Done'); break; }
+            arrival[p.screen] = { empty: em.missingFields().map((m) => m.name), footerDisabled: !!footerOf(p).disabled,
+              filled: p.items.filter((x) => x.kind === 'input' && x.value !== undefined && x.value !== '').map((x) => x.name) };
+            if (p.screen === 'URDU') {
+              const chip = p.items.find((x) => x.kind === 'option' && x.name === 'u_flag' && !x.disabled);
+              if (chip) { em.pick(chip.title || chip.text, { field: 'u_flag', exact: true }); tickedChip = chip.title || chip.text; }
+            }
+            if (p.screen === 'ENGLISH' && valueOf(p, 'e_wc') != null) { eWc = String(Math.max(0, Number(valueOf(p, 'e_wc') || 0) - 2)); em.type(eWc, { field: 'e_wc' }); }
+            for (let k = 0; k < 60; k++) {
+              const miss = em.missingFields(); if (!miss.length) break;
+              const m = miss[0];
+              if (m.type === 'TextInput') em.type(/_wa$|_qa$/.test(m.name) ? '12' : '10', { field: m.name });
+              else { const first = em.probe().items.find((x) => x.kind === 'option' && x.name === m.name && !x.disabled); if (!first) break; em.pick(first.title || first.text, { field: m.name, exact: true }); }
+              answered.push(m.name);
+            }
+            const r = await api.flowClick(footerOf(em.probe()).text);
+            if (!r.ok) { refused = { screen: p.screen, err: r.err }; break; }
+          }
+          api.closeFlow();
+          await new Promise((r) => setTimeout(r, 4000));
+          const blocksAfter = await get(`child_test_blocks?select=block,ai_marks,coach_marks,coach_edits,checked_at&session_id=eq.${sess1.id}`);
+          const aiSame = blocksBefore.every((b) => JSON.stringify((blocksAfter.find((a) => a.block === b.block) || {}).ai_marks) === JSON.stringify(b.ai_marks));
+          const edits = blocksAfter.flatMap((b) => (b.coach_edits || []).map((e) => ({ block: b.block, ...e })));
+          const editsOk = edits.length > 0 && edits.every((e) => 'path' in e && 'ai' in e && 'coach' in e);
+          const unsure = ['u_q3', 'e_q3'];
+          const ev17 = { arrival, answered, refused };
+          record('CT17', ...V(!refused && unsure.every((n) => Object.values(arrival).some((a) => a.empty.includes(n)))
+            && ['u_q1', 'e_q1'].every((n) => !Object.values(arrival).some((a) => a.empty.includes(n)))
+            && Object.values(arrival).filter((a) => a.empty.length).every((a) => a.footerDisabled)
+            && unsure.every((n) => edits.some((e) => String(e.path).includes(n.slice(2)) || answered.includes(n))), ev17), t() - s);
+          record('CT08', ...V(!refused && blocksAfter.length === 3 && blocksAfter.every((b) => b.coach_marks && b.checked_at) && aiSame && editsOk
+            && edits.some((e) => /words_correct/.test(e.path) && e.block === 'english') && !!tickedChip,
+            { tickedChip, eWc, aiSame, edits: edits.slice(0, 8), checked: blocksAfter.map((b) => b.block + ':' + !!b.checked_at) }), t() - s);
+        }
       }
     }
 
@@ -851,6 +896,10 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     if (!(s1now && s1now.status === 'completed')) record('CT29', ...B('child 1 is not completed on this run (needs the fixture voice notes and strip photo), so "already done" cannot be asked'));
     else {
       s = t();
+      // "Done ✓" means checked too: with real marks child 1's Check was sent, and a done child whose blocks are not all
+      // checked reopens the Check instead (machine.js, child.status tested). The Given is set, not walked: the check
+      // walk is CT08's.
+      if (!usingStandIn) await write('PATCH', `child_test_blocks?session_id=eq.${sess1.id}&checked_at=is.null`, { checked_at: new Date().toISOString() });
       const again = await tapChild(c1);
       await api.freshReset();
       await api.tapId('button', 'ctst_pres:00000000-0000-0000-0000-000000000000:p', 'Present');

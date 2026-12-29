@@ -151,7 +151,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   @e2e @wip @draft @flow @destructive @config-gated @P1 @CT08
   Scenario: Submitting the check saves the coach's marks and edits beside the AI marks, which never change
     Given the check Flow for child 1 is open
-    When I untick one chip on the URDU screen, change the English words-correct count, and submit through DONE
+    # UPDATED 2026-12-29 (bd-kbo9h0.36): story chips are shown, never pre-ticked (scoring/thresholds.js story.flagged),
+    # so the coach's chip edit is a tick, not an untick.
+    When I tick one story chip on the URDU screen, change the English words-correct count, and submit through DONE
     Then child_test_blocks.coach_marks is saved for each block with checked_at stamped
     And coach_edits lists exactly the changed paths as {path, ai, coach}
     And ai_marks for every block is byte-identical to what it was before the check
