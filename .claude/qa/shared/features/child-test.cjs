@@ -1201,6 +1201,74 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
       }
     }
 
+    // CT93 / CT94 (bd-kbo9h0.36): two more v2 visits, each on its own coach and its own run of sample children —
+    // 07-11 are sure of every answer, 12-16 leave 18 under their bars (make-sample-child-cassettes.js).
+    if (want(['CT93', 'CT94'])) {
+      if (!isLocal || usingStandIn || KIDS.length < 16) for (const id of ['CT93', 'CT94']) record(id, ...B(!isLocal ? 'needs fresh coaches on the run\'s own local database' : 'needs the sample children 07-16 (CHILD_TEST_FIXTURES_DIR, make-sample-child-fixtures.sh)'));
+      else {
+        const V2E = { CHILD_TEST_ENABLED: 'true', CHILD_TEST_DRAW_SECRET: env.CHILD_TEST_DRAW_SECRET || 'e2e-mock-lane-only', CHILD_TEST_STEP_NUDGE_MS: '15000' };
+        await stack.restart('bot', V2E); await stack.restart('worker', V2E);
+        const visitWith = async (tag, first) => {
+          const cc = await cloneCoach(tag);
+          if (cc.err) return { err: cc.err };
+          const a = cc.api;
+          await sayB(a, '/egra');
+          const sp = await tapB(a, 'Start');
+          const go = sp.items.flatMap((m) => m.btns || []).find((x) => /^Start with /.test(x));
+          if (!go) return { err: 'no "Start with" button', got: sp.txt.slice(0, 160) };
+          await tapB(a, go);
+          let end = null, results = null, kids = 0;
+          for (let k = 0; k < 6 && !results; k++) {
+            const hs = await tapB(a, 'Here, start');
+            if (!hs.items.some((m) => /^\*1\/3 /.test(m.txt || ''))) break;
+            for (const blk of ['urdu', 'english', 'maths']) {
+              const r = await turn(() => a.upload(voice(blk, first + k), 'Audio'), a);
+              for (const m of r.items) { if (/^🎉 All \d+ children done/.test(m.txt || '')) end = m; if (/^Results:/m.test(m.txt || '')) results = m; }
+            }
+            kids += 1;
+          }
+          if (end && !results) { const w = await waitFor(a, /Results:/, 120000); results = w.hit; }
+          const sess = await get(`child_test_sessions?select=id&coach_user_id=eq.${cc.user.id}`);
+          const blocks = sess.length ? await get(`child_test_blocks?select=session_id,block,checked_at,coach_marks&session_id=in.(${sess.map((x) => x.id).join(',')})`) : [];
+          return { a, end, results, kids, blocks };
+        };
+        if (want('CT93')) {
+          s = t();
+          const v = await visitWith('d', 6);
+          const ev = v.err ? { err: v.err, got: v.got } : { kids: v.kids, end: v.end && v.end.txt, results: v.results && String(v.results.txt).slice(0, 200), btns: v.results && v.results.btns,
+            blocks: v.blocks.length, sources: [...new Set(v.blocks.map((x) => x.coach_marks && x.coach_marks.meta && x.coach_marks.meta.source))] };
+          record('CT93', ...V(!v.err && !!v.results && !/need(?:s)? your ear/.test(v.results.txt || '') && !(v.results.btns || []).some((x) => /Check answers/i.test(x))
+            && v.blocks.length === 15 && v.blocks.every((x) => x.checked_at && x.coach_marks && x.coach_marks.meta && x.coach_marks.meta.source === 'ai_unreviewed'), ev), t() - s);
+        }
+        if (want('CT94')) {
+          s = t();
+          const v = await visitWith('e', 11);
+          let ev = v.err ? { err: v.err, got: v.got } : { kids: v.kids, results: v.results && String(v.results.txt).slice(0, 120) };
+          let ok = false;
+          if (!v.err && v.results) {
+            const need = Number((String(v.results.txt).match(/^(\d+) answers? needs? your ear/) || [])[1]);
+            const op = await v.a.openFlow('Check answers', { from: v.results });
+            const em = op && op.ok ? v.a.flow() : null;
+            const d = em ? em.data() : {};
+            const shown = Array.from({ length: 15 }, (_, i) => i + 1).filter((i) => d[`i${i}_v`] === true || d[`i${i}_v`] === 'true');
+            const who = shown.map((i) => String(d[`i${i}_who`] || ''));
+            // "in the order the children were tested": the child names, in item order, never go back to an earlier child
+            const order = []; for (const w of who) { const c = w.split(' · ')[0]; if (order[order.length - 1] !== c) order.push(c); }
+            // save, so the 3 most certain land as AI-only on the blocks
+            for (const r of [...new Set((em ? em.probe().items : []).filter((x) => x.kind === 'option').map((x) => x.name))]) em.pick('Right', { field: r, exact: true });
+            const f = em && em.probe().items.find((x) => x.kind === 'footer');
+            if (f) { await v.a.flowClick(f.text); await v.a.flowComplete(60000); }
+            await new Promise((r) => setTimeout(r, 3000));
+            const blocks = v.blocks.length ? await get(`child_test_blocks?select=coach_marks&session_id=in.(${[...new Set(v.blocks.map((x) => x.session_id))].join(',')})`) : [];
+            const aiOnly = blocks.reduce((n, x) => n + ((x.coach_marks && x.coach_marks.meta && x.coach_marks.meta.ai_only) || []).length, 0);
+            ev = { ...ev, need, items: shown.length, firstItems: who.slice(0, 3), order, aiOnly };
+            ok = shown.length === 15 && aiOnly === 3 && shown.length + aiOnly === 18 && new Set(order).size === order.length;
+          }
+          record('CT94', ...V(ok, ev), t() - s);
+        }
+      }
+    }
+
     if (want(V3_IDS)) {
       if (!isLocal) for (const id of V3_IDS) record(id, ...B('needs a third synthetic coach (a fresh visit and draw); created only on the run\'s own local database, never on the shared sandbox'));
       else if (!voice('urdu')) for (const id of V3_IDS) record(id, ...B('no voice-note fixture (stand-in missing)'));

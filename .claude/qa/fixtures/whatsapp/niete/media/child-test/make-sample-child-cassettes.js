@@ -136,7 +136,11 @@ function g5Maths(doubt) {
 
 const KIDS = {
   'e2e-child-01': { english: ['en', english], urdu: ['ur', urdu], maths: ['ur', maths] },
-  ...Object.fromEntries([['02', ['os3', 'os4', 'owp2']], ['03', []], ['04', []], ['05', []], ['06', []]].map(([n, doubt]) => [`e2e-child-${n}`,
+  // 02-06: one visit, 3 answers under their bars (CT90). 07-11: none (CT93). 12-16: 4+4+4+3+3 = 18 (CT94).
+  ...Object.fromEntries([['02', ['os3', 'os4', 'owp2']], ['03', []], ['04', []], ['05', []], ['06', []],
+    ['07', []], ['08', []], ['09', []], ['10', []], ['11', []],
+    ['12', ['os1', 'os2', 'os3', 'os4']], ['13', ['os1', 'os2', 'os3', 'os4']], ['14', ['os2', 'os3', 'owp1', 'owp2']],
+    ['15', ['os3', 'os4', 'owp2']], ['16', ['os1', 'os4', 'owp1']]].map(([n, doubt]) => [`e2e-child-${n}`,
     { english: ['en', () => g5Story('english')], urdu: ['ur', () => g5Story('urdu')], maths: ['ur', () => g5Maths(doubt)] }])),
 };
 

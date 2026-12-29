@@ -10,12 +10,15 @@
 #   bash .claude/qa/fixtures/whatsapp/niete/media/child-test/make-sample-child-fixtures.sh
 set -euo pipefail
 cd "$(dirname "$0")"
-# Six synthetic children. 01 takes the v1 (Grade 3) visit; 02-06 the v2 (Grade 5) one (child-test.cjs noteOf). Each
-# reads a different made-up line, so each note has its own bytes and its own hand-written transcript.
+# Sixteen synthetic children: 01 takes the v1 (Grade 3) visit; 02-06, 07-11 and 12-16 one v2 (Grade 5) visit each
+# (child-test.cjs). Each reads a different made-up line, so each note has its own bytes and its own hand-written
+# transcript. A child whose notes exist is left alone (its transcripts are keyed on those bytes); FORCE=1 remakes all.
 mkdir -p sample/strips
 T=$(mktemp -d)
-for n in 01 02 03 04 05 06; do
-  K=sample/real/e2e-child-$n; mkdir -p "$K"
+for n in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16; do
+  K=sample/real/e2e-child-$n
+  [ -f "$K/maths.ogg" ] && [ -z "${FORCE:-}" ] && continue
+  mkdir -p "$K"
   say -v Lekha -o "$T/urdu.aiff"    "Bachcha number $n. Ammi ghar aayi. Ali ne kitaab parhi. Bachay school jaatay hain."
   say -v Aman  -o "$T/english.aiff" "Child number $n. The cat is on the mat. I can run. We go to school."
   say -v Aman  -o "$T/maths.aiff"   "Child number $n. Seven. Twelve. Five plus three is eight. Forty two."
