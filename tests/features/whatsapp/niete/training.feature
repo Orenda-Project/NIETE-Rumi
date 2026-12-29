@@ -2850,21 +2850,25 @@ Feature: NIETE (ICT) Teacher Training
 
   # @T943 was @T1190 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
   @e2e @quiz @config-gated @wip @draft @P1 @T943
-  Scenario: With the one-tap send on, the quiz I am handed carries one tap to my class group
+  Scenario: With the one-tap send on, my quiz PDF's caption carries a link that sends the class message to my group
     Given the NIETE bot chat is open and "quiz_forward_button" is on
     When my quiz PDF and the message to forward to my class arrive, or a library quiz's class message, or the six-hour "nobody has started" message
-    Then the teacher's line ends with "Send it to your class group in one tap" (Urdu «ایک ٹیپ میں کلاس گروپ کو بھیجیں») and a link
-    And tapping the link opens WhatsApp's chat picker with the class message already typed in
+    Then the teacher's line ends with "Send it to your class group in one tap" (Urdu «ایک ٹیپ میں کلاس گروپ کو بھیجیں») and a link — a link, not a button; on the PDF it is the caption's last line
+    And on my phone, tapping that link opens WhatsApp's "Send to" list with the class message already typed in
     And the message to forward is still the last thing I am sent, alone and unchanged
     And with the switch off every message is as it is today
     # quiz-forward.js: GET /quiz/teacher/<qf>/fwd logs quiz_forward_tap and answers 302 to wa.me/?text= (whatsapp://send?text=
     # inside WhatsApp's own browser). The line rides the hand-out caption, the library share line and the nudge; no new
     # message. @config-gated: the switch is one app_settings row. Unit: bot/tests/qfix-forward/forward-messages.test.js,
     # forward-route.test.js.
-    # Driven on mock (niete_training_handout_first_send.cjs, bd-kbo9h0.35.1): the line, the message last and unchanged, and
-    # no line with the switch off all pass. Still @wip, a decision owed: the one tap is a route of the teacher home's
-    # router, so with quiz_teacher_home off it answers 404 {off:true}; with it on, 302 to wa.me/?text=<the class message>.
-    # Either this Given also needs quiz_teacher_home, or the tap must work without it.
+    # Driven on mock (niete_training_handout_first_send.cjs, bd-kbo9h0.35.7), with the links made on the production host
+    # so the caption is a real one's length: the line, the report promise inside the caption, the message to forward last
+    # and unchanged, and no line with the switch off all pass. The mock lane checks the BOT's half of the tap: a phone
+    # inside WhatsApp gets whatsapp://send?text=<the class message>, a desktop browser wa.me/?text=<the class message>.
+    # Whether WhatsApp then shows its "Send to" list is the phone's half, checked by hand. Still @wip, two things owed:
+    # (1) with quiz_teacher_home off the tap answers 404 {off:true} (the route is the teacher home's router) — either
+    # this Given needs quiz_teacher_home, or the tap must work without it; (2) on a phone (production, 2026-12-29) the
+    # whatsapp://send answer returned to the bot chat with no "Send to" list, while wa.me worked on desktop.
 
   # @T944 was @T1191 (four-digit tag no reader accepts); renumbered 2026-11-27, bd-q8wt5e.6.4.
   @e2e @quiz @copy @wip @draft @P2 @T944

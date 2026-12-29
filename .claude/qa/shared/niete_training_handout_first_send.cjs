@@ -30,6 +30,13 @@ const NAMES = {
 };
 const SETTINGS_ON = [['web_quiz_enabled', true], ['web_quiz_teachers', 'all'], ['quiz_forward_button', true]];
 const SETTINGS_OFF = [['web_quiz_enabled', false], ['quiz_forward_button', false]];
+// The links are made on the production host, so the caption is as long as a real one: the report promise rides the
+// caption only while it fits Meta's 1,024 code points, and on a real hand-out it did not (bd-kbo9h0.35.7). The links
+// are never followed here — the one tap is asked of the bot's own port.
+const REAL_HOST = 'https://portal.niete.edu.pk';
+// who taps: a phone inside WhatsApp's own browser (quiz-forward WA_IAB_RX), and a desktop browser
+const UA_PHONE = 'Mozilla/5.0 (Linux; Android 14; SM-A146B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 WhatsApp/2.24.25.78';
+const UA_DESKTOP = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
 const PAGE_RX = /https?:\/\/\S+\/q\/([A-Z0-9]{6})\b/;
 const WA_RX = /https:\/\/wa\.me\/\d*\?text=QUIZ-([A-Z0-9]{6})/;   // the lane's bot number may be empty: wa.me/?text=
@@ -69,8 +76,8 @@ exports.run = async (ctx) => {
 
   const flip = async (pairs) => {
     for (const [k, v] of pairs) await api.setAppSetting(k, v, { settleMs: 0 });
-    const b = await SC.restart('bot', { WEB_QUIZ_TOKEN_SECRET: SECRET, INTERNAL_API_KEY: INTERNAL });
-    const w = await SC.restart('worker', { WEB_QUIZ_TOKEN_SECRET: SECRET });
+    const b = await SC.restart('bot', { WEB_QUIZ_TOKEN_SECRET: SECRET, INTERNAL_API_KEY: INTERNAL, PORTAL_URL: REAL_HOST, WEB_QUIZ_BASE_URL: REAL_HOST });
+    const w = await SC.restart('worker', { WEB_QUIZ_TOKEN_SECRET: SECRET, PORTAL_URL: REAL_HOST, WEB_QUIZ_BASE_URL: REAL_HOST });
     if (!b.ok || !w.ok) throw new Error('RESTART:' + JSON.stringify({ bot: b.err, worker: w.err }));
   };
   /** One ready quiz, its job in front of the worker, and everything the teacher is sent for it. */
@@ -87,7 +94,7 @@ exports.run = async (ctx) => {
     while (Date.now() - t0 < 180000) {
       for (const x of await api.fresh()) seen.push(x);
       const h = readHandout(seen);
-      if (h.doc && h.fwd) { await sleep(4000); for (const x of await api.fresh()) seen.push(x); break; }
+      if (h.doc && h.fwd) { await sleep(8000); for (const x of await api.fresh()) seen.push(x); break; }   // a promise that did not fit the caption follows
       await sleep(2000);
     }
     const rows = dbJson('quiz-rows', ['--quiz', String(q.quizId)]) || {};
@@ -118,12 +125,14 @@ exports.run = async (ctx) => {
     return { ok: got.ok, page: PAGE_RX.test(txt), wa: /QUIZ-[A-Z0-9]{6}/.test(txt) && !PAGE_RX.test(txt), text: short(txt, 240) };
   };
   /** The one tap, as the portal forwards it: the bot answers 302 to wa.me/?text=<the class message>. */
-  const tapOneTap = async (token) => {
-    const r = await fetch(`http://127.0.0.1:${ports.bot}/api/internal/th/quiz/teacher/${token}/fwd`, { redirect: 'manual', headers: { 'x-api-key': INTERNAL, 'user-agent': 'Mozilla/5.0 (Linux; Android 14)' } });
+  const tapOneTap = async (token, ua = UA_DESKTOP) => {
+    const r = await fetch(`http://127.0.0.1:${ports.bot}/api/internal/th/quiz/teacher/${token}/fwd`, { redirect: 'manual', headers: { 'x-api-key': INTERNAL, 'user-agent': ua } });
     const loc = r.headers.get('location') || '';
     const body = r.status >= 400 ? short((await r.text().catch(() => '')).replace(/\s+/g, ' '), 240) : null;
-    const m = /^https:\/\/wa\.me\/\?text=(.*)$/.exec(loc);
-    return { status: r.status, to: short(loc, 80), text: m ? decodeURIComponent(m[1]) : null, tokenLen: token.length, body };
+    // wa.me/?text= anywhere; whatsapp://send?text= inside WhatsApp's own browser (quiz-forward targetFor)
+    const m = /^(?:https:\/\/wa\.me\/\?|whatsapp:\/\/send\?)text=(.*)$/.exec(loc);
+    const via = /^whatsapp:/.test(loc) ? 'whatsapp_scheme' : /^https:\/\/wa\.me/.test(loc) ? 'wa_me' : null;
+    return { status: r.status, via, to: short(loc, 80), text: m ? decodeURIComponent(m[1]) : null, tokenLen: token.length, body };
   };
 
   const ev = {};
@@ -158,6 +167,19 @@ exports.run = async (ctx) => {
       ev.on.tapWithHomeOn = await tapOneTap(fwdTok);
       await api.setAppSetting('quiz_teacher_home', false, { settleMs: 0 });
     }
+    // the bot's half of "on my phone the Send to list opens": a phone inside WhatsApp and a desktop browser each get a
+    // redirect carrying exactly the class message. Whether the app then shows its list is the phone's half (by hand).
+    if (fwdTok) {
+      const homeOff = ev.on.tap && ev.on.tap.status === 404;
+      if (homeOff) await flip([...SETTINGS_ON, ['quiz_teacher_home', true]]);
+      ev.on.tapPhone = await tapOneTap(fwdTok, UA_PHONE);
+      ev.on.tapDesktop = await tapOneTap(fwdTok, UA_DESKTOP);
+      if (homeOff) await api.setAppSetting('quiz_teacher_home', false, { settleMs: 0 });
+    }
+    // where the report promise went: inside the caption, or a message of its own (after the class message when it did not fit)
+    const PROMISE_RX = /report on how (the|your) class did/;
+    ev.on.captionLen = [...String(on.caption || '')].length;
+    ev.on.promiseInCaption = PROMISE_RX.test(on.caption || '');
     if (want('T100') && ev.heldPlay) { ev.on.invite = await tapInvite(ev.heldPlay); delete ev.heldPlay; }
     if (want('T164')) {
       const onUr = await handOut('ur');
@@ -186,8 +208,16 @@ exports.run = async (ctx) => {
   }
   if (want('T943')) {
     const tap = on.tap || {};
-    const ok = on.oneTap && tap.status === 302 && !!tap.text && tap.text === on.forward && on.forwardLast && on.forwardAsStored && !off.oneTap;
-    rec('T943', NAMES.T943, ok ? 'PASS' : 'FAIL', { on: { oneTap: on.oneTap, tap, tapWithHomeOn: on.tapWithHomeOn, forwardLast: on.forwardLast, forwardAsStored: on.forwardAsStored, order: on.order, caption: on.caption },
-      off: { oneTap: off.oneTap, caption: off.caption }, surface: 'the PDF hand-out (the library share line and the six-hour nudge use the same lineFor; unit: bot/tests/qfix-forward/forward-messages.test.js)', threw: ev.threw }, ms);
+    const carries = (x) => !!x && x.status === 302 && !!x.text && x.text === on.forward;
+    // the Given names quiz_forward_button alone: the tap must answer as it is (no quiz_teacher_home turned on for it)
+    const tapAsIs = carries(tap);
+    const ok = on.oneTap && tapAsIs && carries(on.tapPhone) && carries(on.tapDesktop) && on.forwardLast && on.forwardAsStored && !off.oneTap;
+    rec('T943', NAMES.T943, ok ? 'PASS' : 'FAIL', {
+      on: { oneTap: on.oneTap, tapAsIs: { status: tap.status, body: tap.body }, tapWithHomeOn: on.tapWithHomeOn, phone: on.tapPhone, desktop: on.tapDesktop,
+        forwardLast: on.forwardLast, forwardAsStored: on.forwardAsStored, order: on.order, captionLen: on.captionLen, promiseInCaption: on.promiseInCaption },
+      off: { oneTap: off.oneTap }, host: REAL_HOST,
+      phoneHalf: 'whether WhatsApp then shows its Send to list is checked by hand on a phone (bd-kbo9h0.35.7)',
+      surface: 'the PDF hand-out (the library share line and the six-hour nudge use the same lineFor; unit: bot/tests/qfix-forward/forward-messages.test.js)', threw: ev.threw }, ms);
   }
+
 };
