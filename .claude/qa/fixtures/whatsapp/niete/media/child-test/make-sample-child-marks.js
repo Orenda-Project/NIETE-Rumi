@@ -110,7 +110,8 @@ function wordProblem(t) {
 // v3 tasks (scoring/tasks/prompts.js): one shape for all — {"found", "items": [{i, heard, v, conf}]}, plus
 // last_attempted / <x>_correct on the timed ones. The sample child gets every item right; on the five untimed tasks
 // that go to the coach's review (harder addition and subtraction, which is bigger, missing number, word problems)
-// item 2 is unsure (conf 0.5) — 5 per child, 25 over a five-child visit (CT58). Timed tasks are provisional, never
+// item 2 got no audible answer ("n": unsettled, scoring/tasks/common.js untimedRows) — 5 per child, 25 over a
+// five-child visit (CT58). Timed tasks are provisional, never
 // reviewed, and all sure.
 const V3_UNSURE = /ADDITION \(level 2\)|SUBTRACTION \(level 2\)|NUMBER DISCRIMINATION|MISSING NUMBER|WORD PROBLEMS/;
 function v3task(t) {
@@ -136,7 +137,8 @@ function v3task(t) {
   const items = Array.from({ length: n }, (_, k) => {
     const i = k + 1;
     if (i > reached) return { i, heard: '', v: 's', conf: 0.9 };
-    return { i, heard: String(answers[i] || listed[i] || i), v: 'c', conf: unsure && i === 2 ? 0.5 : 0.92 };
+    if (unsure && i === 2) return { i, heard: '', v: 'n', conf: 0.5 };
+    return { i, heard: String(answers[i] || listed[i] || i), v: 'c', conf: 0.92 };
   });
   const body = { found: true, items };
   if (/"last_attempted"/.test(t)) body.last_attempted = reached;

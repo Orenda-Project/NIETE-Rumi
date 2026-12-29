@@ -1379,7 +1379,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           /** One child through the v3 battery. `act(title)` → null (send a note) or the text to type instead. */
           const runChild = async (who, act, onStep = async () => {}) => {
             const stepOf = (r) => r.items.filter((m) => new RegExp(`^\\*${esc(who)}\\* · (Urdu|English|Maths) \\d+ of \\d+ · `, 'm').test(m.txt || '') && !/Did the recording stop\?/.test(m.txt || '')).pop() || null;
-            const o = { order: [], acks: [], gaps: [], typed: [], steps: {}, first: null, done: null, next: null };
+            const o = { order: [], acks: [], gaps: [], typed: [], steps: {}, first: null, done: null, next: null, items: [] };
             let cur = stepOf(await tapB(c, 'Here, start'));
             o.first = cur;
             for (let i = 0; i < 24 && cur; i++) {
@@ -1391,6 +1391,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
               // v3: one note per step, the step's own block's note (the stand-in is one note for all)
               const blockNote = /^English/.test(hd[1]) ? 'english' : /^Maths/.test(hd[1]) ? 'maths' : 'urdu';
               const nx = typed ? await sayB(c, typed) : await turn(() => c.upload(voice(blockNote), 'Audio'), c);
+              o.items.push(...nx.items);
               const txt = nx.items.map((m) => m.txt || '').join('\n');
               if (typed) o.typed.push({ word: typed, title: hd[2], replies: nx.items.length, first: (nx.items[0] || {}).txt || '' });
               else o.acks.push({ task: hd[2], ok: new RegExp(`🎧 Got it · ${esc(hd[2])}`).test(txt), last: false });
@@ -1479,10 +1480,12 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
             s = t();
             let next = k2 && k2.next, kids = k2 ? 2 : 1;
             await c.freshReset();
-            while (next && kids < 5) { const k = await runChild(next, () => null); kids += 1; next = k.next; }
+            let lastKid = null;
+            while (next && kids < 5) { lastKid = await runChild(next, () => null); kids += 1; next = lastKid.next; }
             // the results (one block per child: a header and its Urdu / English / Maths lines), then the review if any item
             // needs the coach's ear ("N answers need your ear · 1/2")
-            const got = [];
+            // the results can land in the last child's own last turn (replayed marks are in at once)
+            const got = lastKid ? lastKid.items.slice(lastKid.items.indexOf(lastKid.done) + 1) : [];
             let resultsAt = null;
             for (const end = Date.now() + 180000; Date.now() < end && !got.some((m) => /answers? needs? your ear/.test(m.txt || '')); ) {
               await c.sleep(10000); got.push(...(await c.fresh()));
