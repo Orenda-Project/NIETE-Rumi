@@ -9,6 +9,9 @@
  * writes, inside the same max_tokens: at the old 1,200 it was cut off on 20 of 24; at 4,000 on none of the 21 compared
  * (1 of the 3 others).
  *
+ * bd-lk7e3f.32.22 (29 Dec 2026): 4,000 was still too few for some long plans in use, and a reply cut off there loses the
+ * end of the plan. The limit is 12,000 now; the model, the prompt and the temperature stay. The last test holds it.
+ *
  * Moved with its missed bars written down (the user, 11 Dec 2026: "all nine"): T5, word overlap with production's own
  * gpt-4o-mini parse, 0.41 against a bar of 0.67 (T1-T4 and T6 pass); the pre-registered blind read was inconclusive
  * (void: about a third of the reader's citations held; R2 passes, 8.8 against 7.9). Reported only: after unblinding,
@@ -25,7 +28,7 @@ const path = require('path');
 
 const LUNA = 'gpt-6-luna';
 const WAS = 'gpt-4o-mini';
-const LIMIT = 4000;
+const LIMIT = 12000;
 const WAS_LIMIT = 1200;
 const REGISTRY = '../../bot/shared/config/model-registry';
 const WORKER = '../../bot/workers/lesson-plan-extraction.worker';
@@ -53,18 +56,26 @@ const PARSED = {
   assessment_found: true,
 };
 
-const mockState = { or: [], rows: [] };
+// What the stand-in model spends of its output limit: on thinking first, then on the answer.
+const QUICK = { thinking: 0, answer: 2 };
+const mockState = { or: [], rows: [], tokens: QUICK };
 
 // OpenRouter, behind the OpenAI SDK the client wraps.
 jest.mock('openai', () => function OpenAI() {
   return {
     chat: { completions: { create: async (params) => {
       mockState.or.push(params);
-      const content = `Here is the lesson plan as JSON:\n${JSON.stringify(mockState.parsed)}`;
+      const whole = `Here is the lesson plan as JSON:\n${JSON.stringify(mockState.parsed)}`;
+      // gpt-6-luna thinks inside the same max_tokens: the answer gets what the thinking leaves, and is cut off there.
+      const { thinking, answer } = mockState.tokens;
+      const room = Math.max(0, params.max_tokens - thinking);
+      const cut = room < answer;
+      const content = cut ? whole.slice(0, Math.floor((whole.length * room) / answer)) : whole;
+      const written = thinking + Math.min(room, answer);
       return {
         id: 'chatcmpl-test', object: 'chat.completion', created: 0, model: params.model,
-        choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' }],
-        usage: { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12, cost: 0.0001 },
+        choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: cut ? 'length' : 'stop' }],
+        usage: { prompt_tokens: 10, completion_tokens: written, total_tokens: 10 + written, cost: 0.0001 },
       };
     } } },
   };
@@ -100,6 +111,7 @@ async function load() {
   mockState.or = [];
   mockState.rows = [];
   mockState.parsed = PARSED;
+  mockState.tokens = QUICK;
   jest.doMock('../../bot/shared/config/supabase', () => supabaseDouble());
   jest.doMock('../../bot/shared/storage/r2', () => ({
     downloadFromR2: async () => Buffer.from(''), uploadLessonPlanBuffer: async () => 'k', buildR2PublicUrl: () => 'u',
@@ -138,7 +150,7 @@ describe('bd-lk7e3f.32.13.4: the text lesson-plan parser on gpt-6-luna, with roo
     expect(modelFor('lp.extractText')).toBe(LUNA);
   });
 
-  test("the call reaches OpenRouter as v101's luna4k arm: luna, a 4,000 limit, temperature 0.3, nothing else", async () => {
+  test("the call reaches OpenRouter as v101's luna arm with a 12,000 limit: luna, temperature 0.3, nothing else", async () => {
     await load();
     const out = await drive();
     const calls = parseCalls();
@@ -172,5 +184,13 @@ describe('bd-lk7e3f.32.13.4: the text lesson-plan parser on gpt-6-luna, with roo
     expect(calls[0].model).toBe(`openai/${LUNA}`);
     expect(calls[0].max_tokens).toBe(LIMIT);
     expect({ ...calls[0], model: golden.model, max_tokens: golden.max_tokens }).toEqual(golden);
+  });
+
+  test('a long plan comes back whole: thinking and answer together need more than 4,000 (bd-lk7e3f.32.22)', async () => {
+    await load();
+    mockState.tokens = { thinking: 2500, answer: 3000 };
+    const out = await drive();
+    expect(parseCalls().length).toBe(1);
+    expect(out).toEqual(PARSED);
   });
 });

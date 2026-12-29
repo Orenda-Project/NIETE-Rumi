@@ -1582,6 +1582,20 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     # change, is told the rule (lp612-own-ways TEACHER_ADDRESS_LINE). @coverage, not a live drive: the wording is
     # the model's. Executed by tests/lp612/own-neutral-address.test.js.
 
+  # A teacher's or a coach's own plan, sent with a recording, is read by lesson-plan-extraction.worker.js. bd-lk7e3f.32.22
+  # (29 Dec 2026): the model that reads it thinks before it writes, inside the reply's own limit. On a long plan 4,000 tokens
+  # could run out, and the plan was kept without its last parts. The limit is 12,000 now.
+  # @unit-only: the lane replays recorded model answers, so no lane can make the model run out of room.
+  # The reader itself does run in the lane, in the coaching scenarios that send a plan. Its two recorded answers are found by a
+  # hash of the whole request: change the prompt or the limit and they need the new hash, or COA13 cannot be checked.
+  # Unit: tests/llm/lp-extract-text-luna-bd-lk7e3f.32.13.4.test.js
+  @e2e @content-driven @unit-only @P2 @L166
+  Scenario: A long lesson plan sent with a recording is read to its end
+    Given a teacher has sent a classroom recording with their own long lesson plan
+    When the plan is read
+    Then its activities and its assessment are kept along with its objectives
+    And the reader still says whether the document is a lesson plan
+
   # @unit-only: the board grid is drawn inside the plan PDF; no WhatsApp lane can read a figure in a PDF.
   # Unit: bot/tests/lp-v9/grid-word-cells-legend.test.js
   @e2e @content-driven @coverage @unit-only @P2 @L163

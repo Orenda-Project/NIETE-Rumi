@@ -665,7 +665,9 @@ Return JSON with these fields:
         temperature: 0.3,
         // bd-lk7e3f.32.13.4: gpt-6-luna (the registry default) reasons inside this limit before it writes; at 1,200 it
         // was cut off on 20 of 24 real plans, at 4,000 on 1 of 24 (v101 Amendment 1).
-        max_tokens: 4000
+        // bd-lk7e3f.32.22: some long plans in use reach 4,000 too, and a reply cut off there loses the end of the plan, so
+        // 12,000. The model is not told the limit and is billed for what it uses, so the other plans read as before.
+        max_tokens: 12000
       });
 
       const content = response.choices[0].message.content;
