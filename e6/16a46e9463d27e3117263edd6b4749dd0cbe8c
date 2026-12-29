@@ -1,0 +1,3 @@
+{"ts":"2026-12-29T06:28:17Z","hook":"post-commit","event":"armed","switch":"","detail":"features=training spec_sync=true","sha":"e616a46e9463","branch":"bd-kbo9h0.35.7-25167","user":"Mah Noor"}
+{"ts":"2026-12-29T06:28:45Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=training spec_sync=true","sha":"e616a46e9463","branch":"bd-kbo9h0.35.7-25167","user":"Mah Noor"}
+{"ts":"2026-12-29T06:28:53Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"training=none-needed (T943 reworded and its note corrected in this same commit e616a46; the scenario stays @wip)","sha":"e616a46e9463","branch":"bd-kbo9h0.35.7-25167","user":"Mah Noor"}
