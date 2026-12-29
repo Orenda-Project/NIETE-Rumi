@@ -1480,9 +1480,53 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
             let next = k2 && k2.next, kids = k2 ? 2 : 1;
             await c.freshReset();
             while (next && kids < 5) { const k = await runChild(next, () => null); kids += 1; next = k.next; }
-            const after = await waitFor(c, /need(?:s)? your ear|Results|نتائج/, 180000);
-            const msgs = [...(after.seen || [])].map((m) => ({ txt: String(m.txt || ''), btns: m.btns || [], flow: !!m.flow }));
-            record('CT57', 'BLOCKED', { reason: 'probe: v3 results wording', kids, msgs: msgs.map((m) => ({ len: m.txt.length, head: m.txt.slice(0, 700), btns: m.btns })) }, t() - s);
+            // the results (one block per child: a header and its Urdu / English / Maths lines), then the review if any item
+            // needs the coach's ear ("N answers need your ear · 1/2")
+            const got = [];
+            let resultsAt = null;
+            for (const end = Date.now() + 180000; Date.now() < end && !got.some((m) => /answers? needs? your ear/.test(m.txt || '')); ) {
+              await c.sleep(10000); got.push(...(await c.fresh()));
+              if (!resultsAt && got.some((m) => /^\*Child /.test(m.txt || ''))) resultsAt = Date.now();
+              if (resultsAt && Date.now() - resultsAt > 60000) break;   // results in, no review within a minute
+            }
+            const resMsgs = got.filter((m) => /^\*Child .+\*\nUrdu: /.test(m.txt || ''));
+            const blocks = resMsgs.flatMap((m) => String(m.txt).split(/\n(?=\*Child )/));
+            const TASK = (names, rx) => names.map((n) => `${n} (?:${rx}|skipped|not scored)`).join(' · ');
+            const URDU = new RegExp(`^Urdu: ${TASK(['listening'], '≈?\\d+\\/\\d+')} · ${TASK(['letters', 'made-up'], '≈?\\d+\\/min')} · ${TASK(['words'], '≈?\\d+\\/min')} · story (?:\\d+\\/min, (?:answers \\d+ of \\d+ asked(?: \\(\\d+ not reached\\))?|no questions asked)|skipped|not scored)$`);
+            const blockOk = (b) => { const l = b.split('\n'); return l.length === 4 && /^\*Child .+ · \d-[A-Z]\*$/.test(l[0]) && URDU.test(l[1]) && /^English: /.test(l[2]) && /^Maths: /.test(l[3]); };
+            const ev57 = { kids, messages: resMsgs.length, lengths: resMsgs.map((m) => m.txt.length), children: blocks.length, sample: blocks.slice(0, 2),
+              bad: blocks.filter((b) => !blockOk(b)).slice(0, 2), notScored: blocks.filter((b) => /not scored/.test(b)).length };
+            record('CT57', ...V(kids === 5 && blocks.length === 5 && resMsgs.every((m) => m.txt.length <= 4096) && blocks.every(blockOk)
+              && ev57.notScored === 0 && blocks.some((b) => /harder \+ skipped/.test(b)) && blocks.some((b) => /≈\d+\/min/.test(b)), ev57), t() - s);
+            // CT58 — the review, in pages of 15, each page saved once
+            s = t();
+            const rv1 = got.find((m) => /answers? needs? your ear · 1\/\d+/.test(m.txt || '')) || null;
+            const total = rv1 ? Number((String(rv1.txt).match(/^(\d+) answers? needs? your ear · 1\/(\d+)/) || [])[1]) : null;
+            const pagesN = rv1 ? Number((String(rv1.txt).match(/· 1\/(\d+)/) || [])[1]) : null;
+            const pages = [];
+            let page = rv1, savedMsg = null;
+            for (let p = 1; page && p <= (pagesN || 0); p++) {
+              const op = await c.openFlow(String((page.btns || [])[0] || 'Check answers'), { from: page });
+              const em = op && op.ok ? c.flow() : null;
+              const d = em ? em.data() : {};
+              const shown = Array.from({ length: 15 }, (_, i) => i + 1).filter((i) => d[`i${i}_v`] === true || d[`i${i}_v`] === 'true');
+              const pr = { page: p, open: op && (op.err || 'ok'), items: shown.length, who: shown.slice(0, 2).map((i) => d[`i${i}_who`]), q: shown.slice(0, 1).map((i) => d[`i${i}_q`]), heard: shown.slice(0, 1).map((i) => d[`i${i}_h`]),
+                options: em ? [...new Set(em.probe().items.filter((x) => x.kind === 'option').map((x) => x.title))] : [] };
+              if (em) for (const r of [...new Set(em.probe().items.filter((x) => x.kind === 'option').map((x) => x.name))]) em.pick('Right', { field: r, exact: true });
+              const f = em && em.probe().items.find((x) => x.kind === 'footer');
+              if (f) await c.flowClick(f.text);
+              const nxt = await waitFor(c, new RegExp(`· ${p + 1}\\/${pagesN}|✓ Saved\\.`), 60000);
+              pr.reply = nxt.hit ? String(nxt.hit.txt).split('\n')[0] : null;
+              pages.push(pr);
+              if (nxt.hit && /✓ Saved\./.test(nxt.hit.txt || '')) { savedMsg = nxt.hit; page = null; } else page = nxt.hit;
+            }
+            const sessV3 = await get(`child_test_sessions?select=id&coach_user_id=eq.${cc.user.id}`);
+            const rowsV3 = sessV3.length ? await get(`child_test_blocks?select=block,checked_at,coach_marks&session_id=in.(${sessV3.map((x) => x.id).join(',')})`) : [];
+            const ev58 = { total, pagesN, pages, saved: savedMsg && savedMsg.txt.slice(0, 100), rows: rowsV3.length, unchecked: rowsV3.filter((r) => !r.checked_at).map((r) => r.block).slice(0, 6) };
+            record('CT58', ...V(total === 25 && pagesN === 2 && pages.length === 2 && pages[0].items === 15 && pages[1].items === 10
+              && pages.every((x) => JSON.stringify(x.options) === JSON.stringify(['Right', 'Wrong', "Didn't answer"]))
+              && /· 2\/2/.test(pages[0].reply || '') && /^✓ Saved\. The marks for this visit are complete\. Thank you\./.test((savedMsg && savedMsg.txt) || '')
+              && rowsV3.length > 0 && rowsV3.every((r) => r.checked_at), ev58), t() - s);
           }
         }
       }
