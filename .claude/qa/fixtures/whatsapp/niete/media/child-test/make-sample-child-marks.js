@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/**
+ * make-sample-child-marks.js — hand-written scorer answers for the synthetic child (bd-kbo9h0.36).
+ *
+ * The transcripts (make-sample-child-cassettes.js) are one half; this is the other: the model calls the child-test
+ * scorer makes once a block is transcribed. It reads a mock run's dumped misses
+ * (<run dir>/cassette-miss-requests/llm-*.json, written because the lane sets E2E_CASSETTE_MISS_DUMP), recognises
+ * each child-test scoring prompt and writes the answer the sample child earns, keyed on the miss, as a cassette.
+ * The marks mirror the transcripts: the story with one word skipped, comprehension right except the unsure third
+ * question, one first sound and one made-up word wrong, the strip with one sum wrong. A prompt it does not know is
+ * listed and left alone, so a new scorer call shows up as a miss rather than a made-up answer.
+ *
+ *   node .claude/qa/fixtures/whatsapp/niete/media/child-test/make-sample-child-marks.js <run dir> [<run dir> …]
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
+const BANK = require(path.join(ROOT, 'bot/shared/data/child-test/item-bank.v1.json')).grades['3'].forms.A;
+const OUT = path.join(ROOT, '.claude', 'qa', 'fixtures', 'cassettes');
+
+const SKIPPED = new Set(['slowly', 'کنارے']);         // the word each story transcript leaves out
+
+const textOf = (req) => (req.messages || []).map((m) => (typeof m.content === 'string' ? m.content
+  : (m.content || []).map((c) => c.text || '').join(' '))).join('\n');
+const langOf = (t) => (/\bUrdu\b|\(urdu block\)/.test(t) ? 'urdu' : /\bEnglish\b|\(english block\)/.test(t) ? 'english' : 'maths');
+
+function story(t) {
+  const block = BANK[langOf(t)];
+  const printed = [...t.matchAll(/(\d+):(\S+)/g)].map((m) => ({ i: Number(m[1]), w: m[2] }));
+  const words = printed.map(({ i, w }) => ({ i, w, v: SKIPPED.has(w) ? 'skipped' : 'correct' }));
+  const correct = words.filter((x) => x.v === 'correct').length;
+  if (!block) return null;
+  return { words, words_correct: correct, words_attempted: words.length, notes: 'read steadily, left one word out' };
+}
+
+function comprehension(t) {
+  const lang = langOf(t);
+  const mark = { english: [['trees', 'correct', 0.95], ['a small plant', 'correct', 0.95], ['because he did good work', 'correct', 0.55]],
+    urdu: [['اپنے والد کے ساتھ', 'correct', 0.95], ['کشتی', 'correct', 0.95], ['پتہ نہیں', 'wrong', 0.6]] }[lang];
+  return { questions: BANK[lang].questions.map((q, n) => ({ id: q.id, asked: true, answer: mark[n][0], verdict: mark[n][1], confidence: mark[n][2] })) };
+}
+
+function phonics(t) {
+  const b = BANK[langOf(t)];
+  return {
+    first_sounds: (b.first_sounds || []).map((f, n) => (n === 3
+      ? { id: f.id, heard: 'ر', verdict: 'wrong', confidence: 0.5 }
+      : { id: f.id, heard: f.sound, verdict: 'correct', confidence: 0.93 })),
+    nonwords: (b.nonwords || []).map((w, n) => (n === 1 && langOf(t) === 'english'
+      ? { id: w.id, heard: 'jag', verdict: 'wrong', confidence: 0.6 }
+      : { id: w.id, heard: w.text, verdict: 'correct', confidence: 0.9 })),
+  };
+}
+
+// Sections: each asked-for section from the coach's cue line to the next coach line; null when no cue is in the note.
+const CUES = { nonwords: /الفاظ|words/i, quick_sums: /جمع تفریق|sums/i, numbers: /نمبر پڑھیں|numbers/i, first_sounds: /مچھلی/ };
+function sections(t) {
+  const asked = [...(t.match(/Return ONLY JSON:\s*(\{[\s\S]*?\}\}\})/) || [, ''])[1].matchAll(/"(\w+)":\{"start_s"/g)].map((m) => m[1]);
+  const lines = [...t.matchAll(/^\[(\d+)s\] (spk\d): (.*)$/gm)].map((m) => ({ s: Number(m[1]), spk: m[2], txt: m[3] }));
+  const out = {};
+  for (const name of asked) {
+    const cue = CUES[name];
+    const at = cue ? lines.findIndex((l) => l.spk === 'spk1' && cue.test(l.txt)) : -1;
+    if (at < 0) { out[name] = null; continue; }
+    const next = lines.slice(at + 1).findIndex((l) => l.spk === 'spk1' && !(name === 'first_sounds'));
+    const end = next < 0 ? lines[lines.length - 1].s + 4 : lines[at + 1 + next].s - 1;
+    out[name] = { start_s: lines[at].s, end_s: end, confidence: 0.9 };
+  }
+  return { sections: out };
+}
+
+function strip() {
+  const m = BANK.maths;
+  return { form_code: m.strip_code, child_no: 1, child_no_confidence: 0.95,
+    items: [...m.written.map((w, n) => ({ id: w.id, read: String(n === 3 ? 35 : w.answer), status: 'written', confidence: n === 3 ? 0.5 : 0.93 })),
+      { id: m.word_problem.id, read: String(m.word_problem.answer), status: 'written', confidence: 0.9 }] };
+}
+
+function wordProblem(t) {
+  const answer = (t.match(/The correct answer is (\d+)/) || [])[1];
+  return answer ? { answer, verdict: 'correct', confidence: 0.9 } : null;
+}
+
+const KINDS = [
+  ['story', /is reading aloud from a printed .* text for 60 seconds/, story],
+  ['comprehension', /marking an oral reading-comprehension test/, comprehension],
+  ['phonics', /doing two short .* tasks with a coach/, phonics],
+  ['sections', /Find where each of these sections starts and ends/, sections],
+  ['strip', /photo of a printed maths answer strip/, strip],
+  ['word_problem', /A coach read this maths word problem/, wordProblem],
+];
+
+function completion(model, body) {
+  return { id: 'gen-handwritten-sample-child', object: 'chat.completion', created: 0, model, provider: 'handwritten',
+    choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: JSON.stringify(body) } }],
+    usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, cost: 0 } };
+}
+
+let wrote = 0;
+const unknown = [];
+for (const dir of process.argv.slice(2)) {
+  const dd = path.join(dir, 'cassette-miss-requests');
+  for (const f of fs.existsSync(dd) ? fs.readdirSync(dd).filter((x) => x.startsWith('llm-')) : []) {
+    const key = f.replace(/\.json$/, '');
+    const req = JSON.parse(fs.readFileSync(path.join(dd, f), 'utf8'));
+    const t = textOf(req);
+    const kind = KINDS.find(([, rx]) => rx.test(t));
+    const body = kind && kind[2](t);
+    if (!body) { unknown.push(key + '  ' + t.slice(0, 100).replace(/\s+/g, ' ')); continue; }
+    const record = { kind: 'llm', key, recordedAt: '2026-12-29T00:00:00.000Z', liveMs: 0, handWritten: 'make-sample-child-marks.js:' + kind[0], request: req, value: completion(req.model, body) };
+    fs.writeFileSync(path.join(OUT, key + '.json'), JSON.stringify(record));
+    wrote += 1;
+    console.log('wrote', kind[0].padEnd(14), key);
+  }
+}
+console.log(`${wrote} written` + (unknown.length ? `; not a child-test scoring prompt, left alone:\n  ${unknown.join('\n  ')}` : ''));
