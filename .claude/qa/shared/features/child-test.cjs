@@ -1433,7 +1433,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
       if (!isLocal) for (const id of MORE) record(id, ...B('builds its own school and coach (rosters the SIM school does not have); created only on the run\'s own local database, never on the shared sandbox'));
       else {
         await require(path.join(__dirname, '..', 'child-test-more.cjs')).drive({ api, record, want, done, env, stack, sbUrl, H, me, turn, rowsOf, B, V, get,
-          STAND_IN, MARKS, faults: usingStandIn ? STAND_IN_FAULTS : null, secret: env.CHILD_TEST_DRAW_SECRET || 'e2e-mock-lane-only' });
+          STAND_IN, MARKS, faults: usingStandIn ? STAND_IN_FAULTS : null, voice: usingStandIn ? null : voice, secret: env.CHILD_TEST_DRAW_SECRET || 'e2e-mock-lane-only' });
       }
     }
 

@@ -1268,7 +1268,10 @@ async function drive(c) {
         const S1 = await build('stripsorder', P.stripsOrder);
         const co = await coachAt(S1);
         const { main } = await openList(co);
-        for (let k = 0; k < 5; k++) { await present(co, main[k]); await notes3(co); }
+        // with the sample children (bd-kbo9h0.36) each child's three notes are child 01's real ones, so every block is
+        // marked and the "scored once, one check each" half can be judged; with the stand-in, the beep as before
+        const notesFor = c.voice ? async (x) => { for (const b of ['urdu', 'english', 'maths']) await turn(() => x.api.upload(c.voice(b, 0), 'Audio'), x.api); } : notes3;
+        for (let k = 0; k < 5; k++) { await present(co, main[k]); await notesFor(co); }
         const sess = [];
         for (let k = 0; k < 5; k++) sess.push(await sessionOf(drawOf(main[k])));
         const checksBefore = sess.map((x) => logCount(new RegExp(`child_test\\.check_sent[\\s\\S]{0,200}?${x ? x.id : 'none'}`, 'g')));
