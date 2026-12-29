@@ -282,14 +282,16 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
 
   const fixtures = env.CHILD_TEST_FIXTURES_DIR || '';
   const media = (rel) => (fixtures && fs.existsSync(path.join(fixtures, rel)) ? path.join(fixtures, rel) : null);
-  const firstChildDir = () => { try { return fs.readdirSync(path.join(fixtures, 'real')).filter((d) => !d.startsWith('.')).sort()[0] || null; } catch (_) { return null; } };
-  const kid = fixtures ? firstChildDir() : null;
+  const childDirs = () => { try { return fs.readdirSync(path.join(fixtures, 'real')).filter((d) => !d.startsWith('.')).sort(); } catch (_) { return []; } };
+  const KIDS = fixtures ? childDirs() : [];
+  const kid = KIDS[0] || null;
   // Without CHILD_TEST_FIXTURES_DIR the conversation scenarios ride a synthetic stand-in (a tone, a blank card;
   // fixtures/whatsapp/niete/media/child-test/make-stand-in-fixtures.sh): they check what the bot does with a note or a
   // photo, never the marks. Its scoring is answered by a scripted vendor failure (STAND_IN_FAULTS), never a transcript.
   const STAND_IN = path.resolve(__dirname, '..', '..', 'fixtures', 'whatsapp', 'niete', 'media', 'child-test');
   const standIn = (f) => (fs.existsSync(path.join(STAND_IN, f)) ? path.join(STAND_IN, f) : null);
-  const voice = (block) => (kid ? media(path.join('real', kid, block + '.ogg')) : standIn('stand-in-note.ogg'));
+  // `k` picks the sample child (sample/real/<dir>, sorted); without it, the first. The stand-in is one note for every block.
+  const voice = (block, k = 0) => (kid ? media(path.join('real', KIDS[k % KIDS.length], block + '.ogg')) : standIn('stand-in-note.ogg'));
   const strip = () => { try { const f = fs.readdirSync(path.join(fixtures, 'strips')).filter((x) => /\.(jpe?g|png)$/i.test(x)).sort()[0]; return f ? path.join(fixtures, 'strips', f) : standIn('stand-in-strip.jpg'); } catch (_) { return standIn('stand-in-strip.jpg'); } };
   const usingStandIn = !kid;
   // Child speech is never recorded into a cassette (sim-stack runs E2E_CASSETTE=off for it), so on this lane every
@@ -998,7 +1000,11 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
       return { user: u, phone, api: api.as(phone) };
     };
     const waitFor = async (a, re, ms) => { const end = Date.now() + ms; const seen = []; while (Date.now() < end) { await a.sleep(Math.min(15000, end - Date.now())); for (const m of await a.fresh()) { seen.push(m); if (re.test(m.txt || '')) return { hit: m, seen }; } } return { hit: null, seen }; };
-    const noteOf = (a) => turn(() => a.upload(voice('urdu'), 'Audio'), a);
+    // v2 notes in step order (Urdu, English, Maths), each child of the visit on the next sample child (bd-kbo9h0.36): the
+    // old one-note-for-every-step sent the Urdu recording as the English and maths parts.
+    let notesSent = 0;
+    const V2_BLOCKS = ['urdu', 'english', 'maths'];
+    const noteOf = (a) => { const n = notesSent++; return turn(() => a.upload(voice(V2_BLOCKS[n % 3], Math.floor(n / 3)), 'Audio'), a); };
     const tapB = (a, label) => turn(() => a.tapAndWait(label), a);
     const sayB = (a, text) => turn(() => a.sendWait(text), a);
 
@@ -1155,7 +1161,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
               if (!o.steps[hd[2]]) o.steps[hd[2]] = cur;
               await onStep(hd, cur);
               const typed = act(hd[2]);
-              const nx = typed ? await sayB(c, typed) : await noteOf(c);
+              const nx = typed ? await sayB(c, typed) : await turn(() => c.upload(voice('urdu'), 'Audio'), c);   // v3: one note per step, as before
               const txt = nx.items.map((m) => m.txt || '').join('\n');
               if (typed) o.typed.push({ word: typed, title: hd[2], replies: nx.items.length, first: (nx.items[0] || {}).txt || '' });
               else o.acks.push({ task: hd[2], ok: new RegExp(`🎧 Got it · ${esc(hd[2])}`).test(txt), last: false });
