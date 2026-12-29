@@ -813,8 +813,9 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
         // Tapping child 1 (tested, check unfinished) re-sends ITS check (machine.js), so the walk below is child 1's.
         const waiting = (txt) => { const m = String(txt || '').match(/Checks waiting:\s*(\d+)/i); return m ? Number(m[1]) : null; };
         const waitingBefore = usingStandIn ? null : waiting((await turn(() => api.sendWait('/egra'))).txt);
-        if (!usingStandIn) await tapChild(c1);
-        const op = await api.openFlow('جانچ کریں|Check');
+        const tap1 = usingStandIn ? null : await tapChild(c1);
+        const card1 = tap1 && tap1.all.find((m) => (m.btns || []).some((b) => /جانچ کریں|Check/i.test(b)));
+        const op = await api.openFlow('جانچ کریں|Check', card1 ? { from: card1 } : undefined);
         const probe = op && op.ok ? await api.flowProbe() : { text: '' };
         record('CT07', ...V(!!(op && op.ok) && probe.screen === 'URDU', { open: op && (op.err || 'ok'), screen: probe.screen }), t() - s);
         const em = op && op.ok ? api.flow() : null;
