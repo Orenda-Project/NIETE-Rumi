@@ -109,11 +109,12 @@ function wordProblem(t) {
 
 // v3 tasks (scoring/tasks/prompts.js): one shape for all — {"found", "items": [{i, heard, v, conf}]}, plus
 // last_attempted / <x>_correct on the timed ones. The sample child gets every item right; on the five untimed tasks
-// that go to the coach's review (harder addition and subtraction, which is bigger, missing number, word problems)
+// that go to the coach's review (English listening, harder subtraction, which is bigger, missing number, word problems)
 // item 2 got no audible answer ("n": unsettled, scoring/tasks/common.js untimedRows) — 5 per child, 25 over a
 // five-child visit (CT58). Timed tasks are provisional, never
 // reviewed, and all sure.
-const V3_UNSURE = /ADDITION \(level 2\)|SUBTRACTION \(level 2\)|NUMBER DISCRIMINATION|MISSING NUMBER|WORD PROBLEMS/;
+// not harder addition: child 2 skips it (CT54), and the visit's total must stay 5 x 5 = 25
+const V3_UNSURE = /LISTENING-comprehension test in English|SUBTRACTION \(level 2\)|NUMBER DISCRIMINATION|MISSING NUMBER|WORD PROBLEMS/;
 function v3task(t) {
   // the letters card's second variant, row by row (letters.js: two variants must agree): rows 1-6 read, all right — the
   // same 60 letters as the per-position variant

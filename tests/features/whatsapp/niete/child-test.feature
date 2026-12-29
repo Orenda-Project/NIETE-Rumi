@@ -926,7 +926,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   @e2e @wip @draft @config-gated @P0 @CT58
   Scenario: v3 review — the unsettled items, child by child, in pages of 15, saved once per task
     Given the AI could not settle 25 items across the visit (provisional tasks are never asked)
-    Then "25 answers need your ear · 1/2" arrives as a form listing "Ayesha Khan · Maths which is bigger" with "Which is bigger: 39 or 23?", "Heard: nothing clear" and Right / Wrong / Didn't answer
+    # UPDATED 2026-12-30 (bd-kbo9h0.36): each page's header counts that page's items (review.js sendPage, since 6cbb7a6),
+    # so 25 items read "15 answers need your ear · 1/2", then "10 answers need your ear · 2/2".
+    Then "15 answers need your ear · 1/2" arrives as a form listing "Ayesha Khan · Maths which is bigger" with "Which is bigger: 39 or 23?", "Heard: nothing clear" and Right / Wrong / Didn't answer
     When I mark the 15 items and tap "Save answers"
     Then those tasks are saved with my verdicts next to the AI's, and page "2/2" arrives
     When I save page 2

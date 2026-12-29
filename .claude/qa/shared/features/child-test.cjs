@@ -1525,8 +1525,9 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
             }
             const sessV3 = await get(`child_test_sessions?select=id&coach_user_id=eq.${cc.user.id}`);
             const rowsV3 = sessV3.length ? await get(`child_test_blocks?select=block,checked_at,coach_marks&session_id=in.(${sessV3.map((x) => x.id).join(',')})`) : [];
+            // the header counts the page's items (review.js sendPage): 25 over the visit = 15 on page 1, 10 on page 2
             const ev58 = { total, pagesN, pages, saved: savedMsg && savedMsg.txt.slice(0, 100), rows: rowsV3.length, unchecked: rowsV3.filter((r) => !r.checked_at).map((r) => r.block).slice(0, 6) };
-            record('CT58', ...V(total === 25 && pagesN === 2 && pages.length === 2 && pages[0].items === 15 && pages[1].items === 10
+            record('CT58', ...V(total === 15 && pagesN === 2 && pages.length === 2 && pages[0].items === 15 && pages[1].items === 10 && /^10 answers need your ear · 2\/2/.test(pages[0].reply || '')
               && pages.every((x) => JSON.stringify(x.options) === JSON.stringify(['Right', 'Wrong', "Didn't answer"]))
               && /· 2\/2/.test(pages[0].reply || '') && /^✓ Saved\. The marks for this visit are complete\. Thank you\./.test((savedMsg && savedMsg.txt) || '')
               && rowsV3.length > 0 && rowsV3.every((r) => r.checked_at), ev58), t() - s);
