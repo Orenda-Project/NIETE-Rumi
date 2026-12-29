@@ -20,6 +20,7 @@ const ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 const BANK = require(path.join(ROOT, 'bot/shared/data/child-test/item-bank.v1.json')).grades['3'].forms.A;
 const OUT = path.join(ROOT, '.claude', 'qa', 'fixtures', 'cassettes');
 
+const READ_UPTO = 60;                                 // printed words the sample child got through (the v1 story)
 const SKIPPED = new Set(['slowly', 'کنارے']);         // the word each story transcript leaves out
 const MISREAD = new Set(['ٹھنڈی']);                    // one Urdu word marked wrong (a story chip to tick); English stays
                                                       // above its count bar so the check message has numbers to state (CT61)
@@ -36,17 +37,23 @@ const langOf = (t) => {
 function story(t) {
   const block = BANK[langOf(t)];
   const printed = [...t.matchAll(/(\d+):(\S+)/g)].map((m) => ({ i: Number(m[1]), w: m[2] }));
-  const words = printed.map(({ i, w }) => ({ i, w, v: SKIPPED.has(w) ? 'skipped' : MISREAD.has(w) ? 'wrong' : 'correct' }));
+  // The sample child reads the v1 card's story (its first READ_UPTO printed words); a longer card (v2/v3) is cut off there.
+  const words = printed.map(({ i, w }) => ({ i, w, v: i > READ_UPTO || SKIPPED.has(w) ? 'skipped' : MISREAD.has(w) ? 'wrong' : 'correct' }));
   const correct = words.filter((x) => x.v === 'correct').length;
   if (!block) return null;
-  return { words, words_correct: correct, words_attempted: words.length, notes: 'read steadily, misread one word and left one out' };
+  return { words, words_correct: correct, words_attempted: Math.min(words.length, READ_UPTO), notes: 'read steadily, misread one word and left one out' };
 }
 
 function comprehension(t) {
   const lang = langOf(t);
   const mark = { english: [['trees', 'correct', 0.95], ['a small plant', 'correct', 0.95], ['because he did good work', 'correct', 0.55]],
     urdu: [['اپنے والد کے ساتھ', 'correct', 0.95], ['کشتی', 'correct', 0.95], ['پتہ نہیں', 'wrong', 0.6]] }[lang];
-  return { questions: BANK[lang].questions.map((q, n) => ({ id: q.id, asked: true, answer: mark[n][0], verdict: mark[n][1], confidence: mark[n][2] })) };
+  // Ids from the prompt (a v2/v3 card asks more, and other, questions than the v1 bank); the first three take the v1
+  // answers above, any further one was never answered.
+  const ids = [...t.matchAll(/^\d+\. \[([^\]]+)\]/gm)].map((m) => m[1]);
+  return { questions: (ids.length ? ids : BANK[lang].questions.map((q) => q.id)).map((id, n) => (mark[n]
+    ? { id, asked: true, answer: mark[n][0], verdict: mark[n][1], confidence: mark[n][2] }
+    : { id, asked: false, answer: '', verdict: 'no_answer', confidence: 0.9 })) };
 }
 
 function phonics(t) {

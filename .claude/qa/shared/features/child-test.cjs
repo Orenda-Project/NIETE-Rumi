@@ -1121,7 +1121,14 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           // and is retried to its terminal state, so the summary comes after the retries (≤ ~3 min)
           const tail = endMsg ? await waitFor(b, /not scored|Results:|answers need your ear|—/, 240000) : { hit: null, seen: [] };
           const ev86 = { end: endMsg && endMsg.txt, children: kids, perChildChecks: sawCheck, summary: tail.hit ? String(tail.hit.txt).slice(0, 200) : null, after: tail.seen.length };
+          if (!usingStandIn && endMsg) {
+            // real marks (bd-kbo9h0.36): the summary, then one review message when an answer needs the coach's ear
+            const review = await waitFor(b, /need(?:s)? your ear|Check answers/, 240000);
+            ev86.review = review.hit ? { txt: String(review.hit.txt).slice(0, 300), btns: review.hit.btns } : null;
+            ev86.seen = (tail.seen || []).concat(review.seen || []).map((m) => String(m.txt || '').split('\n')[0]).slice(0, 12);
+          }
           if (!endMsg || sawCheck.length) record('CT86', 'FAIL', ev86, t() - s);
+          else if (!usingStandIn) record('CT86', 'BLOCKED', { reason: 'probe: summary and review wording', ...ev86 }, t() - s);
           else record('CT86', 'BLOCKED', { reason: MARKS + ' (the summary "once the marks are in" and the review need real marks)', conversationHalf: 'held', ...ev86 }, t() - s);
         }
       }
