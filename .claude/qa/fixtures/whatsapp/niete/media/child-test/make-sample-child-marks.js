@@ -134,6 +134,7 @@ function v3task(t) {
   if (!n) return null;
   const answers = Object.fromEntries([...t.matchAll(/^(\d+)\. .*-> (\S+)\s*$/gm)].map((m) => [Number(m[1]), m[2]]));
   const listed = Object.fromEntries([...t.matchAll(/(?:^|\s)(\d+): (\S+)/g)].map((m) => [Number(m[1]), m[2]]));   // letters / words cards
+  for (const m of t.matchAll(/^(\d+)\. (\S+)\s*$/gm)) listed[Number(m[1])] = m[2];                                    // a numbers card ("2. 9")
   const timed = /\btimed\b/i.test(t);
   const reached = timed ? Math.min(n, n > 50 ? 60 : n) : n;
   const unsure = V3_UNSURE.test(t);
