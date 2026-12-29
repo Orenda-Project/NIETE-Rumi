@@ -828,7 +828,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           const heading = probe.text || '';
           const m = head.match(/^Check: (.+) · (\d)-([A-Z])$/);
           record('CT61', ...V(!!m && [...head].length <= 60 && !/Roll|رول/.test(head) && m[1] === c1.title
-            && /English/.test(filledLine) && /maths/i.test(filledLine) && !/Urdu/i.test(filledLine) && /^You fill in: Urdu: story count/i.test(youLine)
+            && /English \d+ words/.test(filledLine) && !/Urdu/i.test(filledLine) && /^You fill in: Urdu: story count/i.test(youLine)
+            && !(/quick sums count/.test(youLine) && /quick sums/i.test(filledLine))   // a count left to the coach is never stated
             && /About 2 minutes\.?$/i.test(lines[lines.length - 1] || '')
             && heading.includes(`${c1.title} · ${m[2]}-${m[3]} · Grade ${m[2]}`),
             { head, filledLine, youLine, last: lines[lines.length - 1], child: c1.title, heading: heading.slice(0, 160) }));
