@@ -69,7 +69,7 @@ const JOBS = {
     settingsAtSite: true,
   },
   'roster.extract': {
-    env: 'ROSTER_VISION_MODEL', default: 'google/gemini-3.1-flash-lite-preview',
+    env: 'ROSTER_VISION_MODEL', default: 'google/gemini-3.1-flash-lite', // bd-lk7e3f.32.18.1: the preview's last day is 28 Dec; matches prod llm_per_job
     site: 'shared/services/roster/roster-extraction.service.js:35',
   },
   'quiz.transcript': {
@@ -205,7 +205,7 @@ const JOBS = {
   // call's limit raised to 4,000 (it reasons first; at 1,200 it was cut off on 20 of 24) passed T1-T4 and T6 but missed
   // T5, word overlap with production's own gpt-4o-mini parse (0.41 against 0.67), and the blind read was inconclusive;
   // after unblinding, the cited omissions that held were 1 for luna against 27 for gpt-4o-mini. Moved with those bars
-  // written down (the user, 11 Dec 2026: "all nine"). Its call gives it the room (the site).
+  // written down (the user, 11 Dec 2026: "all nine"). Its call gives it the room (the site; 12,000 since bd-lk7e3f.32.22).
   'lp.extractText': { env: null, default: 'gpt-6-luna', site: 'workers/lesson-plan-extraction.worker.js' },
   // v106 (bd-lk7e3f.32.14.4): it ran getDefaultModel(), the platform default; now a default of its own, gpt-5.4-mini
   // (extraction to JSON at temperature 0).
@@ -387,7 +387,7 @@ const FALLBACK = {
   'lp.fidelity':      null,  // already OpenAI, the floor
   'lp.extractVision': 'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn; differs from the default on purpose
   'vision.analyse':   'openai/gpt-6-luna',  // bd-lk7e3f.32.6: its new default; gpt-4.1-mini retires on 14 Jan 2027
-  'roster.extract':   'google/gemini-3.1-flash-lite-preview',
+  'roster.extract':   'google/gemini-3.5-flash-lite',  // bd-lk7e3f.32.18.1: the preview's last day is 28 Dec; differs from the default on purpose
   'quiz.transcript':  'google/gemini-3.5-flash-lite',  // bd-0wxqmc: 2.5-flash withdrawn; differs from the default on purpose
   // New job, no validated predecessor: a supplier outage fails the solve, and the solve
   // FAILS OPEN (the quiz ships as authored, recorded as meta.key_verify.status 'error').

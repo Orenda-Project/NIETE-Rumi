@@ -15,6 +15,9 @@
  * wrong grade is the worst error this feature can make, because the grade vocabulary
  * fails closed and picks the wrong reading material, so abstention is worth more here
  * than a point of accuracy.
+ * Those figures are google/gemini-3.1-flash-lite-preview's, whose last day on OpenRouter is
+ * 28 Dec 2026. The default is now the finished version of the same model, which has not
+ * been measured on registers. bd-lk7e3f.32.18.1.
  *
  * THE MODEL'S ROWS ARE NOT THE ROSTER. sanitizeRows() below is a deterministic pass
  * over whatever comes back, and it exists because of two defects seen in one real
@@ -32,7 +35,7 @@
 
 const { logToFile } = require('../../utils/logger');
 
-const { JOBS, modelFor } = require('../../config/model-registry');
+const { JOBS, modelFor, fallbackForJob } = require('../../config/model-registry');
 
 // bd-gr4fy.8: the registry holds this job's model; the export stays for its readers.
 const DEFAULT_MODEL = JOBS['roster.extract'].default;
@@ -290,6 +293,9 @@ async function extractPage(imageBuffer, mimeType, deps = {}) {
     model: visionModel(),
     // bd-27ort: names the spender; llm-client records it and strips it before the wire.
     job: 'roster.extract',
+    // The registry's backup, used only when the supplier cannot serve the model. A plain
+    // getClient() call has none unless it says so here; also stripped before the wire.
+    fallbackModel: fallbackForJob('roster.extract'),
     temperature: 0,
     // Without this the client asks for the model's full ceiling (65,536 on the
     // flash-lite tier). A 40-row register serialises to well under 8k tokens, and
