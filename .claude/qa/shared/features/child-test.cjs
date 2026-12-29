@@ -1136,6 +1136,60 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
             ev86.resultsMessages = new Set(ends.map((m) => m.txt)).size;
             record('CT86', ...V(sawCheck.length === 0 && !!rv && ev86.resultsMessages === 1 && /^\d+ answers? needs? your ear/.test(rv.txt || '')
               && (rv.btns || []).some((x) => /Check answers/i.test(x)), ev86), t() - s);
+            // CT90–CT92 (bd-kbo9h0.36): the review form from that message — its items, one save, a second save refused.
+            if (rv) {
+              s = t();
+              const need = Number((String(rv.txt).match(/^(\d+) answers? needs? your ear/) || [])[1]);
+              const sessV = await get(`child_test_sessions?select=id&coach_user_id=eq.${cb.user.id}`);
+              const blocksOf = async () => (sessV.length ? await get(`child_test_blocks?select=session_id,block,ai_marks,coach_marks,coach_edits,checked_at&session_id=in.(${sessV.map((x) => x.id).join(',')})`) : []);
+              const before = await blocksOf();
+              const opR = await b.openFlow('Check answers', { from: rv });
+              const emR = opR && opR.ok ? b.flow() : null;
+              const p = emR ? emR.probe() : { items: [], text: '' };
+              const radios = [...new Set(p.items.filter((x) => x.kind === 'option').map((x) => x.name))];
+              const opts = (n) => p.items.filter((x) => x.kind === 'option' && x.name === n);
+              const items = radios.map((n) => ({ name: n, options: opts(n).map((o) => o.title), selected: opts(n).some((o) => o.selected) }));
+              const text = String(p.text || '');
+              const who = (text.match(/^.+ · (?:Urdu|English|Maths) (?:question|sum|pair|word problem|item)[^\n]*$/gm) || []);
+              const heard = (text.match(/Heard: «[^»]*»/g) || []);
+              const ev90 = { need, open: opR && (opR.err || 'ok'), items: items.length, who: who.slice(0, 4), heard: heard.length, sample: items.slice(0, 2),
+                inputs: p.items.filter((x) => x.kind === 'input').map((x) => x.name) };
+              record('CT90', ...V(!!emR && need > 0 && items.length === need && who.length === need && heard.length === need
+                && items.every((it) => JSON.stringify(it.options) === JSON.stringify(['Right', 'Wrong', "Didn't answer"]) && !it.selected)
+                && ev90.inputs.length === 0, ev90), t() - s);
+              // CT91 — mark every item (Right) and save once
+              s = t();
+              let saved = null;
+              if (emR) {
+                for (const n of radios) emR.pick('Right', { field: n, exact: true });
+                const f = emR.probe().items.find((x) => x.kind === 'footer');
+                const c = f ? await b.flowClick(f.text) : { ok: false };
+                saved = c.ok ? await b.flowComplete(60000) : null;
+              }
+              await new Promise((r) => setTimeout(r, 3000));
+              const after = await blocksOf();
+              const aiSame = before.every((x) => JSON.stringify((after.find((y) => y.session_id === x.session_id && y.block === x.block) || {}).ai_marks) === JSON.stringify(x.ai_marks));
+              const allChecked = after.length > 0 && after.every((x) => x.coach_marks && x.checked_at);
+              record('CT91', ...V(!!saved && /✓ Saved\. The marks for this visit are complete\. Thank you\./.test(saved.txt || '') && allChecked && aiSame
+                && after.some((x) => (x.coach_edits || []).length > 0),
+                { reply: saved && String(saved.txt).slice(0, 120), blocks: after.length, allChecked, aiSame, edits: after.reduce((n, x) => n + (x.coach_edits || []).length, 0) }), t() - s);
+              // CT92 — the same form again, different answers: refused, nothing changes
+              s = t();
+              const op2 = await b.openFlow('Check answers', { from: rv });
+              const em3 = op2 && op2.ok ? b.flow() : null;
+              let again = null;
+              if (em3) {
+                for (const n of radios) em3.pick('Wrong', { field: n, exact: true });
+                const f = em3.probe().items.find((x) => x.kind === 'footer');
+                const c = f ? await b.flowClick(f.text) : { ok: false };
+                again = c.ok ? await b.flowComplete(60000) : null;
+              }
+              await new Promise((r) => setTimeout(r, 3000));
+              const after2 = await blocksOf();
+              record('CT92', ...V(!!again && /These answers were saved earlier\. Nothing was changed\./.test(again.txt || '')
+                && JSON.stringify(after2.map((x) => [x.session_id, x.block, x.coach_marks]).sort()) === JSON.stringify(after.map((x) => [x.session_id, x.block, x.coach_marks]).sort()),
+                { reply: again && String(again.txt).slice(0, 120), open: op2 && (op2.err || 'ok') }), t() - s);
+            }
           }
           if (!endMsg || sawCheck.length) record('CT86', 'FAIL', ev86, t() - s);
           else record('CT86', 'BLOCKED', { reason: MARKS + ' (the summary "once the marks are in" and the review need real marks)', conversationHalf: 'held', ...ev86 }, t() - s);
