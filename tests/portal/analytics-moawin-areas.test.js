@@ -464,6 +464,20 @@ describe('Moawin: observers', () => {
     expect(JSON.stringify(payload)).not.toMatch(FDE_NAMES);
   });
 
+  it('principals_visible_regions lists the region: a principal\'s observation of themselves is out; no row or another region: it counts, as before', async () => {
+    OBSERVER_VISITS.push({ ...OBSERVER_VISITS[2], id: 'ov-self', user_id: 'gp2', observed_role: 'principal', observer_user_id: 'gp2' });
+    try {
+      const read = async (value) => (await answer('/analytics/observers', WINDOW, GB_VIEWER, value === undefined ? {} : {
+        appSettings: { rows: [...settings().rows, { key: 'principals_visible_regions', value }] },
+      })).payload;
+      const off = await read(undefined);
+      expect(off.overview).toMatchObject({ observations: 4, byObserver: { principal: 2, fmo: 2, other: 0 } });
+      expect((await read([GB])).overview).toMatchObject({ observations: 3, byObserver: { principal: 1, fmo: 2, other: 0 } });
+      expect(await read(['Elsewhere'])).toEqual(off);
+      expect(await read(true)).toEqual(off);
+    } finally { OBSERVER_VISITS.pop(); }
+  });
+
   it('?region= an area scopes it; another region is a 400', async () => {
     const bal = await answer('/analytics/observers', { ...WINDOW, region: 'Baltistan' }, GB_VIEWER);
     expect(bal.payload.overview.observations).toBe(1);

@@ -250,7 +250,7 @@ function fakeDb(t) {
         const u = t.users.find((x) => x.phone_number === ext && rostered(x) && ids.has(x.school_id));
         if (!u) return { rows: [] };
         const s = t.schools.find((x) => x.id === u.school_id);
-        return { rows: [{ ...u, school_name: s.name, emis: s.emis }] };
+        return { rows: [{ ...u, school_name: s.name, emis: s.emis, region: s.region }] };
       }
       case 'teacher-by-id': {
         const [coach, id] = params;
@@ -277,7 +277,7 @@ function fakeDb(t) {
             return {
               id: c.id, user_id: c.user_id, at: c.created_at, updated_at: c.updated_at || c.created_at, status: c.status,
               observation_type: c.observation_type || null, duplicate_of_session_id: c.duplicate_of_session_id || null,
-              observer_user_id: c.observer_user_id || null, observer_name: o ? o.name : null, observer_test: !!(o && o.is_test_user),
+              observer_user_id: c.observer_user_id || null, observer_name: o ? o.name : null, observer_role: o ? o.role : null, observer_test: !!(o && o.is_test_user),
             };
           }),
         };
@@ -302,6 +302,7 @@ function fakeDb(t) {
         for (const c of t.sessions) {
           if (!params[0].includes(c.user_id) || c.observation_type !== 'leader_observation' || DEAD.includes(c.status)) continue;
           if (c.observer_user_id === c.user_id) continue;
+          if (/ou\.role IS DISTINCT FROM 'principal'/.test(sql) && (user(c.observer_user_id) || {}).role === 'principal') continue;
           if (!out.has(c.user_id) || ms(c.created_at) > ms(out.get(c.user_id))) out.set(c.user_id, c.created_at);
         }
         return { rows: [...out].map(([user_id, at]) => ({ user_id, at })) };
@@ -1550,7 +1551,8 @@ describe('principals count as teachers in the listed regions (bd-e6gbqj)', () =>
 
 // ── the observations principals MADE, in the regions of principals_visible_regions (opts.visiblePrincipalRegions) ───────
 // They were on the card only as one more "Coach observation" under each teacher, with nothing saying a principal made
-// them, and an unfinished one was on no page an FMO has. A list of its own; no count, tile or teacher row moves.
+// them, and an unfinished one was on no page an FMO has. A list of its own; those visits then stop being coach observations,
+// on the card and on every page behind it. The teachers, the tiles and the DC scores do not move.
 describe('observations by principals, listed apart in the switched-on regions', () => {
   const GB = 'Gilgit-Baltistan';
   const on = () => ({ ...opts(), visiblePrincipalRegions: [GB] });
@@ -1585,10 +1587,63 @@ describe('observations by principals, listed apart in the switched-on regions', 
     expect(await Card.getSchoolCard(db, 'coach-2', '901', on())).toBeNull();
   });
 
-  test('nothing else on the card changes: the teachers, tiles, averages and coach observations are the same', async () => {
+  /** The same school with no visit by its principal: what the card must say beside the list. */
+  const withoutTheirs = () => {
+    const t = { ...tables, sessions: tables.sessions.filter((s) => s.observer_user_id !== 'up') };
+    return fakeDb(t);
+  };
+
+  test('the rest of the card is the card without those visits: coach observations, Coach average and last visit are the coaches\' alone', async () => {
+    // the principal's visit today would otherwise be the school's last visit, ahead of the coach's this morning
+    tables.sessions.push(visit('p-today', '2026-10-28 13:00', { user_id: 'u2' }));
     const { principalObservations, ...rest } = await Card.getSchoolCard(db, 'coach-1', '901', on());
-    expect(principalObservations.rows).toHaveLength(2);
-    expect(rest).toEqual(await Card.getSchoolCard(db, 'coach-1', '901', opts()));
+    expect(principalObservations.rows).toHaveLength(3);
+    expect(rest).toEqual(await Card.getSchoolCard(withoutTheirs(), 'coach-1', '901', opts()));
+    expect(rest.coachObservations.teachers.map((t) => [t.name, t.count])).toEqual([['Teacher One', 3]]);
+    expect(rest.scores.coach).toMatchObject({ count: 3, avg: 50, prevAvg: null });
+    expect(rest.teachers.find((t) => t.name === 'Teacher Two').lastVisitDaysAgo).toBeNull();
+  });
+
+  test('the switch off: those visits stay coach observations, as before', async () => {
+    const off = await Card.getSchoolCard(db, 'coach-1', '901', opts());
+    expect(off.coachObservations.teachers.map((t) => [t.name, t.count])).toEqual([['Teacher One', 4], ['Teacher Two', 1]]);
+    expect(off.scores.coach).toMatchObject({ count: 5, avg: 60 });
+  });
+
+  test('a school only its principal observes has no coach observation and no Coach average', async () => {
+    tables.sessions = tables.sessions.filter((s) => s.observation_type == null || s.observer_user_id === 'up');
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', on());
+    expect(out.coachObservations).toEqual({ count: 0, teachers: [] });
+    expect(out.scores.coach).toMatchObject({ count: 0, avg: null });
+    expect(out.school.lastVisitDaysAgo).toBeNull();
+    expect(out.principalObservations.rows).toHaveLength(2);
+  });
+
+  test('a coach\'s visit to the principal\'s own class is still a coach observation', async () => {
+    tables.sessions.push(visit('c-of-p', '2026-10-27 12:30', { user_id: 'up', observer_user_id: 'coach-1' }));
+    const out = await Card.getSchoolCard(db, 'coach-1', '901', { ...on(), principalRegions: [GB] });
+    expect(out.coachObservations.teachers.find((t) => t.name === 'Principal One')).toMatchObject({ count: 1 });
+  });
+
+  test('the scores page and the teacher\'s page say the same as the card; the switch off or another region leaves them as they were', async () => {
+    const pages = {
+      scores: (q, o) => Card.getSchoolScores(q, 'coach-1', '901', 'coach', o),
+      dc: (q, o) => Card.getSchoolScores(q, 'coach-1', '901', 'dc', o),
+      card: (q, o) => Card.getTeacherCard(q, 'coach-1', PHONE.t1, o),
+      hers: (q, o) => Card.getTeacherScores(q, 'coach-1', PHONE.t1, 'coach', o),
+    };
+    for (const [name, read] of Object.entries(pages)) {
+      /* eslint-disable no-await-in-loop */
+      const before = await read(db, opts());
+      expect([name, await read(db, on())]).toEqual([name, await read(withoutTheirs(), opts())]);
+      for (const bad of [[], true, GB, null, ['ICT']]) expect([name, await read(db, { ...opts(), visiblePrincipalRegions: bad })]).toEqual([name, before]);
+      /* eslint-enable no-await-in-loop */
+    }
+    expect((await pages.scores(db, on())).school).toMatchObject({ count: 3, avg: 50 });
+    const hers = await pages.hers(db, on());
+    expect(hers.reports.map((r) => r.id)).not.toContain('p-done');
+    expect(hers.count).toBe(3);
+    expect((await pages.card(db, on())).summary.coach).toMatchObject({ count: 3, avg: 50 });
   });
 
   test('a level keeps the observations of that level\'s teachers', async () => {
@@ -1614,6 +1669,10 @@ describe('observations by principals, listed apart in the switched-on regions', 
     expect(sql).toMatch(/ou\.role = 'principal'/);
     expect(sql).toMatch(/c\.observer_user_id IS DISTINCT FROM c\.user_id/);
     expect(sql).toMatch(/ou\.is_test_user IS NOT TRUE/);
+    // the other half: who observed is read with each visit, and the last visit leaves out exactly this role
+    expect(Card.SQL.sessions).toMatch(/ou\.role AS observer_role/);
+    expect(Card.SQL.lastVisitApart).toMatch(/ou\.role IS DISTINCT FROM 'principal'/);
+    expect(Card.SQL.lastVisit).not.toMatch(/ou\.role/);
   });
 });
 
