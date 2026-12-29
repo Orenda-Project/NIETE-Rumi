@@ -247,6 +247,55 @@ describe('loadObserverAnalyticsRows', () => {
     expect(calls).toHaveLength(4);
   });
 
+  // A principal who records their own class is stored as observing themselves: not an observation of anyone.
+  describe('self-observations, where principals are shown apart (opts.principalsApart)', () => {
+    const GB = 'Gilgit-Baltistan';
+    const own = { user_id: 'pr-b1', observer_user_id: 'pr-b1' };
+    async function load(principalsApart) {
+      const f = fixture();
+      f.sessions.push(
+        visit('b1', 'principal', 'principal', 'v6', { ...own, id: 'self-done' }),
+        visit('b1', 'principal', 'principal', 'v6', { ...own, id: 'self-waiting', status: 'awaiting_observer_review' }),
+        visit('b1', 'principal', 'principal', 'v6', { id: 'peer', user_id: 'pr-b2', observer_user_id: 'pr-b1' }),
+        visit('b1', null, 'teacher', 'v6', { id: 'no-observer', user_id: 'tch-x' }),
+      );
+      f.sessions[f.sessions.length - 1].observer_user_id = null;
+      f.scores.set('self-done', v6Score(99, [20, 20], [8, 8], [16, 16]));
+      const scored = [];
+      const query = async (sql, params) => {
+        if (/analysis_data/.test(sql)) { scored.push(...params[0]); return { rows: params[0].map((id) => ({ id, ...(f.scores.get(id) || { scores: null }) })) }; }
+        if (/FROM coaching_sessions c/.test(sql)) return { rows: f.sessions };
+        if (/count\(\*\) FILTER/.test(sql)) return { rows: f.roster };
+        return { rows: f.schools.map((s) => ({ ...s, region: GB })) }; // the register's region; the areas are placed after
+      };
+      const rows = await OA.loadObserverAnalyticsRows(query, {}, { regions: [GB], principalsApart });
+      return { scored, out: OA.summarizeObserverAnalytics({ ...rows, schools: f.schools }, { regions: AREAS }) };
+    }
+
+    test('listed: not an observation, not waiting, in no average; a principal observing another principal still counts', async () => {
+      const before = (await load([])).out.overview;
+      const { scored, out } = await load([GB]);
+      expect(out.overview.observations).toBe(before.observations - 1);
+      expect(out.overview.byObserver).toEqual({ ...before.byObserver, principal: before.byObserver.principal - 1 });
+      expect(out.overview.pairs).toEqual({ ...before.pairs, principalPrincipal: 1 });
+      expect(before.pairs.principalPrincipal).toBe(2);
+      expect(out.overview.principalsObserved).toBe(before.principalsObserved - 1);
+      expect(out.overview.awaitingReview.principal).toBe(before.awaitingReview.principal - 1);
+      expect(out.overview.v6.n).toBe(before.v6.n - 1);
+      expect(out.overview.byObserver.other).toBe(1); // no observer on file is not a self-observation
+      expect(out.schools.find((s) => s.schoolId === 'b1').visits).toHaveLength(out.regions.find((r) => r.region === 'Baltistan').observations);
+      expect(scored).not.toContain('self-done');
+    });
+
+    test('nothing listed, or another region: every visit counts, as before', async () => {
+      const before = (await load(undefined)).out;
+      for (const none of [[], ['Elsewhere'], true, GB, null]) {
+        // eslint-disable-next-line no-await-in-loop
+        expect((await load(none)).out).toEqual(before);
+      }
+    });
+  });
+
   test('regions are required: an area view is never read across every region', async () => {
     await expect(OA.loadObserverAnalyticsRows(async () => ({ rows: [] }), {}, {})).rejects.toThrow(/regions/);
   });

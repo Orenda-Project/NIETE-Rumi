@@ -248,7 +248,7 @@ const SQL = {
       AND c.status NOT IN ('failed', 'cancelled')
   `,
 
-  // Which of these principals are at a school in a listed region ($2: trimmed, lower-case names).
+  // Which of these people (the principals; peopleInRegions) are at a school in a listed region ($2: trimmed, lower-case names).
   TEACHING_PRINCIPALS: `
     SELECT u.id
     FROM users u JOIN schools sch ON sch.id = u.school_id
@@ -517,18 +517,28 @@ function filterReports(rows, query) {
 
 // bd-33wxxi.4 — `role` 'principal' (the principal app's observation screens) reads her own school (leader-patch's
 // principal entry, users.school_id); every coach read passes nothing and stays 'coach'.
-async function loadTeachers(query, leaderUserId, today, role = 'coach') {
+// `principalsApart` (principals_visible_regions, read by the route): at a school in one of these regions a person's
+// observation of themselves is not a visit: not in the count, the average or the last visit. No region = every visit, as before.
+async function loadTeachers(query, leaderUserId, today, role = 'coach', principalsApart = []) {
   const patch = await getPatchTeachers(query, leaderUserId, { role });
   const ids = [...new Set(patch.map((t) => t.rumiUserId).filter(Boolean))];
 
   const facts = new Map();
   const training = new Map();
+  const selfDone = new Map();
   if (ids.length) {
     const [f, t] = await Promise.all([
       query(SQL.TEACHER_FACTS, [ids]),
       query(SQL.TEACHER_TRAINING, [ids]),
     ]);
+    const ofSelf = (r) => !!r.observer_user_id && r.observer_user_id === r.user_id;
+    const apart = await peopleInRegions(query, (f.rows || []).filter(ofSelf).map((r) => r.user_id), principalsApart);
     for (const r of f.rows || []) {
+      if (ofSelf(r) && apart.has(r.user_id)) {
+        // The patch's own count (p.observations) holds the finished ones.
+        if (TERMINAL_STATUSES.includes(r.status)) selfDone.set(r.user_id, (selfDone.get(r.user_id) || 0) + 1);
+        continue;
+      }
       if (!facts.has(r.user_id)) facts.set(r.user_id, []);
       facts.get(r.user_id).push(r);
     }
@@ -548,7 +558,7 @@ async function loadTeachers(query, leaderUserId, today, role = 'coach') {
       schoolName: p.schoolName,
       emis: p.emis,
       schoolExtId: p.emis ? `niete:${p.emis}` : null,
-      hitl: p.observations,
+      hitl: selfDone.has(p.rumiUserId) ? Math.max(0, p.observations - selfDone.get(p.rumiUserId)) : p.observations,
       dc: p.coachingSessions,
       avgHitl: mean(mine.map(scoreOf)),
       lastVisitAt: latest ? isoStamp(latest.created_at) : null,
@@ -572,6 +582,15 @@ async function loadTeachers(query, leaderUserId, today, role = 'coach') {
   return teachers;
 }
 
+/** Which of these people (users.id) are at a school in one of `list`'s regions. Nobody, and no read, when either is empty. */
+async function peopleInRegions(query, userIds, list) {
+  const regions = [...regionSetOf(list)];
+  const ids = regions.length ? [...new Set(userIds)] : [];
+  if (!ids.length) return new Set();
+  const { rows } = await query(SQL.TEACHING_PRINCIPALS, [ids, regions]);
+  return new Set((rows || []).map((r) => r.id));
+}
+
 /**
  * The principals who count as teachers here: those at a school in one of `principalRegions` (app_settings
  * coach_card_principals_teach_regions, read by the route), so My schools and Home agree with the School card. No region
@@ -581,11 +600,7 @@ async function loadTeachers(query, leaderUserId, today, role = 'coach') {
  * @returns {Promise<Set<string>>} users.id
  */
 async function teachingPrincipals(query, people, principalRegions) {
-  const regions = [...regionSetOf(principalRegions)];
-  const ids = regions.length ? people.filter((t) => t.isPrincipal && t.rumiUserId).map((t) => t.rumiUserId) : [];
-  if (!ids.length) return new Set();
-  const { rows } = await query(SQL.TEACHING_PRINCIPALS, [[...new Set(ids)], regions]);
-  return new Set((rows || []).map((r) => r.id));
+  return peopleInRegions(query, people.filter((t) => t.isPrincipal && t.rumiUserId).map((t) => t.rumiUserId), principalRegions);
 }
 
 /** Is this person one of the school's teachers, for a count or an average? */
@@ -745,7 +760,7 @@ function holdingsNamingASchool(res) {
 async function getCoachPeople(query, leaderUserId, opts = {}) {
   const today = opts.today || karachiToday();
   const [teachers, schoolsRes, sessionsRes] = await Promise.all([
-    loadTeachers(query, leaderUserId, today),
+    loadTeachers(query, leaderUserId, today, 'coach', opts.visiblePrincipalRegions),
     query(SQL.LEADER_SCHOOLS, [leaderUserId]),
     query(SQL.COACH_SESSIONS, [leaderUserId]),
   ]);
@@ -803,7 +818,7 @@ async function getCoachSchool(query, leaderUserId, emis, opts = {}) {
 /** One teacher in her patch: numbers, history (HITL + DC), next visit; null otherwise. */
 async function getCoachTeacher(query, leaderUserId, teacherExtId, opts = {}) {
   const today = opts.today || karachiToday();
-  const teachers = await loadTeachers(query, leaderUserId, today);
+  const teachers = await loadTeachers(query, leaderUserId, today, 'coach', opts.visiblePrincipalRegions);
   const teacher = teachers.find((t) => t.teacherExtId === teacherExtId);
   if (!teacher) return null;
 
@@ -1015,7 +1030,7 @@ async function getCoachVisit(query, leaderUserId, scheduleId, opts = {}) {
   const { rows } = await query(SQL.SCHEDULE_BY_ID, [scheduleId]);
   const row = rows && rows[0];
   if (!row || row.leader_user_id !== leaderUserId) return null;
-  const teachers = await loadTeachers(query, leaderUserId, today);
+  const teachers = await loadTeachers(query, leaderUserId, today, 'coach', opts.visiblePrincipalRegions);
   const teacher = teachers.find((t) => t.teacherExtId === row.teacher_ext_id) || null;
   const lpOpened = await lpOpenedOf(query, teacher);
   const visit = shapeVisit(row, today);

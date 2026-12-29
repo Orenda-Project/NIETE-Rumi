@@ -1,6 +1,6 @@
 // coach-principals — CPP01–CPP04 (PR #7026): principals on the coach's screens. Two app_settings region lists, both off
 // by default (dashboard/lib/coach-card-principals.js): principals_visible_regions adds the School card's "Observations by
-// principals" list and moves no count; coach_card_principals_teach_regions counts a principal as a teacher on the School
+// principals" list, and those observations are then not coach observations; coach_card_principals_teach_regions counts a principal as a teacher on the School
 // card, My schools and Home. The demo principal has made no observation, so a scenario that needs one seeds it here: a
 // copy of the demo coach's own reviewed observation (so its report opens), made a few minutes ago. Every scenario deletes
 // what it seeded, puts both lists back as it found them and leaves the School card switch OFF, which the other
@@ -160,13 +160,20 @@ module.exports = [
       await s.observe(s.teachers[0], true, 2);
       const w = await signedIn(page, ctx);
       const read = () => getJson(page, '/api/portal/coach/school/' + SCHOOL + '/card');
-      // the same card with the list on, to say what "as before" means: everything but the list is identical
+      // the same card with the list on. The observation is in the list OR a coach observation, never both, so only the coach
+      // observations, their scores and the last visit may differ
       const { principalObservations, ...on } = await read();
       expect(principalObservations && principalObservations.done === 1, 'with the list on, the card does not carry the observation: ' + JSON.stringify(principalObservations));
       await s.list(SHOWN, false);
       const off = await read();
       expect(!('principalObservations' in off), 'with the list off, the card still carries the observations');
-      const moved = Object.keys({ ...on, ...off }).filter((k) => JSON.stringify(on[k]) !== JSON.stringify(off[k]));
+      expect(off.coachObservations.count === on.coachObservations.count + 1 && off.scores.coach.count === on.scores.coach.count + 1,
+        'the observation is not a coach observation with the list off only: ' + on.coachObservations.count + ' on, ' + off.coachObservations.count + ' off');
+      const rest = ({ coachObservations, scores, school, teachers, ...c }) => ({
+        ...c, dc: scores.dc, school: { ...school, lastVisitDaysAgo: null }, teachers: teachers.map((t) => ({ ...t, lastVisitDaysAgo: null })),
+      });
+      const [a, b] = [rest(on), rest(off)];
+      const moved = Object.keys({ ...a, ...b }).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
       expect(!moved.length, 'the list changes the rest of the card: ' + moved.join(', '));
       await visit(page, ctx, PAGE);
       for (const [id, what] of [['overview', 'overview card'], ['teacher-table', 'teacher table'], ['manage', 'Manage group']]) await shown(page, id, what);

@@ -113,6 +113,13 @@ const PATCH_HAS_SCHOOL = `EXISTS (SELECT 1 FROM leader_schools lsch
 
 const ROSTER = `u.role IN ${ROSTER_ROLES} AND u.is_test_user IS NOT TRUE AND u.deleted_at IS NULL`;
 
+const lastVisitSql = (more = '') => `/* sc:last-visit */
+    SELECT DISTINCT ON (c.user_id) c.user_id, c.created_at AS at
+      FROM coaching_sessions c LEFT JOIN users ou ON ou.id = c.observer_user_id
+     WHERE c.user_id = ANY($1::uuid[]) AND ${VISIT_HAPPENED}
+     ${more}
+     ORDER BY c.user_id, c.created_at DESC`;
+
 const SQL = Object.freeze({
   // The access check for a school: her leader_schools row for this EMIS, and the schools rows it covers.
   school: `/* sc:school */
@@ -147,7 +154,7 @@ const SQL = Object.freeze({
 
   // The access check for a teacher: on the roster of a school she holds.
   teacher: `/* sc:teacher */
-    SELECT u.id, u.phone_number, u.name, u.role, u.school_id, u.preferred_language, u.teacher_level, sch.name AS school_name, sch.emis
+    SELECT u.id, u.phone_number, u.name, u.role, u.school_id, u.preferred_language, u.teacher_level, sch.name AS school_name, sch.emis, sch.region
       FROM users u JOIN schools sch ON sch.id = u.school_id
      WHERE u.phone_number = $2 AND ${ROSTER} AND ${PATCH_HAS_SCHOOL}
      ORDER BY u.id LIMIT 1`,
@@ -178,7 +185,8 @@ const SQL = Object.freeze({
   // DC and coach observations: ids, dates and flags only (analysis_data is read per session, memoised, below).
   sessions: `/* sc:sessions */
     SELECT c.id, c.user_id, c.created_at AS at, c.updated_at, c.status, c.observation_type, c.duplicate_of_session_id,
-           c.failed_step, c.observer_user_id, ou.name AS observer_name, (ou.is_test_user IS TRUE) AS observer_test
+           c.failed_step, c.observer_user_id, ou.name AS observer_name, ou.role AS observer_role,
+           (ou.is_test_user IS TRUE) AS observer_test
       FROM coaching_sessions c LEFT JOIN users ou ON ou.id = c.observer_user_id
      WHERE c.user_id = ANY($1::uuid[])
        AND c.created_at >= $2::timestamptz AND c.created_at < $3::timestamptz
@@ -194,11 +202,9 @@ const SQL = Object.freeze({
              WHERE id = ANY($1::uuid[])
             OFFSET 0) s`,
 
-  lastVisit: `/* sc:last-visit */
-    SELECT DISTINCT ON (c.user_id) c.user_id, c.created_at AS at
-      FROM coaching_sessions c LEFT JOIN users ou ON ou.id = c.observer_user_id
-     WHERE c.user_id = ANY($1::uuid[]) AND ${VISIT_HAPPENED}
-     ORDER BY c.user_id, c.created_at DESC`,
+  lastVisit: lastVisitSql(),
+  // principals_visible_regions: the last visit that was not a principal's.
+  lastVisitApart: lastVisitSql("AND ou.role IS DISTINCT FROM 'principal'"),
 
   // principals_visible_regions: the observations a principal made of these schools' people. Narrowed by who was observed
   // (this coach's school), not by the principal's own school: a principal who moved since still shows on it.
@@ -753,12 +759,15 @@ function levelOf(raw) {
  * coach_card_principals_teach_regions, read by the route) the principals teach too (GB: staff shortages), so a principal
  * whose school's region is listed stays in `teachers` and every count, tagged isPrincipal, and the card says how many
  * (`principalsInStaff`). They are still named in `principals` (the header chip). Absent or empty = the rule above.
+ *
+ * `principalsApart`: the school is in a region on `visiblePrincipalRegions` (principals_visible_regions), so the visits its
+ * principals made are listed on their own and are not coach observations (withoutPrincipalVisits).
  */
-async function schoolContext(query, coachId, emis, rawLevel, { principalRegions } = {}) {
+async function schoolContext(query, coachId, emis, rawLevel, { principalRegions, visiblePrincipalRegions } = {}) {
   if (!coachId || !emis) return null;
   const schools = rowsOf(await query(SQL.school, [coachId, String(emis)]));
   if (!schools.length) return null;
-  return contextOf(query, schools, String(emis), rawLevel, { principalRegions });
+  return contextOf(query, schools, String(emis), rawLevel, { principalRegions, visiblePrincipalRegions });
 }
 
 /**
@@ -775,7 +784,7 @@ async function principalContext(query, principalId, rawLevel) {
 }
 
 /** The roster and the levels of these schools rows (schoolContext's and principalContext's shared half). */
-async function contextOf(query, schools, emis, rawLevel, { withTest = false, principalRegions } = {}) {
+async function contextOf(query, schools, emis, rawLevel, { withTest = false, principalRegions, visiblePrincipalRegions } = {}) {
   const ids = [...new Set(schools.map((s) => s.id))];
   const roster = rowsOf(await query(withTest ? SQL.rosterWithTest : SQL.roster, [ids]));
   const seen = new Set();
@@ -790,6 +799,7 @@ async function contextOf(query, schools, emis, rawLevel, { withTest = false, pri
   const staff = everyone.filter((t) => !t.isPrincipal || teaches(t));
   const principals = everyone.filter((t) => t.isPrincipal).sort(byName);
   const principalsInStaff = staff.filter((t) => t.isPrincipal).length;
+  const apart = regionSetOf(visiblePrincipalRegions);
   const level = levelOf(rawLevel);
   const levels = Object.fromEntries(VALID_LEVELS.map((l) => [l, staff.filter((t) => t.levels.includes(l)).length]));
   return {
@@ -803,7 +813,7 @@ async function contextOf(query, schools, emis, rawLevel, { withTest = false, pri
     teachers: level ? staff.filter((t) => t.levels.includes(level)) : staff,
     principals,
     principalsInStaff,
-    regions: [...regionOfSchool.values()],
+    principalsApart: [...regionOfSchool.values()].some((r) => apart.has(r)),
     roster: everyone.length,
     level,
     levels,
@@ -820,11 +830,19 @@ async function teacherOf(query, coachId, ext) {
 }
 
 /**
+ * principals_visible_regions: the visits principals made have their own list on the School card (SQL.principalObservations),
+ * so where the region is listed they are not coach observations: not counted, averaged or drawn, for the school or for one
+ * teacher, and not in Where to coach. Taken out here, where the visits are read, so every page agrees. A report still opens
+ * from the list (getSession reads its own row). A coach's visit, a DC report and a visit with no observer stay.
+ */
+const withoutPrincipalVisits = (rows) => rows.filter((s) => s.observation_type !== HUMAN_OBSERVATION || s.observer_role !== 'principal');
+
+/**
  * Everything the four features and the coach observations need for these teachers: one read per table, bounded
  * by the window, then the scores of the sessions that can count. `sessionsRange` widens the session read (the
- * teacher card's previous period).
+ * teacher card's previous period). `principalsApart` leaves the visits principals made out of the sessions.
  */
-async function loadActivity(query, ids, range, { memo, sessionsRange } = {}) {
+async function loadActivity(query, ids, range, { memo, sessionsRange, principalsApart = false } = {}) {
   const empty = { plans: [], parts: [], papers: [], sessions: [], scored: new Map() };
   if (!ids.length) return empty;
   const b = P.boundsOf(range);
@@ -839,7 +857,7 @@ async function loadActivity(query, ids, range, { memo, sessionsRange } = {}) {
     query(SQL.training, [ids, b.fromTs, b.toTs]),
     query(SQL.papers, [ids, b.fromTs, b.toTs]),
   ]);
-  const rows = rowsOf(sessions).map((s) => ({ ...s, day: P.pkDayOf(s.at) })).filter((s) => s.day);
+  const rows = (principalsApart ? withoutPrincipalVisits(rowsOf(sessions)) : rowsOf(sessions)).map((s) => ({ ...s, day: P.pkDayOf(s.at) })).filter((s) => s.day);
   const candidates = rows.filter((s) => (s.observation_type == null
     ? s.status === 'completed' && !s.duplicate_of_session_id
     : isCoachObservation(s)));
@@ -880,9 +898,9 @@ function resolvePeriod(opts) {
   return P.periodOf(P.parsePeriodKey(opts.period) || 'week', opts.today || karachiToday());
 }
 
-async function lastVisits(query, ids) {
+async function lastVisits(query, ids, principalsApart) {
   if (!ids.length) return new Map();
-  return new Map(rowsOf(await query(SQL.lastVisit, [ids])).map((r) => [r.user_id, P.pkDayOf(r.at)]));
+  return new Map(rowsOf(await query(principalsApart ? SQL.lastVisitApart : SQL.lastVisit, [ids])).map((r) => [r.user_id, P.pkDayOf(r.at)]));
 }
 
 /** Coach observations per teacher in the period: count, the reviewed FICO-form scores oldest first, latest, change. */
@@ -1016,12 +1034,11 @@ async function principalObservationsOf(query, ctx, opts) {
 
 /** GET /school/:emis/card */
 async function getSchoolCard(query, coachId, emis, opts = {}) {
-  const ctx = await schoolContext(query, coachId, emis, opts.level, { principalRegions: opts.principalRegions });
+  const ctx = await schoolContext(query, coachId, emis, opts.level, opts);
   if (!ctx) return null;
   const card = await cardOf(query, ctx, opts);
   // principals_visible_regions: only where this school's region is listed; absent otherwise, so the answer is as it was.
-  const on = regionSetOf(opts.visiblePrincipalRegions);
-  if (!ctx.regions.some((r) => on.has(r))) return card;
+  if (!ctx.principalsApart) return card;
   return { ...card, principalObservations: await principalObservationsOf(query, ctx, opts) };
 }
 
@@ -1054,9 +1071,9 @@ async function cardOf(query, ctx, opts) {
   // period keeps only its own days (tally, coachVisitsOf, schoolScoresOf).
   const prev = P.previousOf(period);
   const both = withPrevious(period, prev);
-  const act = await loadActivity(query, ids, both, { ...opts, sessionsRange: both });
+  const act = await loadActivity(query, ids, both, { ...opts, sessionsRange: both, principalsApart: ctx.principalsApart });
   // The school's last visit is any visit to it, the principal's class too (bd-17v39c.4.15); a teacher row reads her own.
-  const last = await lastVisits(query, [...ids, ...ctx.principals.map((p) => p.id)]);
+  const last = await lastVisits(query, [...ids, ...ctx.principals.map((p) => p.id)], ctx.principalsApart);
   const events = featureEvents(act);
   const tallies = Object.fromEntries(FEATURES.map((f) => [f, tally(period, events[f], ids)]));
 
@@ -1124,12 +1141,12 @@ async function cardOf(query, ctx, opts) {
  */
 async function getSchoolScores(query, coachId, emis, kind, opts = {}) {
   if (!SCORE_KINDS.includes(kind)) return null;
-  const ctx = await schoolContext(query, coachId, emis, opts.level, { principalRegions: opts.principalRegions });
+  const ctx = await schoolContext(query, coachId, emis, opts.level, opts);
   if (!ctx) return null;
   const period = resolvePeriod(opts);
   // bd-17v39c.4.13 — the page's top is the box it was opened from: the average against the same days before, its line.
   const prev = P.previousOf(period);
-  const act = await loadActivity(query, ctx.teachers.map((t) => t.id), period, { ...opts, sessionsRange: withPrevious(period, prev) });
+  const act = await loadActivity(query, ctx.teachers.map((t) => t.id), period, { ...opts, sessionsRange: withPrevious(period, prev), principalsApart: ctx.principalsApart });
   const { list, scoreOf, inP } = scoredKind(kind, act, period);
   const top = schoolScoresOf(kind, act, period, ctx.teachers);
   const now = list.filter(inP);
@@ -1158,7 +1175,7 @@ async function getSchoolScores(query, coachId, emis, kind, opts = {}) {
 /** GET /school/:emis/feature/:feature */
 async function getSchoolFeature(query, coachId, emis, feature, opts = {}) {
   if (!FEATURES.includes(feature)) return null;
-  const ctx = await schoolContext(query, coachId, emis, opts.level, { principalRegions: opts.principalRegions });
+  const ctx = await schoolContext(query, coachId, emis, opts.level, opts);
   if (!ctx) return null;
   const ids = ctx.teachers.map((t) => t.id);
   const idSet = new Set(ids);
@@ -1365,7 +1382,8 @@ async function trainingsOf(query, ids) {
 async function teacherActivity(query, teacher, opts) {
   const period = resolvePeriod(opts);
   const prev = P.previousOf(period);
-  const act = await loadActivity(query, [teacher.id], period, { ...opts, sessionsRange: { from: prev.from, to: period.to } });
+  const principalsApart = regionSetOf(opts.visiblePrincipalRegions).has(regionKey(teacher.region));
+  const act = await loadActivity(query, [teacher.id], period, { ...opts, sessionsRange: { from: prev.from, to: period.to }, principalsApart });
   const events = featureEvents(act);
   const inP = (s) => P.inPeriod(period, s.day);
   const inPrev = (s) => s.day >= prev.from && s.day <= prev.to;
