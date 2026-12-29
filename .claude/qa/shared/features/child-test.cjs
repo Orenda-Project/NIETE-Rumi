@@ -1219,7 +1219,8 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           const go = sp.items.flatMap((m) => m.btns || []).find((x) => /^Start with /.test(x));
           if (!go) return { err: 'no "Start with" button', got: sp.txt.slice(0, 160) };
           const pr = await tapB(a, go);
-          const grade = ((pr.txt.match(/^\*Child 1 of \d+ · .+ · (\d)-[A-Z]/m) || [])[1]) || null;
+          // the setup picture names the cards ("You need the *🟦 Blue Grade 5* cards"), the first prompt the class ("· Grade 5 - A ·")
+          const grade = ((sp.txt.match(/Grade (\d)\* cards/) || pr.txt.match(/· Grade (\d) - [A-Z] ·/) || [])[1]) || null;
           const first = grade === '3' ? first3 : first5;
           // the results message: "N answers need your ear\nResults:…" with a review, else the child lines alone
           const RESULTS = /^Results:|^Child .+ · \d-[A-Z] — (?:Urdu|English|Maths)/m;
