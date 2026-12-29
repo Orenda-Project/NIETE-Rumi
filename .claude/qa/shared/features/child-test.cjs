@@ -818,6 +818,21 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
         const op = await api.openFlow('جانچ کریں|Check', card1 ? { from: card1 } : undefined);
         const probe = op && op.ok ? await api.flowProbe() : { text: '' };
         record('CT07', ...V(!!(op && op.ok) && probe.screen === 'URDU', { open: op && (op.err || 'ok'), screen: probe.screen }), t() - s);
+        // CT61 (bd-kbo9h0.36): the check message child 1's tap re-sent, and the Flow's heading. The Urdu story count is
+        // never pre-filled (thresholds.js NEVER), so the Given "under its bar" holds for every child on this lane.
+        if (card1) {
+          const lines = String(card1.txt || '').split('\n').map((l) => l.trim()).filter(Boolean);
+          const head = lines[0] || '';
+          const filledLine = lines.find((l) => /^Filled in:/i.test(l)) || '';
+          const youLine = lines.find((l) => /^You fill in:/i.test(l)) || '';
+          const heading = probe.text || '';
+          const m = head.match(/^Check: (.+) · (\d)-([A-Z])$/);
+          record('CT61', ...V(!!m && [...head].length <= 60 && !/Roll|رول/.test(head) && m[1] === c1.title
+            && !/Urdu/i.test(filledLine) && /^You fill in: Urdu: story count/i.test(youLine)
+            && /About 2 minutes\.?$/i.test(lines[lines.length - 1] || '')
+            && heading.includes(`${c1.title} · ${m[2]}-${m[3]} · Grade ${m[2]}`),
+            { head, filledLine, youLine, last: lines[lines.length - 1], child: c1.title, heading: heading.slice(0, 160) }));
+        }
         const em = op && op.ok ? api.flow() : null;
         if (!em) { const walk = B('the check Flow did not open: ' + JSON.stringify(op)); record('CT08', ...walk); record('CT17', ...walk); }
         else {
@@ -868,6 +883,39 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
             && edits.some((e) => /words_correct/.test(e.path) && e.block === 'english') && !!tickedChip
             && waitingBefore != null && waitingAfter === waitingBefore - 1,
             { session: sid, waitingBefore, waitingAfter, tickedChip, eWc, aiSame, edits: edits.slice(0, 8), checked: blocksAfter.map((b) => b.block + ':' + !!b.checked_at) }), t() - s);
+          // CT43 (bd-kbo9h0.36): assist mode on child 2's still-waiting check, then back to the v1 switches. Only looked at,
+          // never submitted, so the visit's state is as CT08 left it.
+          const c2 = main1[1];
+          const as = c2 ? await stack.restart('bot', { ...V1, CHILD_TEST_PREFILL_MODE: 'assist' }) : null;
+          if (!c2 || !as || !as.ok) record('CT43', ...B(!c2 ? 'the list had fewer than 2 children' : 'could not restart the bot with CHILD_TEST_PREFILL_MODE=assist: ' + JSON.stringify(as).slice(0, 120)));
+          else {
+            s = t();
+            const tap2 = await tapChild(c2);
+            const card2 = tap2.all.find((m) => (m.btns || []).some((b) => /جانچ کریں|Check/i.test(b)));
+            const op2 = card2 ? await api.openFlow('جانچ کریں|Check', { from: card2 }) : { ok: false, err: 'no check card for child 2' };
+            const em2 = op2 && op2.ok ? api.flow() : null;
+            const screens = {};
+            for (let i = 0; em2 && i < 4 && em2.isOpen(); i++) {
+              const p = em2.probe();
+              if (p.screen === 'DONE') break;
+              const chips = p.items.filter((x) => x.kind === 'option' && /_flag$/.test(x.name));
+              screens[p.screen] = { empty: em2.missingFields().map((m) => m.name), unsureLine: (String(p.text).match(/Unsure, please check:[^\n]*/) || [null])[0],
+                chips: chips.length, chipsOn: chips.filter((x) => x.selected).length };
+              // move on without changing anything: fill what is still empty only to get past the Footer, never submit DONE
+              for (let k = 0; k < 60; k++) { const miss = em2.missingFields(); if (!miss.length) break; const m = miss[0];
+                if (m.type === 'TextInput') em2.type('10', { field: m.name }); else { const o = em2.probe().items.find((x) => x.kind === 'option' && x.name === m.name && !x.disabled); if (!o) break; em2.pick(o.title || o.text, { field: m.name, exact: true }); } }
+              const f = em2.probe().items.find((x) => x.kind === 'footer');
+              if (!f || !(await api.flowClick(f.text)).ok) break;
+            }
+            api.closeFlow();
+            await stack.restart('bot', V1);
+            const sc = Object.values(screens);
+            record('CT43', ...V(sc.length >= 3 && ['u_q3', 'e_q3'].every((n) => !sc.some((x) => x.empty.includes(n)))
+              && sc.every((x) => x.chips === x.chipsOn) && sc.some((x) => x.chips > 0)
+              && ['URDU', 'ENGLISH'].every((k) => screens[k] && screens[k].unsureLine)
+              && sc.some((x) => x.empty.length > 0),
+              { child: c2.title, open: op2 && (op2.err || 'ok'), screens }), t() - s);
+          }
         }
       }
     }
