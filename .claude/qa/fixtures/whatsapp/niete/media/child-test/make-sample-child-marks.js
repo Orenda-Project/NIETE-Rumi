@@ -21,7 +21,8 @@ const BANK = require(path.join(ROOT, 'bot/shared/data/child-test/item-bank.v1.js
 const OUT = path.join(ROOT, '.claude', 'qa', 'fixtures', 'cassettes');
 
 const SKIPPED = new Set(['slowly', 'کنارے']);         // the word each story transcript leaves out
-const MISREAD = new Set(['woke', 'ٹھنڈی']);            // one word each story is marked wrong on (a story chip to tick)
+const MISREAD = new Set(['ٹھنڈی']);                    // one Urdu word marked wrong (a story chip to tick); English stays
+                                                      // above its count bar so the check message has numbers to state (CT61)
 
 const textOf = (req) => (req.messages || []).map((m) => (typeof m.content === 'string' ? m.content
   : (m.content || []).map((c) => c.text || '').join(' '))).join('\n');
