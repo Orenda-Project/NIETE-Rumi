@@ -10,12 +10,12 @@
 #   bash .claude/qa/fixtures/whatsapp/niete/media/child-test/make-sample-child-fixtures.sh
 set -euo pipefail
 cd "$(dirname "$0")"
-# Sixteen synthetic children: 01 takes the v1 (Grade 3) visit; 02-06, 07-11 and 12-16 one v2 (Grade 5) visit each
-# (child-test.cjs). Each reads a different made-up line, so each note has its own bytes and its own hand-written
+# 26 synthetic children: 01 takes the v1 (Grade 3) visit; 02-06, 07-11 and 12-16 one v2 Grade 5 visit each, and
+# 17-21 / 22-26 are 07-11 / 12-16's Grade 3 twins (a visit's grade alternates with the school's visits that day). Each reads a different made-up line, so each note has its own bytes and its own hand-written
 # transcript. A child whose notes exist is left alone (its transcripts are keyed on those bytes); FORCE=1 remakes all.
 mkdir -p sample/strips
 T=$(mktemp -d)
-for n in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16; do
+for n in $(seq -w 1 26 | sed 's/^/0/; s/^0\(..\)$/\1/'); do
   K=sample/real/e2e-child-$n
   [ -f "$K/maths.ogg" ] && [ -z "${FORCE:-}" ] && continue
   mkdir -p "$K"

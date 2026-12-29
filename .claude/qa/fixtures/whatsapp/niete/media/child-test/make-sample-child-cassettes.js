@@ -100,8 +100,8 @@ function maths() {
 // right; the oral maths follows the coach's script (item bank maths.oral.script) so every item is found. `doubt`
 // lists the maths items the scorer is left unsure of (under the 0.7 bar, scoring/maths-oral.js CONF): 'os<n>' a
 // wrong sum (sumWrong 0.65), 'owp<n>' silence with no «اگلا» from the coach (noneSilent 0.6).
-function g5Story(block) {
-  const b = G5[block];
+function g5Story(block, grade = '5') {
+  const b = GRADES[grade].forms.A[block];
   const [q1, q2, q3] = b.questions;
   return [
     ...(b.script.greet ? [coach(b.script.greet), child('جی')] : []),
@@ -112,8 +112,8 @@ function g5Story(block) {
     coach(q3.prompt), child(q3.accept[0]),
   ];
 }
-function g5Maths(doubt) {
-  const o = G5.maths.oral;
+function g5Maths(doubt, grade = '5') {
+  const o = GRADES[grade].forms.A.maths.oral;
   const sc = o.script;
   const turns = [coach(sc.start)];
   for (const c of o.compare) {
@@ -140,8 +140,12 @@ const KIDS = {
   ...Object.fromEntries([['02', ['os3', 'os4', 'owp2']], ['03', []], ['04', []], ['05', []], ['06', []],
     ['07', []], ['08', []], ['09', []], ['10', []], ['11', []],
     ['12', ['os1', 'os2', 'os3', 'os4']], ['13', ['os1', 'os2', 'os3', 'os4']], ['14', ['os2', 'os3', 'owp1', 'owp2']],
-    ['15', ['os3', 'os4', 'owp2']], ['16', ['os1', 'os4', 'owp1']]].map(([n, doubt]) => [`e2e-child-${n}`,
-    { english: ['en', () => g5Story('english')], urdu: ['ur', () => g5Story('urdu')], maths: ['ur', () => g5Maths(doubt)] }])),
+    ['15', ['os3', 'os4', 'owp2']], ['16', ['os1', 'os4', 'owp1']],
+    // Grade 3 twins of 07-11 and 12-16
+    ['17', [], '3'], ['18', [], '3'], ['19', [], '3'], ['20', [], '3'], ['21', [], '3'],
+    ['22', ['os1', 'os2', 'os3', 'os4'], '3'], ['23', ['os1', 'os2', 'os3', 'os4'], '3'], ['24', ['os2', 'os3', 'owp1', 'owp2'], '3'],
+    ['25', ['os3', 'os4', 'owp2'], '3'], ['26', ['os1', 'os4', 'owp1'], '3']].map(([n, doubt, grade = '5']) => [`e2e-child-${n}`,
+    { english: ['en', () => g5Story('english', grade)], urdu: ['ur', () => g5Story('urdu', grade)], maths: ['ur', () => g5Maths(doubt, grade)] }])),
 };
 
 fs.mkdirSync(OUT, { recursive: true });

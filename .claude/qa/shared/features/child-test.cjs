@@ -1202,13 +1202,15 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     }
 
     // CT93 / CT94 (bd-kbo9h0.36): two more v2 visits, each on its own coach and its own run of sample children —
-    // 07-11 are sure of every answer, 12-16 leave 18 under their bars (make-sample-child-cassettes.js).
+    // 07-11 (Grade 5) / 17-21 (Grade 3) are sure of every answer, 12-16 / 22-26 leave 18 under their bars
+    // (make-sample-child-cassettes.js). A visit's grade alternates with the school's visits that day (draw/index.js), so
+    // the set is chosen from the grade the first child's prompt names.
     if (want(['CT93', 'CT94'])) {
-      if (!isLocal || usingStandIn || KIDS.length < 16) for (const id of ['CT93', 'CT94']) record(id, ...B(!isLocal ? 'needs fresh coaches on the run\'s own local database' : 'needs the sample children 07-16 (CHILD_TEST_FIXTURES_DIR, make-sample-child-fixtures.sh)'));
+      if (!isLocal || usingStandIn || KIDS.length < 26) for (const id of ['CT93', 'CT94']) record(id, ...B(!isLocal ? 'needs fresh coaches on the run\'s own local database' : 'needs the sample children 07-26 (CHILD_TEST_FIXTURES_DIR, make-sample-child-fixtures.sh)'));
       else {
         const V2E = { CHILD_TEST_ENABLED: 'true', CHILD_TEST_DRAW_SECRET: env.CHILD_TEST_DRAW_SECRET || 'e2e-mock-lane-only', CHILD_TEST_STEP_NUDGE_MS: '15000' };
         await stack.restart('bot', V2E); await stack.restart('worker', V2E);
-        const visitWith = async (tag, first) => {
+        const visitWith = async (tag, first5, first3) => {
           const cc = await cloneCoach(tag);
           if (cc.err) return { err: cc.err };
           const a = cc.api;
@@ -1216,34 +1218,38 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
           const sp = await tapB(a, 'Start');
           const go = sp.items.flatMap((m) => m.btns || []).find((x) => /^Start with /.test(x));
           if (!go) return { err: 'no "Start with" button', got: sp.txt.slice(0, 160) };
-          await tapB(a, go);
+          const pr = await tapB(a, go);
+          const grade = ((pr.txt.match(/^\*Child 1 of \d+ · .+ · (\d)-[A-Z]/m) || [])[1]) || null;
+          const first = grade === '3' ? first3 : first5;
+          // the results message: "N answers need your ear\nResults:…" with a review, else the child lines alone
+          const RESULTS = /^Results:|^Child .+ · \d-[A-Z] — (?:Urdu|English|Maths)/m;
           let end = null, results = null, kids = 0;
-          for (let k = 0; k < 6 && !results; k++) {
+          for (let k = 0; k < 6 && !end; k++) {
             const hs = await tapB(a, 'Here, start');
             if (!hs.items.some((m) => /^\*1\/3 /.test(m.txt || ''))) break;
             for (const blk of ['urdu', 'english', 'maths']) {
               const r = await turn(() => a.upload(voice(blk, first + k), 'Audio'), a);
-              for (const m of r.items) { if (/^🎉 All \d+ children done/.test(m.txt || '')) end = m; if (/^Results:/m.test(m.txt || '')) results = m; }
+              for (const m of r.items) { if (/^🎉 All \d+ children done/.test(m.txt || '')) end = m; else if (end && RESULTS.test(m.txt || '')) results = m; }
             }
             kids += 1;
           }
-          if (end && !results) { const w = await waitFor(a, /Results:/, 120000); results = w.hit; }
+          if (end && !results) { const w = await waitFor(a, RESULTS, 120000); results = w.hit; }
           const sess = await get(`child_test_sessions?select=id&coach_user_id=eq.${cc.user.id}`);
           const blocks = sess.length ? await get(`child_test_blocks?select=session_id,block,checked_at,coach_marks&session_id=in.(${sess.map((x) => x.id).join(',')})`) : [];
-          return { a, end, results, kids, blocks };
+          return { a, end, results, kids, blocks, grade };
         };
         if (want('CT93')) {
           s = t();
-          const v = await visitWith('d', 6);
-          const ev = v.err ? { err: v.err, got: v.got } : { kids: v.kids, end: v.end && v.end.txt, results: v.results && String(v.results.txt).slice(0, 200), btns: v.results && v.results.btns,
+          const v = await visitWith('d', 6, 16);
+          const ev = v.err ? { err: v.err, got: v.got } : { grade: v.grade, kids: v.kids, end: v.end && v.end.txt, results: v.results && String(v.results.txt).slice(0, 200), btns: v.results && v.results.btns,
             blocks: v.blocks.length, sources: [...new Set(v.blocks.map((x) => x.coach_marks && x.coach_marks.meta && x.coach_marks.meta.source))] };
           record('CT93', ...V(!v.err && !!v.results && !/need(?:s)? your ear/.test(v.results.txt || '') && !(v.results.btns || []).some((x) => /Check answers/i.test(x))
             && v.blocks.length === 15 && v.blocks.every((x) => x.checked_at && x.coach_marks && x.coach_marks.meta && x.coach_marks.meta.source === 'ai_unreviewed'), ev), t() - s);
         }
         if (want('CT94')) {
           s = t();
-          const v = await visitWith('e', 11);
-          let ev = v.err ? { err: v.err, got: v.got } : { kids: v.kids, results: v.results && String(v.results.txt).slice(0, 120) };
+          const v = await visitWith('e', 11, 21);
+          let ev = v.err ? { err: v.err, got: v.got } : { grade: v.grade, kids: v.kids, results: v.results && String(v.results.txt).slice(0, 120) };
           let ok = false;
           if (!v.err && v.results) {
             const need = Number((String(v.results.txt).match(/^(\d+) answers? needs? your ear/) || [])[1]);
