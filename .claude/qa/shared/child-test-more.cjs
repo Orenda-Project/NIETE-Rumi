@@ -1274,7 +1274,9 @@ async function drive(c) {
         for (let k = 0; k < 5; k++) { await present(co, main[k]); await notesFor(co); }
         const sess = [];
         for (let k = 0; k < 5; k++) sess.push(await sessionOf(drawOf(main[k])));
-        const checksBefore = sess.map((x) => logCount(new RegExp(`child_test\\.check_sent[\\s\\S]{0,200}?${x ? x.id : 'none'}`, 'g')));
+        // a send logs two records (the event, then a plain line with the same session): count the event's quoted name only
+        const sentRe = (x) => new RegExp(`child_test\\.check_sent"[\\s\\S]{0,300}?${x ? x.id : 'none'}`, 'g');
+        const checksBefore = sess.map((x) => logCount(sentRe(x)));
         await co.api.freshReset();
         const inj = await burst(co.phone, ['3', '1', '5', '2', '4'].map(STRIP), 400);
         const got = await settle(co.api, 10000);
@@ -1284,14 +1286,15 @@ async function drive(c) {
         const named = main.slice(0, 5).map((r, k) => lines.filter((l) => savedNo(k + 1, r.title).test(l)).length);
         // the marks half: maths scored once with the photo, and one check per child
         const deadline = Date.now() + 240000;
-        let checks = [], scored = [];
+        const isCheck = (m) => (m.btns || []).some((b) => /^(?:Check|جانچ)/.test(b)) || m.flow || /check for .+ is ready/i.test(m.txt || '');
+        let checks = got.filter(isCheck).map((m) => String(m.txt || '').slice(0, 80)), scored = [];   // some arrive with the strip replies
         while (Date.now() < deadline) {
           await co.api.sleep(15000);
-          for (const m of await co.api.fresh()) if ((m.btns || []).some((b) => /^(?:Check|جانچ)/.test(b)) || m.flow || /check for .+ is ready/i.test(m.txt || '')) checks.push(String(m.txt || '').slice(0, 80));
+          for (const m of await co.api.fresh()) if (isCheck(m)) checks.push(String(m.txt || '').slice(0, 80));
           scored = await Promise.all(sess.map(async (x) => ((await blocksOf(x && x.id)).find((b) => b.block === 'maths') || {}).ai_status || null));
           if (checks.length >= 5 && scored.every((x) => x && !['pending', 'scoring'].includes(x))) break;
         }
-        const checkLogs = sess.map((x, k) => logCount(new RegExp(`child_test\\.check_sent[\\s\\S]{0,200}?${x ? x.id : 'none'}`, 'g')) - checksBefore[k]);
+        const checkLogs = sess.map((x, k) => logCount(sentRe(x)) - checksBefore[k]);
         const ev = { injected: inj.filter((j) => j && j.ok).length, replies: lines, photoOnRightChild: placed, savedLines: named, mathsStatus: scored, checksSeen: checks.length, checkSentLogs: checkLogs };
         const convo = inj.every((j) => j && j.ok) && placed.every(Boolean) && named.every((n) => n === 1);
         if (!convo) record('CT47', 'FAIL', ev, t() - s);
