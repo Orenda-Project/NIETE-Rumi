@@ -24,7 +24,9 @@ const COACH_CARD_PRINCIPALS_TEACH_REGIONS_KEY = 'coach_card_principals_teach_reg
  *
  *   ["Gilgit-Baltistan"]   the organization's analytics Overview gets a Principals section (its own total and activity,
  *                          outside Total teachers and every "x of N teachers"), and the coach School card lists the
- *                          observations principals made at the school
+ *                          observations principals made at the school. Those visits are then not coach observations
+ *                          (the card, the teacher's page, Where to coach), and a principal's recording of their own
+ *                          class is not an observation (the organization's observers numbers, My schools)
  *   anything else          = no region, read exactly as the key above: both pages are as they were.
  *
  * A second key because it answers a different question: the one above moves the teacher counts, this one never does.

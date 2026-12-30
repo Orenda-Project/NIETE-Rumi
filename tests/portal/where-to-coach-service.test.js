@@ -104,7 +104,7 @@ function fakeDb(t) {
       case 'school': {
         const [coach, emis] = params;
         const rows = t.leaderSchools.filter((x) => x.leader_user_id === coach && x.emis === emis)
-          .map((ls) => { const s = t.schools.find((x) => x.id === ls.school_id); return { id: s.id, name: s.name, emis: s.emis, school_name: ls.school_name }; });
+          .map((ls) => { const s = t.schools.find((x) => x.id === ls.school_id); return { id: s.id, name: s.name, emis: s.emis, region: s.region, school_name: ls.school_name }; });
         return { rows };
       }
       case 'roster': return { rows: t.users.filter((u) => params[0].includes(u.school_id) && rostered(u)) };
@@ -113,7 +113,7 @@ function fakeDb(t) {
         const u = t.users.find((x) => x.phone_number === ext && rostered(x) && coachSchoolIds(coach).has(x.school_id));
         if (!u) return { rows: [] };
         const s = t.schools.find((x) => x.id === u.school_id);
-        return { rows: [{ ...u, school_name: s.name, emis: s.emis }] };
+        return { rows: [{ ...u, school_name: s.name, emis: s.emis, region: s.region }] };
       }
       case 'lp': {
         const [ids, lo, hi] = params;
@@ -128,7 +128,7 @@ function fakeDb(t) {
             return {
               id: c.id, user_id: c.user_id, at: c.created_at, updated_at: c.created_at, status: c.status,
               observation_type: c.observation_type || null, duplicate_of_session_id: c.duplicate_of_session_id || null,
-              observer_user_id: c.observer_user_id || null, observer_name: o ? o.name : null, observer_test: false,
+              observer_user_id: c.observer_user_id || null, observer_name: o ? o.name : null, observer_role: o ? o.role : null, observer_test: false,
             };
           }),
         };
@@ -267,6 +267,34 @@ describe('GET /coach/teacher/:ext/where — one teacher', () => {
     const out = await Where.getWhereToCoach(fakeDb(tables()).query, 'coach-1', ph(3), month);
     expect(out).toMatchObject({ signal: 'empty', focus: null, weakest: [], lastAdvice: null, reports: [] });
     expect(out.checkin.items.find((i) => i.feature === 'dc')).toMatchObject({ state: 'none' });
+  });
+});
+
+describe('principals_visible_regions: a principal\'s visit is not a coach observation in Where to coach', () => {
+  const GB = 'Gilgit-Baltistan';
+  const withVisit = () => {
+    const t = tables();
+    t.schools[0].region = GB;
+    t.users.push({ id: 'up', phone_number: ph(8), name: 'Head Demo', role: 'principal', school_id: 's1' });
+    t.sessions.push({ id: 'p1', user_id: 'u1', created_at: pk('2026-10-23 12:00'), status: 'observer_review_complete', observation_type: 'leader_observation', observer_user_id: 'up', analysis_data: analysis(99, { D: { pct: 99, items: { D3: 4 } } }) });
+    return t;
+  };
+  const coachOf = (r) => r.groups.flatMap((g) => g.rows).find((x) => x.name === 'Sana Demo').sessions.coach;
+
+  test('listed: one teacher and the school read the coach\'s visit only', async () => {
+    const on = { ...month, visiblePrincipalRegions: [GB] };
+    expect((await Where.getWhereToCoach(fakeDb(withVisit()).query, 'coach-1', ph(1), on)).sessions).toEqual({ dc: 3, coach: 1 });
+    expect(coachOf(await Where.getCoachFirst(fakeDb(withVisit()).query, 'coach-1', '901', on))).toBe(1);
+  });
+
+  test('not listed: both read it as before', async () => {
+    for (const visiblePrincipalRegions of [undefined, [], ['ICT']]) {
+      /* eslint-disable no-await-in-loop */
+      const off = { ...month, visiblePrincipalRegions };
+      expect((await Where.getWhereToCoach(fakeDb(withVisit()).query, 'coach-1', ph(1), off)).sessions).toEqual({ dc: 3, coach: 2 });
+      expect(coachOf(await Where.getCoachFirst(fakeDb(withVisit()).query, 'coach-1', '901', off))).toBe(2);
+      /* eslint-enable no-await-in-loop */
+    }
   });
 });
 
