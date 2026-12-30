@@ -225,6 +225,7 @@ const TABLE = [
   { id: 'WQ201', title: 'A figure\'s \'look at\' line is spoken from the shared recorded voices' },
   { id: 'WQ202', title: 'A library question recorded end to end gives its reason in the same recorded voice' },
   { id: 'WQ203', title: 'A sum that ends in \'= ?\' or a blank is read with a word in the gap' },
+  { id: 'WQ294', title: 'Maths brackets, algebra, absolute value and powers are read the way a teacher says them' },
   { id: 'WQ204', title: 'An answer\'s right or wrong reaches the log' },
   { id: 'WQ205', title: 'With page-session telemetry on, a page load can be replayed in order without a name' },
   { id: 'WQ206', title: 'A Home button is always at the top of the child\'s own quiz, and leaving through it loses nothing' },

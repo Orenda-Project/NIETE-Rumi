@@ -1490,6 +1490,17 @@ Feature: Web child quiz page on the portal
     And the clip ends on that word, never on made-up words after "equals"
     But an "=" with its value, a blank before the "=", an option that names the "=" sign, or a gap with words after it ("12 − 10 = ? hours") is read as written
 
+  # bd-764qsf (queue #629): the voice dropped brackets ("2 × (8 + 3)" heard as "2 times 8 plus 3"), read 3x as
+  # "3 times", |−8| as "negative eight" and 3³ as "three thirds". Checked on the clips only, never played aloud.
+  @WQ294
+  Scenario: Maths brackets, algebra, absolute value and powers are read the way a teacher says them
+    Given a maths question such as "Perimeter = 2 × (8 + 3)", "Solve 3x − 9 = 18", "|−8|" or "7² × 3³"
+    When its read-aloud clip is recorded
+    Then the voice is given "2 times open bracket 8 + 3 close bracket", "three X minus 9", "the absolute value of minus 8" and "7 squared times 3 cubed"
+    And in an Urdu quiz the brackets and powers are «بریکٹ شروع … بریکٹ ختم», «مربع», «مکعب» and 6x is given as "6 x"
+    And the page still shows the question exactly as written
+    But a line with no such maths keeps its clip, and a unit (36 m², 125 cm³), a range (30-39), a set {cat, dog} or "2s" is read as before
+
   @WQ204 @T650
   Scenario: An answer's right or wrong reaches the log
     Given a child answers a question on the web quiz page

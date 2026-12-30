@@ -791,7 +791,8 @@ describe('a maths option written in square brackets', () => {
   test('the parts keep the words as written; only the words given to the voice change', () => {
     const text = Publish.partsFor({ ...quizRows().questions[0], option_a: OPT }).find((p) => p.part === 'a').text;
     expect(text).toMatch(/^\[/);
-    expect(Publish.voiceText(text, 'en')).toBe('( 4 times ( 18 minus 8 ) )');
+    // bd-764qsf: the voice drops a round bracket too, so a bracket round a sum is said as words.
+    expect(Publish.voiceText(text, 'en')).toBe('open bracket 4 times open bracket 18 minus 8 close bracket close bracket');
   });
 
   test.each([

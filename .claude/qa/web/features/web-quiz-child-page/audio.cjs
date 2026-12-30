@@ -330,6 +330,8 @@ for (const [id, why] of [
   ['WQ193', 'a library quiz that starts with its lesson video needs the lesson bank, absent from the demo seed'],
   ['WQ195', 'library lessons in another language need the lesson bank, absent from the demo seed'],
   ['WQ196', 'needs a finished library lesson in another language (lesson bank), absent from the demo seed'],
+  // bd-764qsf: the words are pinned by bot/tests/quiz/web-quiz/web-quiz-voice-maths.test.js; the clips were checked by transcript.
+  ['WQ294', 'the voice text of maths brackets, 3x, |a| and powers is what the recording job sends the vendor: ' + NO_VENDOR],
 ]) on(id, 'off', async () => ({ blocked: why }));
 
 on('WQ072', 'off', async (page, ctx) => {
