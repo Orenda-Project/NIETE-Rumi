@@ -57,6 +57,7 @@ const { orgName, botName } = require('../../config/branding');
 const Art = require('./web-quiz-art-id');
 const Tel = require('./web-quiz-telemetry');
 const Fast = require('./web-quiz-fast');
+const OwnResume = require('./web-quiz-own-resume');
 // Reads on the child's request path: a per-attempt deadline + one retry when web_quiz_db_deadline is on.
 const { read: dbRead } = require('./web-quiz-db-deadline');
 
@@ -1251,25 +1252,7 @@ async function startSessionTimed(body = {}, mark = () => {}, { device = null } =
         || (body.chip && !(s && s.student_id && String(body.chip) === T.chipId(ctx.shareCodeId, s.student_id)));
       if (other && s) logEvent('web_quiz.resume_skipped', { shareCodeId: ctx.shareCodeId, sessionId: s.id });
       if (s && !other && s.status === 'in_progress' && (!s.expires_at || new Date(s.expires_at) > new Date())) {
-        // Fast start (web_quiz_fast): the three lookups need only the session row, so they run together; each is
-        // awaited where today's code reads it, so a failure surfaces as today.
-        const pre = fast ? {
-          answered: Fast.early(answeredIds(s.id)),
-          prior: Fast.early(priorFinish(ctx.shareCodeId, s.student_id, s.id)),
-          names: Fast.early(shownNames(ctx.lang, [s.student_id])),
-        } : null;
-        const answered = await (pre ? pre.answered : answeredIds(s.id));
-        const prior = await (pre ? pre.prior : priorFinish(ctx.shareCodeId, s.student_id, s.id));
-        const nameOf = await (pre ? pre.names : shownNames(ctx.lang, [s.student_id]));
-        // web_quiz_order_seed: the sitting's own order again (the seed is the session's), so a reload plays on in it
-        const ord = await sittingOrderOf(orderRows(ctx.quizId, ctx.shareCodeId), s);
-        return {
-          st: body.resume_st, device_ref: tok.d || deviceRef,
-          ...countedFor(prior, tok.d || deviceRef, Boolean(s.user_id)),
-          resume: { answered: answered.map((a) => a.question_id) },
-          ...orderFields(ord),
-          child: s.student_id ? { chip: T.chipId(ctx.shareCodeId, s.student_id), first: nameOf(s.student_id, s.student_name), animal: T.animalFor(s.student_id) } : null,
-        };
+        return resumeReply(ctx, s, body.resume_st, tok.d || deviceRef, fast);
       }
     }
   }
@@ -1390,6 +1373,16 @@ async function startSessionTimed(body = {}, mark = () => {}, { device = null } =
     logEvent('web_quiz.identity_step', { shareCodeId: ctx.shareCodeId, step: 'hub_other_device', hits: 0 });
     fail(404, 'chip_unknown');
   }
+  // web_quiz_own_resume (bd-q8wt5e.20, @WQ038): a child's own card on a shared phone continues their open sitting
+  // from THIS phone after a sibling's turn took the page's one stored sitting. Off: nothing is read, today's insert.
+  const ownDevice = T.cleanDeviceRef(body.device_ref);
+  if (student && !userId && body.chip && ownDevice && await OwnResume.on()) {
+    const own = await OwnResume.openSitting({ shareCodeId: ctx.shareCodeId, studentId: student.id, deviceRef: ownDevice, cols: SESSION_COLS });
+    if (own) {
+      logEvent('web_quiz.own_resume', { shareCodeId: ctx.shareCodeId, sessionId: own.id });
+      return resumeReply(ctx, own, T.signSession({ sessionId: own.id, deviceRef: ownDevice, shareCodeId: ctx.shareCodeId }), ownDevice, fast);
+    }
+  }
   if (student) {
     takerName = student.student_name;
     takerClass = student.self_reported_class || null;
@@ -1462,6 +1455,29 @@ async function startSessionTimed(body = {}, mark = () => {}, { device = null } =
     resume: { answered: [] },
     ...orderFields(ord),
     child: student ? { chip: T.chipId(ctx.shareCodeId, student.id), first: nameOf(student.id, student.student_name), animal: T.animalFor(student.id) } : null,
+  };
+}
+
+/** A returning sitting's reply: its answered questions, its own order, the child; `st` resumes it. */
+async function resumeReply(ctx, s, st, deviceRef, fast) {
+  // Fast start (web_quiz_fast): the three lookups need only the session row, so they run together; each is
+  // awaited where today's code reads it, so a failure surfaces as today.
+  const pre = fast ? {
+    answered: Fast.early(answeredIds(s.id)),
+    prior: Fast.early(priorFinish(ctx.shareCodeId, s.student_id, s.id)),
+    names: Fast.early(shownNames(ctx.lang, [s.student_id])),
+  } : null;
+  const answered = await (pre ? pre.answered : answeredIds(s.id));
+  const prior = await (pre ? pre.prior : priorFinish(ctx.shareCodeId, s.student_id, s.id));
+  const nameOf = await (pre ? pre.names : shownNames(ctx.lang, [s.student_id]));
+  // web_quiz_order_seed: the sitting's own order again (the seed is the session's), so a reload plays on in it
+  const ord = await sittingOrderOf(orderRows(ctx.quizId, ctx.shareCodeId), s);
+  return {
+    st, device_ref: deviceRef,
+    ...countedFor(prior, deviceRef, Boolean(s.user_id)),
+    resume: { answered: answered.map((a) => a.question_id) },
+    ...orderFields(ord),
+    child: s.student_id ? { chip: T.chipId(ctx.shareCodeId, s.student_id), first: nameOf(s.student_id, s.student_name), animal: T.animalFor(s.student_id) } : null,
   };
 }
 

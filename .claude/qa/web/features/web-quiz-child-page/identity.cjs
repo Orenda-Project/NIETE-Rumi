@@ -302,6 +302,12 @@ on('WQ037', 'v2', async (page, ctx) => {
 
 on('WQ038', 'v2', async (page, ctx) => {
   await L.setMode(ctx, page, 'v2');
+  // bd-q8wt5e.20: the own card resumes the child's own open sitting on this phone only with web_quiz_own_resume on
+  await L.setFlag(ctx, page, 'web_quiz_own_resume', 'true');
+  try { return await wq038(page, ctx); } finally { await L.setFlag(ctx, page, 'web_quiz_own_resume', null); }
+});
+
+async function wq038(page, ctx) {
   const tooba = await L.chipFor(ctx, CODES.OPEN, 'Tooba Testwala'), yusra = await L.chipFor(ctx, CODES.OPEN, 'Yusra Testwala');
   await L.remember(page, ctx, [tooba, yusra].map(({ chip, first, animal }) => ({ chip, first, animal })));
   await openQuiz(page, ctx, CODES.OPEN);
@@ -334,7 +340,7 @@ on('WQ038', 'v2', async (page, ctx) => {
   const diag = await Promise.all(state.filter((r) => /Tooba|Yusra/.test(r[0])).map(async (r) => r[0].split(' ')[0] + ':' + r[1] + ':' + (await L.one(ctx, 'select count(*) from quiz_answers where session_id = ' + q(r[3]))) + ' answers'));
   expect(qof === 'Question 3 of 5', 'Tooba continues at "' + qof + '" (sessions: ' + diag.join(', ') + ')');
   return { tooba: 'kept 2 answers, continues at 3', yusra: 'own quiz from 1' };
-});
+}
 
 on('WQ039', 'v2', async (page, ctx) => {
   await L.setMode(ctx, page, 'v2');
