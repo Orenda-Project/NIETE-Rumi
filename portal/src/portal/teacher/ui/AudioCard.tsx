@@ -37,7 +37,7 @@ export interface AudioCardProps {
   lead?: ReactNode;
   /** A control beside the play button (Redo). Keep it a 56px target. */
   action?: ReactNode;
-  copy?: Partial<Pick<TeacherUiCopy, 'play' | 'pause' | 'speed' | 'back10' | 'forward10' | 'position' | 'saveToPhone' | 'saving' | 'savedToPhone' | 'saveLinkCopied' | 'saveFailed' | 'savedNotSent'>>;
+  copy?: Partial<Pick<TeacherUiCopy, 'play' | 'pause' | 'speed' | 'back10' | 'forward10' | 'position' | 'saveToPhone' | 'saving' | 'savedToPhone' | 'saveLinkCopied' | 'saveFailed' | 'savedNotSent' | 'cantPlay'>>;
   className?: string;
   /**
    * Queue #251 (the operator 24 Nov: "when you click on the timestamp, it should show you the recording part of it") —
@@ -96,6 +96,8 @@ export function AudioCard({ title, sub, src, lead, action, copy, className, cont
   const [rate, setRate] = useState<number>(() => (controls ? readRate() : 1));
   /** bd-o15qnr.47 — a compact player opens its bar on her first tap. */
   const [opened, setOpened] = useState(false);
+  /** Queue #470 — this browser cannot decode the recording (Firefox on Linux has no AAC): said on the page, not a dead Play. */
+  const [undecodable, setUndecodable] = useState(false);
   const showBar = controls && (!compact || opened);
   const rateRef = useRef(rate);
   /** True while the real length of an "Infinity" recording is being read (it is asked to seek to the end once). */
@@ -112,6 +114,7 @@ export function AudioCard({ title, sub, src, lead, action, copy, className, cont
     setPlaying(false);
     setAt(0);
     setLength(null);
+    setUndecodable(false);
   }
   /** The newest link the page has (taken over if the held one expires: R2 refuses a link after its hour). */
   const newest = useRef(src);
@@ -185,7 +188,14 @@ export function AudioCard({ title, sub, src, lead, action, copy, className, cont
       setHeld(next);
       return true;
     };
-    const onError = () => { if (!takeNewest()) setPlaying(false); };
+    // Queue #470 — code 3 (decode) / 4 (not supported) on a link that is not simply expired (R2's 403 reads as 4 too): the
+    // browser has no decoder for this file, and the page says so. A blob is her own file, it cannot have expired.
+    const onError = () => {
+      if (takeNewest()) return;
+      setPlaying(false);
+      const code = el.error?.code;
+      if ((code === 3 || code === 4) && !nearItsEnd(el.getAttribute('src'))) setUndecodable(true);
+    };
     // Chrome fires no "error" for an expired link (ORB blocks R2's XML 403): the player waits. A wait on a link at its end
     // moves to the newest one; a wait on a live link is only the network.
     const onWaiting = () => { if (nearItsEnd(el.getAttribute('src'))) takeNewest(); };
@@ -260,7 +270,10 @@ export function AudioCard({ title, sub, src, lead, action, copy, className, cont
     if (playing) { el.pause(); return; }
     if (moveToNewest(where(), true)) return; // bd-r24965 — Play on a link at its end: the newest one, where she was
     claimSound(el);
-    void el.play()?.catch?.(() => setPlaying(false));
+    void el.play()?.catch?.((e: unknown) => {
+      setPlaying(false);
+      if ((e as { name?: string } | null)?.name === 'NotSupportedError') setUndecodable(true);
+    });
   };
 
   // Queue #251 — play from here: a new request moves the player there and plays (the seek waits for the length if need be).
@@ -311,7 +324,8 @@ export function AudioCard({ title, sub, src, lead, action, copy, className, cont
       {held ? <audio ref={audio} src={held} preload={controls ? 'metadata' : 'none'} /> : null}
     </section>
   );
-  if (!controls) return card;
+  const cant = undecodable ? <p role="alert" data-testid="cant-play" className="m-0 px-1 pt-2 text-[14px] font-semibold leading-snug text-[#b45309]">{words.cantPlay}</p> : null;
+  if (!controls) return cant ? <div className={className}>{card}{cant}</div> : card;
 
   const SMALL = cn('flex min-h-[56px] min-w-[56px] items-center justify-center gap-1 rounded-xl px-2 text-[14px] font-semibold text-[#33374a]', FOCUS);
   const saveShown = !!save && canSave(held ?? null);
@@ -319,6 +333,7 @@ export function AudioCard({ title, sub, src, lead, action, copy, className, cont
   return (
     <div data-testid={testId} data-open={compact ? (opened ? 'yes' : 'no') : undefined} className={cn('flex flex-col overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05)]', className)}>
       {card}
+      {cant && <div className="px-3 pb-2">{cant}</div>}
       {showBar && <div dir="ltr" className="flex flex-col gap-0.5 px-3 pb-2">
         <input type="range" aria-label={words.position} min={0} max={length ?? 0} step={1} value={Math.min(at, length ?? 0)} disabled={length == null}
           onChange={(e) => seekTo(Number(e.target.value))}
