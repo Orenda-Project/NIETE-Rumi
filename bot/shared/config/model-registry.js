@@ -73,7 +73,7 @@ const JOBS = {
     site: 'shared/services/roster/roster-extraction.service.js:35',
   },
   'quiz.transcript': {
-    env: 'TRANSCRIPT_QUIZ_MODEL', default: 'google/gemini-3.8-flash', // bd-lk7e3f.32.21: 3.7-flash's last day is 28 Jan 2027; matches prod llm_per_job
+    env: 'TRANSCRIPT_QUIZ_MODEL', default: 'google/gemini-3.8-flash', // bd-lk7e3f.32.21: 3.7-flash's last day is 28 Jan 2027
     site: 'shared/services/quiz/transcript-quiz-llm.js:22',
   },
   'quiz.keyVerify': {
