@@ -1183,7 +1183,7 @@ router.post('/classes/students/list', requireInternalKey, async (req, res) => {
  *
  * Body   { userId, classId, rawText } or { userId, classId, names: [...] } (the portal's rows,
  *        one child each, taken as typed)
- * Errors 400 (missing input / no_names), 403 (not_assigned)
+ * Errors 400 (missing input / no_names / name_too_long), 403 (not_assigned)
  * Ok     201 { success: true, added, duplicates, dropped }
  */
 router.post('/classes/students/add', requireInternalKey, async (req, res) => {
@@ -1200,6 +1200,9 @@ router.post('/classes/students/add', requireInternalKey, async (req, res) => {
     }
     if (result.error === 'no_names') {
       return res.status(400).json({ success: false, error: 'no_names' });
+    }
+    if (result.error === 'name_too_long') {
+      return res.status(400).json({ success: false, error: 'name_too_long', tooLong: result.tooLong });
     }
     if (result.error) {
       // Part-way failures carry what DID land; saying "failed" would make her

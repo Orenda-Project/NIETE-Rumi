@@ -1186,6 +1186,12 @@ async function addStudents({ classId, teacherUserId, rawText, names } = {}) {
   }
   if (!parsed.length) return { error: 'no_names' };
 
+  // bd-ehz254.60: a "name" longer than a register line (often a whole list typed on one line) cannot be
+  // stored (students.student_name is varchar(200)) and used to fail as insert_failed, which the portal
+  // shows as "try again". Refuse the save before writing anything, so she fixes that line and re-saves.
+  const tooLong = parsed.filter((r) => String(r.studentName).trim().length > MAX_NAME_LENGTH).length;
+  if (tooLong) return { error: 'name_too_long', tooLong };
+
   // A paste submitted twice is two callers on one class. Serialise them inside this process so the
   // common case (same replica) never contends; the roll clash handling below covers replicas.
   return withClassLock(classId, () => addParsedStudents({ classId, teacherUserId, parsed }));
