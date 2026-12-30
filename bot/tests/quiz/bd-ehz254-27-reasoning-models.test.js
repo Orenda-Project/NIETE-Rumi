@@ -6,6 +6,7 @@ const { REASONING_RE } = require('../../shared/services/quiz/transcript-quiz-llm
 
 describe('bd-ehz254.27 transcript quiz: which models are asked for low reasoning effort', () => {
   test.each([
+    'google/gemini-3.8-flash',
     'google/gemini-3.7-flash',
     'google/gemini-3.5-flash',
     'google/gemini-3-flash',

@@ -14,6 +14,7 @@ const { JOBS, fallbackForJob } = require('../shared/config/model-registry');
 const WITHDRAWN = [
   'google/gemini-2.5-flash', // OpenRouter, 1 Dec 2026
   'google/gemini-3.1-flash-lite-preview', // OpenRouter, 28 Dec 2026
+  'google/gemini-3.7-flash', // Google Cloud and OpenRouter, 28 Jan 2027
 ];
 
 describe('no job runs on a withdrawn model', () => {
@@ -25,10 +26,10 @@ describe('no job runs on a withdrawn model', () => {
   }
 
   // The defaults match what NIETE production already runs through app_settings.llm_per_job
-  // (set 1 Dec 16:24Z; quizzes made again from then), so removing that override changes nothing.
+  // (the quizzes since 30 Dec 09:31Z, bd-lk7e3f.32.21), so removing that override changes nothing.
   // The fallback stays a DIFFERENT model, so a failure of the default still has somewhere to go.
   it('the quiz jobs default to what production runs, with a different model behind them', () => {
-    expect(JOBS['quiz.transcript'].default).toBe('google/gemini-3.7-flash');
+    expect(JOBS['quiz.transcript'].default).toBe('google/gemini-3.8-flash');
     expect(fallbackForJob('quiz.transcript')).toBe('google/gemini-3.5-flash-lite');
     expect(JOBS['lp.extractVision'].default).toBe('google/gemini-3.1-flash-lite');
     expect(fallbackForJob('lp.extractVision')).toBe('google/gemini-3.5-flash-lite');
