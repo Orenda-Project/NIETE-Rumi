@@ -90,8 +90,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # → attendance-delivery.service.js:37 processAndDeliver (cumulative monthly
     # register → R2 → WhatsApp document).
 
-  @e2e @flow @excel @destructive @content-driven @P1 @new @ATT06b
+  @e2e @flow @excel @destructive @content-driven @P1 @new @ATT40
   Scenario: The register message names the children marked absent and on leave
+    # @ATT40 was @ATT06b: an id with a letter suffix is not read as an id (check-scenario-coverage E-NOID), bd-kbo9h0.36.
     # Verified on mock (2026-12-30, run 20261229-1348-par, commit d994cb8) — promoted by promote-auto
     Given a teacher chose the tap marking method for a class
     When I mark at least one student absent in the Flow and submit
