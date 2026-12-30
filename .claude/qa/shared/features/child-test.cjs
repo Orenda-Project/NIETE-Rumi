@@ -27,10 +27,12 @@
  *  · marks + check Flow (emulated; needs recorded cassettes for Soniox/OpenRouter and the stored
  *    CHILD_TEST_CHECK_FLOW_ID fixture): CT07 CT08 CT17 CT18 CT27 CT01
  *
- * VOICE NOTES AND PHOTOS (bd-q8wt5e.6.1). Child speech never lives in git and is never recorded into a cassette. With
- * CHILD_TEST_FIXTURES_DIR unset, the notes and the strip photo are a synthetic stand-in (a tone, a blank card:
- * fixtures/whatsapp/niete/media/child-test/make-stand-in-fixtures.sh) and every scoring call for them is a scripted
- * vendor FAILURE (E2E_CASSETTE_FAULTS), never an invented transcript. So the conversation is driven for real (acks, the
+ * VOICE NOTES AND PHOTOS (bd-q8wt5e.6.1, bd-kbo9h0.36). Child speech never lives in git. By default the notes are the
+ * SYNTHETIC sample children (fixtures/whatsapp/niete/media/child-test/sample: text-to-speech, no child's voice) and what a
+ * scorer would hear in them is hand-written (make-sample-child-cassettes.js, make-sample-child-marks.js), so the marks
+ * scenarios run: they check what the product does with marks, not how well a model marks. With
+ * CHILD_TEST_FIXTURES_DIR=none the notes and the strip photo are the older stand-in (a tone, a blank card:
+ * make-stand-in-fixtures.sh) and every scoring call for them is a scripted vendor FAILURE (E2E_CASSETTE_FAULTS). So the conversation is driven for real (acks, the
  * next step, the stored keys, the photo landing, done, the visit end) and a scenario whose Thens include the marks
  * records its conversation half and stays BLOCKED on MARKS — a FAIL in that half is still a FAIL.
  *
@@ -280,7 +282,10 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
   const assignSim = () => write('POST', 'leader_schools', { leader_user_id: me.id, school_ext_id: simExt, school_id: sim.id, school_name: sim.name, emis: sim.emis, source: 'niete_ict' });
   const unassignSim = () => write('DELETE', `leader_schools?school_ext_id=eq.${simExt}`);
 
-  const fixtures = env.CHILD_TEST_FIXTURES_DIR || '';
+  // The committed synthetic sample children (bd-kbo9h0.36) unless a run names other fixtures; "none" = the stand-in only.
+  const SAMPLE = path.resolve(__dirname, '..', '..', 'fixtures', 'whatsapp', 'niete', 'media', 'child-test', 'sample');
+  const fixturesEnv = env.CHILD_TEST_FIXTURES_DIR || process.env.CHILD_TEST_FIXTURES_DIR || '';
+  const fixtures = fixturesEnv === 'none' ? '' : (fixturesEnv || (fs.existsSync(SAMPLE) ? SAMPLE : ''));
   const media = (rel) => (fixtures && fs.existsSync(path.join(fixtures, rel)) ? path.join(fixtures, rel) : null);
   const childDirs = () => { try { return fs.readdirSync(path.join(fixtures, 'real')).filter((d) => !d.startsWith('.')).sort(); } catch (_) { return []; } };
   const KIDS = fixtures ? childDirs() : [];
