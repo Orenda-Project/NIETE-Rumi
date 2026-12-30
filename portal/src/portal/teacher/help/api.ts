@@ -37,6 +37,24 @@ export function loadHelp(lang: string): Promise<HelpData | null> {
   return read;
 }
 
+/**
+ * Queue #500 — the observer portal-walkthrough films (Dr Rifat Yasmeen's, FICO Primary and FICO M/H), played in the Observe "?"
+ * tray. `WALKTHROUGH_META` is what the row shows before she taps (length, size: the same files as the server's
+ * dashboard/lib/observe-walkthroughs.js); the signed link comes from GET /help/walkthrough/:band only when she opens one.
+ */
+export type WalkBand = '1-5' | '6-12';
+export const WALKTHROUGH_META: Record<WalkBand, { seconds: number; bytes: number }> = {
+  '1-5': { seconds: 517, bytes: 6009014 },
+  '6-12': { seconds: 549, bytes: 6277656 },
+};
+
+/** A film's signed link (good for an hour); null when the server could not give one. Never throws. */
+export function loadWalkthrough(band: WalkBand): Promise<string | null> {
+  return api.get(`/help/walkthrough/${band}`)
+    .then(({ data }) => (data && data.success === true && typeof data.url === 'string' && /^https:\/\//.test(data.url) ? (data.url as string) : null))
+    .catch(() => null);
+}
+
 /** She opened a help tray: every "?" stops at once; the server is told once per page life. */
 export function markHelpSeen(): void {
   if (!seenHere) {
