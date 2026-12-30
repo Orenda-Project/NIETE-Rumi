@@ -233,6 +233,6 @@ describe("bd-zjj69d: the switch can no longer put a teacher on V3 (operator, 11 
   test('an ok v6 read is the report, as before', async () => {
     const { data } = await run('v6');
     expect(data.framework).toBe('fico17_v6');
-    expect(data.v3_fico).toBeDefined();
+    expect(data.v3_fico).toBeUndefined(); // V3 is not run any more (bd-ss99is-v3-removed.test.js)
   });
 });

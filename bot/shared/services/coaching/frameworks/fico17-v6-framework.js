@@ -518,6 +518,18 @@ function buildDc11AnalysisPrompt(transcript, metadata = {}) {
     .replace('Score Part 1 and report Part 2 for this lesson.', 'Score each indicator for this lesson.');
 }
 
+/**
+ * The lesson topic a v6 read may carry (a plain string, up to TOPIC_MAX characters), or null. Never throws and never
+ * makes a read invalid: a missing, empty or non-text topic is simply blank.
+ */
+const TOPIC_MAX = 80;
+function topicOf(raw) {
+  if (typeof raw !== 'string') return null;
+  const t = raw.replace(/\s+/g, ' ').trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
+  if (!t) return null;
+  return t.length > TOPIC_MAX ? `${t.slice(0, TOPIC_MAX - 1).trim()}…` : t;
+}
+
 function validateDc11(analysis, transcript) {
   const a = analysis || {};
   const errors = [];
@@ -586,6 +598,8 @@ module.exports = {
   getPerformanceBand,
   getScoringConstants,
   validate,
+  topicOf,
+  TOPIC_MAX,
   countD2,
   lines,
   EVIDENCE_CODES,

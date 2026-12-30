@@ -124,7 +124,7 @@ describe('DC rubric switch on the self-recording pipeline (bd-zjj69d: the switch
     expect(on.framework).toBe('fico17_v6');
     expect(on.shadow.fico17_v6.status).toBe('ok');
     expect(on.shadow.fico17_v6.mode).toBe('v6');
-    expect(on.v3_fico).toBeDefined();
+    expect(on.v3_fico).toBeUndefined(); // V3 is not run beside v6 any more
     // the v6 call never carries the classroom photos
     expect(v6Calls()[0][1].photo).toBeUndefined();
   });
