@@ -748,8 +748,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then I get the results with no "Check answers" button
     And every part of every child is stored as checked, marked "not reviewed by the coach"
 
-  @e2e @wip @draft @config-gated @P2 @CT94
+  @e2e @config-gated @P2 @CT94
   Scenario: More than 15 doubtful answers — the 15 least certain are asked
+    # Verified on mock (2026-12-30, run 20261230-1906-child-test-s18, commit 826a270) — promoted by promote-auto
     Given 18 answers across the visit are under their bar
     When the review arrives
     Then the form has 15 items, in the order the children were tested
