@@ -115,6 +115,44 @@ const scenarios = [
     }
     return seen;
   } },
+  { id: 'UM07', title: 'The admin adds a school, deactivates it and makes it active again', run: async (page, ctx) => {
+    await admin(page, ctx);
+    const name = 'Testwala Weblane School';
+    const row = () => one(ctx, "select count(*) || '|' || bool_and(is_active) from schools where name = '" + name + "'");
+    await page.goto(ctx.baseUrl + '/portal/admin/schools/new', { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('school-name').fill(name);
+    await page.getByRole('button', { name: /Sector or district/ }).click();
+    await page.getByRole('dialog').getByRole('button').filter({ hasText: /[A-Za-z]/ }).first().click();
+    await page.getByTestId('school-save').click();
+    await says(page, 'School added');
+    const added = await row();
+    expect(added === '1|true', 'after adding: ' + added);
+    await page.getByRole('button', { name: 'Deactivate school' }).click();
+    await page.getByRole('button', { name: 'Yes, deactivate' }).click();
+    await page.getByRole('button', { name: 'Make active again' }).waitFor({ state: 'visible', timeout: 20000 });
+    const off = await row();
+    expect(off === '1|false', 'after deactivating: ' + off);
+    const offered = await (await page.request.get(ctx.baseUrl + '/api/portal/user-admin/schools?status=active&page=1&q=' + encodeURIComponent(name))).json();
+    expect(offered.total === 0, 'an inactive school is still offered');
+    await page.getByRole('button', { name: 'Make active again' }).click();
+    await page.getByRole('button', { name: 'Deactivate school' }).waitFor({ state: 'visible', timeout: 20000 });
+    const on = await row();
+    expect(on === '1|true', 'after reactivating: ' + on);
+    return { data: 'checked' };
+  } },
+  { id: 'UM08', title: 'In Urdu the page turns right-to-left and an English school name keeps its own order', run: async (page, ctx) => {
+    await admin(page, ctx);
+    const [school] = await schools(ctx);
+    const id = await one(ctx, "select id from users where school_id = '" + school.id + "' and role = 'teacher' and deleted_at is null limit 1");
+    await page.getByRole('button', { name: 'اردو' }).click();
+    await says(page, 'صارفین کا انتظام');
+    expect(await page.locator('div[dir="rtl"][lang="ur"]').count() > 0, 'the page did not turn right-to-left');
+    await page.goto(ctx.baseUrl + HOME + '/' + id, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'اسکول سے ہٹائیں' }).click();
+    const text = await page.getByRole('dialog').innerText();
+    expect(text.includes('\u2066' + school.name + '\u2069'), 'the school name is not one unbroken run in the question');
+    return { rtl: true };
+  } },
 ];
 
 module.exports = { feature: 'user-management', spec: 'tests/features/web/user-management.feature', scenarios };

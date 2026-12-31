@@ -51,3 +51,18 @@ Feature: User management (the Admin role)
     When a demo teacher, then a demo coach, signs in and opens /portal/admin/users
     Then each one settles on a page of their own, not on User management
     And the server answers the list of users with 403
+
+  @UM07 @data
+  Scenario: The admin adds a school, deactivates it and makes it active again
+    When the admin adds a school with a new name and a sector
+    Then the page says "School added" and the school is saved once, active
+    When the admin taps Deactivate school and confirms
+    Then the school is kept, marked inactive, and is not offered when adding a user
+    When the admin taps Make active again
+    Then the school is active
+
+  @UM08
+  Scenario: In Urdu the page turns right-to-left and an English school name keeps its own order
+    When the admin switches the language to Urdu
+    Then the page is right-to-left and titled "صارفین کا انتظام"
+    And removing a person at a school asks with that school's name unbroken inside the Urdu sentence
