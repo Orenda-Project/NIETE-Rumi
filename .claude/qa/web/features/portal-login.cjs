@@ -347,6 +347,31 @@ const scenarios = [
     expect(me.status() === 401 || me.status() === 403, 'someone is signed in after the expired link (GET /api/portal/me ' + me.status() + ')');
     return { landed, expired: { title, button: Boolean(href), me: me.status() } };
   } },
+  { id: 'PL21', title: 'An Admin signs in on the account-name page; a wrong password there reads the same as an unknown name', run: async (page, ctx) => {
+    const NAME = 'login-admin';
+    await setSetting(ctx, 'portal_user_management', 'true');
+    // the run's own account, on the run's own database; its password hash is copied from the demo teacher's
+    await ctx.sql("insert into users (phone_number, name, role, portal_activated, portal_password_hash, preferred_language) "
+      + "select 'admin:" + NAME + "', 'Login Testwala', 'admin', true, portal_password_hash, 'en' from users where phone_number = '92" + TEACHER.slice(1)
+      + "' and not exists (select 1 from users where phone_number = 'admin:" + NAME + "')");
+    await page.goto(ctx.baseUrl + '/portal/analytics/login', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#accountName', { state: 'visible', timeout: 20000 });
+    await page.fill('#accountName', NAME);
+    await page.fill('#password', 'not-the-password');
+    await page.click('button[type="submit"]');
+    const alert = page.getByRole('alert');
+    await alert.waitFor({ state: 'visible', timeout: 15000 }).catch(() => { throw new Error('no message after a wrong password'); });
+    const msg = (await alert.innerText()).trim();
+    expect(msg === "Couldn't log in", 'message was "' + msg + '"');
+    const refused = new URL(page.url()).pathname;
+    expect(refused === '/portal/analytics/login', 'left the account-name sign-in for ' + refused);
+    const me = (await page.request.get(ctx.baseUrl + '/api/portal/me')).status();
+    expect(me === 401 || me === 403, 'signed in after a wrong password (GET /api/portal/me ' + me + ')');
+    await page.fill('#password', PASSWORD);
+    await page.click('button[type="submit"]');
+    await settledPath(page, '/portal/analytics/login');
+    return { message: msg, landed: await landsOn(page, '/portal/admin/users') };
+  } },
 ];
 
 module.exports = { feature: 'portal-login', spec: 'tests/features/web/portal-login.feature', scenarios };

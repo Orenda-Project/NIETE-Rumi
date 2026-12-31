@@ -171,6 +171,7 @@ const CoachLibraryProvider = page(() => import("./portal/coach/training/LibraryP
 const CoachLibraryModule = page(() => import("./portal/coach/training/LibraryPages").then((m) => ({ default: m.LibraryModulePage })));
 const CoachLibraryPreview = page(() => import("./portal/coach/training/LibraryPages").then((m) => ({ default: m.LibraryPreview })));
 // bd-60117 — a principal's school-level Analytics tab.
+const UserManagement = page(() => import("./portal/admin/UserManagement"));
 const SchoolAnalytics = page(() => import("./portal/pages/SchoolAnalytics"));
 // bd-60121 — every observed lesson, its own page.
 const SchoolLessons = page(() => import("./portal/pages/SchoolLessons"));
@@ -424,6 +425,9 @@ const App = () => {
             {/* PUBLIC, like /portal/login: the analytics accounts' own sign-in (name + password). lib/homeRoute keeps
                 the guard off it, and the API client's 401 handler leaves it in place. */}
             <Route path="/portal/analytics/login" element={<AnalyticsLogin />} />
+
+            {/* The Admin role's one feature. lib/homeRoute keeps admins in it and everyone else out; the API checks again. */}
+            <Route path="/portal/admin/*" element={<UserManagement />} />
 
             <Route path="/portal/fln/*" element={<FlnRoutes />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

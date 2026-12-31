@@ -248,13 +248,13 @@ describe('POST /login with an account name — every refusal is the wrong-passwo
     expect(session.portalUserId).toBeUndefined();
   });
 
-  it('a teacher cannot be reached by a name: only analytics:<name> is ever looked up', async () => {
+  it('a teacher cannot be reached by a name: only analytics:<name> and admin:<name> are ever looked up', async () => {
     // A teacher named "ayesha" on the list still has a phone, not analytics:ayesha — nothing to find.
     tableStates = { users: { rows: [{ ...TEACHER, name: 'ayesha' }] }, app_settings: listed(['u-teacher']) };
     const { statusCode, session } = await login('ayesha', 'secret123');
     expect(statusCode).toBe(401);
     expect(session.portalUserId).toBeUndefined();
-    for (const l of lookups.filter((x) => x.table === 'users')) expect(l.filters.phone_number).toBe('analytics:ayesha');
+    for (const l of lookups.filter((x) => x.table === 'users')) expect(['analytics:ayesha', 'admin:ayesha']).toContain(l.filters.phone_number);
   });
 
   it('a refusal is visible in telemetry without the name or the password', async () => {
@@ -322,5 +322,31 @@ describe('password reset never treats a name as a phone', () => {
     expect(statusCode).toBe(200);
     expect(resetService.verifyResetCode).toHaveBeenCalledWith('923001234567', '123456');
     expect(session.resetUserId).toBe('u-teacher');
+  });
+});
+
+describe('POST /login with an account name — an Admin (users.role admin, phone admin:<name>)', () => {
+  const ADMIN = { id: 'acct-admin', phone_number: 'admin:niete-admin', role: 'admin', portal_activated: true, portal_password_hash: 'hash:secret123', name: 'NIETE Admin' };
+
+  it('signs in as an admin, not as an analytics account', async () => {
+    tableStates = { users: { rows: [ACCOUNT, ADMIN] }, app_settings: listed([]) };
+    const { statusCode, payload, session } = await login('NIETE-Admin', 'secret123');
+    expect(statusCode).toBe(200);
+    expect(payload.user).toMatchObject({ role: 'admin', analyticsOnly: false });
+    expect(session.portalUserId).toBe('acct-admin');
+  });
+
+  it.each([
+    ['a wrong password', {}, 'not-it-1'],
+    ['a role that is no longer admin', { role: 'coach' }, 'secret123'],
+    ['a closed account', { deleted_at: '2026-01-01' }, 'secret123'],
+    ['an account with no password', { portal_password_hash: null }, 'secret123'],
+  ])('%s gets the wrong-password answer, after one compare', async (_n, over, password) => {
+    const wrong = await phoneWrongPassword();
+    tableStates = { users: { rows: [{ ...ADMIN, ...over }] }, app_settings: listed([]) };
+    const out = await login('niete-admin', password);
+    expect(out.statusCode).toBe(wrong.statusCode);
+    expect(out.payload).toEqual(wrong.payload);
+    expect(bcryptCompare).toHaveBeenCalledTimes(1);
   });
 });

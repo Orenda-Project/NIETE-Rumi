@@ -19,6 +19,8 @@ import { WHERE_COPY_ENTRY as COACH_WHERE_ENTRY } from '../coach/card/whereCopy';
 import { COPY_ENTRY as COACH_VISITS_ENTRY } from '../coach/visits/copy';
 // bd-fmf24g.64 — the four auth pages (login, forgot password, enter code, setup): signed-out, so outside teacher/.
 import { COPY_ENTRY as AUTH_ENTRY } from '../auth/copy';
+// User management, the Admin role's screens (admin/copy.ts).
+import { COPY_ENTRY as USER_ADMIN_ENTRY } from '../admin/copy';
 // bd-lbqlym.3 — the training video's quality picker (components/trainingVideoCopy.ts), shared by the four training pages.
 import { COPY_ENTRY as TRAINING_VIDEO_ENTRY } from '../components/trainingVideoCopy';
 // Queue #203 — a training part's no-sound flashcard deck (components/trainingFlashcardsCopy.ts), both part views.
@@ -59,6 +61,7 @@ export const COPY_MODULES: readonly CopyEntry[] = [
   COACH_WHERE_ENTRY,
   COACH_VISITS_ENTRY,
   AUTH_ENTRY,
+  USER_ADMIN_ENTRY,
   TRAINING_VIDEO_ENTRY,
   TRAINING_FLASHCARDS_ENTRY,
   ...Object.keys(found).sort().flatMap((k) => [found[k].COPY_ENTRY, ...(found[k].COPY_ENTRIES ?? [])])
