@@ -1,0 +1,2 @@
+{"ts":"2026-12-31T09:18:26Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-login,portal-smoke spec_sync=true","sha":"95af6e1d903a","branch":"fatima/admin-user-management","user":"Fatima"}
+{"ts":"2026-12-31T09:18:30Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=portal-login,portal-smoke spec_sync=true","sha":"95af6e1d903a","branch":"fatima/admin-user-management","user":"Fatima"}
