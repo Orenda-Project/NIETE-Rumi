@@ -717,7 +717,7 @@ web:
       portal/src/portal/auth/**: [PL01, PL02, PL03, PL04, PL05, PL06, PL07, PL08, PL09, PL10]
       portal/src/portal/pages/PortalPasswordReset*.tsx: [PL07]
       portal/src/portal/lib/phone.ts: [PL04, PL05]
-      portal/src/portal/lib/homeRoute.ts: [PL01, PL02, PL08, PL09, PL10]
+      portal/src/portal/lib/homeRoute.ts: [PL01, PL02, PL08, PL09, PL10, PL21]
       portal/src/portal/lib/leaderRole.ts: [PL02, PL09]
       portal/src/portal/pages/PortalDashboard.tsx: [PL01, PL08, PL09]
       portal/src/portal/pages/LeaderHome.tsx: [PL02, PL09]

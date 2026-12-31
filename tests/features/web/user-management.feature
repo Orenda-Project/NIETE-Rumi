@@ -73,3 +73,9 @@ Feature: User management (the Admin role)
     When the admin edits the first one's number to the second one's and saves
     Then the page says the number is already used by another account
     And both teachers keep their own number, name, role and school
+
+  @UM10 @data
+  Scenario: A number that is not a full mobile number is named, and nobody is added
+    When the admin adds a teacher with a number that is too short
+    Then the page says "That is not a mobile number. It starts with 03 and has 11 digits."
+    And no account is made

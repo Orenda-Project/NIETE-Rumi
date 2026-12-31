@@ -171,6 +171,15 @@ const scenarios = [
     expect(after.join() === before.join(), 'was ' + before.join() + ', now ' + after.join());
     return { data: 'checked' };
   } },
+  { id: 'UM10', title: 'A number that is not a full mobile number is named, and nobody is added', run: async (page, ctx) => {
+    await admin(page, ctx);
+    const [school] = await schools(ctx);
+    await fillNew(page, ctx, { role: 'Teacher', phone: ['0300', '975'].join(''), name: 'Hina Testwala', school, level: 'Primary' });
+    await says(page, 'That is not a mobile number. It starts with 03 and has 11 digits.');
+    const made = await one(ctx, "select count(*) from users where name = 'Hina Testwala'");
+    expect(made === '0', made + ' account(s) made');
+    return { data: 'checked' };
+  } },
 ];
 
 module.exports = { feature: 'user-management', spec: 'tests/features/web/user-management.feature', scenarios };
