@@ -1,0 +1,2 @@
+{"ts":"2026-12-31T10:14:18Z","hook":"post-commit","event":"armed","switch":"","detail":"features=user-management spec_sync=true","sha":"c1069d5c9f8a","branch":"fatima/admin-user-management","user":"Fatima"}
+{"ts":"2026-12-31T10:16:03Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=user-management spec_sync=true","sha":"c1069d5c9f8a","branch":"fatima/admin-user-management","user":"Fatima"}
