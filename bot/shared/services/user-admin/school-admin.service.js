@@ -68,27 +68,28 @@ const editSchool = ({ actorUserId, schoolId, changes: c = {} }) => asAdmin(actor
     patch.emis = v.emis;
   }
   if (!Object.keys(patch).length) return { ok: true, schoolId: school.id, changed: [] };
-  const out = await write(db().from('schools').update(patch).eq('id', school.id));
+  const out = await write(db().from('schools').update({ ...patch }).eq('id', school.id));
   if (!out.ok) return out;
   // The coach's school list shows its own copy of the name.
   if (patch.name) await rows(db().from('leader_schools').update({ school_name: patch.name }).eq('school_id', school.id).select('id'));
   return { ...out, changed: Object.keys(patch) };
 });
 
-async function countAt(table, schoolId, live) {
-  let q = db().from(table).select('id', { count: 'exact', head: true }).eq('school_id', schoolId);
-  if (live) q = q.is('deleted_at', null);
+const counted = async (q) => {
   const { count, error } = await q;
   if (error) throw new Error(error.message);
   return count || 0;
-}
+};
+const HEAD = { count: 'exact', head: true };
+const peopleAt = (id) => counted(db().from('users').select('id', HEAD).eq('school_id', id).is('deleted_at', null));
+const coachesAt = (id) => counted(db().from('leader_schools').select('id', HEAD).eq('school_id', id));
 
 const setSchoolActive = ({ actorUserId, schoolId, active }) => asAdmin(actorUserId, async () => {
   const school = await loadSchool(schoolId);
   if (!school) return no('school_not_found');
   if (school.merged_into_id) return no('school_merged');
   if (!active) {
-    const [people, coaches] = await Promise.all([countAt('users', school.id, true), countAt('leader_schools', school.id)]);
+    const [people, coaches] = await Promise.all([peopleAt(school.id), coachesAt(school.id)]);
     if (people || coaches) return no('has_people', { people, coaches });
   }
   return write(db().from('schools').update({ is_active: active === true }).eq('id', school.id));

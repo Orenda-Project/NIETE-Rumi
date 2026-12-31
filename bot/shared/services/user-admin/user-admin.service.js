@@ -11,6 +11,7 @@ const { removeSchoolForCoach, ROW_SOURCE } = require('../observe/observe-school-
 const { homePatch } = require('../observer-home');
 const { teacherLevelOf } = require('../../utils/teacher-level');
 const { logToFile } = require('../../utils/logger');
+const { tk } = require('../quiz/web-quiz-kid');
 const {
   USER_COLS, db, no, rows, one, asAdmin, offLimits, emisOf, loadSchool, openSchools, holdings, writeAudit, auditRow, portFor,
 } = require('./admin-db');
@@ -90,7 +91,7 @@ async function saveLevels(actorUserId, user, bands) {
   const { applyBandSelection } = require('../training/band-selection.service');
   const res = await applyBandSelection(user.id, bands).catch((e) => ({ ok: false, error: e.message }));
   if (!res || !res.ok) {
-    logToFile('user admin: level not saved', { userId: user.id, reason: (res && (res.reason || res.error)) || null }, 'warn');
+    logToFile('user admin: level not saved', { tk: tk(user.id), reason: (res && (res.reason || res.error)) || null }, 'warn');
     return false;
   }
   await writeAudit([auditRow(actorUserId, user, 'edit_level', { detail: { to: bands } })]);
