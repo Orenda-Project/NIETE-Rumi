@@ -1,1 +1,2 @@
 {"ts":"2026-12-31T11:11:20Z","hook":"post-commit","event":"armed","switch":"","detail":"features=user-management spec_sync=true","sha":"e337429f7918","branch":"fatima/admin-user-management","user":"Fatima"}
+{"ts":"2026-12-31T11:27:04Z","hook":"e2e-autorun","event":"declared","switch":"","detail":"user-management=none-needed (refactor: the same two counts, one function per table, and a keyed reference in one log line; no screen or answer changes)","sha":"e337429f7918","branch":"fatima/admin-user-management","user":"Fatima"}
