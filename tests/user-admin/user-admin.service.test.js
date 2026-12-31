@@ -6,7 +6,7 @@
 const { createMemorySupabase } = require('../fixtures/memory-supabase');
 
 const ADMIN = 'u-admin';
-const P = { teacher: '923001110001', principal: '923001110002', coach: '923001110003', admin: '923001110004', shell: '923001110005', fresh: '923001110099' };
+const P = { teacher: '923001110001', principal: '923001110002', coach: '923001110003', admin: '923001110004', shell: '923001110005', dash: '923001110006', other: '923001110007', fresh: '923001110099' };
 
 let db;
 let Users;
@@ -31,6 +31,9 @@ beforeEach(() => {
       row('u-principal', P.principal, 'principal', 's-a'),
       row('u-coach', P.coach, 'coach', null),
       row('u-shell', P.shell, 'unregistered', null),
+      row('u-dash', P.dash, 'unregistered', null),
+      row('u-dash-name', 'analytics:fde', 'unregistered', null),
+      row('u-other', P.other, 'teacher', 's-noemis'),
     ],
     schools: [
       { id: 's-a', name: 'School A', emis: '101', region: 'Tarnol', district: null, is_active: true, is_probable_test: false },
@@ -44,6 +47,7 @@ beforeEach(() => {
     observation_schedules: [{ id: 'v1', leader_user_id: 'u-coach', teacher_ext_id: P.teacher, school_ext_id: 'niete:101', status: 'upcoming' }],
     training_certificates: [], training_assessment_attempts: [], teacher_training_progress: [], coaching_sessions: [],
     region_features: [{ region: 'tarnol', display_name: 'Tarnol', organization: 'niete', is_active: true }],
+    app_settings: [{ key: 'portal_analytics_only', value: ['u-dash'] }],
   }, { unique: { users: ['phone_number'] } });
   jest.doMock('../../bot/shared/config/supabase', () => db);
   jest.doMock('../../bot/shared/utils/logger', () => ({ logToFile: jest.fn() }));
@@ -172,6 +176,13 @@ describe('edit', () => {
     expect(JSON.stringify(db.tables.users)).toBe(before);
   });
 
+  test.each([['role', { school_id: null }], ['school', { role: null }]])("a working account's number is taken on its %s alone: a typing slip never closes an account", async (_n, over) => {
+    Object.assign(user('u-other'), over);
+    const before = JSON.stringify(db.tables.users);
+    expect(await edit('u-teacher', { phone: P.other })).toMatchObject({ ok: false, reason: 'taken' });
+    expect(JSON.stringify(db.tables.users)).toBe(before);
+  });
+
   test('teacher to principal', async () => {
     await edit('u-teacher', { role: 'principal' });
     expect(user('u-teacher')).toMatchObject({ role: 'principal', school_id: 's-a' });
@@ -205,6 +216,22 @@ describe('edit', () => {
   test('an admin account cannot be edited here', async () => {
     expect(await edit(ADMIN, { role: 'teacher', schoolIds: ['s-a'] })).toMatchObject({ ok: false, reason: 'not_found' });
   });
+});
+
+test('dashboard (analytics) accounts are out of reach: by number, by id, or as the number to move to', async () => {
+  const before = JSON.stringify(db.tables);
+  expect(await add({ role: 'teacher', phone: P.dash, name: 'X Y', schoolIds: ['s-a'] })).toMatchObject({ ok: false, reason: 'is_admin' });
+  expect(await edit('u-dash', { phone: P.fresh })).toMatchObject({ ok: false, reason: 'not_found' });
+  expect(await edit('u-dash-name', { phone: P.fresh })).toMatchObject({ ok: false, reason: 'not_found' });
+  expect(await Users.removeUser({ actorUserId: ADMIN, userId: 'u-dash' })).toMatchObject({ ok: false, reason: 'not_found' });
+  expect(await edit('u-teacher', { phone: P.dash })).toMatchObject({ ok: false, reason: 'taken' });
+  expect(JSON.stringify(db.tables)).toBe(before);
+});
+
+test('someone already at the school without a name or a role gets both', async () => {
+  Object.assign(user('u-shell'), { name: null, school_id: 's-a' });
+  await add({ role: 'teacher', phone: P.shell, name: 'Hina Noor', schoolIds: ['s-a'] });
+  expect(user('u-shell')).toMatchObject({ name: 'Hina Noor', role: 'teacher', school_id: 's-a' });
 });
 
 describe('remove', () => {

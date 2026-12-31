@@ -153,6 +153,23 @@ const scenarios = [
     expect(text.includes('\u2066' + school.name + '\u2069'), 'the school name is not one unbroken run in the question');
     return { rtl: true };
   } },
+  { id: 'UM09', title: 'Changing a number to one another working teacher holds is refused, and neither account changes', run: async (page, ctx) => {
+    await admin(page, ctx);
+    const [school] = await schools(ctx);
+    const [a, b] = [local('973'), local('974')];
+    for (const [phone, name] of [[a, 'Amna Testwala'], [b, 'Sana Testwala']]) {
+      await ctx.sql("insert into users (phone_number, name, role, school_id) values ('" + stored(phone) + "', '" + name + "', 'teacher', '" + school.id + "')");
+    }
+    const before = [await personRow(ctx, a), await personRow(ctx, b)];
+    const id = await one(ctx, "select id from users where phone_number = '" + stored(a) + "'");
+    await page.goto(ctx.baseUrl + HOME + '/' + id, { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('user-phone').fill(b);
+    await page.getByTestId('user-save').click();
+    await says(page, /already used by another account/);
+    const after = [await personRow(ctx, a), await personRow(ctx, b)];
+    expect(after.join() === before.join(), 'was ' + before.join() + ', now ' + after.join());
+    return { data: 'checked' };
+  } },
 ];
 
 module.exports = { feature: 'user-management', spec: 'tests/features/web/user-management.feature', scenarios };

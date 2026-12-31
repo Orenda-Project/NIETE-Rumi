@@ -3,7 +3,7 @@ const { createMemorySupabase } = require('../fixtures/memory-supabase');
 const { run } = require('../../scripts/create-admin-user');
 
 const hash = async (p) => `hash:${p}`;
-const make = (users = []) => createMemorySupabase({ users }, { unique: { users: ['phone_number'] } });
+const make = (users = [], listed = []) => createMemorySupabase({ users, app_settings: [{ key: 'portal_analytics_only', value: listed }] }, { unique: { users: ['phone_number'] } });
 const PHONE = '923001110009';
 
 test('an account name makes an admin the login accepts; the password is only returned', async () => {
@@ -33,6 +33,17 @@ test.each([
 test("an analytics account's name is refused", async () => {
   const db = make([{ id: 'u', phone_number: 'analytics:fde', role: 'unregistered' }]);
   await expect(run({ supabase: db, hash, account: 'fde', display: 'A', commit: true })).rejects.toThrow('analytics');
+});
+
+test('an analytics account that signs in by phone is refused', async () => {
+  const db = make([{ id: 'u', phone_number: PHONE, role: 'unregistered', school_id: null, deleted_at: null }], ['u']);
+  await expect(run({ supabase: db, hash, phone: PHONE, display: 'A', commit: true })).rejects.toThrow('analytics');
+});
+
+test("an analytics account cannot be made with an admin's name", async () => {
+  const db = make([{ id: 'u', phone_number: 'admin:one', role: 'admin' }]);
+  await expect(require('../../scripts/create-analytics-user').run({ supabase: db, account: 'one', name: 'One', commit: false, log: () => {} }))
+    .rejects.toThrow('REFUSED: an admin');
 });
 
 test('a password reset changes the password only, and only for an admin', async () => {

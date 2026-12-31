@@ -32,7 +32,7 @@ or `bot/shared/services/observe/` is modified.
 | Number belongs to a teacher or principal | Shown with their school, then moved; never duplicated |
 | Number belongs to a coach, adding a teacher | Refused: change the role from Edit |
 | Number belongs to an admin or a closed account | Refused |
-| New number on Edit already has history, or is a coach, principal or admin | Refused, never merged |
+| New number on Edit belongs to anyone with a role, a school or history, or to a dashboard (analytics) account | Refused, never merged: a mistyped number must not close a working account |
 | Teacher becomes a coach | Leaves the school, open visits cancelled, takes the chosen schools |
 | Coach becomes a teacher or principal | Leaves all coach schools, takes the one chosen school |
 | Remove | Off the school(s); account and history stay |

@@ -64,6 +64,13 @@ describe('users', () => {
     expect(await screen.findByText('Sara Testwala')).toBeInTheDocument();
   });
 
+  it('says so while User management is switched off (the server answers 404)', async () => {
+    http.get.mockRejectedValue(Object.assign(new Error('404'), { response: { status: 404 } }));
+    open('users');
+    expect(await screen.findByText('User management is not switched on yet.')).toBeInTheDocument();
+    expect(screen.queryByText('Could not load')).toBeNull();
+  });
+
   const fill = async () => {
     await userEvent.click(await screen.findByRole('radio', { name: 'Teacher' }));
     await userEvent.type(screen.getByLabelText('Phone number'), '03001110001');

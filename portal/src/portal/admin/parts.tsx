@@ -40,7 +40,7 @@ export function useSettled(value: string, ms = 300): string {
 /** A list read page by page. A new `key` starts again; an answer for an older key is dropped. */
 export function usePages<T>(load: (page: number) => Promise<{ items: T[]; total: number }>, key: string) {
   const [state, setState] = useState<{ key: string; items: T[]; total: number; page: number } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<false | 'error' | 'off'>(false);
   const [busy, setBusy] = useState(false);
   const latest = useRef(key);
   latest.current = key;
@@ -51,7 +51,12 @@ export function usePages<T>(load: (page: number) => Promise<{ items: T[]; total:
       if (latest.current !== key) return;
       setState((s) => ({ key, items: page > 1 && s ? [...s.items, ...r.items] : r.items, total: r.total, page }));
       setBusy(false);
-    }).catch(() => { if (latest.current === key) { setFailed(true); setBusy(false); } });
+    }).catch((e) => {
+      if (latest.current !== key) return;
+      // The lists answer 404 only while the switch is off.
+      setFailed((e as { response?: { status?: number } })?.response?.status === 404 ? 'off' : 'error');
+      setBusy(false);
+    });
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => read(1), [key]);
@@ -62,6 +67,7 @@ export function usePages<T>(load: (page: number) => Promise<{ items: T[]; total:
 /** The list's states: grey blocks, could not load, nothing found, the rows, Show more. */
 export function PagedList<T>({ pages, children }: { pages: ReturnType<typeof usePages<T>>; children: (items: T[]) => ReactNode }) {
   const c = useCopy(USER_ADMIN);
+  if (pages.failed === 'off') return <Note tone="error">{c.off}</Note>;
   if (!pages.items) return pages.failed ? <Failed onRetry={pages.retry} message={c.loadFailed} retryLabel={c.retry} /> : <Loading />;
   if (!pages.items.length) return <p className="m-0 px-1 py-6 text-center text-[16px] text-[#6b7280]">{c.none}</p>;
   return (

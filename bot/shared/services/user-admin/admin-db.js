@@ -30,6 +30,16 @@ async function asAdmin(actorUserId, fn) {
   return runAsActor(actorUserId, fn);
 }
 
+/**
+ * Accounts User management never touches: admins, name-only accounts and the dashboard (analytics) accounts listed in
+ * app_settings.portal_analytics_only, which otherwise look like empty accounts. An unreadable list throws: nothing is written.
+ */
+async function offLimits(user) {
+  if (user.role === 'admin' || !/^\d+$/.test(user.phone_number || '')) return true;
+  const row = await one(db().from('app_settings').select('value').eq('key', 'portal_analytics_only'));
+  return !!row && JSON.stringify(row.value || '').includes(user.id);
+}
+
 const emisOf = (s) => (s.emis == null ? '' : String(s.emis).trim()) || null;
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
 
@@ -122,4 +132,4 @@ function portFor(school, role) {
   };
 }
 
-module.exports = { VIA, USER_COLS, db, no, rows, one, asAdmin, emisOf, loadSchool, openSchools, holdings, writeAudit, auditRow, portFor };
+module.exports = { VIA, USER_COLS, db, no, rows, one, asAdmin, offLimits, emisOf, loadSchool, openSchools, holdings, writeAudit, auditRow, portFor };

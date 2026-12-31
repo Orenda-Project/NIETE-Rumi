@@ -50,6 +50,8 @@ async function run({ supabase, hash, account, phone, display, resetPassword = fa
     if (existing && (existing.deleted_at || existing.school_id || ['teacher', 'principal', 'coach'].includes(existing.role))) {
       throw new Error(`REFUSED: this phone belongs to a ${existing.deleted_at ? 'closed account' : existing.role || 'person at a school'}; use --name instead`);
     }
+    const listed = existing && await read(supabase.from('app_settings').select('value').eq('key', 'portal_analytics_only').maybeSingle(), 'analytics list');
+    if (listed && JSON.stringify(listed.value || '').includes(existing.id)) throw new Error('REFUSED: this phone belongs to an analytics account; use --name instead');
     // One name must mean one account: the login tries the analytics account first.
     if (account && await find(storedPhoneFor(signInAs))) throw new Error('REFUSED: an analytics account already signs in with that name');
   }

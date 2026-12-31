@@ -12,7 +12,7 @@ const { homePatch } = require('../observer-home');
 const { teacherLevelOf } = require('../../utils/teacher-level');
 const { logToFile } = require('../../utils/logger');
 const {
-  USER_COLS, db, no, rows, one, asAdmin, emisOf, loadSchool, openSchools, holdings, writeAudit, auditRow, portFor,
+  USER_COLS, db, no, rows, one, asAdmin, offLimits, emisOf, loadSchool, openSchools, holdings, writeAudit, auditRow, portFor,
 } = require('./admin-db');
 
 const ROLES = Object.freeze(['teacher', 'principal', 'coach']);
@@ -59,8 +59,9 @@ async function dropSchools(actorUserId, coach, list) {
     // eslint-disable-next-line no-await-in-loop
     const out = await removeSchoolForCoach(coach.id, h.school_ext_id);
     if (!out.ok) throw new Error('coach school not removed');
+    // eslint-disable-next-line no-await-in-loop
+    await writeAudit([coachAudit(actorUserId, coach, 'remove', h.school_ext_id)]);
   }
-  if (list.length) await writeAudit(list.map((h) => coachAudit(actorUserId, coach, 'remove', h.school_ext_id)));
 }
 
 const cancelVisits = (col, value) => rows(db().from('observation_schedules')
@@ -119,8 +120,8 @@ async function planUser({ role, phone: raw, schoolIds }) {
   const bad = badSchoolCount(role, ids);
   if (bad) return bad;
   const user = await one(db().from('users').select(USER_COLS).eq('phone_number', phone));
-  if (user && user.role === 'admin') return no('is_admin');
   if (user && user.deleted_at) return no('account_closed');
+  if (user && await offLimits(user)) return no('is_admin');
   if (user && user.role === 'coach' && role !== 'coach') return no('is_coach', { person: { name: user.name } });
   const open = await openSchools(ids);
   if (!open.ok) return open;
@@ -167,6 +168,7 @@ async function addToSchool(actorUserId, plan, name) {
   await TA.commitAdd({ actorLeaderUserId: actorUserId, schoolExtId: school.key, rawPhone: plan.phone, name }, { db: portFor(school, plan.role) });
   const saved = await one(db().from('users').select(USER_COLS).eq('phone_number', plan.phone));
   if (!saved || saved.school_id !== school.id) throw new Error('user not placed');
+  if (plan.needsName && !cleanName(saved.name)) await updateUser(saved.id, { name });
   // The writer makes an account with no role a teacher; the admin may have said principal.
   if (saved.role !== plan.role) await changeRole(actorUserId, saved, plan.role);
   return saved.id;
@@ -196,14 +198,17 @@ const addUser = ({ actorUserId, name: rawName, levels, ...args }) => asAdmin(act
 
 // ── edit ───────────────────────────────────────────────────────────────
 
-/** null = the number does not change; otherwise { phone } or the refusal. Only an empty account may be replaced. */
+/**
+ * null = the number does not change; otherwise { phone } or the refusal. Moving a number closes the account that held it,
+ * so only an empty one gives way: no role, no school, no history. A mistyped number must never close a working account.
+ */
 async function phonePlan(user, raw) {
   if (raw === undefined || String(raw).trim() === user.phone_number) return null;
   const phone = TA.normaliseTeacherPhone(raw);
   if (!phone) return no('invalid_phone');
   if (phone === user.phone_number) return null;
-  const holder = await one(db().from('users').select('id, role, deleted_at').eq('phone_number', phone));
-  if (holder && (holder.deleted_at || ['coach', 'principal', 'admin'].includes(holder.role))) return no('taken');
+  const holder = await one(db().from('users').select('id, role, school_id, phone_number, deleted_at').eq('phone_number', phone));
+  if (holder && (holder.deleted_at || roleOf(holder) || holder.school_id || await offLimits(holder))) return no('taken');
   if (TE.classifyTarget(await Commit.loadTargetWithHistory(phone)) === TE.CASE_TAKEN) return no('taken');
   return { phone };
 }
@@ -222,7 +227,7 @@ async function movePhone(actorUserId, user, toPhone) {
 
 const editUser = ({ actorUserId, userId, changes: c = {} }) => asAdmin(actorUserId, async () => {
   let user = await userById(userId);
-  if (!user || user.deleted_at || user.role === 'admin') return no('not_found');
+  if (!user || user.deleted_at || await offLimits(user)) return no('not_found');
 
   // Everything is checked before anything is written.
   if (c.role !== undefined && !ROLES.includes(c.role)) return no('invalid_role');
@@ -297,7 +302,7 @@ const editUser = ({ actorUserId, userId, changes: c = {} }) => asAdmin(actorUser
 
 const removeUser = ({ actorUserId, userId, reason }) => asAdmin(actorUserId, async () => {
   const user = await userById(userId);
-  if (!user || user.deleted_at || user.role === 'admin') return no('not_found');
+  if (!user || user.deleted_at || await offLimits(user)) return no('not_found');
   const why = cleanName(reason) || null;
   if (user.role === 'coach') {
     const list = await holdings(user.id);

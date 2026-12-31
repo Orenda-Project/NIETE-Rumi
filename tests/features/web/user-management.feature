@@ -66,3 +66,10 @@ Feature: User management (the Admin role)
     When the admin switches the language to Urdu
     Then the page is right-to-left and titled "صارفین کا انتظام"
     And removing a person at a school asks with that school's name unbroken inside the Urdu sentence
+
+  @UM09 @data
+  Scenario: Changing a number to one another working teacher holds is refused, and neither account changes
+    Given two teachers of the run's own at the first school
+    When the admin edits the first one's number to the second one's and saves
+    Then the page says the number is already used by another account
+    And both teachers keep their own number, name, role and school

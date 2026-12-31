@@ -1,6 +1,7 @@
 /**
  * User management's reads: people and schools across the whole portal. Only the admin routes call this
- * (routes/portal-user-admin.routes.js). Admins, closed accounts and accounts with no real number are never listed.
+ * (routes/portal-user-admin.routes.js). Admins, closed accounts, dashboard (analytics)
+ * accounts and accounts with no real number are never listed.
  */
 const { teacherLevelOf } = require('../../bot/shared/utils/teacher-level');
 
@@ -15,7 +16,8 @@ function phoneTail(q) {
   return d.length >= 4 ? d : '';
 }
 
-const PEOPLE = `u.deleted_at IS NULL AND u.role IS DISTINCT FROM 'admin' AND u.phone_number ~ '^[0-9]+$'`;
+const PEOPLE = `u.deleted_at IS NULL AND u.role IS DISTINCT FROM 'admin' AND u.phone_number ~ '^[0-9]+$'
+  AND NOT EXISTS (SELECT 1 FROM app_settings a WHERE a.key = 'portal_analytics_only' AND a.value::text LIKE '%' || u.id || '%')`;
 const COACH_SCHOOLS = `(SELECT json_agg(json_build_object('id', cs.id, 'name', cs.name, 'emis', cs.emis, 'region', cs.region, 'isActive', cs.is_active) ORDER BY cs.name)
   FROM leader_schools ls JOIN schools cs ON cs.id = ls.school_id WHERE ls.leader_user_id = u.id)`;
 const USER_ROW = `SELECT u.id, u.name, u.phone_number, u.role, u.teacher_level, u.teacher_level_updated_at,
