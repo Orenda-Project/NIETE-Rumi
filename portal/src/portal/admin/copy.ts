@@ -42,7 +42,6 @@ export const USER_ADMIN = bilingual({
   form: {
     role: 'Role',
     phone: 'Phone number',
-    phoneHint: '03001234567',
     name: 'Full name',
     school: 'School',
     schools: 'Schools',
@@ -107,7 +106,7 @@ export const USER_ADMIN = bilingual({
   },
   refusals: {
     failed: 'That did not go through. Try again.',
-    invalid_phone: 'That is not a mobile number. Type it like 03001234567.',
+    invalid_phone: 'That is not a mobile number. It starts with 03 and has 11 digits.',
     is_coach: 'This number belongs to a coach. Find them under Users and change the role there.',
     is_admin: 'This number belongs to an admin account.',
     account_closed: 'This number belongs to a closed account.',
@@ -168,7 +167,6 @@ export const USER_ADMIN = bilingual({
   form: {
     role: 'کردار',
     phone: 'فون نمبر',
-    phoneHint: '03001234567',
     name: 'پورا نام',
     school: 'اسکول',
     schools: 'اسکول',
@@ -233,7 +231,7 @@ export const USER_ADMIN = bilingual({
   },
   refusals: {
     failed: 'یہ مکمل نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
-    invalid_phone: 'یہ موبائل نمبر نہیں ہے۔ اسے 03001234567 کی طرح لکھیں۔',
+    invalid_phone: 'یہ موبائل نمبر نہیں ہے۔ یہ 03 سے شروع ہوتا ہے اور 11 ہندسوں کا ہوتا ہے۔',
     is_coach: 'یہ نمبر ایک کوچ کا ہے۔ انہیں صارفین میں ڈھونڈ کر کردار تبدیل کریں۔',
     is_admin: 'یہ نمبر ایک ایڈمن اکاؤنٹ کا ہے۔',
     account_closed: 'یہ نمبر ایک بند اکاؤنٹ کا ہے۔',
@@ -265,6 +263,5 @@ export type UserAdminCopy = typeof USER_ADMIN.en;
 export const COPY_ENTRY: CopyEntry = {
   screen: 'Admin · User management',
   module: USER_ADMIN,
-  same: ['form.phoneHint'],
   longOk: ['off', 'refusals', 'cooldown', 'duplicateEmis', 'hasPeople', 'confirm', 'users', 'school', 'form'],
 };
