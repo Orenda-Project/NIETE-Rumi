@@ -18,6 +18,8 @@
  */
 
 const ANALYTICS_PHONE_PREFIX = 'analytics:';
+/** An Admin (users.role 'admin', docs/features/user-management.md) may have an account name too, under its own prefix. */
+const ADMIN_PHONE_PREFIX = 'admin:';
 
 /**
  * Lower-case letter first, then lower-case letters, digits, hyphens and underscores: 3–40 characters in all. The
@@ -55,7 +57,14 @@ function storedPhoneFor(name) {
   return `${ANALYTICS_PHONE_PREFIX}${name}`;
 }
 
+/** users.phone_number for an Admin's account name. */
+function adminPhoneFor(name) {
+  return `${ADMIN_PHONE_PREFIX}${name}`;
+}
+
 module.exports = {
+  ADMIN_PHONE_PREFIX,
+  adminPhoneFor,
   ANALYTICS_PHONE_PREFIX,
   ACCOUNT_NAME_RE,
   MAX_NAME_DIGITS,
