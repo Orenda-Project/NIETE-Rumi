@@ -6,7 +6,7 @@ Feature: User management (the Admin role)
 
   Background:
     Given User management is switched on (app_settings portal_user_management)
-    And there is an admin account that signs in with a name
+    And there is an admin account that signs in with a name, reading in English
 
   @UM01
   Scenario: An admin signs in with an account name and gets User management, nothing else

@@ -16,6 +16,7 @@ async function admin(page, ctx, on = true) {
   await ctx.sql("insert into users (phone_number, name, role, portal_activated, portal_password_hash, preferred_language) "
     + "select 'admin:" + NAME + "', 'Web Testwala', 'admin', true, portal_password_hash, 'en' from users where phone_number = '" + stored(DEMO.teacher)
     + "' and not exists (select 1 from users where phone_number = 'admin:" + NAME + "')");
+  await ctx.sql("update users set preferred_language = 'en' where phone_number = 'admin:" + NAME + "'"); // UM08 leaves it in Urdu
   track(page);
   await page.goto(ctx.baseUrl + '/portal/analytics/login', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#accountName', { state: 'visible', timeout: 20000 });
