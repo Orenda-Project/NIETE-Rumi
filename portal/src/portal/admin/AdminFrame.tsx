@@ -29,7 +29,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
           <img src={nieteLogo} alt="NIETE" className="h-8 w-8 rounded object-contain" />
           <span className="min-w-0 flex-1 truncate text-[17px] font-semibold">{c.title}</span>
           <button type="button" onClick={toggle} disabled={status === 'saving'} className={BAR_BUTTON}>
-            <Languages className="h-5 w-5" aria-hidden="true" /><span>{c.switchLanguage}</span>
+            <Languages className="hidden h-5 w-5 sm:block" aria-hidden="true" /><span>{c.switchLanguage}</span>
           </button>
           <button type="button" onClick={logout} aria-label={c.logout} className={BAR_BUTTON}>
             <LogOut className="h-5 w-5 rtl:rotate-180" aria-hidden="true" /><span className="hidden sm:inline">{c.logout}</span>

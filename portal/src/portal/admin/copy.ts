@@ -1,6 +1,9 @@
 import { bilingual } from '../teacher/i18n';
 import type { CopyEntry } from '../teacher/copyRegistry';
 
+/** A name inside an Urdu sentence: one left-to-right island (LRI … PDI), so its words and commas keep their order. */
+const ltr = (name: string) => `\u2066${name}\u2069`;
+
 /** User management's words (the Admin role). Urdu is machine-drafted: needs a human read. */
 export const USER_ADMIN = bilingual({
   title: 'User management',
@@ -160,7 +163,7 @@ export const USER_ADMIN = bilingual({
     noName: 'نام درج نہیں',
     noSchool: 'اسکول درج نہیں',
     allSchools: 'تمام اسکول دکھائیں',
-    moreSchools: (first, n) => `${first} اور مزید ${n}`,
+    moreSchools: (first, n) => `${ltr(first)} اور مزید ${n}`,
   },
   form: {
     role: 'کردار',
@@ -183,8 +186,8 @@ export const USER_ADMIN = bilingual({
   },
   confirm: {
     onRecord: 'پہلے سے ریکارڈ میں',
-    foundAt: (name, role, school) => `${name} پہلے سے ریکارڈ میں ہیں: ${role}، ${school}۔`,
-    willBe: (role, school) => `اب یہ ہوں گے: ${role}، ${school}۔`,
+    foundAt: (name, role, school) => `${ltr(name)} پہلے سے ریکارڈ میں ہیں: ${role}، ${ltr(school)}۔`,
+    willBe: (role, school) => `اب یہ ہوں گے: ${role}، ${ltr(school)}۔`,
     move: 'جی ہاں، منتقل کریں',
     already: 'یہ پہلے سے اسی اسکول میں اسی کردار پر ہیں۔ شامل کرنے کو کچھ نہیں۔',
     roleTitle: 'کردار تبدیل کریں؟',
@@ -192,8 +195,8 @@ export const USER_ADMIN = bilingual({
     fromCoach: 'یہ کوچ کے تمام اسکولوں سے ہٹ جائیں گے۔ ان کے طے کردہ وزٹ منسوخ ہو جائیں گے۔',
     change: 'کردار تبدیل کریں',
     remove: 'اسکول سے ہٹائیں',
-    removeTitle: (name) => `${name} کو ہٹائیں؟`,
-    removeLine: (school) => `انہیں ${school} سے ہٹا دیا جائے گا۔ اکاؤنٹ اور ریکارڈ محفوظ رہے گا۔`,
+    removeTitle: (name) => `${ltr(name)} کو ہٹائیں؟`,
+    removeLine: (school) => `انہیں ${ltr(school)} سے ہٹا دیا جائے گا۔ اکاؤنٹ اور ریکارڈ محفوظ رہے گا۔`,
     removeYes: 'جی ہاں، ہٹائیں',
     removed: 'اسکول سے ہٹا دیا',
     added: 'صارف شامل ہو گیا',
@@ -224,7 +227,7 @@ export const USER_ADMIN = bilingual({
     deactivateYes: 'جی ہاں، غیر فعال کریں',
     reactivate: 'دوبارہ فعال کریں',
     similarTitle: 'ملتا جلتا اسکول موجود',
-    similarLine: (name) => `${name} پہلے سے فہرست میں ہے۔ کیا آپ کا اسکول الگ ہے؟`,
+    similarLine: (name) => `${ltr(name)} پہلے سے فہرست میں ہے۔ کیا آپ کا اسکول الگ ہے؟`,
     similarYes: 'جی ہاں، شامل کریں',
     added: 'اسکول شامل ہو گیا',
   },
@@ -252,7 +255,7 @@ export const USER_ADMIN = bilingual({
     school_merged: 'یہ اسکول کسی اور اسکول میں ضم ہو چکا ہے۔',
   },
   cooldown: (hours) => `تدریسی سطح حال ہی میں تبدیل ہوئی ہے۔ ${hours} گھنٹے بعد دوبارہ تبدیل ہو سکے گی۔`,
-  duplicateEmis: (school) => `یہ EMIS نمبر ${school} کا ہے۔`,
+  duplicateEmis: (school) => `یہ EMIS نمبر ${ltr(school)} کا ہے۔`,
   hasPeople: (people, coaches) => `ابھی یہاں ${people} ٹیچر اور ہیڈ ٹیچر اور ${coaches} کوچ ہیں۔ پہلے انہیں منتقل کریں۔`,
 });
 
