@@ -217,14 +217,17 @@ maybe('BullMQ driver on a real Redis (skipped without redis-server or the bot pa
   it.each([
     ['still counted as in flight', 60000, { messagesInFlight: 1, messagesAvailable: 0 }],
     ['already back on the queue', 50, { messagesInFlight: 0, messagesAvailable: 1 }],
-  ])('a job finished after its window ended, %s, comes off the queue, and finishing it does not throw', async (_, recheckMs, before) => {
+  ])('a job finished after its window ended, %s, comes off the queue, finishing it does not throw, and its work can be asked for again', async (_, recheckMs, before) => {
     const q = replica({ window: 1, recheckMs });
-    await q.queueCoachingJob('s8', 'analysis', {});
+    const ask = () => q.queueCoachingJob('s8', 'analysis', {});
+    const first = await ask();
     const m = await next(q);
     await sleep(1300);
     expect(await q.getQueueMetrics()).toMatchObject(before);
+    expect(await ask()).toBe(first);
     await expect(q.completeJob(m.receiptHandle)).resolves.toBeUndefined();
     expect(await q.getQueueMetrics()).toMatchObject({ totalDepth: 0 });
+    expect(await ask()).not.toBe(first);
   });
 
   it('a job another worker has taken over is left with it when the first one finishes', async () => {
