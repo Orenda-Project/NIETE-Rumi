@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getCurrentCorrelationId } = require('./structured-logger');
+const LogPrivacy = require('./log-privacy');
 
 // Create logs directory if it doesn't exist
 const LOGS_DIR = path.join(__dirname, '../../logs');
@@ -40,9 +41,10 @@ function logToFile(message, data = null, level = 'info') {
   }
 
   // For local file: still write detailed format
-  let fileMessage = `[${timestamp}] ${message}`;
+  const [fileText, fileData] = LogPrivacy.isOn() ? [LogPrivacy.clean(message), LogPrivacy.clean(enrichedData)] : [message, enrichedData];
+  let fileMessage = `[${timestamp}] ${fileText}`;
   if (enrichedData) {
-    fileMessage += `\n${JSON.stringify(enrichedData, null, 2)}`;
+    fileMessage += `\n${JSON.stringify(fileData, null, 2)}`;
   }
   fileMessage += '\n' + '='.repeat(80) + '\n';
 
