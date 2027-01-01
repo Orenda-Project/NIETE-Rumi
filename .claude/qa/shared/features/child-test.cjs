@@ -308,6 +308,14 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
     // is NOT scoring: it reads the number a coach wrote, from the printed strip fixtures, and replays a recorded answer.
     { kind: 'llm', match: '/^(?![\\s\\S]*two empty boxes)[\\s\\S]*(?:child|strip|Child no|maths)/i', times: 999, throw: 'e2e mock lane: child-test stand-in, scoring vendor answer is scripted to fail' },
   ];
+  // With the sample children the notes that have hand-written transcripts are answered from cassettes; every other
+  // note a scenario sends (the stand-in tone, CT35's 4-minute tone, a sample note heard outside a child's block, i.e.
+  // not diarized) still gets the scripted vendor failure, so no scenario leaves an E2E_CASSETTE_MISS behind.
+  const sampleShas = KIDS.flatMap((d) => ['urdu', 'english', 'maths'].map((b) => media(path.join('real', d, b + '.ogg'))).filter(Boolean)
+    .map((f) => require('crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex')));
+  const SAMPLE_FAULTS = [{ kind: 'asr', match: `/"enableDiarization":false|^(?![\\s\\S]*"fileSha":"(?:${sampleShas.join('|')})")/`, times: 999,
+    throw: 'e2e mock lane: child-test note with no hand-written transcript, scoring vendor answer is scripted to fail' }];
+  const FAULTS = usingStandIn ? STAND_IN_FAULTS : SAMPLE_FAULTS;
   const MARKS = 'needs real marks: child speech is never recorded into a cassette, so on this lane every scoring call for the stand-in note is a scripted vendor failure — drive on sandbox with sim-stack.sh (E2E_CASSETTE=off, real models); jest-proven';
 
   // One turn: everything the bot sent in reply, joined.
@@ -725,7 +733,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
       for (const id of ['CT05', 'CT06', 'CT14', 'CT15', 'CT16', 'CT23', 'CT40', 'CT01', 'CT07', 'CT08', 'CT17', 'CT18', 'CT27'])
         record(id, ...B('no voice-note fixture: neither CHILD_TEST_FIXTURES_DIR nor the stand-in under fixtures/whatsapp/niete/media/child-test (make-stand-in-fixtures.sh)'));
     } else {
-      if (usingStandIn) { const f = await stack.faults(STAND_IN_FAULTS); if (!f || !f.ok) console.error('child-test: faults not written: ' + JSON.stringify(f)); }
+      { const f = await stack.faults(FAULTS); if (!f || !f.ok) console.error('child-test: faults not written: ' + JSON.stringify(f)); }
       // ── CT14: "No printed card" on child 1's Urdu block — ≤ 3 card images, then the count line; the next tap the next 3
       s = t();
       const fb1 = await turn(() => api.tapAndWait('No printed card'));
@@ -1024,7 +1032,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
         if (cb.err) for (const id of V2_IDS) record(id, ...B('could not set up the v2 coach: ' + cb.err));
         else {
           const b = cb.api;
-          if (usingStandIn) await stack.faults(STAND_IN_FAULTS);
+          await stack.faults(FAULTS);
           const L = await sayB(b, '/egra');
           const listMsg = L.items.find((m) => RX.listV2Head.test(m.txt || '')) || {};
           const rooms = (String(listMsg.txt || '').match(/^\*[^*\n]+\*\s*·\s*(?:Teacher:|ask the head teacher)/gm) || []);
@@ -1369,7 +1377,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
         if (cc.err) for (const id of V3_IDS) record(id, ...B('could not set up the v3 coach: ' + cc.err));
         else {
           const c = cc.api;
-          if (usingStandIn) await stack.faults(STAND_IN_FAULTS);
+          await stack.faults(FAULTS);
           await sayB(c, '/egra');
           const sp = await tapB(c, 'Start');
           const sw = ((sp.items.find((m) => (m.btns || []).some((x) => /^Start with /.test(x))) || {}).btns || [])[0];
@@ -1549,7 +1557,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
       if (!isLocal) for (const id of MORE) record(id, ...B('builds its own school and coach (rosters the SIM school does not have); created only on the run\'s own local database, never on the shared sandbox'));
       else {
         await require(path.join(__dirname, '..', 'child-test-more.cjs')).drive({ api, record, want, done, env, stack, sbUrl, H, me, turn, rowsOf, B, V, get,
-          STAND_IN, MARKS, faults: usingStandIn ? STAND_IN_FAULTS : null, voice: usingStandIn ? null : voice, secret: env.CHILD_TEST_DRAW_SECRET || 'e2e-mock-lane-only' });
+          STAND_IN, MARKS, faults: FAULTS, voice: usingStandIn ? null : voice, secret: env.CHILD_TEST_DRAW_SECRET || 'e2e-mock-lane-only' });
       }
     }
 
