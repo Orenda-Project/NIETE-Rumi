@@ -1,0 +1,3 @@
+{"ts":"2027-01-01T16:18:32Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test spec_sync=true","sha":"12892819f489","branch":"bd-kbo9h0.36-33803","user":"Mah Noor"}
+{"ts":"2027-01-01T16:18:56Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=child-test spec_sync=true","sha":"12892819f489","branch":"bd-kbo9h0.36-33803","user":"Mah Noor"}
+{"ts":"2027-01-01T16:19:18Z","hook":"e2e-autorun","event":"declare-refused","switch":"syntax","detail":"child-test=these commits only move 28 existing scenarios from unit-only to driven on the mock lane (tags and driver code, committed with the spec); no behaviour a coach or teacher sees changed ","sha":"12892819f489","branch":"bd-kbo9h0.36-33803","user":"Mah Noor"}
