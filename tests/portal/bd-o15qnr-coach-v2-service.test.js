@@ -263,6 +263,53 @@ describe('getCoachPeople — principals are not counted on the Schools tab', () 
   });
 });
 
+// A principal who records their own class is stored as observing themselves. Where principals are shown apart
+// (opts.visiblePrincipalRegions, principals_visible_regions) that is not a visit; everywhere else nothing moves.
+describe('self-observations on My schools', () => {
+  const head = {
+    teacher_ext_id: '923001110005', name: 'Head I-10', phone: '923001110005', school_ext_id: 'niete:110',
+    role: 'principal', rumi_user_id: 'u-head', coaching_sessions: 0, observations: 2, training_modules: 0,
+    last_analysis_data: null, school_name: 'IMSG I-10/1',
+  };
+  const by = (observer, day, score, extra = {}) => ({ user_id: 'u-head', observer_user_id: observer, created_at: `${day}T09:00:00Z`, status: 'completed', analysis_data: pct(score), ...extra });
+  const facts = [...FACTS, by('u-head', '2026-10-01', 10), by('coach-2', '2026-09-20', 80), by('u-head', '2026-10-02', 5, { status: 'awaiting_observer_review' })];
+  const GB = ['Gilgit-Baltistan'];
+  const db = (region = 'gilgit-baltistan') => fakeQuery({ patch: [...PATCH, head], facts, teaching: [{ id: 'u-head', region }] });
+  const read = async (opts, q = db()) => {
+    const out = await SVC.getCoachPeople(q, ME, { today: TODAY, principalRegions: GB, ...opts });
+    return { head: out.teachers.find((t) => t.name === 'Head I-10'), school: out.schools.find((s) => s.emis === '110'), out };
+  };
+
+  test('listed: not in the count, the average or the last visit; another person\'s visit to them is', async () => {
+    const { head: h, school } = await read({ visiblePrincipalRegions: GB });
+    expect(h).toMatchObject({ hitl: 1, avgHitl: 80, lastVisitScore: 80, lastVisitAt: '2026-09-20T09:00:00Z' });
+    // (61 + 64 + 58 + 72 + 80) / 5
+    expect(school.avgHitl).toBe(67);
+  });
+
+  test('nothing listed, or a school in another region: as before', async () => {
+    const before = await read({});
+    expect(before.head).toMatchObject({ hitl: 2, avgHitl: 45 });
+    expect(before.school.avgHitl).toBe(57.5);
+    expect((await read({ visiblePrincipalRegions: [] })).out).toEqual(before.out);
+    const ict = await read({ visiblePrincipalRegions: GB, principalRegions: ['ICT'] }, db('ict'));
+    expect(ict.out).toEqual((await read({ principalRegions: ['ICT'] }, db('ict'))).out);
+    expect(ict.head).toMatchObject({ hitl: 2, avgHitl: 45 });
+  });
+
+  test('no self-observation in the patch: the region is never read for it', async () => {
+    const q = fakeQuery();
+    const on = await SVC.getCoachPeople(q, ME, { today: TODAY, visiblePrincipalRegions: GB });
+    expect(q.calls.some((c) => c.sql === SVC.SQL.TEACHING_PRINCIPALS)).toBe(false);
+    expect(on).toEqual(await SVC.getCoachPeople(fakeQuery(), ME, { today: TODAY }));
+  });
+
+  test('their own page agrees', async () => {
+    const out = await SVC.getCoachTeacher(db(), ME, '923001110005', { today: TODAY, visiblePrincipalRegions: GB });
+    expect(out.teacher).toMatchObject({ hitl: 1, avgHitl: 80 });
+  });
+});
+
 describe('getCoachSchool — one school and its teachers', () => {
   test('returns the school numbers and only its teachers', async () => {
     const out = await SVC.getCoachSchool(fakeQuery(), ME, '110', { today: TODAY });

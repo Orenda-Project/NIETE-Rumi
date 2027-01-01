@@ -2151,10 +2151,11 @@ router.get('/analytics/observers', requirePortalAuth, requireAnalyticsViewer, as
       return res.status(400).json({ success: false, error: 'Unknown region.' });
     }
     const range = analyticsRange(req.query);
-    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}`;
+    const principalsApart = await visiblePrincipalRegions(scope);
+    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}|${principalsApart.join(',')}`;
     const body = await observersAnalyticsCache.getOrLoad(key, async () => {
       const [rows, placement] = await Promise.all([
-        ObserverAnalytics.loadObserverAnalyticsRows(dbQuery, range, { regions: scope.regions }),
+        ObserverAnalytics.loadObserverAnalyticsRows(dbQuery, range, { regions: scope.regions, principalsApart }),
         areaPlacement(scope),
       ]);
       return trimmedForView(placement, {
@@ -2839,7 +2840,7 @@ router.get('/coach/team', ...coachV2, async (req, res) => {
 router.get('/coach/people', ...coachV2, async (req, res) => {
   try {
     const out = await CoachV2.getCoachPeople(pgQuery, req.session.portalUserId, {
-      today: coachToday(req), principalRegions: await readPrincipalRegions(supabase),
+      today: coachToday(req), principalRegions: await readPrincipalRegions(supabase), visiblePrincipalRegions: await readVisiblePrincipalRegions(supabase),
     });
     return res.json({ success: true, ...out });
   } catch (error) { return coachFail(res, 'people', error); }
@@ -2852,7 +2853,7 @@ router.get('/coach/school/:emis', ...coachV2, async (req, res) => {
   if (!/^[A-Za-z0-9-]{1,64}$/.test(emis)) return res.status(404).json({ success: false, error: 'Not found' });
   try {
     const out = await CoachV2.getCoachSchool(pgQuery, req.session.portalUserId, emis, {
-      today: coachToday(req), principalRegions: await readPrincipalRegions(supabase),
+      today: coachToday(req), principalRegions: await readPrincipalRegions(supabase), visiblePrincipalRegions: await readVisiblePrincipalRegions(supabase),
     });
     if (!out) return res.status(404).json({ success: false, error: 'Not found' });
     return res.json({ success: true, ...out });
@@ -2864,7 +2865,9 @@ router.get('/coach/teacher/:teacherExtId', ...coachV2, async (req, res) => {
   const ext = String(req.params.teacherExtId || '');
   if (!/^\d{6,15}$/.test(ext)) return res.status(404).json({ success: false, error: 'Not found' });
   try {
-    const out = await CoachV2.getCoachTeacher(pgQuery, req.session.portalUserId, ext, { today: coachToday(req) });
+    const out = await CoachV2.getCoachTeacher(pgQuery, req.session.portalUserId, ext, {
+      today: coachToday(req), visiblePrincipalRegions: await readVisiblePrincipalRegions(supabase),
+    });
     if (!out) return res.status(404).json({ success: false, error: 'Not found' });
     return res.json({ success: true, ...out });
   } catch (error) { return coachFail(res, 'teacher', error); }
@@ -3020,7 +3023,9 @@ router.get('/coach/visit/:id', ...coachV2, async (req, res) => {
   try {
     // bd-f5a245 — switch on: the visit carries its observation's step (a stopped analysis is not "Done").
     const v7 = await staleRulesOn(req);
-    const out = await CoachV2.getCoachVisit(pgQuery, req.session.portalUserId, req.params.id, { today: coachToday(req), v7 });
+    const out = await CoachV2.getCoachVisit(pgQuery, req.session.portalUserId, req.params.id, {
+      today: coachToday(req), v7, visiblePrincipalRegions: await readVisiblePrincipalRegions(supabase),
+    });
     if (!out) return res.status(404).json({ success: false, error: 'Not found' });
     return res.json({ success: true, ...out });
   } catch (error) { return coachFail(res, 'visit', error); }

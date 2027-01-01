@@ -256,7 +256,8 @@ Feature: Coach app
     And an older debrief opened afterwards still shows the eight behaviours with "8-behaviour version"
 
   # PR #7026 — principals on the coach's screens. Two app_settings region lists, both off by default:
-  # principals_visible_regions adds the School card's "Observations by principals" list and moves no count;
+  # principals_visible_regions adds the School card's "Observations by principals" list, and those observations are then
+  # not coach observations (nor a principal's recording of their own class a visit); no teacher count moves;
   # coach_card_principals_teach_regions counts a principal as a teacher, on the School card and now on My schools and Home
   # too. Written by hand, driven by .claude/qa/web/flows/coach-principals.cjs. The rules are unit-tested
   # (tests/portal/coach-school-card-service, bd-o15qnr-coach-v2-service; coach/card/principalsTeach.test.tsx).
@@ -295,7 +296,8 @@ Feature: Coach app
     And demo coach 03000000901 is signed in
     When she opens that school
     Then there is no "Observations by principals" section
-    And the rest of the School card is as before
+    And that observation counts as a coach observation, as before
+    And the rest of the School card is the same as with the list on
 
   @CPP04
   Scenario: Coach app v2: where principals teach, My schools and Home count the principal as a teacher, as the School card does

@@ -120,15 +120,24 @@ describe('the school card routes hand the switch to the service', () => {
     expect(seen[name].principalRegions).toEqual(GB);
   });
 
-  test('the card alone also takes the regions whose principals are shown apart; a bad or failed read passes nothing', async () => {
+  const COACH_OBSERVATION_ROUTES = [
+    ['/coach/school/:emis/card', 'card'],
+    ['/coach/school/:emis/scores/:kind', 'scores'],
+    ['/coach/school/:emis/first', 'first'],
+    ['/coach/teacher/:ext/card', 'teacher'],
+    ['/coach/teacher/:ext/scores/:kind', 'tscores'],
+    ['/coach/teacher/:ext/where', 'where'],
+  ];
+
+  test.each(COACH_OBSERVATION_ROUTES)('%s takes the regions whose principals are shown apart; a bad or failed read passes nothing', async (path, name) => {
     build(undefined, async () => GB);
-    await get('/coach/school/:emis/card');
-    expect(seen.card.visiblePrincipalRegions).toEqual(GB);
-    expect(seen.card.principalRegions).toBeUndefined();
+    expect((await get(path)).status).toBe(200);
+    expect(seen[name].visiblePrincipalRegions).toEqual(GB);
+    expect(seen[name].principalRegions).toBeUndefined();
     for (const reader of [async () => [], async () => { throw new Error('down'); }, async () => 'Gilgit-Baltistan']) {
       build(undefined, reader);
-      await get('/coach/school/:emis/card'); // eslint-disable-line no-await-in-loop
-      expect(seen.card).not.toHaveProperty('visiblePrincipalRegions');
+      await get(path); // eslint-disable-line no-await-in-loop
+      expect(seen[name]).not.toHaveProperty('visiblePrincipalRegions');
     }
   });
 
