@@ -1,0 +1,2 @@
+{"ts":"2027-01-01T08:28:42Z","hook":"post-commit","event":"armed","switch":"","detail":"features=coach-portal spec_sync=true","sha":"317251379b2f","branch":"bd-ge5v6c.1-85958","user":"tariqtaleemabad"}
+{"ts":"2027-01-01T08:28:55Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=coach-portal spec_sync=true","sha":"317251379b2f","branch":"bd-ge5v6c.1-85958","user":"tariqtaleemabad"}
