@@ -12,5 +12,6 @@ const scenarios = [
   pagesScenario("LP04", "Classic portal: the child test page opens (Urdu heading)", "principal", "classic", [{ path: "/portal/leader/child-test", heading: /بچوں کا ٹیسٹ/ }]),
 ];
 scenarios.push(...require("../flows/leader-assess.cjs"));
+scenarios.push(...require("../flows/leader-observation-quotes.cjs"));
 
 module.exports = { feature: "leader-portal", spec: 'tests/features/web/leader-portal.feature', scenarios };

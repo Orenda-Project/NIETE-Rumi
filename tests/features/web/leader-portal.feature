@@ -282,3 +282,14 @@ Feature: School leader (principal) portal
     Then the hand-over card asks "Which part?" with the five parts, "Whole battery", "RDF auto" and "RDF manual", as before
     When sa_rdf_auto_only lists ICT and the coach taps "Present" for a child added at their Gilgit-Baltistan school
     Then that card also asks "Which part?" with every part, as before
+
+  @LP41
+  # The seven-day clean-up empties what was said in the debrief and keeps the strengths and the advice. The visit is put on
+  # the run's own database as the clean-up leaves one. What it empties: tests/seven-day-cleanup/lessons.test.js.
+  Scenario: Classic portal: a visit whose quotes were cleaned up still shows what went well, with no empty quotation marks
+    Given the teacher app v2 and the coach app v2 are off
+    And the demo coach has two finished visits, one with its quotes and one a week later without them
+    When they open the visit that still has its quotes and tap "Your feedback"
+    Then the strength shows with the quote under it
+    When they open the cleaned visit and tap "Your feedback"
+    Then the same strength shows, and no empty pair of quotation marks
