@@ -109,4 +109,5 @@ Three `tests/setup/*` ratchets keep the schema honest:
 - **Pluggable driver** via `QUEUE_DRIVER`: AWS SQS (default) or BullMQ/Redis — both expose the same surface (`bot/shared/services/queue/index.js` selects it)
 - ~15 job types dispatched by the worker, including: transcription, analysis, report generation, lesson-plan extraction, lesson-plan generation, pic-to-LP rendering, video generation, exam grading, homework-bundle generation, and the quiz jobs (quiz, quiz_report, quiz_nudge, quiz_reminder, quiz_expire)
 - Configurable concurrency
-- Automatic retry with exponential backoff
+- A job its worker did not finish comes back by itself when its window ends (main 15 minutes, video 30, quiz 10; a worker renews the window while it works). After 3 deliveries it goes to the dead-letter queue on SQS (the video queue has none), to the failed list on BullMQ (`getFailedJobs()`)
+- With BullMQ the jobs live only in Redis: it has to keep its data on disk and never evict keys (`maxmemory-policy noeviction`)

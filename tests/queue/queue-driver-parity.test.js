@@ -6,6 +6,9 @@
  * between the two backends, so it is the highest-value test in the phase.
  */
 
+const fs = require('fs');
+const path = require('path');
+
 // The contract every consumer relies on (grepped from bot/ call sites).
 const REQUIRED_METHODS = [
   // producers
@@ -16,8 +19,10 @@ const REQUIRED_METHODS = [
   'completeJob', 'completeVideoJob', 'completeQuizJob',
   // consumers (heartbeat / visibility)
   'extendJobTimeout', 'extendVideoJobTimeout', 'extendQuizJobTimeout',
-  // retry + metrics + cancel
-  'requeueJob', 'getQueueMetrics', 'getVideoQueueMetrics', 'cancelByGroupId',
+  // retry: hand an unfinished job back, now or as a fresh copy, and read the ones given up
+  'releaseInFlightMessage', 'handBackAsFresh', 'requeueJob', 'getFailedJobs',
+  // metrics + cancel
+  'getQueueMetrics', 'getVideoQueueMetrics', 'cancelByGroupId',
 ];
 
 function loadBoth() {
@@ -43,6 +48,13 @@ describe('queue driver parity', () => {
   it.each(REQUIRED_METHODS)('BullMQ driver implements %s()', (m) => {
     const { bullmq } = loadBoth();
     expect(typeof bullmq[m]).toBe('function');
+  });
+
+  it('the list above holds every queue method the worker calls', () => {
+    const worker = fs.readFileSync(path.join(__dirname, '../../bot/workers/sqs-worker.js'), 'utf8');
+    const called = new Set([...worker.matchAll(/\bSQSQueueService\.(\w+)\(/g)].map((m) => m[1]));
+    expect(called.size).toBeGreaterThan(5);
+    expect([...called].filter((m) => !REQUIRED_METHODS.includes(m))).toEqual([]);
   });
 
   it('neither driver is missing a method the other has on the shared contract', () => {
