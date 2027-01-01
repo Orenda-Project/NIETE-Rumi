@@ -87,6 +87,13 @@ describe('cleaning one lesson', () => {
     expect(w.t('video_recommendations')[0]).toMatchObject({ moment_quote: null, reason_en: 'Asks well' });
     expect(w.cleared[w.cleared.length - 1].table).toBe('coaching_sessions'); // the lesson last: until then it is tried again
   });
+  test('the reason for a training clip goes when it repeats the lesson; a reason in the app\'s own words stays', async () => {
+    const said = lesson(1).transcript_text.split(/\s+/).slice(0, 7).join(' ');
+    const pick = { id: uuid(70), coaching_session_id: uuid(1), moment_quote: null, reason_en: 'You asked a question and gave time to think.', reason_ur: `You told the class: ${said}`, step_text_query: said };
+    const w = world({ tables: { coaching_sessions: [lesson(1)], video_recommendations: [pick] }, files: filesOfLesson(1) });
+    expect(await clean(w)).toMatchObject({ cleaned: 1 });
+    expect(w.t('video_recommendations')[0]).toEqual({ ...pick, reason_ur: '', step_text_query: '' });
+  });
   test('a file that could not be deleted keeps the whole lesson for the next night, which then finishes it', async () => {
     const bad = `reports/${uuid(900)}/${uuid(1)}_report.png`; const refuse = [bad];
     const w = world({ tables: { coaching_sessions: [lesson(1), lesson(2)] }, files: { ...filesOfLesson(1), ...filesOfLesson(2) }, refuse });

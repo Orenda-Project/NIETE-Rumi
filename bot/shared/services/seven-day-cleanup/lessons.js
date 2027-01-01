@@ -23,6 +23,7 @@ const OPEN_VISIT = ['pending', 'sent', 'failed'];
 const LINKS = ['audio_url', 'voice_debrief_url', 'report_pdf_url'];
 const DATA = ['analysis_data', 'autofill_analysis_data', 'conversation_state', 'prioritized_action'];
 const FORM_DATA = ['answers', 'rumi_moments', 'evidence_review'];
+const PICK_TEXTS = ['reason_en', 'reason_ur', 'step_text_query']; // plain texts: why this training clip was picked
 const LISTED = 'id,user_id,status,created_at,completed_at,updated_at';
 const WHOLE = ['id', 'user_id', 'created_at', 'updated_at', 'duplicate_of_session_id', 'transcript_text', 'classroom_photos', ...LINKS, ...DATA].join(',');
 // The big column last: the database stops at the first that is true, and opening it for 40,000 lessons takes minutes.
@@ -85,7 +86,7 @@ async function around(rows, supabase) {
     readIn(ids, (part) => supabase.from('coaching_sessions').select(WHOLE).in('duplicate_of_session_id', part), 'copies'),
     by('quizzes', 'meta', 'coaching_session_id'),
     by('observation_field_forms', ['photos', ...FORM_DATA].join(','), 'coaching_session_id'),
-    by('video_recommendations', 'moment_quote', 'coaching_session_id'),
+    by('video_recommendations', ['moment_quote', ...PICK_TEXTS].join(','), 'coaching_session_id'),
   ]);
   const users = new Map(); // link → ids of the lessons that use it
   for (const col of LINKS) {
@@ -127,7 +128,10 @@ async function cleanOne(row, near, { now, files, supabase, original, dry }) {
   const put = async (table, id, patch, n = 0) => { emptied += n; if (!dry && Object.keys(patch).length) await clear(supabase, table, [id], patch); };
   for (const q of near.quizzesOf(row.id)) { const c = cleaned(q, ['meta'], { rules: 'quiz' }); await put('quizzes', q.id, c.patch, c.emptied); }
   for (const f of forms) { const c = cleaned(f, FORM_DATA, opts); await put('observation_field_forms', f.id, { ...c.patch, photos: [] }, c.emptied); }
-  for (const v of near.videosOf(row.id)) if (v.moment_quote) await put('video_recommendations', v.id, { moment_quote: null });
+  for (const v of near.videosOf(row.id)) {
+    const { value, emptied: n } = wordsOut(Object.fromEntries(PICK_TEXTS.map((c) => [c, v[c]])), opts);
+    await put('video_recommendations', v.id, { ...(v.moment_quote && { moment_quote: null }), ...Object.fromEntries(PICK_TEXTS.filter((c) => value[c] !== v[c]).map((c) => [c, value[c]])) }, n);
+  }
   for (const r of group.reverse()) { // the lesson itself last
     const c = cleaned(r, DATA, opts); emptied += c.emptied;
     const changed = dry || await clear(supabase, 'coaching_sessions', [r.id], {

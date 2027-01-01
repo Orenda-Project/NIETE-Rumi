@@ -136,6 +136,7 @@ describe('nothing is forgotten', () => {
       for (const [col, v] of Object.entries(p.clear)) expect([p.table, col, allowed[p.table] && allowed[p.table][col]]).toEqual([p.table, col, rule(v)]);
       if (p.table !== 'observation_field_forms') expect(Object.keys(allowed[p.table]).sort()).toEqual(Object.keys(p.clear).sort());
     }
+    expect(allowed.video_recommendations).toEqual({ moment_quote: 'null', reason_en: 'words', reason_ur: 'words', step_text_query: 'words' });
     expect(Object.keys(allowed).sort()).toEqual([...new Set([...LESSON_TABLES, ...PLACES.map((p) => p.table), ...TEXTS.map((p) => p.table)])].sort());
   });
 

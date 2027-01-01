@@ -10868,7 +10868,7 @@ DECLARE
       "prioritized_action": "words", "diarization_data": "mark"},
     "quizzes": {"meta": "words"},
     "observation_field_forms": {"answers": "words", "rumi_moments": "words", "evidence_review": "words", "photos": "list"},
-    "video_recommendations": {"moment_quote": "null"},
+    "video_recommendations": {"moment_quote": "null", "reason_en": "words", "reason_ur": "words", "step_text_query": "words"},
     "audio_sessions": {"audio_url": "null", "transcript": "null"},
     "conversations": {"content": "empty"},
     "lesson_plan_requests": {"full_message": "null"},
