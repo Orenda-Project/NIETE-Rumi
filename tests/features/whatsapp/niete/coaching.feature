@@ -1611,3 +1611,28 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # queue gives it to the next worker. With QUEUE_DRIVER=bullmq nothing took it back, and the report never came.
     # A worker that is killed cannot hand anything back: its job returns when its window ends, 15 minutes on the main
     # queue, which is too long to wait for here. Unit: tests/queue/bullmq-redelivery.test.js.
+
+  # A recording the speech model got stuck on (bot/shared/services/stuck-transcript.js, called by audio.service.js).
+  # bd-lk7e3f.32.25.1: now and then the speech model writes one word or phrase over and over instead of the lesson, and the
+  # report was built on that. Such a recording is now heard again in three-minute pieces, then in one-minute pieces, then by
+  # the last-resort model. A class that really chants is left alone.
+  # @unit-only: the lane replays recorded transcripts, so no lane can make the speech model get stuck.
+  # Unit: tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript.test.js,
+  # tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript-audio-service.test.js, bot/tests/services/bd-lk7e3f.32.25.1-cut-recording.test.js.
+  @e2e @unit-only @P1 @COA151
+  Scenario: A lesson the speech model got stuck on is heard again in pieces, and my report is about what was said
+    Given I have sent a classroom recording
+    And its transcript is mostly one phrase written over and over
+    When the bot hears the recording again in short pieces
+    Then my report is built on what was said in the lesson
+    And the times it quotes are the times in my recording
+
+  # @unit-only: the lane replays recorded transcripts, so no lane can make the speech model get stuck.
+  # Unit: tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript.test.js,
+  # tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript-audio-service.test.js.
+  @e2e @unit-only @negative @P1 @COA152
+  Scenario: When every try gives only a repeated phrase, I am asked to try again and get no report built on it
+    Given I have sent a classroom recording
+    When every try gives one phrase written over and over
+    Then I am told "Sorry, there was an error transcribing your classroom audio. Please try again."
+    And I do not get a report built on that transcript

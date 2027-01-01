@@ -1880,3 +1880,26 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When a coach on the list records a debrief
     Then it is judged on the ten behaviours
     But a coach not on the list is judged on the eight behaviours as before
+
+  # bd-lk7e3f.32.25.1: now and then the speech model writes one word or phrase over and over instead of what was said
+  # (coaching.feature, COA151). A debrief is heard again in pieces too. Two adults cannot be told apart from one piece to
+  # the next, so after that they stay "Speaker 1" and "Speaker 2" in the transcript.
+  # @unit-only: the lane replays recorded transcripts, so no lane can make the speech model get stuck.
+  # Unit: tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript-audio-service.test.js
+  @e2e @unit-only @debrief @P1 @OBS171
+  Scenario: A debrief the speech model got stuck on is heard again in pieces, and my feedback is about what was said
+    Given I have recorded a debrief with a teacher
+    And its transcript is mostly one phrase written over and over
+    When the bot hears the recording again in short pieces
+    Then my feedback is built on what was said in the debrief
+    And nobody in it is named as the coach or the teacher by guesswork
+
+  # @unit-only: the lane replays recorded transcripts, so no lane can make the speech model get stuck.
+  # Unit: tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript-audio-service.test.js (it fails, with no transcript),
+  # bot/tests/observe/bd-2kxxa3-debrief-transcription-failure.test.js (what I am told, and that it is tried again).
+  @e2e @unit-only @debrief @negative @P2 @OBS172
+  Scenario: When every try gives only a repeated phrase, I am told once that my debrief is not processed yet
+    Given I have recorded a debrief with a teacher
+    When every try gives one phrase written over and over
+    Then I am told once that the recording could not be processed yet and that the bot keeps trying
+    And I do not get feedback built on that transcript

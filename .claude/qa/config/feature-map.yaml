@@ -431,6 +431,8 @@ shared:
     [coaching, training]
   bot/shared/services/audio.service.js:
     [coaching, language, lesson-plan, observe, registration, child-test]
+  bot/shared/services/stuck-transcript.js:   # audio.service's check for a stuck transcript: lessons, debriefs, long voice notes
+    [coaching, language, observe]
   bot/shared/services/coaching/classroom-photo/photo-prompt.service.js:
     [coaching, observe]
   bot/shared/services/coaching/coaching-helpers.service.js:

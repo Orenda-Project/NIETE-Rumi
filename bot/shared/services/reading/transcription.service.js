@@ -49,7 +49,8 @@ class TranscriptionService {
       logToFile('Calling Soniox with speaker diarization and language hint enabled...', {
         expectedLanguage
       });
-      const sonioxResult = await AudioService.transcribe(tempAudioPath, true, expectedLanguage); // enableDiarization = true, language = 'en' or 'ur'
+      const sonioxResult = await AudioService.transcribe(tempAudioPath, true, expectedLanguage, null, // enableDiarization = true, language = 'en' or 'ur'
+        { keepAsHeard: true }); // the score needs each word's own time and speaker
 
       logToFile('✅ Soniox transcription complete', {
         text: sonioxResult.text.substring(0, 100),

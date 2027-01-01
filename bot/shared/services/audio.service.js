@@ -20,6 +20,7 @@ const { logToFile } = require('../utils/logger');
 const OpenAI = require('openai');
 const { planWhisperChunks, WHISPER_UPLOAD_CAP_BYTES } = require('./whisper-chunk-planner');
 const { privateTempPath, removePrivateTemp } = require('../utils/private-temp');
+const { rescueIfStuck } = require('./stuck-transcript');
 
 // bd-2kxxa.3 — the containers Whisper accepts (by extension). Anything else is
 // transcoded to mp3 before upload in _whisperSingleFile.
@@ -642,10 +643,12 @@ class AudioService {
    */
   // bd-ri5o9.2 — `roles` is the speaker vocabulary for diarization. Omitted
   // means CLASSROOM (Teacher/Student), i.e. every existing caller is unchanged.
-  static async transcribe(audioPath, enableDiarization = false, language = null, roles = null) {
+  // `opts.keepAsHeard`: the transcript as the supplier wrote it, even when it is stuck on a phrase (see
+  // _rescueIfStuck). A child is marked from each word's time and speaker, which pieces cannot give.
+  static async transcribe(audioPath, enableDiarization = false, language = null, roles = null, opts = {}) {
     const { hasDevanagari, countDevanagari, ensureNoDevanagari } = require('../utils/devanagari-guard');
 
-    const result = await this._transcribeOnce(audioPath, enableDiarization, language, roles);
+    const result = await this._transcribeOnce(audioPath, enableDiarization, language, roles, opts);
     if (!result || !hasDevanagari(result.text)) return result;
 
     logToFile('❌ Transcript returned in Devanagari — Urdu speech identified as Hindi', {
@@ -661,7 +664,7 @@ class AudioService {
     // the identical request would return the identical answer.
     if (!language) {
       try {
-        const retry = await this._transcribeOnce(audioPath, enableDiarization, 'ur', roles);
+        const retry = await this._transcribeOnce(audioPath, enableDiarization, 'ur', roles, opts);
         if (retry && retry.text && !hasDevanagari(retry.text)) {
           logToFile('✅ Devanagari cleared by re-transcribing with a forced Urdu hint', {
             audioPath, textLength: retry.text.length,
@@ -701,14 +704,78 @@ class AudioService {
    * Cassette front for the live Soniox/Whisper call (E2E_CASSETTE=replay|record, staging only).
    * Keyed by the AUDIO BYTES + options, never the temp path — see e2e-cassette.js.
    */
-  static async _transcribeOnce(audioPath, enableDiarization = false, language = null, roles = null) {
+  static async _transcribeOnce(audioPath, enableDiarization = false, language = null, roles = null, opts = {}) {
     const cassette = require('./e2e-cassette');
-    if (cassette.mode() === 'off') return this._transcribeOnceLive(audioPath, enableDiarization, language, roles);
+    if (cassette.mode() === 'off') return this._transcribeOnceLive(audioPath, enableDiarization, language, roles, opts);
     return cassette.wrap('asr', cassette.audioKey(audioPath, { enableDiarization, language, roles }),
-      () => this._transcribeOnceLive(audioPath, enableDiarization, language, roles));
+      () => this._transcribeOnceLive(audioPath, enableDiarization, language, roles, opts));
   }
 
-  static async _transcribeOnceLive(audioPath, enableDiarization = false, language = null, roles = null) {
+  static async _transcribeOnceLive(audioPath, enableDiarization = false, language = null, roles = null, opts = {}) {
+    const first = await this._transcribeChain(audioPath, enableDiarization, language, roles);
+    if (opts && opts.keepAsHeard) return first;
+    return this._rescueIfStuck(first, audioPath, enableDiarization, language, roles);
+  }
+
+  /**
+   * A speech model can write one word or phrase over and over instead of the lesson (bd-lk7e3f.32.25.1). Such a
+   * recording is cut and asked again in pieces; what Soniox still cannot hear goes to Whisper. When nothing helps this
+   * throws, like any failed transcription. Any other transcript comes back as it is, with no extra request. The rules
+   * are in stuck-transcript.js.
+   * @private
+   */
+  static async _rescueIfStuck(first, audioPath, enableDiarization, language, roles) {
+    let temp = null;
+    try {
+      return await rescueIfStuck(first, {
+        recording: audioPath,
+        seconds: () => this._ffprobeDurationSeconds(audioPath),
+        cut: (file, at) => {
+          temp = temp || privateTempPath(TEMP_DIR, 'piece.wav', 'stuck-');
+          return this._cutAudio(file, at, temp.dir);
+        },
+        hear: (file) => this._transcribeChain(file, enableDiarization, language, roles, { noWhisper: true }),
+        hearElsewhere: (file) => this._transcribeWithWhisper(file),
+        answerFrom: (joined) => {
+          if (!joined.tokens.length) return { ...joined, source: 'whisper' };
+          const raw = joined.tokens.map((t) => t.text).join('').trim();
+          // Two adults (a debrief) cannot be told apart from one piece to the next, so they keep neutral names.
+          const names = roles && roles.neutral ? { ...roles, primary: `${roles.neutral} 1`, secondary: `${roles.neutral} 2` } : roles;
+          const text = joined.tokens.some((t) => t.speaker) ? this._formatTranscriptWithSpeakers(joined.tokens, [], names).transcript : raw;
+          return { text, language: require('./language-detector.service').detectLanguage(raw), tokens: joined.tokens };
+        },
+        log: (level, event, data) => logToFile('Transcript stuck on a repeated phrase', { event, ...data }, level),
+      });
+    } finally {
+      removePrivateTemp(temp);
+    }
+  }
+
+  /**
+   * Cut a recording at the given seconds into 16 kHz mono WAV files in `dir` (WAV, because its pieces have exactly the
+   * length asked for). Returns the files in order; fewer than asked when the recording is shorter.
+   * @private
+   */
+  static _cutAudio(audioPath, at, dir) {
+    const name = `cut${fs.readdirSync(dir).length}_`; // the folder can already hold the pieces of an earlier cut
+    return new Promise((resolve, reject) => {
+      ffmpeg(audioPath)
+        .noVideo()
+        .audioFrequency(16000)
+        .audioChannels(1)
+        .outputOptions(['-f', 'segment', '-segment_times', at.join(','), '-reset_timestamps', '1'])
+        .on('end', () => resolve(fs.readdirSync(dir).filter((f) => f.startsWith(name)).sort().map((f) => path.join(dir, f))))
+        .on('error', reject)
+        .save(path.join(dir, `${name}%03d.wav`));
+    });
+  }
+
+  /**
+   * The suppliers in turn, for one file: Soniox's model, its backup, then Whisper.
+   * `noWhisper`: stop after Soniox (a piece of a stuck recording is asked again in smaller pieces first).
+   * @private
+   */
+  static async _transcribeChain(audioPath, enableDiarization = false, language = null, roles = null, { noWhisper = false } = {}) {
     let fileId = null;
 
     try {
@@ -764,6 +831,7 @@ class AudioService {
             v3Error: v3Error.message,
             v2Error: v2Error.message
           });
+          if (noWhisper) throw v2Error; // the Soniox file is deleted below
 
           // Try Whisper as final fallback
           logToFile('🔄 Attempting OpenAI Whisper as final fallback...');
