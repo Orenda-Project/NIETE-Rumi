@@ -139,6 +139,14 @@ describe('nothing is forgotten', () => {
     expect(Object.keys(allowed).sort()).toEqual([...new Set([...LESSON_TABLES, ...PLACES.map((p) => p.table), ...TEXTS.map((p) => p.table)])].sort());
   });
 
+  test('a new database gets the same functions and rules as one that took the change', () => {
+    const flat = (f) => sql(f).replace(/\s+/g, ' ');
+    const change = flat(path.join(dir, versions.find((f) => f.includes('seven_day_cleanup'))))
+      .replace("SET LOCAL lock_timeout = '3s';", '').replace("NOTIFY pgrst, 'reload schema';", '').trim();
+    expect(change.length).toBeGreaterThan(5000);
+    expect(flat(path.join(root, 'infrastructure/supabase/00_complete-schema.sql')).includes(change)).toBe(true);
+  });
+
   test('every column that sounds like a voice, a photo or somebody\'s words is cleaned, or kept with a reason', () => {
     const SOUNDS = /audio|voice|recording|transcript|photo|image|picture|quote|moment|heard|caption|ocr_text|extracted_|clip|message(?!_id|_type|_model)|comment|content$|narrative|answers?$|answer_text/;
     const DETAIL = /_(language|lang|format|status|seconds|bytes|size|cost|hash|provider|count|at|ms|type|warnings|score|model|confidence|consent|consent_by|metadata|source)$|^error_message$|^has_|^is_/;

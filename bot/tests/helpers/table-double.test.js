@@ -203,10 +203,10 @@ describe('table double: records, failures, rpc', () => {
 });
 
 test('a JSON path in a filter or behind an alias in a select reads inside the cell', async () => {
-  const db = tableDouble({ t: [{ id: 1, meta: { done: { at: 'x' } } }, { id: 2, meta: {} }, { id: 3, meta: null }] });
+  const db = tableDouble({ quizzes: [{ id: 1, meta: { done: { at: 'x' } } }, { id: 2, meta: {} }, { id: 3, meta: null }] });
   const ids = async (q) => (await q).data.map((r) => r.id);
-  expect(await ids(db.from('t').select('id').is('meta->done->>at', null))).toEqual([2, 3]);
-  expect(await ids(db.from('t').select('id').or('meta->done->>at.eq.x,id.eq.3'))).toEqual([1, 3]);
-  const { data } = await db.from('t').select('id,at:meta->done->>at').order('id');
+  expect(await ids(db.from('quizzes').select('id').is('meta->done->>at', null))).toEqual([2, 3]);
+  expect(await ids(db.from('quizzes').select('id').or('meta->done->>at.eq.x,id.eq.3'))).toEqual([1, 3]);
+  const { data } = await db.from('quizzes').select('id,at:meta->done->>at').order('id');
   expect(data.map((r) => r.at)).toEqual(['x', null, null]);
 });
