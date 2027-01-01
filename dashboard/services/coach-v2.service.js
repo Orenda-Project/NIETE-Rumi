@@ -520,7 +520,8 @@ function filterReports(rows, query) {
 // principal entry, users.school_id); every coach read passes nothing and stays 'coach'.
 // `principalsApart` (principals_visible_regions, read by the route): at a school in one of these regions an observation a
 // principal made, or a person's of themselves, is not a coach's visit: not in the count, the average or the last visit, as
-// on the School card. No region = every visit, as before.
+// on the School card. A principal's latest visit to someone else is still said, on its own (daysSincePrincipalVisit, only on
+// a teacher who has one). No region = every visit, as before.
 async function loadTeachers(query, leaderUserId, today, role = 'coach', principalsApart = []) {
   const patch = await getPatchTeachers(query, leaderUserId, { role });
   const ids = [...new Set(patch.map((t) => t.rumiUserId).filter(Boolean))];
@@ -528,17 +529,21 @@ async function loadTeachers(query, leaderUserId, today, role = 'coach', principa
   const facts = new Map();
   const training = new Map();
   const leftOut = new Map(); // finished visits not counted, per teacher
+  const principalLast = new Map(); // a principal's latest visit, per teacher
   if (ids.length) {
     const [f, t] = await Promise.all([
       query(SQL.TEACHER_FACTS, [ids]),
       query(SQL.TEACHER_TRAINING, [ids]),
     ]);
-    const notCoach = (r) => madeByPrincipal(r) || (!!r.observer_user_id && r.observer_user_id === r.user_id);
+    const ofSelf = (r) => !!r.observer_user_id && r.observer_user_id === r.user_id;
+    const notCoach = (r) => madeByPrincipal(r) || ofSelf(r);
     const apart = await peopleInRegions(query, (f.rows || []).filter(notCoach).map((r) => r.user_id), principalsApart);
     for (const r of f.rows || []) {
       if (notCoach(r) && apart.has(r.user_id)) {
         // The patch's own count (p.observations) holds the finished ones.
         if (TERMINAL_STATUSES.includes(r.status)) leftOut.set(r.user_id, (leftOut.get(r.user_id) || 0) + 1);
+        const at = isoStamp(r.created_at);
+        if (!ofSelf(r) && at > (principalLast.get(r.user_id) || '')) principalLast.set(r.user_id, at);
         continue;
       }
       if (!facts.has(r.user_id)) facts.set(r.user_id, []);
@@ -566,6 +571,7 @@ async function loadTeachers(query, leaderUserId, today, role = 'coach', principa
       lastVisitAt: latest ? isoStamp(latest.created_at) : null,
       daysSinceVisit: latest ? daysSince(latest.created_at, today) : null,
       lastVisitScore: latest ? scoreOf(latest) : null,
+      ...(principalLast.has(p.rumiUserId) ? { daysSincePrincipalVisit: daysSince(principalLast.get(p.rumiUserId), today) } : {}),
       lastTrainingAt: isoStamp(lastTrainingAt),
       daysSinceTraining: lastTrainingAt ? daysSince(lastTrainingAt, today) : null,
       trainingModules: p.trainingModules,

@@ -333,9 +333,12 @@ describe("principals' observations of their teachers on My schools", () => {
   const withoutTheirs = () => fakeQuery({ facts: byCoach });
   const on = { today: TODAY, visiblePrincipalRegions: GB };
 
+  /** The answer without the one field that says a principal visited. */
+  const numbersOf = (out) => ({ ...out, teachers: out.teachers.map(({ daysSincePrincipalVisit, ...t }) => t) });
+
   test('listed: every number is the one without those visits', async () => {
     const out = await SVC.getCoachPeople(db(), ME, on);
-    expect(out).toEqual(await SVC.getCoachPeople(withoutTheirs(), ME, { today: TODAY }));
+    expect(numbersOf(out)).toEqual(await SVC.getCoachPeople(withoutTheirs(), ME, { today: TODAY }));
     expect(out.teachers.find((t) => t.name === 'Ayesha Bibi')).toMatchObject({ hitl: 3, avgHitl: 61, daysSinceVisit: 22, lastVisitScore: 61 });
     // (61 + 64 + 58 + 72) / 4
     expect(out.schools.find((s) => s.emis === '110').avgHitl).toBe(63.8);
@@ -347,10 +350,31 @@ describe("principals' observations of their teachers on My schools", () => {
     expect(schools.find((s) => s.emis === '620')).toMatchObject({ visits: 0, daysSinceVisit: null, avgHitl: null });
   });
 
+  test('listed: the principal\'s latest visit is said on its own, finished or not, only on a teacher who has one', async () => {
+    const facts = [...byCoach.filter((f) => f.user_id !== 'u-mehwish'), made('principal', 'u-ayesha', '2026-09-20', 50), ...byPrincipal];
+    const { teachers } = await SVC.getCoachPeople(fakeQuery({ patch, facts, teaching: region('gilgit-baltistan') }), ME, on);
+    const said = (name) => { const t = teachers.find((x) => x.name === name); return [t.daysSinceVisit, t.daysSincePrincipalVisit]; };
+    expect(said('Ayesha Bibi')).toEqual([22, 3]);
+    expect(said('Mehwish Khan')).toEqual([null, 0]);
+    expect(said('Farah Naz')).toEqual([null, 5]);
+    expect(teachers.find((t) => t.name === 'Not On Rumi')).not.toHaveProperty('daysSincePrincipalVisit');
+  });
+
+  test('a principal observing their own class is no visit of either kind; another principal\'s visit to them is', async () => {
+    const head = { ...PATCH[0], teacher_ext_id: '923001110005', name: 'Head I-10', role: 'principal', rumi_user_id: 'u-head', observations: 1 };
+    const own = made('principal', 'u-head', '2026-10-05', 90, { observer_user_id: 'u-head' });
+    const read = async (facts) => (await SVC.getCoachPeople(fakeQuery({ patch: [head], facts, teaching: [{ id: 'u-head', region: 'gilgit-baltistan' }] }), ME, on)).teachers[0];
+    const self = await read([own]);
+    expect(self).toMatchObject({ hitl: 0, avgHitl: null, daysSinceVisit: null });
+    expect(self).not.toHaveProperty('daysSincePrincipalVisit');
+    expect(await read([own, made('principal', 'u-head', '2026-10-02', 70)])).toMatchObject({ daysSinceVisit: null, daysSincePrincipalVisit: 4 });
+  });
+
   test('not set, malformed or another region: as before, and nothing is read with no region listed', async () => {
     const before = await SVC.getCoachPeople(db(), ME, { today: TODAY });
     expect(before.teachers.find((t) => t.name === 'Ayesha Bibi')).toMatchObject({ hitl: 4, avgHitl: 68.3, daysSinceVisit: 3 });
     expect(before.teachers.find((t) => t.name === 'Farah Naz')).toMatchObject({ hitl: 1, avgHitl: 40 });
+    expect(JSON.stringify(before)).not.toContain('daysSincePrincipalVisit');
     for (const bad of [[], null, true, 'Gilgit-Baltistan', {}]) {
       const q = db();
       // eslint-disable-next-line no-await-in-loop
