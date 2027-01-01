@@ -1306,7 +1306,7 @@ async function processDebriefRecording(sessionId, payload = {}) {
         transcript_language: transcription.language || null,
         diarization_confidence:
           (transcription.diarization && transcription.diarization.confidence) || null,
-        ...(transcription.hidden ? { names_out: transcription.hidden } : {}),
+        names_out: transcription.hidden, // undefined = not saved, and the counts of an earlier recording go
       });
     }
 

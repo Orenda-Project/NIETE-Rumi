@@ -43,6 +43,7 @@ jest.mock('../../../bot/shared/services/observe/debrief-role-pass', () => ({ rel
 
 const Transcriber = require('../../../bot/shared/services/coaching/transcription-processor.service');
 const { analyzeLanguage } = require('../../../bot/shared/utils/language-detector');
+const { completeJson } = require('../../../bot/shared/services/gpt5-mini.service');
 const { backfillSession } = require('../../../bot/shared/services/coaching/fidelity/section-b-backfill.service');
 const { processDebriefRecording } = require('../../../bot/shared/services/observe/observe-debrief.service');
 const { KEY, _resetCache } = require('../../../bot/shared/services/coaching/lesson-names/service');
@@ -101,6 +102,17 @@ describe.each([['on', true], ['off', false]])('switch %s', (_n, on) => {
     const talk = mockDb.saved.map((p) => p.analysis_data && p.analysis_data.observer_debrief).find((d) => d && d.transcript);
     expectNames(talk.transcript);
     expectNames(mockRelabel.mock.calls[0][0].transcript);
+    expectNames(completeJson.mock.calls.map(([prompt]) => prompt).join('\n')); // what the model that writes the feedback is sent
     expect(Boolean(talk.names_out)).toBe(on);
   });
+});
+
+test('a talk recorded again after the switch went off does not keep the counts of the first recording', async () => {
+  set(false);
+  mockDb.rows.coaching_sessions[0].analysis_data = { observer_debrief: { audio_id: 'a-2', names_out: { v: 1, names: 3, words: 5, kept: 0 } } };
+  jest.spyOn(Transcriber, 'transcribeWithDiarization').mockResolvedValue(heard('Coach (UR)'));
+  await processDebriefRecording('s-1', { from: '92300FIXTURE2', audioId: 'a-2' }).catch(() => {});
+  const talk = mockDb.saved.map((p) => p.analysis_data && p.analysis_data.observer_debrief).find((d) => d && d.transcript);
+  expect(talk.transcript).toContain('وریشہ');
+  expect(JSON.parse(JSON.stringify(talk))).not.toHaveProperty('names_out');
 });

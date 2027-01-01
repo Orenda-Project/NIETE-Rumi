@@ -1880,3 +1880,15 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     When a coach on the list records a debrief
     Then it is judged on the ten behaviours
     But a coach not on the list is judged on the eight behaviours as before
+
+  @e2e @config-gated @debrief @data @P1 @OBS171
+  Scenario: A child named in my talk with the teacher is not named in the text that is kept
+    Given the NIETE bot chat is open on a coach account
+    And names are taken out of lesson text
+    And an observation of mine is waiting for its debrief
+    When I send a debrief recording in which one of us names a child
+    Then the text of the talk that is kept has "[name 1]" where the child's name was
+    And everything else we said is still there
+    # app_settings lesson_text_names_out, off until somebody switches it on. The lesson itself: COA151 in coaching.feature.
+    # Which words are names: tests/coaching/lesson-names/hide.test.js. The model that writes the feedback gets the text
+    # without the name too: tests/coaching/lesson-names/saved-without-names.test.js.
