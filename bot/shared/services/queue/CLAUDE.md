@@ -23,7 +23,7 @@ Full index: `CLAUDE.index.md`
 
 ## Never (human)
 - BullMQ must expose the exact SQS surface (`bot/shared/services/queue/bullmq-queue.service.js:4`)
-- Dedup id must include the phase (bd-2652, `bot/shared/services/queue/sqs-queue.service.js:38`)
+- Dedup id must include the phase (`bot/shared/services/queue/dedup-id.js:10`)
 <!-- read: map-read-niete-bot 2026-10-29 -->
 
 ## Tests (generated)
