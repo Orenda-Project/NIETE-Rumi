@@ -3,7 +3,7 @@
 /**
  * The reference a phone number has in the logs while LOG_PRIVACY is on, to search the log store with.
  *
- *   node bot/scripts/log-ref.js 03001234567      prints ph_ and 12 characters
+ *   node bot/scripts/log-ref.js <number>      prints ph_ and 12 characters
  *
  * Needs the WEB_QUIZ_KID_KEY of the service that wrote the lines, so run it there. Reads nothing else and sends nothing.
  */

@@ -18,7 +18,7 @@
 
 With `LOG_PRIVACY=on` no line holds a phone number, a name or what somebody said or typed. Searching still works:
 
-- **One person:** `node bot/scripts/log-ref.js 03001234567`, run where `WEB_QUIZ_KID_KEY` is set, prints that number's
+- **One person:** `node bot/scripts/log-ref.js <number>`, run where `WEB_QUIZ_KID_KEY` is set, prints that number's
   reference (`ph_` and 12 characters). Search for the reference, or for the person's `users.id`, which is not hidden.
 - **What was said:** not in the logs any more. It is in the database, on the lesson or the conversation.
 - **Alarms and monitors** read events, counts and the error texts of the model providers. None of these is hidden.
