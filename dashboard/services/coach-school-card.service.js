@@ -36,7 +36,7 @@
 
 // bd-33wxxi.1 — every principal check reads the role through one helper.
 const { isPrincipalRole } = require('../lib/leader-role');
-const { regionKey, regionSetOf } = require('../lib/coach-card-principals');
+const { regionKey, regionSetOf, madeByPrincipal } = require('../lib/coach-card-principals');
 const { getOverall, isV6Scored } = require('./coaching-frameworks.service');
 // bd-pni007 — an FDE (obs612) visit's result, rows and feedback as the portal shows them (pure).
 const { portalSummary } = require('../../bot/shared/services/observe/obs612/view');
@@ -835,7 +835,7 @@ async function teacherOf(query, coachId, ext) {
  * teacher, and not in Where to coach. Taken out here, where the visits are read, so every page agrees. A report still opens
  * from the list (getSession reads its own row). A coach's visit, a DC report and a visit with no observer stay.
  */
-const withoutPrincipalVisits = (rows) => rows.filter((s) => s.observation_type !== HUMAN_OBSERVATION || s.observer_role !== 'principal');
+const withoutPrincipalVisits = (rows) => rows.filter((s) => s.observation_type !== HUMAN_OBSERVATION || !madeByPrincipal(s));
 
 /**
  * Everything the four features and the coach observations need for these teachers: one read per table, bounded
