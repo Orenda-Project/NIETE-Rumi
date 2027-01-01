@@ -226,7 +226,11 @@ async function drive(c) {
   const now = Date.now();
   const cycleNow = draw.cycle.cycleFor(new Date(now));
   const [prev, prev2] = earlierCycles(cycleNow, 2);
-  const setOf = (cy) => { const keep = process.env.CHILD_TEST_TERM_SET_BASE; delete process.env.CHILD_TEST_TERM_SET_BASE; try { return draw.term.termSet(cy); } finally { if (keep !== undefined) process.env.CHILD_TEST_TERM_SET_BASE = keep; } };
+  // The bot runs on the lane's base (local-stack.sh, bot/scripts/e2e/lane-term-base.js: this quarter reads set A), so the
+  // sets each cycle reads are worked out on that same base.
+  let laneBase = null;   // a commit from before lane-term-base.js: the bot reads the default base
+  try { laneBase = req('bot/scripts/e2e/lane-term-base.js').laneTermBase(new Date(now)); } catch (_) { /* default */ }
+  const setOf = (cy) => { const keep = process.env.CHILD_TEST_TERM_SET_BASE; if (laneBase) process.env.CHILD_TEST_TERM_SET_BASE = laneBase; else delete process.env.CHILD_TEST_TERM_SET_BASE; try { return draw.term.termSet(cy); } finally { if (keep !== undefined) process.env.CHILD_TEST_TERM_SET_BASE = keep; else delete process.env.CHILD_TEST_TERM_SET_BASE; } };
   const cy = { now: cycleNow, prev, prev2, setNow: setOf(cycleNow), setPrev: setOf(prev), setPrev2: setOf(prev2) };
   const P = plans(cy);
   const session = draw.cycle.sessionCodeFor(new Date(now));
