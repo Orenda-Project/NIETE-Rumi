@@ -1,0 +1,2 @@
+{"ts":"2027-01-01T08:23:36Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=menu,training,lesson-plan,coaching,status,observe spec_sync=true","sha":"204f666ad967","branch":"bd-ge5v6c.3-85974","user":"tariqtaleemabad"}
+{"ts":"2027-01-01T08:23:41Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: menu,training,lesson-plan,coaching,status,observe owe their Gherkin","sha":"204f666ad967","branch":"bd-ge5v6c.3-85974","user":"tariqtaleemabad"}
