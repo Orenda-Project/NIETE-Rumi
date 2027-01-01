@@ -56,6 +56,10 @@ export const PEOPLE_EN = {
   pct: (n: number | null) => (n == null ? '—' : `${Math.round(n * 10) / 10}%`),
   teachersN: (n: number) => (n === 1 ? '1 teacher' : `${n} teachers`),
   lastVisitDays: (d: number | null) => (d == null ? 'No visits yet' : `Last visit ${d}d`),
+  // Where principals are shown apart and hers has visited: both visits, each named (visitStatus.visitWords)
+  noCoachVisitsYet: 'No coach visits yet',
+  coachVisitDays: (d: number) => `Coach visit ${d}d`,
+  principalVisitDays: (d: number) => `Principal visit ${d}d`,
 
   // A school, in the grouped Teachers list
   showAllN: (n: number) => `Show all ${n}`,
@@ -195,6 +199,9 @@ export const PEOPLE_UR: Words<typeof PEOPLE_EN> = {
   pct: (n: number | null) => (n == null ? '—' : `${Math.round(n * 10) / 10}%`),
   teachersN: (n: number) => `${n} ٹیچرز`,
   lastVisitDays: (d: number | null) => (d == null ? 'ابھی کوئی دورہ نہیں' : `آخری دورہ ${d} دن`),
+  noCoachVisitsYet: 'ابھی کوچ کا کوئی دورہ نہیں',
+  coachVisitDays: (d: number) => (d === 0 ? 'کوچ کا دورہ آج' : `کوچ کا دورہ ${d} دن پہلے`),
+  principalVisitDays: (d: number) => (d === 0 ? 'ہیڈ ٹیچر کا دورہ آج' : `ہیڈ ٹیچر کا دورہ ${d} دن پہلے`),
 
   showAllN: (n: number) => `سب ${n} دکھائیں`,
   noTeachers: 'کوئی ٹیچر نہیں',
@@ -298,5 +305,6 @@ export const COPY_ENTRY: CopyEntry = {
   same: ['dash', 'pct', 'emisN'],
   // The legend's top band, word for word as drawn on the Blueprint ("Over 30 days, or none"); `lines` are the
   // confirm sheets' one line and the one warning, which the kit allows as plain sentences.
-  longOk: ['legendOver', 'lines'],
+  // The two named visits: Urdu needs "the coach's / the head teacher's" in full.
+  longOk: ['legendOver', 'lines', 'noCoachVisitsYet', 'coachVisitDays', 'principalVisitDays'],
 };

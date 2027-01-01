@@ -1,4 +1,5 @@
-import { isLeader, type RoleUserLike } from './leaderRole';
+import { isLeader, resolveRole, type RoleUserLike } from './leaderRole';
+import { ADMIN_ROOT, ADMIN_USERS } from '../admin/paths';
 import { SCHOOLS_PATH, isSchoolsTab } from '../analytics/tabs';
 
 /**
@@ -27,13 +28,19 @@ export function isAnalyticsOnly(user?: HomeUserLike | null): boolean {
   return user?.analyticsOnly === true;
 }
 
+/** The Admin role (users.role 'admin'): User management (portal/admin) and nothing else of the portal. */
+export function isAdmin(user?: HomeUserLike | null): boolean {
+  return !isAnalyticsOnly(user) && resolveRole(user) === 'admin';
+}
+
 export function homeFor(user?: HomeUserLike | null): string {
   if (isAnalyticsOnly(user)) return ANALYTICS_HOME;
+  if (isAdmin(user)) return ADMIN_USERS;
   return isLeader(user) ? '/portal/leader' : '/portal/dashboard';
 }
 
 /**
- * Pages an analytics-only account may still open: the signed-out pages. Sign-in (the teacher one and its own,
+ * Pages an analytics-only account (and an Admin) may still open: the signed-out pages. Sign-in (the teacher one and its own,
  * ANALYTICS_LOGIN) and the setup link (how the account is first opened), password reset, the privacy policy, and
  * Google Play's account-deletion page. Each one works for a signed-out visitor and shows nothing of a teacher's or a
  * leader's portal.
@@ -67,6 +74,11 @@ const isUnderAnalyticsPage = (pathname: string) => {
   const p = trimmed(pathname);
   return p === ANALYTICS_HOME || p.startsWith(`${ANALYTICS_HOME}/`);
 };
+/** User management: an Admin's only pages, and nobody else's. */
+const isUnderAdmin = (pathname: string) => {
+  const p = trimmed(pathname);
+  return p === ADMIN_ROOT || p.startsWith(`${ADMIN_ROOT}/`);
+};
 const isPortalPath = (pathname: string) => pathname === '/portal' || pathname.startsWith('/portal/');
 
 /**
@@ -80,5 +92,8 @@ export function redirectFor(user: HomeUserLike | null | undefined, pathname: str
     if (isAnalyticsPage(pathname) || OPEN_TO_ANALYTICS_ONLY.some((re) => re.test(pathname))) return null;
     return ANALYTICS_HOME;
   }
-  return isUnderAnalyticsPage(pathname) ? homeFor(user) : null;
+  if (isAdmin(user)) {
+    return isUnderAdmin(pathname) || OPEN_TO_ANALYTICS_ONLY.some((re) => re.test(pathname)) ? null : ADMIN_USERS;
+  }
+  return isUnderAnalyticsPage(pathname) || isUnderAdmin(pathname) ? homeFor(user) : null;
 }

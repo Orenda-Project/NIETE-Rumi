@@ -155,7 +155,7 @@ const { makeRequireAnalyticsViewer, DEFAULT_ANALYTICS_ORGANIZATION } = require('
 // bd-97daxo.3 — which regions an organization owns (region_features rows). Pure, no requires; FAILS CLOSED.
 const RegionRegistry = require('../../bot/shared/services/region-registry');
 // bd-s6qbts.5 — such an account signs in with an account NAME; users.phone_number holds analytics:<name>.
-const { isAccountNameInput, normaliseAccountName, storedPhoneFor } = require('../lib/analytics-account-name');
+const { isAccountNameInput, normaliseAccountName, storedPhoneFor, adminPhoneFor } = require('../lib/analytics-account-name');
 const SchoolsAnalytics = require('../services/schools-analytics.service');
 const CoachingAnalytics = require('../services/coaching-analytics.service'); // bd-97x22y.1
 const ObservationsAnalytics = require('../services/observations-analytics.service'); // bd-97x22y.5
@@ -380,6 +380,18 @@ const NO_ACCOUNT_HASH = '$2a$10$M8dFrLRU4srUDoTdVvEq4OIPA926Xo6Cwpfg1QYe.OKJt19H
  * real hash), and the caller answers every null with WRONG_PASSWORD, so a refusal never tells which check failed.
  * The reason goes to telemetry; the name and the password never do.
  */
+/** The Admin who holds this account name (docs/features/user-management.md), or null. Only a live users.role 'admin'. */
+async function adminByName(name) {
+  const { data, error } = await supabase
+    .from('users')
+    .select('id, portal_password_hash, portal_activated, name, role, deleted_at')
+    .eq('phone_number', adminPhoneFor(name))
+    .eq('role', 'admin')
+    .eq('portal_activated', true)
+    .maybeSingle();
+  return !error && data && !data.deleted_at ? data : null;
+}
+
 async function loginByAccountName(rawName, password) {
   const name = normaliseAccountName(rawName);
   let found = null;
@@ -399,7 +411,12 @@ async function loginByAccountName(rawName, password) {
       }),
     ]);
     found = lookup && !lookup.error ? lookup.data : null;
-    if (!found) reason = 'no_account';
+    const admin = found ? null : await adminByName(name);
+    if (admin) {
+      found = admin;
+      if (admin.portal_password_hash) account = admin;
+      else reason = 'no_password';
+    } else if (!found) reason = 'no_account';
     else if (!Array.isArray(listedIds)) reason = 'list_unreadable';
     else if (!listedIds.includes(found.id)) reason = 'not_listed';
     else if (!found.portal_password_hash) reason = 'no_password';
@@ -647,8 +664,8 @@ router.post('/login', publicAuthLimiter, accountLoginLimiter, async (req, res) =
       // in this way, and every refusal is the wrong-password answer (loginByAccountName).
       user = await loginByAccountName(phoneNumber, password);
       if (!user) return res.status(401).json(WRONG_PASSWORD);
-      // Membership was just checked against the list; no second read that could disagree.
-      analyticsOnly = true;
+      // Membership was just checked against the list; no second read that could disagree. An Admin is not one.
+      analyticsOnly = user.role !== 'admin';
     } else {
       phoneNumber = sanitizePhoneNumber(phoneNumber);
       if (!validatePhoneNumber(phoneNumber)) {
@@ -2837,7 +2854,8 @@ router.get('/coach/teacher/:teacherExtId', ...coachV2, async (req, res) => {
 /**
  * GET /api/portal/coach/observation/:id — bd-o15qnr.10: one HITL observation for
  * the v2 observation page (bd-o15qnr.19: any step, not only sent reports).
- * Served only while that teacher is in the coach's patch; the report image is
+ * Served only while that teacher is in the coach's patch, and to a principal only
+ * when they made the observation, as their list does; the report image is
  * the one the teacher received (teacher_delivery.report_key), signed here the
  * same way the teacher's own session page signs it, and so is the lesson audio.
  */

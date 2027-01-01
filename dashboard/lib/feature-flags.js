@@ -736,7 +736,14 @@ function isQuizPhoneMarkingFor(supabase, userId) {
   return isFlagEnabledForUser(supabase, TRAINING_QUIZ_PHONE_MARKING_KEY, userId);
 }
 
+/**
+ * User management, the Admin role's screens (routes/portal-user-admin.routes.js). Boolean only (isFlagEnabled): true = on
+ * for every admin; no row, anything else, or a failed read = off, and every route is a 404.
+ */
+const PORTAL_USER_MANAGEMENT_KEY = 'portal_user_management';
+
 module.exports = {
+  PORTAL_USER_MANAGEMENT_KEY,
   TRAINING_QUIZ_PHONE_MARKING_KEY,
   isQuizPhoneMarkingFor,
   readFlagRow,

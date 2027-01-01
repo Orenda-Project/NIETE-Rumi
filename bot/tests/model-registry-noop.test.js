@@ -23,7 +23,7 @@ const TODAY = {
   'vision.analyse':   () => process.env.VISION_MODEL || 'gpt-6-luna',
   // bd-lk7e3f.32.18.1: off the preview, whose last day on OpenRouter is 28 Dec 2026.
   'roster.extract':   () => process.env.ROSTER_VISION_MODEL || 'google/gemini-3.1-flash-lite',
-  'quiz.transcript':  () => (process.env.TRANSCRIPT_QUIZ_MODEL || '').trim() || 'google/gemini-3.7-flash',
+  'quiz.transcript':  () => (process.env.TRANSCRIPT_QUIZ_MODEL || '').trim() || 'google/gemini-3.8-flash', // bd-lk7e3f.32.21
   // New with the blind solve (transcript-quiz-key-verify.service.js): its own variable, else Sonnet 5.
   'quiz.keyVerify':   () => (process.env.TRANSCRIPT_QUIZ_VERIFY_MODEL || '').trim() || 'anthropic/claude-sonnet-5',
   // bd-jntcx. The shipping code had no family-less path — it always chose eng or urdu — so

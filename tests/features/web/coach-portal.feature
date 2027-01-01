@@ -357,3 +357,30 @@ Feature: Coach app
     And the Teachers tab's number and the Home teacher count include the principal
     When coach_card_principals_teach_regions is not set and she opens /portal/coach/people again
     Then that school says 3 teachers, and the principal is still listed on the Teachers tab
+
+  # PR #7042. Written by hand (@draft): not run on web yet.
+  @CPP05 @draft
+  Scenario: Coach app v2: where principals are shown apart, a teacher's row names the principal's visit beside the coach's
+    Given the teacher app v2 is off and the coach app v2 is on
+    And the School card is on
+    And principals_visible_regions lists the region of a school of demo coach 03000000901
+    And that school's principal has made a finished observation of one of its teachers
+    And demo coach 03000000901 is signed in
+    When she opens the Teachers tab of /portal/coach/people
+    Then that teacher's row says "Principal visit 0d" after the coach's visit, or after "No coach visits yet"
+    When principals_visible_regions is not set and she opens the Teachers tab again
+    Then that teacher's row says "Last visit 0d"
+
+  # The principal app reads one observation on the coach's page. Written by hand, driven by
+  # .claude/qa/web/flows/coach-principals.cjs; the rule is unit-tested in tests/portal/principal-observation-own.test.js.
+  @CPP06
+  Scenario: Principal app: an observation they made opens; one a coach made of the same teacher does not
+    Given the teacher app v2 and the principal app are on
+    And demo principal 03000000902 has made an observation of a teacher at their school
+    And demo coach 03000000901 has made an observation of the same teacher
+    And demo principal 03000000902 is signed in
+    When they open the observation they made
+    Then it opens under that teacher's name
+    When they open the coach's observation by its address
+    Then the page says "Could not load" and names no teacher
+    And no page error or 5xx happened
