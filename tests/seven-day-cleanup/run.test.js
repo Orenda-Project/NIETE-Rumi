@@ -93,6 +93,15 @@ describe('on', () => {
     await run({ now: NOW }, w.deps);
     expect([...w.have.keys()]).toEqual([key]);
   });
+  test('the talk after a visit, sent in the app, stays as long as its visit waits, and goes with it', async () => {
+    const talk = (n) => `classroom_audio/${uuid(900)}/2027-03/portal_talk${n}.m4a`;
+    const visit = (n, over) => lesson(n, { observation_type: 'leader_observation', observer_user_id: uuid(900), ...over, analysis_data: { observer_debrief: { audio_r2_key: talk(n) } } });
+    const w = night(ON, { files: { [talk(1)]: NOW - 9 * DAY, [talk(2)]: NOW - 9 * DAY, [talk(3)]: NOW - 9 * DAY }, tables: { audio_sessions: [], coaching_sessions: [
+      visit(1, { status: 'observer_review_complete', completed_at: null }), // the coach can still try this talk again
+      visit(2), visit(3, { created_at: '2027-01-31T10:00:00Z', completed_at: '2027-01-31T10:00:00Z' })] } }); // the third is from before the clean-up started
+    await run({ now: NOW }, w.deps);
+    expect([...w.have.keys()]).toEqual([talk(1), talk(3)]);
+  });
   test('when a lesson\'s links cannot be read, no recording is taken for lost', async () => {
     const w = night(ON, { failTables: { coaching_sessions: 'timeout' } });
     expect(await run({ now: NOW }, w.deps)).toMatchObject({ failed_places: ['lessons', 'files_without_a_row'] });

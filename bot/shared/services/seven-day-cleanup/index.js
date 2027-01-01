@@ -21,6 +21,7 @@ const DAY = 86400000;
 const NIGHT = { from: 1, until: 5 }; // hours in Pakistan
 const TEXTS_PER_LESSON = 20; // chats are many and small
 const CLAIM_S = 2 * 24 * 60 * 60;
+const SENDERS = 10; // people per query: one coach can have hundreds of visits
 
 // Loaded only when the caller did not hand one in, so a test never opens the real database.
 const DEFAULTS = {
@@ -41,20 +42,38 @@ async function readSetting({ supabase, log }) {
   return setting;
 }
 
+const folderAndName = (link) => decodeURIComponent((/classroom_audio\/[^?]+/.exec(link) || [''])[0]);
+
 /** Recordings a lesson still links to. By the part after the storage's address: an old link may carry another one. */
 async function heldRecordings(from, supabase) {
   const rows = await readAll((a, b) => {
     const q = supabase.from('coaching_sessions').select('id,audio_url').not('audio_url', 'is', null);
     return (from == null ? q : q.gte('created_at', new Date(from).toISOString())).order('id').range(a, b);
   }, 'recordings of lessons');
-  return new Set(rows.map((r) => decodeURIComponent((/classroom_audio\/[^?]+/.exec(r.audio_url) || [''])[0])));
+  return new Set(rows.map((r) => folderAndName(r.audio_url)));
+}
+
+/**
+ * Talks after a visit that a visit still links to, among these recordings. Only the visit's report data holds the link,
+ * and opening that for every visit takes too long, so it is asked for the coaches who sent them. Without `from`: the visit
+ * can be from before it while its talk is not.
+ */
+async function heldTalks(keys, supabase) {
+  const senders = [...new Set(keys.map((k) => k.split('/')[1]))]; const held = new Set();
+  for (let i = 0; i < senders.length; i += SENDERS) {
+    const rows = await readAll((a, b) => supabase.from('coaching_sessions').select('id,talk:analysis_data->observer_debrief->>audio_r2_key')
+      .eq('observation_type', 'leader_observation').in('observer_user_id', senders.slice(i, i + SENDERS)).order('id').range(a, b), 'recordings of talks');
+    rows.forEach((r) => held.add(folderAndName(r.talk)));
+  }
+  return held;
 }
 
 async function filesWithoutARow({ from, until, limit, stop, dry }, { supabase, r2 }) {
   const files = filesOf(r2);
-  const held = await heldRecordings(from, supabase);
   const ourUsers = new Set((await readAll((a, b) => supabase.from('users').select('id').order('id').range(a, b), 'users')).map((u) => u.id));
-  const keys = await files.withoutARow({ ourUsers, from: from == null ? 0 : from, until, held });
+  const unknown = await files.withoutARow({ ourUsers, from: from == null ? 0 : from, until, held: await heldRecordings(from, supabase) });
+  const talks = await heldTalks(unknown, supabase);
+  const keys = unknown.filter((k) => !talks.has(k));
   if (dry) return { due: keys.length };
   const out = { cleaned: 0, failed: 0 };
   for (const key of keys.slice(0, limit)) {
