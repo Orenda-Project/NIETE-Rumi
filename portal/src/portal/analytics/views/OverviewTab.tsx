@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { count, score } from '../format';
 import { Section, Tile } from '../Section';
-import { chip, lpNoteChip, scoredChip, type CoachingState, type TabProps } from './shared';
+import { chip, lpNoteChip, scoredChip, SmallGroupsNote, type CoachingState, type TabProps } from './shared';
 import { ByArea, ObserversHumanTile, PrincipalsSection, V6Tile } from './ObserversView';
 import type { ObserversState } from './useObservers';
 
@@ -53,6 +53,7 @@ export function OverviewTab({ c, data, lpOpensNote, coaching, observers = null }
             <Tile k="avgHitl" score="hitl" feature="assessment" value={score(o.avgHitl, c)} label={c.tiles.avgHitl} chips={scoredChip(c, o.hitlN)} />
           )}
         </div>
+        <SmallGroupsNote c={c} min={data.minTeachers} scores={[{ avg: o.avgFico, n: o.ficoN }, { avg: o.avgHitl, n: o.hitlN }]} className="mt-3" />
       </Section>
 
       <Section id="coaching" eyebrow={c.sections.coaching} className="col-span-2" busy={coaching.status === 'loading'}>

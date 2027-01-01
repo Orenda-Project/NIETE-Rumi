@@ -132,6 +132,7 @@ const {
   PORTAL_ANALYTICS_ORGANIZATIONS_KEY,
   readUserMapFlag,
   isAnalyticsOnlyUser,
+  hidesSmallGroupsFor,
   isLoginIntlNumbersEnabled,
   isRoleSwitchUser,
   ROLE_SWITCH_ROLES,
@@ -161,6 +162,7 @@ const CoachingAnalytics = require('../services/coaching-analytics.service'); // 
 const ObservationsAnalytics = require('../services/observations-analytics.service'); // bd-97x22y.5
 const AnalyticsLists = require('../lib/analytics-lists');
 const AnalyticsAreas = require('../lib/analytics-areas'); // bd-97daxo.33
+const { MIN_TEACHERS } = require('../lib/small-groups');
 const ObserverAnalytics = require('../services/observer-analytics.service'); // bd-97daxo.33
 const { resolveUserSchoolName } = require('../lib/user-school-name');
 // A coach's observation of her is the teacher's to see only once it is SENT to her.
@@ -1841,6 +1843,14 @@ async function visiblePrincipalRegions(scope) {
 function listsFor(scope) {
   return scope.fdeLists ? loadLists() : Promise.resolve(AnalyticsLists.NO_LISTS);
 }
+/**
+ * The fewest different teachers a score average in this answer may rest on (lib/small-groups), or null for no minimum:
+ * FDE's view only, while portal_analytics_hide_small_groups is on for the account. Any other view never reads the switch.
+ */
+async function minTeachersFor(scope, userId) {
+  if (!scope.keepsUnplaced) return null;
+  return (await hidesSmallGroupsFor(supabase, userId)) ? MIN_TEACHERS : null;
+}
 /** The part of every response-cache key that keeps one organization's answer from ever reaching another's. */
 const scopeKey = (scope) => `${scope.organization}|${scope.regions.join(',')}`;
 
@@ -1916,6 +1926,9 @@ router.use(require('./portal-analytics-journey.routes').createAnalyticsJourneyRo
  * A non-FDE view whose region is on principals_visible_regions also gets `principals`: that region's principals and
  * their own activity, apart from every teacher number (loadPrincipalsSummary). Absent otherwise.
  *
+ * With `minTeachers` in the answer (minTeachersFor; absent otherwise), an average resting on fewer different teachers
+ * than that is null, and so is one that would give it away; its n says it was scored.
+ *
  * Guarded by the portal_analytics_only list, checked on EVERY request (the cache sits
  * behind the gate). The window is analyticsRange's: blank is all time, junk is dropped.
  */
@@ -1929,7 +1942,8 @@ router.get('/analytics/schools', requirePortalAuth, requireAnalyticsViewer, asyn
     const range = analyticsRange(req.query);
     const lists = await listsFor(scope);
     const principalRegions = await visiblePrincipalRegions(scope);
-    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}|${listsKey(lists)}|${principalRegions.join(',')}`;
+    const minTeachers = await minTeachersFor(scope, req.session.portalUserId);
+    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}|${listsKey(lists)}|${principalRegions.join(',')}|${minTeachers || ''}`;
     const body = await schoolsAnalyticsCache.getOrLoad(key, async () => {
       const [rows, placement] = await Promise.all([
         SchoolsAnalytics.loadSchoolsAnalyticsRows(dbQuery, range, { lists, regions: readRegions(scope) }),
@@ -1946,13 +1960,14 @@ router.get('/analytics/schools', requirePortalAuth, requireAnalyticsViewer, asyn
         success: true,
         range,
         ...(principals ? { principals } : {}),
+        ...(minTeachers ? { minTeachers } : {}),
         basis: listsBasis(lists),
         // LP opens are logged from this day on; the page says so for an earlier window (v7 basis only:
         // v8's "lesson plans used" reads lesson_plans too, which go back to the start).
         lpOpensLoggedSince: SchoolsAnalytics.LP_OPENS_LOGGED_SINCE,
         ...SchoolsAnalytics.summarizeSchoolsAnalytics(
           { ...rows, schools: placedSchools(scope, placement, rows.schools) },
-          { region: region.region, lists, regions: bucketsOf(scope) },
+          { region: region.region, lists, regions: bucketsOf(scope), minTeachers },
         ),
       });
     });
@@ -2089,7 +2104,7 @@ const observationsAnalyticsCache = SchoolsAnalytics.createResponseCache({ ttlMs:
  * Practices, Engagement; % with their n) — overall, per region (the six ICT sectors, whatever the
  * filter) and per school. Its own endpoint so /analytics/schools answers exactly as before. Same
  * gate, window, regions and school rule; definitions in services/observations-analytics.service.js.
- * School-level only — no teacher appears in the answer.
+ * School-level only — no teacher appears in the answer. `minTeachers` as on /analytics/schools.
  */
 router.get('/analytics/observations', requirePortalAuth, requireAnalyticsViewer, async (req, res) => {
   try {
@@ -2100,7 +2115,8 @@ router.get('/analytics/observations', requirePortalAuth, requireAnalyticsViewer,
     }
     const range = analyticsRange(req.query);
     const lists = await listsFor(scope);
-    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}|${listsKey(lists)}`;
+    const minTeachers = await minTeachersFor(scope, req.session.portalUserId);
+    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}|${listsKey(lists)}|${minTeachers || ''}`;
     const body = await observationsAnalyticsCache.getOrLoad(key, async () => {
       const [rows, placement] = await Promise.all([
         ObservationsAnalytics.loadObservationsAnalyticsRows(dbQuery, range, { regions: readRegions(scope) }),
@@ -2109,10 +2125,11 @@ router.get('/analytics/observations', requirePortalAuth, requireAnalyticsViewer,
       return trimmedForView(placement, {
         success: true,
         range,
+        ...(minTeachers ? { minTeachers } : {}),
         basis: listsBasis(lists),
         ...ObservationsAnalytics.summarizeObservationsAnalytics(
           { ...rows, schools: placedSchools(scope, placement, rows.schools) },
-          { region: region.region, lists, regions: bucketsOf(scope) },
+          { region: region.region, lists, regions: bucketsOf(scope), minTeachers },
         ),
       });
     });
