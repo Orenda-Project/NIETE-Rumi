@@ -30,7 +30,8 @@
  *                     sectionPct): B = lesson_plan_fidelity, C = high_leverage_practices,
  *                     D = student_engagement. A section marked assessed:false (no lesson plan) is
  *                     not scored — NIETE's rule (fico-framework.js:796). Out of 100, one decimal;
- *                     null exactly when its n is 0.
+ *                     null when its n is 0, and when opts.minTeachers leaves it out as too small a
+ *                     group (lib/small-groups.js); its n is then still sent.
  *   sectionBN / CN / DN  how many sessions that section was scored on (at every level, so B's smaller
  *                     base — scored only with a lesson plan — is visible).
  *   v6_visits         overview only: observations scored on FICO17 v6 (scores.rubric 'fico17_v6'). They count
@@ -62,6 +63,7 @@ const {
   loadCountedSessions,
 } = require('./schools-analytics.service');
 const { populationSectors, noSchoolId } = require('../lib/analytics-lists');
+const { leaveOutSmallGroups } = require('../lib/small-groups');
 const { HUMAN_OBSERVATION, FICO_SECTIONS } = require('./steps-grid.service');
 
 const KINDS = Object.freeze({
@@ -75,8 +77,12 @@ function round1(n) {
   return Math.round(n * 10) / 10;
 }
 
+/** scoredIds: the different teachers each section was scored on, kept per row for the small-groups rule. */
 function emptyAcc() {
-  return { observations: 0, teachers: new Set(), b: [0, 0], c: [0, 0], d: [0, 0], v6: 0 };
+  return {
+    observations: 0, teachers: new Set(), b: [0, 0], c: [0, 0], d: [0, 0], v6: 0,
+    scoredIds: { b: new Set(), c: new Set(), d: new Set() },
+  };
 }
 
 function addSession(acc, s) {
@@ -86,7 +92,11 @@ function addSession(acc, s) {
   const sections = s.sections || {};
   for (const k of Object.keys(FICO_SECTIONS)) {
     const v = sections[k];
-    if (typeof v === 'number' && Number.isFinite(v)) { acc[k][0] += v; acc[k][1] += 1; }
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      acc[k][0] += v;
+      acc[k][1] += 1;
+      if (s.user_id) acc.scoredIds[k].add(s.user_id);
+    }
   }
 }
 
@@ -131,8 +141,9 @@ function metrics(acc) {
  *   schools?: Array<{id, name, emis, region, is_active, is_probable_test}>,
  *   sessions?: Array<{school_id, user_id, is_test, observation_type, sections: {b, c, d}, v6?: boolean}>
  * }} rows
- * @param {{region?: string|null, lists?: object|null, regions?: readonly string[]}} [opts] region: a bucket name
- *   from parseRegionFilter, or null for all; regions: the viewer's regions (FDE's six when omitted)
+ * @param {{region?: string|null, lists?: object|null, regions?: readonly string[], minTeachers?: number|null}} [opts]
+ *   region: a bucket name from parseRegionFilter, or null for all; regions: the viewer's regions (FDE's six when
+ *   omitted); minTeachers: the fewest different teachers an average may rest on (lib/small-groups), none when omitted
  * @returns {{dc: {overview, regions, schools}, human: {overview, regions, schools}}}
  */
 function summarizeObservationsAnalytics(rows = {}, opts = {}) {
@@ -216,6 +227,18 @@ function summarizeObservationsAnalytics(rows = {}, opts = {}) {
       regions,
       schools,
     };
+    if (opts.minTeachers) {
+      for (const [k, [avg]] of Object.entries(SECTION_OUT)) {
+        // schoolMeans: a sector's card is the mean of its schools', the chosen sector's headline pools its observations.
+        leaveOutSmallGroups(out[kind], avg, entries.map((e) => ({
+          id: e.noSchool ? noSchoolId(e.bucket) : e.school.id,
+          region: e.bucket,
+          school: !e.noSchool,
+          n: e.acc[kind][k][1],
+          teachers: e.acc[kind].scoredIds[k].size,
+        })), { min: opts.minTeachers, region: filter, schoolMeans: true });
+      }
+    }
   }
   return out;
 }

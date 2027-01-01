@@ -195,7 +195,7 @@ const SchoolsAnalytics = () => {
   if (scopeStatus === 'loading' && status !== 'forbidden') return placeholder();
 
   // Definitions only: they need no numbers, so they never wait for them.
-  if (tab === 'info' && scopeStatus === 'ready') return frame(<InfoTab c={c} asOf={data?.basis?.asOf ?? null} />);
+  if (tab === 'info' && scopeStatus === 'ready') return frame(<InfoTab c={c} asOf={data?.basis?.asOf ?? null} minTeachers={data?.minTeachers ?? null} />);
 
   if (status === 'forbidden' || scopeStatus === 'forbidden') {
     return frame(
