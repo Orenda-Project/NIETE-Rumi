@@ -14,7 +14,7 @@ const SONIOX_ASYNC_USD_PER_HOUR = Number(process.env.SONIOX_ASYNC_USD_PER_HOUR) 
 async function transcribe(file, language, durationSec, { signal } = {}) {
   const AudioService = require('../../audio.service');
   const started = Date.now();
-  const res = await untilAborted(AudioService.transcribe(file, true, language), signal);
+  const res = await untilAborted(AudioService.transcribe(file, true, language, null, { keepAsHeard: true }), signal); // marks need each word's own time and speaker
   const tokens = (res && res.tokens) || [];
   const words = wordsFromTokens(tokens);
   return {
