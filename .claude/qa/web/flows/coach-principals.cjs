@@ -1,16 +1,17 @@
-// coach-principals — CPP01–CPP05 (PR #7026, #7042): principals on the coach's screens. Two app_settings region lists, both off
+// coach-principals — CPP01–CPP06 (PR #7026, #7042): principals on the coach's screens. Two app_settings region lists, both off
 // by default (dashboard/lib/coach-card-principals.js): principals_visible_regions adds the School card's "Observations by
 // principals" list, and those observations are then not coach observations; coach_card_principals_teach_regions counts a principal as a teacher on the School
 // card, My schools and Home. The demo principal has made no observation, so a scenario that needs one seeds it here: a
 // copy of the demo coach's own reviewed observation (so its report opens), made a few minutes ago. Every scenario deletes
 // what it seeded, puts both lists back as it found them and leaves the School card switch OFF, which the other
-// coach-portal and portal-smoke scenarios expect.
+// coach-portal and portal-smoke scenarios expect. CPP06 is the principal on the coach's observation page, in their own app.
 'use strict';
 const { DEMO, MODES, expect, asRole, watch, visit, setSetting, setFlags } = require('../lib.cjs');
 
 const CARD = 'portal_coach_school_card';
 const SHOWN = 'principals_visible_regions';
 const TEACH = 'coach_card_principals_teach_regions';
+const PRINCIPAL_APP = 'portal_principal_app';
 const SCHOOL = 'DEMO-001'; // the demo principal's school
 const PAGE = '/portal/coach/school/' + SCHOOL;
 const HEADING = 'Observations by principals';
@@ -36,25 +37,27 @@ async function setup(ctx, lists) {
   expect(made === '0', 'the demo principal already has ' + made + ' observations');
 
   const before = {};
-  for (const key of [SHOWN, TEACH]) before[key] = await ctx.sql('select value::text from app_settings where key = ' + q(key));
+  for (const key of [SHOWN, TEACH, PRINCIPAL_APP]) before[key] = await ctx.sql('select value::text from app_settings where key = ' + q(key));
   const list = (key, on) => (on ? setSetting(ctx, key, JSON.stringify([region])) : ctx.sql('delete from app_settings where key = ' + q(key)));
   await list(SHOWN, lists.shown);
   await list(TEACH, lists.teach);
 
-  /** The principal's observation of `teacher`, `mins` minutes old: finished (reviewed) or still waiting for the review. */
-  const observe = async (teacher, finished, mins) => {
+  /** The principal's observation of `teacher`, or `observer`'s, `mins` minutes old: finished (reviewed) or still waiting for the review. */
+  const seeded = [];
+  const observe = async (teacher, finished, mins, observer = principal.id) => {
     const id = (await ctx.sql('insert into coaching_sessions (user_id, observer_user_id, observation_type, status, debrief_status, framework, has_lesson_plan, analysis_data, created_at)'
-      + ' select ' + q(teacher.id) + ', ' + q(principal.id) + ", 'leader_observation', " + q(finished ? 'observer_review_complete' : 'awaiting_observer_review')
+      + ' select ' + q(teacher.id) + ', ' + q(observer) + ", 'leader_observation', " + q(finished ? 'observer_review_complete' : 'awaiting_observer_review')
       + ", 'pending', s.framework, s.has_lesson_plan, s.analysis_data - 'teacher_delivery', now() - interval '" + mins + " minutes'"
       + ' from coaching_sessions s join users c on c.id = s.observer_user_id where c.phone_number = ' + q(e164(DEMO.coach))
       + " and s.observation_type = 'leader_observation' and s.status = 'observer_review_complete' and s.analysis_data is not null"
       + ' order by s.created_at desc limit 1 returning id')).split('\n')[0];
     expect(id, 'the demo coach has no reviewed observation to copy');
+    seeded.push(id);
     return id;
   };
   const restore = async () => {
-    await ctx.sql('delete from coaching_sessions where observer_user_id = ' + q(principal.id)).catch(() => {});
-    for (const key of [SHOWN, TEACH]) await (before[key] ? setSetting(ctx, key, before[key].replace(/'/g, "''")) : list(key, false)).catch(() => {});
+    if (seeded.length) await ctx.sql('delete from coaching_sessions where id in (' + seeded.map(q).join(', ') + ')').catch(() => {});
+    for (const key of [SHOWN, TEACH, PRINCIPAL_APP]) await (before[key] ? setSetting(ctx, key, before[key].replace(/'/g, "''")) : list(key, false)).catch(() => {});
     await setSetting(ctx, CARD, 'false').catch(() => {});
   };
   return { region, principal, teachers, list, observe, restore };
@@ -220,6 +223,26 @@ module.exports = [
       expect(/Last visit [01]d/.test(off) && !/Principal visit|[Cc]oach visit/.test(off), 'with the list off, the row is not as before: ' + off);
       healthy(w, 'the Teachers tab');
       return { school: SCHOOL, on, off };
+    } finally { await s.restore(); }
+  } },
+
+  { id: 'CPP06', title: 'Principal app: an observation they made opens; one a coach made of the same teacher does not', run: async (page, ctx) => {
+    const s = await setup(ctx, {});
+    try {
+      const [teacher] = s.teachers;
+      const coach = await ctx.sql('select id from users where phone_number = ' + q(e164(DEMO.coach)));
+      const made = await s.observe(teacher, true, 3);
+      const byCoach = await s.observe(teacher, true, 2, coach);
+      await setSetting(ctx, PRINCIPAL_APP, 'true');
+      await asRole(page, ctx, 'principal', 'teacherV2');
+      const at = (id) => '/portal/teacher/principal/observation/' + id;
+      const opened = await visit(page, ctx, at(made), { heading: new RegExp('^' + teacher.name) });
+      await visit(page, ctx, at(byCoach));
+      await page.getByText('Could not load').first().waitFor({ state: 'visible', timeout: 20000 })
+        .catch(async () => { throw new Error("the coach's observation does not say Could not load: " + oneLine(await bodyText(page)).slice(0, 160)); });
+      expect(!(await bodyText(page)).includes(teacher.name), "the coach's observation names the teacher");
+      healthy(watch(page), "the coach's observation");
+      return { school: SCHOOL, opened: opened.heading, byCoach: 'Could not load' };
     } finally { await s.restore(); }
   } },
 ];

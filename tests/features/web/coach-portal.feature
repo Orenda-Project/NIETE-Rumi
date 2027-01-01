@@ -370,3 +370,17 @@ Feature: Coach app
     Then that teacher's row says "Principal visit 0d" after the coach's visit, or after "No coach visits yet"
     When principals_visible_regions is not set and she opens the Teachers tab again
     Then that teacher's row says "Last visit 0d"
+
+  # The principal app reads one observation on the coach's page. Written by hand, driven by
+  # .claude/qa/web/flows/coach-principals.cjs; the rule is unit-tested in tests/portal/principal-observation-own.test.js.
+  @CPP06
+  Scenario: Principal app: an observation they made opens; one a coach made of the same teacher does not
+    Given the teacher app v2 and the principal app are on
+    And demo principal 03000000902 has made an observation of a teacher at their school
+    And demo coach 03000000901 has made an observation of the same teacher
+    And demo principal 03000000902 is signed in
+    When they open the observation they made
+    Then it opens under that teacher's name
+    When they open the coach's observation by its address
+    Then the page says "Could not load" and names no teacher
+    And no page error or 5xx happened
