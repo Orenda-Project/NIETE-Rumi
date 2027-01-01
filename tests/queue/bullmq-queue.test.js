@@ -12,7 +12,7 @@ let queues;            // queueName → the Queue built for it
 let pickups;           // job id → how often it has been picked up
 let failedLists;       // queueName → jobs on its failed list
 let jobGone;           // Job.fromId finds nothing
-let moveToCompleted, extendLock, moveToFailed, moveToWait, remove, removeDeduplicationKey, getJobCounts, redisSet;
+let moveToCompleted, extendLock, moveToFailed, moveToWait, remove, getJobCounts, redisSet;
 let logToFile, logEvent;
 
 // What BullMQ throws when the lock on a job has expired.
@@ -31,7 +31,6 @@ function load() {
   moveToFailed = jest.fn().mockResolvedValue();
   moveToWait = jest.fn().mockResolvedValue(1);
   remove = jest.fn().mockResolvedValue();
-  removeDeduplicationKey = jest.fn().mockResolvedValue(true);
   getJobCounts = jest.fn().mockResolvedValue({ waiting: 3, active: 1, delayed: 2 });
   redisSet = jest.fn().mockResolvedValue();
   logToFile = jest.fn();
@@ -62,7 +61,7 @@ function load() {
       const j = jobsFor(this.name).shift();
       if (!j) return undefined;
       pickups[j.id] = (pickups[j.id] || 0) + 1;
-      return { id: j.id, data: j.data, attemptsStarted: pickups[j.id], moveToFailed, removeDeduplicationKey };
+      return { id: j.id, data: j.data, attemptsStarted: pickups[j.id], moveToFailed };
     }
   }
   const Job = {
@@ -102,7 +101,7 @@ describe('BullMQ driver — producers', () => {
     const [job] = queued('rumi-main');
     expect(job.id).toBe(id);
     expect(job.data).toMatchObject({ sessionId: 's1', jobType: 'transcription', version: '1.0' });
-    expect(job.opts.deduplication).toEqual({ id: 's1-transcription', ttl: 3600000 });
+    expect(job.opts.deduplication).toEqual({ id: 's1-transcription' });
   });
 
   it('the phase and the nonce of a coaching job are part of what makes it the same work', async () => {
@@ -118,12 +117,12 @@ describe('BullMQ driver — producers', () => {
     expect(logToFile).toHaveBeenLastCalledWith(expect.stringMatching(/duplicate/i), expect.objectContaining({ jobId: ids[1] }));
   });
 
-  it('queueVideoJob enqueues on the video queue, once an hour for one request', async () => {
+  it('queueVideoJob enqueues on the video queue, under the id of its request', async () => {
     const q = load();
     await q.queueVideoJob('v1', 'video_generation', {});
     expect(queued('rumi-video')).toHaveLength(1);
     expect(queued('rumi-video')[0].data).toMatchObject({ videoRequestId: 'v1', version: '1.0' });
-    expect(queued('rumi-video')[0].opts.deduplication).toEqual({ id: 'v1-video_generation', ttl: 3600000 });
+    expect(queued('rumi-video')[0].opts.deduplication).toEqual({ id: 'v1-video_generation' });
   });
 
   it('queueJob routes quiz_* to the quiz queue, applies delay (ms) and dedup id', async () => {
@@ -223,7 +222,6 @@ describe('BullMQ driver — a job that was not finished comes back', () => {
 
     expect(await pullAgain(q, job)).toEqual([]);
     expect(moveToFailed).toHaveBeenCalledWith(expect.objectContaining({ message: 'Given up after 3 deliveries' }), expect.any(String), false);
-    expect(removeDeduplicationKey).toHaveBeenCalledTimes(1);
     expect(logToFile).toHaveBeenLastCalledWith(
       expect.stringMatching(/given up/i), expect.objectContaining({ jobId: msg.messageId, jobType: 'analysis', deliveries: 3 }), 'error',
     );

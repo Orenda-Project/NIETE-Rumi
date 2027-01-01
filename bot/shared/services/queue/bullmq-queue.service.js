@@ -26,7 +26,9 @@
  * - releaseInFlightMessage / requeueJob → job.moveToWait(token), delivered again at once.
  * - delaySeconds        → { delay: ms } (BullMQ supports per-job delay on any queue).
  * - dedup               → { deduplication: { id } }, never the job id: a job id stays taken
- *   while a failed job is kept, which would refuse the same work for good.
+ *   while a failed job is kept, which would refuse the same work for good. This id is taken
+ *   until its job is done or given up, and then the same work can be asked for again at once.
+ *   The SQS driver keeps the id of a coaching or video job for an hour, done or not.
  * - metrics             → queue.getJobCounts('waiting','active','delayed').
  *
  * Envelope shapes are byte-identical to the SQS driver (v1.0 for coaching/video,
@@ -62,10 +64,6 @@ const WINDOW_SECONDS = { main: 900, video: 1800, quiz: 600 };
 // How often a worker process looks for jobs whose window ran out. A lost job comes back at the
 // second look after that, so up to a minute later.
 const RECHECK_MS = 30 * 1000;
-
-// A coaching or video job is not run again within the hour it was queued in, even when it is done:
-// the one-hour Redis key of the SQS driver.
-const QUEUED_ONCE_MS = 3600 * 1000;
 
 // The failed list: how many to keep per queue.
 const FAILED_KEPT = 1000;
@@ -197,11 +195,10 @@ class BullMQQueueService {
     return { queueKey, jobId, token, job: await Job.fromId(this._queue(queueKey), jobId) };
   }
 
-  // A job that used up its deliveries goes to the failed list, and the same work may be queued again.
+  // A job that used up its deliveries goes to the failed list, which also frees its deduplication id.
   async _giveUp(queueKey, job, token) {
     const deliveries = job.attemptsStarted - 1;
     await job.moveToFailed(new Error(`Given up after ${deliveries} deliveries`), token, false);
-    await job.removeDeduplicationKey();
     logToFile('❌ Job given up, now on the failed list (bullmq)', {
       queue: QUEUE_NAMES[queueKey], jobId: String(job.id), jobType: job.data && job.data.jobType,
       correlationId: job.data && job.data.correlationId, deliveries,
@@ -229,12 +226,11 @@ class BullMQQueueService {
   }
 
   /** @returns {Promise<{id: string, duplicate: boolean}>} the new job, or the one that already stands for this work */
-  async _add(queueKey, envelope, { deduplicationId, deduplicationMs, delaySeconds } = {}) {
+  async _add(queueKey, envelope, { deduplicationId, delaySeconds } = {}) {
     if (!this.redisUrl) throw new Error('BullMQ queue not configured (REDIS_URL unset)');
     const jobId = crypto.randomUUID();
     const opts = { jobId, removeOnComplete: true, removeOnFail: FAILED_KEPT };
-    // Without a time the id is free again as soon as the job is done; with one it is kept that long.
-    if (deduplicationId) opts.deduplication = { id: deduplicationId, ...(deduplicationMs ? { ttl: deduplicationMs } : {}) };
+    if (deduplicationId) opts.deduplication = { id: deduplicationId };
     if (delaySeconds && delaySeconds > 0) opts.delay = Math.min(900, delaySeconds) * 1000;
     const job = await this._queue(queueKey).add(envelope.jobType || 'job', envelope, opts);
     const id = String(job.id);
@@ -291,9 +287,7 @@ class BullMQQueueService {
   async queueCoachingJob(sessionId, jobType, payload = {}) {
     const correlationId = getCurrentCorrelationId();
     const envelope = { sessionId, jobType, payload, correlationId, ...requesterField(), queuedAt: new Date().toISOString(), version: '1.0' };
-    const { id, duplicate } = await this._add('main', envelope, {
-      deduplicationId: buildDedupId(sessionId, jobType, payload), deduplicationMs: QUEUED_ONCE_MS,
-    });
+    const { id, duplicate } = await this._add('main', envelope, { deduplicationId: buildDedupId(sessionId, jobType, payload) });
     logToFile(duplicate ? '⚠️  Duplicate coaching job, not queued again (bullmq)' : '📤 Coaching job queued (bullmq)', { sessionId, jobType, jobId: id });
     return id;
   }
@@ -301,9 +295,7 @@ class BullMQQueueService {
   async queueVideoJob(videoRequestId, jobType, payload = {}) {
     const correlationId = getCurrentCorrelationId();
     const envelope = { videoRequestId, jobType, payload, correlationId, ...requesterField(), queuedAt: new Date().toISOString(), version: '1.0' };
-    const { id, duplicate } = await this._add('video', envelope, {
-      deduplicationId: `${videoRequestId}-${jobType}`, deduplicationMs: QUEUED_ONCE_MS,
-    });
+    const { id, duplicate } = await this._add('video', envelope, { deduplicationId: `${videoRequestId}-${jobType}` });
     logToFile(duplicate ? '⚠️  Duplicate video job, not queued again (bullmq)' : '📤 Video job queued (bullmq)', { videoRequestId, jobType, jobId: id });
     return id;
   }

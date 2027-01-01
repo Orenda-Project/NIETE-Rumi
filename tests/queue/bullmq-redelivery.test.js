@@ -191,21 +191,27 @@ maybe('BullMQ driver on a real Redis (skipped without redis-server or the bot pa
     expect(await queue()).not.toBe(lost);
   });
 
-  it('a coaching or video job already done is not run again within the hour; a generic one is', async () => {
+  // "Someone else" can name the same teacher again, and a coach whose report did not go out is told to try again: both
+  // ask for a preview the queue has already done once.
+  it.each([
+    ['the preview of an observation report', 'receiveJobs', 'completeJob',
+      (q) => q.queueCoachingJob('s7', 'observe_teacher_report', { phase: 'preview', dedupNonce: 'teacher-a' })],
+    ['a video', 'receiveVideoJobs', 'completeVideoJob', (q) => q.queueVideoJob('v7', 'video_generation', {})],
+    ['a generic job with an explicit id', 'receiveJobs', 'completeJob',
+      (q) => q.queueJob('g7', 'homework', {}, { deduplicationId: 'g7-homework' })],
+  ])('%s is one job until it is done, and can then be asked for again at once', async (_, from, done, ask) => {
     const q = replica();
-    const coaching = await q.queueCoachingJob('s7', 'transcription', {});
-    await q.completeJob((await next(q)).receiptHandle);
-    expect(await q.queueCoachingJob('s7', 'transcription', {})).toBe(coaching);
+    const first = await ask(q);
+    expect(await ask(q)).toBe(first);
+    const m = await next(q, { from });
+    expect(await ask(q)).toBe(first);
+    await q.releaseInFlightMessage(m.receiptHandle);
+    expect(await ask(q)).toBe(first);
+    await q[done]((await next(q, { from })).receiptHandle);
 
-    const video = await q.queueVideoJob('v7', 'video_generation', {});
-    await q.completeVideoJob((await next(q, { from: 'receiveVideoJobs' })).receiptHandle);
-    expect(await q.queueVideoJob('v7', 'video_generation', {})).toBe(video);
-
-    const generic = await q.queueJob('g7', 'homework', {}, { deduplicationId: 'g7-homework' });
-    await q.completeJob((await next(q)).receiptHandle);
-    expect(await q.queueJob('g7', 'homework', {}, { deduplicationId: 'g7-homework' })).not.toBe(generic);
-    expect(await q.getQueueMetrics()).toMatchObject({ messagesAvailable: 1 });
-    expect(await q.getVideoQueueMetrics()).toMatchObject({ totalDepth: 0 });
+    const second = await ask(q);
+    expect(second).not.toBe(first);
+    expect(await next(q, { from })).toMatchObject({ messageId: second, receiveCount: 1 });
   });
 
   it.each([
