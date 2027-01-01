@@ -194,6 +194,30 @@ describe("bd-4404s7.3 — step 1 status, in the kit's tones", () => {
   });
 });
 
+describe("step 2 — a teacher her principal has visited", () => {
+  const at = async (extra: Record<string, unknown>) => {
+    C.getPeople.mockResolvedValue({ ...PEOPLE, teachers: PEOPLE.teachers.map((t) => (t.name === "Sadia Noor" ? { ...t, ...extra } : t)) });
+    renderAt("/portal/coach/new-visit?school=niete%3A494");
+    await screen.findByText("Step 2 of 3");
+    return [...screen.getByTestId("teacher-923001110005").querySelectorAll("[data-chip]")].map((e) => e.textContent);
+  };
+
+  it("only the principal: never \"No visits yet\"", async () => {
+    expect(await at({ daysSinceVisit: null, daysSincePrincipalVisit: 2 })).toEqual(["No coach visits yet", "Principal visit 2d"]);
+    // the teacher beside her, with no principal's visit, is as before
+    expect([...screen.getByTestId("teacher-923001110006").querySelectorAll("[data-chip]")].map((e) => e.textContent)).toEqual(["20 days ago"]);
+  });
+
+  it("both: each visit is named", async () => {
+    expect(await at({ daysSincePrincipalVisit: 1 })).toEqual(["Coach visit 41d", "Principal visit 1d"]);
+  });
+
+  it("no principal's visit: the one chip, as before", async () => {
+    expect(await at({ daysSinceVisit: null })).toEqual(["No visits yet"]);
+    expect(screen.queryByTestId("named-visits")).toBeNull();
+  });
+});
+
 describe("bd-4404s7.3 — day and time: the month, who is booked, the clash", () => {
   const BOOKED = {
     success: true, from: "2026-10-07", to: "2026-10-07", overdue: [],

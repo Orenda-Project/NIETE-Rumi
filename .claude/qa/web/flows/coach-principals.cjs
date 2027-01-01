@@ -1,4 +1,4 @@
-// coach-principals — CPP01–CPP04 (PR #7026): principals on the coach's screens. Two app_settings region lists, both off
+// coach-principals — CPP01–CPP05 (PR #7026, #7042): principals on the coach's screens. Two app_settings region lists, both off
 // by default (dashboard/lib/coach-card-principals.js): principals_visible_regions adds the School card's "Observations by
 // principals" list, and those observations are then not coach observations; coach_card_principals_teach_regions counts a principal as a teacher on the School
 // card, My schools and Home. The demo principal has made no observation, so a scenario that needs one seeds it here: a
@@ -81,6 +81,17 @@ function healthy(w, where) {
   expect(!w.fivexx.length, where + ': API returned ' + [...new Set(w.fivexx)].join(', '));
 }
 
+/** One person's row on the Teachers tab, its school opened in full. */
+async function teacherRow(page, ctx, name) {
+  await visit(page, ctx, '/portal/coach/people?tab=teachers');
+  const group = page.locator('[data-testid="school-group"][data-school$="' + SCHOOL + '"]');
+  await group.waitFor({ state: 'visible', timeout: 20000 });
+  if (await group.getByTestId('school-toggle').getAttribute('aria-expanded') !== 'true') await group.getByTestId('school-toggle').click();
+  const all = group.getByRole('button', { name: /^Show all/ });
+  if (await all.count()) await all.click();
+  return group.getByTestId('teacher-row').filter({ hasText: name });
+}
+
 /** What My schools, the Teachers tab and Home say about teachers, and how the Teachers tab lists the principal. */
 async function teacherCounts(page, ctx, principal) {
   await visit(page, ctx, '/portal/coach/people');
@@ -90,13 +101,7 @@ async function teacherCounts(page, ctx, principal) {
   const tab = (oneLine(await page.getByTestId('tab').filter({ hasText: /Teachers/ }).innerText()).match(/(\d+)$/) || [])[1];
   const home = (await getJson(page, '/api/portal/coach/home')).home.counts.teachers; // the slim Home draws no teacher count
   const onCard = (await getJson(page, '/api/portal' + PAGE.replace('/portal', '') + '/card')).school.teachers;
-  await visit(page, ctx, '/portal/coach/people?tab=teachers');
-  const group = page.locator('[data-testid="school-group"][data-school$="' + SCHOOL + '"]');
-  await group.waitFor({ state: 'visible', timeout: 20000 });
-  if (await group.getByTestId('school-toggle').getAttribute('aria-expanded') !== 'true') await group.getByTestId('school-toggle').click();
-  const all = group.getByRole('button', { name: /^Show all/ });
-  if (await all.count()) await all.click();
-  const row = group.getByTestId('teacher-row').filter({ hasText: principal.name });
+  const row = await teacherRow(page, ctx, principal.name);
   const listed = (await row.count()) === 1 && /Principal$/.test(oneLine(await row.innerText()));
   return { school: Number(school), tab: Number(tab), home, onCard, listed };
 }
@@ -196,6 +201,24 @@ module.exports = [
       expect(on.tab === off.tab + 1 && on.home === off.home + 1 && on.tab === on.home, "the Teachers tab's number and Home do not count the principal: " + JSON.stringify({ on, off }));
       expect(on.listed && off.listed, 'the Teachers tab does not list the principal, tagged Principal: ' + JSON.stringify({ on: on.listed, off: off.listed }));
       healthy(w, 'My schools');
+      return { school: SCHOOL, on, off };
+    } finally { await s.restore(); }
+  } },
+
+  { id: 'CPP05', title: "Coach app v2: where principals are shown apart, a teacher's row names the principal's visit beside the coach's", run: async (page, ctx) => {
+    const s = await setup(ctx, { shown: true });
+    try {
+      const [teacher] = s.teachers;
+      await s.observe(teacher, true, 2);
+      const w = await signedIn(page, ctx);
+      const says = async () => oneLine(await (await teacherRow(page, ctx, teacher.name)).innerText());
+      // the made-up observation is minutes old, so a run just after midnight may say 1d
+      const on = await says();
+      expect(/(No coach visits yet|Coach visit \d+d) · Principal visit [01]d/.test(on), 'the row does not name both visits: ' + on);
+      await s.list(SHOWN, false);
+      const off = await says();
+      expect(/Last visit [01]d/.test(off) && !/Principal visit|[Cc]oach visit/.test(off), 'with the list off, the row is not as before: ' + off);
+      healthy(w, 'the Teachers tab');
       return { school: SCHOOL, on, off };
     } finally { await s.restore(); }
   } },

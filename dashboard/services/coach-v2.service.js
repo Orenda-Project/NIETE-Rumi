@@ -26,7 +26,7 @@ const { portalSummary } = require('../../bot/shared/services/observe/obs612/view
 // bd-o15qnr.45 — the fine step the observation page shows (pure, no requires), for a list row's stage.
 const { observeStep, talkOf } = require('../../bot/shared/services/observe/portal-observe-step');
 const { getPatchTeachers } = require('./leader-patch.service');
-const { regionSetOf } = require('../lib/coach-card-principals');
+const { regionSetOf, madeByPrincipal } = require('../lib/coach-card-principals');
 const { ACTIVITY_CTE } = require('./lp-activity.service');
 // bd-o15qnr.23: "today" is the day in Pakistan, not the UTC date — overdue, Home's
 // today, the week and the team schedule all count from it.
@@ -236,9 +236,10 @@ const SQL = {
   // Every HITL visit of these teachers, by any coach; failed/cancelled never count.
   // bd-o15qnr.9: id, observer (and name), debrief status and audio key too, for
   // the Visit page's Last visit row ("HITL · You", "Report sent", opens or not).
+  // observer_role: whether a principal made the visit (madeByPrincipal, in loadTeachers).
   TEACHER_FACTS: `
     SELECT c.id, c.user_id, c.created_at, c.status, c.debrief_status, c.audio_url,
-           c.observer_user_id, ou.name AS observer_name,
+           c.observer_user_id, ou.name AS observer_name, ou.role AS observer_role,
            jsonb_build_object('scores', c.analysis_data->'scores',
                               'teacher_delivery', jsonb_build_object('status', c.analysis_data->'teacher_delivery'->'status')) AS analysis_data
     FROM coaching_sessions c
@@ -248,7 +249,7 @@ const SQL = {
       AND c.status NOT IN ('failed', 'cancelled')
   `,
 
-  // Which of these people (the principals; peopleInRegions) are at a school in a listed region ($2: trimmed, lower-case names).
+  // Which of these people (peopleInRegions) are at a school in a listed region ($2: trimmed, lower-case names).
   TEACHING_PRINCIPALS: `
     SELECT u.id
     FROM users u JOIN schools sch ON sch.id = u.school_id
@@ -517,26 +518,32 @@ function filterReports(rows, query) {
 
 // bd-33wxxi.4 — `role` 'principal' (the principal app's observation screens) reads her own school (leader-patch's
 // principal entry, users.school_id); every coach read passes nothing and stays 'coach'.
-// `principalsApart` (principals_visible_regions, read by the route): at a school in one of these regions a person's
-// observation of themselves is not a visit: not in the count, the average or the last visit. No region = every visit, as before.
+// `principalsApart` (principals_visible_regions, read by the route): at a school in one of these regions an observation a
+// principal made, or a person's of themselves, is not a coach's visit: not in the count, the average or the last visit, as
+// on the School card. A principal's latest visit to someone else is still said, on its own (daysSincePrincipalVisit, only on
+// a teacher who has one). No region = every visit, as before.
 async function loadTeachers(query, leaderUserId, today, role = 'coach', principalsApart = []) {
   const patch = await getPatchTeachers(query, leaderUserId, { role });
   const ids = [...new Set(patch.map((t) => t.rumiUserId).filter(Boolean))];
 
   const facts = new Map();
   const training = new Map();
-  const selfDone = new Map();
+  const leftOut = new Map(); // finished visits not counted, per teacher
+  const principalLast = new Map(); // a principal's latest visit, per teacher
   if (ids.length) {
     const [f, t] = await Promise.all([
       query(SQL.TEACHER_FACTS, [ids]),
       query(SQL.TEACHER_TRAINING, [ids]),
     ]);
     const ofSelf = (r) => !!r.observer_user_id && r.observer_user_id === r.user_id;
-    const apart = await peopleInRegions(query, (f.rows || []).filter(ofSelf).map((r) => r.user_id), principalsApart);
+    const notCoach = (r) => madeByPrincipal(r) || ofSelf(r);
+    const apart = await peopleInRegions(query, (f.rows || []).filter(notCoach).map((r) => r.user_id), principalsApart);
     for (const r of f.rows || []) {
-      if (ofSelf(r) && apart.has(r.user_id)) {
+      if (notCoach(r) && apart.has(r.user_id)) {
         // The patch's own count (p.observations) holds the finished ones.
-        if (TERMINAL_STATUSES.includes(r.status)) selfDone.set(r.user_id, (selfDone.get(r.user_id) || 0) + 1);
+        if (TERMINAL_STATUSES.includes(r.status)) leftOut.set(r.user_id, (leftOut.get(r.user_id) || 0) + 1);
+        const at = isoStamp(r.created_at);
+        if (!ofSelf(r) && at > (principalLast.get(r.user_id) || '')) principalLast.set(r.user_id, at);
         continue;
       }
       if (!facts.has(r.user_id)) facts.set(r.user_id, []);
@@ -558,12 +565,13 @@ async function loadTeachers(query, leaderUserId, today, role = 'coach', principa
       schoolName: p.schoolName,
       emis: p.emis,
       schoolExtId: p.emis ? `niete:${p.emis}` : null,
-      hitl: selfDone.has(p.rumiUserId) ? Math.max(0, p.observations - selfDone.get(p.rumiUserId)) : p.observations,
+      hitl: leftOut.has(p.rumiUserId) ? Math.max(0, p.observations - leftOut.get(p.rumiUserId)) : p.observations,
       dc: p.coachingSessions,
       avgHitl: mean(mine.map(scoreOf)),
       lastVisitAt: latest ? isoStamp(latest.created_at) : null,
       daysSinceVisit: latest ? daysSince(latest.created_at, today) : null,
       lastVisitScore: latest ? scoreOf(latest) : null,
+      ...(principalLast.has(p.rumiUserId) ? { daysSincePrincipalVisit: daysSince(principalLast.get(p.rumiUserId), today) } : {}),
       lastTrainingAt: isoStamp(lastTrainingAt),
       daysSinceTraining: lastTrainingAt ? daysSince(lastTrainingAt, today) : null,
       trainingModules: p.trainingModules,

@@ -144,6 +144,40 @@ describe("Teachers tab: grouped by school", () => {
   });
 });
 
+// Where principals are shown apart the server sends daysSincePrincipalVisit for a teacher her principal has visited: a
+// principal's visit is no coach visit, and "No visits yet" would be untrue.
+describe("Teachers tab: a principal's visit is named beside the coach's", () => {
+  const G = { schoolExtId: "niete:110", emis: "110" };
+  const FOUR = [
+    T("Only Principal", { ...G, teacherExtId: "923001110021", daysSincePrincipalVisit: 2 }),
+    T("Nobody Yet", { ...G, teacherExtId: "923001110022" }),
+    T("Both Came", { ...G, teacherExtId: "923001110023", daysSinceVisit: 2, daysSincePrincipalVisit: 1 }),
+    T("Coach Only", { ...G, teacherExtId: "923001110024", daysSinceVisit: 4 }),
+  ];
+  const lines = async (showAll: string) => {
+    C.getPeople.mockResolvedValue({ ...PEOPLE, teachers: FOUR });
+    renderAt("/portal/coach/people?tab=teachers");
+    const group = await screen.findByTestId("school-group");
+    fireEvent.click(within(group).getByRole("button", { name: showAll }));
+    return Object.fromEntries(within(group).getAllByTestId("teacher-row").map((r) => [
+      titleOf(r), (r.querySelector(".text-\\[13px\\]")?.textContent || "").replace(/[\u2066\u2069]/g, ""),
+    ]));
+  };
+
+  it("principal only, both, coach only, nobody", async () => {
+    expect(await lines("Show all 4")).toEqual({
+      "Only Principal": "No coach visits yet · Principal visit 2d",
+      "Both Came": "Coach visit 2d · Principal visit 1d",
+      "Coach Only": "Last visit 4d",
+      "Nobody Yet": "No visits yet",
+    });
+  });
+
+  it("days since visit stays the coaches' alone: a teacher only her principal visited sorts with the unvisited", async () => {
+    expect(Object.keys(await lines("Show all 4"))).toEqual(["Only Principal", "Nobody Yet", "Coach Only", "Both Came"]);
+  });
+});
+
 describe("Schools tab", () => {
   it("least visited first; visits, days since, teachers, average — and each opens its school", async () => {
     renderAt("/portal/coach/people?tab=schools");
@@ -279,6 +313,15 @@ describe("Urdu (right to left)", () => {
     expect((groups[2].textContent || "").replace(/[\u2066\u2069]/g, "")).toContain(U.teachersN(3));
     fireEvent.click(within(groups[2]).getByTestId("school-toggle"));
     expect(within(groups[2]).getByRole("button", { name: U.showAllN(3) })).toBeInTheDocument();
+  });
+
+  it("Teachers: the coach's and the principal's visit in Urdu", async () => {
+    C.getPeople.mockResolvedValue({ ...PEOPLE, teachers: [T("Only Principal", { daysSincePrincipalVisit: 2 }), T("Both Came", { teacherExtId: "923001110023", daysSinceVisit: 0, daysSincePrincipalVisit: 1 })] });
+    renderAt("/portal/coach/people?tab=teachers");
+    const text = ((await screen.findByTestId("school-group")).textContent || "").replace(/[\u2066\u2069]/g, "");
+    expect(text).toContain(`${U.noCoachVisitsYet} · ${U.principalVisitDays(2)}`);
+    expect(text).toContain(`${U.coachVisitDays(0)} · ${U.principalVisitDays(1)}`);
+    expect(text).not.toContain(U.noVisitsYet);
   });
 
   it("a teacher: Courses done and the other counts in Urdu", async () => {
