@@ -682,6 +682,7 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   E('COA55', 'With NUDGE_OPEN_QUESTION_DEFER off the coaching ask no longer waits for the survey');
   E('COA56', 'In Urdu, the coaching messages never guess my gender');
   E('COA59', 'Picking my lesson plan from the list asks me to confirm before it is used');
+  E('COA150', 'My report still arrives, once, when the server restarts while it is being made');
   if (REFLECT !== 'slash') E('COA10', 'A slash command during the reflective step ends the session');
 
   // bd-hr97y: needs a COMPLETED coaching report older than 7 days for the driver account. The mock lane starts

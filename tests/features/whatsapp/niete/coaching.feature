@@ -1599,3 +1599,15 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     Then no new version is added
     And a label move to candidate under an agent's name is refused
     And a stored version cannot be edited
+
+  @e2e @negative @P1 @COA150
+  Scenario: My report still arrives, once, when the server restarts while it is being made
+    Given the NIETE bot chat is open
+    And I have sent a classroom recording and asked for my report
+    When the server restarts while my report is being made
+    Then my coaching report still arrives
+    And it arrives only once
+    # Every deploy stops the worker. What it could not finish it hands back (sqs-worker.js _releaseInFlight), and the
+    # queue gives it to the next worker. With QUEUE_DRIVER=bullmq nothing took it back, and the report never came.
+    # A worker that is killed cannot hand anything back: its job returns when its window ends, 15 minutes on the main
+    # queue, which is too long to wait for here. Unit: tests/queue/bullmq-redelivery.test.js.
