@@ -1882,7 +1882,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Observation (/observe, coach/off
     But a coach not on the list is judged on the eight behaviours as before
 
   # bd-lk7e3f.32.25.1: now and then the speech model writes one word or phrase over and over instead of what was said
-  # (coaching.feature, COA150). A debrief is heard again in pieces too. Two adults cannot be told apart from one piece to
+  # (coaching.feature, COA151). A debrief is heard again in pieces too. Two adults cannot be told apart from one piece to
   # the next, so after that they stay "Speaker 1" and "Speaker 2" in the transcript.
   # @unit-only: the lane replays recorded transcripts, so no lane can make the speech model get stuck.
   # Unit: tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript-audio-service.test.js

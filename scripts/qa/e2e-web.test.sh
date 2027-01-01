@@ -123,7 +123,7 @@ done
 wq_tab=$(python3 "$ROOT/.claude/qa/web/features/web-quiz-child-page/table.py" --check 2>&1) && ok "W10c web-quiz-child-page TABLE matches its spec" \
   || no "W10c web-quiz-child-page TABLE matches its spec" "$wq_tab"
 # W11 — the portal is covered area by area: at least these drivers exist.
-for f in portal-login portal-smoke teacher-home teacher-lessons teacher-coaching teacher-training teacher-classes teacher-assessment coach-portal leader-portal portal-account user-management web-quiz-child-page; do
+for f in portal-login portal-smoke teacher-home teacher-lessons teacher-coaching teacher-training teacher-classes teacher-assessment coach-portal leader-portal portal-account user-management schools-analytics web-quiz-child-page; do
   [ -f "$ROOT/.claude/qa/web/features/$f.cjs" ] && ok "W11 driver $f" || no "W11 driver $f"
 done
 

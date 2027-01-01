@@ -600,7 +600,7 @@ Feature: NIETE (ICT) — Language: selection, the one-writer guarantee, and prop
     # bd-x0m19: this copy was English-only. Now catalogue keys qs* and vq* in ux-strings.js.
     # Unit: bot/tests/quiz/quiz-session-feedback-language.test.js, bot/tests/quiz/video-quiz-render-language.test.js.
 
-  # bd-lk7e3f.32.25.1: the check a lesson gets (coaching.feature, COA150) covers a voice note of 300 words or more too. A
+  # bd-lk7e3f.32.25.1: the check a lesson gets (coaching.feature, COA151) covers a voice note of 300 words or more too. A
   # shorter one is left alone, and so are a child's test and reading.
   # @unit-only: the lane replays recorded transcripts, so no lane can make the speech model get stuck.
   # Unit: tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript-audio-service.test.js

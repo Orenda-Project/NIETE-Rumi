@@ -33,6 +33,23 @@ const FX = {
 };
 // bd-kbo9h0.31.7/.31.9: the lane data COA49/COA66/COA67 need (a lesson plan, a prior commitment, stale sessions)
 const Seed = require(path.join(__dirname, 'niete_lane_seed.cjs'));
+const plain = (x) => x.replace(/\x1b\[[0-9;]*m/g, '');   // a log without its colours
+// The worker's log from now on: each call returns everything it has written since this was made.
+function workerLogFromHere() {
+  const file = path.join(SC.runDir(), 'worker.log');
+  let at = fs.statSync(file).size; let text = '';
+  return () => {
+    const end = fs.statSync(file).size;
+    if (end > at) {
+      const buf = Buffer.alloc(end - at); const fd = fs.openSync(file, 'r');
+      try { fs.readSync(fd, buf, 0, buf.length, at); } finally { fs.closeSync(fd); }
+      text += buf.toString('utf8'); at = end;
+    }
+    return text;
+  };
+}
+// How often the worker picked up a job of this type (its "Received job" line names the type).
+const pickUps = (log, type) => [...plain(log).matchAll(/Received job \(bullmq\)[\s\S]*?jobType: "([a-z_]+)"/g)].filter((m) => m[1] === type).length;
 // A reaction is a signal, not an outbox message: the mock logs one line per reaction ("signal reaction → <to>").
 const runLog = (f) => { try { return fs.readFileSync(path.join(SC.runDir(), f), 'utf8'); } catch (_) { return ''; } };
 const reactionsTo = (to) => (runLog('mock.log').match(new RegExp('signal reaction → ' + String(to || 'none'), 'g')) || []).length;
@@ -1117,6 +1134,37 @@ module.exports.run = async function runExt(ctx) {
       try { await SC.restart('worker', {}); await SC.restart('bot', {}); } catch (_) {}
       await cleanSlate();
     }
+  });
+
+  // The worker is stopped, as every deploy stops it, the moment it starts making the report, and a new one starts. It was
+  // started with a 1 ms grace (GRACEFUL_SHUTDOWN_TIMEOUT), so it stops there and then instead of finishing the report first.
+  await guard('COA150', async () => {
+    await cleanSlate();
+    const hasty = await SC.restart('worker', { GRACEFUL_SHUTDOWN_TIMEOUT: '1' });
+    if (!hasty.ok) throw new Error('worker restart failed: ' + hasty.err);
+    const log = workerLogFromHere();
+    let over = false; let read = 0;
+    const stopMidReport = (async () => {
+      while (!over) {
+        const text = log();
+        if (pickUps(text.slice(Math.max(0, read - 400)), 'report_generation')) return SC.restart('worker', {});
+        read = text.length;
+        await sleep(50);
+      }
+      return null;
+    })();
+    let r;
+    try { r = await pipeline({ label: 'worker-stopped', photo: 'no', lp: 'no', reflect: 'report' }); } finally {
+      over = true;
+      const next = await stopMidReport;
+      if (!next || !next.ok) await SC.restart('worker', {});   // never leave the hasty worker behind
+    }
+    const text = plain(log());
+    const cutOff = /Releasing [1-9]\d* in-flight message\(s\)[\s\S]{0,800}?report_generation/.test(text);
+    const reports = r.rows.filter((x) => x.doc || x.img).length;
+    const ev = { cutOffWhileMakingTheReport: cutOff, pickedUp: pickUps(text, 'report_generation'), reports, steps: r.steps, stalled: r.stalled || undefined,
+      sessionId: r.sessionId, sessionStatus: r.session && r.session.status };
+    set('COA150', ...(cutOff ? V(reports === 1, ev) : B(r.stalled || 'the worker had nothing in hand when it stopped, so nothing was cut off', ev)));
   });
 
   // final hygiene: nothing in flight, defaults restored

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { Chip } from '../../newui';
 import type { CoachingAnalyticsResponse, SchoolsAnalyticsResponse } from '../../types/portal';
 import type { AnalyticsWords } from '../copy';
@@ -42,6 +43,21 @@ export const ofTeachers = (c: AnalyticsWords, n: number) => chip(c.ofTeachers(co
 
 /** "188 scored" under a score; nothing when none was. */
 export const scoredChip = (c: AnalyticsWords, n: number) => (n > 0 ? chip(c.scored(count(n, c))) : null);
+
+/**
+ * One line saying why a score here reads —, when the server left it out because too few teachers stand behind it: null,
+ * yet with observations scored. Nothing without the rule (`min`, the answer's minTeachers), and nothing when every — is
+ * simply "nothing scored".
+ */
+export function SmallGroupsNote({ c, min, scores, className }: {
+  c: AnalyticsWords;
+  min: number | undefined;
+  scores: ReadonlyArray<{ avg: number | null; n: number }>;
+  className?: string;
+}) {
+  if (!min || !scores.some((s) => s.avg === null && s.n > 0)) return null;
+  return <p data-testid="small-groups-note" className={cn('text-sm text-muted-foreground', className)}>{c.smallGroups.note(count(min, c))}</p>;
+}
 
 /** The LP-opens note as a chip, for the tiles that count LP opens. */
 export const lpNoteChip = (note: string | null) => (note ? <span data-testid="lp-opens-note"><Chip>{note}</Chip></span> : null);

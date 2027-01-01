@@ -1600,6 +1600,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And a label move to candidate under an agent's name is refused
     And a stored version cannot be edited
 
+  @e2e @negative @P1 @COA150
+  Scenario: My report still arrives, once, when the server restarts while it is being made
+    Given the NIETE bot chat is open
+    And I have sent a classroom recording and asked for my report
+    When the server restarts while my report is being made
+    Then my coaching report still arrives
+    And it arrives only once
+    # Every deploy stops the worker. What it could not finish it hands back (sqs-worker.js _releaseInFlight), and the
+    # queue gives it to the next worker. With QUEUE_DRIVER=bullmq nothing took it back, and the report never came.
+    # A worker that is killed cannot hand anything back: its job returns when its window ends, 15 minutes on the main
+    # queue, which is too long to wait for here. Unit: tests/queue/bullmq-redelivery.test.js.
+
   # A recording the speech model got stuck on (bot/shared/services/stuck-transcript.js, called by audio.service.js).
   # bd-lk7e3f.32.25.1: now and then the speech model writes one word or phrase over and over instead of the lesson, and the
   # report was built on that. Such a recording is now heard again in three-minute pieces, then in one-minute pieces, then by
@@ -1607,7 +1619,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # @unit-only: the lane replays recorded transcripts, so no lane can make the speech model get stuck.
   # Unit: tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript.test.js,
   # tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript-audio-service.test.js, bot/tests/services/bd-lk7e3f.32.25.1-cut-recording.test.js.
-  @e2e @unit-only @P1 @COA150
+  @e2e @unit-only @P1 @COA151
   Scenario: A lesson the speech model got stuck on is heard again in pieces, and my report is about what was said
     Given I have sent a classroom recording
     And its transcript is mostly one phrase written over and over
@@ -1618,7 +1630,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
   # @unit-only: the lane replays recorded transcripts, so no lane can make the speech model get stuck.
   # Unit: tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript.test.js,
   # tests/coaching/bd-lk7e3f.32.25.1-stuck-transcript-audio-service.test.js.
-  @e2e @unit-only @negative @P1 @COA151
+  @e2e @unit-only @negative @P1 @COA152
   Scenario: When every try gives only a repeated phrase, I am asked to try again and get no report built on it
     Given I have sent a classroom recording
     When every try gives one phrase written over and over
