@@ -315,6 +315,7 @@ async function getConversationHistory(userId, limit = 10) {
       .from('conversations')
       .select('*')
       .eq('user_id', userId)
+      .neq('content', '') // emptied by the seven-day clean-up: no message any more
       .order('created_at', { ascending: false })
       .limit(limit);
 

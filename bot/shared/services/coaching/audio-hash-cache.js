@@ -99,8 +99,8 @@ async function findRecentDuplicateSession(supabase, opts) {
     // Class R — narrow by design. `analysis_data` is a fat JSONB, but this
     // reads at most ONE row (`.limit(1)`, index-backed) on the cold path of a
     // coaching session, not on a timer or per-message. The columns nothing
-    // downstream reads are deliberately absent.
-    .select('id, analysis_data, report_pdf_url, created_at')
+    // downstream reads are deliberately absent. `removed_at` is the seven-day clean-up's mark: that lesson's report is gone.
+    .select('id, analysis_data, report_pdf_url, created_at, removed_at:diarization_data->>removed_at')
     .eq('user_id', userId)
     .eq('audio_hash', audioHash)
     .eq('status', 'completed')
@@ -172,7 +172,7 @@ async function resolveDuplicateSubmission(ctx, opts) {
   }
 
   const lang = (await opts.getLanguage(userId)) || 'en';
-  await opts.sendMessage(from, opts.getMessage('duplicateRecording', lang));
+  await opts.sendMessage(from, opts.getMessage(duplicate.removed_at ? 'duplicateRecordingNoReport' : 'duplicateRecording', lang));
 
   // Deliver it the SAME WAY the first report was delivered. The original send
   // branches on the rendered shape (hero PNG → sendImage, PDFKit → sendDocument);

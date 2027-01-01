@@ -336,6 +336,14 @@ const COACHING_MESSAGES = {
     ur: '📋 میں نے یہ ریکارڈنگ پہلے بھی سنی ہے — یہ وہی ریکارڈنگ ہے جو آپ نے پہلے بھیجی تھی، اس لیے اس کی پہلے سے تیار کردہ رپورٹ یہ رہی۔\n\nجب بھی نئی رائے چاہیے ہو، *نئی* ریکارڈنگ بھیج دیجیے۔',
   },
 
+  // The same repeat, when the seven-day clean-up has already removed that lesson's report picture (its scores stay):
+  // the message above would promise a report that is not there. No card follows this one.
+  // Body message, no field cap. Urdu is impersonal («بھیجی گئی تھی», «موجود ہیں»). Machine-drafted, for review.
+  duplicateRecordingNoReport: {
+    ...en("📋 I've heard this recording before. It's the same one you sent me earlier. Its report picture isn't kept any more, but its scores are still in *Digital Coaching*.\n\nSend a *new* recording whenever you'd like fresh feedback."),
+    ur: '📋 میں نے یہ ریکارڈنگ پہلے بھی سنی ہے۔ یہ وہی ریکارڈنگ ہے جو پہلے بھیجی گئی تھی۔ اس کی رپورٹ کی تصویر اب محفوظ نہیں، لیکن اس کے نمبر *ڈیجیٹل کوچنگ* میں موجود ہیں۔\n\nجب بھی نئی رائے چاہیے ہو، *نئی* ریکارڈنگ بھیج دیجیے۔',
+  },
+
   // bd-r2uzg1.18.15 — the same recording sent again while the first copy is still being checked
   // (audio-hash-cache.closeInFlightDuplicate): this copy is closed, the first one's report is on its way.
   // Body message, no field cap. Urdu is impersonal («موصول ہو چکی ہے», «جانچ جاری ہے»): no gender for her or the bot. Machine-drafted, for review.

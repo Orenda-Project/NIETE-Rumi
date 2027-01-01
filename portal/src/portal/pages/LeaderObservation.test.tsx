@@ -112,6 +112,14 @@ describe("LeaderObservation", () => {
     expect(screen.queryByText(/one_improvement_only/)).toBeNull();
   });
 
+  it("a win whose quote the seven-day clean-up removed keeps its line, without empty quotation marks", async () => {
+    const cleaned = { ...FEEDBACK, wins: [{ behaviour: "Opened with a strength", evidence: "" }] };
+    L.getObservation.mockResolvedValue(view({ step: "feedback", talk: { guide: null, recordedAt: "t", feedback: cleaned } }));
+    renderPage();
+    expect(await screen.findByText("Opened with a strength")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/“\s*”/);
+  });
+
   it("a harmful talk shows the concern, never praise", async () => {
     const harmful = { ...FEEDBACK, harmful: true, praise_line: null, wins: [], concern: { what_happened: "a", why_it_matters: "b", instead: "c" } };
     L.getObservation.mockResolvedValue(view({ step: "feedback", talk: { guide: null, recordedAt: "t", feedback: harmful } }));

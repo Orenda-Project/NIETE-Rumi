@@ -11,6 +11,7 @@
  *   COA72 COA73         the report survey: Accurate → 🙏 (refused 🙏 → text); Not accurate → reason → 🙏
  *   COA74 COA75         a pasted plan: typing at once, Step 2/5 next; after a 👎 reason it is a plan, not a reason
  *   COA76               each commitment-card answer gets its own reaction (refused → its text)
+ *   COA152              a week after the report, one night of the clean-up: recording, picture and words gone, scores kept
  *
  * Every session is a real pipeline on the run's own stack: the lane fixture recording, the product's buttons (their
  * ids read off the raw send), the run's local database read through niete_lane_seed.laneClient (writes only there).
@@ -86,7 +87,7 @@ const autoCompleteLines = (caption) => String(caption || '').split('\n')
 // ── the driver ───────────────────────────────────────────────────────────────────────────────────────────────────
 async function runSignals({ api, sleep: _sleep, want }) {
   const out = new Map();
-  const ALL = ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76'];
+  const ALL = ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76', 'COA152'];
   if (!ALL.some((id) => want(id))) return out;
   const SC = require(path.join(__dirname, '..', 'engine', 'bin', 'stack-control.cjs'));
   const set = (id, verdict, ev, t0) => out.set(id, [verdict, ev, { t1: Date.now(), ms: t0 ? Date.now() - t0 : 0 }]);
@@ -516,9 +517,49 @@ async function runSignals({ api, sleep: _sleep, want }) {
       : B('no report arrived after the stale sweep auto-completed the session', { after: got.map((i) => short(i.txt, 80)), sweep: (sw && sw.result) || sw })), t0);
   });
 
+  // ══ COA152 — eight days after her report the clean-up has run: the recording, the picture and the words are gone, the
+  // scores are there, and the same recording again is known but promises no report. The real nightly job, on this run's own
+  // database and file store. Last: it empties what this account said in the whole run.
+  await guard(['COA152'], async (t0) => {
+    const KEY = 'seven_day_cleanup'; const DAY = 86400000;
+    await isolate();
+    const p = await pipeline();
+    if (!p.ok) { set('COA152', ...B('the first report did not complete: ' + p.err), t0); return; }
+    await settle(await outSeq(), 2500, 8000);
+    const row = async (id) => ((await LS.get(`coaching_sessions?id=eq.${id}&select=id,status,audio_url,report_pdf_url,voice_debrief_url,transcript_text,tokens_raw,analysis_data,conversation_state,diarization_data,duplicate_of_session_id,updated_at`)) || [])[0];
+    const chats = async () => ((await LS.get(`conversations?user_id=eq.${uid}&content=neq.&select=id`)) || []).length;
+    const there = async (link) => (await fetch(link, { method: 'HEAD' })).status === 200;
+    const flat = (v, keep, k = '') => (v && typeof v === 'object' ? Object.entries(v).flatMap(([n, x]) => flat(x, keep, Array.isArray(v) ? k : n)) : keep(v, k) ? [v] : []);
+    const numbers = (v) => JSON.stringify(flat(v, (x) => typeof x === 'number'));
+    const quotes = (v) => flat(v, (x, k) => typeof x === 'string' && x && /^(quote|evidence|transcript|answer)$/i.test(k)).length;
+    const was = await row(p.sessionId); const files = [was.audio_url, was.report_pdf_url, was.voice_debrief_url].filter(Boolean);
+    const before = { files: await Promise.all(files.map(there)), quotes: quotes([was.analysis_data, was.conversation_state]), chats: await chats() };
+    const flipped = await api.setAppSetting(KEY, { mode: 'on', from: new Date(Date.now() - DAY).toISOString().slice(0, 10) });
+    if (flipped && flipped.ok === false) { set('COA152', ...B('GLOBAL_SWITCH: ' + flipped.err), t0); return; }
+    let sw;
+    try { sw = await SC.sweep('seven-day-cleanup', { E2E_SWEEP_NOW: new Date(Date.now() + 8 * DAY).toISOString() }); } finally { await LS.del(`app_settings?key=eq.${KEY}`).catch(() => null); }
+    const now = await row(p.sessionId);
+    const after = { files: await Promise.all(files.map(there)), quotes: quotes([now.analysis_data, now.conversation_state]), chats: await chats(), text: !!(now.transcript_text || now.tokens_raw),
+      sameScores: numbers(now.analysis_data) === numbers(was.analysis_data), sameDate: now.updated_at === was.updated_at, night: sw && (sw.result || sw.err || sw.out) };
+    const cleaned = before.files.length >= 2 && before.files.every(Boolean) && before.quotes > 0 && !after.files.some(Boolean) && !after.quotes && !after.text && !after.chats && after.sameScores && after.sameDate
+      && !!(now.diarization_data && now.diarization_data.removed_at);
+    await api.resetFlow();
+    const up = await upload();
+    if (!up.card) { set('COA152', ...B('no "Yes, Analyze" card for the re-sent recording', { before, after }), t0); return; }
+    const y = await tapTitle([up.card], /Yes,? Analyze|تجزیہ کریں/i);
+    const got = await settle(y.s0, 6000, 60000);
+    const said = got.find((i) => /heard this recording before|پہلے بھی سنی/.test(String(i.txt || '')));
+    const resent = got.find((i) => i.type === 'image' || i.type === 'document');
+    const step2 = got.some((i) => /Step 2\/5|مرحلہ\s*\u2066?2\/5/.test(String(i.txt || '')));
+    const dup = await latestSession(); const again = dup && await row(dup.id);
+    set('COA152', ...V(cleaned && !!said && /isn't kept any more/.test(said.txt) && !/here is the report/.test(said.txt) && !resent && !step2
+      && !!again && again.duplicate_of_session_id === p.sessionId && numbers(again.analysis_data) === numbers(was.analysis_data),
+      { before, after, said: said ? short(said.txt, 200) : null, resent: resent ? resent.type : null, step2Started: step2, sameScoresAgain: !!again && numbers(again.analysis_data) === numbers(was.analysis_data) }), t0);
+  });
+
   await isolate().catch(() => null);
   return out;
 }
 
 module.exports = { run: runSignals, buttonsOf, findButton, judgeAck, isUnprompted, reflectiveOf, autoCompleteLines,
-  IDS: ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76'], SPEC };
+  IDS: ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76', 'COA152'], SPEC };

@@ -106,9 +106,11 @@ describe('the coaching flow the TEACHER reads', () => {
 
   test('the duplicate-recording reply', () => {
     const { getCoachingMessage } = require('../../bot/shared/config/coaching-messages');
-    const s = getCoachingMessage('duplicateRecording', 'ur');
-    expect(s).not.toMatch(/چاہتے ہوں/);
-    expect(gendered(s)).toEqual([]);
+    for (const key of ['duplicateRecording', 'duplicateRecordingNoReport']) {
+      const s = getCoachingMessage(key, 'ur');
+      expect(s).not.toMatch(/چاہتے ہوں/);
+      expect(gendered(s)).toEqual([]);
+    }
   });
 
   test('the "link a lesson plan" list body', () => {

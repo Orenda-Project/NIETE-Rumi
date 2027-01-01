@@ -17,6 +17,7 @@
  * `rows` (always an array) and `raw` (the insert/upsert payload exactly as the product passed it: an object or an array).
  * Options: failTables { [table]: message } — any op on that table answers { data: null, error: { message } };
  *          rpcs { [name]: (args) => answer } — rpc() otherwise answers { data: null, error: null }.
+ * A JSON path (`meta->>kind`) works in a filter and behind an alias in a select (`kind:meta->>kind` adds `kind`).
  * Not modelled: column projection (select('a,b') returns whole rows), embedded joins, unique constraints.
  */
 const crypto = require('crypto');
@@ -32,6 +33,15 @@ function cmp(cell, v) {
   if (typeof cell === 'number' || typeof v === 'number') return Number(cell) - Number(v);
   const a = String(cell); const b = String(v);
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** A column, or the value a JSON path leads to (`a->b->>c`; the last `->>` gives text). A test's row may hold the answer itself. */
+function cellOf(row, col) {
+  if (col in row || !String(col).includes('->')) return row[col];
+  const steps = String(col).split(/->>?/);
+  const v = steps.slice(1).reduce((x, k) => (x == null ? null : x[k]), row[steps[0]]);
+  if (v == null) return null;
+  return /->>[^>]+$/.test(col) && typeof v === 'object' ? JSON.stringify(v) : v;
 }
 
 // A LIKE pattern as a regex: % is any run, _ is one char (PostgREST also takes * for %).
@@ -114,22 +124,23 @@ function tableDouble(tables = {}, { failTables = {}, rpcs = {} } = {}) {
     const b = {};
 
     b.select = (cols, opts = {}) => {
+      st.aliases = splitTop(String(cols || '')).map((c) => /^(\w+):(\w+->.+)$/.exec(c)).filter(Boolean).map((m) => [m[1], m[2]]);
       if (st.op === 'select') { st.count = opts.count || null; st.head = Boolean(opts.head); } else st.returning = true;
       return b;
     };
     ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'like', 'ilike'].forEach((m) => {
-      b[m] = (c, v) => where([m, c, v], (r) => test(m, r[c], v));
+      b[m] = (c, v) => where([m, c, v], (r) => test(m, cellOf(r, c), v));
     });
-    b.is = (c, v) => where(['is', c, v], (r) => test('is', r[c], v));
-    b.in = (c, vs) => where(['in', c, vs], (r) => test('in', r[c], vs));
+    b.is = (c, v) => where(['is', c, v], (r) => test('is', cellOf(r, c), v));
+    b.in = (c, vs) => where(['in', c, vs], (r) => test('in', cellOf(r, c), vs));
     b.not = (c, op, v) => {
       if (!OR_OPS.includes(op)) unsupported(`not ${op}`);
-      return where(['not', c, [op, v]], (r) => notTest(op, r[c], v));
+      return where(['not', c, [op, v]], (r) => notTest(op, cellOf(r, c), v));
     };
     b.or = (expr, opts) => {
       if (opts && (opts.foreignTable || opts.referencedTable)) unsupported('or on a referenced table');
       const terms = parseOr(expr);
-      return where(['or', null, expr], (r) => terms.some(([neg, c, op, v]) => (neg ? notTest(op, r[c], v) : test(op, r[c], v))));
+      return where(['or', null, expr], (r) => terms.some(([neg, c, op, v]) => (neg ? notTest(op, cellOf(r, c), v) : test(op, cellOf(r, c), v))));
     };
     b.match = (obj) => { Object.entries(obj).forEach(([c, v]) => b.eq(c, v)); return b; };
     UNSUPPORTED.forEach((m) => { b[m] = () => unsupported(m); });
@@ -169,7 +180,8 @@ function tableDouble(tables = {}, { failTables = {}, rpcs = {} } = {}) {
   }
 
   /** Shape the rows an op produced into what supabase-js answers. */
-  function answer(st, out, count) {
+  function answer(st, rows0, count) {
+    const out = (st.aliases || []).length ? rows0.map((r) => ({ ...Object.fromEntries(st.aliases.map(([a, p]) => [a, cellOf(r, p)])), ...r })) : rows0;
     if (st.single) {
       if (out.length === 1) return { data: { ...out[0] }, error: null, count };
       if (out.length === 0 && st.single === 'maybe') return { data: null, error: null, count };

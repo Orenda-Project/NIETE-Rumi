@@ -94,7 +94,8 @@ async function searchChats({ userId, query, onDate }) {
   return readWithFallback(async (db) => {
     let q = db.from('conversations')
       .select('role, content, created_at')
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .neq('content', ''); // emptied by the seven-day clean-up: no message any more
 
     if (onDate) {
       q = q.gte('created_at', `${onDate}T00:00:00Z`).lte('created_at', `${onDate}T23:59:59Z`);
