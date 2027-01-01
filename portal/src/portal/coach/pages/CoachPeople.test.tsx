@@ -133,6 +133,15 @@ describe("Teachers tab: grouped by school", () => {
     fireEvent.click(within(imsg).getByRole("button", { name: /show all/i }));
     expect(within(imsg).getAllByTestId("teacher-row").map((r) => titleOf(r))).toContain("Ayesha Bibi");
   });
+
+  it("where principals teach (the server says teaches), the header and the tab number count them, tag and all", async () => {
+    C.getPeople.mockResolvedValue({ ...PEOPLE, teachers: PEOPLE.teachers.map((t) => (t.name === "Ayesha Bibi" ? { ...t, isPrincipal: true, teaches: true } : t)) });
+    renderAt("/portal/coach/people?tab=teachers");
+    const groups = await screen.findAllByTestId("school-group");
+    expect(groups.find((g) => g.getAttribute("data-school") === "niete:110")!).toHaveTextContent("3 teachers");
+    const tab = screen.getAllByTestId("tab").find((t) => t.textContent?.startsWith("Teachers"))!;
+    expect(tab).toHaveTextContent(/^Teachers5$/);
+  });
 });
 
 describe("Schools tab", () => {

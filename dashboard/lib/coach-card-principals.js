@@ -20,12 +20,25 @@ const { readFlagRow } = require('./feature-flags');
 const COACH_CARD_PRINCIPALS_TEACH_REGIONS_KEY = 'coach_card_principals_teach_regions';
 
 /**
+ * principals_visible_regions: the regions whose principals are SHOWN APART from the teachers, never counted as teachers.
+ *
+ *   ["Gilgit-Baltistan"]   the organization's analytics Overview gets a Principals section (its own total and activity,
+ *                          outside Total teachers and every "x of N teachers"), and the coach School card lists the
+ *                          observations principals made at the school
+ *   anything else          = no region, read exactly as the key above: both pages are as they were.
+ *
+ * A second key because it answers a different question: the one above moves the teacher counts, this one never does.
+ */
+const PRINCIPALS_VISIBLE_REGIONS_KEY = 'principals_visible_regions';
+
+/**
  * @param {object} supabase
+ * @param {string} key one of the two keys above
  * @returns {Promise<string[]>} the listed region names, trimmed; [] for anything but a list of names. Never throws.
  */
-async function readPrincipalRegions(supabase) {
+async function readRegionList(supabase, key) {
   try {
-    const { data, error } = await readFlagRow(supabase, COACH_CARD_PRINCIPALS_TEACH_REGIONS_KEY);
+    const { data, error } = await readFlagRow(supabase, key);
     if (error || !data) return [];
     let value = data.value;
     if (typeof value === 'string') {
@@ -38,4 +51,20 @@ async function readPrincipalRegions(supabase) {
   }
 }
 
-module.exports = { COACH_CARD_PRINCIPALS_TEACH_REGIONS_KEY, readPrincipalRegions };
+const readPrincipalRegions = (supabase) => readRegionList(supabase, COACH_CARD_PRINCIPALS_TEACH_REGIONS_KEY);
+const readVisiblePrincipalRegions = (supabase) => readRegionList(supabase, PRINCIPALS_VISIBLE_REGIONS_KEY);
+
+/** A region name as it is compared: trimmed, lower case ('' for anything that is not a string). */
+const regionKey = (v) => (typeof v === 'string' ? v.trim().toLowerCase() : '');
+
+/** The listed regions as a Set of keys; anything but a list of names is no region (fail-closed). */
+const regionSetOf = (list) => new Set((Array.isArray(list) ? list : []).map(regionKey).filter(Boolean));
+
+module.exports = {
+  COACH_CARD_PRINCIPALS_TEACH_REGIONS_KEY,
+  PRINCIPALS_VISIBLE_REGIONS_KEY,
+  readPrincipalRegions,
+  readVisiblePrincipalRegions,
+  regionKey,
+  regionSetOf,
+};

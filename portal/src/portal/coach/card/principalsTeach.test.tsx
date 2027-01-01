@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { loadApp, net, renderApp, resetAll } from "./harness.testdata";
 import { EMIS, schoolCard } from "./fixtures.testdata";
 import type { SchoolCardData } from "./types";
@@ -70,5 +70,58 @@ describe("principals who teach (GB)", () => {
     await screen.findByTestId("teacher-table");
     expect(screen.queryByTestId("incl-principals")).toBeNull();
     expect(screen.queryByTestId("row-principal-tag")).toBeNull();
+  });
+});
+
+// principals_visible_regions: the observations principals MADE at this school, apart from the coach observations.
+describe("observations by principals", () => {
+  const row = (n: number, done: boolean) => ({ id: `obs-${n}`, date: "2026-10-27", by: "Tariq Sample", of: `Teacher ${n}`, done });
+  const withObs = (rows: ReturnType<typeof row>[]): SchoolCardData => {
+    const done = rows.filter((r) => r.done).length;
+    return { ...schoolCard(), principalObservations: { done, open: rows.length - done, rows } };
+  };
+
+  it("says who observed whom; a finished one opens its report, an unfinished one says so and opens nothing", async () => {
+    on(withObs([row(1, true), row(2, false)]));
+    await renderApp(CARD);
+    const s = await screen.findByTestId("principal-observations");
+    expect(s).toHaveTextContent("1 finished · 1 not finished");
+    const link = within(s).getByRole("link", { name: /Teacher 1/ });
+    expect(link).toHaveAttribute("href", expect.stringContaining("/portal/coach/session/obs-1"));
+    expect(link).toHaveTextContent("by Tariq Sample");
+    expect(within(s).getByText("Teacher 2")).toBeInTheDocument();
+    expect(within(s).queryByRole("link", { name: /Teacher 2/ })).toBeNull();
+    expect(within(s).getAllByText("Not finished")).toHaveLength(1);
+  });
+
+  it("the first five, then all of them", async () => {
+    on(withObs([1, 2, 3, 4, 5, 6, 7].map((n) => row(n, true))));
+    await renderApp(CARD);
+    const s = await screen.findByTestId("principal-observations");
+    expect(within(s).getAllByRole("link")).toHaveLength(5);
+    fireEvent.click(within(s).getByRole("button", { name: /show more/i }));
+    expect(within(s).getAllByRole("link")).toHaveLength(7);
+  });
+
+  it("none in the period: one plain line", async () => {
+    on(withObs([]));
+    await renderApp(CARD);
+    expect(await screen.findByTestId("no-principal-obs")).toHaveTextContent("No observations by principals this week");
+  });
+
+  it("Urdu", async () => {
+    on(withObs([row(1, true)]));
+    await renderApp(CARD, "ur");
+    expect(await screen.findByTestId("principal-observations")).toHaveTextContent("مکمل");
+    expect(screen.getByText("ہیڈ ٹیچر کے مشاہدات")).toBeInTheDocument();
+  });
+
+  it("switch off (no field): no section at all", async () => {
+    on(teaching(0));
+    await renderApp(CARD);
+    await screen.findByTestId("teacher-table");
+    expect(screen.queryByTestId("principal-observations")).toBeNull();
+    expect(screen.queryByTestId("no-principal-obs")).toBeNull();
+    expect(screen.queryByText("Observations by principals")).toBeNull();
   });
 });

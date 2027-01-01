@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { HistoryRow, StatusChip } from "../../teacher/ui";
 import { useCopy } from "../../teacher/i18n";
 import { Stats } from "../ui";
-import type { CoachSchool, CoachTeacher } from "../types";
+import { countsAsTeacher, type CoachSchool, type CoachTeacher } from "../types";
 import { PEOPLE } from "./copy";
 import { withLevel, type TeachingLevel } from "./level";
 import { visitChip } from "./visitStatus";
@@ -70,7 +70,7 @@ export function SchoolGroup({ id, name, teachers, defaultOpen }: { id: string; n
     <section data-testid="school-group" data-school={id} className={CARD}>
       <div className="flex items-stretch bg-white">
         <div className="min-w-0 flex-1">
-          <HistoryRow lead="school" wrapTitle title={name} extra={C.teachersN(teachers.filter((t) => !t.isPrincipal).length)} action="none" />
+          <HistoryRow lead="school" wrapTitle title={name} extra={C.teachersN(teachers.filter(countsAsTeacher).length)} action="none" />
         </div>
         <button type="button" data-testid="school-toggle" aria-expanded={open} aria-label={name} onClick={() => setOpen((o) => !o)}
           className="flex min-h-[56px] w-14 shrink-0 items-center justify-center text-[#33374a]">

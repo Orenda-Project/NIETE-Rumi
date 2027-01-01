@@ -189,6 +189,13 @@ export const SCHOOL_CARD_EN = {
     dc: { today: "No DC observations today", week: "No DC observations this week", month: "No DC observations this month" },
     coach: { today: "No coach observations today", week: "No coach observations this week", month: "No coach observations this month" },
   },
+  /** The observations principals made at the school (principals_visible_regions): the list's name, its line, a row's words. */
+  principalObsName: "Observations by principals",
+  principalObsSub: (done: number, open: number) => (open > 0 ? `${done} finished · ${open} not finished` : `${done} finished`),
+  byPerson: (name: string) => `by ${name}`,
+  obsFinished: "Finished",
+  obsNotFinished: "Not finished",
+  noPrincipalObs: { today: "No observations by principals today", week: "No observations by principals this week", month: "No observations by principals this month" },
   /** "1.5/2": a practice's average out of the framework's scale. */
   outOf: (v: number, max: number) => `${v}/${max}`,
   /** A report's title when it has no topic and no real lesson label: the kit's short subject ("Math lesson"). */
@@ -381,6 +388,13 @@ export const SCHOOL_CARD_UR: SchoolCardCopy = {
     dc: { today: "آج کوئی ڈیجیٹل کوچنگ مشاہدہ نہیں", week: "اس ہفتے کوئی ڈیجیٹل کوچنگ مشاہدہ نہیں", month: "اس مہینے کوئی ڈیجیٹل کوچنگ مشاہدہ نہیں" },
     coach: { today: "آج کوچ کا کوئی مشاہدہ نہیں", week: "اس ہفتے کوچ کا کوئی مشاہدہ نہیں", month: "اس مہینے کوچ کا کوئی مشاہدہ نہیں" },
   },
+  // machine-drafted, NATIVE-CHECK (ہیڈ ٹیچر = Principal per the ontology, as principalKey above).
+  principalObsName: "ہیڈ ٹیچر کے مشاہدات",
+  principalObsSub: (done, open) => (open > 0 ? `${done} مکمل · ${open} نامکمل` : `${done} مکمل`),
+  byPerson: (name) => `بذریعہ ${name}`,
+  obsFinished: "مکمل",
+  obsNotFinished: "نامکمل",
+  noPrincipalObs: { today: "آج ہیڈ ٹیچر کا کوئی مشاہدہ نہیں", week: "اس ہفتے ہیڈ ٹیچر کا کوئی مشاہدہ نہیں", month: "اس مہینے ہیڈ ٹیچر کا کوئی مشاہدہ نہیں" },
   outOf: (v, max) => `${v}/${max}`,
   lessonOf: (subject) => (subject ? `${subject} کا سبق` : "سبق"),
 
@@ -432,5 +446,7 @@ export const COPY_ENTRY: CopyEntry = {
     "usedNiete", "usedBefore", "acrossTap", "noUseYet", "perTeacherDay", "rateBefore", "rateBeforeLine", "pctBefore", "tapTeacher",
     "showAll", "obsSub", "lastWeekPct", "mostFirst", "noneYet", "modulesOf", "inPeriodN", "featureName",
     // bd-17v39c.4.15 — what a screen reader hears for the principal chip: a whole phrase by design
-    "principalSpoken", "principalNoneSpoken"],
+    "principalSpoken", "principalNoneSpoken",
+    // the principals' observations: a count line and the empty lines that name the period
+    "principalObsSub", "noPrincipalObs"],
 };
