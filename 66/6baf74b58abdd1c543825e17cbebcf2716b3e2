@@ -1,0 +1,2 @@
+{"ts":"2027-01-01T14:37:30Z","hook":"post-commit","event":"armed","switch":"","detail":"features=child-test spec_sync=true","sha":"666baf74b58a","branch":"bd-kbo9h0.36-33803","user":"Mah Noor"}
+{"ts":"2027-01-01T14:37:48Z","hook":"commit-e2e","event":"spec-stale","switch":"","detail":"not driven: child-test owe their Gherkin","sha":"666baf74b58a","branch":"bd-kbo9h0.36-33803","user":"Mah Noor"}
