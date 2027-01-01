@@ -9,6 +9,7 @@ import { bandTrend } from '../../teacher/analytics/model';
 import { EmptyCard, SectionHeading } from '../../teacher/classes/parts';
 import PeopleFrame, { LoadFailed } from '../people/PeopleFrame';
 import { Loading, useLoad } from '../ui';
+import { PEOPLE } from '../people/copy';
 import { coachKpis, oneTeacherKpis, ratingChip, teacherPathOf, visibleTeachers } from './model';
 
 export const COACH_ANALYTICS = '/portal/coach/analytics';
@@ -24,6 +25,7 @@ const MAX_CHIPS = 6;
  */
 export function CoachAnalytics() {
   const C = useCopy(ANALYTICS);
+  const P = useCopy(PEOPLE);
   const { data, failed, reload } = useLoad(() => coach.getPeople(), []);
   const [school, setSchool] = useState('');
   const schools = useMemo(() => (data?.schools ?? []).map((s) => ({ key: s.schoolExtId, label: s.name || s.schoolExtId })), [data]);
@@ -51,7 +53,7 @@ export function CoachAnalytics() {
                 items: teachers.map((t) => ({
                   lead: 'person' as const,
                   title: t.name,
-                  extra: [t.schoolName, C.teacherCounts(t.hitl, t.dc)].filter(Boolean).join(' · '),
+                  extra: [t.isPrincipal ? P.rolePrincipal : null, t.schoolName, C.teacherCounts(t.hitl, t.dc)].filter(Boolean).join(' · '),
                   chip: ratingChip(t.avgHitl, C),
                   to: teacherPathOf(t.teacherExtId as string),
                 })),

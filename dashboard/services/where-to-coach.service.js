@@ -181,12 +181,12 @@ async function getWhereToCoach(query, coachId, ext, opts = {}) {
 
 /** GET /coach/school/:emis/first */
 async function getCoachFirst(query, coachId, emis, opts = {}) {
-  const ctx = await I.schoolContext(query, coachId, emis, opts.level, { principalRegions: opts.principalRegions });
+  const ctx = await I.schoolContext(query, coachId, emis, opts.level, opts);
   if (!ctx) return null;
   const period = I.resolvePeriod(opts);
   const today = opts.today || karachiToday();
   const ids = ctx.teachers.map((t) => t.id);
-  const act = await I.loadActivity(query, ids, period, opts);
+  const act = await I.loadActivity(query, ids, period, { ...opts, principalsApart: ctx.principalsApart });
   const lists = new Map(ctx.teachers.map((t) => [t.id, scoredInPeriod(act, period, t.id)]));
   const domains = await domainsOf(query, [...lists.values()].flatMap((l) => [...l.dc, ...l.coach]));
   const fw = I.frameworkConstants();

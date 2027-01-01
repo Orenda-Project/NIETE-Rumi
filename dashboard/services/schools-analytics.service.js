@@ -466,7 +466,16 @@ const ROSTER_TEACHER = `u.role = 'teacher'
          AND u.deleted_at IS NULL
          AND COALESCE(u.phone_number, '') NOT LIKE 'merged%'`;
 
-function schoolsSql(bounds, regionParam = null) {
+/**
+ * The same roster rule for the school's principals, who are shown apart from the teachers (principals_visible_regions):
+ * one spelling, so a principal's lesson plans, training and coaching count exactly as a teacher's do.
+ */
+const ROSTER_BY_ROLE = Object.freeze({
+  teacher: ROSTER_TEACHER,
+  principal: ROSTER_TEACHER.replace("u.role = 'teacher'", "u.role = 'principal'"),
+});
+
+function schoolsSql(bounds, regionParam = null, role = 'teacher') {
   // Every school, each with its roster in the same read: today's teachers (test and retired
   // accounts out), their LP opens and their training completions in the window. Opens count
   // DIFFERENT plans per teacher; summed over teachers that is distinct (user, kind, ref).
@@ -501,7 +510,7 @@ function schoolsSql(bounds, regionParam = null) {
            WHERE o.user_id = u.id
              AND ${windowClause('o.opened_at', ends)}
         ) op ON TRUE
-       WHERE ${ROSTER_TEACHER}
+       WHERE ${ROSTER_BY_ROLE[role]}
        GROUP BY u.school_id
     ) r ON r.school_id = sch.id
     LEFT JOIN (
@@ -516,7 +525,7 @@ function schoolsSql(bounds, regionParam = null) {
            GROUP BY tp.user_id
         ) t
         JOIN users u ON u.id = t.user_id
-       WHERE ${ROSTER_TEACHER}
+       WHERE ${ROSTER_BY_ROLE[role]}
        GROUP BY u.school_id
     ) trn ON trn.school_id = sch.id${regionParam ? `
    WHERE sch.region = ANY(${regionParam}::text[])` : ''}`;
@@ -608,7 +617,7 @@ const SCHOOLS_ONLY_SQL = `
  */
 const NOT_FICO_SCORED = new Set(['hots']);
 
-function sessionsSql(bounds, regionParam = null) {
+function sessionsSql(bounds, regionParam = null, role = 'teacher') {
   // One row per counted session — ids and flags only, no analysis_data (see the header).
   // A teacher with no school is read too (v8: she counts in her RDF sector's No-school row); v7
   // drops her session, as before, because it names no counted school.
@@ -618,7 +627,7 @@ function sessionsSql(bounds, regionParam = null) {
          c.observation_type, c.framework
     FROM coaching_sessions c
     JOIN users u ON u.id = c.user_id
-   WHERE u.role = 'teacher'
+   WHERE u.role = '${role}'
      AND ((c.observation_type IS NULL AND c.status = 'completed')
           OR (c.observation_type = '${HUMAN_OBSERVATION}' AND c.status IN ${TERMINAL}))
      AND ${windowClause('c.created_at', [bounds.fromTs, bounds.toTs])}${regionParam ? `
@@ -686,11 +695,11 @@ function sectionsOf(row) {
  *
  * @returns {Promise<{sessions: Array<{id, school_id, user_id, is_test, observation_type, pct, sections, v6?}>, scoreReads: number}>}
  */
-async function loadCountedSessions(query, range, { memo = defaultMemo, regions = null } = {}) {
+async function loadCountedSessions(query, range, { memo = defaultMemo, regions = null, role = 'teacher' } = {}) {
   const bounds = windowBounds(range);
   const instants = present(bounds.fromTs, bounds.toTs);
   const sessionRes = regions
-    ? await query(sessionsSql(bounds, `$${instants.length + 1}`), [...instants, regions])
+    ? await query(sessionsSql(bounds, `$${instants.length + 1}`, role), [...instants, regions])
     : await query(sessionsSql(bounds), instants);
   const sessions = (sessionRes.rows || []).map((r) => ({ ...r, updated_at: stamp(r.updated_at) }));
 
@@ -783,6 +792,36 @@ async function loadSchoolsAnalyticsRows(query, range, { memo = defaultMemo, list
 }
 
 /**
+ * The principals of `regions`, as people who use NIETE themselves: how many, and their own lesson plans, AI coaching and
+ * training in the window, by the teachers' definitions. Its own reads, so no teacher number can move. `place` puts the
+ * school rows in the view's buckets (its areas), as the route does for the teachers.
+ *
+ * @returns {Promise<{total, lpsOpened, openedLp, dcObservations, withDc, trainingModules, trained}>}
+ */
+async function loadPrincipalsSummary(query, range, { regions, region = null, buckets = regions, place = (s) => s, memo = defaultMemo } = {}) {
+  if (!Array.isArray(regions) || regions.length === 0) throw new Error('the principals summary needs its regions');
+  const bounds = windowBounds(range);
+  const instants = present(bounds.fromTs, bounds.toTs);
+  const [schoolRes, counted] = await Promise.all([
+    query(schoolsSql(bounds, `$${instants.length + 1}`, 'principal'), [...instants, regions]),
+    loadCountedSessions(query, range, { memo, regions, role: 'principal' }),
+  ]);
+  const { overview: o } = summarizeSchoolsAnalytics(
+    { schools: place(schoolRes.rows || []), sessions: counted.sessions },
+    { region, regions: buckets },
+  );
+  return {
+    total: o.teachers,
+    lpsOpened: o.lpsOpened,
+    openedLp: o.teachersOpenedLp,
+    dcObservations: o.dcObservations,
+    withDc: o.teachersWithDc,
+    trainingModules: o.trainingModules,
+    trained: o.teachersTrained,
+  };
+}
+
+/**
  * A small TTL cache for whole responses, with in-flight sharing: two requests for the
  * same key while it is cold share one load instead of each taking a pool connection.
  */
@@ -823,6 +862,7 @@ module.exports = {
   summarizeSchoolsAnalytics,
   createScoreMemo,
   loadSchoolsAnalyticsRows,
+  loadPrincipalsSummary,
   createResponseCache,
   // bd-97x22y.5 — shared with observations-analytics.service: one counted-sessions read, one memo.
   loadCountedSessions,

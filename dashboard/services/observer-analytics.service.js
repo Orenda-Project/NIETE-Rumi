@@ -23,6 +23,8 @@
  *                     observer_review_complete), of a user whose role is teacher OR principal at a counted school.
  *                     A test observed user, or a test observer (QA accounts), is out. Unlike /analytics/schools'
  *                     human observations, a visit that observed a principal counts.
+ *                     In the regions of opts.principalsApart (principals_visible_regions) a person recorded as observing
+ *                     themselves is neither an observation nor awaiting review; one principal observing another counts.
  *   byObserver        the observer's users.role: principal → principal, coach → fmo (Moawin's FMOs hold the coach
  *                     role), anything else → other (counted, never dropped).
  *   pairs             observer kind × observed role (teacher / principal).
@@ -51,6 +53,7 @@ const { ownRubricOf } = require('./coaching-frameworks.service');
 // Imported, never respelled: two spellings of "finished" is how observations went missing once.
 const { TERMINAL } = require('./leader-patch.service');
 const { HUMAN_OBSERVATION } = require('./steps-grid.service');
+const { regionKey, regionSetOf } = require('../lib/coach-card-principals');
 
 const AWAITING = 'awaiting_observer_review';
 const V6 = 'fico17_v6';
@@ -326,10 +329,11 @@ const SCORES_SQL = `
 /**
  * @param {(sql: string, params?: any[]) => Promise<{rows: any[]}>} query
  * @param {{from: string|null, to: string|null}} range from analyticsRange (validated)
- * @param {{regions: string[]}} opts the view's regions (schools.region): every read is narrowed to them
+ * @param {{regions: string[], principalsApart?: string[]}} opts regions: the view's (schools.region), every read is
+ *   narrowed to them; principalsApart: those of them where a self-observation is left out (none = every visit, as before)
  * @returns {Promise<{schools: object[], roster: object[], sessions: object[], scores: Map<string, object>}>}
  */
-async function loadObserverAnalyticsRows(query, range = {}, { regions } = {}) {
+async function loadObserverAnalyticsRows(query, range = {}, { regions, principalsApart } = {}) {
   if (!Array.isArray(regions) || regions.length === 0) throw new Error('observer analytics needs the view\'s regions');
   const bounds = windowBounds(range || {});
   const instants = [bounds.fromTs, bounds.toTs].filter(Boolean);
@@ -338,7 +342,10 @@ async function loadObserverAnalyticsRows(query, range = {}, { regions } = {}) {
     query(ROSTER_SQL, [regions]),
     query(sessionsSql(bounds, `$${instants.length + 1}`), [...instants, regions]),
   ]);
-  const sessions = sessionRes.rows || [];
+  const apart = regionSetOf(principalsApart);
+  const apartSchools = new Set((schoolRes.rows || []).filter((s) => apart.has(regionKey(s.region))).map((s) => s.id));
+  const ofSelf = (s) => !!s && !!s.observer_user_id && s.observer_user_id === s.user_id;
+  const sessions = (sessionRes.rows || []).filter((s) => !(ofSelf(s) && apartSchools.has(s.school_id)));
   const finished = sessions.filter((s) => s && s.status !== AWAITING).map((s) => s.id);
   const scores = new Map();
   if (finished.length) {
