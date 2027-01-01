@@ -32,6 +32,8 @@ export type CoachTeacher = {
   avgHitl: number | null;
   lastVisitAt?: string | null;
   daysSinceVisit: number | null;
+  /** Only where principals are shown apart (principals_visible_regions) and a principal has visited: daysSinceVisit is then the coaches' alone. */
+  daysSincePrincipalVisit?: number | null;
   /** bd-o15qnr.11 — shown on Edit teacher */
   isPrincipal?: boolean;
   /** Only on a principal the server counts as a teacher (coach_card_principals_teach_regions, as on the School card). */

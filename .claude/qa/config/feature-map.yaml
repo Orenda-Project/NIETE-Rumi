@@ -717,7 +717,7 @@ web:
       portal/src/portal/auth/**: [PL01, PL02, PL03, PL04, PL05, PL06, PL07, PL08, PL09, PL10]
       portal/src/portal/pages/PortalPasswordReset*.tsx: [PL07]
       portal/src/portal/lib/phone.ts: [PL04, PL05]
-      portal/src/portal/lib/homeRoute.ts: [PL01, PL02, PL08, PL09, PL10]
+      portal/src/portal/lib/homeRoute.ts: [PL01, PL02, PL08, PL09, PL10, PL21]
       portal/src/portal/lib/leaderRole.ts: [PL02, PL09]
       portal/src/portal/pages/PortalDashboard.tsx: [PL01, PL08, PL09]
       portal/src/portal/pages/LeaderHome.tsx: [PL02, PL09]
@@ -796,6 +796,9 @@ web:
       portal/src/portal/pages/PortalPrivacy.tsx: [PA02]
       portal/src/portal/pages/PortalDeleteAccount.tsx: [PA02]
       portal/src/portal/lib/legalLinks.ts: [PA02]
+    user-management:
+      portal/src/portal/lib/homeRoute.ts: [UM01, UM06]
+      portal/src/portal/admin/School*.tsx: [UM03, UM04, UM05]
     portal-smoke:
       portal/src/portal/teacher/**: [PS01]
       portal/src/portal/coach/**: [PS03]
@@ -942,6 +945,14 @@ web:
       - bot/shared/services/child-test/app/story-read-on-switch.js
       - bot/shared/services/child-test/sa/egra-comp.js
       - bot/shared/services/child-test/draw/**
+    user-management:                                 # the Admin role's one screen
+      - portal/src/portal/admin/**
+      - portal/src/portal/lib/homeRoute.ts
+      - dashboard/routes/portal-user-admin.routes.js
+      - dashboard/services/user-admin*.js
+      # bot services this area saves through (portal -> /api/internal -> bot)
+      - bot/shared/routes/user-admin-internal.routes.js
+      - bot/shared/services/user-admin/**
     portal-smoke:
       - portal/src/App.tsx                             # every route
       - dashboard/routes/portal.routes.js              # ONE file serves most areas' data (lessons, curriculum, …) — a

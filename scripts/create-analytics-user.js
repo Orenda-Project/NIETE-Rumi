@@ -60,7 +60,7 @@
 const fs = require('fs');
 const path = require('path');
 // The same rules the login applies, so the script cannot make an account the login would refuse.
-const { normaliseAccountName, storedPhoneFor } = require('../dashboard/lib/analytics-account-name');
+const { normaliseAccountName, storedPhoneFor, adminPhoneFor } = require('../dashboard/lib/analytics-account-name');
 
 const ANALYTICS_FLAG_KEY = 'portal_analytics_only';
 const ANALYTICS_FLAG_DESCRIPTION =
@@ -245,6 +245,13 @@ async function run({
     .eq('phone_number', stored)
     .maybeSingle();
   if (userErr) throw new Error(`user lookup failed: ${userErr.message}`);
+
+  // One name must mean one account: admins sign in on the same page (scripts/create-admin-user.js).
+  if (account && !existing) {
+    const { data: admin, error: adminErr } = await supabase.from('users').select('id').eq('phone_number', adminPhoneFor(signInAs)).maybeSingle();
+    if (adminErr) throw new Error(`admin lookup failed: ${adminErr.message}`);
+    if (admin) throw new Error(`REFUSED: an admin already signs in as "${signInAs}"`);
+  }
 
   const plan = planAccount(existing);
   log(`  ${stored} → ${plan.action}: ${plan.reason}`);
