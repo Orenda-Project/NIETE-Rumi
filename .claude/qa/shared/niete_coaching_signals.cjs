@@ -12,6 +12,7 @@
  *   COA74 COA75         a pasted plan: typing at once, Step 2/5 next; after a 👎 reason it is a plan, not a reason
  *   COA76               each commitment-card answer gets its own reaction (refused → its text)
  *   COA154              a week after the report, one night of the clean-up: recording, picture and words gone, scores kept
+ *   COA155              a visit asked for, and a dispute, keep the lesson 30 days and no longer, though nobody closed them
  *
  * Every session is a real pipeline on the run's own stack: the lane fixture recording, the product's buttons (their
  * ids read off the raw send), the run's local database read through niete_lane_seed.laneClient (writes only there).
@@ -87,7 +88,7 @@ const autoCompleteLines = (caption) => String(caption || '').split('\n')
 // ── the driver ───────────────────────────────────────────────────────────────────────────────────────────────────
 async function runSignals({ api, sleep: _sleep, want }) {
   const out = new Map();
-  const ALL = ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76', 'COA154'];
+  const ALL = ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76', 'COA154', 'COA155'];
   if (!ALL.some((id) => want(id))) return out;
   const SC = require(path.join(__dirname, '..', 'engine', 'bin', 'stack-control.cjs'));
   const set = (id, verdict, ev, t0) => out.set(id, [verdict, ev, { t1: Date.now(), ms: t0 ? Date.now() - t0 : 0 }]);
@@ -520,27 +521,36 @@ async function runSignals({ api, sleep: _sleep, want }) {
   // ══ COA154 — eight days after her report the clean-up has run: the recording, the picture and the words are gone, the
   // scores are there, and the same recording again is known but promises no report. The real nightly job, on this run's own
   // database and file store. Last: it empties what this account said in the whole run.
+  const DAY = 86400000;
+  const lessonRow = async (id) => ((await LS.get(`coaching_sessions?id=eq.${id}&select=id,status,audio_url,report_pdf_url,voice_debrief_url,transcript_text,tokens_raw,analysis_data,conversation_state,diarization_data,duplicate_of_session_id,updated_at`)) || [])[0];
+  const there = async (link) => (await fetch(link, { method: 'HEAD' })).status === 200;
+  const flat = (v, keep, k = '') => (v && typeof v === 'object' ? Object.entries(v).flatMap(([n, x]) => flat(x, keep, Array.isArray(v) ? k : n)) : keep(v, k) ? [v] : []);
+  const numbers = (v) => JSON.stringify(flat(v, (x) => typeof x === 'number'));
+  const filesOf = (r) => [r.audio_url, r.report_pdf_url, r.voice_debrief_url].filter(Boolean);
+  /** One night of the clean-up, `days` from now. Its setting is there for that night only. { said } or { err }. */
+  const night = async (days) => {
+    const key = 'seven_day_cleanup';
+    const set1 = await api.setAppSetting(key, { mode: 'on', from: new Date(Date.now() - DAY).toISOString().slice(0, 10) });
+    if (set1 && set1.ok === false) return { err: 'GLOBAL_SWITCH: ' + set1.err };
+    try {
+      const sw = await SC.sweep('seven-day-cleanup', { E2E_SWEEP_NOW: new Date(Date.now() + days * DAY).toISOString() });
+      return { said: sw && (sw.result || sw.err || sw.out) };
+    } finally { await LS.del(`app_settings?key=eq.${key}`).catch(() => null); }
+  };
   await guard(['COA154'], async (t0) => {
-    const KEY = 'seven_day_cleanup'; const DAY = 86400000;
     await isolate();
     const p = await pipeline();
     if (!p.ok) { set('COA154', ...B('the first report did not complete: ' + p.err), t0); return; }
     await settle(await outSeq(), 2500, 8000);
-    const row = async (id) => ((await LS.get(`coaching_sessions?id=eq.${id}&select=id,status,audio_url,report_pdf_url,voice_debrief_url,transcript_text,tokens_raw,analysis_data,conversation_state,diarization_data,duplicate_of_session_id,updated_at`)) || [])[0];
     const chats = async () => ((await LS.get(`conversations?user_id=eq.${uid}&content=neq.&select=id`)) || []).length;
-    const there = async (link) => (await fetch(link, { method: 'HEAD' })).status === 200;
-    const flat = (v, keep, k = '') => (v && typeof v === 'object' ? Object.entries(v).flatMap(([n, x]) => flat(x, keep, Array.isArray(v) ? k : n)) : keep(v, k) ? [v] : []);
-    const numbers = (v) => JSON.stringify(flat(v, (x) => typeof x === 'number'));
     const quotes = (v) => flat(v, (x, k) => typeof x === 'string' && x && /^(quote|evidence|transcript|answer)$/i.test(k)).length;
-    const was = await row(p.sessionId); const files = [was.audio_url, was.report_pdf_url, was.voice_debrief_url].filter(Boolean);
+    const was = await lessonRow(p.sessionId); const files = filesOf(was);
     const before = { files: await Promise.all(files.map(there)), quotes: quotes([was.analysis_data, was.conversation_state]), chats: await chats() };
-    const flipped = await api.setAppSetting(KEY, { mode: 'on', from: new Date(Date.now() - DAY).toISOString().slice(0, 10) });
-    if (flipped && flipped.ok === false) { set('COA154', ...B('GLOBAL_SWITCH: ' + flipped.err), t0); return; }
-    let sw;
-    try { sw = await SC.sweep('seven-day-cleanup', { E2E_SWEEP_NOW: new Date(Date.now() + 8 * DAY).toISOString() }); } finally { await LS.del(`app_settings?key=eq.${KEY}`).catch(() => null); }
-    const now = await row(p.sessionId);
+    const ran = await night(8);
+    if (ran.err) { set('COA154', ...B(ran.err), t0); return; }
+    const now = await lessonRow(p.sessionId);
     const after = { files: await Promise.all(files.map(there)), quotes: quotes([now.analysis_data, now.conversation_state]), chats: await chats(), text: !!(now.transcript_text || now.tokens_raw),
-      sameScores: numbers(now.analysis_data) === numbers(was.analysis_data), sameDate: now.updated_at === was.updated_at, night: sw && (sw.result || sw.err || sw.out) };
+      sameScores: numbers(now.analysis_data) === numbers(was.analysis_data), sameDate: now.updated_at === was.updated_at, night: ran.said };
     const cleaned = before.files.length >= 2 && before.files.every(Boolean) && before.quotes > 0 && !after.files.some(Boolean) && !after.quotes && !after.text && !after.chats && after.sameScores && after.sameDate
       && !!(now.diarization_data && now.diarization_data.removed_at);
     await api.resetFlow();
@@ -551,10 +561,44 @@ async function runSignals({ api, sleep: _sleep, want }) {
     const said = got.find((i) => /heard this recording before|پہلے بھی سنی/.test(String(i.txt || '')));
     const resent = got.find((i) => i.type === 'image' || i.type === 'document');
     const step2 = got.some((i) => /Step 2\/5|مرحلہ\s*\u2066?2\/5/.test(String(i.txt || '')));
-    const dup = await latestSession(); const again = dup && await row(dup.id);
+    const dup = await latestSession(); const again = dup && await lessonRow(dup.id);
     set('COA154', ...V(cleaned && !!said && /isn't kept any more/.test(said.txt) && !/here is the report/.test(said.txt) && !resent && !step2
       && !!again && again.duplicate_of_session_id === p.sessionId && numbers(again.analysis_data) === numbers(was.analysis_data),
       { before, after, said: said ? short(said.txt, 200) : null, resent: resent ? resent.type : null, step2Started: step2, sameScoresAgain: !!again && numbers(again.analysis_data) === numbers(was.analysis_data) }), t0);
+  });
+
+  // ══ COA155 — a visit she asked for keeps her lesson past the eighth night, a dispute past the ninth, and on the 31st it
+  // goes although nobody answered, the dispute's voice note with it. Both requests are written as the report page saves
+  // them (dashboard/services/coach-visit-request.js, report-dispute.js): that page is not on this lane.
+  await guard(['COA155'], async (t0) => {
+    await isolate();
+    const p = await pipeline();
+    if (!p.ok) { set('COA155', ...B('the report did not complete: ' + p.err), t0); return; }
+    await settle(await outSeq(), 2500, 8000);
+    const was = await lessonRow(p.sessionId); const store = (/^https?:\/\/[^/]+\/[^/]+\//.exec(was.audio_url || '') || [])[0];
+    if (!store) { set('COA155', ...B('the recording has no link to this run\'s file store'), t0); return; }
+    const key = `report-dispute-notes/${p.sessionId}.m4a`; const words = 'I did ask the children why, at minute twelve.';
+    let visit; let dispute;
+    const look = async () => { const r = await lessonRow(p.sessionId); return { text: !!r.transcript_text, files: await Promise.all(filesOf(was).map(there)), note: await there(store + key), scores: numbers(r.analysis_data) === numbers(was.analysis_data) }; };
+    const kept = (x) => x.text && x.files.length >= 2 && x.files.every(Boolean) && x.scores;
+    try {
+      [visit] = await LS.insert('coach_visit_requests', { coaching_session_id: p.sessionId, teacher_user_id: uid, ab_group: 'C', status: 'sent' });
+      const n8 = await night(8); const day8 = await look();
+      await LS.patch(`coach_visit_requests?id=eq.${visit.id}`, { status: 'visited' });
+      await fetch(store + key, { method: 'PUT', headers: { 'content-type': 'audio/mp4' }, body: 'a voice note' });
+      [dispute] = await LS.insert('report_disputes', { coaching_session_id: p.sessionId, teacher_user_id: uid, scope: 'report', items: [], reason_text: words, voice_note_key: key, language: 'en' });
+      const n9 = await night(9); const day9 = await look();
+      await LS.patch(`coach_visit_requests?id=eq.${visit.id}`, { status: 'sent' });
+      const n31 = await night(31); const day31 = await look();
+      const after = ((await LS.get(`report_disputes?id=eq.${dispute.id}&select=reason_text,voice_note_key,deleted_at`)) || [])[0];
+      const ev = { day8: { ...day8, night: n8.said || n8.err }, day9: { ...day9, night: n9.said || n9.err }, day31: { ...day31, night: n31.said || n31.err }, dispute: after };
+      if (n8.err || n9.err || n31.err) { set('COA155', ...B(n8.err || n9.err || n31.err, ev), t0); return; }
+      set('COA155', ...V(kept(day8) && kept(day9) && day9.note && !day31.text && !day31.files.some(Boolean) && !day31.note && day31.scores
+        && !!after && after.reason_text === words && after.voice_note_key === null, ev), t0);
+    } finally {
+      if (dispute) await LS.del(`report_disputes?id=eq.${dispute.id}`).catch(() => null);
+      if (visit) await LS.del(`coach_visit_requests?id=eq.${visit.id}`).catch(() => null);
+    }
   });
 
   await isolate().catch(() => null);
@@ -562,4 +606,4 @@ async function runSignals({ api, sleep: _sleep, want }) {
 }
 
 module.exports = { run: runSignals, buttonsOf, findButton, judgeAck, isUnprompted, reflectiveOf, autoCompleteLines,
-  IDS: ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76', 'COA154'], SPEC };
+  IDS: ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76', 'COA154', 'COA155'], SPEC };

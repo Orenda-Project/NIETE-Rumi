@@ -85,6 +85,38 @@ const scenarios = [
       await ctx.sql('delete from coach_visit_requests where id = ' + q(id));
     }
   } },
+  // The seven-day clean-up took this lesson's recording (audio_url is empty): the card says so, and has nothing to play even
+  // with every section open. Not run in a browser yet (@draft in the spec).
+  { id: 'CP13', title: 'Coach app v2: the card of a lesson whose recording is not kept any more opens with its scores, says so, and offers nothing to play', run: async (page, ctx) => {
+    await ctx.sql("insert into app_settings (key, value) values ('coach_disagreement_card', 'true'::jsonb) on conflict (key) do update set value = excluded.value, updated_at = now()");
+    const id = await seed(ctx);
+    const session = await ctx.sql('select coaching_session_id from coach_visit_requests where id = ' + q(id));
+    const audio = await ctx.sql("select coalesce(audio_url, '') from coaching_sessions where id = " + q(session));
+    try {
+      await ctx.sql('update coaching_sessions set audio_url = null where id = ' + q(session));
+      await asRole(page, ctx, 'coach', 'coachV2');
+      const w = watch(page);
+      w.errors.length = 0; w.fivexx.length = 0;
+      await page.goto(ctx.baseUrl + '/portal/coach/disagreements/' + id, { waitUntil: 'domcontentloaded' });
+      const gone = /The recording is not kept any more/;
+      const where = await text(page, 'where-to-look');
+      expect(gone.test(where) && /Performance by section/.test(where), '"Where to look" does not say that the recording is gone, or lost its sections: ' + where.slice(0, 200));
+      const box = await text(page, 'coaching-box');
+      expect(gone.test(box) && !/Listen to the whole lesson/.test(box), 'the coaching suggestion still sends the coach to the recording: ' + box.slice(0, 200));
+      const sections = page.locator('[data-testid^="section-"] > button');
+      const open = await sections.count();
+      expect(open > 0, 'no sections on the card');
+      for (let i = 0; i < open; i++) await sections.nth(i).click();
+      const listen = await page.getByRole('button', { name: /Listen/ }).count();
+      expect(listen === 0, 'the card still offers ' + listen + ' Listen button(s)');
+      expect(!w.errors.length, 'uncaught page error — ' + w.errors[0]);
+      expect(!w.fivexx.length, 'API returned ' + [...new Set(w.fivexx)].join(', '));
+      return { request: id, sections: open, listen };
+    } finally {
+      if (audio) await ctx.sql('update coaching_sessions set audio_url = ' + q(audio.replace(/'/g, "''")) + ' where id = ' + q(session));
+      await ctx.sql('delete from coach_visit_requests where id = ' + q(id));
+    }
+  } },
 ];
 
 module.exports = scenarios;

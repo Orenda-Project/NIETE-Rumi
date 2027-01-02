@@ -31,6 +31,7 @@ function ProblemPart({ card }: { card: Card }) {
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-[#e1e4ea] bg-white p-4">
       {dur ? <p className={ROW_SUB}>{C.recording(clock(dur))}</p> : null}
+      {card.recordingGone ? <p className={ROW_SUB}>{C.gone}</p> : null}
       {part === "notRecorded" ? (
         <p role="note" className="text-[15px] font-semibold text-[#c8331f]">{C.notInRecording(clock(dur as number))}</p>
       ) : part ? (

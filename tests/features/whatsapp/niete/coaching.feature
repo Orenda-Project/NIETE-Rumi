@@ -1638,3 +1638,19 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # The clean-up is off unless the setting seven_day_cleanup says otherwise. The driver runs the real night job
     # (bot/shared/services/seven-day-cleanup) eight days ahead on the run's own database and file store, never on a
     # shared one. What it deletes and what it must leave alone: tests/seven-day-cleanup/.
+
+  @e2e @P1 @COA155
+  Scenario: A lesson I asked my coach to visit about, or disputed, is kept for 30 days and no longer
+    Given the NIETE bot chat is open
+    And the seven-day clean-up is switched on
+    And I have sent a classroom recording and received my report
+    And I have asked my coach to visit about it
+    When eight days have passed and the clean-up has run
+    Then my recording, the report picture and the text of my lesson are still there
+    When the visit has happened, and I have disputed the report with a voice note, and the clean-up runs again
+    Then they are still there, and so is my voice note
+    When 31 days have passed without an answer and the clean-up has run
+    Then my recording, the report picture, the text of my lesson and my voice note are deleted
+    And my scores and what I wrote in the dispute are still there
+    # Nobody has to close a dispute or a visit: the wait ends by itself (WAIT_DAYS in seven-day-cleanup/setting.js), when the
+    # voice note to the coach goes too. The driver saves both requests as the report page does. Unit: tests/seven-day-cleanup/.

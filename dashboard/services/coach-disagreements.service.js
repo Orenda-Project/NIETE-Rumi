@@ -116,6 +116,8 @@ function shapeList(rows, look, now) {
 }
 
 const rowsOf = (res) => (res && res.data) || [];
+/** A lesson whose recording is no longer kept has nothing to listen to: without a time the card draws no Listen button. */
+const withoutTimes = (v) => JSON.parse(JSON.stringify(v), (k, x) => (k === 'at' ? null : x));
 
 /** bd-tbprit.10 — her last 12 lessons up to and including this one, and the list's recording-less tag. */
 async function patternFor(supabase, teacherId, sessionAt, earlier, now) {
@@ -176,7 +178,7 @@ async function cardFor(supabase, coachId, requestId, deps = {}) {
     row.school_id ? supabase.from('leader_schools').select('school_name, emis').eq('school_id', row.school_id) : null,
     deps.loadReport(supabase, row.coaching_session_id, row.teacher_user_id),
     supabase.from('coach_visit_requests').select('id, created_at').eq('teacher_user_id', row.teacher_user_id),
-    supabase.from('coaching_sessions').select('audio_duration_seconds').eq('id', row.coaching_session_id).maybeSingle(),
+    supabase.from('coaching_sessions').select('audio_duration_seconds, audio_url').eq('id', row.coaching_session_id).maybeSingle(),
   ]);
   if (!data || !data.session) return null;
   const { buildReportView } = require('./coaching-report-view');
@@ -190,6 +192,8 @@ async function cardFor(supabase, coachId, requestId, deps = {}) {
   const s = rowsOf(school)[0] || {};
   const nth = rowsOf(hers).filter((r) => ms(r.created_at) <= ms(row.created_at)).length || 1;
   const pattern = await patternFor(supabase, row.teacher_user_id, data.session.created_at, nth - 1, deps.now || new Date());
+  const recordingGone = Boolean(rec && rec.data && rec.data.audio_url === null);
+  const heard = recordingGone ? withoutTimes : (v) => v;
   return {
     id: row.id,
     teacher: fullNameOf((teacher && teacher.data) || {}) || null,
@@ -204,10 +208,11 @@ async function cardFor(supabase, coachId, requestId, deps = {}) {
     createdAt: row.created_at,
     noteUrl,
     view,
-    evidence: evidenceFor(a, row.reasons, view.thing),
-    indicators: indicatorsOf(a),
-    moves: movesOf(a),
+    evidence: heard(evidenceFor(a, row.reasons, view.thing)),
+    indicators: heard(indicatorsOf(a)),
+    moves: heard(movesOf(a)),
     durationSec: num(rec && rec.data && rec.data.audio_duration_seconds),
+    recordingGone,
     pattern,
     plan: publicPlan(row.coach_plan),
     phone: waDigits(teacher && teacher.data && teacher.data.phone_number),

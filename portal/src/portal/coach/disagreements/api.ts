@@ -57,6 +57,8 @@ export type Card = {
   indicators: Indicator[]; moves: Move[] | null;
   /** bd-tbprit.9 — how long the recording is; null when the session does not say. */
   durationSec: number | null;
+  /** True once the recording is not kept any more: no item has a time, and the card says so where it offered to listen. */
+  recordingGone?: boolean;
   /** bd-tbprit.10 — Rifat's "Is this a pattern?" (dashboard/services/coach-disagreement-pattern.js). */
   pattern: Pattern | null;
   /** bd-tbprit.11 — what the coach chose in the coaching box; null before her first answer. */

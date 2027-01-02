@@ -56,6 +56,34 @@ describe("CoachingBox", () => {
     expect(within(box()).queryByTestId("cb-step4")).toBeNull();
   });
 
+  const MOVES = [
+    { id: "w1", text: "Children practise with a partner", phase: "We Do", mustHappen: true, verdict: "not_done", evidence: null, translation: null, why: null, at: null },
+  ] as Card["moves"];
+
+  it("the recording is not kept any more: step 1 says so, with nothing to tap or listen for, and the four answers stay", () => {
+    show(card({ recordingGone: true, moves: MOVES }));
+    expect(box()).toHaveTextContent("1Listen to the audioThe recording is not kept any more. Use the report and what the teacher tells you.");
+    for (const gone of ["Tap ▶", "Listen to the whole lesson", "Listen for:", "After listening"]) expect(box()).not.toHaveTextContent(gone);
+    expect(within(box()).queryByRole("button", { name: /Listen/ })).toBeNull();
+    expect(within(box()).getAllByTestId("cb-found")).toHaveLength(4);
+  });
+
+  it("…and says it in Urdu", async () => {
+    await act(async () => { await i18n.changeLanguage("ur"); });
+    show(card({ recordingGone: true, moves: MOVES }));
+    expect(box()).toHaveTextContent("ریکارڈنگ اب محفوظ نہیں۔");
+    expect(box()).not.toHaveTextContent("پورا سبق سنیں");
+  });
+
+  it("a recording that is kept, with no single part to point to: today's line", () => {
+    show(card({ recordingGone: false, moves: MOVES }));
+    expect(box()).toHaveTextContent("Tap ▶ and listen to this part first.");
+    expect(box()).toHaveTextContent("Listen to the whole lesson.");
+    expect(box()).toHaveTextContent("Listen for: Children practise with a partner");
+    expect(box()).toHaveTextContent("After listening, tap the one answer");
+    expect(box()).not.toHaveTextContent("not kept any more");
+  });
+
   it("needs help, no warning signs: ★ Call, why, the template's questions; saved; the AI asked once", async () => {
     show();
     pick(/She needs help with the move/);

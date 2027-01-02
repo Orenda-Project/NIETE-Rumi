@@ -23,7 +23,7 @@ const store = (keys = {}) => {
 test('recordings, voice notes, photos and reports are ours to delete, by link or by key', () => {
   const f = filesOf(store());
   for (const key of ['classroom_audio/u/2027-01/x.m4a', 'audio/u/1_2.ogg', 'voice_debriefs/u/x_debrief.mp3', 'reports/u/x_report.png', 'images/u/1_2.jpeg',
-    'observe2/f/p1.jpg', 'child-test/production/school/session/urdu.ogg', 'observe_debrief_audio/s/a.ogg', 'observe-reports/s.png', 'reflection_questions/u/s_q1.ogg']) {
+    'observe2/f/p1.jpg', 'child-test/production/school/session/urdu.ogg', 'observe_debrief_audio/s/a.ogg', 'observe-reports/s.png', 'reflection_questions/u/s_q1.ogg', 'report-dispute-notes/d.m4a']) {
     expect(f.keyOf(key)).toBe(key);
     expect(f.keyOf(`https://files.example/bucket/${key}?X-Amz-Signature=abc`)).toBe(key);
   }

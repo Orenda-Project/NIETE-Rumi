@@ -56,6 +56,17 @@ describe("WhereToLook — the problem part", () => {
     expect(document.querySelector("audio")?.getAttribute("src")).toBe("/clip/c1?at=845&to=1045");
   });
 
+  it("the recording is not kept any more: its length and the line, and no player anywhere, though the sections stay", () => {
+    const quiet = MOVES.map((m) => ({ ...m, at: null }));
+    renderIt(card({ recordingGone: true, moves: quiet }));
+    const where = screen.getByTestId("where-to-look");
+    expect(where).toHaveTextContent("Recording · 38:20");
+    expect(where).toHaveTextContent("The recording is not kept any more.");
+    expect(where).not.toHaveTextContent("Listen for:");
+    expect(within(where).queryByRole("button", { name: /Listen/ })).toBeNull();
+    expect(where).toHaveTextContent("Performance by section");
+  });
+
   it("the part starts after the recording stopped: no player, the line instead", () => {
     renderIt(card({ durationSec: 720 }));
     const where = screen.getByTestId("where-to-look");

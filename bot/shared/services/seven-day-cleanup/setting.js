@@ -15,6 +15,9 @@ const KEY = 'seven_day_cleanup';
 const MIN_DAYS = 7;
 const MAX_DAYS = 365;
 const MAX_PER_RUN = 5000;
+// How long a dispute, or a visit a teacher asked for, keeps its lesson. Nobody has to close either, so the wait ends by
+// itself, when the teacher's voice note to her coach goes too (coach-voice-note-retention.service.js).
+const WAIT_DAYS = 30;
 const OFF = Object.freeze({ mode: 'off' });
 
 const whole = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
@@ -37,4 +40,4 @@ function parse(raw) {
   return { mode, days, perRun, from };
 }
 
-module.exports = { KEY, parse };
+module.exports = { KEY, WAIT_DAYS, parse };
