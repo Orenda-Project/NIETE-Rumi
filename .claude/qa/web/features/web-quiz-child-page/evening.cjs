@@ -63,7 +63,7 @@ async function flip(ctx, want) {   // inside a withSwitches: change some keys ag
 const pktDay = (t = Date.now()) => new Date(t + 5 * 3600e3).toISOString().slice(0, 10);
 const termOf = (now = Date.now()) => { const d = new Date(now + 5 * 3600e3); const m = d.getUTCMonth() + 1; const y = m >= 4 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; return y + '-' + String((y + 1) % 100).padStart(2, '0') + (m >= 4 && m <= 9 ? 'a' : 'b'); };
 // The bot's own calendar (nudges/pkt-time isSchoolDay): the previous school day, as web-quiz-evening-round does it.
-function pktTime(ctx) { return require(path.join(ctx.runDir, 'src', 'bot', 'shared', 'services', 'nudges', 'pkt-time.js')); }
+function pktTime(ctx) { return require(path.join(ctx.runDir, 'src', 'bot', 'shared', 'services', 'nudges', 'pkt-time')); }
 function previousSchoolDay(ctx, day) {
   const P = pktTime(ctx);
   let t = Date.parse(day + 'T00:00:00Z');
