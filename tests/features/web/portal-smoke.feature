@@ -104,6 +104,16 @@ Feature: Portal-wide smoke — every main page, every role
     When she opens /portal/delete-account
     Then it opens healthy
 
+  # bd-ehz254.70 — some Android phones ask for the page icon thousands of times a day inside WhatsApp, so it must stay small.
+  # Written by hand; driven by .claude/qa/web/flows/portal-smoke-page-icon.cjs. Unit: tests/portal/bd-ehz254.70-small-page-icon.test.js.
+  @PS06
+  Scenario: The page icon a phone downloads is a small picture
+    Given nobody is signed in
+    When she opens /portal/login
+    Then it opens healthy
+    And the page names one icon for the browser tab
+    And that icon is a PNG picture under 2 KB
+
   # bd-4joiqz — the leader family on the Lesson Plans pages. Written by hand; driven by
   # .claude/qa/web/flows/portal-smoke-leader-lessons.cjs (bd-q8wt5e.6.5).
   @LDR08 @draft
