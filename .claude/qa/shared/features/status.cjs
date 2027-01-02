@@ -327,7 +327,7 @@ function localDb() {
 }
 
 async function runSeeded({ api, rec, sleep, want }) {
-  const ids = ['STA09', 'STA10', 'STA11', 'STA12', 'STA13', 'STA14', 'STA15', 'STA16'];
+  const ids = ['STA09', 'STA10', 'STA11', 'STA12', 'STA13', 'STA14', 'STA15', 'STA16', 'STA17'];
   if (!ids.some((id) => want(id))) return;
   const t = () => Date.now();
   let s;
@@ -340,11 +340,13 @@ async function runSeeded({ api, rec, sleep, want }) {
     STA14: 'A lesson plan another teacher is waiting on is never reported as mine',
     STA15: 'A teacher who stops answering the reflection questions gets ONE reminder, not one per worker',
     STA16: 'A stuck portal observation is retried and failed without a WhatsApp message to the coach',
+    STA17: 'An old lesson that got stuck does not hold back the reminder on my newer lesson',
   };
   const R = (id, ...v) => { if (want(id)) rec(id, NAMES[id], ...v); };
 
   // Not drivable on this lane, with the reason.
   if (want('STA15')) { s = t(); try { R('STA15', ...(await sta15({ api, sleep })), t() - s); } catch (e) { R('STA15', 'FAIL', { err: String(e.message || e).slice(0, 200) }, t() - s); } }
+  if (want('STA17')) { s = t(); try { R('STA17', ...(await sta17({ api, sleep })), t() - s); } catch (e) { R('STA17', 'FAIL', { err: String(e.message || e).slice(0, 200) }, t() - s); } }
   R('STA16', 'BLOCKED', { reason: 'the recovery sweep (stale-session.worker.js) runs on its own timer inside the worker and '
     + 'has no trigger this lane can call, and "shows as stopped in the portal" needs the portal, which the mock '
     + 'lane does not run' }, 0);
@@ -506,6 +508,55 @@ async function sta15({ api, sleep }) {
       { reminders: reminders.map((m) => ({ txt: String(m.txt || '').slice(0, 160), btns: m.btns })), firstWindow: first.length, secondWindow: later.length,
         concurrentSweeps: sweeps, nextTick: (next && next.result && next.result.coaching) || next, reminderSentAt: after && after.reminder_sent_at,
         how: 'three copies of the stale-session sweep run at once in three processes, then a fourth; COACHING_REMINDER_MINUTES=2; one session idle 3 minutes at the reflective step' });
+  } finally {
+    await LS.del(mine).catch(() => {});
+  }
+}
+
+// ── STA17 (bd-ehz254.69): a lesson that got stuck weeks ago must not silence the reminder on her newer lesson. Two rows
+//    on the run's own database: one stuck at generating_report, untouched for 40 days, and a newer one that asked its
+//    reflection question 3 minutes ago. First a control: with the other lesson touched just now (really being processed)
+//    the sweep must stay quiet. Then the same lesson 40 days old: exactly one reminder, for the newer lesson.
+async function sta17({ api, sleep }) {
+  const path = require('path');
+  const SC = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'stack-control.cjs'));
+  const Seed = require(path.join(__dirname, '..', 'niete_lane_seed.cjs'));
+  const LS = Seed.laneClient();
+  if (LS.refused) return ['BLOCKED', { reason: LS.refused }];
+  if (!SC.runDir()) return ['BLOCKED', { reason: 'no RUN_DIR: the sweeps run against the mock stack (stack-control sweep)' }];
+  const [me] = await LS.get(`users?select=id&phone_number=eq.${process.env.E2E_DRIVER}`);
+  if (!me) return ['BLOCKED', { reason: 'driver user not found on the run database' }];
+  const ENV = { COACHING_REMINDER_MINUTES: '2' };
+  const mine = `coaching_sessions?lesson_plan_excerpt=eq.${Seed.MARK}&user_id=eq.${me.id}`;
+  // Inserted, never patched: the table's trigger sets updated_at to now on every UPDATE.
+  const busyRow = (daysAgo) => { const at = new Date(Date.now() - daysAgo * 86400000).toISOString();
+    return { user_id: me.id, status: 'generating_report', created_at: at, updated_at: at, lesson_plan_excerpt: Seed.MARK }; };
+  const continueOf = (m) => { const bs = (((m.raw || {}).interactive || {}).action || {}).buttons || []; const b = bs.find((x) => /^coaching_continue_/.test((x.reply || {}).id || '')); return b ? b.reply.id.slice('coaching_continue_'.length) : null; };
+  const watch = async (ms) => { const seen = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { seen.push(...(await api.fresh())); await sleep(1000); } return seen; };
+  const INCOMPLETE = /You have an incomplete coaching session/;
+  const coachingOf = (x) => (x && x.result && x.result.coaching) || x;
+  try { api.db('cancel-stuck'); } catch (_) {}
+  try { api.resetConversation(); } catch (_) {}   // the sweep skips a teacher with a conversation turn in the last minutes
+  await LS.del(mine).catch(() => {});
+  try {
+    const [newer] = await LS.insert('coaching_sessions', Seed.staleSessionRows({ userId: me.id, hoursAgo: [3 / 60] })
+      .map((r) => ({ ...r, transcript_text: 'Today we will count numbers and add them. Count with me: one, two, three. Now add two and three.' })));
+    const [live] = await LS.insert('coaching_sessions', [busyRow(0)]);
+    await api.freshReset();
+    const control = await SC.sweep('stale', ENV);
+    const quiet = (await watch(8000)).filter((m) => INCOMPLETE.test(m.txt || ''));
+    await LS.del(`coaching_sessions?id=eq.${live.id}`);
+    const [stuck] = await LS.insert('coaching_sessions', [busyRow(40)]);
+    const swept = await SC.sweep('stale', ENV);
+    const got = await watch(15000);
+    if (!(control && control.ok) || !(swept && swept.ok)) return ['BLOCKED', { reason: 'a sweep did not run', control, swept }];
+    const reminders = got.filter((m) => INCOMPLETE.test(m.txt || ''));
+    const [stuckAfter] = await LS.get(`coaching_sessions?id=eq.${stuck.id}&select=status,reminder_sent_at`);
+    return V(quiet.length === 0 && got.length === 1 && reminders.length === 1 && continueOf(reminders[0]) === newer.id
+        && stuckAfter.status === 'generating_report' && !stuckAfter.reminder_sent_at,
+      { whileReallyBusy: { reminders: quiet.length, sweep: coachingOf(control) }, withStuckLesson: { sweep: coachingOf(swept),
+        messages: got.map((m) => ({ txt: String(m.txt || '').slice(0, 160), btns: m.btns })), forNewerLesson: reminders.map((m) => continueOf(m) === newer.id) },
+        stuckAfter });
   } finally {
     await LS.del(mine).catch(() => {});
   }

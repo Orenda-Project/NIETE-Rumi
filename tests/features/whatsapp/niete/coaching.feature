@@ -1274,8 +1274,8 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # reportCaption_autoCompletedAudioOnly / reportCaption_autoCompletedWithReflections (en/ur).
 
   # ADDED 2027-01-02 (bd-ehz254.69): a session that died weeks ago counted as "active" for ever, so the sweep skipped
-  # every later lesson of that teacher. Unit: tests/workers/stale-session-dead-sibling.test.js.
-  # parked: needs rows whose updated_at is days old, which the mock lane has no step to seed; the unit test drives the sweep.
+  # every later lesson of that teacher. Unit: bot/tests/workers/stale-session-dead-sibling.test.js.
+  # parked: the report needs a lesson with a real analysis behind it; the reminder half is driven as status STA17.
   @e2e @wip @draft @unit-only @P2 @COA151
   Scenario: An old session that never finished does not hold back the report on my newer lesson
     Given the NIETE bot chat is open
