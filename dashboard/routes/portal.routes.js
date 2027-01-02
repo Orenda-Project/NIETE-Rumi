@@ -2841,7 +2841,8 @@ router.get('/coach/teacher/:teacherExtId', ...coachV2, async (req, res) => {
 /**
  * GET /api/portal/coach/observation/:id — bd-o15qnr.10: one HITL observation for
  * the v2 observation page (bd-o15qnr.19: any step, not only sent reports).
- * Served only while that teacher is in the coach's patch; the report image is
+ * Served only while that teacher is in the coach's patch, and to a principal only
+ * when they made the observation, as their list does; the report image is
  * the one the teacher received (teacher_delivery.report_key), signed here the
  * same way the teacher's own session page signs it, and so is the lesson audio.
  */

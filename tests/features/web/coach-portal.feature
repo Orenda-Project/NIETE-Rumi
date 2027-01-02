@@ -253,3 +253,18 @@ Feature: Coach app
     And a first-visit or one-way box is grey and not counted, and the New behaviours carry a "New" tag and are not counted
     And "Lesson plan check" and "Classroom management" sit under "Not scored", and no talk time is shown
     And an older debrief opened afterwards still shows the eight behaviours with "8-behaviour version"
+
+  # The principal app reads one observation on the coach's page. Written by hand; the rule is unit-tested in
+  # tests/portal/principal-observation-own.test.js.
+  # parked: its driver (.claude/qa/web/flows/coach-principals.cjs) is on sandbox and staging with the rest of the CPP group and comes here with it; not run on web yet.
+  @CPP06 @draft
+  Scenario: Principal app: an observation they made opens; one a coach made of the same teacher does not
+    Given the teacher app v2 and the principal app are on
+    And demo principal 03000000902 has made an observation of a teacher at their school
+    And demo coach 03000000901 has made an observation of the same teacher
+    And demo principal 03000000902 is signed in
+    When they open the observation they made
+    Then it opens under that teacher's name
+    When they open the coach's observation by its address
+    Then the page says "Could not load" and names no teacher
+    And no page error or 5xx happened
