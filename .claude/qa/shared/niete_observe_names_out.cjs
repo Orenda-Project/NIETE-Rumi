@@ -1,5 +1,5 @@
 'use strict';
-/* niete_observe_names_out.cjs: OBS171, a child the coach or the teacher names in their talk after the lesson is not named
+/* niete_observe_names_out.cjs: OBS173, a child the coach or the teacher names in their talk after the lesson is not named
  * in the text we keep, once app_settings `lesson_text_names_out` is on. Called from features/observe.cjs.
  *
  * Two observations are seeded on the run's own database, each waiting for its talk (niete_lane_seed.cjs). The coach taps
@@ -43,18 +43,18 @@ function spokenWithName() {
 
 module.exports = async function namesOut(ctx) {
   const { api, want, rr, rb } = ctx;
-  if (!want('OBS171')) return;
+  if (!want('OBS173')) return;
   const LS = Seed.laneClient();
-  if (LS.refused) return rb('OBS171', `GLOBAL_SWITCH: ${KEY} is one app_settings row for everybody: ${LS.refused}`);
+  if (LS.refused) return rb('OBS173', `GLOBAL_SWITCH: ${KEY} is one app_settings row for everybody: ${LS.refused}`);
   const sc = SC();
-  if (!sc || !sc.runDir()) return rb('OBS171', 'needs stack-control.faults (RUN_DIR) to put a name into the recorded speech answer');
+  if (!sc || !sc.runDir()) return rb('OBS173', 'needs stack-control.faults (RUN_DIR) to put a name into the recorded speech answer');
   await api.setRole('coach');
   const ro = await api.setRoster({ langs: ['en'] });
   const phone = String(process.env.E2E_DRIVER || (api.tenant && api.tenant.driver) || '');
   const [coach] = await LS.get(`users?phone_number=eq.${phone}&select=id`);
   const T1 = ro && ro.teachers && ro.teachers[0];
   const [teacher] = T1 ? await LS.get(`users?phone_number=eq.${T1.phone}&select=id`) : [];
-  if (!coach || !teacher) return rb('OBS171', 'no coach or roster teacher on the run\'s database', { coach: !!coach, teacher: !!teacher });
+  if (!coach || !teacher) return rb('OBS173', 'no coach or roster teacher on the run\'s database', { coach: !!coach, teacher: !!teacher });
   const made = []; const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'obs171-'));
 
   const keptTalk = async () => {
@@ -66,7 +66,7 @@ module.exports = async function namesOut(ctx) {
       if (Date.now() > end) throw new Error('"Debrief now" sent no notes within a minute');
     }
     sc.faults([{ kind: 'asr', match: '/./', times: 1, value: spokenWithName() },
-      { kind: 'llm', match: '/./', times: 50, throw: 'e2e: no feedback in this scenario (observe OBS171)' }]);
+      { kind: 'llm', match: '/./', times: 50, throw: 'e2e: no feedback in this scenario (observe OBS173)' }]);
     const file = path.join(tmp, `${row.id}.ogg`);   // its own bytes: the same recording twice is refused (OBS40)
     fs.writeFileSync(file, Buffer.concat([fs.readFileSync(MEDIA), crypto.randomBytes(16)]));
     await api.upload(file, 'Audio', 120000);
@@ -82,15 +82,15 @@ module.exports = async function namesOut(ctx) {
   try {
     const off = await keptTalk();
     const flipped = await api.setAppSetting(KEY, true);
-    if (flipped && flipped.ok === false) return rb('OBS171', 'GLOBAL_SWITCH: ' + flipped.err);
+    if (flipped && flipped.ok === false) return rb('OBS173', 'GLOBAL_SWITCH: ' + flipped.err);
     const on = await keptTalk();
     const named = (talk) => new RegExp(CHILD, 'i').test(JSON.stringify(talk));
     const ev = { namedWithTheSwitchOff: named(off), namedWithTheSwitchOn: named(on), opens: on.transcript.slice(0, 90), counts: on.names_out,
       countsWithTheSwitchOff: off.names_out || null, restIsTheSame: on.transcript.replace('[name 1]', CHILD) === off.transcript };
-    if (!ev.namedWithTheSwitchOff) return rb('OBS171', 'with the switch off the name was not in the talk, so this proves nothing', ev);
-    rr('OBS171', !ev.namedWithTheSwitchOn && on.transcript.includes('[name 1]' + SAID.trimEnd()) && ev.restIsTheSame && !ev.countsWithTheSwitchOff, ev);
+    if (!ev.namedWithTheSwitchOff) return rb('OBS173', 'with the switch off the name was not in the talk, so this proves nothing', ev);
+    rr('OBS173', !ev.namedWithTheSwitchOn && on.transcript.includes('[name 1]' + SAID.trimEnd()) && ev.restIsTheSame && !ev.countsWithTheSwitchOff, ev);
   } catch (e) {
-    rr('OBS171', false, { reason: 'threw: ' + String((e && e.message) || e).slice(0, 200) });
+    rr('OBS173', false, { reason: 'threw: ' + String((e && e.message) || e).slice(0, 200) });
   } finally {
     sc.clearFaults();
     await LS.del(`app_settings?key=eq.${KEY}`).catch(() => {});

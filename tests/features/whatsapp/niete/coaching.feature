@@ -1612,7 +1612,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # A worker that is killed cannot hand anything back: its job returns when its window ends, 15 minutes on the main
     # queue, which is too long to wait for here. Unit: tests/queue/bullmq-redelivery.test.js.
 
-  @e2e @P1 @COA151
+  @e2e @P1 @COA153
   Scenario: A child I call by name is not named in the lesson text that is kept
     Given the NIETE bot chat is open
     And names are taken out of lesson text

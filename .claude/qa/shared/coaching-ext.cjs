@@ -1169,8 +1169,8 @@ module.exports.run = async function runExt(ctx) {
 
   // A child called by name at the start of the lesson: the text we keep with the switch off, then with it on. The run stops
   // once the lesson is written out; what the report then says is other scenarios' business.
-  await guard('COA151', async () => {
-    if (LS.refused) { set('COA151', ...B('GLOBAL_SWITCH: lesson_text_names_out is one app_settings row for everybody: ' + LS.refused)); return; }
+  await guard('COA153', async () => {
+    if (LS.refused) { set('COA153', ...B('GLOBAL_SWITCH: lesson_text_names_out is one app_settings row for everybody: ' + LS.refused)); return; }
     const KEY = 'lesson_text_names_out';
     const dir = path.resolve(__dirname, '..', 'fixtures', 'cassettes');
     const spoken = fs.readdirSync(dir).filter((f) => f.startsWith('asr-')).map((f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).value; } catch (_) { return null; } })
@@ -1195,7 +1195,7 @@ module.exports.run = async function runExt(ctx) {
     };
     const off = await keptText();
     const flipped = await api.setAppSetting(KEY, true);
-    if (flipped && flipped.ok === false) { set('COA151', ...B('GLOBAL_SWITCH: ' + flipped.err)); return; }
+    if (flipped && flipped.ok === false) { set('COA153', ...B('GLOBAL_SWITCH: ' + flipped.err)); return; }
     let on;
     try { on = await keptText(); } finally { await LS.del(`app_settings?key=eq.${KEY}`).catch(() => {}); }
     const names = (row) => ['transcript_text', 'diarization_data', 'tokens_raw'].filter((c) => /zohaib/i.test(JSON.stringify(row[c])));
@@ -1204,7 +1204,7 @@ module.exports.run = async function runExt(ctx) {
     let from = 0;
     const restIsThere = on.transcript_text.split(/\[(?:name \d+|the (?:teacher|coach|school)|number|email|link)\]/).every((piece) => { const i = off.transcript_text.indexOf(piece, from); from = i + piece.length; return i >= 0; });
     const ev = { namedWithTheSwitchOff: names(off), namedWithTheSwitchOn: names(on), opens: short(on.transcript_text, 90), restIsThere, sameTimes: times(off) === times(on), counts: on.diarization_data && on.diarization_data.names_out };
-    set('COA151', ...(names(off).length === 3 ? V(!names(on).length && /\[name 1\], please stand up\./.test(on.transcript_text) && restIsThere && ev.sameTimes, ev)
+    set('COA153', ...(names(off).length === 3 ? V(!names(on).length && /\[name 1\], please stand up\./.test(on.transcript_text) && restIsThere && ev.sameTimes, ev)
       : B('with the switch off the name was not in the text, so this proves nothing', ev)));
   });
 
