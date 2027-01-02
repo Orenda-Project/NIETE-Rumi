@@ -14,7 +14,7 @@
  * The worker runs these on intervals a scenario cannot wait for (5–30 min, first tick 90 s after boot).
  * Same modules, same DB, same Redis, same mock Graph API — only the trigger is ours. Env overrides go
  * on the command line as KEY=VAL after the sweep name (a flag read at call time, a threshold in minutes).
- * Run from the stack's source checkout (RUN_DIR/src); refuses the production project. Mock lane only.
+ * Run from the stack's source checkout (RUN_DIR/src); runs only on a test database (shared/config/known-test-databases.js). Mock lane only.
  */
 const path = require('path');
 const fs = require('fs');
@@ -23,10 +23,7 @@ const envFile = fs.existsSync(path.join(root, '.env')) ? path.join(root, '.env')
 require(path.join(root, 'bot', 'node_modules', 'dotenv')).config({ path: envFile });
 const [name, ...kv] = process.argv.slice(2);
 for (const pair of kv) { const i = pair.indexOf('='); if (i > 0) process.env[pair.slice(0, i)] = pair.slice(i + 1); }
-if (String(process.env.SUPABASE_URL || '').includes('ihzciabopbttygxxgrkm')) {
-  console.error('sweep: refusing to touch the NIETE production project');
-  process.exit(3);
-}
+require('../../shared/config/known-test-databases').stopUnlessTestDatabase('sweep');
 if (!name) { console.error('usage: sweep.js teacher-nudges|resume|stale|quiz-offer-prepare|bind-expiry|backward-join|seven-day-cleanup [KEY=VAL ...]'); process.exit(2); }
 const svc = (p) => require(path.join(root, 'bot', 'shared', 'services', p));
 // E2E_SWEEP_NOW=<ISO>: the clock the sweep runs on — rows booked a few minutes ahead are due for THIS sweep only

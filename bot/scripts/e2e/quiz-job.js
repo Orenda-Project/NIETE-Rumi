@@ -14,7 +14,7 @@
  * cannot wait for that).
  *
  * Run from the stack's source checkout (RUN_DIR/src): its .env carries REDIS_URL, QUEUE_DRIVER and
- * the sandbox DB. Refuses the production project outright. Mock lane only — never a deploy tool.
+ * the sandbox DB. Runs only on a test database (shared/config/known-test-databases.js). Mock lane only — never a deploy tool.
  */
 const path = require('path');
 const fs = require('fs');
@@ -23,10 +23,7 @@ const root = process.cwd();
 const envFile = fs.existsSync(path.join(root, '.env')) ? path.join(root, '.env') : path.join(root, 'bot', '.env');
 require(path.join(root, 'bot', 'node_modules', 'dotenv')).config({ path: envFile });
 
-if (String(process.env.SUPABASE_URL || '').includes('ihzciabopbttygxxgrkm')) {
-  console.error('quiz-job: refusing to touch the NIETE production project');
-  process.exit(3);
-}
+require('../../shared/config/known-test-databases').stopUnlessTestDatabase('quiz-job');
 const [mode, jobType, groupId, payloadJson, delay] = process.argv.slice(2);
 if (!mode || !jobType || !groupId) {
   console.error('usage: quiz-job.js enqueue|run <jobType> <groupId> [payload json] [delaySeconds]');

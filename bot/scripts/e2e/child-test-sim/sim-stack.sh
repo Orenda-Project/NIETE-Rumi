@@ -33,7 +33,6 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../../.." && pwd)"
 E2E="$REPO/bot/scripts/e2e"
 SANDBOX_REF="olvritwoqujtjvwfulbh"
-PROD_REFS="ihzciabopbttygxxgrkm jlpenspfdcwxkopaidys"
 SIM_COACH_ID="5ee3518a-bc10-4cde-b276-31374e5c59d0"
 SIM_COACH_PHONE="923009990301"
 SRC="${SIM_SANDBOX_ENV:-$HOME/.childtest-golive/sandbox.env}"
@@ -50,11 +49,14 @@ main_checkout() {
 
 assert_sandbox_source() {
   [ -f "$SRC" ] || { log "no $SRC (the sandbox env)"; exit 3; }
-  local url ref dburl r
+  local url ref dburl
   url=$(val SUPABASE_URL "$SRC"); ref=$(ref_of "$url")
   [ "$ref" = "$SANDBOX_REF" ] || { log "REFUSED: $SRC SUPABASE_URL is project '${ref:-?}', not the NIETE sandbox ($SANDBOX_REF)"; exit 3; }
   dburl=$(val DATABASE_URL "$SRC")
-  for r in $PROD_REFS; do case "$dburl" in *"$r"*) log "REFUSED: $SRC DATABASE_URL names production ref $r"; exit 3;; esac; done
+  [ -z "$dburl" ] || case "$dburl" in
+    *://*@"db.$SANDBOX_REF.supabase.co"[:/]*|*://*."$SANDBOX_REF"[:@]*.pooler.supabase.com[:/]*) ;;
+    *) log "REFUSED: $SRC DATABASE_URL is not the NIETE sandbox ($SANDBOX_REF)"; exit 3;;
+  esac
 }
 
 ensure_keys() {

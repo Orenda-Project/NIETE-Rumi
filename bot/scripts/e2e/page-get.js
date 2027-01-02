@@ -12,7 +12,7 @@
  * are the dashboard's createVideoRecoRouter and createCoachingReportRouter, which sign nobody in: the token in the
  * link is the credential. This mounts those two routers on a bare express app on an ephemeral port and fetches the
  * page, so a scenario reads the page the teacher would open. Writes {"ok","status","path","html"} to outFile.
- * Run from the stack's source checkout (RUN_DIR/src); refuses the production project. Mock lane only.
+ * Run from the stack's source checkout (RUN_DIR/src); runs only on a test database (shared/config/known-test-databases.js). Mock lane only.
  */
 const path = require('path');
 const fs = require('fs');
@@ -21,7 +21,7 @@ const envFile = fs.existsSync(path.join(root, '.env')) ? path.join(root, '.env')
 require(path.join(root, 'bot', 'node_modules', 'dotenv')).config({ path: envFile });
 const [mode, arg, outFile, ...kv] = process.argv.slice(2);
 for (const pair of kv) { const i = pair.indexOf('='); if (i > 0) process.env[pair.slice(0, i)] = pair.slice(i + 1); }
-if (String(process.env.SUPABASE_URL || '').includes('ihzciabopbttygxxgrkm')) { console.error('page-get: refusing the NIETE production project'); process.exit(3); }
+require('../../shared/config/known-test-databases').stopUnlessTestDatabase('page-get');
 if (!['url', 'cr'].includes(mode) || !arg || !outFile) { console.error('usage: page-get.js url <url-or-path> | cr <sessionId>  <outFile> [KEY=VAL ...]'); process.exit(2); }
 const emit = (o) => fs.writeFileSync(outFile, JSON.stringify(o));
 // The portal's packages (express-rate-limit, @supabase/supabase-js) may be installed only under bot/ on a lane clone:

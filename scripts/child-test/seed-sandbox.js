@@ -14,12 +14,13 @@
  *   set -a; . ~/.childtest-golive/sandbox.env; set +a
  *   NODE_PATH=bot/node_modules node scripts/child-test/seed-sandbox.js --yes-write [--coach-phone 923009990301]
  *
- * GUARD. Refuses, before the database client is even loaded, when SUPABASE_URL or DATABASE_URL
- * names a production project (NIETE ihzciabopbttygxxgrkm, Rumi jlpenspfdcwxkopaidys), when
- * SUPABASE_URL is missing, or without --yes-write.
+ * GUARD. Refuses, before the database client is even loaded, when SUPABASE_URL is missing or is not a
+ * test database (bot/shared/config/known-test-databases.js: this computer, sandbox, staging), when a
+ * DATABASE_URL beside it is not one either, or without --yes-write.
  */
 
-const PROD_REFS = ['ihzciabopbttygxxgrkm', 'jlpenspfdcwxkopaidys'];
+const { testDatabase } = require('../../bot/shared/config/known-test-databases');
+
 const SIM_PREFIX = 'SIM —';
 const SCHOOL_EMIS = 'SIM-CT-0001';
 const SCHOOL_NAME = `${SIM_PREFIX} Child Test School (simulation)`;
@@ -33,8 +34,8 @@ function assertSandbox(env, argv) {
   const url = env.SUPABASE_URL || '';
   const db = env.DATABASE_URL || '';
   if (!url) throw new Error('refusing: SUPABASE_URL is not set');
-  for (const ref of PROD_REFS) {
-    if (url.includes(ref) || db.includes(ref)) throw new Error(`refusing: ${ref} is a PRODUCTION project`);
+  for (const [name, address] of [['SUPABASE_URL', url], ['DATABASE_URL', db]]) {
+    if (address && !testDatabase(address, env)) throw new Error(`refusing: ${name} is not a test database (this computer, sandbox or staging)`);
   }
   if (!argv.includes('--yes-write')) throw new Error('refusing to write without --yes-write');
   const m = url.match(/https?:\/\/([a-z0-9]{20})\./);
@@ -161,4 +162,4 @@ if (require.main === module) {
   main().catch((e) => { console.error(`[seed] ${e.message}`); process.exit(1); });
 }
 
-module.exports = { assertSandbox, planSeed, seed, SIM_PREFIX, SCHOOL_EMIS, SCHOOL_EXT_ID, PROD_REFS };
+module.exports = { assertSandbox, planSeed, seed, SIM_PREFIX, SCHOOL_EMIS, SCHOOL_EXT_ID };

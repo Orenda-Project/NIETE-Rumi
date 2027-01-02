@@ -50,7 +50,7 @@ Every existing chrome invocation is unchanged; `--method` defaults from `whatsap
 | Installed deps match the commit's lockfiles | root and bot `package-lock.json` blobs at the sha must equal the installed trees' (exit 10) |
 | No live vendor call | `E2E_CASSETTE=replay-strict`: a hit replays, a miss **throws** `E2E_CASSETTE_MISS`, is logged to `cassette-misses.jsonl`, and makes the ledger row `CRITICAL` naming the scenarios it hit |
 | No shared data at all (the default) | every run gets its **own local database** (Postgres 17 + PostgREST, copied in ~1.4 s from a golden built from the committed sandbox schema + a per-machine reference-data snapshot) and its **own file store** (`local-r2.js`: writes stay in the run, unwritten keys read through from staging, read-only). Both are dropped after the run. See *The local lane* below |
-| No production or staging writes | the DB tooling (Python `--env local`, Node `db-target.cjs`) only accepts 127.0.0.1 on a local run; with `E2E_LOCAL_DB=0` the bot runs on the **sandbox** Supabase (`keys/niete-local.env`), and the cassette and the DB tooling refuse any other project ref |
+| No production or staging writes | the DB tooling (Python `--env local`, Node `db-target.cjs`) only accepts 127.0.0.1 on a local run; with `E2E_LOCAL_DB=0` the bot runs on the **sandbox** Supabase (`keys/niete-local.env`), and the DB tooling refuses any other project ref. The recorder and every tool in `bot/scripts/e2e` that opens a database run only on this computer, sandbox or staging (`bot/shared/config/known-test-databases.js`); any other address is refused, known or not |
 | One driver row per machine | the synthetic driver is derived from `hostname\|user` (`mock_driver.py`, `92300XXXXXXX`; `E2E_MOCK_DRIVER` pins it) and `ensure`d on first use; on the sandbox (`E2E_LOCAL_DB=0`) that is what keeps two machines off each other's rows. The run lock (`driver_lock.py`) guards same-machine runs, and a `--slot` whose ports are busy is refused (bd-d2zge) |
 | Flows are emulated, never rendered | the `flow*` primitives play Meta's client from the stored FLOW_JSON (phase 4); every result carries `via: flow-emulator`, `caps.render` stays `false`, and a component the emulator does not model (PhotoPicker) is refused, not faked |
 | Meta's field caps are enforced | the mock rejects header/footer > 60, button > 20, row title > 24, > 3 buttons, > 10 rows — counted in **code points**, like Meta |
@@ -239,7 +239,7 @@ the outbox).
   exactly as production would. `quiz-job.js run <jobType> <groupId> '<payload>'` calls the handler
   directly in-process instead, for a case the worker would otherwise defer (a nudge inside the
   21:00–07:00 PKT quiet window re-queues itself until morning; a scenario cannot wait for that).
-  Handles `quiz_nudge_teacher` and `quiz_video_report`. Refuses the NIETE production project.
+  Handles `quiz_nudge_teacher` and `quiz_video_report`. Runs only on a test database.
 - **A Grades 6-12 lesson document, on demand.** `bot/scripts/e2e/lp612-doc.js put <segment_id>
   <lang> <template_version> <doc.json>` / `rm <segment_id> <lang> <template_version>` puts or
   removes one lesson document in the lane's R2 bucket, under exactly the key the product computes

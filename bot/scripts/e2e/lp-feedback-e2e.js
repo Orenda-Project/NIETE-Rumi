@@ -38,6 +38,7 @@ function loadEnv(p) {
   }
 }
 loadEnv(process.env.NIETE_ENV_PATH || path.resolve(__dirname, '..', '..', '..', '.env'));
+require('../../shared/config/known-test-databases').stopUnlessTestDatabase('lp-feedback-e2e');   // it writes lessons and feedback
 
 const TEST_PHONE = process.env.TEST_PHONE || '923333232533';
 const TEST_TOPIC = process.env.TEST_TOPIC || 'number buddies';
