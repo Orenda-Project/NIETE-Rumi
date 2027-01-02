@@ -15,6 +15,7 @@
  *   .from(t).insert(rowOrRows).select().single()
  *   .from(t).update(patch).eq(c,v)
  *   .from(t).upsert(rowOrRows[, { onConflict: 'a,b' }])
+ *            .gt(c,v)             (bd-ehz254.69 — the stale-session sweep's live-sibling check)
  *            .gte(c,v).lte(c,v)   (bd-33wxxi.10 — date windows: the month's teacher_attendance_records)
  * A builder is thenable, so `await` without a terminal works like PostgREST.
  *
@@ -42,6 +43,7 @@ function matches(row, filters) {
     if (kind === 'isNull') return row[col] === null || row[col] === undefined;
     if (kind === 'notNull') return row[col] !== null && row[col] !== undefined;
     if (kind === 'gte') return row[col] !== null && row[col] !== undefined && row[col] >= val;
+    if (kind === 'gt') return row[col] !== null && row[col] !== undefined && row[col] > val;
     if (kind === 'lte') return row[col] !== null && row[col] !== undefined && row[col] <= val;
     return true;
   });
@@ -171,6 +173,7 @@ function createFakeSupabase(seed = {}, opts = {}) {
       delete() { mode = 'delete'; return api; },  // removes matching rows, see resolveRows
       eq(col, val) { filters.push(['eq', col, val]); return api; },
       in(col, vals) { filters.push(['in', col, vals]); return api; },
+      gt(col, val) { filters.push(['gt', col, val]); return api; },
       gte(col, val) { filters.push(['gte', col, val]); return api; },
       lte(col, val) { filters.push(['lte', col, val]); return api; },
       is(col) { filters.push(['isNull', col, null]); return api; },
