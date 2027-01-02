@@ -10,13 +10,19 @@ const fs = require('fs');
 const path = require('path');
 
 const tasks = String(process.env.E2E_CT_GAP_TASKS || '').split(',').map((s) => s.trim()).filter(Boolean);
-const { testDatabase } = require(path.join(__dirname, '..', '..', '..', 'bot', 'shared', 'config', 'known-test-databases'));
-if (tasks.length && !testDatabase(process.env.SUPABASE_URL)) {
-  process.stderr.write('[e2e] child-test gap bank NOT injected: SUPABASE_URL is not a test database\n');
-} else if (tasks.length) {
+if (tasks.length) {
   const src = process.cwd();
-  const { gapBank } = require(path.join(__dirname, 'niete_child_test_faults.cjs'));
-  const bank = JSON.parse(fs.readFileSync(path.join(src, 'bot', 'shared', 'data', 'child-test', 'item-bank.v3.json'), 'utf8'));
-  require(path.join(src, 'bot', 'shared', 'services', 'child-test', 'conversation', 'bank-v3.js')).__setForTest(gapBank(bank, tasks));
-  process.stderr.write('[e2e] child-test gap bank injected: ' + tasks.join(',') + '\n');
+  // The bot reads its .env only after this preload, so the address is read from that same file here; as for the bot, a
+  // variable that is already set wins. Nothing is set: the bot starts with the environment it would have had.
+  const file = path.join(src, '.env');
+  const env = { ...(fs.existsSync(file) ? require(path.join(src, 'bot', 'node_modules', 'dotenv')).parse(fs.readFileSync(file)) : {}), ...process.env };
+  const { testDatabase } = require(path.join(__dirname, '..', '..', '..', 'bot', 'shared', 'config', 'known-test-databases'));
+  if (!testDatabase(env.SUPABASE_URL, env)) {
+    process.stderr.write('[e2e] child-test gap bank NOT injected: SUPABASE_URL is not a test database\n');
+  } else {
+    const { gapBank } = require(path.join(__dirname, 'niete_child_test_faults.cjs'));
+    const bank = JSON.parse(fs.readFileSync(path.join(src, 'bot', 'shared', 'data', 'child-test', 'item-bank.v3.json'), 'utf8'));
+    require(path.join(src, 'bot', 'shared', 'services', 'child-test', 'conversation', 'bank-v3.js')).__setForTest(gapBank(bank, tasks));
+    process.stderr.write('[e2e] child-test gap bank injected: ' + tasks.join(',') + '\n');
+  }
 }

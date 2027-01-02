@@ -22,8 +22,10 @@ let tree;
 beforeAll(() => {
   tree = fs.mkdtempSync(path.join(os.tmpdir(), 'test-tools-'));
   fs.mkdirSync(path.join(tree, 'bot', 'node_modules', 'dotenv'), { recursive: true });
-  fs.writeFileSync(path.join(tree, 'bot', 'node_modules', 'dotenv', 'index.js'), 'module.exports = { config() { return {}; } };\n');
+  fs.writeFileSync(path.join(tree, 'bot', 'node_modules', 'dotenv', 'index.js'),
+    `module.exports = require(${JSON.stringify(require.resolve('dotenv', { paths: [path.join(ROOT, 'bot')] }))});\n`);
 });
+afterEach(() => { fs.rmSync(path.join(tree, '.env'), { force: true }); });
 afterAll(() => { fs.rmSync(tree, { recursive: true, force: true }); });
 
 /** Nothing is inherited: no key, no log shipping, no address but the one under test. */
@@ -36,6 +38,8 @@ function run(args, env) {
 const tool = (name) => path.join(ROOT, 'bot', 'scripts', 'e2e', name);
 const helper = (name) => path.join(ROOT, '.claude', 'qa', 'shared', name);
 const withAddress = (url) => (url === undefined ? {} : { SUPABASE_URL: url });
+/** The run's own .env, which is where a tool on the local stack finds the address. */
+const settingsFile = (...lines) => fs.writeFileSync(path.join(tree, '.env'), lines.join('\n') + '\n');
 
 const NOT_A_TEST_DATABASE = [
   ['an address nobody listed', UNKNOWN, {}],
@@ -69,6 +73,12 @@ describe.each(TOOLS)('%s', (_name, file, goesOn) => {
     expect(r.said).not.toMatch(/not a test database/);
     expect(r.said).toMatch(goesOn);
     expect(r.status).not.toBe(3);
+  });
+  test('an address in the run\'s .env file counts the same', () => {
+    settingsFile(`SUPABASE_URL=${UNKNOWN}`);
+    expect(run([file], {}).status).toBe(3);
+    settingsFile(`SUPABASE_URL=${LOCAL}`);
+    expect(run([file], {}).said).toMatch(goesOn);
   });
   test('the address it refused is not printed', () => {
     const r = run([file], withAddress('https://someone@db.example.org/?part=inner'));
@@ -106,6 +116,16 @@ describe('the child test\'s gap preload (--require on the lane\'s bot)', () => {
   });
   test.each(TEST_DATABASES)('%s: it goes for the question bank', (_label, url) => {
     expect(started({ ...TASKS, ...withAddress(url) }).said).toMatch(/item-bank\.v3\.json/);
+  });
+  test('the bot reads its .env only after the preload: the address is taken from that file, a set variable wins', () => {
+    settingsFile(`SUPABASE_URL=${LOCAL}`, 'NODE_ENV=test');
+    expect(started(TASKS).said).toMatch(/item-bank\.v3\.json/);
+    expect(started({ ...TASKS, SUPABASE_URL: UNKNOWN }).said).toMatch(/not a test database/);
+    settingsFile(`SUPABASE_URL=${UNKNOWN}`);
+    const r = started(TASKS);
+    expect(r.said).toMatch(/not a test database/);
+    expect(r.said).toMatch(/bot started/);
+    expect(started({ ...TASKS, SUPABASE_URL: LOCAL }).said).toMatch(/item-bank\.v3\.json/);
   });
   test('without tasks it does nothing, whatever the address', () => {
     expect(started({ SUPABASE_URL: UNKNOWN })).toEqual({ status: 0, said: 'bot started' });
