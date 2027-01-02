@@ -215,7 +215,7 @@ async function sentQuizzesOn() {
 
 const newestFirst = (a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''));
 const CODES_MAX = 1000; // PostgREST's default row cap, made explicit
-const IN_CHUNK = 300; // well under the ~390 ids where a PostgREST .in() overflows its header cap
+const IN_CHUNK = 150; // 150 ids a list: the proxy before the REST API refuses a request line over 8 KB, ~39 bytes an id (bd-ehz254.66)
 
 /**
  * A quiz this teacher sent but did not make, as its row plus `sent_at` (their newest class code's
