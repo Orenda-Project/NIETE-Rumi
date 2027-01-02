@@ -302,25 +302,9 @@ describe('idempotency', () => {
   });
 });
 
+// Which database it may touch: tests/scripts/operator-scripts-target.test.js.
 describe('the CLI guards', () => {
   const Cli = require('../../scripts/release-isaps-held-attempts');
-  test('the three refs are the documented ones', () => {
-    expect(Cli.TARGET_REFS).toEqual({
-      sandbox: 'olvritwoqujtjvwfulbh', staging: 'rpqkekcfvumypldbejhp', prod: 'ihzciabopbttygxxgrkm',
-    });
-  });
-  test('ref mismatch aborts BEFORE any connection', () => {
-    expect(() => Cli.assertTargetRef('sandbox', 'https://ihzciabopbttygxxgrkm.supabase.co'))
-      .toThrow(/ihzciabopbttygxxgrkm.*sandbox|sandbox.*olvritwoqujtjvwfulbh/);
-    expect(() => Cli.assertTargetRef('prod', 'https://olvritwoqujtjvwfulbh.supabase.co')).toThrow();
-    expect(() => Cli.assertTargetRef('prod', undefined)).toThrow();
-    expect(() => Cli.assertTargetRef('prod', 'https://ihzciabopbttygxxgrkm.supabase.co')).not.toThrow();
-  });
-  test('the service-role key must be for the same project too', () => {
-    const jwt = ref => `h.${Buffer.from(JSON.stringify({ ref, role: 'service_role' })).toString('base64url')}.s`;
-    expect(() => Cli.assertKeyRef('prod', jwt('olvritwoqujtjvwfulbh'))).toThrow();
-    expect(() => Cli.assertKeyRef('prod', jwt('ihzciabopbttygxxgrkm'))).not.toThrow();
-  });
   test('dry-run is the default; --apply must be explicit; --target is required and validated', () => {
     expect(Cli.parseArgs(['--target', 'prod'])).toMatchObject({ target: 'prod', apply: false });
     expect(Cli.parseArgs(['--target', 'sandbox', '--apply'])).toMatchObject({ apply: true });

@@ -3,7 +3,7 @@
  * create-analytics-user — make (or reuse) an analytics-only portal account: someone who
  * signs in to the portal and sees the schools analytics page and nothing else.
  *
- *   node scripts/create-analytics-user.js --env prod --name fde-islamabad --display "FDE Islamabad" --organization niete
+ *   node scripts/create-analytics-user.js --env prod --confirm-host <host> --name fde-islamabad --display "FDE Islamabad" --organization niete
  *   node scripts/create-analytics-user.js --env staging --name moawin-ho --display "Moawin HO" --organization moawin
  *   node scripts/create-analytics-user.js --env sandbox --phone 03001234567 --display "Analytics Test" --organization niete
  *   … --commit                                                         # actually write
@@ -49,9 +49,9 @@
  *     school: on the list, that person would be locked out of her own portal;
  *   - a portal_analytics_only value that is not a list of ids (true, "teachers", …): that
  *     is somebody's deliberate broadcast, and appending to it would silently rewrite it;
- *   - any write before the target project is confirmed: --env is required, and the
- *     SUPABASE_URL it loads must name that environment's project, checked before a client
- *     exists.
+ *   - any write before the database is settled: --env is required, and the SUPABASE_URL it loads
+ *     must be that environment's. For prod the operator also types the host they mean
+ *     (--confirm-host). Checked before a client exists (scripts/lib/target-database.js).
  *
  * The account is written with registration_completed left NULL. The admin broadcast's
  * "all users" cohort is registration_completed = true, and it is the only automatic send
@@ -61,6 +61,7 @@ const fs = require('fs');
 const path = require('path');
 // The same rules the login applies, so the script cannot make an account the login would refuse.
 const { normaliseAccountName, storedPhoneFor, adminPhoneFor } = require('../dashboard/lib/analytics-account-name');
+const { targetDatabase, ENV_FILES } = require('./lib/target-database');
 
 const ANALYTICS_FLAG_KEY = 'portal_analytics_only';
 const ANALYTICS_FLAG_DESCRIPTION =
@@ -78,12 +79,6 @@ const ANALYTICS_ACCOUNT_DEFAULTS = Object.freeze({
   preferred_language: 'en',
 });
 
-const ENVS = Object.freeze({
-  sandbox: { file: '.env.sandbox', ref: 'olvritwoqujtjvwfulbh' },
-  staging: { file: '.env.stage', ref: 'rpqkekcfvumypldbejhp' },
-  prod: { file: '.env.prod', ref: 'ihzciabopbttygxxgrkm' },
-});
-
 // ── pure logic (unit-tested; no I/O) ─────────────────────────────────────────
 
 /**
@@ -97,19 +92,6 @@ function normalisePkPhone(raw) {
   if (digits.startsWith('0') && digits.length === 11) digits = `92${digits.slice(1)}`;
   else if (digits.startsWith('3') && digits.length === 10) digits = `92${digits}`;
   return /^923\d{9}$/.test(digits) ? digits : null;
-}
-
-/** Abort before any client exists if SUPABASE_URL names a different project. */
-function assertProjectRef(supabaseUrl, expectedRef) {
-  const m = /https:\/\/([a-z0-9]+)\.supabase\.co/.exec(String(supabaseUrl || ''));
-  if (!m) throw new Error('ABORT: could not read a project ref out of SUPABASE_URL');
-  if (m[1] !== expectedRef) {
-    throw new Error(
-      `ABORT: SUPABASE_URL points at project '${m[1]}', not the expected '${expectedRef}'. ` +
-      'Refusing to write to an unintended database.'
-    );
-  }
-  return m[1];
 }
 
 /**
@@ -420,6 +402,7 @@ function parseArgs(argv) {
   return {
     env: val('env'),
     envFile: val('env-file'),
+    confirmHost: val('confirm-host'),
     phone,
     account: phone ? null : nameArg,
     name: phone ? (display || nameArg) : display,
@@ -444,7 +427,6 @@ function checkArgs(args) {
 module.exports = {
   ANALYTICS_ACCOUNT_DEFAULTS,
   normalisePkPhone,
-  assertProjectRef,
   appendUserId,
   planAccount,
   resolveIdentity,
@@ -463,12 +445,11 @@ function main() {
   try { args = checkArgs(parseArgs(process.argv.slice(2))); } catch (e) { die(e.message); }
 
   const envName = args.env;
-  if (!envName || !ENVS[envName]) {
-    die(`--env is REQUIRED and must be one of: ${Object.keys(ENVS).join(', ')} ` +
+  if (!envName || !ENV_FILES[envName]) {
+    die(`--env is REQUIRED and must be one of: ${Object.keys(ENV_FILES).join(', ')} ` +
         '(no default: an implicit target is how the wrong database gets written)');
   }
-  const target = ENVS[envName];
-  const envPath = path.resolve(args.envFile || path.resolve(__dirname, '..', target.file));
+  const envPath = path.resolve(args.envFile || path.resolve(__dirname, '..', ENV_FILES[envName]));
   if (!fs.existsSync(envPath)) die(`missing ${envPath} — cannot resolve credentials for '${envName}'`);
   for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
     const s = line.trim();
@@ -477,16 +458,16 @@ function main() {
     process.env[s.slice(0, i)] = s.slice(i + 1).trim().replace(/^["']|["']$/g, '');
   }
 
-  // Guard the target BEFORE any client is constructed.
-  let ref;
-  try { ref = assertProjectRef(process.env.SUPABASE_URL, target.ref); } catch (e) { die(e.message); }
+  // Settle the database BEFORE any client is constructed.
+  let host;
+  try { host = targetDatabase(envName, process.env, args.confirmHost); } catch (e) { die(e.message); }
 
   const supabase = require('../bot/shared/config/supabase');
   const invite = require('../bot/shared/services/portal-invite.service');
   const { portalUrl } = require('../bot/shared/config/branding');
 
   const { commit } = args;
-  console.log(`\n  env=${envName} ref=${ref} commit=${commit}${args.resetPassword ? ' reset-password' : ''}`);
+  console.log(`\n  env=${envName} host=${host} commit=${commit}${args.resetPassword ? ' reset-password' : ''}`);
   run({
     supabase, invite, phone: args.phone, account: args.account, name: args.name, organization: args.organization,
     resetPassword: args.resetPassword, commit, portalUrl: portalUrl(),

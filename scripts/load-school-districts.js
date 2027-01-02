@@ -5,11 +5,12 @@
  * (dashboard/config/gb-areas.json); this puts the districts on the schools.
  *
  *   node scripts/load-school-districts.js --env sandbox                                  # dry run: the plan, no write
- *   node scripts/load-school-districts.js --env prod --commit --undo-file <path.json>     # write
- *   node scripts/load-school-districts.js --env prod --undo <path.json> [--commit]        # put the districts back
+ *   node scripts/load-school-districts.js --env sandbox --commit --undo-file <path.json>  # write
+ *   node scripts/load-school-districts.js --env sandbox --undo <path.json> [--commit]     # put the districts back
  *   … --csv <path>       default scripts/data/gb-school-districts.csv (school_name, emis, area, district; no contacts)
  *   … --region <name>    default Gilgit-Baltistan (schools.region, as the region registry spells it)
  *   … --env-file <path>  credentials elsewhere
+ *   … --env prod --confirm-host <host>  prod also needs the host you mean, typed
  *
  * THE PLAN (pure, planDistrictLoad; tests/scripts/load-school-districts.test.js)
  *   Each CSV row is matched to ONE school of the region (schools.region = --region, any activity): by EMIS, else by
@@ -21,18 +22,14 @@
  * WHAT IT WRITES (--commit): first the undo file (each school to be written, with its district before), then one
  * UPDATE schools SET district = … WHERE id = … per school. Never schools.region (access and the bot's GB settings read
  * it), never another column, never another region's school. Without --commit nothing is written, not even the undo
- * file. --env is required and the env file's SUPABASE_URL must name that environment's project.
+ * file. --env is required and the env file's SUPABASE_URL must be that environment's (scripts/lib/target-database.js).
  */
 const fs = require('fs');
 const path = require('path');
 
 const AREAS = require('../dashboard/config/gb-areas.json');
+const { targetDatabase, ENV_FILES } = require('./lib/target-database');
 
-const ENVS = Object.freeze({
-  sandbox: { file: '.env.sandbox', ref: 'olvritwoqujtjvwfulbh' },
-  staging: { file: '.env.stage', ref: 'rpqkekcfvumypldbejhp' },
-  prod: { file: '.env.prod', ref: 'ihzciabopbttygxxgrkm' },
-});
 const DEFAULT_CSV = path.resolve(__dirname, 'data', 'gb-school-districts.csv');
 const DEFAULT_REGION = 'Gilgit-Baltistan';
 
@@ -178,6 +175,7 @@ function parseArgs(argv) {
     if (a === '--commit') out.commit = true;
     else if (a === '--env') out.env = val();
     else if (a === '--env-file') out.envFile = val();
+    else if (a === '--confirm-host') out.confirmHost = val();
     else if (a === '--csv') out.csv = val();
     else if (a === '--region') out.region = val();
     else if (a === '--undo-file') out.undoFile = val();
@@ -211,20 +209,18 @@ function printPlan(plan) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const target = ENVS[args.env];
-  if (!target) throw new Error(`--env is REQUIRED: one of ${Object.keys(ENVS).join(', ')}`);
-  const envPath = path.resolve(args.envFile || path.resolve(__dirname, '..', target.file));
+  if (!ENV_FILES[args.env]) throw new Error(`--env is REQUIRED: one of ${Object.keys(ENV_FILES).join(', ')}`);
+  const envPath = path.resolve(args.envFile || path.resolve(__dirname, '..', ENV_FILES[args.env]));
   for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
     const s = line.trim();
     if (!s || s.startsWith('#') || !s.includes('=')) continue;
     const i = s.indexOf('=');
     process.env[s.slice(0, i)] = s.slice(i + 1).trim().replace(/^["']|["']$/g, '');
   }
-  const m = /https:\/\/([a-z0-9]+)\.supabase\.co/.exec(String(process.env.SUPABASE_URL || ''));
-  if (!m || m[1] !== target.ref) throw new Error(`ABORT: SUPABASE_URL is not ${args.env}'s project (${target.ref}); nothing done`);
+  const host = targetDatabase(args.env, process.env, args.confirmHost);
   const supabase = require('../bot/shared/config/supabase');
   const db = supabaseDb(supabase);
-  console.log(`\n  env=${args.env} ref=${m[1]} commit=${args.commit}`);
+  console.log(`\n  env=${args.env} host=${host} commit=${args.commit}`);
   if (args.undoFrom) {
     const out = await undo({ db, undoFile: args.undoFrom, commit: args.commit });
     for (const b of out.before) console.log(`  ${out.committed ? 'restored' : 'would restore'} ${b.id}: ${b.district || '∅'}`);

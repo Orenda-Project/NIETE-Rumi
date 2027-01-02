@@ -5,18 +5,20 @@ Merge an RM-confirmed teacher's duplicate accounts into one (bd-4jlu31.8.1), the
 scripts/lib/merge_duplicates.py and are unit-tested in scripts/tests/test_merge_duplicates.py.
 
   DRY RUN (default; read-only):
-    python3 scripts/merge-duplicate-accounts.py --target prod --env-file .env.prod --scope <scope CSV> --go 3a \\
-        --out <ids-only output dir> [--private-dir ~/rumi-private/niete-dupes] [--only "t1 #12,t2 #3"]
-  COMMIT (after review; prod also needs MERGE_DUPES_PROD_GO=yes, --confirm-ref and the reviewed --expect-csv):
-    ... --expect-csv <the reviewed dry run's plan CSV> --commit --confirm-ref ihzciabopbttygxxgrkm
+    python3 scripts/merge-duplicate-accounts.py --target prod --confirm-host <host> --env-file .env.prod \\
+        --scope <scope CSV> --go 3a --out <ids-only output dir> [--private-dir ~/rumi-private/niete-dupes] \\
+        [--only "t1 #12,t2 #3"]
+    (--confirm-host, prod only and in every mode: the host you mean, typed; it must be DATABASE_URL's)
+  COMMIT (after review; prod also needs MERGE_DUPES_PROD_GO=yes and the reviewed --expect-csv):
+    ... --expect-csv <the reviewed dry run's plan CSV> --commit
   SWEEP (move what reached a retired account after its merge: a message the bot was still answering at the commit):
-    ... --sweep <the commit's before-image> --out <dir> [--commit --confirm-ref ...]
+    ... --sweep <the commit's before-image> --out <dir> [--commit]
   RESTORE (undo, teacher by teacher, from a before-image; undo a sweep before the merge it followed):
-    ... --restore <before-image> --out <dir> [--commit --confirm-ref ...]
+    ... --restore <before-image> --out <dir> [--commit]
   REPOINT (repair: every retired account the governed mapping does not credit to its teacher's current account gets a
-  newer edit_phone row on that account's number; prod also needs MERGE_DUPES_PROD_GO=yes, --confirm-ref and the
+  newer edit_phone row on that account's number; prod also needs MERGE_DUPES_PROD_GO=yes and the
   reviewed --expect-csv; undo a re-point run before the merge it repaired):
-    ... --repoint --out <dir> [--only <retired id>,...] [--expect-csv <its dry run's plan CSV> --commit --confirm-ref ...]
+    ... --repoint --out <dir> [--only <retired id>,...] [--expect-csv <its dry run's plan CSV> --commit]
 
 Per teacher, in a transaction of its own (so a teacher's chat waits seconds at most): re-read both accounts and all
 they own in one REPEATABLE READ snapshot; choose the survivor; re-check every guard and the reviewed decisions (one
@@ -60,13 +62,9 @@ from psycopg2 import sql
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import merge_duplicates as md  # noqa: E402
+from target_database import TARGETS, connection_args  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-TARGETS = {
-    "sandbox": {"ref": "olvritwoqujtjvwfulbh", "host": "aws-0-ap-southeast-1.pooler.supabase.com"},
-    "staging": {"ref": "rpqkekcfvumypldbejhp", "host": "aws-1-ap-south-1.pooler.supabase.com"},
-    "prod":    {"ref": "ihzciabopbttygxxgrkm", "host": "aws-1-ap-south-1.pooler.supabase.com"},
-}
 USER_COLS = ("id", "phone_number", "name", "role", "school_id", "organization", "is_test_user", "deleted_at",
              "deleted_reason", "deleted_by", "registration_completed", "registration_state",
              "registration_completed_at", "registered_at", "teacher_level", "teacher_level_updated_at",
@@ -133,35 +131,8 @@ def read_env(path):
     return env
 
 
-def ref_of(env):
-    """The project the connection will actually reach. With a DATABASE_URL (which connect uses) the ref comes from that
-    URL, the pooler user postgres.<ref> or the host db.<ref>.supabase.co, and must agree with SUPABASE_URL when both
-    name one; a DATABASE_URL naming no project is refused. Without one, connect builds the pooler user from the target's
-    ref and SUPABASE_URL must name that ref."""
-    m = re.match(r"https://([a-z0-9]+)\.supabase\.co", env.get("SUPABASE_URL", ""))
-    url_ref = m.group(1) if m else None
-    dsn = env.get("DATABASE_URL")
-    if not dsn:
-        return url_ref
-    refs = set(re.findall(r"postgres\.([a-z0-9]{20})[:@]", dsn)) | set(re.findall(r"db\.([a-z0-9]{20})\.supabase\.co", dsn))
-    if len(refs) != 1:
-        raise SystemExit("ABORT: cannot tell which project DATABASE_URL reaches; refusing.")
-    ref = refs.pop()
-    if url_ref and url_ref != ref:
-        raise SystemExit(f"ABORT: DATABASE_URL reaches '{ref}' but SUPABASE_URL names '{url_ref}'; refusing.")
-    return ref
-
-
-def connect(env, target, writable):
-    want, have = TARGETS[target]["ref"], ref_of(env)
-    if have != want:
-        raise SystemExit(f"ABORT: env points at '{have}' but --target {target} expects '{want}'.")
-    if env.get("DATABASE_URL"):
-        conn = psycopg2.connect(env["DATABASE_URL"], cursor_factory=psycopg2.extras.RealDictCursor)
-    else:
-        conn = psycopg2.connect(host=TARGETS[target]["host"], port=5432, user=f"postgres.{want}",
-                                password=env["SUPABASE_DB_PASSWORD"], dbname="postgres",
-                                cursor_factory=psycopg2.extras.RealDictCursor)
+def connect(env, target, confirm_host, writable):
+    conn = psycopg2.connect(**connection_args(target, env, confirm_host), cursor_factory=psycopg2.extras.RealDictCursor)
     conn.set_session(isolation_level="REPEATABLE READ", readonly=not writable, autocommit=False)
     return conn
 
@@ -1339,7 +1310,7 @@ def run_restore(a, conn, out, stamp, fks):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--target", required=True, choices=sorted(TARGETS))
+    ap.add_argument("--target", required=True, choices=TARGETS)
     ap.add_argument("--env-file", default=str(REPO / ".env"))
     ap.add_argument("--scope", help="the reviewed scope CSV (go, tab, sheet_no, class, survivor_id, retire_ids, "
                     "number_in_use_account_id, and optionally keep_number_override: a reason to keep a number "
@@ -1356,19 +1327,18 @@ def main():
                     help="directory for before-images (phone numbers, portal hashes), mode 0700/0600")
     ap.add_argument("--expect-csv", help="the reviewed dry run's plan CSV; required for a prod merge")
     ap.add_argument("--commit", action="store_true", help="write; default is a read-only dry run")
-    ap.add_argument("--confirm-ref", help="with --commit on prod: the prod project ref, typed out")
+    ap.add_argument("--confirm-host", help="prod: the host you mean, typed; it must be DATABASE_URL's")
     a = ap.parse_args()
 
     modes = [m for m in ("scope", "sweep", "restore", "repoint") if getattr(a, m)]
     if len(modes) != 1 or (a.scope and not a.go):
         raise SystemExit("ABORT: give exactly one of --scope with --go, --sweep <image>, --restore <image> or "
                          "--repoint.")
-    if a.commit and a.target == "prod" and (a.confirm_ref != TARGETS["prod"]["ref"]
-                                            or os.environ.get("MERGE_DUPES_PROD_GO") != "yes"
+    if a.commit and a.target == "prod" and (os.environ.get("MERGE_DUPES_PROD_GO") != "yes"
                                             or ((a.scope or a.repoint) and not a.expect_csv)):
-        raise SystemExit("ABORT: a prod write needs --confirm-ref <prod ref>, MERGE_DUPES_PROD_GO=yes and, for a "
+        raise SystemExit("ABORT: a prod write needs MERGE_DUPES_PROD_GO=yes and, for a "
                          "merge or a re-point, the reviewed --expect-csv.")
-    conn = connect(read_env(a.env_file), a.target, writable=a.commit)
+    conn = connect(read_env(a.env_file), a.target, a.confirm_host, writable=a.commit)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

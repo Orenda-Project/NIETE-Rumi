@@ -25,7 +25,7 @@ human to review and run; this script never runs them.
 
   python3 scripts/schema-ledger-audit.py --plan                       # no database: what each file is checked by
   python3 scripts/schema-ledger-audit.py --target sandbox --env-file .env.sandbox
-  python3 scripts/schema-ledger-audit.py --target prod    --env-file .env.prod
+  python3 scripts/schema-ledger-audit.py --target prod    --env-file .env.prod --confirm-host <the host you mean>
   # against the folder of the branch that deploys there:
   git archive origin/staging infrastructure/supabase/migrations | tar -x -C /tmp/stg
   python3 scripts/schema-ledger-audit.py --target staging --env-file .env.staging \
@@ -35,20 +35,15 @@ Run it once per environment. Each run refuses unless the env file points at the 
 --target names, so a sandbox env file can never be audited as production.
 """
 import argparse
-import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import schema_ledger as ledger  # noqa: E402
+from target_database import TARGETS, connection_args  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 MIGRATIONS = REPO / "infrastructure" / "supabase" / "migrations"
-TARGETS = {
-    "sandbox": {"ref": "olvritwoqujtjvwfulbh", "host": "aws-0-ap-southeast-1.pooler.supabase.com"},
-    "staging": {"ref": "rpqkekcfvumypldbejhp", "host": "aws-1-ap-south-1.pooler.supabase.com"},
-    "prod":    {"ref": "ihzciabopbttygxxgrkm", "host": "aws-1-ap-south-1.pooler.supabase.com"},
-}
 # Changes made outside any file in this folder, checked by hand-written probes.
 #
 # (label, sql, params). A value — a LIKE pattern above all — goes in params, never in the SQL
@@ -165,27 +160,11 @@ def read_env(path):
     return env
 
 
-def ref_of(env):
-    m = re.search(r"postgres\.([a-z0-9]{20})[:@]", env.get("DATABASE_URL", ""))
-    if m:
-        return m.group(1)
-    m = re.match(r"https://([a-z0-9]+)\.supabase\.co", env.get("SUPABASE_URL", ""))
-    return m.group(1) if m else None
-
-
-def connect(env, target):
+def connect(env, target, confirm_host=None):
     import psycopg2
     import psycopg2.extras
 
-    want, have = TARGETS[target]["ref"], ref_of(env)
-    if have != want:
-        raise SystemExit(f"ABORT: env points at '{have}' but --target {target} expects '{want}'.")
-    if env.get("DATABASE_URL"):
-        conn = psycopg2.connect(env["DATABASE_URL"], cursor_factory=psycopg2.extras.RealDictCursor)
-    else:
-        conn = psycopg2.connect(host=TARGETS[target]["host"], port=5432, user=f"postgres.{want}",
-                                password=env["SUPABASE_DB_PASSWORD"], dbname="postgres",
-                                cursor_factory=psycopg2.extras.RealDictCursor)
+    conn = psycopg2.connect(**connection_args(target, env, confirm_host), cursor_factory=psycopg2.extras.RealDictCursor)
     conn.set_session(readonly=True, autocommit=False)
     return conn
 
@@ -311,8 +290,9 @@ def audit(conn, target, plan):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--target", choices=sorted(TARGETS))
+    ap.add_argument("--target", choices=TARGETS)
     ap.add_argument("--env-file", default=str(REPO / ".env"))
+    ap.add_argument("--confirm-host", help="prod: the host you mean, typed; it must be DATABASE_URL's")
     ap.add_argument("--plan", action="store_true", help="print what each file is checked by; no database")
     ap.add_argument("--migrations", help="migrations folder to audit against (default: this checkout's)")
     a = ap.parse_args()
@@ -322,7 +302,7 @@ def main():
         return
     if not a.target:
         ap.error("--target is required unless --plan is given")
-    audit(connect(read_env(a.env_file), a.target), a.target, plan)
+    audit(connect(read_env(a.env_file), a.target, a.confirm_host), a.target, plan)
 
 
 if __name__ == "__main__":

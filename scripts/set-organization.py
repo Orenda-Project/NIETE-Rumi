@@ -4,9 +4,10 @@ One organization value for the NIETE deployment: respell every NIETE value to `n
 six ICT sectors, clear Durbeen. The rules and the write live in scripts/lib/set_organization.py and are unit-tested.
 
   DRY RUN (default, read-only session; writes an ids-only CSV of id, old, new, reason for the reviewer):
-    python3 scripts/set-organization.py --target prod --env-file .env.prod --out /path/private
-  WRITE (after review; prod additionally needs SET_ORG_PROD_GO=yes, --confirm-ref and the reviewed --expect-csv):
-    ... --expect-csv /path/private/org-changes-...-dryrun.csv --commit --confirm-ref ihzciabopbttygxxgrkm
+    python3 scripts/set-organization.py --target prod --confirm-host <host> --env-file .env.prod --out /path/private
+    (--confirm-host, prod only: the host you mean, typed; it must be DATABASE_URL's)
+  WRITE (after review; prod additionally needs SET_ORG_PROD_GO=yes and the reviewed --expect-csv):
+    ... --expect-csv /path/private/org-changes-...-dryrun.csv --commit
 
 One REPEATABLE READ transaction reads, plans and writes, so a row another session changes after the read fails the
 write instead of being rewritten from a stale read. With --expect-csv the live plan must equal the reviewed dry run
@@ -19,7 +20,6 @@ import argparse
 import csv
 import json
 import os
-import re
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -31,13 +31,9 @@ import psycopg2.extras
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import set_organization as logic  # noqa: E402
 from mark_test_users import drift_lines  # noqa: E402
+from target_database import TARGETS, connection_args  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-TARGETS = {
-    "sandbox": {"ref": "olvritwoqujtjvwfulbh", "host": "aws-0-ap-southeast-1.pooler.supabase.com"},
-    "staging": {"ref": "rpqkekcfvumypldbejhp", "host": "aws-1-ap-south-1.pooler.supabase.com"},
-    "prod":    {"ref": "ihzciabopbttygxxgrkm", "host": "aws-1-ap-south-1.pooler.supabase.com"},
-}
 
 
 def read_env(path):
@@ -54,24 +50,8 @@ def read_env(path):
     return env
 
 
-def ref_of(env):
-    m = re.search(r"postgres\.([a-z0-9]{20})[:@]", env.get("DATABASE_URL", ""))
-    if m:
-        return m.group(1)
-    m = re.match(r"https://([a-z0-9]+)\.supabase\.co", env.get("SUPABASE_URL", ""))
-    return m.group(1) if m else None
-
-
-def connect(env, target, writable):
-    want, have = TARGETS[target]["ref"], ref_of(env)
-    if have != want:
-        raise SystemExit(f"ABORT: env points at '{have}' but --target {target} expects '{want}'.")
-    if env.get("DATABASE_URL"):
-        conn = psycopg2.connect(env["DATABASE_URL"], cursor_factory=psycopg2.extras.RealDictCursor)
-    else:
-        conn = psycopg2.connect(host=TARGETS[target]["host"], port=5432, user=f"postgres.{want}",
-                                password=env["SUPABASE_DB_PASSWORD"], dbname="postgres",
-                                cursor_factory=psycopg2.extras.RealDictCursor)
+def connect(env, target, confirm_host, writable):
+    conn = psycopg2.connect(**connection_args(target, env, confirm_host), cursor_factory=psycopg2.extras.RealDictCursor)
     # One snapshot for the read, the plan and the write (see the module docstring).
     conn.set_session(isolation_level="REPEATABLE READ", readonly=not writable, autocommit=False)
     return conn
@@ -93,23 +73,21 @@ def load_all(conn):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--target", required=True, choices=sorted(TARGETS))
+    ap.add_argument("--target", required=True, choices=TARGETS)
     ap.add_argument("--env-file", default=str(REPO / ".env"))
     ap.add_argument("--out", required=True, help="private directory for the reviewer CSV + summary JSON")
     ap.add_argument("--expect-csv", default=None, help="the reviewed dry run's change CSV: the live plan must equal "
                     "it row for row (id, old, new), else nothing is written. Required for a prod commit")
     ap.add_argument("--commit", action="store_true", help="write; default is a read-only dry run")
-    ap.add_argument("--confirm-ref", default=None, help="with --commit on prod: the prod project ref, typed out")
+    ap.add_argument("--confirm-host", default=None, help="prod: the host you mean, typed; it must be DATABASE_URL's")
     a = ap.parse_args()
 
-    if a.commit and a.target == "prod" and (a.confirm_ref != TARGETS["prod"]["ref"]
-                                            or os.environ.get("SET_ORG_PROD_GO") != "yes"
-                                            or not a.expect_csv):
-        raise SystemExit("ABORT: a prod write needs --confirm-ref <prod ref>, SET_ORG_PROD_GO=yes AND "
+    if a.commit and a.target == "prod" and (os.environ.get("SET_ORG_PROD_GO") != "yes" or not a.expect_csv):
+        raise SystemExit("ABORT: a prod write needs SET_ORG_PROD_GO=yes AND "
                          "--expect-csv <the reviewed dry run's change CSV>.")
     expected = logic.parse_plan_csv(Path(a.expect_csv).read_text()) if a.expect_csv else None
 
-    conn = connect(read_env(a.env_file), a.target, writable=a.commit)
+    conn = connect(read_env(a.env_file), a.target, a.confirm_host, writable=a.commit)
     run_id = f"set-organization-{a.target}-{uuid.uuid4().hex[:8]}"
     users, schools = load_all(conn)
     changes = logic.plan(users, schools)

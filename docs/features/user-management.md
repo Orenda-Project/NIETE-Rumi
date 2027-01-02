@@ -50,5 +50,6 @@ or `bot/shared/services/observe/` is modified.
 ## Turning it on
 1. Apply V1.10.22. 2. Deploy bot and portal. 3. `app_settings.portal_user_management = true`.
 4. `node scripts/create-admin-user.js --env sandbox --name <account> --display "<Name>" --commit`.
+   On prod: `--env prod --confirm-host <host>`, the host you mean, typed; it has to be the one in the env file.
 
 The internal staff tool carries no learning measure, so it is not an A/B test.

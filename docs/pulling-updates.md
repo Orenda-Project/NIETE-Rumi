@@ -56,6 +56,7 @@ The migration runner:
   python3 scripts/schema-ledger-audit.py --plan                                  # what each file is checked by
   python3 scripts/schema-ledger-audit.py --target <env> --env-file <env file>    # read-only report
   ```
+  For `prod`, add `--confirm-host <host>`: the host you mean, typed. It has to be the one in the env file.
 
   A database bootstrapped from `00_complete-schema.sql` records none of the `V*.sql`
   files, so its first run is refused the same way. Only when every pending file really

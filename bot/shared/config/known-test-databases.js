@@ -12,7 +12,8 @@
  *
  * Used by: services/e2e-cassette.js (the recorder is off on real data), bot/scripts/e2e/* and .claude/qa (the test
  * tools), scripts/child-test/seed-sandbox.js, scripts/lib/certificate-issuing-env.js (real data there means real
- * certificates). Tested by tests/config/known-test-databases.test.js and tests/e2e-mock/test-tools-refuse-real-databases.test.js.
+ * certificates), scripts/lib/target-database.js (the operator scripts). Tested by tests/config/known-test-databases.test.js
+ * and tests/e2e-mock/test-tools-refuse-real-databases.test.js.
  * No dependencies: a scenario helper loads it from its own checkout.
  */
 

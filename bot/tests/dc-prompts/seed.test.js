@@ -96,10 +96,10 @@ describe('scripts/seed-dc-prompts.js', () => {
   test('refuses a target that is not the database SUPABASE_URL points at', () => {
     const r = run(['--target', 'sandbox'], 'https://rpqkekcfvumypldbejhp.supabase.co');
     expect(r.status).toBe(65);
-    expect(r.stderr).toMatch(/expects project olvritwoqujtjvwfulbh/);
+    expect(r.stderr).toMatch(/REFUSED: you named sandbox, but SUPABASE_URL is the staging database/);
   });
   test('refuses production without the operator\'s go, even with the right url', () => {
-    const r = run(['--target', 'prod', '--apply'], 'https://ihzciabopbttygxxgrkm.supabase.co');
+    const r = run(['--target', 'prod', '--confirm-host', 'db.example.invalid', '--apply'], 'https://db.example.invalid');
     expect(r.status).toBe(66);
     expect(r.stderr).toMatch(/typed go/);
   });

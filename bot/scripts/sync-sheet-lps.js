@@ -23,8 +23,9 @@
  * OPTIONS
  *   --commit         write. WITHOUT IT NOTHING IS WRITTEN: the default is a dry run that reports what it would do.
  *   --prod-go "<the operator's words>"   required for --env prod, every mode, and recorded in the report.
+ *   --confirm-host <host>                required for --env prod: the host you mean, typed; it must be the env file's.
  *   --xlsx <file>    read a saved export instead of downloading the sheet.
- *   --env-file <f>   default: <repo>/.env.sandbox | .env.stage | .env.prod (checked against the project ref).
+ *   --env-file <f>   default: <repo>/.env.sandbox | .env.stage | .env.prod (checked: scripts/lib/target-database.js).
  *   --out <dir>      where the report goes (JSON + Markdown); default: a temp dir, printed.
  *   --only <book>    limit the asset sync to one book key; --limit <n> to the first n uploads.
  *
@@ -37,10 +38,9 @@ const crypto = require('crypto');
 
 const Workbook = require('./sheet-lps/workbook');
 const Matrix = require('./sheet-lps/matrix');
+const { targetDatabase, ENV_FILES } = require('../../scripts/lib/target-database');
 
 const CONFIGS = { gb: () => require('./sheet-lps/gb.config') };
-const PROJECT_REF = { sandbox: 'olvritwoqujtjvwfulbh', staging: 'rpqkekcfvumypldbejhp', prod: 'ihzciabopbttygxxgrkm' };
-const ENV_FILE = { sandbox: '.env.sandbox', staging: '.env.stage', prod: '.env.prod' };
 const REPO_ROOT = path.join(__dirname, '..', '..');
 const CATALOG_PATH = path.join(__dirname, '..', 'data', 'lp_catalog.json');
 
@@ -49,17 +49,9 @@ const sha1 = (b) => crypto.createHash('sha1').update(b).digest('hex');
 // ── guards ──────────────────────────────────────────────────────────────────
 
 function checkEnv({ env, prodGo } = {}) {
-  if (!PROJECT_REF[env]) throw new Error(`--env must be sandbox, staging or prod (got "${env}")`);
+  if (!ENV_FILES[env]) throw new Error(`--env must be sandbox, staging or prod (got "${env}")`);
   if (env === 'prod' && !(typeof prodGo === 'string' && prodGo.trim())) {
     throw new Error('REFUSING prod without --prod-go "<the operator\'s go, in their words>"');
-  }
-  return true;
-}
-
-function assertProject(env, supabaseUrl) {
-  const ref = PROJECT_REF[env];
-  if (!ref || !String(supabaseUrl || '').includes(`${ref}.supabase.co`)) {
-    throw new Error(`REFUSING: the env file's SUPABASE_URL is not the ${env} project (${ref})`);
   }
   return true;
 }
@@ -285,14 +277,16 @@ async function main(argv) {
 
   // The catalog is a file in this repo: no environment, no database.
   const needsDb = mode !== 'catalog';
+  let host = null;
   if (needsDb) {
     checkEnv({ env: a.env, prodGo: a['prod-go'] });
-    loadEnvFile(a['env-file'] || path.join(REPO_ROOT, ENV_FILE[a.env]));
-    assertProject(a.env, process.env.SUPABASE_URL);
+    loadEnvFile(a['env-file'] || path.join(REPO_ROOT, ENV_FILES[a.env]));
+    host = targetDatabase(a.env, process.env, a['confirm-host']);
+    console.log(`env=${a.env} host=${host} commit=${commit}`);
   }
 
   const at = new Date().toISOString();
-  const report = { config: cfgName, env: a.env || null, mode, commit, at, sheet: cfg.sheetId, prod_go: a['prod-go'] || null };
+  const report = { config: cfgName, env: a.env || null, host, mode, commit, at, sheet: cfg.sheetId, prod_go: a['prod-go'] || null };
   const outDir = a.out || fs.mkdtempSync(path.join(os.tmpdir(), `sync-sheet-lps-${cfgName}-`));
 
   if (mode === 'retire') {
@@ -366,4 +360,4 @@ if (require.main === module) {
   main(process.argv.slice(2)).then((code) => process.exit(code), (err) => { console.error(`✗ ${err.message}`); process.exit(1); });
 }
 
-module.exports = { plan, execute, retire, checkEnv, assertProject, catalogWith, markdown, main, PROJECT_REF };
+module.exports = { plan, execute, retire, checkEnv, catalogWith, markdown, main };
