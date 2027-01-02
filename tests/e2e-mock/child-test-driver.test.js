@@ -79,14 +79,17 @@ describe('child-test driver: honest BLOCKED until the code lands', () => {
     expect(out.every((x) => x.verdict === 'BLOCKED')).toBe(true);
   });
 
-  testWithEngine('a production Supabase URL is refused before anything is written', async () => {
-    const { out, rec } = collect();
-    const env = { NIETE_SANDBOX_SUPABASE_URL: 'https://ihzciabopbttygxxgrkm.supabase.co', NIETE_SANDBOX_SUPABASE_SERVICE_ROLE_KEY: 'k', E2E_DRIVER: '923000000001' };
-    const fetchSpy = jest.fn();
-    global.fetch = fetchSpy;
-    await driver.run({ api: {}, rec, root: tmpRoot(['L3', 'L4', 'L5', 'L6']), env, stack: { runDir: () => '/run' } });
-    expect(fetchSpy).not.toHaveBeenCalled();
-    expect(out.every((x) => x.verdict === 'BLOCKED' && /production project/.test(x.evidence.reason))).toBe(true);
+  testWithEngine('a database that is not a test one is refused before anything is written', async () => {
+    for (const url of ['https://ihzciabopbttygxxgrkm.supabase.co', 'https://db.example.org']) {
+      const { out, rec } = collect();
+      const env = { NIETE_SANDBOX_SUPABASE_URL: url, NIETE_SANDBOX_SUPABASE_SERVICE_ROLE_KEY: 'k', E2E_DRIVER: '923000000001' };
+      const fetchSpy = jest.fn();
+      global.fetch = fetchSpy;
+      await driver.run({ api: {}, rec, root: tmpRoot(['L3', 'L4', 'L5', 'L6']), env, stack: { runDir: () => '/run' } });
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(out.length).toBeGreaterThan(0);
+      expect(out.every((x) => x.verdict === 'BLOCKED' && /not a test database/.test(x.evidence.reason))).toBe(true);
+    }
   });
 });
 

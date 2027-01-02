@@ -1,6 +1,6 @@
 # E2E cassette — replaying vendor calls so coaching E2E runs take minutes, not half an hour
 
-**Staging only. Off by default. Forced off against the production database.**
+**Staging only. Off by default. Forced off on any database that is not a test one.**
 
 ## The problem it solves
 
@@ -34,8 +34,10 @@ recorded.
 | `record` | every call is live; the answer is stored |
 | `replay` | stored answer if present; otherwise live **and** stored |
 
-Whatever the variable says, `mode()` returns `off` when `SUPABASE_URL` contains the NIETE
-production project ref. That guard is a unit test, not a comment.
+Whatever the variable says, `mode()` returns `off` when `SUPABASE_URL` is not a test database: this
+computer, the sandbox project or the staging project (`bot/shared/config/known-test-databases.js`). It is a
+list of what is allowed, so an address nobody listed is off too. That guard is a unit test, not a
+comment.
 
 ## Where cassettes live
 
@@ -61,6 +63,6 @@ media, and the product's timers. Those are the point of an end-to-end test.
 
 ## Tests
 
-`bot/tests/unit/e2e-cassette.test.js` — mode gating (incl. the production guard), key stability,
+`bot/tests/unit/e2e-cassette.test.js` — mode gating (incl. the real-database guard), key stability,
 off/record/replay semantics, error non-recording, Buffer round-trip, and the streaming bypass on the
 LLM wrapper. Red-first against `develop` (module absent), 13/13 green with the implementation.

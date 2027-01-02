@@ -235,7 +235,7 @@ async function startRound(page, ctx, round, kidId, dev, extra) {
   return api(page, ctx, 'POST', '/api/wq/session', { code: round.code, chip: T.chipId(round.scId, kidId), device_ref: dev, ...(extra || {}) });
 }
 
-module.exports = { runs, modes, makeClass, makeRound, afternoonQuiz, sitting, withSwitches, ROUND, LINK, HOME, pktDay };
+module.exports = { runs, modes, makeClass, makeRound, afternoonQuiz, sitting, withSwitches, botRun, ROUND, LINK, HOME, pktDay };
 
 // ═════════════════════════════════════════════ "Whose turn?" badges ═════════════════════════════════════════════
 
@@ -1064,11 +1064,12 @@ on('WQ278', 'off', async (page, ctx) => withSwitches(ctx, { ...ROUND, web_quiz_h
 
 // Run a piece of the bot in its own process, from this run's bot tree with the run's own env (its database, its Redis),
 // exactly as bot/scripts/e2e/quiz-job.js does: `body` is the async body of a function given (R = the evening round
-// module, now); what it returns comes back as JSON.
+// module, now); what it returns comes back as JSON. Only on a test database.
+const TEST_DATABASES = path.resolve(__dirname, '../../../../../bot/shared/config/known-test-databases');
 function botRun(ctx, body) {
   const src = path.join(ctx.runDir, 'src');
   const js = "require(require('path').join(process.cwd(), 'bot', 'node_modules', 'dotenv')).config({ path: require('path').join(process.cwd(), '.env') });"
-    + "if (String(process.env.SUPABASE_URL || '').includes('ihzciabopbttygxxgrkm')) process.exit(3);"
+    + `if (!require(${JSON.stringify(TEST_DATABASES)}).testDatabase(process.env.SUPABASE_URL)) process.exit(3);`
     + "const R = require(require('path').join(process.cwd(), 'bot', 'shared', 'services', 'quiz', 'web-quiz-evening-round'));"
     + 'const say = (o) => process.stdout.write("\\n@@" + JSON.stringify(o) + "@@\\n", () => process.exit(0));'
     + '(async () => { ' + body + ' })().then(say, (e) => say({ error: String(e && e.message || e) }));';

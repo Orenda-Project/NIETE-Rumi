@@ -37,6 +37,7 @@ describe('e2e-cassette: replay-strict', () => {
   test('is still forced off against the production database', () => {
     const c = fresh({ E2E_CASSETTE: 'replay-strict', SUPABASE_URL: 'https://ihzciabopbttygxxgrkm.supabase.co' });
     expect(c.mode()).toBe('off');
+    expect(fresh({ E2E_CASSETTE: 'replay-strict', SUPABASE_URL: 'https://db.example.org' }).mode()).toBe('off');
   });
 
   test('a miss throws E2E_CASSETTE_MISS, never calls the vendor, records nothing', async () => {

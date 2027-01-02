@@ -120,9 +120,9 @@ describe('CT18: the product\'s own score-recovery tick, on demand', () => {
     expect(calls[0].args).toContain('CHILD_TEST_ENABLED=true');
     expect((await F.scoreTick('', {}, exec)).ok).toBe(false);
   });
-  test('the tick script refuses the production project and calls sweepOnce', () => {
+  // Which databases it refuses: test-tools-refuse-real-databases.test.js runs it.
+  test('the tick script calls sweepOnce', () => {
     const src = fs.readFileSync(path.join(ROOT, '.claude/qa/shared/niete_child_test_score_tick.cjs'), 'utf8');
-    expect(src).toMatch(/ihzciabopbttygxxgrkm/);
     expect(src).toMatch(/sweepOnce/);
   });
 });

@@ -9,7 +9,7 @@
  * same DB, Redis, mock Graph API and cassette library — only the trigger is ours. KEY=VAL pairs after the session id
  * are env overrides read at call time (the VIDEO_RECO_* switches), so one scenario's switches never reach the stack's
  * own worker. Running it twice for one session is the "report job runs twice" lever (report-piece-once).
- * Run from the stack's source checkout (RUN_DIR/src); refuses the production project. Mock lane only.
+ * Run from the stack's source checkout (RUN_DIR/src); runs only on a test database (shared/config/known-test-databases.js). Mock lane only.
  */
 const path = require('path');
 const fs = require('fs');
@@ -18,10 +18,7 @@ const envFile = fs.existsSync(path.join(root, '.env')) ? path.join(root, '.env')
 require(path.join(root, 'bot', 'node_modules', 'dotenv')).config({ path: envFile });
 const [sessionId, ...kv] = process.argv.slice(2);
 for (const pair of kv) { const i = pair.indexOf('='); if (i > 0) process.env[pair.slice(0, i)] = pair.slice(i + 1); }
-if (String(process.env.SUPABASE_URL || '').includes('ihzciabopbttygxxgrkm')) {
-  console.error('report-job: refusing to touch the NIETE production project');
-  process.exit(3);
-}
+require('../../shared/config/known-test-databases').stopUnlessTestDatabase('report-job');
 if (!sessionId) { console.error('usage: report-job.js <coachingSessionId> [KEY=VAL ...]'); process.exit(2); }
 // One line the caller finds by shape; the bot's logger wraps everything else it prints.
 const emit = (o) => console.log(JSON.stringify({ reportJob: true, ...o }));

@@ -17,8 +17,8 @@
  * calls bypass the cassette.
  *
  * Modes (env E2E_CASSETTE): off (default) · record (live, then store) · replay (stored if present,
- * else live-then-store). Whatever the env says, mode is FORCED off when SUPABASE_URL points at the
- * NIETE production project — cassettes are a staging device.
+ * else live-then-store). Whatever the env says, mode is FORCED off when SUPABASE_URL is not a test database
+ * (config/known-test-databases.js: this computer, sandbox, staging) — no recording is ever made of real people's data.
  *
  * Storage: a JSON file per key under E2E_CASSETTE_DIR (default <bot>/temp/e2e-cassettes). When R2 is
  * configured the same object is also mirrored to R2 under e2e-cassettes/<key>.json, so a Railway
@@ -28,8 +28,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { testDatabase } = require('../config/known-test-databases');
 
-const PROD_PROJECT_REFS = ['ihzciabopbttygxxgrkm'];   // NIETE production Supabase — never cassette here
 const R2_PREFIX = 'e2e-cassettes/';
 
 function _log(msg, data, level) {
@@ -39,8 +39,8 @@ function _log(msg, data, level) {
 function mode() {
   const m = String(process.env.E2E_CASSETTE || 'off').toLowerCase();
   if (m !== 'record' && m !== 'replay' && m !== 'replay-strict') return 'off';
-  const supa = String(process.env.SUPABASE_URL || '');
-  if (PROD_PROJECT_REFS.some(ref => supa.includes(ref))) return 'off';
+  const address = process.env.SUPABASE_URL;   // none at all: a unit test, or a script with no database to protect
+  if (address && !testDatabase(address)) return 'off';
   return m === 'replay-strict' ? 'replay' : m;
 }
 
@@ -365,4 +365,4 @@ function audioKey(audioPath, extra) {
   return { fileSha, ...extra };
 }
 
-module.exports = { mode, strict, keyFor, wrap, wrapBuffer, wrapChatCompletions, audioKey, normaliseForKey, requestForRecord, stable, sha256, dir, PROD_PROJECT_REFS };
+module.exports = { mode, strict, keyFor, wrap, wrapBuffer, wrapChatCompletions, audioKey, normaliseForKey, requestForRecord, stable, sha256, dir };
