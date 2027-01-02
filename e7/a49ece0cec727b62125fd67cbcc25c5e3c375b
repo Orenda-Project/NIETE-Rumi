@@ -1,3 +1,4 @@
 {"ts":"2027-01-02T14:33:06Z","hook":"post-commit","event":"armed","switch":"","detail":"features=status spec_sync=true","sha":"e7a49ece0cec","branch":"bd-ehz254.69-sandbox","user":"Amena Ahmed"}
 {"ts":"2027-01-02T14:33:22Z","hook":"post-commit","event":"armed","switch":"","detail":"features=status spec_sync=true","sha":"e7a49ece0cec","branch":"bd-ehz254.69-sandbox","user":"Amena Ahmed"}
 {"ts":"2027-01-02T14:33:22Z","hook":"commit-e2e","event":"driver-missing","switch":"","detail":"not driven: a new scenario has no driver (status)","sha":"e7a49ece0cec","branch":"bd-ehz254.69-sandbox","user":"Amena Ahmed"}
+{"ts":"2027-01-02T14:33:35Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features=status spec_sync=true","sha":"e7a49ece0cec","branch":"bd-ehz254.69-sandbox","user":"Amena Ahmed"}
