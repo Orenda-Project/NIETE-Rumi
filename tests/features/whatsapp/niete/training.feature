@@ -3369,3 +3369,18 @@ Feature: NIETE (ICT) Teacher Training
     And my coach's school card lists my trainings the same way
     And the progress and certificates I already earned with the other providers are still on file
     And a teacher in an Islamabad sector sees the same providers as before
+
+  # bd-ehz254.66: after production moved (29 Dec 2026) the database refused any read whose web address passed 8 KB, so
+  # lists of 300 ids failed: the Videos section was empty 52 times and the quiz maker page errored 3 times in five days.
+  @e2e @quiz @config-gated @no-mock-driver @wip @draft @P1 @T957
+  Scenario: The Videos section and the quiz maker open when the video library holds hundreds of quizzes
+    # parked: no lane has the 8 KB limit in front of its database, so a run here would pass without the fix
+    Given the video library holds more than 300 quizzes with no language set
+    And the database refuses any request longer than 8 KB
+    When a teacher opens the quiz home page
+    Then the Videos section offers a video quiz for the teacher's grade
+    When the teacher opens the page that makes a class quiz
+    Then the grades and subjects are there to pick, never the error page
+    And a teacher with more than 300 quizzes of their own still sees them
+    # maker.bank.js loadTree, teacher-home.data.js sendableOwn / sendableRows: 150 ids a request.
+    # Unit, with the real database client behind that limit: bot/tests/first-touch/id-list-request-size.test.js.
