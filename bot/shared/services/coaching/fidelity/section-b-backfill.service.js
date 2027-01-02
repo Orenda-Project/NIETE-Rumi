@@ -43,7 +43,7 @@ const BACKFILL_STATUSES = ['completed', 'observer_review_complete', 'awaiting_ob
 const TIMESTAMP_RE = /\[\d{1,2}:\d{2}\]/g;
 
 const SESSION_PROJECTION = [
-  'id', 'status', 'audio_url', 'audio_duration_seconds', 'observation_type',
+  'id', 'user_id', 'observer_user_id', 'status', 'audio_url', 'audio_duration_seconds', 'observation_type',
   'lesson_plan_structured', 'lesson_plan_text', 'analysis_data', 'transcript_text',
 ].join(', ');
 
@@ -192,7 +192,8 @@ async function backfillSession(sessionId, deps = {}) {
 
     // 1) audio → fixed transcription path
     audio = await downloadAudio(session.audio_url, sessionId);
-    const t = await transcribe(audio.path);
+    // the text is saved below: without names when app_settings `lesson_text_names_out` says so
+    const t = await require('../lesson-names/service').namesOut(await transcribe(audio.path), session, 'lesson_again');
     const timestampCount = countTimestamps(t && t.transcript);
     const diarSegments = segmentCount(t && t.diarization);
     if (!timestampCount) {
