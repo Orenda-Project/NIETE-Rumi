@@ -337,6 +337,7 @@ describe('running it (in-memory DB and R2)', () => {
   });
 });
 
+// Which database it may touch: tests/scripts/operator-scripts-target.test.js.
 describe('the environment guard', () => {
   test('prod needs --prod-go with the operator\'s words; sandbox and staging do not', () => {
     expect(() => Sync.checkEnv({ env: 'prod', commit: true })).toThrow(/prod-go/);
@@ -345,10 +346,5 @@ describe('the environment guard', () => {
     expect(() => Sync.checkEnv({ env: 'sandbox', commit: true })).not.toThrow();
     expect(() => Sync.checkEnv({ env: 'staging', commit: true })).not.toThrow();
     expect(() => Sync.checkEnv({ env: 'local', commit: true })).toThrow(/env/);
-  });
-
-  test('an env file pointing at another project is refused', () => {
-    expect(() => Sync.assertProject('staging', 'https://olvritwoqujtjvwfulbh.supabase.co')).toThrow(/staging/);
-    expect(() => Sync.assertProject('sandbox', 'https://olvritwoqujtjvwfulbh.supabase.co')).not.toThrow();
   });
 });

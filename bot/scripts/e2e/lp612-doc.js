@@ -9,15 +9,15 @@
  * The 126 backfilled 6-12 deliveries on the sandbox point at renders whose documents live in
  * another bucket (NoSuchKey here, run 20260927-1923), so a seeded delivery carries its OWN
  * template_version (qa-v1) and this puts the document the worker's lp612-quiz-source reads under
- * exactly the key the product computes (lp612-serving.docKeyFor). Mock lane only; refuses the
- * production project; the key namespace is the seed's, never a real render's.
+ * exactly the key the product computes (lp612-serving.docKeyFor). Mock lane only; runs only on a test database (shared/config/known-test-databases.js);
+ * the key namespace is the seed's, never a real render's.
  */
 const path = require('path');
 const fs = require('fs');
 const root = process.cwd();
 const envFile = fs.existsSync(path.join(root, '.env')) ? path.join(root, '.env') : path.join(root, 'bot', '.env');
 require(path.join(root, 'bot', 'node_modules', 'dotenv')).config({ path: envFile });
-if (String(process.env.SUPABASE_URL || '').includes('ihzciabopbttygxxgrkm')) { console.error('lp612-doc: refusing the NIETE production project'); process.exit(3); }
+require('../../shared/config/known-test-databases').stopUnlessTestDatabase('lp612-doc');
 const [mode, segment, lang, tv, file] = process.argv.slice(2);
 if (!mode || !segment || !lang || !tv || (mode === 'put' && !file)) { console.error('usage: lp612-doc.js put|rm <segment_id> <lang> <template_version> [doc.json]'); process.exit(2); }
 if (!/^qa-/.test(tv)) { console.error('lp612-doc: template_version must start with qa- (never a real render key)'); process.exit(2); }

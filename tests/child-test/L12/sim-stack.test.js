@@ -26,12 +26,29 @@ test('a source env pointing at NIETE production is refused (exit 3), nothing wri
   expect(fs.existsSync(path.join(d, 'run'))).toBe(false);
 });
 
-test('a sandbox SUPABASE_URL with a production DATABASE_URL is refused', () => {
+test.each([
+  ['another Supabase project', 'postgres://u@db.jlpenspfdcwxkopaidys.supabase.co/postgres'],
+  ['an address nobody listed', 'postgres://u@db.example.org/niete'],
+])('a sandbox SUPABASE_URL with a DATABASE_URL at %s is refused', (_label, dburl) => {
   const d = tmpdir();
-  const src = envFile(d, ['SUPABASE_URL=https://olvritwoqujtjvwfulbh.supabase.co', 'DATABASE_URL=postgres://u:p@db.jlpenspfdcwxkopaidys.supabase.co/postgres']);
+  const src = envFile(d, ['SUPABASE_URL=https://olvritwoqujtjvwfulbh.supabase.co', `DATABASE_URL=${dburl}`]);
   const r = run(['up', 'HEAD', path.join(d, 'run')], { SIM_SANDBOX_ENV: src, SIM_KEYS_DIR: path.join(d, 'keys') });
   expect(r.status).toBe(3);
-  expect(r.stderr).toMatch(/DATABASE_URL names production/);
+  expect(r.stderr).toMatch(/REFUSED.*DATABASE_URL is not the NIETE sandbox/);
+  expect(r.stderr).not.toMatch(/example\.org|jlpens/);
+});
+
+test.each([
+  ['direct', 'postgres://u@db.olvritwoqujtjvwfulbh.supabase.co/postgres'],
+  ['through the pooler', 'postgresql://postgres.olvritwoqujtjvwfulbh@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres'],
+])('the sandbox\'s own DATABASE_URL (%s) passes the check', (_label, dburl) => {
+  const d = tmpdir();
+  const src = envFile(d, ['SUPABASE_URL=https://olvritwoqujtjvwfulbh.supabase.co', `DATABASE_URL="${dburl}"`]);
+  const keys = path.join(d, 'keys'); fs.mkdirSync(keys);   // the next check then stops the run before anything starts
+  fs.writeFileSync(path.join(keys, 'niete-local.env'), 'SUPABASE_URL=https://olvritwoqujtjvwfulbh.supabase.co\nR2_BUCKET_NAME=rumi-staging\n', { mode: 0o600 });
+  const r = run(['up', 'HEAD', path.join(d, 'run')], { SIM_SANDBOX_ENV: src, SIM_KEYS_DIR: keys });
+  expect(r.stderr).toMatch(/R2_BUCKET_NAME is not rumi-sandbox/);
+  expect(r.status).toBe(4);
 });
 
 test('a keys file whose R2 bucket is not rumi-sandbox is refused (exit 4) before any seed', () => {

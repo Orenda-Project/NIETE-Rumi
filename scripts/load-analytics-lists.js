@@ -33,14 +33,15 @@
  *     does not override this.
  *   - with --commit, a list whose count DROPPED by more than 20% against the row stored now, unless --force:
  *     the lists move slowly (a snapshot, a vetted allocation file), so a large drop is a broken input first.
- *   --env is required (sandbox | staging | prod); the SUPABASE_URL it loads must name that environment's project,
- *   checked before a client exists (the create-analytics-user.js pattern).
+ *   --env is required (sandbox | staging | prod); the SUPABASE_URL it loads must be that environment's, and for prod
+ *   the host you mean is typed too (--confirm-host <host>): scripts/lib/target-database.js, before a client exists.
  */
 const fs = require('fs');
 const path = require('path');
 
 // FDE's six sectors — THE copy in dashboard/lib/analytics-lists (bd-97daxo.3); the lists name these only.
 const { SECTORS } = require('../dashboard/lib/analytics-lists');
+const { targetDatabase, ENV_FILES } = require('./lib/target-database');
 
 const KEYS = Object.freeze({
   schools: 'analytics_fde_schools',
@@ -52,12 +53,6 @@ const DESCRIPTIONS = Object.freeze({
   schools: "Schools analytics v8: FDE's programme list (EMIS, primary OR middle/high list) — the school base of every tab. {asOf, source, emis[]}. Written by scripts/load-analytics-lists.js.",
   teachers: "Schools analytics v8: the RDF's teacher populations, users.id by RDF sector — Primary (n_primary_sectored) and 6-12 (the ict-6to12 cohort). {asOf, source, primary{sector:[id]}, midHigh{sector:[id]}}. No phones. Written by scripts/load-analytics-lists.js.",
   coaches: "Schools analytics v8: the RDF's declared ICT coach roster. {asOf, source, coaches[{name, sector, userIds}]}. No phones. Written by scripts/load-analytics-lists.js.",
-});
-
-const ENVS = Object.freeze({
-  sandbox: { file: '.env.sandbox', ref: 'olvritwoqujtjvwfulbh' },
-  staging: { file: '.env.stage', ref: 'rpqkekcfvumypldbejhp' },
-  prod: { file: '.env.prod', ref: 'ihzciabopbttygxxgrkm' },
 });
 
 // ── pure logic (unit-tested; no I/O) ─────────────────────────────────────────
@@ -164,17 +159,6 @@ const schoolsValue = (s, asOf) => ({ asOf, source: SOURCES.schools, emis: s.emis
 const teachersValue = (t, asOf) => ({ asOf, source: SOURCES.teachers, primary: t.primary, midHigh: t.midHigh, sectorByUser: t.sectorByUser });
 const coachesValue = (c, asOf) => ({ asOf, source: SOURCES.coaches, coaches: c });
 
-/** Abort before any client exists if SUPABASE_URL names a different project. */
-function assertProjectRef(supabaseUrl, expectedRef) {
-  const m = /https:\/\/([a-z0-9]+)\.supabase\.co/.exec(String(supabaseUrl || ''));
-  if (!m) throw new Error('ABORT: could not read a project ref out of SUPABASE_URL');
-  if (m[1] !== expectedRef) {
-    throw new Error(`ABORT: SUPABASE_URL points at project '${m[1]}', not the expected '${expectedRef}'. `
-      + 'Refusing to touch an unintended database.');
-  }
-  return m[1];
-}
-
 function parseArgs(argv) {
   const flag = (n) => argv.includes(`--${n}`);
   const val = (n) => {
@@ -184,6 +168,7 @@ function parseArgs(argv) {
   return {
     env: val('env'),
     envFile: val('env-file'),
+    confirmHost: val('confirm-host'),
     schools: val('schools'),
     alloc: val('alloc'),
     asOf: val('as-of'),
@@ -297,12 +282,11 @@ async function run({ supabase, snapshot, alloc, asOf, rosterAsOf, commit, force 
 function main() {
   const die = (msg) => { console.error(`\n  ${msg}\n`); process.exit(2); };
   const args = parseArgs(process.argv.slice(2));
-  if (!args.env || !ENVS[args.env]) {
-    die(`--env is REQUIRED and must be one of: ${Object.keys(ENVS).join(', ')} (no default)`);
+  if (!args.env || !ENV_FILES[args.env]) {
+    die(`--env is REQUIRED and must be one of: ${Object.keys(ENV_FILES).join(', ')} (no default)`);
   }
   if (!args.schools || !args.alloc) die('--schools <snapshot.json> and --alloc <alloc_real.json> are required');
-  const target = ENVS[args.env];
-  const envPath = path.resolve(args.envFile || path.resolve(__dirname, '..', target.file));
+  const envPath = path.resolve(args.envFile || path.resolve(__dirname, '..', ENV_FILES[args.env]));
   if (!fs.existsSync(envPath)) die(`missing ${envPath} — cannot resolve credentials for '${args.env}'`);
   for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
     const s = line.trim();
@@ -310,16 +294,16 @@ function main() {
     const i = s.indexOf('=');
     process.env[s.slice(0, i)] = s.slice(i + 1).trim().replace(/^["']|["']$/g, '');
   }
-  let ref;
-  try { ref = assertProjectRef(process.env.SUPABASE_URL, target.ref); } catch (e) { die(e.message); }
+  let host;
+  try { host = targetDatabase(args.env, process.env, args.confirmHost); } catch (e) { die(e.message); }
 
   const snapshot = JSON.parse(fs.readFileSync(args.schools, 'utf8'));
   const alloc = JSON.parse(fs.readFileSync(args.alloc, 'utf8'));
-  // A client of its own over the env just asserted (no dotenv, no bot install needed): the dashboard's supabase-js.
+  // A client of its own over the env just checked (no dotenv, no bot install needed): the dashboard's supabase-js.
   const { createClient } = require('../dashboard/node_modules/@supabase/supabase-js');
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) die('SUPABASE_SERVICE_ROLE_KEY is not set in the env file');
   const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-  console.log(`\n  env=${args.env} ref=${ref} commit=${args.commit}`);
+  console.log(`\n  env=${args.env} host=${host} commit=${args.commit}`);
   run({ supabase, snapshot, alloc, asOf: args.asOf, rosterAsOf: args.rosterAsOf, commit: args.commit, force: args.force })
     .catch((e) => { console.error(`\n  ${e.message}\n`); process.exit(1); });
 }
@@ -336,7 +320,6 @@ module.exports = {
   schoolsValue,
   teachersValue,
   coachesValue,
-  assertProjectRef,
   parseArgs,
   listCounts,
   emptyLists,

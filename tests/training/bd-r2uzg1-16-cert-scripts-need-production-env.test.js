@@ -12,16 +12,17 @@
  *
  * Operator, 2026-11-13: "that is supposed to be staging and sandbox environments".
  *
- * The rule keys on the database the script will write to (the SUPABASE_URL project ref), not on a
- * flag: production ref → NODE_ENV must be exactly 'production'. Sandbox and staging are untouched
- * (their certificates SHOULD carry the banner).
+ * The rule keys on the database the script will write to (SUPABASE_URL), not on a flag: any address
+ * that is not a known test database → NODE_ENV must be exactly 'production'. Sandbox and staging are
+ * untouched (their certificates SHOULD carry the banner).
  *
  * The three scripts that can reach the certificate renderer:
  *   scripts/release-isaps-held-attempts.js  (isaps-held-release → maybeIssueQuizScoreCertificate)
  *   scripts/settle-certificates.js          (loadVisibleLevelsWithProgress → settleCertificates)
  *   scripts/smoke-test-training-flow.js     (handleTeacherTrainingInit → loadVisibleLevelsWithProgress)
- * Each is spawned for real with a production-ref URL on an unresolvable host (.invalid), so a
- * script that does NOT refuse fails on DNS — nothing reaches a real database.
+ * Each is spawned for real with an address on an unresolvable host (.invalid), so a script that
+ * does NOT refuse fails on DNS — nothing reaches a real database. Which database the first two may
+ * touch at all: tests/scripts/operator-scripts-target.test.js.
  */
 const fs = require('fs');
 const os = require('os');
@@ -31,15 +32,40 @@ const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PROD_REF = 'ihzciabopbttygxxgrkm';
 const PROD_URL_NO_NETWORK = `https://${PROD_REF}.supabase.co.invalid`;
+const HOST = 'db.example.invalid';
 
 describe('assertProductionCertificateEnv', () => {
   // Required per test (not at describe time) so a missing module fails these tests, not the spawn ones.
   const guard = () => require('../../scripts/lib/certificate-issuing-env');
   const assertProductionCertificateEnv = (...a) => guard().assertProductionCertificateEnv(...a);
 
-  test('the production ref is the one the scripts target as prod', () => {
-    expect(guard().PRODUCTION_SUPABASE_REF).toBe(PROD_REF);
-    expect(require('../../scripts/release-isaps-held-attempts').TARGET_REFS.prod).toBe(PROD_REF);
+  // Real certificates are not only the ones in the project the scripts call prod: a database at any address that is not
+  // a known test one holds real teachers (bot/shared/config/known-test-databases.js).
+  describe.each([
+    ['a project that is not a test one', `https://${PROD_REF}.supabase.co`],
+    ['an address nobody listed', 'https://db.example.org'],
+  ])('%s', (_where, supabaseUrl) => {
+    test.each([
+      ['development', 'development'],
+      ['unset', undefined],
+      ['staging', 'staging'],
+    ])('NODE_ENV %s → refuses', (_label, nodeEnv) => {
+      expect(() => assertProductionCertificateEnv({ supabaseUrl, nodeEnv, script: 'x.js' }))
+        .toThrow(/REFUSING: x\.js[\s\S]*NODE_ENV[\s\S]*NOT A REAL CERTIFICATE/);
+    });
+    test('NODE_ENV=production → allowed', () => {
+      expect(() => assertProductionCertificateEnv({ supabaseUrl, nodeEnv: 'production', script: 'x.js' })).not.toThrow();
+    });
+  });
+
+  test('this computer\'s own database → allowed whatever NODE_ENV says', () => {
+    for (const nodeEnv of [undefined, 'test', 'development', 'production']) {
+      expect(() => assertProductionCertificateEnv({ supabaseUrl: 'http://127.0.0.1:54321', nodeEnv, script: 'x.js' })).not.toThrow();
+    }
+  });
+
+  test('no address at all → left to the script, which cannot connect without one', () => {
+    expect(() => assertProductionCertificateEnv({ supabaseUrl: undefined, nodeEnv: 'development', script: 'x.js' })).not.toThrow();
   });
 
   test.each([
@@ -91,27 +117,31 @@ describe('every certificate-issuing script refuses a production database without
   }
   function envFile(nodeEnv) {
     const f = path.join(dir, `env-${nodeEnv}`);
-    fs.writeFileSync(f, `SUPABASE_URL=${PROD_URL_NO_NETWORK}\nSUPABASE_SERVICE_ROLE_KEY=not-a-jwt\nNODE_ENV=${nodeEnv}\n`);
+    fs.writeFileSync(f, `SUPABASE_URL=https://${HOST}\nSUPABASE_SERVICE_ROLE_KEY=not-a-jwt\nNODE_ENV=${nodeEnv}\n`);
     return f;
   }
 
   test('release-isaps-held-attempts.js --target prod with the root .env (NODE_ENV=development) aborts', () => {
     const r = run([path.join(ROOT, 'scripts/release-isaps-held-attempts.js'),
-      '--target', 'prod', '--dry-run', '--env-file', envFile('development')]);
+      '--target', 'prod', '--confirm-host', HOST, '--dry-run', '--env-file', envFile('development')]);
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/REFUSING[\s\S]*NODE_ENV[\s\S]*development/);
   });
 
   test('settle-certificates.js --target prod with NODE_ENV=development aborts', () => {
     const r = run([path.join(ROOT, 'scripts/settle-certificates.js'),
-      '--target', 'prod', '--env-file', envFile('development')]);
+      '--target', 'prod', '--confirm-host', HOST, '--env-file', envFile('development')]);
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/REFUSING[\s\S]*NODE_ENV[\s\S]*development/);
   });
 
-  test('smoke-test-training-flow.js against a production database with NODE_ENV=development aborts', () => {
+  // The one script of the three with no target check of its own: this is all that stops it.
+  test.each([
+    ['a project that is not a test one', PROD_URL_NO_NETWORK],
+    ['an address nobody listed', `https://${HOST}`],
+  ])('smoke-test-training-flow.js against %s with NODE_ENV=development aborts', (_where, url) => {
     const r = run([path.join(ROOT, 'scripts/smoke-test-training-flow.js')], {
-      SUPABASE_URL: PROD_URL_NO_NETWORK, SUPABASE_SERVICE_ROLE_KEY: 'not-a-jwt', NODE_ENV: 'development',
+      SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: 'not-a-jwt', NODE_ENV: 'development',
     });
     expect(r.status).toBe(1);
     expect(`${r.stdout}${r.stderr}`).toMatch(/REFUSING[\s\S]*NODE_ENV[\s\S]*development/);

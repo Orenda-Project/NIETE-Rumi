@@ -7,7 +7,8 @@
  *   node scripts/create-admin-user.js --env sandbox --phone 03XXXXXXXXX --display "Full Name" --commit
  *   node scripts/create-admin-user.js --env sandbox --name niete-admin --reset-password --commit
  *
- * --env is required; --env-file overrides the credentials file. Without --commit nothing is written.
+ * --env is required; --env-file overrides the credentials file; for prod, type the host you mean too (--confirm-host).
+ * Without --commit nothing is written.
  * The password is generated, stored hashed, and printed ONCE. Prefer --name: a teacher's, principal's or coach's phone is
  * refused, and a coach who adds an Admin's phone as a teacher would turn that account into a teacher.
  */
@@ -15,13 +16,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { normaliseAccountName, storedPhoneFor, adminPhoneFor } = require('../dashboard/lib/analytics-account-name');
-const { normalisePkPhone, assertProjectRef } = require('./create-analytics-user');
-
-const ENVS = Object.freeze({
-  sandbox: { file: '.env.sandbox', ref: 'olvritwoqujtjvwfulbh' },
-  staging: { file: '.env.stage', ref: 'rpqkekcfvumypldbejhp' },
-  prod: { file: '.env.prod', ref: 'ihzciabopbttygxxgrkm' },
-});
+const { normalisePkPhone } = require('./create-analytics-user');
+const { targetDatabase, ENV_FILES } = require('./lib/target-database');
 
 // No 0/O, 1/l/I: it is read aloud or retyped once.
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -73,14 +69,14 @@ module.exports = { run };
 async function main() {
   const argv = process.argv.slice(2);
   const val = (n) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : null; };
-  const target = ENVS[val('env')];
-  if (!target) throw new Error(`REFUSED: --env is required: ${Object.keys(ENVS).join(', ')}`);
+  const envName = val('env');
+  if (!ENV_FILES[envName]) throw new Error(`REFUSED: --env is required: ${Object.keys(ENV_FILES).join(', ')}`);
   const env = {};
-  for (const line of fs.readFileSync(path.resolve(val('env-file') || path.join(__dirname, '..', target.file)), 'utf8').split('\n')) {
+  for (const line of fs.readFileSync(path.resolve(val('env-file') || path.join(__dirname, '..', ENV_FILES[envName])), 'utf8').split('\n')) {
     const m = /^\s*([A-Z_]+)=(.*)$/.exec(line);
     if (m) env[m[1]] = m[2].trim().replace(/^["']|["']$/g, '');
   }
-  const ref = assertProjectRef(env.SUPABASE_URL, target.ref);
+  const host = targetDatabase(envName, env, val('confirm-host'));
   const { createClient } = require('../dashboard/node_modules/@supabase/supabase-js');
   const bcrypt = require('../dashboard/node_modules/bcryptjs');
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
@@ -88,7 +84,7 @@ async function main() {
     supabase, hash: (p) => bcrypt.hash(p, 10), account: val('name'), phone: val('phone'), display: val('display'),
     resetPassword: argv.includes('--reset-password'), commit: argv.includes('--commit'),
   });
-  console.log(`\n  ${val('env')} (${ref}): ${out.action} admin, sign in as: ${out.signInAs}`);
+  console.log(`\n  ${envName} (${host}): ${out.action} admin, sign in as: ${out.signInAs}`);
   console.log(out.password ? `  password (shown once): ${out.password}\n` : '  DRY RUN: nothing written. Add --commit.\n');
 }
 

@@ -11,7 +11,8 @@ in the migration; this rebuilds them from an explicit, reviewable predicate.
   WITH a private allowlist of staff/tester phones (one E.164 per line):
     python3 scripts/mark-test-users.py --target staging --env-file .env.staging --out ... \
         --allowlist-phones-file /path/private/tester-phones.txt
-  WRITE (after review; prod additionally needs MARK_PROD_GO=yes, --confirm-ref and the signed-off --ids-file):
+  PROD, dry run too: --target prod --confirm-host <host>, the host you mean, typed; it must be DATABASE_URL's.
+  WRITE (after review; prod additionally needs MARK_PROD_GO=yes and the signed-off --ids-file):
     ... --ids-file /path/private/signed-ids.txt --commit
 
 One transaction: UPDATE ... WHERE id = ANY(ids) AND is_test_user = false, rowcount must equal
@@ -32,13 +33,9 @@ import psycopg2.extras
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import mark_test_users as logic  # noqa: E402
+from target_database import TARGETS, connection_args  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-TARGETS = {
-    "sandbox": {"ref": "olvritwoqujtjvwfulbh", "host": "aws-0-ap-southeast-1.pooler.supabase.com"},
-    "staging": {"ref": "rpqkekcfvumypldbejhp", "host": "aws-1-ap-south-1.pooler.supabase.com"},
-    "prod":    {"ref": "ihzciabopbttygxxgrkm", "host": "aws-1-ap-south-1.pooler.supabase.com"},
-}
 
 
 def read_env(path):
@@ -55,24 +52,8 @@ def read_env(path):
     return env
 
 
-def ref_of(env):
-    m = re.search(r"postgres\.([a-z0-9]{20})[:@]", env.get("DATABASE_URL", ""))
-    if m:
-        return m.group(1)
-    m = re.match(r"https://([a-z0-9]+)\.supabase\.co", env.get("SUPABASE_URL", ""))
-    return m.group(1) if m else None
-
-
-def connect(env, target, writable):
-    want, have = TARGETS[target]["ref"], ref_of(env)
-    if have != want:
-        raise SystemExit(f"ABORT: env points at '{have}' but --target {target} expects '{want}'.")
-    if env.get("DATABASE_URL"):
-        conn = psycopg2.connect(env["DATABASE_URL"], cursor_factory=psycopg2.extras.RealDictCursor)
-    else:
-        conn = psycopg2.connect(host=TARGETS[target]["host"], port=5432, user=f"postgres.{want}",
-                                password=env["SUPABASE_DB_PASSWORD"], dbname="postgres",
-                                cursor_factory=psycopg2.extras.RealDictCursor)
+def connect(env, target, confirm_host, writable):
+    conn = psycopg2.connect(**connection_args(target, env, confirm_host), cursor_factory=psycopg2.extras.RealDictCursor)
     conn.set_session(readonly=not writable, autocommit=False)
     return conn
 
@@ -90,7 +71,7 @@ def resolve_phones(conn, phones):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--target", required=True, choices=sorted(TARGETS))
+    ap.add_argument("--target", required=True, choices=TARGETS)
     ap.add_argument("--env-file", default=str(REPO / ".env"))
     ap.add_argument("--out", required=True, help="private directory for the reviewer CSV + summary JSON")
     ap.add_argument("--predicate-file", default=str(REPO / "scripts" / "predicates" / "test-users.sql"))
@@ -98,16 +79,14 @@ def main():
     ap.add_argument("--ids-file", default=None, help="signed-off list of users.id, one per line: the live "
                     "predicate must select exactly this list, else the run is refused (dry run and commit alike)")
     ap.add_argument("--commit", action="store_true", help="write; default is a read-only dry run")
-    ap.add_argument("--confirm-ref", default=None, help="with --commit on prod: the prod project ref, typed out")
+    ap.add_argument("--confirm-host", default=None, help="prod: the host you mean, typed; it must be DATABASE_URL's")
     a = ap.parse_args()
 
-    if a.commit and a.target == "prod" and (a.confirm_ref != TARGETS["prod"]["ref"]
-                                            or os.environ.get("MARK_PROD_GO") != "yes"
-                                            or not a.ids_file):
-        raise SystemExit("ABORT: a prod write needs --confirm-ref <prod ref>, MARK_PROD_GO=yes AND --ids-file "
+    if a.commit and a.target == "prod" and (os.environ.get("MARK_PROD_GO") != "yes" or not a.ids_file):
+        raise SystemExit("ABORT: a prod write needs MARK_PROD_GO=yes AND --ids-file "
                          "<the signed-off list>, after the reviewed CSV is signed off.")
 
-    conn = connect(read_env(a.env_file), a.target, writable=a.commit)
+    conn = connect(read_env(a.env_file), a.target, a.confirm_host, writable=a.commit)
     run_id = f"mark-test-users-{a.target}-{uuid.uuid4().hex[:8]}"
     with conn.cursor() as cur:
         cur.execute(Path(a.predicate_file).read_text())

@@ -3,8 +3,8 @@
  * 20+ minutes: Soniox transcription, every LLM chat completion, ElevenLabs TTS.
  *
  * Contract under test:
- *   1. mode() is 'off' unless E2E_CASSETTE is set, and is FORCED off when SUPABASE_URL points at the
- *      NIETE production project (ihzciabopbttygxxgrkm) — cassettes never touch prod.
+ *   1. mode() is 'off' unless E2E_CASSETTE is set, and is FORCED off when SUPABASE_URL is not a test database
+ *      (config/known-test-databases.js: this computer, sandbox, staging) — cassettes never touch real data.
  *   2. wrap() in 'off' mode calls through and stores nothing.
  *   3. 'record' calls through and stores the result under a key derived ONLY from the request
  *      (kind + stable JSON of the key parts) — key order in objects does not change the key.
@@ -37,9 +37,19 @@ describe('e2e-cassette: mode', () => {
     expect(fresh({ E2E_CASSETTE: 'replay', SUPABASE_URL: 'https://rpqkekcfvumypldbejhp.supabase.co' }).mode()).toBe('replay');
     expect(fresh({ E2E_CASSETTE: 'record', SUPABASE_URL: 'https://rpqkekcfvumypldbejhp.supabase.co' }).mode()).toBe('record');
   });
-  test('is FORCED off against the NIETE production database, whatever the env var says', () => {
-    const c = fresh({ E2E_CASSETTE: 'replay', SUPABASE_URL: 'https://ihzciabopbttygxxgrkm.supabase.co' });
-    expect(c.mode()).toBe('off');
+  test.each([
+    ['the NIETE production project', 'https://ihzciabopbttygxxgrkm.supabase.co', 'test'],
+    ['an address nobody listed', 'https://db.example.org', 'test'],
+    ['this computer, in a production process', 'http://127.0.0.1:8000', 'production'],
+  ])('is FORCED off against %s, whatever the env var says', (_label, SUPABASE_URL, NODE_ENV) => {
+    for (const E2E_CASSETTE of ['replay', 'record', 'replay-strict']) {
+      expect(fresh({ E2E_CASSETTE, SUPABASE_URL, NODE_ENV }).mode()).toBe('off');
+    }
+  });
+  test('a run\'s own local database, or no address at all, leaves it as set', () => {
+    expect(fresh({ E2E_CASSETTE: 'replay', SUPABASE_URL: 'http://127.0.0.1:54321', NODE_ENV: 'test' }).mode()).toBe('replay');
+    expect(fresh({ E2E_CASSETTE: 'record', NODE_ENV: 'test' }).mode()).toBe('record');
+    expect(fresh({ E2E_CASSETTE: 'record', SUPABASE_URL: '', NODE_ENV: 'test' }).mode()).toBe('record');
   });
   test('an unknown value is off', () => {
     expect(fresh({ E2E_CASSETTE: 'yes' }).mode()).toBe('off');

@@ -23,10 +23,10 @@ describe('the clip warm lever is the sweep tick\'s own call', () => {
   test('the lever makes the same two calls, in that order, per tick', () => {
     expect(lever).toMatch(/const on = await ClipWarm\.switchOn\(\);\s*\n\s*const out = on \? await ClipWarm\.daily\(\{ now \}\) : null;/);
   });
-  test('the lever stands in for the voice only, and refuses the production project', () => {
+  // Which databases it refuses: tests/e2e-mock/test-tools-refuse-real-databases.test.js runs it.
+  test('the lever stands in for the voice only', () => {
     expect(lever).toMatch(/require\.resolve\(P\('services\/tts'\)\)/);
     expect((lever.match(/require\.cache\[/g) || []).length).toBe(1);
-    expect(lever).toContain('ihzciabopbttygxxgrkm');
   });
 });
 

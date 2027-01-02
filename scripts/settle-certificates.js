@@ -14,9 +14,10 @@
  *   no exam on the level and every active unit done (Oxbridge).
  *
  *   node scripts/settle-certificates.js --target staging --env-file NIETE-Rumi/.env.stage            # dry run
- *   node scripts/settle-certificates.js --target prod --env-file <prod env> --apply [--out file.json]
+ *   node scripts/settle-certificates.js --target prod --confirm-host <host> --env-file <prod env> --apply [--out file.json]
  *
- *   --target sandbox|staging|prod   REQUIRED; SUPABASE_URL (and the service key) must be that project.
+ *   --target sandbox|staging|prod   REQUIRED; SUPABASE_URL (and the service key) must be that database's.
+ *   --confirm-host <host>           prod only: the host you mean, typed; it must be the one in SUPABASE_URL.
  *   --apply                         issue. Without it: count the candidates, write nothing.
  *   --only-users a,b                limit to these user ids.
  *
@@ -26,49 +27,28 @@
 const fs = require('fs');
 const path = require('path');
 const { assertProductionCertificateEnv } = require('./lib/certificate-issuing-env');
+const { targetDatabase, ENV_FILES } = require('./lib/target-database');
 
-const TARGET_REFS = {
-  sandbox: 'olvritwoqujtjvwfulbh',
-  staging: 'rpqkekcfvumypldbejhp',
-  prod: 'ihzciabopbttygxxgrkm',
-};
+const TARGETS = Object.keys(ENV_FILES);
 const PER_MODULE_SOURCE_BASE = 900;
 const PAGE = 1000;
 
 function parseArgs(argv) {
-  const out = { target: null, apply: false, envFile: null, out: null, onlyUsers: null };
+  const out = { target: null, confirmHost: null, apply: false, envFile: null, out: null, onlyUsers: null };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--apply') out.apply = true;
     else if (a === '--target') out.target = argv[++i];
+    else if (a === '--confirm-host') out.confirmHost = argv[++i];
     else if (a === '--env-file') out.envFile = argv[++i];
     else if (a === '--out') out.out = argv[++i];
     else if (a === '--only-users') out.onlyUsers = String(argv[++i] || '').split(',').map(x => x.trim()).filter(Boolean);
     else throw new Error(`unknown argument: ${a}`);
   }
-  if (!out.target || !Object.prototype.hasOwnProperty.call(TARGET_REFS, out.target)) {
-    throw new Error(`--target is required and must be one of: ${Object.keys(TARGET_REFS).join(', ')}`);
+  if (!TARGETS.includes(out.target)) {
+    throw new Error(`--target is required and must be one of: ${TARGETS.join(', ')}`);
   }
   return out;
-}
-
-function refOfUrl(url) {
-  const m = /^https:\/\/([a-z0-9]+)\.supabase\.(co|in)\b/i.exec(String(url || ''));
-  return m ? m[1] : null;
-}
-
-/** Abort unless SUPABASE_URL and the service key are the target's project. Runs before anything connects. */
-function assertTarget(target) {
-  const want = TARGET_REFS[target];
-  const got = refOfUrl(process.env.SUPABASE_URL);
-  if (got !== want) throw new Error(`REF MISMATCH: --target ${target} expects ${want}, SUPABASE_URL is ${got || '(unset)'}. Aborting.`);
-  const parts = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').split('.');
-  if (parts.length === 3) {
-    let ref = null;
-    try { ref = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')).ref || null; } catch (_) { /* not a JWT */ }
-    if (ref && ref !== want) throw new Error(`REF MISMATCH: the service key belongs to ${ref}, not ${want}. Aborting.`);
-  }
-  return got;
 }
 
 function loadEnvFile(file) {
@@ -171,19 +151,19 @@ function summarise(rows) {
 async function main(argv) {
   const args = parseArgs(argv);
   if (args.envFile) loadEnvFile(args.envFile);
-  const ref = assertTarget(args.target);
+  const host = targetDatabase(args.target, process.env, args.confirmHost);
   // It issues certificates: against production, a non-production NODE_ENV stamps every PDF
   // 'NOT A REAL CERTIFICATE' (bd-r2uzg1.16). Refused even on a dry run.
   assertProductionCertificateEnv({
     supabaseUrl: process.env.SUPABASE_URL, nodeEnv: process.env.NODE_ENV, script: 'settle-certificates.js',
   });
-  process.stderr.write(`[settle-certificates] target=${args.target} ref=${ref} mode=${args.apply ? 'APPLY' : 'dry-run'}\n`);
+  process.stderr.write(`[settle-certificates] target=${args.target} host=${host} mode=${args.apply ? 'APPLY' : 'dry-run'}\n`);
 
   const supabase = require('../bot/shared/config/supabase');
-  // The bot's config loads a .env of its own; it must not have moved us to another project.
-  assertTarget(args.target);
+  // The bot's config loads a .env of its own; it must not have moved us to another database.
+  targetDatabase(args.target, process.env, args.confirmHost);
   const candidates = await findCandidates(supabase, args.onlyUsers);
-  const report = { target: args.target, ref, at: new Date().toISOString(), candidates: summarise(candidates) };
+  const report = { target: args.target, host, at: new Date().toISOString(), candidates: summarise(candidates) };
 
   if (args.apply) {
     // The level list's own step, per teacher: the guard decides each level, in level order.
@@ -217,4 +197,4 @@ if (require.main === module) {
     .catch(e => { console.error(`[settle-certificates] ABORTED: ${e.message}`); process.exit(1); });
 }
 
-module.exports = { findCandidates, parseArgs, assertTarget };
+module.exports = { findCandidates, parseArgs };

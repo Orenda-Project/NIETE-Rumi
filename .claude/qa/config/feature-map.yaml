@@ -618,8 +618,10 @@ ignore:
   - bot/node_modules/**    # installed dependencies, never source
   # E2E-harness seams — inert in production, never change what a teacher sees:
   #   e2e-cassette.js records/replays vendor calls only when E2E_CASSETTE is set (off by default);
+  #   known-test-databases.js is the list that recorder and the test tools ask before they touch a database;
   #   build-info.js only feeds the running commit sha onto /health for the mock lane's sha check.
   - bot/shared/services/e2e-cassette.js
+  - bot/shared/config/known-test-databases.js
   - bot/shared/utils/build-info.js
   - bot/scripts/**         # one-off ops tools. A Flow republish DOES change what
                            # teachers see, but running it is a manual act, not an

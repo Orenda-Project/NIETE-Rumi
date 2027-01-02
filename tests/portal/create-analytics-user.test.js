@@ -9,7 +9,7 @@
  */
 
 const {
-  normalisePkPhone, assertProjectRef, appendUserId, planAccount, run, ANALYTICS_ACCOUNT_DEFAULTS,
+  normalisePkPhone, appendUserId, planAccount, run, ANALYTICS_ACCOUNT_DEFAULTS,
 } = require('../../scripts/create-analytics-user');
 
 describe('normalisePkPhone — the same canonical form portal login looks up', () => {
@@ -25,16 +25,6 @@ describe('normalisePkPhone — the same canonical form portal login looks up', (
 
   it.each([[''], [null], ['12345'], ['+1 415 555 0123'], ['92300123456789'], ['abc']])('refuses %s', (raw) => {
     expect(normalisePkPhone(raw)).toBeNull();
-  });
-});
-
-describe('assertProjectRef', () => {
-  it('returns the ref when it matches', () => {
-    expect(assertProjectRef('https://olvritwoqujtjvwfulbh.supabase.co', 'olvritwoqujtjvwfulbh')).toBe('olvritwoqujtjvwfulbh');
-  });
-  it('aborts on a different project or an unparseable URL', () => {
-    expect(() => assertProjectRef('https://ihzciabopbttygxxgrkm.supabase.co', 'olvritwoqujtjvwfulbh')).toThrow(/ABORT/);
-    expect(() => assertProjectRef('', 'olvritwoqujtjvwfulbh')).toThrow(/ABORT/);
   });
 });
 

@@ -11,11 +11,18 @@ describe('assertSandbox', () => {
     ['NIETE production in DATABASE_URL', { ...ok, DATABASE_URL: 'postgres://u@db.ihzciabopbttygxxgrkm.supabase.co/p' }],
     ['Rumi production', { ...ok, SUPABASE_URL: 'https://jlpenspfdcwxkopaidys.supabase.co' }],
     ['no SUPABASE_URL', { DATABASE_URL: ok.DATABASE_URL }],
+    ['an address nobody listed in SUPABASE_URL', { ...ok, SUPABASE_URL: 'https://db.example.org' }],
+    ['an address nobody listed in DATABASE_URL', { ...ok, DATABASE_URL: 'postgres://u@db.example.org/niete' }],
   ])('refuses %s', (_label, env) => {
     expect(() => assertSandbox(env, ['--yes-write'])).toThrow(/refus/i);
   });
   test('refuses without --yes-write', () => {
     expect(() => assertSandbox(ok, [])).toThrow(/--yes-write/);
+  });
+  test('accepts a run\'s own local database, with or without a DATABASE_URL', () => {
+    const local = { SUPABASE_URL: 'http://127.0.0.1:54321' };
+    expect(assertSandbox({ ...local, DATABASE_URL: '' }, ['--yes-write'])).toEqual({ ref: 'http://127.0.0.1:54321' });
+    expect(() => assertSandbox({ ...local, DATABASE_URL: 'postgresql://e2e@127.0.0.1:54329/run_1' }, ['--yes-write'])).not.toThrow();
   });
   test('accepts sandbox with --yes-write and names the project', () => {
     expect(assertSandbox(ok, ['--yes-write'])).toEqual({ ref: 'olvritwoqujtjvwfulbh' });

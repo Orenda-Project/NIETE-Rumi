@@ -10,14 +10,14 @@
  *
  * The FICO report is a PNG (hero-report.service → htmlToImage), so a driver cannot read its words the way it reads
  * a PDF. This runs the SAME renderer on the SAME session and analysis, with the image step replaced by "hand back
- * the HTML", then strips the tags. Mock lane only; refuses the production project.
+ * the HTML", then strips the tags. Mock lane only; runs only on a test database (shared/config/known-test-databases.js).
  */
 const path = require('path');
 const fs = require('fs');
 const root = process.cwd();
 const envFile = fs.existsSync(path.join(root, '.env')) ? path.join(root, '.env') : path.join(root, 'bot', '.env');
 require(path.join(root, 'bot', 'node_modules', 'dotenv')).config({ path: envFile });
-if (String(process.env.SUPABASE_URL || '').includes('ihzciabopbttygxxgrkm')) { console.error('hero-text: refusing the NIETE production project'); process.exit(3); }
+require('../../shared/config/known-test-databases').stopUnlessTestDatabase('hero-text');
 const sessionId = process.argv[2];
 const outFile = process.argv[3] || null;
 const withStrip = process.argv[4] === '--with-strip';

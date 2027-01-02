@@ -21,7 +21,9 @@ const argv = process.argv.slice(2);
 const arg = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
 const all = (k) => argv.reduce((a, x, i) => (x === k ? a.concat(argv[i + 1]) : a), []);
 require(path.join(root, 'bot', 'node_modules', 'dotenv')).config({ path: path.join(root, '.env') });
-if (String(process.env.SUPABASE_URL || '').includes('ihzciabopbttygxxgrkm')) { console.log(JSON.stringify({ ok: false, err: 'refusing the production project' })); process.exit(3); }
+// only on a test database: this computer, sandbox, staging
+const { testDatabase, REFUSAL } = require(path.join(__dirname, '..', '..', '..', 'bot', 'shared', 'config', 'known-test-databases'));
+if (!testDatabase(process.env.SUPABASE_URL)) { console.log(JSON.stringify({ ok: false, err: REFUSAL })); process.exit(3); }
 const P = (rel) => path.join(root, 'bot', 'shared', rel);
 
 // the voice stand-in, in the module cache before anything loads tts

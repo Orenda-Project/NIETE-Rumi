@@ -68,12 +68,8 @@ describe('load-analytics-lists — the FDE school list', () => {
   });
 });
 
-describe('load-analytics-lists — the target guard', () => {
-  it('asserts the project ref before any client exists', () => {
-    expect(() => L.assertProjectRef('https://olvritwoqujtjvwfulbh.supabase.co', 'ihzciabopbttygxxgrkm')).toThrow(/ABORT/);
-    expect(L.assertProjectRef('https://olvritwoqujtjvwfulbh.supabase.co', 'olvritwoqujtjvwfulbh')).toBe('olvritwoqujtjvwfulbh');
-  });
-
+// Which database it may touch: tests/scripts/operator-scripts-target.test.js.
+describe('load-analytics-lists — writing', () => {
   it('dry run by default; --commit writes', () => {
     expect(L.parseArgs(['--env', 'sandbox']).commit).toBe(false);
     expect(L.parseArgs(['--env', 'sandbox', '--commit']).commit).toBe(true);

@@ -77,7 +77,7 @@ class ProdGate(unittest.TestCase):
         script = os.path.join(os.path.dirname(__file__), "..", "mark-test-users.py")
         with tempfile.TemporaryDirectory() as d:
             r = subprocess.run([sys.executable, script, "--target", "prod", "--commit",
-                                "--confirm-ref", "ihzciabopbttygxxgrkm", "--env-file", os.path.join(d, "missing.env"),
+                                "--confirm-host", "db.example.invalid", "--env-file", os.path.join(d, "missing.env"),
                                 "--out", d], capture_output=True, text=True,
                                env={**os.environ, "MARK_PROD_GO": "yes"})
         self.assertNotEqual(r.returncode, 0)

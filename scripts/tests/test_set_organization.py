@@ -218,7 +218,7 @@ class WritePath(unittest.TestCase):
         import subprocess, tempfile
         with tempfile.TemporaryDirectory() as d:
             r = subprocess.run([sys.executable, self.SCRIPT, "--target", "prod", "--commit",
-                                "--confirm-ref", "ihzciabopbttygxxgrkm", "--env-file", os.path.join(d, "missing.env"),
+                                "--confirm-host", "db.example.invalid", "--env-file", os.path.join(d, "missing.env"),
                                 "--out", d], capture_output=True, text=True,
                                env={**os.environ, "SET_ORG_PROD_GO": "yes"})
         self.assertNotEqual(r.returncode, 0)

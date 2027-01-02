@@ -63,7 +63,7 @@ async function flip(ctx, want) {   // inside a withSwitches: change some keys ag
 const pktDay = (t = Date.now()) => new Date(t + 5 * 3600e3).toISOString().slice(0, 10);
 const termOf = (now = Date.now()) => { const d = new Date(now + 5 * 3600e3); const m = d.getUTCMonth() + 1; const y = m >= 4 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; return y + '-' + String((y + 1) % 100).padStart(2, '0') + (m >= 4 && m <= 9 ? 'a' : 'b'); };
 // The bot's own calendar (nudges/pkt-time isSchoolDay): the previous school day, as web-quiz-evening-round does it.
-function pktTime(ctx) { return require(path.join(ctx.runDir, 'src', 'bot', 'shared', 'services', 'nudges', 'pkt-time.js')); }
+function pktTime(ctx) { return require(path.join(ctx.runDir, 'src', 'bot', 'shared', 'services', 'nudges', 'pkt-time')); }
 function previousSchoolDay(ctx, day) {
   const P = pktTime(ctx);
   let t = Date.parse(day + 'T00:00:00Z');
@@ -235,7 +235,7 @@ async function startRound(page, ctx, round, kidId, dev, extra) {
   return api(page, ctx, 'POST', '/api/wq/session', { code: round.code, chip: T.chipId(round.scId, kidId), device_ref: dev, ...(extra || {}) });
 }
 
-module.exports = { runs, modes, makeClass, makeRound, afternoonQuiz, sitting, withSwitches, ROUND, LINK, HOME, pktDay };
+module.exports = { runs, modes, makeClass, makeRound, afternoonQuiz, sitting, withSwitches, botRun, ROUND, LINK, HOME, pktDay };
 
 // ═════════════════════════════════════════════ "Whose turn?" badges ═════════════════════════════════════════════
 
@@ -1064,11 +1064,12 @@ on('WQ278', 'off', async (page, ctx) => withSwitches(ctx, { ...ROUND, web_quiz_h
 
 // Run a piece of the bot in its own process, from this run's bot tree with the run's own env (its database, its Redis),
 // exactly as bot/scripts/e2e/quiz-job.js does: `body` is the async body of a function given (R = the evening round
-// module, now); what it returns comes back as JSON.
+// module, now); what it returns comes back as JSON. Only on a test database.
+const TEST_DATABASES = path.resolve(__dirname, '../../../../../bot/shared/config/known-test-databases');
 function botRun(ctx, body) {
   const src = path.join(ctx.runDir, 'src');
   const js = "require(require('path').join(process.cwd(), 'bot', 'node_modules', 'dotenv')).config({ path: require('path').join(process.cwd(), '.env') });"
-    + "if (String(process.env.SUPABASE_URL || '').includes('ihzciabopbttygxxgrkm')) process.exit(3);"
+    + `if (!require(${JSON.stringify(TEST_DATABASES)}).testDatabase(process.env.SUPABASE_URL)) process.exit(3);`
     + "const R = require(require('path').join(process.cwd(), 'bot', 'shared', 'services', 'quiz', 'web-quiz-evening-round'));"
     + 'const say = (o) => process.stdout.write("\\n@@" + JSON.stringify(o) + "@@\\n", () => process.exit(0));'
     + '(async () => { ' + body + ' })().then(say, (e) => say({ error: String(e && e.message || e) }));';
