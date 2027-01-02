@@ -1,0 +1,2 @@
+{"ts":"2027-01-02T14:46:30Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"afffca33cbf6","branch":"bd-aye7st.6-sandbox","user":"Amena Ahmed"}
+{"ts":"2027-01-02T14:46:39Z","hook":"post-commit","event":"armed","switch":"","detail":"features=portal-smoke spec_sync=true","sha":"afffca33cbf6","branch":"bd-aye7st.6-sandbox","user":"Amena Ahmed"}
