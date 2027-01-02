@@ -1504,12 +1504,14 @@ Feature: Web child quiz page on the portal
 
   # bd-764qsf (queue #629): the voice dropped brackets ("2 × (8 + 3)" heard as "2 times 8 plus 3"), read 3x as
   # "3 times", |−8| as "negative eight" and 3³ as "three thirds". Checked on the clips only, never played aloud.
+  # UPDATED 2027-01-02 (bd-ehz254.67): an interval with π in square brackets was left out of its clip.
   @WQ294
   Scenario: Maths brackets, algebra, absolute value and powers are read the way a teacher says them
     Given a maths question such as "Perimeter = 2 × (8 + 3)", "Solve 3x − 9 = 18", "|−8|" or "7² × 3³"
     When its read-aloud clip is recorded
     Then the voice is given "2 times open bracket 8 + 3 close bracket", "three X minus 9", "the absolute value of minus 8" and "7 squared times 3 cubed"
     And in an Urdu quiz the brackets and powers are «بریکٹ شروع … بریکٹ ختم», «مربع», «مکعب» and 6x is given as "6 x"
+    And an interval such as "[0, π]" or "[-π/2, π/2]" is given to the voice as "(0, π)" and "(negative π/2, π/2)", never left out
     And the page still shows the question exactly as written
     But a line with no such maths keeps its clip, and a unit (36 m², 125 cm³), a range (30-39), a set {cat, dog} or "2s" is read as before
 

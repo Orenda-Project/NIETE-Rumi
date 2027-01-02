@@ -96,3 +96,41 @@ describe('Urdu: the words come from the catalog; 6x is spaced', () => {
       .forEach((k) => { expect(UX_STRINGS[k].en).toBeTruthy(); expect(UX_STRINGS[k].ur).toBeTruthy(); });
   });
 });
+
+// bd-ehz254.67: the step before the voice removes any "[…]" that is not a voice direction, so an interval was not said
+// at all ("The range is [0, π]" → "The range is"). Prod 24 Dec 2026: 8 clips of one trigonometry quiz.
+// It becomes a round bracket, as "[0, 5]" already did, and the sign before π is a word.
+describe('an interval with a Greek letter or ∞ is said', () => {
+  const { prepareForSoniox } = require('../../../shared/services/tts/text/soniox-text');
+  test.each([
+    ['The range of arccos x is [0, π].', 'The range of arccos x is (0, π).'],
+    ['[-(π)/2, (π)/2]', '(negative (π)/2, (π)/2)'],
+    ['[−π, π]', '(negative π, π)'],
+    ['[0, 2π] or [0, π]', '(0, 2π) or (0, π)'],
+    ['[-2π, ∞]', '(negative 2π, ∞)'],
+    ['x is in [-3, 5]', 'x is in (−3, 5)'],
+  ])('%s', (text, said) => {
+    expect(say(text)).toBe(said);
+    const ready = prepareForSoniox(said, 'en');
+    expect(ready.dropped).toEqual([]);
+    expect(ready.text).toMatch(/[π∞\d]/);
+  });
+
+  test('in Urdu too', () => {
+    const said = say('حد [0, π] ہے', 'ur');
+    expect(said).toBe('حد (0, π) ہے');
+    expect(prepareForSoniox(said, 'ur').dropped).toEqual([]);
+  });
+
+  test('a minus between two terms is still "minus"', () => {
+    expect(say('2π − π = π')).toBe('2π minus π = π');
+    expect(say('cos(π − θ)')).toContain('minus');
+    expect(say('cos(π − θ)')).not.toContain('negative');
+  });
+
+  test('a voice direction, a round-bracket point and words in square brackets stay as they are', () => {
+    expect(say('[warmly] Well done')).toBe('[warmly] Well done');
+    expect(say('The point (2, 3)')).toBe('The point (2, 3)');
+    expect(say('Read the word [cat]')).toBe('Read the word [cat]');
+  });
+});
