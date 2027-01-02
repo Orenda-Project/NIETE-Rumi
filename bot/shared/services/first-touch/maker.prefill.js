@@ -38,7 +38,7 @@ const SUBJECTS = new Map(Object.entries({
 }));
 
 const ROW_LIMIT = 1000; // PostgREST's default max rows; the newest are read first
-const IN_CHUNK = 300;   // ids per .in() list (the response-header cap is ~390 UUIDs)
+const IN_CHUNK = 150;   // 150 ids a list: the proxy before the REST API refuses a request line over 8 KB, ~39 bytes an id (bd-ehz254.66)
 
 /** A raw grade → 'grade_1'..'grade_5', BAND (a band-graded value: vetoes any pre-fill), or null (not a chip). Pure. */
 function normaliseGrade(raw) {
