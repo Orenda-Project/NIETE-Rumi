@@ -20,6 +20,7 @@
 const { logToFile } = require('../../utils/logger');
 const { isOffered } = require('../../config/languages');
 
+const IN_CHUNK = 150; // 150 ids a list: the proxy before the REST API refuses a request line over 8 KB, ~39 bytes an id (bd-ehz254.66)
 const REPORT_BUDGET_MS = 4000;
 const SIDE_BUDGET_MS = 2500;
 const LESSON_ROWS = 30;
@@ -132,8 +133,8 @@ async function playedOwn(uid, deps, { light = false } = {}) {
   if (!rows.length) return out;
   const mine = new Map(); // quizId → the story's book id or null
   const ids = rows.map((q) => q.id);
-  for (let i = 0; i < ids.length; i += 300) { // under PostgREST's .in() header cap
-    const { data: made, error } = await dep(deps, 'supabase').from('quizzes').select('id, story_book:meta->story->>book_id').in('id', ids.slice(i, i + 300)).eq('teacher_id', uid);
+  for (let i = 0; i < ids.length; i += IN_CHUNK) { // under PostgREST's .in() header cap
+    const { data: made, error } = await dep(deps, 'supabase').from('quizzes').select('id, story_book:meta->story->>book_id').in('id', ids.slice(i, i + IN_CHUNK)).eq('teacher_id', uid);
     if (error) throw new Error(error.message);
     (made || []).forEach((q) => mine.set(q.id, q.story_book ? String(q.story_book) : null));
   }
@@ -192,8 +193,8 @@ async function sendableOwn(uid, quizIds, deps, now = Date.now()) {
   const supabase = dep(deps, 'supabase');
   const ids = [...new Set((quizIds || []).filter(Boolean))];
   const codeOf = new Map();
-  for (let i = 0; i < ids.length; i += 300) { // under PostgREST's .in() header cap
-    const { data, error } = await supabase.from('quizzes').select('id, status, meta').in('id', ids.slice(i, i + 300)).eq('teacher_id', uid);
+  for (let i = 0; i < ids.length; i += IN_CHUNK) { // under PostgREST's .in() header cap
+    const { data, error } = await supabase.from('quizzes').select('id, status, meta').in('id', ids.slice(i, i + IN_CHUNK)).eq('teacher_id', uid);
     if (error) throw new Error(error.message);
     (data || []).forEach((q) => {
       const m = q.meta || {};
@@ -202,8 +203,8 @@ async function sendableOwn(uid, quizIds, deps, now = Date.now()) {
   }
   const live = new Set();
   const codeIds = [...new Set(codeOf.values())];
-  for (let i = 0; i < codeIds.length; i += 300) {
-    const { data, error } = await supabase.from('quiz_share_codes').select('id, active, expires_at, teacher_user_id').in('id', codeIds.slice(i, i + 300));
+  for (let i = 0; i < codeIds.length; i += IN_CHUNK) {
+    const { data, error } = await supabase.from('quiz_share_codes').select('id, active, expires_at, teacher_user_id').in('id', codeIds.slice(i, i + IN_CHUNK));
     if (error) throw new Error(error.message);
     (data || []).forEach((c) => {
       if (c.teacher_user_id === uid && c.active !== false && !(c.expires_at && new Date(c.expires_at).getTime() <= now)) live.add(c.id);
@@ -230,8 +231,8 @@ async function sendableRows(uid, deps, now = Date.now()) {
     .filter((q) => Send.storedCodeOf(q));
   const codeIds = [...new Set(quizzes.map((q) => q.meta.share_code_id))];
   const reads = [];
-  for (let i = 0; i < codeIds.length; i += 300) { // under PostgREST's .in() header cap; the chunks go together
-    reads.push(supabase.from('quiz_share_codes').select('id, active, expires_at, teacher_user_id').in('id', codeIds.slice(i, i + 300))
+  for (let i = 0; i < codeIds.length; i += IN_CHUNK) { // under PostgREST's .in() header cap; the chunks go together
+    reads.push(supabase.from('quiz_share_codes').select('id, active, expires_at, teacher_user_id').in('id', codeIds.slice(i, i + IN_CHUNK))
       .then(({ data: rows, error: e }) => { if (e) throw new Error(e.message); return rows || []; }));
   }
   const codes = new Map((await Promise.all(reads)).flat().map((c) => [c.id, c]));
