@@ -5,3 +5,5 @@
 {"ts":"2026-12-16T08:15:53Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=ci-copy engine=2.14.0","sha":"2aa775c062c1","branch":"main","user":"tariqtaleemabad"}
 {"ts":"2026-12-17T08:00:43Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.14.0","sha":"2aa775c062c1","branch":"main","user":"tariqtaleemabad"}
 {"ts":"2026-12-18T07:12:29Z","hook":"e2e-doctor","event":"doctor","switch":"","detail":"verdict=run fail=- warn=engine-current,ci-copy engine=2.14.0","sha":"2aa775c062c1","branch":"main","user":"tariqtaleemabad"}
+{"ts":"2027-01-02T15:55:33Z","hook":"e2e-autorun","event":"armed","switch":"","detail":"trigger=commit features= spec_sync=true","sha":"2aa775c062c1","branch":"main","user":"tariqtaleemabad"}
+{"ts":"2027-01-02T15:55:49Z","hook":"e2e-autorun","event":"cleared-undeclared","switch":"","detail":"e32b7ea3-1672-4e58-9793-14ab66006d17","sha":"2aa775c062c1","branch":"main","user":"tariqtaleemabad"}
