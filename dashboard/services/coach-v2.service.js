@@ -836,19 +836,22 @@ function historyRow(r, leaderUserId) {
  * key of the report image the teacher received (the route signs both). Null
  * unless the observation's teacher is in this coach's patch, the same guard as
  * getCoachTeacher. Before bd-o15qnr.19 only sent reports were served.
+ * For a principal (`role`) it must also be one they made.
  */
 async function getCoachObservation(query, leaderUserId, sessionId, opts = {}) {
   const today = opts.today || karachiToday();
   const res = await query(SQL.OBSERVATION_BY_ID, [sessionId]);
   const row = (res.rows || [])[0];
   if (!row || !row.user_id) return null;
+  const self = !!row.observer_user_id && row.observer_user_id === leaderUserId;
+  // A principal's list (getCoachReports) holds the observations they made, so the page of one does too.
+  if (opts.role === 'principal' && !self) return null;
   const step = stepOf(row);
 
   const teachers = await loadTeachers(query, leaderUserId, today, opts.role || 'coach');
   const teacher = teachers.find((t) => t.rumiUserId && t.rumiUserId === row.user_id);
   if (!teacher) return null;
 
-  const self = !!row.observer_user_id && row.observer_user_id === leaderUserId;
   let observerName = null;
   if (row.observer_user_id) {
     const n = await query(SQL.USER_NAME, [row.observer_user_id]);
