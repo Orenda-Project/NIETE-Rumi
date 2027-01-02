@@ -720,7 +720,7 @@ EXTRA['coach-portal'].append(('../flows/coach-principals.cjs', []))
 EXTRA['teacher-coaching'] = [('../flows/teacher-coaching-kept.cjs', [])]
 
 # bd-4joiqz LDR08 (bd-q8wt5e.6.5): the leader family on the Lesson Plans pages, a principal then a coach, each page healthy.
-EXTRA['portal-smoke'] = ('../flows/portal-smoke-leader-lessons.cjs', [
+EXTRA['portal-smoke'] = [('../flows/portal-smoke-leader-lessons.cjs', [
     "  # bd-4joiqz — the leader family on the Lesson Plans pages. Written by hand; driven by",
     "  # .claude/qa/web/flows/portal-smoke-leader-lessons.cjs (bd-q8wt5e.6.5).",
     "  @LDR08 @draft",
@@ -738,7 +738,9 @@ EXTRA['portal-smoke'] = ('../flows/portal-smoke-leader-lessons.cjs', [
     "    When they open /portal/teacher/lessons/new",
     "    Then it opens healthy",
     "",
-])
+])]
+# bd-ehz254.70, bd-aye7st.6 PS06 (the page icon is inside the page). Gherkin by hand in the spec.
+EXTRA['portal-smoke'].append(('../flows/portal-smoke-page-icon.cjs', []))
 
 # teacher-assessment TA03–TA17 and TA23–TA29 (bd-q8wt5e.6.5): hand-written flows. Their Gherkin, and TA18–TA22's driver code,
 # are still hand-written in the spec and the driver and are NOT reproduced here (bd-q8wt5e.22): never re-run this generator

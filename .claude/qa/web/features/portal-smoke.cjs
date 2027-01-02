@@ -13,5 +13,6 @@ const scenarios = [
   pagesScenario("PS05", "Signed out: login, password reset, privacy and delete-account open healthy", null, null, [{ path: "/portal/login", heading: /\S/ }, { path: "/portal/reset-password", heading: /\S/ }, { path: "/portal/privacy", heading: /\S/ }, { path: "/portal/delete-account", heading: /\S/ }]),
 ];
 scenarios.push(...require("../flows/portal-smoke-leader-lessons.cjs"));
+scenarios.push(...require("../flows/portal-smoke-page-icon.cjs"));
 
 module.exports = { feature: "portal-smoke", spec: 'tests/features/web/portal-smoke.feature', scenarios };
