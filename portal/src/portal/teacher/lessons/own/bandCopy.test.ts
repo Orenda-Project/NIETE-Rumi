@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { OWN_COPY } from './copy';
+import { OWN_COPY, OWN_COPY_UR } from './copy';
 import { bandWords } from './bandCopy';
 
 /** bd-snkn32.19 — the same codes, named for the band: one place decides every band label. */
@@ -29,5 +29,10 @@ describe('bandWords', () => {
     expect(w.way('exam_fde')).toBe('Exam practice (FDE)');
     expect(w.purpose('new')).toBe('Teach new');
     expect(w.way('worked')).toBe('Worked examples');
+  });
+  it('names the computer lab in both languages (bd-zrdvmi.135)', () => {
+    const w = bandWords(C, 6);
+    expect(w.resource('computers')).toBe('Computers (computer lab)');
+    expect(OWN_COPY_UR.resourceNames612.computers).toMatch(/کمپیوٹر/);
   });
 });
