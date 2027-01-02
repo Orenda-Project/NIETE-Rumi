@@ -2008,6 +2008,12 @@ function schedulePeriodicChecks({ worker: w = null } = {}) {
     logToFile('Error scheduling the TDE tick job (non-fatal)', { error: error && error.message }, 'error');
   }
   try {
+    // Recordings, photos, lesson text and chats older than seven days, at night; a no-op until app_settings seven_day_cleanup is set.
+    require('./seven-day-cleanup-schedule').scheduleSevenDayCleanup({ worker: w, hasMainQueue: SQSCoachingWorker._enabledQueues().has('main') });
+  } catch (error) {
+    logToFile('Error scheduling the seven-day clean-up (non-fatal)', { error: error && error.message }, 'error');
+  }
+  try {
     // The daily web quiz voice alarm (share of sittings that lost a clip) on the ops stream; a no-op until its env is set.
     require('./web-quiz-voice-watch-schedule').scheduleWebQuizVoiceWatch({ worker: w, hasMainQueue: SQSCoachingWorker._enabledQueues().has('main') });
   } catch (error) {

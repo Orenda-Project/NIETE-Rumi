@@ -1622,3 +1622,19 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # app_settings lesson_text_names_out, off until somebody switches it on; the coach's talk and a lesson transcribed again
     # go through the same step. Each child keeps one number, so the scoring still sees how many children were called on.
     # Which words are names: tests/coaching/lesson-names/hide.test.js.
+
+  @e2e @P1 @COA154
+  Scenario: A week after my report the recording and my words are gone, and the scores stay
+    Given the NIETE bot chat is open
+    And the seven-day clean-up is switched on
+    And I have sent a classroom recording and received my report
+    When eight days have passed and the clean-up has run
+    Then my recording, the report picture and the text of my lesson are deleted
+    And what I wrote in the chat is gone too
+    And my scores and the advice are still there
+    When I upload the same recording again and confirm it
+    Then the bot says it has heard this recording before and that its report picture isn't kept any more
+    And no report picture is sent and no new analysis starts
+    # The clean-up is off unless the setting seven_day_cleanup says otherwise. The driver runs the real night job
+    # (bot/shared/services/seven-day-cleanup) eight days ahead on the run's own database and file store, never on a
+    # shared one. What it deletes and what it must leave alone: tests/seven-day-cleanup/.

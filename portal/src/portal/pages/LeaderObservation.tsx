@@ -116,7 +116,7 @@ export const FeedbackCard = ({ fb }: { fb: CoachFeedback }) => (
                 <span className="flex flex-col gap-0.5">
                   {/* Queue #230: a rubric-key win by its name (this page is English), never the key itself. */}
                   <span className="text-[15px] font-bold" dir="auto">{w.name?.en || w.behaviour}</span>
-                  <span className="text-[14px] italic text-[#5b6170]" dir="auto">“{w.evidence}”</span>
+                  {w.evidence ? <span className="text-[14px] italic text-[#5b6170]" dir="auto">“{w.evidence}”</span> : null}
                 </span>
               </div>
             ))}

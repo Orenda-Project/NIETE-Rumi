@@ -9,6 +9,7 @@
  *   node bot/scripts/e2e/sweep.js quiz-offer-prepare  build today's lp_quiz_offer cohort (needs LP_QUIZ_OFFER_ENABLED)
  *   node bot/scripts/e2e/sweep.js bind-expiry         the daily family-phone binding expiry (E2E_SWEEP_NOW = its clock)
  *   node bot/scripts/e2e/sweep.js backward-join       the join queue's automatic join (dry run; E2E_JOIN_APPLY=1 writes)
+ *   node bot/scripts/e2e/sweep.js seven-day-cleanup   one night of the seven-day clean-up (E2E_SWEEP_NOW = its clock); local stores only
  *
  * The worker runs these on intervals a scenario cannot wait for (5–30 min, first tick 90 s after boot).
  * Same modules, same DB, same Redis, same mock Graph API — only the trigger is ours. Env overrides go
@@ -26,7 +27,7 @@ if (String(process.env.SUPABASE_URL || '').includes('ihzciabopbttygxxgrkm')) {
   console.error('sweep: refusing to touch the NIETE production project');
   process.exit(3);
 }
-if (!name) { console.error('usage: sweep.js teacher-nudges|resume|stale|quiz-offer-prepare|bind-expiry|backward-join [KEY=VAL ...]'); process.exit(2); }
+if (!name) { console.error('usage: sweep.js teacher-nudges|resume|stale|quiz-offer-prepare|bind-expiry|backward-join|seven-day-cleanup [KEY=VAL ...]'); process.exit(2); }
 const svc = (p) => require(path.join(root, 'bot', 'shared', 'services', p));
 // E2E_SWEEP_NOW=<ISO>: the clock the sweep runs on — rows booked a few minutes ahead are due for THIS sweep only
 const NOW = process.env.E2E_SWEEP_NOW ? new Date(process.env.E2E_SWEEP_NOW) : new Date();
@@ -52,6 +53,11 @@ const NOW = process.env.E2E_SWEEP_NOW ? new Date(process.env.E2E_SWEEP_NOW) : ne
   } else if (name === 'backward-join') {
     // the automatic (strict backward) join over every chat child; E2E_JOIN_APPLY=1 writes, else a dry run (labels + counts)
     result = await svc('quiz/web-quiz-join-queue').runBackwardJoin({ dryRun: process.env.E2E_JOIN_APPLY !== '1' });
+  } else if (name === 'seven-day-cleanup') {
+    // It deletes recordings and words for good, so only from this machine's own database and file store.
+    const local = (v) => /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(String(process.env[v] || ''));
+    if (!local('SUPABASE_URL') || !local('R2_ENDPOINT')) { console.error('sweep: the clean-up runs only on a local database and file store'); process.exit(3); }
+    result = await svc('seven-day-cleanup').run({ now: NOW.getTime() });
   } else { console.error('sweep: unknown sweep ' + name); process.exit(2); }
   console.log(JSON.stringify({ ok: true, sweep: name, result }));
   process.exit(0);

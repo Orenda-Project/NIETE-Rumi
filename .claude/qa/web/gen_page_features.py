@@ -751,7 +751,7 @@ EXTRA['teacher-assessment'] = [(f'../flows/teacher-assessment-{n}.cjs', []) for 
 EXTRA['teacher-lessons'] = [('../flows/teacher-lessons-fln.cjs', []), ('../flows/teacher-lessons-leaders.cjs', []),
                             ('../flows/teacher-lessons-own.cjs', []), ('../flows/teacher-lessons-viewer.cjs', []),
                             ('../flows/teacher-lessons-app-survey.cjs', [])]
-EXTRA['leader-portal'] = [('../flows/leader-assess.cjs', [])]
+EXTRA['leader-portal'] = [('../flows/leader-assess.cjs', []), ('../flows/leader-observation-quotes.cjs', [])]
 
 ROLE_TXT = {'teacher': 'demo teacher 0300' '0000911', 'coach': 'demo coach 0300' '0000901', 'principal': 'demo principal 0300' '0000902'}
 MODE_TXT = {'classic': 'the teacher app v2 and the coach app v2 are off', 'teacherV2': 'the teacher app v2 is on and the coach app v2 is off',

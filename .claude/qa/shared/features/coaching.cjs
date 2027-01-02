@@ -716,7 +716,7 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   // ── bd-kbo9h0.31.22: the photo step, the sweeps, the report job run twice, the first-use film, the survey and the
   //    commitment card — each judged on what the mock Graph API saw (reactions, typing, button ids, refused sends):
   //    niete_coaching_signals.cjs. Literal ids below, so the coverage gate sees every one.
-  const SIG_IDS = ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76'];
+  const SIG_IDS = ['COA22', 'COA63', 'COA64', 'COA65', 'COA68', 'COA69', 'COA70', 'COA71', 'COA72', 'COA73', 'COA74', 'COA75', 'COA76', 'COA154'];
   let sig = new Map(); let sigErr = null;
   if (DEEP && want(SIG_IDS)) {
     try { sig = await require('../niete_coaching_signals.cjs').run({ api, sleep, want }); }
@@ -744,6 +744,7 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   SIG('COA74', 'After I paste my lesson plan as text, "typing…" shows until Step 2/5 arrives');
   SIG('COA75', 'After my "Not accurate" reason, my next message is not taken as another reason');
   SIG('COA76', 'Each commitment-card answer gets its own reaction');
+  SIG('COA154', 'A week after my report the recording and my words are gone, and the scores stay');
 
   // bd-x74wv (2026-10-05) — not drivable on any lane; replace BLOCKED with V(...) only if one can race two senders.
   rec('COA77', 'Two teachers\' voice notes arriving in the same moment are each heard from their own voice', 'BLOCKED',
