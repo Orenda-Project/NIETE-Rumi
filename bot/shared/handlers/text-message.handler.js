@@ -45,6 +45,7 @@ const ChildFlowToken = require('../services/quiz/child-flow-token'); // bd-2475 
 // process.env read (pre-existing NIETE code, untouched by this port).
 const { STUDENT_VIDEOS_FLOW_ID } = require('../utils/constants');
 const { logToFile, logError } = require('../utils/logger');
+const LogPrivacy = require('../utils/log-privacy');
 const { isRegistered, needsRegistrationForm, needsSchoolForFeature } = require('../utils/registration-status');
 const { isRegistrationIntent } = require('../utils/registration-intent');
 const { isGreetingOnly } = require('../utils/greeting');
@@ -381,7 +382,7 @@ function holdTypingWhileReasonPending(user) {
 }
 
 async function routeTextMessage(message, from, messageBody, user = null, turn = {}) {
-  logToFile(`Processing TEXT message: ${messageBody}`);
+  logToFile(`Processing TEXT message: ${LogPrivacy.said(messageBody)}`);
 
   // bd-5ls6qy.7 — "Menu/" (a command typed back as RTL text displayed it), "/ menu", or a copied
   // isolated command is the command. Rewritten once, here, so every door below sees `/menu`.

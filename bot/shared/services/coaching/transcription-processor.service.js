@@ -302,7 +302,7 @@ class TranscriptionProcessorService {
       logToFile('Audio uploaded to R2', { coachingSessionId, r2Url });
 
       // Transcribe with diarization
-      const transcriptionResult = await this.transcribeWithDiarization(tempAudioPath);
+      let transcriptionResult = await this.transcribeWithDiarization(tempAudioPath);
 
       logToFile('Transcription completed', {
         coachingSessionId,
@@ -437,6 +437,9 @@ class TranscriptionProcessorService {
           });
         }
       }
+
+      // From here on the text is the one we keep: without names when app_settings `lesson_text_names_out` says so.
+      transcriptionResult = await require('./lesson-names/service').namesOut(transcriptionResult, session, 'lesson');
 
       // Update database with transcription data and tokens for enhanced viewer
       const updateData = {

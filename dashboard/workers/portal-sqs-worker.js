@@ -10,6 +10,7 @@
  *
  */
 
+require('../../bot/shared/utils/log-privacy').coverConsole(); // LOG_PRIVACY
 const http = require('http');
 const PortalSQSService = require('../services/queue/portal-sqs.service');
 

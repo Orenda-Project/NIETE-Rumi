@@ -36,6 +36,10 @@ const REQUEST_TIMEOUT_MS = 10_000;
 
 let buffer = [];
 let flushTimer = null;
+let clean = (entry) => entry;
+
+/** LOG_PRIVACY: what every event passes before it is queued. Set once by index.js, so this file still needs nothing but Node. */
+function cleanWith(fn) { clean = fn; }
 
 /** Read config at call time, not at require time, so tests can set env freely. */
 function config() {
@@ -69,14 +73,15 @@ function logEvent(event, data = {}) {
   if (!enabled()) return;
   try {
     const { service, region, env } = config();
-    buffer.push({
+    const entry = {
       _time: new Date().toISOString(),
       event,
       service,
       ...(region ? { region } : {}),
       ...(env ? { env } : {}),
       ...data,
-    });
+    };
+    buffer.push(clean(entry));
     if (buffer.length >= BATCH_SIZE) flush();
     else ensureTimer();
   } catch {
@@ -134,4 +139,4 @@ process.on('beforeExit', flush);
 process.on('SIGTERM', flush);
 process.on('SIGINT', flush);
 
-module.exports = { logEvent, flush, isEnabled: enabled };
+module.exports = { logEvent, flush, cleanWith, isEnabled: enabled };

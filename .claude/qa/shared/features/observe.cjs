@@ -214,6 +214,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
     OBS104: 'Changing the lesson plan links nothing and returns to the lesson-plan list',
     OBS71: 'The observed teacher gets the clip after the report the coach sent',
     OBS72: 'No clip when the report went only as an invite or to the review number',
+    OBS173: 'A child named in my talk with the teacher is not named in the text that is kept',
   };
   const rr = (id, cond, ev, ms = 0) => R(id, NAMES[id], V(cond, ev), ms);
   const rb = (id, reason, ev) => R(id, NAMES[id], ['BLOCKED', { reason, ...(ev || {}) }], 0);
@@ -1442,6 +1443,8 @@ exports.run = async ({ api, rec, want = () => true }) => {
     ids: [slId('OBS159'), slId('OBS160'), slId('OBS28')] });
   // ── bd-kbo9h0.31.41.5: OBS166, the coach-report sweep against a WhatsApp outage (../niete_observe_report_retry.cjs). ──
   await require('../niete_observe_report_retry.cjs')({ api, want, rr, rb, ids: [slId('OBS166')] });
+  // ── OBS173, the talk kept without names (../niete_observe_names_out.cjs). ──
+  await require('../niete_observe_names_out.cjs')({ api, want, rr, rb, ids: [slId('OBS173')] });
   // OBS65/OBS66 are driven inside the chain (Send report with the narrative faulted twice, then Regenerate);
   // notReached above records them BLOCKED when the chain stops before Send report.
 

@@ -9,6 +9,7 @@
  */
 
 const supabase = require('../config/supabase');
+const { said } = require('../utils/log-privacy');
 
 /**
  * Insert the row for a phone the lookup did not find. A unique-key clash (23505) means another request for the same
@@ -454,7 +455,7 @@ async function storeLessonPlan(userId, topic, type, gammaUrl, pdfUrl = null, con
       throw error;
     }
 
-    console.log(`✅ Lesson plan stored: ${topic}${pdfUrl ? ' (with PDF URL)' : ''}`);
+    console.log(`✅ Lesson plan stored: ${said(topic)}${pdfUrl ? ' (with PDF URL)' : ''}`);
     return data;
   } catch (error) {
     console.error('Error in storeLessonPlan:', error);

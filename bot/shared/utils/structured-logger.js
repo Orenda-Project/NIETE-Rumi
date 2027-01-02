@@ -18,6 +18,7 @@
 const pino = require('pino');
 const { Writable } = require('stream');
 const https = require('https');
+const LogPrivacy = require('./log-privacy');
 
 // Determine if we're in development (local) or production
 const isDev = process.env.NODE_ENV !== 'production' && !process.env.RAILWAY_ENVIRONMENT;
@@ -297,6 +298,7 @@ if (isDev) {
       region: process.env.REGION || undefined,
     },
     timestamp: pino.stdTimeFunctions.isoTime,
+    hooks: { streamWrite: LogPrivacy.cleanLine }, // LOG_PRIVACY: no phone numbers or people's words, whoever logged the line
   });
 } else {
   // Production: JSON to custom stream (stdout + Axiom HTTP)
@@ -311,6 +313,7 @@ if (isDev) {
       region: process.env.REGION || undefined,
     },
     timestamp: pino.stdTimeFunctions.isoTime,
+    hooks: { streamWrite: LogPrivacy.cleanLine }, // LOG_PRIVACY: no phone numbers or people's words, whoever logged the line
   }, createDualOutputStream());
 }
 

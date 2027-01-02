@@ -5,6 +5,10 @@
  */
 
 require('dotenv').config();
+// LOG_PRIVACY: no phone numbers, names or people's words in the portal's log lines and events.
+const LogPrivacy = require('../bot/shared/utils/log-privacy');
+LogPrivacy.coverConsole();
+if (LogPrivacy.isOn()) require('./services/telemetry.service').cleanWith(LogPrivacy.clean);
 const express = require('express');
 const session = require('express-session');
 const { sessionCookie, sessionBehaviour } = require('./lib/local-dev');
@@ -590,7 +594,7 @@ app.post('/observability/forgot-password', loginLimiter, async (req, res) => {
       // Still show success to user (security best practice)
     }
 
-    console.log(`Password reset email sent to ${email} (token: ${resetToken})`);
+    console.log(`Password reset email sent to ${email}`); // never the token: whoever reads the log could set a new password
 
     res.render('forgot-password', {
       error: null,
