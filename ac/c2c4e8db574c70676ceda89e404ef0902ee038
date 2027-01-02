@@ -1,0 +1,1 @@
+{"ts":"2027-01-02T14:21:59Z","hook":"pre-push","event":"pushed-stale","switch":"","detail":"bd-ehz254.69-sandbox: status spec: NOT UPDATED e2e: missing (the run was refused: the scenarios for this change were not written first (SPEC FIRST))","sha":"acc2c4e8db57","branch":"bd-ehz254.69-sandbox","user":"Amena Ahmed"}
