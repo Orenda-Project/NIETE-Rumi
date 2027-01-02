@@ -455,7 +455,7 @@ router.get('/auth/verify', (req, res) => {
     referer: req.get('Referer')
   };
 
-  console.log('🔍 Session Verification Request:', sessionInfo);
+  console.log('🔍 Session Verification Request:', { ...sessionInfo, referer: require('../lib/logged-address').loggedAddress(sessionInfo.referer) });
 
   res.json({
     success: true,

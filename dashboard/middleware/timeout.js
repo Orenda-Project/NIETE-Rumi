@@ -7,6 +7,7 @@
  * Issue: No explicit request timeouts causing hung requests
  * Solution: Configurable timeouts based on route patterns
  */
+const { loggedAddress } = require('../lib/logged-address');
 
 // Default timeouts (in milliseconds)
 const DEFAULT_TIMEOUT = 30000; // 30 seconds for normal routes
@@ -119,19 +120,19 @@ function createTimeoutMiddleware(options = {}) {
     // and Node exits, taking the portal down for every user. Handling it here is enough: the pipe
     // unpipes on the error and send() destroys the file stream when the response finishes.
     res.on('error', (err) => {
-      console.warn(`[TIMEOUT] Response error after it ended: ${req.method} ${req.path} (${err && (err.code || err.message)})`);
+      console.warn(`[TIMEOUT] Response error after it ended: ${req.method} ${loggedAddress(req.path)} (${err && (err.code || err.message)})`);
     });
 
     // Create a timeout handler
     const timeoutId = setTimeout(() => {
       if (!res.headersSent && !res.writableEnded) {
-        console.error(`[TIMEOUT] Request timed out: ${req.method} ${req.path} (${timeout}ms)`);
+        console.error(`[TIMEOUT] Request timed out: ${req.method} ${loggedAddress(req.path)} (${timeout}ms)`);
 
         // Log to Axiom if available
         if (global.logEvent) {
           global.logEvent('request.timeout', {
             method: req.method,
-            path: req.path,
+            path: loggedAddress(req.path),
             timeout: timeout,
             userAgent: req.get('User-Agent')
           });

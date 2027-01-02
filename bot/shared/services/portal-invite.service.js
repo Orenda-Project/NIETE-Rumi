@@ -45,7 +45,7 @@ class PortalInviteService {
         .eq('id', userId);
 
       if (updateError) {
-        logToFile('❌ Error storing portal invite token', { userId, error: updateError });
+        logToFile('❌ Error storing portal invite token', { userId, error: updateError.message }, 'error');
         throw updateError;
       }
 
@@ -106,7 +106,6 @@ Este enlace expira en 7 días. Haz clic en él para crear tu contraseña e inici
         userId,
         phoneNumber,
         language,
-        token,
         expiresAt: expiresAt.toISOString()
       });
 
@@ -157,13 +156,12 @@ Este enlace expira en 7 días. Haz clic en él para crear tu contraseña e inici
         .eq('id', userId);
 
       if (updateError) {
-        logToFile('❌ Error storing portal invite token', { userId, error: updateError });
+        logToFile('❌ Error storing portal invite token', { userId, error: updateError.message }, 'error');
         throw updateError;
       }
 
       logToFile('✅ Portal token generated successfully', {
         userId,
-        token,
         expiresAt: expiresAt.toISOString()
       });
 
@@ -195,7 +193,7 @@ Este enlace expira en 7 días. Haz clic en él para crear tu contraseña e inici
    */
   static async validateToken(token) {
     try {
-      logToFile('🔍 Validating portal invitation token', { token });
+      logToFile('🔍 Validating portal invitation token');
 
       // Query user with this token
       const { data: user, error: queryError } = await supabase
@@ -205,7 +203,7 @@ Este enlace expira en 7 días. Haz clic en él para crear tu contraseña e inici
         .single();
 
       if (queryError || !user) {
-        logToFile('❌ Invalid token - not found in database', { token });
+        logToFile('❌ Invalid token - not found in database', { error: queryError?.message }, 'warn');
         return {
           valid: false,
           error: 'Invalid or expired invitation link'
@@ -218,7 +216,6 @@ Este enlace expira en 7 días. Haz clic en él para crear tu contraseña e inici
 
       if (now > expiresAt) {
         logToFile('❌ Token expired', {
-          token,
           userId: user.id,
           expiresAt: expiresAt.toISOString(),
           now: now.toISOString()
@@ -231,7 +228,7 @@ Este enlace expira en 7 días. Haz clic en él para crear tu contraseña e inici
 
       // Check if portal already activated
       if (user.portal_activated) {
-        logToFile('❌ Portal already activated', { token, userId: user.id });
+        logToFile('❌ Portal already activated', { userId: user.id }, 'warn');
         return {
           valid: false,
           error: 'This portal has already been activated. Please log in instead.'
@@ -239,7 +236,6 @@ Este enlace expira en 7 días. Haz clic en él para crear tu contraseña e inici
       }
 
       logToFile('✅ Token validated successfully', {
-        token,
         userId: user.id,
         expiresAt: expiresAt.toISOString()
       });
@@ -257,7 +253,6 @@ Este enlace expira en 7 días. Haz clic en él para crear tu contraseña e inici
       };
     } catch (error) {
       logToFile('❌ Error validating token', {
-        token,
         error: error.message,
         stack: error.stack
       });

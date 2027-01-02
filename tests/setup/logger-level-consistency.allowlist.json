@@ -769,21 +769,9 @@
   },
   {
     "file": "bot/shared/services/portal-invite.service.js",
-    "line": 48,
-    "snippet": "logToFile('❌ Error storing portal invite token', { userId, error: updateError });",
-    "occurrence": 0
-  },
-  {
-    "file": "bot/shared/services/portal-invite.service.js",
     "line": 119,
     "snippet": "logToFile('❌ Error sending portal invitation', {",
     "occurrence": 0
-  },
-  {
-    "file": "bot/shared/services/portal-invite.service.js",
-    "line": 160,
-    "snippet": "logToFile('❌ Error storing portal invite token', { userId, error: updateError });",
-    "occurrence": 1
   },
   {
     "file": "bot/shared/services/portal-invite.service.js",
@@ -793,20 +781,8 @@
   },
   {
     "file": "bot/shared/services/portal-invite.service.js",
-    "line": 208,
-    "snippet": "logToFile('❌ Invalid token - not found in database', { token });",
-    "occurrence": 0
-  },
-  {
-    "file": "bot/shared/services/portal-invite.service.js",
     "line": 220,
     "snippet": "logToFile('❌ Token expired', {",
-    "occurrence": 0
-  },
-  {
-    "file": "bot/shared/services/portal-invite.service.js",
-    "line": 234,
-    "snippet": "logToFile('❌ Portal already activated', { token, userId: user.id });",
     "occurrence": 0
   },
   {

@@ -25,6 +25,8 @@
  * log-rate cap when every request logged). A failed lookup logs at most one line every 10 s, with a count.
  */
 
+const { loggedAddress } = require('./logged-address');
+
 const ACCOUNT_CACHE_TTL_MS = 30_000;
 const ACCOUNT_FAILURE_TTL_MS = 5_000;
 const ACCOUNT_CACHE_MAX = 20_000;
@@ -121,7 +123,7 @@ function sessionFacts(req) {
     hasCookieHeader: !!cookie,
     cookieHeaderLength: cookie ? cookie.length : 0,
     origin: header('Origin'),
-    referer: header('Referer'),
+    referer: loggedAddress(header('Referer')),
     method: req.method,
     path: req.path,
     ip: req.ip,
