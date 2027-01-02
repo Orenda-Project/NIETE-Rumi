@@ -111,7 +111,7 @@ function day(n = 0) {
 
 exports.run = async ({ api, rec, want = () => true }) => {
   const t = () => Date.now();
-  const ALL = [...Array.from({ length: 39 }, (_, i) => 'ATT' + String(i + 1).padStart(2, '0')), 'ATT06b'];
+  const ALL = Array.from({ length: 40 }, (_, i) => 'ATT' + String(i + 1).padStart(2, '0'));   // ATT40 was ATT06b
   const NAMES = {
     ATT01: 'A teacher saying "attendance" enters the student-marking flow',
     ATT02: 'A teacher with no classes is sent the class-setup Flow',
@@ -119,7 +119,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
     ATT04: 'A teacher with several classes is asked which class',
     ATT05: '"Everyone present" produces the monthly register',
     ATT06: 'Tap-to-mark marks the absentees and delivers the register',
-    ATT06b: 'The register message names the children marked absent and on leave',
+    ATT40: 'The register message names the children marked absent and on leave',
     ATT07: 'A voice roll-call is transcribed into an attendance draft',
     ATT08: 'Confirming the verification delivers the register',
     ATT09: '/add-class opens the class-setup Flow even when classes exist',
@@ -373,9 +373,9 @@ exports.run = async ({ api, rec, want = () => true }) => {
         completed: fin.ok, afterClose: after.map((m) => clip(m.txt, 80)), catchAll: catchAll.length, session: sess[0] }), t() - s);
   });
 
-  // ATT06b the register document's own message names who was marked absent ("Absent today: …") — the line a
+  // ATT40 (was ATT06b) the register document's own message names who was marked absent ("Absent today: …") — the line a
   // teacher forwards to parents. Grade 5 B on its own date, so no earlier tally on that day colours the CONFIRM.
-  await guard(['ATT06b'], async (s) => {
+  await guard(['ATT40'], async (s) => {
     const D = day(2);
     await as('teacher', W.S, [W.B]);
     const o = await openTeacherRegister();
@@ -392,7 +392,7 @@ exports.run = async ({ api, rec, want = () => true }) => {
     const cap = String((d.doc && d.doc.txt) || (raw.document && raw.document.caption) || '');
     const absentLine = (cap.split('\n').find((x) => /^\s*Absent today:/.test(x)) || '').trim();
     const leaveLine = (cap.split('\n').find((x) => /^\s*On leave today:/.test(x)) || '').trim();
-    R2('ATT06b', V(sv.screen === 'SAVED' && !!d.doc && /^Absent today:\s*Usman Ali\s*$/.test(absentLine) && !/Zara Ahmed/.test(absentLine),
+    R2('ATT40', V(sv.screen === 'SAVED' && !!d.doc && /^Absent today:\s*Usman Ali\s*$/.test(absentLine) && !/Zara Ahmed/.test(absentLine),
       { leave: clip(l.text, 60), confirm: clip(c.text, 140), saved: clip(sv.text, 80), register: !!d.doc,
         caption: clip(cap, 400), absentLine, leaveLine }), t() - s);
   });

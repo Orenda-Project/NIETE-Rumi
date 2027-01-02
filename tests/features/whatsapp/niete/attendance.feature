@@ -90,8 +90,10 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # → attendance-delivery.service.js:37 processAndDeliver (cumulative monthly
     # register → R2 → WhatsApp document).
 
-  @e2e @wip @flow @excel @destructive @content-driven @P1 @new @ATT06b
+  @e2e @flow @excel @destructive @content-driven @P1 @new @ATT40
   Scenario: The register message names the children marked absent and on leave
+    # @ATT40 was @ATT06b: an id with a letter suffix is not read as an id (check-scenario-coverage E-NOID), bd-kbo9h0.36.
+    # Verified on mock (2026-12-30, run 20261230-1903-attendance-s17, commit ) — promoted by promote-auto
     Given a teacher chose the tap marking method for a class
     When I mark at least one student absent in the Flow and submit
     Then the register document's message says "Absent today:" followed by the names of the students I marked absent
@@ -241,8 +243,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # teacher-attendance.service.js:89 persistMarkedAttendance — ONE
     # repository.saveAttendance() upsert per teacher (UNIQUE teacher_id,date).
 
-  @e2e @wip @new @out-of-band @P2 @ATT19
+  @e2e @new @out-of-band @P2 @ATT19
   Scenario: WhatsApp and the web Portal show the same teacher presence
+    # Verified on mock (2026-12-30, run 20261230-1903-attendance-s17, commit ) — promoted by promote-auto
     Given a principal has marked teacher attendance via WhatsApp
     When the same school's presence is read from the Portal attendance API
     Then the Presence numbers match exactly
@@ -363,8 +366,9 @@ Feature: NIETE (ICT) WhatsApp bot — Attendance (teacher student-marking + prin
     # student: handleVerificationResponse:963 'edit' → re-send marking Flow with
     # prefilledAbsent. principal: handleVerification:275 'edit' → back to marking.
 
-  @e2e @wip @new @edge @destructive @P2 @ATT30
+  @e2e @new @edge @destructive @P2 @ATT30
   Scenario: A teacher whose old account was merged appears once on my staff register
+    # Verified on mock (2026-12-30, run 20261230-1903-attendance-s17, commit ) — promoted by promote-auto
     Given the NIETE bot chat is open on a PRINCIPAL account whose school has teachers
     And a teacher at my school had her old account merged into her current one
     When I open my staff register and save it with everyone present

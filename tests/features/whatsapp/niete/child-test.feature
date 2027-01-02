@@ -112,8 +112,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # The printed card is the primary stimulus (CONTRACT §11, §16): no card images by default; with
     # CHILD_TEST_INCHAT_CARDS=on the line goes first, then ≤ 3 images. bd-s1oo0.15.
 
-  @e2e @wip @draft @audio @destructive @config-gated @P1 @CT05
+  @e2e @audio @destructive @config-gated @P1 @CT05
   Scenario: Each block's voice note is acknowledged at once, stored, scored off the critical path, and moves to the next block
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given child 1 is present and the Urdu block is waiting for its voice note
     When I send one voice note for the Urdu block
     Then the bot replies "🎧 Got it · Urdu" within the WhatsApp reply budget, before any mark exists
@@ -124,8 +125,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And child_test_blocks.ai_status for urdu moves from "pending" to "scored" or "partial" without a further coach message
     # CONTRACT §5: scoreBlock must not throw into the conversation and L4 never waits on it.
 
-  @e2e @wip @draft @audio @destructive @config-gated @P1 @CT06
+  @e2e @audio @destructive @config-gated @P1 @CT06
   Scenario: The maths voice note is followed by the strip-photo ask, and the photo completes the child
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given child 1 is on the maths block
     When I send the maths voice note
     Then the bot acknowledges "🎧 Got it · Maths" and says "<name>'s strip (Child no. <k>): send its photo once it is written, or send all the strips at the end. Tap the next child now.", with a "No strip photo" button
@@ -135,8 +137,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And child_test_blocks.photo_r2_key = child-test/<env>/<school_id>/<session_id>/maths-strip.jpg and maths is scored once, with both the spoken and the written items
     # CR-1 (CONTRACT §10): maths ai_marks are written only when audio AND photo are both present.
 
-  @e2e @wip @draft @flow @destructive @config-gated @P1 @CT07
+  @e2e @flow @destructive @config-gated @P1 @CT07
   Scenario: When a child's marks are in, a Check button opens a pre-filled check Flow
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given child 1's three blocks are scored
     Then the bot sends a check message naming the child (full name and class, never a roll) with the button «جانچ کریں»
     And it states only the numbers the check form shows filled in, and names what I must fill in
@@ -148,10 +151,13 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     # L6 docs/flows/child-test-check.json (v7.3, data_api_version 3.0); token
     # <coachUserId>:child-test-check:<sessionId>; INIT returns screen 1 pre-filled.
 
-  @e2e @wip @draft @flow @destructive @config-gated @P1 @CT08
+  @e2e @flow @destructive @config-gated @P1 @CT08
   Scenario: Submitting the check saves the coach's marks and edits beside the AI marks, which never change
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given the check Flow for child 1 is open
-    When I untick one chip on the URDU screen, change the English words-correct count, and submit through DONE
+    # UPDATED 2026-12-29 (bd-kbo9h0.36): story chips are shown, never pre-ticked (scoring/thresholds.js story.flagged),
+    # so the coach's chip edit is a tick, not an untick.
+    When I tick one story chip on the URDU screen, change the English words-correct count, and submit through DONE
     Then child_test_blocks.coach_marks is saved for each block with checked_at stamped
     And coach_edits lists exactly the changed paths as {path, ai, coach}
     And ai_marks for every block is byte-identical to what it was before the check
@@ -232,8 +238,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And child 2 is still waiting on its English block
     # L4: the photo state is per session, not per "current child".
 
-  @e2e @wip @draft @destructive @config-gated @P2 @CT16
+  @e2e @destructive @config-gated @P2 @CT16
   Scenario: A strip photo that never comes is scored with force, written items left for the coach
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given child 1 has sent the maths voice note
     When I tap "No strip photo"
     Then the bot replies "OK, no strip photo for <name>. The written sums stay blank."
@@ -241,8 +248,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And in the check Flow the written answers arrive empty and required
     # CR-1: L4 also forces at the end of the visit when the coach moved on without a photo.
 
-  @e2e @wip @draft @flow @destructive @config-gated @P1 @CT17
+  @e2e @flow @destructive @config-gated @P1 @CT17
   Scenario: Fields the model is not confident about arrive empty and must be answered before the check saves
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given child 1's ai_marks hold a comprehension verdict and a first sound below their confidence bars (scoring/thresholds.js)
     When I open the check Flow
     Then those fields are shown empty, and the screen's Footer stays disabled until each is answered
@@ -467,8 +475,11 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the bot sends exactly two messages before the next voice note is welcome: "Got it · Urdu" and the English line
     # bd-s1oo0.15: the send pacer (6 s/send after a burst of 8) is unchanged; the cards no longer queue ahead.
 
-  @e2e @wip @draft @audio @destructive @config-gated @P1 @CT41
+  @e2e @audio @destructive @config-gated @P1 @CT41
   Scenario: A voice note saved just before Rumi restarts is still marked, and the check still arrives
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
+    # Mock lane (bd-kbo9h0.36): the lane cannot kill Rumi inside the milliseconds between the save and the replayed score, so
+    # the first scoring attempt is made to fail (the state a dead process leaves), then the bot and worker restart for real.
     Given the Urdu voice note was stored and Rumi restarted before marking it
     When the English and maths notes and the strip photo are sent after the restart
     Then the Urdu block is marked once, within about a minute of the restart
@@ -482,8 +493,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then Rumi tries again, up to three times in all
     And when every try fails, the check button arrives with the English fields left for me to fill
 
-  @e2e @wip @draft @config-gated @P2 @CT43
+  @e2e @config-gated @P2 @CT43
   Scenario: In assist mode every mark Rumi made arrives filled, and the unsure ones are named
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given CHILD_TEST_PREFILL_MODE is "assist"
     When I open the check for a child
     Then every field Rumi marked arrives filled, including the flagged story words
@@ -530,8 +542,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # never moves. The coach writes it in the strip's «بچہ نمبر / Child no.» box. A quick vision read at
   # receipt (Gemini 3.8 Flash, cut off at 8 s, no names in the prompt) attaches the photo to that child.
 
-  @e2e @wip @draft @destructive @config-gated @P1 @CT47
+  @e2e @destructive @config-gated @P1 @CT47
   Scenario: Strip photos sent out of order land on the children whose numbers they carry
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given all five children on today's list have sent their three voice notes and no strip photo
     And each strip has its child's number written in the "Child no." box
     When I send the five strip photos together in the order 3, 1, 5, 2, 4
@@ -566,8 +579,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
 
   # ---- L21: the check message tells the truth; "Send to teacher" without an observation (bd-s1oo0.27/.28) ----
 
-  @e2e @wip @draft @flow @config-gated @P1 @CT61
+  @e2e @flow @config-gated @P1 @CT61
   Scenario: The check message states only the numbers the form shows filled in, names the child, and promises two minutes
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given child 1's three blocks are scored, and the Urdu story count is under its bar so the form leaves it empty
     When the check message arrives
     Then its header is "Check: <full name> · <grade>-<section>" (60 code points at most; never a roll)
@@ -664,8 +678,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then maths is scored once, straight away, with no photo asked for
     And one message arrives: "✅ <name> done. Thank the child." above the next child's "here?" prompt
 
-  @e2e @wip @draft @config-gated @P0 @CT86
+  @e2e @config-gated @P0 @CT86
   Scenario: v2 end of the visit — minutes, results, one review
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given CHILD_TEST_CHECK_MODE is end_review (the default)
     When the last child's third note is in
     Then "🎉 All 5 children done (<n> min). Thank the teachers." arrives
@@ -694,42 +709,48 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # ── L28 (bd-s1oo0.46.4): the end-of-visit review, v2 (CHILD_TEST_CHECK_MODE=end_review, the default) ──
   # Ids CT90–CT94 are reserved for L28 so the v2 lanes appending here do not collide.
 
-  @e2e @wip @draft @flow @config-gated @P0 @CT90
+  @e2e @flow @config-gated @P0 @CT90
   Scenario: After the last child, one form asks only the answers the recording did not settle
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given I have tested 5 children on this visit and every part is marked
     And 3 answers across the visit are under their confidence bar
     When the last child's maths note is marked
     Then I get ONE message with each child's results and "3 answers need your ear (about a minute)"
     And its button "Check answers" opens a single screen with exactly 3 items
+    # An item where nothing was heard reads "Heard: nothing clear" (ux-strings childTestReviewHeardNothing).
     And each item shows the child's full name and part ("Ayesha Khan · Urdu question 2"), the question, and "Heard: «…»"
     And each item offers Right / Wrong / Didn't answer, none pre-selected
     And no item asks for a count (story words, letters or words)
     # Navigate mode: the form opens from the message itself, with no server round trip, on weak data.
 
-  @e2e @wip @draft @config-gated @P0 @CT91
+  @e2e @config-gated @P0 @CT91
   Scenario: Submitting the review saves every child's marks once
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given the review form from CT90 is open
     When I mark the 3 items and tap "Save answers"
     Then I get "✓ Saved. The marks for this visit are complete. Thank you."
     And every part of every child on the visit has my marks stored next to the AI's, with what I changed
     And the AI's own marks are unchanged
 
-  @e2e @wip @draft @config-gated @P1 @CT92
+  @e2e @config-gated @P1 @CT92
   Scenario: Sending the review form a second time changes nothing
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given I have already saved the review for this visit
     When I open the same form again and save different answers
     Then I get "These answers were saved earlier. Nothing was changed."
     And the stored marks are the ones from my first save
 
-  @e2e @wip @draft @config-gated @P1 @CT93
+  @e2e @config-gated @P1 @CT93
   Scenario: Nothing doubtful — no form, the visit is finished at once
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given every answer on the visit is above its confidence bar
     When the last child's maths note is marked
     Then I get the results with no "Check answers" button
     And every part of every child is stored as checked, marked "not reviewed by the coach"
 
-  @e2e @wip @draft @config-gated @P2 @CT94
+  @e2e @config-gated @P2 @CT94
   Scenario: More than 15 doubtful answers — the 15 least certain are asked
+    # Verified on mock (2026-12-30, run 20261230-1906-child-test-s18, commit 826a270) — promoted by promote-auto
     Given 18 answers across the visit are under their bar
     When the review arrives
     Then the form has 15 items, in the order the children were tested
@@ -742,8 +763,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
   # and the last words of that line. Scored correct out of those reached AND asked; the review never lists
   # an unreached or not-asked question.
 
-  @e2e @wip @draft @config-gated @P0 @CT95
+  @e2e @config-gated @P0 @CT95
   Scenario: A child who read the whole story is asked every question, scored out of those asked
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given the Urdu step for a Grade 5 child is on screen
     Then step 3 says "Look where the child's finger is, then turn the card face down."
     And step 4 lists question ① with no condition, and before ② and ③ "Only if the child read past:" with the last words of the line each one needs
@@ -751,8 +773,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the results read "Urdu <n> words/min, answers <right> of 3 asked" with no "not reached"
     # scoring/reach.js reachedQuestions; ai_marks comp_correct / comp_asked / comp_total.
 
-  @e2e @wip @draft @config-gated @P0 @CT96
+  @e2e @config-gated @P0 @CT96
   Scenario: A child who stops early is asked only the questions they reached
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given a Grade 5 child stops reading before the line question ③ needs
     When I ask questions ① and ② only and send the note
     Then the results read "answers <right> of 2 asked (1 not reached)"
@@ -760,8 +783,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And question ③ is stored as not asked, never as wrong
     # A child who reached no question reads "no questions asked (3 not reached)", never "0 of 0".
 
-  @e2e @wip @draft @negative @config-gated @P1 @CT97
+  @e2e @negative @config-gated @P1 @CT97
   Scenario: A question asked beyond what the child read is kept but not scored
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given a Grade 5 child stops reading before the line question ③ needs
     When I ask all 3 questions anyway
     Then the results read "answers <right> of 2 asked (1 not reached)"
@@ -909,8 +933,9 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     Then the letters step is sent again as the last bubble
 
   # L39 (bd-s1oo0.50.5, CONTRACT §21.6): battery v3 results and the end-of-visit review, from ai-marks-v3 task rows.
-  @e2e @wip @draft @config-gated @P0 @CT57
+  @e2e @config-gated @P0 @CT57
   Scenario: v3 results — one line per block per child, rates per minute, ≈ for provisional tasks
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given CHILD_TEST_BATTERY is "v3" and all five children's tasks are scored
     When the last child's last task is stored
     Then the results arrive as text, each message at most 4096 characters, never split inside a child
@@ -918,10 +943,13 @@ Feature: NIETE (ICT) WhatsApp bot — Child test (/egra, the coach's five-minute
     And a task the coach skipped reads "skipped", e.g. "harder + skipped"
     And an Urdu coach reads Urdu digits, e.g. "حروف ≈۵۷ فی منٹ"
 
-  @e2e @wip @draft @config-gated @P0 @CT58
+  @e2e @config-gated @P0 @CT58
   Scenario: v3 review — the unsettled items, child by child, in pages of 15, saved once per task
+    # Verified on mock (2026-12-30, run 20261230-0035-child-test-s16, commit 2344298) — promoted by promote-auto
     Given the AI could not settle 25 items across the visit (provisional tasks are never asked)
-    Then "25 answers need your ear · 1/2" arrives as a form listing "Ayesha Khan · Maths which is bigger" with "Which is bigger: 39 or 23?", "Heard: nothing clear" and Right / Wrong / Didn't answer
+    # UPDATED 2026-12-30 (bd-kbo9h0.36): each page's header counts that page's items (review.js sendPage, since 6cbb7a6),
+    # so 25 items read "15 answers need your ear · 1/2", then "10 answers need your ear · 2/2".
+    Then "15 answers need your ear · 1/2" arrives as a form listing "Ayesha Khan · Maths which is bigger" with "Which is bigger: 39 or 23?", "Heard: nothing clear" and Right / Wrong / Didn't answer
     When I mark the 15 items and tap "Save answers"
     Then those tasks are saved with my verdicts next to the AI's, and page "2/2" arrives
     When I save page 2

@@ -141,7 +141,7 @@ describe('child-test driver: the gate, driven against a scripted bot', () => {
     // No list arrived for the SIM school: CT09 fails on the evidence, everything downstream is BLOCKED with why.
     expect(r.CT09.verdict).toBe('FAIL');
     expect(r.CT03.verdict).toBe('BLOCKED');
-    expect(r.CT03.evidence.reason).toMatch(/no list arrived/);
+    expect(r.CT03.evidence.reason).toMatch(/no (?:v1 )?list arrived/);
     expect(out).toHaveLength(driver.SCENARIOS.length);
     // The SIM assignment is made for the run and removed in the finally, whatever happened.
     const ls = calls.filter((c) => c.url.includes('/leader_schools'));
