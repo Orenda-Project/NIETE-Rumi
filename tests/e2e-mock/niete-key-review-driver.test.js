@@ -1,10 +1,10 @@
 /**
- * training T958 (training-key-review.cjs): the nightly answer-key check on a server with one database. The lane run is
+ * training T958 (niete_key_review.cjs): the nightly answer-key check on a server with one database. The lane run is
  * the proof; these pin what the driver depends on: the night it picks, the answers it seeds, the names it sets.
  */
 const fs = require('fs');
 const path = require('path');
-const KR = require('../../.claude/qa/shared/training-key-review.cjs');
+const KR = require('../../.claude/qa/shared/niete_key_review.cjs');
 const review = require('../../bot/shared/services/quiz/quiz-key-review.service');
 const replica = require('../../bot/shared/config/supabase-replica-only');
 const { pktDate, pktHour, pktMinute } = require('../../bot/shared/services/nudges/pkt-time');
@@ -47,7 +47,7 @@ describe('the names it sets are the ones the product reads', () => {
   });
   test('training.cjs hands T958 to this helper and records none of it itself', () => {
     const src = fs.readFileSync(path.resolve(__dirname, '..', '..', '.claude/qa/shared/features/training.cjs'), 'utf8');
-    expect(src).toMatch(/require\('\.\.\/training-key-review\.cjs'\)\.run\(/);
+    expect(src).toMatch(/require\('\.\.\/niete_key_review\.cjs'\)\.run\(/);
     expect(src).not.toMatch(/rec\('T958'/);
   });
 });

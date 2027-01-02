@@ -2968,7 +2968,7 @@ Feature: NIETE (ICT) Teacher Training
   # "jobs_read_main_database" lists the jobs that may read the server's own database instead
   # (bot/shared/config/supabase-replica-only.js readerFor). No row, or anything that is not such a list, changes nothing;
   # where a read copy is set the list is not read. Nothing a teacher or a child sees changes.
-  # Driven by .claude/qa/shared/training-key-review.cjs. Unit, with the teacher activity job and the wrong values:
+  # Driven by .claude/qa/shared/niete_key_review.cjs. Unit, with the teacher activity job and the wrong values:
   # tests/config/jobs-read-main-database.test.js.
   @e2e @quiz @data @config-gated @P2 @T958
   Scenario: On a server with one database, the nightly answer-key check runs only when the list names it
