@@ -259,7 +259,7 @@ exports.run = async ({ api, rec, stack: stackArg, root: rootArg, env: envArg, wa
   const { url: sbUrl, key: sbKey } = require(path.join(__dirname, '..', '..', 'engine', 'bin', 'db-target.cjs')).dbCreds(env), driver = env.E2E_DRIVER;
   if (!stack || !stack.runDir || !stack.runDir()) return blockRest('no RUN_DIR: the CHILD_TEST_ENABLED switch is flipped with stack-control.restart, which needs a local stack (commit-e2e.sh)');
   if (!sbUrl || !sbKey || !driver) return blockRest('no sandbox creds (NIETE_SANDBOX_SUPABASE_*) or E2E_DRIVER — the SIM-school assignment and the DB assertions need them');
-  const { testDatabase } = require(path.resolve(__dirname, '../../../../bot/shared/config/known-test-databases'));
+  const { testDatabase } = require(path.join(__dirname, '..', '..', '..', '..', 'bot', 'shared', 'config', 'known-test-databases'));
   if (!testDatabase(sbUrl)) return blockRest('refused: the Supabase URL is not a test database (this computer, sandbox or staging)');
 
   const H = { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' };
