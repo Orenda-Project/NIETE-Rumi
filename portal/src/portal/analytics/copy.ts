@@ -267,6 +267,18 @@ const EN = {
   },
 
   /**
+   * FDE's view with the small-groups rule on (`minTeachers` in the server's answer, `n` here): the line under scores
+   * where one was left out, and the definition the Information tab gives instead of `insteadOf` (an average from fewer
+   * than 3 observations is never shown then, so nothing is ever grey).
+   */
+  smallGroups: {
+    note: (n: string) => `An average from fewer than ${n} teachers shows as —, so no one teacher's score can be worked out. Sometimes another average is left out for the same reason.`,
+    insteadOf: 'Grey and —',
+    term: 'When an average shows —',
+    text: (n: string) => `An average is shown only when at least ${n} different teachers were scored, so no one teacher's score can be worked out. With fewer it shows as —, and sometimes another average is left out for the same reason. — also shows when nothing was scored. A 0 is a real 0: none happened.`,
+  },
+
+  /**
    * bd-97daxo.33 — the observers view: who observed whom, FICO17 v6 as the main score. Only a non-FDE view
    * shows it (regionalWords sets observerView); FDE's view never renders a word of it.
    */
@@ -331,6 +343,17 @@ const EN = {
       schoolsTeachers: 'Schools · teachers', lps: 'LPs opened', dc: 'DC observations', human: 'Human observations',
       training: 'Training modules', v6: 'FICO17 v6',
     },
+  },
+
+  /** The Overview's Principals section: shown apart from the teachers, only when the server sends `principals`. */
+  principals: {
+    section: 'Principals (head teachers)',
+    note: 'Not counted in Total teachers.',
+    tiles: {
+      total: 'Principals', lps: 'LPs they opened', dc: 'Their DC observations', training: 'Modules they completed',
+      made: 'Observations they made',
+    },
+    observed: (n: string) => `${n} observed`,
   },
 
   states: {

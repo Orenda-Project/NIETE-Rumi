@@ -8,6 +8,7 @@
  */
 
 const SVC = require('../../dashboard/services/coach-v2.service');
+const Card = require('../../dashboard/services/coach-school-card.service');
 const { PATCH_TEACHERS_SQL } = require('../../dashboard/services/leader-patch.service');
 
 const ME = 'coach-me';
@@ -82,6 +83,7 @@ function fakeQuery(overrides = {}) {
   const q = async (sql, params) => {
     calls.push({ sql, params });
     const S = SVC.SQL;
+    if (S.TEACHING_PRINCIPALS && sql === S.TEACHING_PRINCIPALS) return { rows: (overrides.teaching || []).filter((r) => params[0].includes(r.id) && params[1].includes(r.region)) };
     if (sql === PATCH_TEACHERS_SQL) return { rows: overrides.patch || PATCH };
     if (sql === S.LEADER_SCHOOLS) return { rows: LEADER_SCHOOLS };
     if (sql === S.TEACHER_FACTS) return { rows: (overrides.facts || FACTS).filter((f) => params[0].includes(f.user_id)) };
@@ -222,12 +224,217 @@ describe('getCoachPeople — principals are not counted on the Schools tab', () 
     expect(out.counts.teachers).toBe(5);
   });
 
+  // coach_card_principals_teach_regions already counts them on the School card; these screens then disagreed with it.
+  describe('in a region whose principals count as teachers (opts.principalRegions)', () => {
+    const teaching = [{ id: 'u-head110', region: 'gilgit-baltistan' }, { id: 'u-head620a', region: 'ict' }, { id: 'u-head620b', region: 'ict' }];
+    const on = { today: TODAY, principalRegions: ['Gilgit-Baltistan'] };
+    const db = () => fakeQuery({ patch, facts, teaching });
+
+    test('her school counts her and her scores; a school in another region is as before', async () => {
+      const { schools } = await SVC.getCoachPeople(db(), ME, on);
+      expect(schools.find((s) => s.emis === '110').teachers).toBe(4);
+      expect(schools.find((s) => s.emis === '110').avgHitl).toBe(70);
+      expect(schools.find((s) => s.emis === '620')).toMatchObject({ teachers: 2, avgHitl: null });
+    });
+
+    test('only she is marked as teaching, and she keeps her Principal flag', async () => {
+      const { teachers } = await SVC.getCoachPeople(db(), ME, on);
+      expect(teachers.filter((t) => t.teaches).map((t) => [t.name, t.isPrincipal])).toEqual([['Head I-10', true]]);
+    });
+
+    test('Home counts her too: 6 teachers', async () => {
+      expect((await SVC.getCoachHome(db(), ME, on)).counts.teachers).toBe(6);
+    });
+
+    test('no region listed: the same answer as today, and the region is never read', async () => {
+      const before = JSON.stringify(await SVC.getCoachPeople(db(), ME, { today: TODAY }));
+      const q2 = db();
+      expect(JSON.stringify(await SVC.getCoachPeople(q2, ME, { today: TODAY, principalRegions: [] }))).toBe(before);
+      expect(q2.calls.some((c) => c.sql === SVC.SQL.TEACHING_PRINCIPALS)).toBe(false);
+      expect(before).not.toMatch(/"teaches"/);
+    });
+  });
+
   test('getCoachSchool returns all four people at I-10/1, the principal flagged; the school says 3', async () => {
     const out = await SVC.getCoachSchool(q(), ME, '110', { today: TODAY });
     expect(out.school.teachers).toBe(3);
     expect(out.teachers.map((t) => [t.name, t.isPrincipal]).sort()).toEqual([
       ['Ayesha Bibi', false], ['Head I-10', true], ['Mehwish Khan', false], ['Sana Iqbal', false],
     ]);
+  });
+});
+
+// A principal who records their own class is stored as observing themselves. Where principals are shown apart
+// (opts.visiblePrincipalRegions, principals_visible_regions) that is not a visit; everywhere else nothing moves.
+describe('self-observations on My schools', () => {
+  const head = {
+    teacher_ext_id: '923001110005', name: 'Head I-10', phone: '923001110005', school_ext_id: 'niete:110',
+    role: 'principal', rumi_user_id: 'u-head', coaching_sessions: 0, observations: 2, training_modules: 0,
+    last_analysis_data: null, school_name: 'IMSG I-10/1',
+  };
+  const by = (observer, day, score, extra = {}) => ({ user_id: 'u-head', observer_user_id: observer, created_at: `${day}T09:00:00Z`, status: 'completed', analysis_data: pct(score), ...extra });
+  const facts = [...FACTS, by('u-head', '2026-10-01', 10), by('coach-2', '2026-09-20', 80), by('u-head', '2026-10-02', 5, { status: 'awaiting_observer_review' })];
+  const GB = ['Gilgit-Baltistan'];
+  const db = (region = 'gilgit-baltistan') => fakeQuery({ patch: [...PATCH, head], facts, teaching: [{ id: 'u-head', region }] });
+  const read = async (opts, q = db()) => {
+    const out = await SVC.getCoachPeople(q, ME, { today: TODAY, principalRegions: GB, ...opts });
+    return { head: out.teachers.find((t) => t.name === 'Head I-10'), school: out.schools.find((s) => s.emis === '110'), out };
+  };
+
+  test('listed: not in the count, the average or the last visit; another person\'s visit to them is', async () => {
+    const { head: h, school } = await read({ visiblePrincipalRegions: GB });
+    expect(h).toMatchObject({ hitl: 1, avgHitl: 80, lastVisitScore: 80, lastVisitAt: '2026-09-20T09:00:00Z' });
+    // (61 + 64 + 58 + 72 + 80) / 5
+    expect(school.avgHitl).toBe(67);
+  });
+
+  test('nothing listed, or a school in another region: as before', async () => {
+    const before = await read({});
+    expect(before.head).toMatchObject({ hitl: 2, avgHitl: 45 });
+    expect(before.school.avgHitl).toBe(57.5);
+    expect((await read({ visiblePrincipalRegions: [] })).out).toEqual(before.out);
+    const ict = await read({ visiblePrincipalRegions: GB, principalRegions: ['ICT'] }, db('ict'));
+    expect(ict.out).toEqual((await read({ principalRegions: ['ICT'] }, db('ict'))).out);
+    expect(ict.head).toMatchObject({ hitl: 2, avgHitl: 45 });
+  });
+
+  test('no self-observation in the patch: the region is never read for it', async () => {
+    const q = fakeQuery();
+    const on = await SVC.getCoachPeople(q, ME, { today: TODAY, visiblePrincipalRegions: GB });
+    expect(q.calls.some((c) => c.sql === SVC.SQL.TEACHING_PRINCIPALS)).toBe(false);
+    expect(on).toEqual(await SVC.getCoachPeople(fakeQuery(), ME, { today: TODAY }));
+  });
+
+  test('their own page agrees', async () => {
+    const out = await SVC.getCoachTeacher(db(), ME, '923001110005', { today: TODAY, visiblePrincipalRegions: GB });
+    expect(out.teacher).toMatchObject({ hitl: 1, avgHitl: 80 });
+  });
+});
+
+// An observation a principal made has its own list on the School card and is not a coach observation there. Where principals
+// are shown apart, the coach score, the count and the last visit here leave it out too, so My schools agrees with the card.
+describe("principals' observations of their teachers on My schools", () => {
+  const GB = ['Gilgit-Baltistan'];
+  const made = (role, user, day, score, extra = {}) => ({
+    user_id: user, observer_user_id: `u-${role}`, observer_role: role, created_at: `${day}T09:00:00Z`, status: 'completed', analysis_data: pct(score), ...extra,
+  });
+  const byCoach = FACTS.map((f) => ({ ...f, observer_user_id: 'coach-2', observer_role: 'coach' }));
+  // Ayesha: three coach visits, then her principal's. Mehwish: an unfinished one. Farah: her principal's visit only.
+  const byPrincipal = [
+    made('principal', 'u-ayesha', '2026-10-03', 90),
+    made('principal', 'u-mehwish', '2026-10-06', 20, { status: 'awaiting_observer_review' }),
+    made('principal', 'u-farah', '2026-10-01', 40),
+  ];
+  // the patch's own count holds every finished visit, whoever made it
+  const counted = { 'u-ayesha': 1, 'u-farah': 1 };
+  const patch = PATCH.map((p) => ({ ...p, observations: p.observations + (counted[p.rumi_user_id] || 0) }));
+  const region = (r) => ['u-ayesha', 'u-mehwish', 'u-farah'].map((id) => ({ id, region: r }));
+  const db = (r = 'gilgit-baltistan') => fakeQuery({ patch, facts: [...byCoach, ...byPrincipal], teaching: region(r) });
+  const withoutTheirs = () => fakeQuery({ facts: byCoach });
+  const on = { today: TODAY, visiblePrincipalRegions: GB };
+
+  /** The answer without the one field that says a principal visited. */
+  const numbersOf = (out) => ({ ...out, teachers: out.teachers.map(({ daysSincePrincipalVisit, ...t }) => t) });
+
+  test('listed: every number is the one without those visits', async () => {
+    const out = await SVC.getCoachPeople(db(), ME, on);
+    expect(numbersOf(out)).toEqual(await SVC.getCoachPeople(withoutTheirs(), ME, { today: TODAY }));
+    expect(out.teachers.find((t) => t.name === 'Ayesha Bibi')).toMatchObject({ hitl: 3, avgHitl: 61, daysSinceVisit: 22, lastVisitScore: 61 });
+    // (61 + 64 + 58 + 72) / 4
+    expect(out.schools.find((s) => s.emis === '110').avgHitl).toBe(63.8);
+  });
+
+  test('a school only its principal observed has no coach score, no count and no last visit', async () => {
+    const { teachers, schools } = await SVC.getCoachPeople(db(), ME, on);
+    expect(teachers.find((t) => t.name === 'Farah Naz')).toMatchObject({ hitl: 0, avgHitl: null, lastVisitAt: null, daysSinceVisit: null, lastVisitScore: null });
+    expect(schools.find((s) => s.emis === '620')).toMatchObject({ visits: 0, daysSinceVisit: null, avgHitl: null });
+  });
+
+  test('listed: the principal\'s latest visit is said on its own, finished or not, only on a teacher who has one', async () => {
+    const facts = [...byCoach.filter((f) => f.user_id !== 'u-mehwish'), made('principal', 'u-ayesha', '2026-09-20', 50), ...byPrincipal];
+    const { teachers } = await SVC.getCoachPeople(fakeQuery({ patch, facts, teaching: region('gilgit-baltistan') }), ME, on);
+    const said = (name) => { const t = teachers.find((x) => x.name === name); return [t.daysSinceVisit, t.daysSincePrincipalVisit]; };
+    expect(said('Ayesha Bibi')).toEqual([22, 3]);
+    expect(said('Mehwish Khan')).toEqual([null, 0]);
+    expect(said('Farah Naz')).toEqual([null, 5]);
+    expect(teachers.find((t) => t.name === 'Not On Rumi')).not.toHaveProperty('daysSincePrincipalVisit');
+  });
+
+  test('a principal observing their own class is no visit of either kind; another principal\'s visit to them is', async () => {
+    const head = { ...PATCH[0], teacher_ext_id: '923001110005', name: 'Head I-10', role: 'principal', rumi_user_id: 'u-head', observations: 1 };
+    const own = made('principal', 'u-head', '2026-10-05', 90, { observer_user_id: 'u-head' });
+    const read = async (facts) => (await SVC.getCoachPeople(fakeQuery({ patch: [head], facts, teaching: [{ id: 'u-head', region: 'gilgit-baltistan' }] }), ME, on)).teachers[0];
+    const self = await read([own]);
+    expect(self).toMatchObject({ hitl: 0, avgHitl: null, daysSinceVisit: null });
+    expect(self).not.toHaveProperty('daysSincePrincipalVisit');
+    expect(await read([own, made('principal', 'u-head', '2026-10-02', 70)])).toMatchObject({ daysSinceVisit: null, daysSincePrincipalVisit: 4 });
+  });
+
+  test('not set, malformed or another region: as before, and nothing is read with no region listed', async () => {
+    const before = await SVC.getCoachPeople(db(), ME, { today: TODAY });
+    expect(before.teachers.find((t) => t.name === 'Ayesha Bibi')).toMatchObject({ hitl: 4, avgHitl: 68.3, daysSinceVisit: 3 });
+    expect(before.teachers.find((t) => t.name === 'Farah Naz')).toMatchObject({ hitl: 1, avgHitl: 40 });
+    expect(JSON.stringify(before)).not.toContain('daysSincePrincipalVisit');
+    for (const bad of [[], null, true, 'Gilgit-Baltistan', {}]) {
+      const q = db();
+      // eslint-disable-next-line no-await-in-loop
+      expect(await SVC.getCoachPeople(q, ME, { today: TODAY, visiblePrincipalRegions: bad })).toEqual(before);
+      expect(q.calls.some((c) => c.sql === SVC.SQL.TEACHING_PRINCIPALS)).toBe(false);
+    }
+    expect(await SVC.getCoachPeople(db(), ME, { today: TODAY, visiblePrincipalRegions: ['ICT'] })).toEqual(before);
+    expect(await SVC.getCoachPeople(db('ict'), ME, on)).toEqual(before);
+  });
+
+  test('only a principal\'s visit is left out: another observer\'s, or one with no role on file, stays', async () => {
+    const facts = [made('supervisor', 'u-farah', '2026-10-02', 70), made('unknown', 'u-farah', '2026-10-01', 50, { observer_role: null })];
+    const q = fakeQuery({ facts, teaching: region('gilgit-baltistan') });
+    const { teachers } = await SVC.getCoachPeople(q, ME, on);
+    expect(teachers.find((t) => t.name === 'Farah Naz')).toMatchObject({ avgHitl: 60, lastVisitScore: 70 });
+  });
+
+  test('the teacher\'s page and the Visit page\'s Last visit agree', async () => {
+    expect((await SVC.getCoachTeacher(db(), ME, '923001110001', on)).teacher).toMatchObject({ hitl: 3, avgHitl: 61, daysSinceVisit: 22 });
+    expect((await SVC.getCoachVisit(db(), ME, 'v-next', on)).lastVisit).toMatchObject({ date: '2026-09-14T09:00:00Z', score: 61 });
+    expect((await SVC.getCoachVisit(db(), ME, 'v-next', { today: TODAY })).lastVisit).toMatchObject({ date: '2026-10-03T09:00:00Z', score: 90 });
+  });
+
+  test('the observer\'s role is read with each visit', () => {
+    expect(SVC.SQL.TEACHER_FACTS).toMatch(/ou\.role AS observer_role/);
+  });
+
+  // The same visits through both services: all in October and on the FICO form, so the card's month holds every one of them.
+  test('the coach score, the count and the last visit are the School card\'s', async () => {
+    const marks = (n) => ({ scores: { overall_percentage: n, overall_marks: n, overall_max_marks: 100 } });
+    const visits = [
+      made('coach', 'u-ayesha', '2026-10-01', 60, { analysis_data: marks(60) }),
+      made('coach', 'u-mehwish', '2026-10-02', 70, { analysis_data: marks(70) }),
+      made('principal', 'u-ayesha', '2026-10-05', 95, { analysis_data: marks(95) }),
+    ].map((v, i) => ({ ...v, id: `c${i}`, observation_type: 'leader_observation' }));
+    const own = PATCH.filter((p) => p.school_ext_id === 'niete:110');
+    const finished = (id) => visits.filter((v) => v.user_id === id).length;
+    const people = fakeQuery({ patch: own.map((p) => ({ ...p, observations: finished(p.rumi_user_id) })), facts: visits, teaching: region('gilgit-baltistan') });
+    const card = async (sql, params) => {
+      const tag = (sql.match(/sc:([a-z-]+)/) || [])[1];
+      if (tag === 'school') return { rows: [{ id: 's110', name: 'IMSG I-10/1', emis: '110', region: GB[0] }] };
+      if (tag === 'roster') return { rows: own.map((p) => ({ id: p.rumi_user_id, phone_number: p.phone, name: p.name, role: p.role, school_id: 's110' })) };
+      if (tag === 'sessions') return { rows: visits.map((v) => ({ ...v, at: v.created_at })) };
+      if (tag === 'scores') return { rows: visits.filter((v) => params[0].includes(v.id)).map((v) => ({ id: v.id, scores: v.analysis_data.scores })) };
+      if (tag === 'last-visit') {
+        const seen = visits.filter((v) => sql !== Card.SQL.lastVisitApart || v.observer_role !== 'principal');
+        return { rows: own.map((p) => ({ user_id: p.rumi_user_id, at: seen.filter((v) => v.user_id === p.rumi_user_id).map((v) => v.created_at).sort().pop() })) };
+      }
+      return { rows: [] };
+    };
+    for (const [opts, avg, count] of [[on, 65, 2], [{ today: TODAY }, 75, 3]]) {
+      /* eslint-disable no-await-in-loop */
+      const mine = await SVC.getCoachSchool(people, ME, '110', opts);
+      const theirs = await Card.getSchoolCard(card, ME, '110', { ...opts, period: 'month', memo: Card.createMemo() });
+      /* eslint-enable no-await-in-loop */
+      expect([mine.school.avgHitl, theirs.scores.coach.avg]).toEqual([avg, avg]);
+      expect([mine.teachers.reduce((n, t) => n + t.hitl, 0), theirs.coachObservations.count]).toEqual([count, count]);
+      const last = (rows, key) => rows.map((t) => [t.name, t[key]]).sort();
+      expect(last(mine.teachers, 'daysSinceVisit')).toEqual(last(theirs.teachers, 'lastVisitDaysAgo'));
+    }
   });
 });
 

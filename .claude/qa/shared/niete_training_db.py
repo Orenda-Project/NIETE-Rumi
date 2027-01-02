@@ -550,6 +550,13 @@ def cmd_seed_class_quiz(creds, a):
         if not v: sys.exit("--video-quiz: no migrated student_videos row%s on this database" % (" titled like %r" % like if like else ""))
         vq_video = v[0]
         body["quiz_source"] = "video"; body["video_id"] = vq_video["id"]
+    # --unsent: made but never handed out — status/step 'ready', no share code, no message. A quiz_generate job on it
+    # skips authoring and runs the FIRST hand-out (mint, link, forward message, caption): T100/T164/T943.
+    unsent = getattr(a, "unsent", False)
+    if unsent:
+        body["status"] = "ready"; body["meta"]["step"] = "ready"
+        # what the digest left on a made quiz: without it quiz_generate digests again (and an lp_v8 row with no plan fails)
+        body["meta"]["digest"] = {"subject": "maths", "topic": topic, "topic_as_taught": topic, "grade_band": "3"}
     if not a.yes_write:
         print(json.dumps({"dry_run": True, "would_insert": body}, ensure_ascii=False)); return
     created, _ = _req("POST", "/rest/v1/quizzes", creds, body=[body], prefer="return=representation")
@@ -567,6 +574,9 @@ def cmd_seed_class_quiz(creds, a):
     rows = _class_quiz_rows(qid, qs, broken_q=a.broken_q, card_qs=_card_qs(a), card_url=getattr(a, "card_url", None) or QA_CARD_URL,
                            media_language=lang if getattr(a, "media_language", False) else None)
     _req("POST", "/rest/v1/quiz_questions", creds, body=rows, prefer="return=minimal")
+    if unsent:
+        print(json.dumps({"quizId": qid, "code": None, "topic": topic, "language": lang, "questions": len(rows),
+                          "key": [r["correct_option"] for r in rows], "unsent": True}, ensure_ascii=False)); return
     import random, string
     code = "".join(random.choice(string.ascii_uppercase + string.digits) for _ in range(6))
     # --with-video: the lesson goes first (video-quiz-share sendLessonFirst) — any migrated student video will do
@@ -589,7 +599,19 @@ def cmd_seed_class_quiz(creds, a):
     # the "Resend link" action needs the message the link was published with (baseActions)
     body["meta"]["student_message"] = "%s has sent you a quiz on %s. Send QUIZ-%s to start." % (teacher_name, topic, code)
     _req("PATCH", "/rest/v1/quizzes?id=eq.%s" % qid, creds, body={"meta": body["meta"]}, prefer="return=minimal")
-    print(json.dumps({"quizId": qid, "code": code, "shareCodeId": scid, "topic": topic, "language": lang,
+    # --plays N: N children finished it on its class code (what "My quiz reports" counts, T332); --restore drops them
+    plays = int(getattr(a, "plays", 0) or 0)
+    if plays > 0:
+        now = datetime.datetime.utcnow().replace(microsecond=0)
+        scores = [3, 4, 2, 1]
+        sess = [{"quiz_id": qid, "share_code_id": scid, "student_name": "QA Player %d" % (i + 1), "student_class": "4",
+                 "source": "share_link", "parent_phone": "92300996%04d" % (i + 1), "status": "completed",
+                 "total_questions_answered": 4, "correct_answers": scores[i % 4], "mastery_percentage": scores[i % 4] * 25,
+                 "completed_at": (now - datetime.timedelta(minutes=10 * (plays - i))).isoformat() + "Z",
+                 "created_at": (now - datetime.timedelta(minutes=10 * (plays - i) + 5)).isoformat() + "Z",
+                 "expires_at": (now + datetime.timedelta(days=1)).isoformat() + "Z"} for i in range(plays)]
+        _req("POST", "/rest/v1/quiz_sessions", creds, body=sess, prefer="return=minimal")
+    print(json.dumps({"quizId": qid, "code": code, "shareCodeId": scid, "plays": plays, "topic": topic, "language": lang,
                       "questions": len(rows), "key": [r["correct_option"] for r in rows],
                       "cards": [r["sort_order"] for r in rows if (r.get("media") or {}).get("question_card")],
                       "videoId": video_id, "reportSent": bool(getattr(a, "report_sent", False)), "libraryVideo": vq_video}, ensure_ascii=False))
@@ -987,6 +1009,8 @@ def main():
     scq.add_argument("--topic", help="the quiz title verbatim (T61 seeds Urdu-only titles)")
     scq.add_argument("--card-q", dest="card_q", help="1-based questions (comma list) that open with a picture card (T94/T96)")
     scq.add_argument("--card-url", dest="card_url", help="the card link for --card-q (default: QA_CARD_URL)")
+    scq.add_argument("--plays", type=int, default=0, help="N children finished it on its class code (T332)")
+    scq.add_argument("--unsent", action="store_true", help="a ready quiz never handed out: no share code (T100/T164/T943)")
     scq.add_argument("--with-video", action="store_true", dest="with_video", help="the share code carries a lesson video that goes first (T96)")
     scq.add_argument("--report-sent", action="store_true", dest="report_sent", help="the class report is already out (T97's late finisher)")
     scq.add_argument("--video-quiz", action="store_true", dest="video_quiz", help="the quiz belongs to a library video (quiz_source video) — T96's library clause")

@@ -32,8 +32,12 @@ export type CoachTeacher = {
   avgHitl: number | null;
   lastVisitAt?: string | null;
   daysSinceVisit: number | null;
+  /** Only where principals are shown apart (principals_visible_regions) and a principal has visited: daysSinceVisit is then the coaches' alone. */
+  daysSincePrincipalVisit?: number | null;
   /** bd-o15qnr.11 — shown on Edit teacher */
   isPrincipal?: boolean;
+  /** Only on a principal the server counts as a teacher (coach_card_principals_teach_regions, as on the School card). */
+  teaches?: boolean;
   /** bd-sf8ioj — this row is the person reading (a principal holding her own school): never offered for a booking */
   isSelf?: boolean;
   /** bd-o15qnr.13 — her teaching levels (PRIMARY / MIDDLE / HIGH), for Edit teacher; on every row since bd-ewbzns.1 (the filter) */
@@ -221,3 +225,6 @@ export type VisitBrief = {
   /** The hook for the focus variant of the moves (#472): which focus the teacher is on. Null for everyone else. */
   focus: { indicator: string; source: 'engine' | 'sd_focus_row' } | null;
 };
+
+/** Is this person one of her teachers, for a count, an average or a teachers list? One rule for every coach screen. */
+export const countsAsTeacher = (t: Pick<CoachTeacher, 'isPrincipal' | 'teaches'>): boolean => !t.isPrincipal || t.teaches === true;

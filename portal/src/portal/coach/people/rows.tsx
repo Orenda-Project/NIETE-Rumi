@@ -4,10 +4,10 @@ import { ChevronDown } from "lucide-react";
 import { HistoryRow, StatusChip } from "../../teacher/ui";
 import { useCopy } from "../../teacher/i18n";
 import { Stats } from "../ui";
-import type { CoachSchool, CoachTeacher } from "../types";
+import { countsAsTeacher, type CoachSchool, type CoachTeacher } from "../types";
 import { PEOPLE } from "./copy";
 import { withLevel, type TeachingLevel } from "./level";
-import { visitChip } from "./visitStatus";
+import { visitChip, visitWords } from "./visitStatus";
 
 /**
  * bd-4404s7.6 — the rows of Schools and Teachers, on the kit's HistoryRow with a coach lead: a ROUND 48px avatar
@@ -40,6 +40,12 @@ export function SchoolCard({ s, level = null }: { s: CoachSchool; level?: Teachi
  */
 const principalChip = (t: CoachTeacher, word: string) => (t.isPrincipal ? { text: word, tone: "info" as const } : undefined);
 
+/** When she was last visited: "Last visit 4d", or the coach's and her principal's visit, each named. */
+function visitLine(t: CoachTeacher, C: typeof PEOPLE.en): string {
+  const both = visitWords(t, C);
+  return both ? `${both.coach} · ${both.principal}` : C.lastVisitDays(t.daysSinceVisit);
+}
+
 /** A teacher on a school's page: avatar, name, then five flat numbers. */
 export function TeacherCard({ t }: { t: CoachTeacher }) {
   const C = useCopy(PEOPLE);
@@ -70,7 +76,7 @@ export function SchoolGroup({ id, name, teachers, defaultOpen }: { id: string; n
     <section data-testid="school-group" data-school={id} className={CARD}>
       <div className="flex items-stretch bg-white">
         <div className="min-w-0 flex-1">
-          <HistoryRow lead="school" wrapTitle title={name} extra={C.teachersN(teachers.filter((t) => !t.isPrincipal).length)} action="none" />
+          <HistoryRow lead="school" wrapTitle title={name} extra={C.teachersN(teachers.filter(countsAsTeacher).length)} action="none" />
         </div>
         <button type="button" data-testid="school-toggle" aria-expanded={open} aria-label={name} onClick={() => setOpen((o) => !o)}
           className="flex min-h-[56px] w-14 shrink-0 items-center justify-center text-[#33374a]">
@@ -81,7 +87,7 @@ export function SchoolGroup({ id, name, teachers, defaultOpen }: { id: string; n
         <div className="border-t border-[#e5e7eb]">
           {shown.map((t, i) => (
             <div key={t.teacherExtId || t.name} data-testid="teacher-row">
-              <HistoryRow lead="person" wrapTitle title={t.name} extra={C.lastVisitDays(t.daysSinceVisit)} first={i === 0} chip={principalChip(t, C.rolePrincipal)}
+              <HistoryRow lead="person" wrapTitle title={t.name} extra={visitLine(t, C)} first={i === 0} chip={principalChip(t, C.rolePrincipal)}
                 action={t.teacherExtId ? "chevron" : "none"} to={t.teacherExtId ? `/portal/coach/teacher/${t.teacherExtId}` : undefined} />
             </div>
           ))}

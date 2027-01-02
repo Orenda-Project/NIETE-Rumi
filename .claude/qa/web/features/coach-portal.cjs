@@ -17,5 +17,6 @@ scenarios.push(...require("../flows/coach-lesson-plans.cjs"));
 scenarios.push(...require("../flows/coach-needs-you.cjs"));
 scenarios.push(...require("../flows/coach-debrief-repeat.cjs"));
 scenarios.push(...require("../flows/coach-visit-recs.cjs"));
+scenarios.push(...require("../flows/coach-principals.cjs"));
 
 module.exports = { feature: "coach-portal", spec: 'tests/features/web/coach-portal.feature', scenarios };

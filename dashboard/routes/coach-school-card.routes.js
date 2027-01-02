@@ -48,13 +48,15 @@ function todayOf(req, now) {
 }
 
 /**
- * @param {{ guards?: Function[], query: Function, memo?: object, now?: () => Date, levelStates?: (userId: string) => Promise<Array>, principalRegions?: () => Promise<string[]> }} deps
+ * @param {{ guards?: Function[], query: Function, memo?: object, now?: () => Date, levelStates?: (userId: string) => Promise<Array>, principalRegions?: () => Promise<string[]>, visiblePrincipalRegions?: () => Promise<string[]> }} deps
  *   levelStates: the bot's training level states for a teacher (bd-hl4a4y: her Training page's "Level N of M").
  *   principalRegions: the regions whose principals count as teachers (bd-e6gbqj, coach_card_principals_teach_regions);
  *   a failed read or anything but a list is none, which is the card as it was.
+ *   visiblePrincipalRegions: the regions whose card lists the observations principals made (principals_visible_regions),
+ *   read the same way. Every page with coach observations takes it, so none of them counts those visits as a coach's.
  */
 function createCoachSchoolCardRouter(deps) {
-  const { guards = [], query, memo, now, levelStates, recordingRepairOn, principalRegions } = deps;
+  const { guards = [], query, memo, now, levelStates, recordingRepairOn, principalRegions, visiblePrincipalRegions } = deps;
   const router = express.Router();
 
   const optsOf = (req, res) => {
@@ -71,11 +73,13 @@ function createCoachSchoolCardRouter(deps) {
   };
   const coach = (req) => req.session.portalUserId;
   // bd-e6gbqj: the school pages count the principals of a switched-on region as teachers. opts unchanged when none is on.
-  const withRegions = async (opts) => {
-    if (!principalRegions) return opts;
-    const list = await Promise.resolve(principalRegions()).then((v) => (Array.isArray(v) ? v.filter((r) => typeof r === 'string' && r.trim()) : []), () => []);
-    return list.length ? { ...opts, principalRegions: list } : opts;
+  const withList = async (opts, name, reader) => {
+    if (!reader) return opts;
+    const list = await Promise.resolve(reader()).then((v) => (Array.isArray(v) ? v.filter((r) => typeof r === 'string' && r.trim()) : []), () => []);
+    return list.length ? { ...opts, [name]: list } : opts;
   };
+  const withRegions = (opts) => withList(opts, 'principalRegions', principalRegions);
+  const withApart = (opts) => withList(opts, 'visiblePrincipalRegions', visiblePrincipalRegions);
   const answer = async (res, where, load) => {
     try {
       const out = await load();
@@ -91,7 +95,8 @@ function createCoachSchoolCardRouter(deps) {
     if (!EMIS_RX.test(emis)) return notFound(res);
     const opts = optsOf(req, res);
     if (!opts) return undefined;
-    return answer(res, 'school', async () => Card.getSchoolCard(query, coach(req), emis, await withRegions(opts)));
+    return answer(res, 'school', async () => Card.getSchoolCard(query, coach(req), emis,
+      await withApart(await withRegions(opts))));
   });
 
   router.get('/coach/school/:emis/feature/:feature', ...guards, async (req, res) => {
@@ -109,7 +114,7 @@ function createCoachSchoolCardRouter(deps) {
     if (!EMIS_RX.test(emis) || !Card.SCORE_KINDS.includes(kind)) return notFound(res);
     const opts = optsOf(req, res);
     if (!opts) return undefined;
-    return answer(res, 'school-scores', async () => Card.getSchoolScores(query, coach(req), emis, kind, await withRegions(opts)));
+    return answer(res, 'school-scores', async () => Card.getSchoolScores(query, coach(req), emis, kind, await withApart(await withRegions(opts))));
   });
 
   router.get('/coach/teacher/:ext/scores/:kind', ...guards, async (req, res) => {
@@ -118,7 +123,7 @@ function createCoachSchoolCardRouter(deps) {
     if (!EXT_RX.test(ext) || !Card.SCORE_KINDS.includes(kind)) return notFound(res);
     const opts = optsOf(req, res);
     if (!opts) return undefined;
-    return answer(res, 'teacher-scores', () => Card.getTeacherScores(query, coach(req), ext, kind, opts));
+    return answer(res, 'teacher-scores', async () => Card.getTeacherScores(query, coach(req), ext, kind, await withApart(opts)));
   });
 
   router.get('/coach/teacher/:ext/card', ...guards, async (req, res) => {
@@ -129,7 +134,7 @@ function createCoachSchoolCardRouter(deps) {
     return answer(res, 'teacher', async () => {
       // bd-8sr958: recording_repair on → the card lists her damaged-audio lessons (no score). Fail-closed.
       const on = recordingRepairOn ? await Promise.resolve(recordingRepairOn()).then((v) => v === true, () => false) : false;
-      return Card.getTeacherCard(query, coach(req), ext, { ...opts, recordingRepair: on });
+      return Card.getTeacherCard(query, coach(req), ext, { ...await withApart(opts), recordingRepair: on });
     });
   });
 
@@ -151,7 +156,7 @@ function createCoachSchoolCardRouter(deps) {
     if (!EXT_RX.test(ext)) return notFound(res);
     const opts = optsOf(monthFirst(req), res);
     if (!opts) return undefined;
-    return answer(res, 'where', async () => Where.getWhereToCoach(query, coach(req), ext, await withRegions(opts)));
+    return answer(res, 'where', async () => Where.getWhereToCoach(query, coach(req), ext, await withApart(await withRegions(opts))));
   });
 
   router.get('/coach/school/:emis/first', ...guards, async (req, res) => {
@@ -159,7 +164,7 @@ function createCoachSchoolCardRouter(deps) {
     if (!EMIS_RX.test(emis)) return notFound(res);
     const opts = optsOf(monthFirst(req), res);
     if (!opts) return undefined;
-    return answer(res, 'first', async () => Where.getCoachFirst(query, coach(req), emis, await withRegions(opts)));
+    return answer(res, 'first', async () => Where.getCoachFirst(query, coach(req), emis, await withApart(await withRegions(opts))));
   });
 
   router.get('/coach/session/:id', ...guards, async (req, res) => {

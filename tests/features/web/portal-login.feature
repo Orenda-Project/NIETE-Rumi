@@ -210,3 +210,17 @@ Feature: Portal sign-in
     Then the "get a new link" page opens and nobody is signed in
     And it says "Links last 7 days." in English and "لنک ۷ دن تک چلتا ہے۔" in Urdu
     And its "Get a new link" button opens WhatsApp to this deployment's bot with /portal typed
+
+  @PL21
+  Scenario: An Admin signs in on the account-name page; a wrong password there reads the same as an unknown name
+    # dashboard/routes/portal.routes.js loginByAccountName: after the analytics accounts, a live users.role 'admin' who
+    # holds the name. One refusal for a wrong name and a wrong password (PL14), so the page never tells a name exists.
+    # Where an Admin lands: portal/src/portal/lib/homeRoute.ts. The screen itself: user-management.feature.
+    Given User management is switched on and there is an admin account with a name of its own
+    When the admin opens /portal/analytics/login and enters that name and a wrong password
+    And taps Log in
+    Then the page says "Couldn't log in"
+    And the admin is still on /portal/analytics/login, signed out
+    When the admin enters the right password
+    And taps Log in
+    Then the admin settles on /portal/admin/users

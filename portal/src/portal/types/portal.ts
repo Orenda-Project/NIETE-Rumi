@@ -746,6 +746,8 @@ export interface CoachingProgress {
  * nothing was scored (its n is 0); a count is never null — 0 is a real 0. No LPs generated (bd-wfl8oz). The page
  * shows avgFico / avgHitl (out of 100) as "64.8%" and nothing else as a percentage (bd-97x22y.2); coach visits come
  * from their own read (CoachingAnalyticsResponse).
+ *
+ * With `minTeachers` in the answer an average is also null when it was left out; its n still says how many were scored.
  */
 export interface SchoolsAnalyticsCounts {
   teachers: number;
@@ -771,6 +773,20 @@ export interface SchoolsAnalyticsCounts {
 
 export interface SchoolsAnalyticsOverview extends SchoolsAnalyticsCounts {
   schools: number;
+}
+
+/**
+ * The view's principals and their own activity in the window, by the teachers' definitions. Apart from every teacher
+ * number: none of these people is in `overview.teachers`. Scoped by the filter, as the overview is.
+ */
+export interface PrincipalsSummary {
+  total: number;
+  lpsOpened: number;
+  openedLp: number;
+  dcObservations: number;
+  withDc: number;
+  trainingModules: number;
+  trained: number;
 }
 
 /** One of the six ICT regions; all six are listed whatever the filter. Schools outside them are not counted anywhere. */
@@ -866,7 +882,14 @@ export interface SchoolsAnalyticsResponse {
   lpOpensLoggedSince: string;
   /** v8 — absent from an older server. */
   basis?: AnalyticsBasis;
+  /**
+   * FDE's view with the small-groups rule on: the fewest different teachers an average may rest on. One that rests on
+   * fewer, or that would give such a one away, is null while its n stays. Absent when the rule is off.
+   */
+  minTeachers?: number;
   overview: SchoolsAnalyticsOverview;
+  /** Only where principals_visible_regions lists the view's region (never FDE's view). */
+  principals?: PrincipalsSummary;
   regions: SchoolsAnalyticsRegion[];
   schools: SchoolsAnalyticsSchool[];
 }
@@ -1028,7 +1051,8 @@ export interface TrainingLevelsResponse {
 /**
  * Her FICO score breakdown (the ICT dashboard's Observations tab, 1 to 1): Section B LP Fidelity, C Teaching
  * Practices, D Engagement — each out of 100 (one decimal), pooled over the observations it was scored on (its n). A
- * section is null exactly when its n is 0 (B is not scored without a lesson plan); a count is never null.
+ * section is null when its n is 0 (B is not scored without a lesson plan) or when the answer's `minTeachers` leaves it
+ * out; a count is never null.
  */
 export interface ObservationSections {
   sectionB: number | null;
@@ -1078,6 +1102,8 @@ export interface ObservationsAnalyticsResponse {
   range: { from: string | null; to: string | null };
   /** v8 — absent from an older server. */
   basis?: AnalyticsBasis;
+  /** As on SchoolsAnalyticsResponse. */
+  minTeachers?: number;
   dc: ObservationsKind;
   human: ObservationsKind;
 }

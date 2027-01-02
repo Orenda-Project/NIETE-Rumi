@@ -11,7 +11,7 @@ import { ICT, LOW_SCORE } from '../ictPalette';
 import { Section, Tile, TileGrid } from '../Section';
 import { Breakdown, SectorCard, SectorGrid } from '../SectorCards';
 import { regionParam, useSchoolsView } from '../view';
-import { chip, ofTeachers, toggleRegion, type TabProps } from './shared';
+import { chip, ofTeachers, SmallGroupsNote, toggleRegion, type TabProps } from './shared';
 
 /**
  * bd-97x22y.5 — Observations, the ICT dashboard's tab 1 to 1 (PLAN v7 "Observations"; her Observations.jsx): her Human /
@@ -25,7 +25,8 @@ import { chip, ofTeachers, toggleRegion, type TabProps } from './shared';
  * no TEACH / FLN counts: NIETE has neither (omitted, not shown as 0).
  *
  * The numbers are their own read (GET /api/portal/analytics/observations), for the page's window and region; both kinds
- * come in one answer, so the buttons switch without reading again.
+ * come in one answer, so the buttons switch without reading again. Where the server left a score out (`minTeachers`), one
+ * line says why: under the three cards, under the chart for the chart and the sector cards, and over a sector's schools.
  */
 type ReadStatus = 'loading' | 'ready' | 'refetching' | 'error' | 'forbidden';
 const statusOf = (err: unknown): ReadStatus => ((err as { response?: { status?: number } })?.response?.status === 403 ? 'forbidden' : 'error');
@@ -55,6 +56,9 @@ const SECTIONS = [
   { k: 'd', avg: 'sectionD', n: 'sectionDN' },
 ] as const;
 type SectionKey = (typeof SECTIONS)[number]['k'];
+
+/** Every section score of these rows, each with how many it is from. */
+const sectionScores = (rows: readonly ObservationsCounts[]) => rows.flatMap((r) => SECTIONS.map((s) => ({ avg: r[s.avg], n: r[s.n] })));
 
 /** Her colours per kind: the kind's own colour for Section B and its panels; C green and D amber on both. */
 const KIND_STYLE = {
@@ -124,7 +128,7 @@ function ScoreCard({ c, kind, k, value, n }: { c: AnalyticsWords; kind: Observat
   );
 }
 
-/** A sector card's or a school row's three section scores, in her colours; nothing scored reads "—". */
+/** A sector card's or a school row's three section scores, in her colours; nothing scored, or left out, reads "—". */
 function SectionValue({ c, kind, k, row }: { c: AnalyticsWords; kind: ObservationKind; k: SectionKey; row: ObservationsCounts }) {
   const s = SECTIONS.find((x) => x.k === k)!;
   const v = row[s.avg];
@@ -173,6 +177,7 @@ export function ObservationsTab(p: TabProps & { kind: ObservationKind }) {
   }
 
   const k: ObservationsKind = read.data[kind];
+  const min = read.data.minTeachers;
   const o = k.overview;
   const style = KIND_STYLE[kind];
   const inScope = region ? 1 : k.regions.length;
@@ -202,6 +207,7 @@ export function ObservationsTab(p: TabProps & { kind: ObservationKind }) {
         <div data-testid="fico-breakdown" className="grid gap-2.5 sm:grid-cols-3 sm:gap-4">
           {SECTIONS.map((s) => <ScoreCard key={s.k} c={c} kind={kind} k={s.k} value={o[s.avg]} n={o[s.n]} />)}
         </div>
+        <SmallGroupsNote c={c} min={min} scores={sectionScores([o])} className="mt-3" />
       </Section>
 
       <Section id="obs-chart" eyebrow={c.obsV7.chart[kind]}>
@@ -219,6 +225,7 @@ export function ObservationsTab(p: TabProps & { kind: ObservationKind }) {
             selected={region}
           />
         </div>
+        <SmallGroupsNote c={c} min={min} scores={sectionScores(k.regions)} className="mt-3" />
       </Section>
 
       <Section id="obs-sectors" eyebrow={c.obsV7.sectors}>
@@ -240,6 +247,7 @@ export function ObservationsTab(p: TabProps & { kind: ObservationKind }) {
         </SectorGrid>
         {region ? (
           <Breakdown c={c} region={region} onBack={() => p.onRegion(null)}>
+            <SmallGroupsNote c={c} min={min} scores={sectionScores(schools)} className="mb-3" />
             {schools.length === 0 ? (
               <p className="rounded-xl border border-dashed border-border bg-white p-6 text-center text-sm text-muted-foreground">{c.obsV7.noSchools}</p>
             ) : (

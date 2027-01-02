@@ -132,12 +132,13 @@ const {
   PORTAL_ANALYTICS_ORGANIZATIONS_KEY,
   readUserMapFlag,
   isAnalyticsOnlyUser,
+  hidesSmallGroupsFor,
   isLoginIntlNumbersEnabled,
   isRoleSwitchUser,
   ROLE_SWITCH_ROLES,
   isQuizPhoneMarkingFor,
 } = require('../lib/feature-flags');
-const { readPrincipalRegions } = require('../lib/coach-card-principals'); // bd-e6gbqj
+const { readPrincipalRegions, readVisiblePrincipalRegions, regionKey, regionSetOf } = require('../lib/coach-card-principals'); // bd-e6gbqj
 // The lesson plan in the app and the activity Home (each off by default; see the file).
 const LpAppSwitches = require('../lib/lp-app-switches');
 // bd-2434 — Leader Portal (NIETE port of upstream bd-2385..2388):
@@ -155,12 +156,13 @@ const { makeRequireAnalyticsViewer, DEFAULT_ANALYTICS_ORGANIZATION } = require('
 // bd-97daxo.3 — which regions an organization owns (region_features rows). Pure, no requires; FAILS CLOSED.
 const RegionRegistry = require('../../bot/shared/services/region-registry');
 // bd-s6qbts.5 — such an account signs in with an account NAME; users.phone_number holds analytics:<name>.
-const { isAccountNameInput, normaliseAccountName, storedPhoneFor } = require('../lib/analytics-account-name');
+const { isAccountNameInput, normaliseAccountName, storedPhoneFor, adminPhoneFor } = require('../lib/analytics-account-name');
 const SchoolsAnalytics = require('../services/schools-analytics.service');
 const CoachingAnalytics = require('../services/coaching-analytics.service'); // bd-97x22y.1
 const ObservationsAnalytics = require('../services/observations-analytics.service'); // bd-97x22y.5
 const AnalyticsLists = require('../lib/analytics-lists');
 const AnalyticsAreas = require('../lib/analytics-areas'); // bd-97daxo.33
+const { MIN_TEACHERS } = require('../lib/small-groups');
 const ObserverAnalytics = require('../services/observer-analytics.service'); // bd-97daxo.33
 const { resolveUserSchoolName } = require('../lib/user-school-name');
 // A coach's observation of her is the teacher's to see only once it is SENT to her.
@@ -380,6 +382,18 @@ const NO_ACCOUNT_HASH = '$2a$10$M8dFrLRU4srUDoTdVvEq4OIPA926Xo6Cwpfg1QYe.OKJt19H
  * real hash), and the caller answers every null with WRONG_PASSWORD, so a refusal never tells which check failed.
  * The reason goes to telemetry; the name and the password never do.
  */
+/** The Admin who holds this account name (docs/features/user-management.md), or null. Only a live users.role 'admin'. */
+async function adminByName(name) {
+  const { data, error } = await supabase
+    .from('users')
+    .select('id, portal_password_hash, portal_activated, name, role, deleted_at')
+    .eq('phone_number', adminPhoneFor(name))
+    .eq('role', 'admin')
+    .eq('portal_activated', true)
+    .maybeSingle();
+  return !error && data && !data.deleted_at ? data : null;
+}
+
 async function loginByAccountName(rawName, password) {
   const name = normaliseAccountName(rawName);
   let found = null;
@@ -399,7 +413,12 @@ async function loginByAccountName(rawName, password) {
       }),
     ]);
     found = lookup && !lookup.error ? lookup.data : null;
-    if (!found) reason = 'no_account';
+    const admin = found ? null : await adminByName(name);
+    if (admin) {
+      found = admin;
+      if (admin.portal_password_hash) account = admin;
+      else reason = 'no_password';
+    } else if (!found) reason = 'no_account';
     else if (!Array.isArray(listedIds)) reason = 'list_unreadable';
     else if (!listedIds.includes(found.id)) reason = 'not_listed';
     else if (!found.portal_password_hash) reason = 'no_password';
@@ -647,8 +666,8 @@ router.post('/login', publicAuthLimiter, accountLoginLimiter, async (req, res) =
       // in this way, and every refusal is the wrong-password answer (loginByAccountName).
       user = await loginByAccountName(phoneNumber, password);
       if (!user) return res.status(401).json(WRONG_PASSWORD);
-      // Membership was just checked against the list; no second read that could disagree.
-      analyticsOnly = true;
+      // Membership was just checked against the list; no second read that could disagree. An Admin is not one.
+      analyticsOnly = user.role !== 'admin';
     } else {
       phoneNumber = sanitizePhoneNumber(phoneNumber);
       if (!validatePhoneNumber(phoneNumber)) {
@@ -1812,8 +1831,25 @@ const trimmedForView = (placement, body) => (placement ? AnalyticsAreas.trimArea
  * session to keep GB's 217 ran past a minute on a cold prod replica and took replicas down (bd-97daxo.12).
  */
 const readRegions = (scope) => (scope.keepsUnplaced ? null : scope.regions);
+/**
+ * The view's regions whose principals are shown apart (principals_visible_regions). Never any for FDE's view, which does
+ * not even read the switch: its answer cannot change whatever the row says.
+ */
+async function visiblePrincipalRegions(scope) {
+  if (scope.keepsUnplaced) return [];
+  const on = regionSetOf(await readVisiblePrincipalRegions(supabase));
+  return scope.regions.filter((r) => on.has(regionKey(r)));
+}
 function listsFor(scope) {
   return scope.fdeLists ? loadLists() : Promise.resolve(AnalyticsLists.NO_LISTS);
+}
+/**
+ * The fewest different teachers a score average in this answer may rest on (lib/small-groups), or null for no minimum:
+ * FDE's view only, while portal_analytics_hide_small_groups is on for the account. Any other view never reads the switch.
+ */
+async function minTeachersFor(scope, userId) {
+  if (!scope.keepsUnplaced) return null;
+  return (await hidesSmallGroupsFor(supabase, userId)) ? MIN_TEACHERS : null;
 }
 /** The part of every response-cache key that keeps one organization's answer from ever reaching another's. */
 const scopeKey = (scope) => `${scope.organization}|${scope.regions.join(',')}`;
@@ -1887,6 +1923,12 @@ router.use(require('./portal-analytics-journey.routes').createAnalyticsJourneyRo
  * School-level only — no teacher appears in the answer. Definitions:
  * services/schools-analytics.service.js.
  *
+ * A non-FDE view whose region is on principals_visible_regions also gets `principals`: that region's principals and
+ * their own activity, apart from every teacher number (loadPrincipalsSummary). Absent otherwise.
+ *
+ * With `minTeachers` in the answer (minTeachersFor; absent otherwise), an average resting on fewer different teachers
+ * than that is null, and so is one that would give it away; its n says it was scored.
+ *
  * Guarded by the portal_analytics_only list, checked on EVERY request (the cache sits
  * behind the gate). The window is analyticsRange's: blank is all time, junk is dropped.
  */
@@ -1899,22 +1941,33 @@ router.get('/analytics/schools', requirePortalAuth, requireAnalyticsViewer, asyn
     }
     const range = analyticsRange(req.query);
     const lists = await listsFor(scope);
-    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}|${listsKey(lists)}`;
+    const principalRegions = await visiblePrincipalRegions(scope);
+    const minTeachers = await minTeachersFor(scope, req.session.portalUserId);
+    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}|${listsKey(lists)}|${principalRegions.join(',')}|${minTeachers || ''}`;
     const body = await schoolsAnalyticsCache.getOrLoad(key, async () => {
       const [rows, placement] = await Promise.all([
         SchoolsAnalytics.loadSchoolsAnalyticsRows(dbQuery, range, { lists, regions: readRegions(scope) }),
         areaPlacement(scope),
       ]);
+      // After the teachers' reads, not beside them: a request never holds more pool connections than it did.
+      const principals = principalRegions.length ? await SchoolsAnalytics.loadPrincipalsSummary(dbQuery, range, {
+        regions: principalRegions,
+        region: region.region,
+        buckets: bucketsOf(scope),
+        place: (schools) => placedSchools(scope, placement, schools),
+      }) : null;
       return trimmedForView(placement, {
         success: true,
         range,
+        ...(principals ? { principals } : {}),
+        ...(minTeachers ? { minTeachers } : {}),
         basis: listsBasis(lists),
         // LP opens are logged from this day on; the page says so for an earlier window (v7 basis only:
         // v8's "lesson plans used" reads lesson_plans too, which go back to the start).
         lpOpensLoggedSince: SchoolsAnalytics.LP_OPENS_LOGGED_SINCE,
         ...SchoolsAnalytics.summarizeSchoolsAnalytics(
           { ...rows, schools: placedSchools(scope, placement, rows.schools) },
-          { region: region.region, lists, regions: bucketsOf(scope) },
+          { region: region.region, lists, regions: bucketsOf(scope), minTeachers },
         ),
       });
     });
@@ -2051,7 +2104,7 @@ const observationsAnalyticsCache = SchoolsAnalytics.createResponseCache({ ttlMs:
  * Practices, Engagement; % with their n) — overall, per region (the six ICT sectors, whatever the
  * filter) and per school. Its own endpoint so /analytics/schools answers exactly as before. Same
  * gate, window, regions and school rule; definitions in services/observations-analytics.service.js.
- * School-level only — no teacher appears in the answer.
+ * School-level only — no teacher appears in the answer. `minTeachers` as on /analytics/schools.
  */
 router.get('/analytics/observations', requirePortalAuth, requireAnalyticsViewer, async (req, res) => {
   try {
@@ -2062,7 +2115,8 @@ router.get('/analytics/observations', requirePortalAuth, requireAnalyticsViewer,
     }
     const range = analyticsRange(req.query);
     const lists = await listsFor(scope);
-    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}|${listsKey(lists)}`;
+    const minTeachers = await minTeachersFor(scope, req.session.portalUserId);
+    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}|${listsKey(lists)}|${minTeachers || ''}`;
     const body = await observationsAnalyticsCache.getOrLoad(key, async () => {
       const [rows, placement] = await Promise.all([
         ObservationsAnalytics.loadObservationsAnalyticsRows(dbQuery, range, { regions: readRegions(scope) }),
@@ -2071,10 +2125,11 @@ router.get('/analytics/observations', requirePortalAuth, requireAnalyticsViewer,
       return trimmedForView(placement, {
         success: true,
         range,
+        ...(minTeachers ? { minTeachers } : {}),
         basis: listsBasis(lists),
         ...ObservationsAnalytics.summarizeObservationsAnalytics(
           { ...rows, schools: placedSchools(scope, placement, rows.schools) },
-          { region: region.region, lists, regions: bucketsOf(scope) },
+          { region: region.region, lists, regions: bucketsOf(scope), minTeachers },
         ),
       });
     });
@@ -2109,10 +2164,11 @@ router.get('/analytics/observers', requirePortalAuth, requireAnalyticsViewer, as
       return res.status(400).json({ success: false, error: 'Unknown region.' });
     }
     const range = analyticsRange(req.query);
-    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}`;
+    const principalsApart = await visiblePrincipalRegions(scope);
+    const key = `${scopeKey(scope)}|${range.from || ''}|${range.to || ''}|${region.key}|${principalsApart.join(',')}`;
     const body = await observersAnalyticsCache.getOrLoad(key, async () => {
       const [rows, placement] = await Promise.all([
-        ObserverAnalytics.loadObserverAnalyticsRows(dbQuery, range, { regions: scope.regions }),
+        ObserverAnalytics.loadObserverAnalyticsRows(dbQuery, range, { regions: scope.regions, principalsApart }),
         areaPlacement(scope),
       ]);
       return trimmedForView(placement, {
@@ -2491,6 +2547,8 @@ router.use(require('./coach-school-card.routes').createCoachSchoolCardRouter({
   recordingRepairOn: () => isFlagEnabled(supabase, RECORDING_REPAIR_KEY),
   // bd-e6gbqj (queue #383): the regions whose principals count as teachers on the card (GB). List-only, fail-closed to none.
   principalRegions: () => readPrincipalRegions(supabase),
+  // The regions whose card also lists the observations principals made. Same rule, its own row.
+  visiblePrincipalRegions: () => readVisiblePrincipalRegions(supabase),
 }));
 // bd-jphyet (queue #474): the pre-visit brief on the coach's visit page (the WhatsApp Flow's BRIEF, built by the bot).
 router.use(require('./coach-brief.routes').createCoachBriefRouter({
@@ -2604,7 +2662,9 @@ router.get('/coach/home', ...coachV2, async (req, res) => {
   try {
     // bd-o15qnr.30 — the tile numbers count what the lists show (switch on: the stale-item rules).
     const v7 = await staleRulesOn(req);
-    const home = await CoachV2.getCoachHome(pgQuery, req.session.portalUserId, { today: coachToday(req), v7 });
+    const home = await CoachV2.getCoachHome(pgQuery, req.session.portalUserId, {
+      today: coachToday(req), v7, principalRegions: await readPrincipalRegions(supabase),
+    });
     return res.json({ success: true, home });
   } catch (error) { return coachFail(res, 'home', error); }
 });
@@ -2774,7 +2834,9 @@ router.get('/coach/team', ...coachV2, async (req, res) => {
 /** GET /api/portal/coach/people — the Teachers and Schools tabs. */
 router.get('/coach/people', ...coachV2, async (req, res) => {
   try {
-    const out = await CoachV2.getCoachPeople(pgQuery, req.session.portalUserId, { today: coachToday(req) });
+    const out = await CoachV2.getCoachPeople(pgQuery, req.session.portalUserId, {
+      today: coachToday(req), principalRegions: await readPrincipalRegions(supabase), visiblePrincipalRegions: await readVisiblePrincipalRegions(supabase),
+    });
     return res.json({ success: true, ...out });
   } catch (error) { return coachFail(res, 'people', error); }
 });
@@ -2785,7 +2847,9 @@ router.get('/coach/school/:emis', ...coachV2, async (req, res) => {
   // bd-97daxo.22: up to 64 — a GB school without an EMIS is keyed by its name (40 characters).
   if (!/^[A-Za-z0-9-]{1,64}$/.test(emis)) return res.status(404).json({ success: false, error: 'Not found' });
   try {
-    const out = await CoachV2.getCoachSchool(pgQuery, req.session.portalUserId, emis, { today: coachToday(req) });
+    const out = await CoachV2.getCoachSchool(pgQuery, req.session.portalUserId, emis, {
+      today: coachToday(req), principalRegions: await readPrincipalRegions(supabase), visiblePrincipalRegions: await readVisiblePrincipalRegions(supabase),
+    });
     if (!out) return res.status(404).json({ success: false, error: 'Not found' });
     return res.json({ success: true, ...out });
   } catch (error) { return coachFail(res, 'school', error); }
@@ -2796,7 +2860,9 @@ router.get('/coach/teacher/:teacherExtId', ...coachV2, async (req, res) => {
   const ext = String(req.params.teacherExtId || '');
   if (!/^\d{6,15}$/.test(ext)) return res.status(404).json({ success: false, error: 'Not found' });
   try {
-    const out = await CoachV2.getCoachTeacher(pgQuery, req.session.portalUserId, ext, { today: coachToday(req) });
+    const out = await CoachV2.getCoachTeacher(pgQuery, req.session.portalUserId, ext, {
+      today: coachToday(req), visiblePrincipalRegions: await readVisiblePrincipalRegions(supabase),
+    });
     if (!out) return res.status(404).json({ success: false, error: 'Not found' });
     return res.json({ success: true, ...out });
   } catch (error) { return coachFail(res, 'teacher', error); }
@@ -2805,7 +2871,8 @@ router.get('/coach/teacher/:teacherExtId', ...coachV2, async (req, res) => {
 /**
  * GET /api/portal/coach/observation/:id — bd-o15qnr.10: one HITL observation for
  * the v2 observation page (bd-o15qnr.19: any step, not only sent reports).
- * Served only while that teacher is in the coach's patch; the report image is
+ * Served only while that teacher is in the coach's patch, and to a principal only
+ * when they made the observation, as their list does; the report image is
  * the one the teacher received (teacher_delivery.report_key), signed here the
  * same way the teacher's own session page signs it, and so is the lesson audio.
  */
@@ -2952,7 +3019,9 @@ router.get('/coach/visit/:id', ...coachV2, async (req, res) => {
   try {
     // bd-f5a245 — switch on: the visit carries its observation's step (a stopped analysis is not "Done").
     const v7 = await staleRulesOn(req);
-    const out = await CoachV2.getCoachVisit(pgQuery, req.session.portalUserId, req.params.id, { today: coachToday(req), v7 });
+    const out = await CoachV2.getCoachVisit(pgQuery, req.session.portalUserId, req.params.id, {
+      today: coachToday(req), v7, visiblePrincipalRegions: await readVisiblePrincipalRegions(supabase),
+    });
     if (!out) return res.status(404).json({ success: false, error: 'Not found' });
     return res.json({ success: true, ...out });
   } catch (error) { return coachFail(res, 'visit', error); }

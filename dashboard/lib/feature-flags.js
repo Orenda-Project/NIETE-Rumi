@@ -736,7 +736,44 @@ function isQuizPhoneMarkingFor(supabase, userId) {
   return isFlagEnabledForUser(supabase, TRAINING_QUIZ_PHONE_MARKING_KEY, userId);
 }
 
+/**
+ * User management, the Admin role's screens (routes/portal-user-admin.routes.js). Boolean only (isFlagEnabled): true = on
+ * for every admin; no row, anything else, or a failed read = off, and every route is a 404.
+ */
+const PORTAL_USER_MANAGEMENT_KEY = 'portal_user_management';
+
+/**
+ * The small-groups rule on FDE's schools analytics (lib/small-groups.js).
+ *
+ * ON for an account: GET /analytics/schools and /analytics/observations leave out every score average that rests on
+ * fewer than five different teachers, and any other that would give one away. OFF: every average is sent.
+ *
+ * true = every account on FDE's view; a JSON list of users.id = those accounts only (an account added later is not on
+ * it, so `true` is the value for real use). No row, false, or a list she is not on = off.
+ *
+ * THE ONE SWITCH HERE WHOSE DOUBT READS AS ON. For the others "off" is the safe answer to a value nobody can read; here
+ * "off" sends one teacher's score. So anything else (a number, an object, null, a word, broken JSON, a list holding
+ * something that is not an id) and a failed read leave the averages out.
+ */
+const PORTAL_ANALYTICS_HIDE_SMALL_GROUPS_KEY = 'portal_analytics_hide_small_groups';
+
+/** @returns {Promise<boolean>} whether this account's answers leave small groups out; a value or a read in doubt is yes. */
+async function hidesSmallGroupsFor(supabase, userId) {
+  const { data, error } = await readFlagRow(supabase, PORTAL_ANALYTICS_HIDE_SMALL_GROUPS_KEY);
+  if (error) return true;
+  if (!data) return false;
+  let { value } = data;
+  if (typeof value === 'string') {
+    try { value = JSON.parse(value); } catch (_) { return true; }
+  }
+  if (Array.isArray(value) && value.every((id) => typeof id === 'string')) return value.includes(userId);
+  return value !== false;
+}
+
 module.exports = {
+  PORTAL_ANALYTICS_HIDE_SMALL_GROUPS_KEY,
+  hidesSmallGroupsFor,
+  PORTAL_USER_MANAGEMENT_KEY,
   TRAINING_QUIZ_PHONE_MARKING_KEY,
   isQuizPhoneMarkingFor,
   readFlagRow,

@@ -21,6 +21,8 @@ import { SCHEDULE } from "../schedule/copy";
 import { BookedList, ClashAlert } from "../schedule/BookedList";
 import { bookedOn, clashesAt, dayLong, sinceText, sinceTone, timeWords } from "../schedule/model";
 import { LevelChips, atLevel, levelCounts, useLevel, useLevelNames, withLevel, type TeachingLevel } from "../people/level";
+import { PEOPLE } from "../people/copy";
+import { visitWords } from "../people/visitStatus";
 import { useFlowV2 } from "../flow/useCoachFlowV2";
 import { trackFlow } from "../flow/track";
 import { searchSchools } from "../../lib/schoolSearch";
@@ -107,6 +109,18 @@ function SchoolStep({ schools, onPick, chips, trimmed = false, steps = 3, v6 = f
   );
 }
 
+/** Her coach's and her principal's visit, each a chip, under her row (beside her name the two would not fit a phone). */
+function NamedVisits({ t }: { t: CoachTeacher }) {
+  const both = visitWords(t, useCopy(PEOPLE));
+  if (!both) return null;
+  return (
+    <div data-testid="named-visits" className="flex flex-wrap gap-1.5 px-4 pb-2.5">
+      <StatusChip text={both.coach} tone={sinceTone(t.daysSinceVisit)} />
+      <StatusChip text={both.principal} tone="info" />
+    </div>
+  );
+}
+
 function TeacherStep({ school, teachers, linkFor, chips, changeTo = NEW_VISIT, trimmed = false, steps = 3, v6 = false, bookedToday }: {
   school: CoachSchool | undefined; teachers: CoachTeacher[]; linkFor: (t: CoachTeacher) => string;
   /** bd-o15qnr.26 — the teaching-level chips (flow v2) and Change keeping the level */
@@ -121,6 +135,8 @@ function TeacherStep({ school, teachers, linkFor, chips, changeTo = NEW_VISIT, t
   // queue #490: with the TDE list on for her, the recommended visits first, then never observed and the oldest last HITL (the server's order);
   // off (the default): bySince, as before.
   const recs = useVisitRecs();
+  // A teacher her principal has visited says both visits under the row (NamedVisits), so its own chip is left out.
+  const sinceChip = (t: CoachTeacher) => (t.daysSincePrincipalVisit == null ? { text: sinceText(t.daysSinceVisit, c), tone: sinceTone(t.daysSinceVisit) } : null);
   const bySinceList = teachers.filter((t) => personMatches(t.name, t.phone, q)).sort(bySince);
   const shown = inVisitOrder(bySinceList, recs, (t) => t.teacherExtId);
   return (
@@ -140,8 +156,9 @@ function TeacherStep({ school, teachers, linkFor, chips, changeTo = NEW_VISIT, t
           <div key={t.teacherExtId || t.name} data-testid={`teacher-${t.teacherExtId}`} className={LIST_CARD}>
             <HistoryRow lead="person" title={t.name}
               extra={[levelNames(t.levels), formatPhone(t.phone || t.teacherExtId)].filter(Boolean).join(" · ") || undefined}
-              chip={booked !== undefined ? { text: F.bookedAt(formatSlot(booked)), tone: "info" } : { text: sinceText(t.daysSinceVisit, c), tone: sinceTone(t.daysSinceVisit) }}
+              chip={booked !== undefined ? { text: F.bookedAt(formatSlot(booked)), tone: "info" } : sinceChip(t)}
               to={linkFor(t)} />
+            {booked === undefined && <NamedVisits t={t} />}
             {recOf(recs, t.teacherExtId) && <div data-testid="rec-chip" className="px-4 pb-2.5"><RecChip rec={recOf(recs, t.teacherExtId)!} /></div>}
           </div>
         );
@@ -150,7 +167,8 @@ function TeacherStep({ school, teachers, linkFor, chips, changeTo = NEW_VISIT, t
         <div key={t.teacherExtId || t.name} data-testid={`teacher-${t.teacherExtId}`}
           className="flex flex-col overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white shadow-[0_1px_3px_rgba(16,24,40,0.08)]">
           <HistoryRow lead="person" title={t.name} extra={formatPhone(t.phone || t.teacherExtId) ?? undefined}
-            chip={{ text: sinceText(t.daysSinceVisit, c), tone: sinceTone(t.daysSinceVisit) }} to={linkFor(t)} />
+            chip={sinceChip(t)} to={linkFor(t)} />
+          <NamedVisits t={t} />
           {recOf(recs, t.teacherExtId) && <div data-testid="rec-chip" className="px-4 pb-2.5"><RecChip rec={recOf(recs, t.teacherExtId)!} /></div>}
           <StatStrip items={[
             { value: t.hitl, label: c.hitl }, { value: t.dc, label: c.dc },

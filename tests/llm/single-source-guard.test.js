@@ -184,8 +184,8 @@ const TODAY = {
   'lp.extractUpload': () => process.env.LP_FIDELITY_MODEL || 'openai/gpt-5.6-luna',
   'lp.fidelity': () => process.env.LP_FIDELITY_MODEL || 'openai/gpt-5.6-luna',
   'lp.extractVision': () => process.env.LP_EXTRACTION_VISION_MODEL || 'google/gemini-3.1-flash-lite',
-  'roster.extract': () => process.env.ROSTER_VISION_MODEL || 'google/gemini-3.1-flash-lite-preview',
-  'quiz.transcript': () => (process.env.TRANSCRIPT_QUIZ_MODEL || '').trim() || 'google/gemini-3.7-flash',
+  'roster.extract': () => process.env.ROSTER_VISION_MODEL || 'google/gemini-3.1-flash-lite', // bd-lk7e3f.32.18.1
+  'quiz.transcript': () => (process.env.TRANSCRIPT_QUIZ_MODEL || '').trim() || 'google/gemini-3.8-flash', // bd-lk7e3f.32.21
   'quiz.keyVerify': () => (process.env.TRANSCRIPT_QUIZ_VERIFY_MODEL || '').trim() || 'anthropic/claude-sonnet-5',
   // bd-lk7e3f.32.14.4 (v106): off gpt-4o / gpt-4o-mini before their 14 Jan 2027 retirement
   // (tests/llm/other-teams-jobs-v106-bd-lk7e3f.32.14.4.test.js).

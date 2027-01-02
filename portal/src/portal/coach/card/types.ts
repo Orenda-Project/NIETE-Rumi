@@ -94,6 +94,9 @@ export type Overview = {
 /** bd-17v39c.4.15 — a school's principal as the card names them: their page opens by teacherExtId. */
 export type SchoolPrincipal = { teacherExtId: string; name: string };
 
+/** One observation a principal made: by whom, of whom. `done`: the review is finished, so its report opens. */
+export type PrincipalObs = { id: string; date: string; by: string | null; of: string; done: boolean };
+
 export type SchoolCardData = {
   /** `teachers` is the level's when a level is asked for; `roster` (bd-ewbzns.1) is always the whole school's (everyone
    *  Manage acts on, principals too). `principals` (bd-17v39c.4.15): the school's principals, A to Z, never counted as
@@ -110,6 +113,8 @@ export type SchoolCardData = {
   tiles: ActivityTile[];
   teachers: CardTeacher[];
   coachObservations: { count: number; teachers: CoachObsTeacher[] };
+  /** Only where principals_visible_regions lists the school's region: the observations principals made here, newest first. */
+  principalObservations?: { done: number; open: number; rows: PrincipalObs[] };
   scores?: Record<ScoreKind, SchoolScores>;
   /** bd-ewbzns.1 — the level this card is for (null: the whole school), and the whole roster's count at each level. */
   level?: string | null;

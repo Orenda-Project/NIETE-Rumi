@@ -301,6 +301,8 @@ exports.run = async (ctx) => {
     if (want('T705')) {
       const s = t(); const ev = {};
       const F5 = familyPhone();
+      const capKeys = async () => { const r = await SC.redis(['KEYS', 'wq:reply_cap:*']); return new Set(String((r && r.out) || '').split('\n').filter(Boolean)); };
+      const keys0 = await capKeys();
       const first = await say(F5, await mint(await newKid('Abida')), 3000);              // counted reply 1 (bind)
       await say(F5, 'stop', 3000);                                                         // erases: answered uncapped
       const counted = [first.length];
@@ -317,9 +319,24 @@ exports.run = async (ctx) => {
       ev.replies = counted; ev.ninth = { replies: brief(capped), bound: boundAtCap, code: await codeRow(cc), capped: capEv.map((e) => e.fields) };
       ev.stopAtCap = { replies: brief(cappedStop), capped: capEv2.map((e) => e.fields) };
       const noPhone = [...capEv, ...capEv2].every((e) => !JSON.stringify(e.fields).includes(F5.slice(-7)));
-      const ok = counted.every((n) => n === 1) && capped.length === 0 && boundAtCap === 1 && capEv.length >= 1 && noPhone;
-      ev.uncountable = 'not forced: the cap falls back to a process-local counter only when the run\'s own Redis is down, and the lane has no lever to take Redis away from the bot alone';
-      R('T705')(!ok ? 'FAIL' : 'BLOCKED', ok ? { reason: 'the capped half is checked and right (8 counted replies, the 9th bound with no reply, reply_capped logged without the phone); "when the number of replies allowed today cannot be counted, the reply is still sent" needs Redis gone from under the bot alone, which the lane cannot do. Unit: message-ledger cap tests', ...ev } : ev, t() - s);
+      // "when the number of replies allowed today cannot be counted, the reply is still sent": the phone's own counter
+      // (the one key this phone added, wq:reply_cap:<PKT day>:<hash>) made a value Redis cannot INCR, so the count
+      // fails for this phone alone (message-ledger underCap → the process-local counter) while the phone is over the cap.
+      const mine = [...await capKeys()].filter((k) => !keys0.has(k));
+      ev.uncountable = { capKeysAdded: mine.length };
+      if (mine.length === 1) {
+        await SC.redis(['SET', mine[0], 'not-a-count', 'KEEPTTL']);
+        const at3 = logAt();
+        const uncounted = await say(F5, 'stop', 5000);
+        const ev3 = logSince(at3);
+        ev.uncountable.replies = brief(uncounted);
+        ev.uncountable.capped = eventsNamed(ev3, 'web_quiz.reply_capped').length;
+        ev.uncountable.unavailable = eventsNamed(ev3, 'web_quiz.reply_cap_unavailable').map((e) => e.fields);
+        await SC.redis(['DEL', mine[0]]);
+      }
+      const uncountedSent = !!(ev.uncountable.replies && ev.uncountable.replies.length >= 1 && ev.uncountable.capped === 0);
+      const ok = counted.every((n) => n === 1) && capped.length === 0 && boundAtCap === 1 && capEv.length >= 1 && noPhone && uncountedSent;
+      R('T705')(ok ? 'PASS' : 'FAIL', ev, t() - s);
     }
 
     // ── T707 — JUGNU- or STOP from an unknown phone keeps the phone key off the decision log ────────────────

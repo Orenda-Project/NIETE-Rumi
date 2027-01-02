@@ -18,7 +18,7 @@
 const FORM_ROLES = Object.freeze(['teacher', 'principal']);
 
 /** Roles only an admin sets. The form never changes them, whatever it is sent. */
-const ADMIN_ROLES = Object.freeze(['coach', 'aeo']);
+const ADMIN_ROLES = Object.freeze(['coach', 'aeo', 'admin']);
 
 const clean = (v) => String(v == null ? '' : v).trim().toLowerCase();
 

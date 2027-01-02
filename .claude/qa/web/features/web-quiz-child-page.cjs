@@ -346,6 +346,7 @@ const TABLE = [
   { id: 'T854', title: 'With web_quiz_challenge_clip_warm on, the job never records more than a child\'s first taps could' },
   { id: 'T757', title: 'A saved place on a family phone ends on the 31 March that closes its school year' },
   { id: 'T840', title: 'Outside an open round turn a round link or claim stores nothing, and my phone stays practice' },
+  { id: 'T964', title: 'The hub\'s lantern names the story of the tile under it' },
   { id: 'T951', title: 'With the switch on, a child in arm A sees no door' },
   { id: 'T952', title: 'With the switch on, a child in arm B practises five fresh questions for the test' },
   { id: 'T953', title: 'Two phones that share a child get the same practice arm' },

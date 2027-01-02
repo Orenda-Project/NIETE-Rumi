@@ -63,7 +63,8 @@
  *                     visit is scored from the observer's own levels.
  * Region cards and the overview SUM every count; averages are pooled (sum of scores / n),
  * so a 3-teacher school never weighs the same as a 40-teacher one. A count is never null;
- * an average is null exactly when its n is 0.
+ * an average is null when its n is 0, and when opts.minTeachers leaves it out as too small a group
+ * (lib/small-groups.js); its n is then still sent.
  *
  * v8 (FDE feedback 2026-10-19, "RDFs are the numbers that the others follow") — with the lists of
  * dashboard/lib/analytics-lists.js (opts.lists), each list replacing its v7 rule when it is usable:
@@ -97,6 +98,7 @@ const { HUMAN_OBSERVATION, FICO_SECTIONS, sectionPct } = require('./steps-grid.s
 // Imported, never respelled: two spellings of "finished" is how observations went missing once.
 const { TERMINAL } = require('./leader-patch.service');
 const { SECTORS, onFdeList, populationSectors, noSchoolId } = require('../lib/analytics-lists');
+const { leaveOutSmallGroups } = require('../lib/small-groups');
 
 /** FDE's six ICT sectors (THE copy, analytics-lists) — the regions counted when a caller names none. */
 const REGION_BUCKETS = SECTORS;
@@ -208,6 +210,36 @@ function addInto(into, a) {
   return into;
 }
 
+/**
+ * One row of the answer while it is counted. The sets are the different teachers behind a number: dcTeacherIds those
+ * with a Digital Coach observation, scoredIds those each average was scored on.
+ */
+const newEntry = (school, bucket, acc = emptyAcc()) => ({
+  school, bucket, acc, dcTeacherIds: new Set(), scoredIds: { fico: new Set(), hitl: new Set() },
+});
+
+/** A scored observation into its row: its % into that average's sum and n, its teacher into the set behind it. */
+function addScore(entry, score, pct, userId) {
+  if (pct === null) return;
+  entry.acc[`${score}Sum`] += pct;
+  entry.acc[`${score}N`] += 1;
+  if (userId) entry.scoredIds[score].add(userId);
+}
+
+/** The answer without its small groups, each average judged on every row of the view; as it is with no minimum. */
+function withoutSmallGroups(answer, entries, { minTeachers, region }) {
+  if (!minTeachers) return answer;
+  for (const [avg, score] of [['avgFico', 'fico'], ['avgHitl', 'hitl']]) {
+    leaveOutSmallGroups(answer, avg, entries.map((e) => ({
+      id: e.school ? e.school.id : noSchoolId(e.bucket),
+      region: e.bucket,
+      n: e.acc[`${score}N`],
+      teachers: e.scoredIds[score].size,
+    })), { min: minTeachers, region });
+  }
+  return answer;
+}
+
 const count = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
 /** The metric block shared by a school row, a region card and the overview — counts and averages only. */
@@ -250,8 +282,9 @@ function countedSchoolBucket(s, lists, regions = SECTORS) {
  *   sessions?: Array<{school_id, user_id, is_test, observation_type, pct}>
  * }} rows  a school row carries its own roster numbers, test teachers already left out
  *          by the read; a missing number is 0
- * @param {{region?: string|null, lists?: object|null, regions?: readonly string[]}} [opts] region: a bucket name
- *   from parseRegionFilter, or null for all; regions: the viewer's regions (FDE's six when omitted)
+ * @param {{region?: string|null, lists?: object|null, regions?: readonly string[], minTeachers?: number|null}} [opts]
+ *   region: a bucket name from parseRegionFilter, or null for all; regions: the viewer's regions (FDE's six when
+ *   omitted); minTeachers: the fewest different teachers an average may rest on (lib/small-groups), none when omitted
  * @returns {{overview: object, regions: object[], schools: object[]}}
  */
 function summarizeSchoolsAnalytics(rows = {}, opts = {}) {
@@ -259,7 +292,8 @@ function summarizeSchoolsAnalytics(rows = {}, opts = {}) {
   const lists = opts.lists || null;
   const regions = opts.regions || REGION_BUCKETS;
   const population = populationSectors(lists);
-  if (population) return summarizeV8(rows, filter, lists, population, regions);
+  const smallGroups = { minTeachers: opts.minTeachers || null, region: filter };
+  if (population) return summarizeV8(rows, filter, lists, population, regions, smallGroups);
 
   // Included schools only: active, not a probable test school, and in one of the six
   // sectors (v8: and on FDE's list, when that list is usable). The roster arrives on the
@@ -276,7 +310,7 @@ function summarizeSchoolsAnalytics(rows = {}, opts = {}) {
     // Distinct per teacher, and a teacher belongs to one school: these sum to the region's.
     acc.trainingModules = count(s.training_modules);
     acc.teachersTrained = count(s.teachers_trained);
-    bySchool.set(s.id, { school: s, bucket, acc, dcTeacherIds: new Set() });
+    bySchool.set(s.id, newEntry(s, bucket, acc));
   }
 
   // Sessions of test teachers are out, and so is one whose school is not counted.
@@ -288,10 +322,10 @@ function summarizeSchoolsAnalytics(rows = {}, opts = {}) {
     if (s.observation_type === null || s.observation_type === undefined) {
       entry.acc.dcObservations += 1;
       if (s.user_id) entry.dcTeacherIds.add(s.user_id);
-      if (pct !== null) { entry.acc.ficoSum += pct; entry.acc.ficoN += 1; }
+      addScore(entry, 'fico', pct, s.user_id);
     } else if (s.observation_type === HUMAN_OBSERVATION) {
       entry.acc.humanObservations += 1;
-      if (pct !== null) { entry.acc.hitlSum += pct; entry.acc.hitlN += 1; }
+      addScore(entry, 'hitl', pct, s.user_id);
     }
   }
 
@@ -319,11 +353,11 @@ function summarizeSchoolsAnalytics(rows = {}, opts = {}) {
   schools.sort((a, b) => (order.get(a.region) - order.get(b.region))
     || String(a.name || '').localeCompare(String(b.name || '')));
 
-  return {
+  return withoutSmallGroups({
     overview: rollup(overviewAcc),
     regions: regions.map((b) => ({ region: b, ...rollup(regionAcc.get(b)) })),
     schools,
-  };
+  }, [...bySchool.values()], smallGroups);
 }
 
 /**
@@ -332,17 +366,17 @@ function summarizeSchoolsAnalytics(rows = {}, opts = {}) {
  * population teachers only, placed the same way. PURE. A population teacher whose RDF sector is not one of
  * `regions` is not counted (FDE's lists name only FDE's six, which are FDE's regions).
  */
-function summarizeV8(rows, filter, lists, population, regions) {
+function summarizeV8(rows, filter, lists, population, regions, smallGroups) {
   const bySchool = new Map();
   for (const s of rows.schools || []) {
     const bucket = countedSchoolBucket(s, lists, regions);
-    if (bucket) bySchool.set(s.id, { school: s, bucket, acc: emptyAcc(), dcTeacherIds: new Set() });
+    if (bucket) bySchool.set(s.id, newEntry(s, bucket));
   }
   const noSchool = new Map();
   const place = (schoolId, sector) => {
     const e = schoolId != null ? bySchool.get(schoolId) : null;
     if (e && e.bucket === sector) return e;
-    if (!noSchool.has(sector)) noSchool.set(sector, { school: null, bucket: sector, acc: emptyAcc(), dcTeacherIds: new Set() });
+    if (!noSchool.has(sector)) noSchool.set(sector, newEntry(null, sector));
     return noSchool.get(sector);
   };
 
@@ -367,10 +401,10 @@ function summarizeV8(rows, filter, lists, population, regions) {
     if (s.observation_type === null || s.observation_type === undefined) {
       e.acc.dcObservations += 1;
       e.dcTeacherIds.add(s.user_id);
-      if (pct !== null) { e.acc.ficoSum += pct; e.acc.ficoN += 1; }
+      addScore(e, 'fico', pct, s.user_id);
     } else if (s.observation_type === HUMAN_OBSERVATION) {
       e.acc.humanObservations += 1;
-      if (pct !== null) { e.acc.hitlSum += pct; e.acc.hitlN += 1; }
+      addScore(e, 'hitl', pct, s.user_id);
     }
   }
 
@@ -397,11 +431,11 @@ function summarizeV8(rows, filter, lists, population, regions) {
     || (a.noSchool ? 1 : 0) - (b.noSchool ? 1 : 0)
     || String(a.name || '').localeCompare(String(b.name || '')));
 
-  return {
+  return withoutSmallGroups({
     overview: rollupV8(overviewAcc),
     regions: regions.map((b) => ({ region: b, ...rollupV8(regionAcc.get(b)) })),
     schools,
-  };
+  }, [...bySchool.values(), ...noSchool.values()], smallGroups);
 }
 
 // ── the reads ────────────────────────────────────────────────────────────────
@@ -466,7 +500,16 @@ const ROSTER_TEACHER = `u.role = 'teacher'
          AND u.deleted_at IS NULL
          AND COALESCE(u.phone_number, '') NOT LIKE 'merged%'`;
 
-function schoolsSql(bounds, regionParam = null) {
+/**
+ * The same roster rule for the school's principals, who are shown apart from the teachers (principals_visible_regions):
+ * one spelling, so a principal's lesson plans, training and coaching count exactly as a teacher's do.
+ */
+const ROSTER_BY_ROLE = Object.freeze({
+  teacher: ROSTER_TEACHER,
+  principal: ROSTER_TEACHER.replace("u.role = 'teacher'", "u.role = 'principal'"),
+});
+
+function schoolsSql(bounds, regionParam = null, role = 'teacher') {
   // Every school, each with its roster in the same read: today's teachers (test and retired
   // accounts out), their LP opens and their training completions in the window. Opens count
   // DIFFERENT plans per teacher; summed over teachers that is distinct (user, kind, ref).
@@ -501,7 +544,7 @@ function schoolsSql(bounds, regionParam = null) {
            WHERE o.user_id = u.id
              AND ${windowClause('o.opened_at', ends)}
         ) op ON TRUE
-       WHERE ${ROSTER_TEACHER}
+       WHERE ${ROSTER_BY_ROLE[role]}
        GROUP BY u.school_id
     ) r ON r.school_id = sch.id
     LEFT JOIN (
@@ -516,7 +559,7 @@ function schoolsSql(bounds, regionParam = null) {
            GROUP BY tp.user_id
         ) t
         JOIN users u ON u.id = t.user_id
-       WHERE ${ROSTER_TEACHER}
+       WHERE ${ROSTER_BY_ROLE[role]}
        GROUP BY u.school_id
     ) trn ON trn.school_id = sch.id${regionParam ? `
    WHERE sch.region = ANY(${regionParam}::text[])` : ''}`;
@@ -608,7 +651,7 @@ const SCHOOLS_ONLY_SQL = `
  */
 const NOT_FICO_SCORED = new Set(['hots']);
 
-function sessionsSql(bounds, regionParam = null) {
+function sessionsSql(bounds, regionParam = null, role = 'teacher') {
   // One row per counted session — ids and flags only, no analysis_data (see the header).
   // A teacher with no school is read too (v8: she counts in her RDF sector's No-school row); v7
   // drops her session, as before, because it names no counted school.
@@ -618,7 +661,7 @@ function sessionsSql(bounds, regionParam = null) {
          c.observation_type, c.framework
     FROM coaching_sessions c
     JOIN users u ON u.id = c.user_id
-   WHERE u.role = 'teacher'
+   WHERE u.role = '${role}'
      AND ((c.observation_type IS NULL AND c.status = 'completed')
           OR (c.observation_type = '${HUMAN_OBSERVATION}' AND c.status IN ${TERMINAL}))
      AND ${windowClause('c.created_at', [bounds.fromTs, bounds.toTs])}${regionParam ? `
@@ -686,11 +729,11 @@ function sectionsOf(row) {
  *
  * @returns {Promise<{sessions: Array<{id, school_id, user_id, is_test, observation_type, pct, sections, v6?}>, scoreReads: number}>}
  */
-async function loadCountedSessions(query, range, { memo = defaultMemo, regions = null } = {}) {
+async function loadCountedSessions(query, range, { memo = defaultMemo, regions = null, role = 'teacher' } = {}) {
   const bounds = windowBounds(range);
   const instants = present(bounds.fromTs, bounds.toTs);
   const sessionRes = regions
-    ? await query(sessionsSql(bounds, `$${instants.length + 1}`), [...instants, regions])
+    ? await query(sessionsSql(bounds, `$${instants.length + 1}`, role), [...instants, regions])
     : await query(sessionsSql(bounds), instants);
   const sessions = (sessionRes.rows || []).map((r) => ({ ...r, updated_at: stamp(r.updated_at) }));
 
@@ -783,6 +826,36 @@ async function loadSchoolsAnalyticsRows(query, range, { memo = defaultMemo, list
 }
 
 /**
+ * The principals of `regions`, as people who use NIETE themselves: how many, and their own lesson plans, AI coaching and
+ * training in the window, by the teachers' definitions. Its own reads, so no teacher number can move. `place` puts the
+ * school rows in the view's buckets (its areas), as the route does for the teachers.
+ *
+ * @returns {Promise<{total, lpsOpened, openedLp, dcObservations, withDc, trainingModules, trained}>}
+ */
+async function loadPrincipalsSummary(query, range, { regions, region = null, buckets = regions, place = (s) => s, memo = defaultMemo } = {}) {
+  if (!Array.isArray(regions) || regions.length === 0) throw new Error('the principals summary needs its regions');
+  const bounds = windowBounds(range);
+  const instants = present(bounds.fromTs, bounds.toTs);
+  const [schoolRes, counted] = await Promise.all([
+    query(schoolsSql(bounds, `$${instants.length + 1}`, 'principal'), [...instants, regions]),
+    loadCountedSessions(query, range, { memo, regions, role: 'principal' }),
+  ]);
+  const { overview: o } = summarizeSchoolsAnalytics(
+    { schools: place(schoolRes.rows || []), sessions: counted.sessions },
+    { region, regions: buckets },
+  );
+  return {
+    total: o.teachers,
+    lpsOpened: o.lpsOpened,
+    openedLp: o.teachersOpenedLp,
+    dcObservations: o.dcObservations,
+    withDc: o.teachersWithDc,
+    trainingModules: o.trainingModules,
+    trained: o.teachersTrained,
+  };
+}
+
+/**
  * A small TTL cache for whole responses, with in-flight sharing: two requests for the
  * same key while it is cold share one load instead of each taking a pool connection.
  */
@@ -823,6 +896,7 @@ module.exports = {
   summarizeSchoolsAnalytics,
   createScoreMemo,
   loadSchoolsAnalyticsRows,
+  loadPrincipalsSummary,
   createResponseCache,
   // bd-97x22y.5 — shared with observations-analytics.service: one counted-sessions read, one memo.
   loadCountedSessions,
