@@ -1611,3 +1611,14 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # queue gives it to the next worker. With QUEUE_DRIVER=bullmq nothing took it back, and the report never came.
     # A worker that is killed cannot hand anything back: its job returns when its window ends, 15 minutes on the main
     # queue, which is too long to wait for here. Unit: tests/queue/bullmq-redelivery.test.js.
+
+  @e2e @P1 @COA153
+  Scenario: A child I call by name is not named in the lesson text that is kept
+    Given the NIETE bot chat is open
+    And names are taken out of lesson text
+    When I send a classroom recording in which I call a child by name
+    Then the lesson text that is kept has "[name 1]" where the child's name was
+    And everything else I said is still there, at the times I said it
+    # app_settings lesson_text_names_out, off until somebody switches it on; the coach's talk and a lesson transcribed again
+    # go through the same step. Each child keeps one number, so the scoring still sees how many children were called on.
+    # Which words are names: tests/coaching/lesson-names/hide.test.js.

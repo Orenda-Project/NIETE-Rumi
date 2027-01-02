@@ -1167,6 +1167,47 @@ module.exports.run = async function runExt(ctx) {
     set('COA150', ...(cutOff ? V(reports === 1, ev) : B(r.stalled || 'the worker had nothing in hand when it stopped, so nothing was cut off', ev)));
   });
 
+  // A child called by name at the start of the lesson: the text we keep with the switch off, then with it on. The run stops
+  // once the lesson is written out; what the report then says is other scenarios' business.
+  await guard('COA153', async () => {
+    if (LS.refused) { set('COA153', ...B('GLOBAL_SWITCH: lesson_text_names_out is one app_settings row for everybody: ' + LS.refused)); return; }
+    const KEY = 'lesson_text_names_out';
+    const dir = path.resolve(__dirname, '..', 'fixtures', 'cassettes');
+    const spoken = fs.readdirSync(dir).filter((f) => f.startsWith('asr-')).map((f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).value; } catch (_) { return null; } })
+      .find((v) => v && v.language === 'en' && Array.isArray(v.tokens) && v.tokens.length > 200 && v.tokens[0].speaker);
+    if (!spoken) throw new Error('no recorded English ASR answer with speakers to put a name into');
+    const first = (text, i) => ({ ...spoken.tokens[0], text, start_ms: i * 20, end_ms: i * 20 + 15 });
+    const value = { ...spoken, text: spoken.text.replace(/^(?:\[\d\d:\d\d\] [^:\n]+: )?/, (head) => head + 'Zohaib, please stand up. '),
+      tokens: [...['Zohaib', ', please stand up. '].map(first), ...spoken.tokens] };
+    const keptText = async () => {
+      await cleanSlate();
+      SC.faults([{ kind: 'asr', match: '/./', times: 1, value }]);
+      await api.upload(FX.classroom, 'Document', 180000);
+      const card = await collect((r) => btnOf(r, RX.yesAnalyze), 30000);
+      if (!card.ok) throw new Error('no Yes/Analyze card after the upload');
+      await api.tapAndWait(btnOf(card.hit, RX.yesAnalyze), 60000);
+      const { id } = dbJson(api, 'session-get');
+      for (const t0 = t(); t() - t0 < 120000; await sleep(1000)) {
+        const [row] = await LS.get(`coaching_sessions?select=transcript_text,diarization_data,tokens_raw&id=eq.${id}`);
+        if (row && row.transcript_text) { try { api.db('cancel-stuck'); } catch (_) {} return row; }
+      }
+      throw new Error('the lesson was not written out within two minutes');
+    };
+    const off = await keptText();
+    const flipped = await api.setAppSetting(KEY, true);
+    if (flipped && flipped.ok === false) { set('COA153', ...B('GLOBAL_SWITCH: ' + flipped.err)); return; }
+    let on;
+    try { on = await keptText(); } finally { await LS.del(`app_settings?key=eq.${KEY}`).catch(() => {}); }
+    const names = (row) => ['transcript_text', 'diarization_data', 'tokens_raw'].filter((c) => /zohaib/i.test(JSON.stringify(row[c])));
+    const times = (row) => JSON.stringify((row.tokens_raw || []).map((x) => [x.start_ms, x.end_ms, x.speaker]));
+    // what is left between the marks is in the other text too, in the same order
+    let from = 0;
+    const restIsThere = on.transcript_text.split(/\[(?:name \d+|the (?:teacher|coach|school)|number|email|link)\]/).every((piece) => { const i = off.transcript_text.indexOf(piece, from); from = i + piece.length; return i >= 0; });
+    const ev = { namedWithTheSwitchOff: names(off), namedWithTheSwitchOn: names(on), opens: short(on.transcript_text, 90), restIsThere, sameTimes: times(off) === times(on), counts: on.diarization_data && on.diarization_data.names_out };
+    set('COA153', ...(names(off).length === 3 ? V(!names(on).length && /\[name 1\], please stand up\./.test(on.transcript_text) && restIsThere && ev.sameTimes, ev)
+      : B('with the switch off the name was not in the text, so this proves nothing', ev)));
+  });
+
   // final hygiene: nothing in flight, defaults restored
   try { api.db('cancel-stuck'); api.db('purge-nudges'); SC.clearFaults(); await api.setUser({ preferred_language: 'en', name: 'E2E Driver', conversation_state: null, conversation_state_expires_at: null }); } catch (_) {}
   return out;

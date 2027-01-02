@@ -1263,6 +1263,8 @@ async function processDebriefRecording(sessionId, payload = {}) {
         await _recordTranscriptionFailure(sessionId, from, observerDebrief, txErr, S, { portal });
         return; // debrief_status stays 'pending' (closed vocabulary — list filters read it)
       }
+      // Before anything reads or saves it: without names when app_settings `lesson_text_names_out` says so.
+      transcription = await require('../coaching/lesson-names/service').namesOut(transcription, session, 'coach_talk');
       transcript = (transcription && transcription.transcript) || '';
       diarization = transcription && transcription.diarization;
 
@@ -1304,6 +1306,7 @@ async function processDebriefRecording(sessionId, payload = {}) {
         transcript_language: transcription.language || null,
         diarization_confidence:
           (transcription.diarization && transcription.diarization.confidence) || null,
+        names_out: transcription.hidden, // undefined = not saved, and the counts of an earlier recording go
       });
     }
 

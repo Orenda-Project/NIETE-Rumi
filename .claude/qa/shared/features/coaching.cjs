@@ -683,6 +683,7 @@ exports.run = async ({ api, rec, sleep, want = () => true }) => {
   E('COA56', 'In Urdu, the coaching messages never guess my gender');
   E('COA59', 'Picking my lesson plan from the list asks me to confirm before it is used');
   E('COA150', 'My report still arrives, once, when the server restarts while it is being made');
+  E('COA153', 'A child I call by name is not named in the lesson text that is kept');
   if (REFLECT !== 'slash') E('COA10', 'A slash command during the reflective step ends the session');
 
   // bd-hr97y: needs a COMPLETED coaching report older than 7 days for the driver account. The mock lane starts
