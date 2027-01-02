@@ -311,7 +311,7 @@ async function send({ uid, storyId, classId = null, now = Date.now() } = {}) {
 
 // The server's max-rows: a read past it is paged.
 const EVENTS_PAGE = 1000;
-const COUNT_CHUNK = 300;
+const COUNT_CHUNK = 150; // 150 ids a list: the proxy before the REST API refuses a request line over 8 KB, ~39 bytes an id (bd-ehz254.66)
 const COUNT_SESSION_COLS = 'id, quiz_id, share_code_id, student_id, user_id, status, invited_by_student_id, created_at, completed_at, device_ref';
 
 /** Every row of `make().in(column, ids)`: the ids in chunks of COUNT_CHUNK, each chunk paged by id. Throws on a read error. */

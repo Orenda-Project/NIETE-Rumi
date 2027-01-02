@@ -311,10 +311,10 @@ async function loadLessonPageLight(userId, needed) {
   const sessions = recorded.map((r) => r.session);
   const ids = sessions.map((s) => s.id);
   const parts = [];
-  for (let i = 0; i < ids.length; i += 300) { // under PostgREST's .in() header cap; the chunks go together
+  for (let i = 0; i < ids.length; i += 150) { // 150 ids stay under the proxy's 8 KB request line (bd-ehz254.66); the chunks go together
     parts.push(supabase.from('quizzes')
       .select('id, coaching_session_id, quiz_source, status, topic, subject') // the row needs no meta
-      .eq('teacher_id', userId).eq('quiz_source', TRANSCRIPT).in('coaching_session_id', ids.slice(i, i + 300))
+      .eq('teacher_id', userId).eq('quiz_source', TRANSCRIPT).in('coaching_session_id', ids.slice(i, i + 150))
       .then(({ data }) => data || []));
   }
   const quizzes = (await Promise.all(parts)).flat().concat(lpQuizzes);
