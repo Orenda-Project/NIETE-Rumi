@@ -43,6 +43,9 @@ const LETTER_MINUS = new RegExp([
 const TERM = /^\s*[\p{N}a-zA-Z][\p{N}a-zA-Z²³.]{0,10}\s*$/u;
 const SIGN_MINUS = /(?<=^|[\s=([{,:])-(?=\p{N})/gu;
 const SIGNED = /^\s*([−+-])\s*(\p{N}[\p{N}.,]*)\s*$/u;
+// A sign before a Greek letter or ∞ that opens a bracket, or follows "," or "=" ("[-(π)/2, (π)/2]", "= −π"): said as
+// a word, there is no digit beside it for the voice to read it with (bd-ehz254.67).
+const SIGN_GREEK = /(?<=(?:^|[=([{,:])\s*)[-−](?=\(?\d*[\p{Script=Greek}∞])/gu;
 const PAIRS = { '(': ')', '[': ']', '{': '}' };
 
 /** Brackets round a sum → OPEN … CLOSE; a lone signed number in brackets → "negative 15". Innermost first. */
@@ -119,7 +122,8 @@ function coefficients(text, language) {
 
 /** Before the operator words: |a|, powers, grouping brackets (marked), signed numbers in brackets, a minus by a letter. */
 function mark(text, language) {
-  const t = String(text == null ? '' : text).replace(SIGN_MINUS, '−').replace(LETTER_MINUS, ' − ');
+  const t = String(text == null ? '' : text).replace(SIGN_GREEK, `${word('wqSayNegative', language)} `)
+    .replace(SIGN_MINUS, '−').replace(LETTER_MINUS, ' − ');
   return groups(powers(absolute(t, language), language), language);
 }
 
