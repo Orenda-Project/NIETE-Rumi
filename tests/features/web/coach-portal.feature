@@ -384,3 +384,18 @@ Feature: Coach app
     When they open the coach's observation by its address
     Then the page says "Could not load" and names no teacher
     And no page error or 5xx happened
+
+  # A lesson's recording is kept for a short time only (the seven-day clean-up, off by default). Written by hand; the rule
+  # is unit-tested in tests/coaching/coach-card-recording-gone.test.js and in the card's own tests (disagreements/).
+  # parked: driven by .claude/qa/web/flows/coach-disagreement.cjs, not run in a browser yet.
+  @CP13 @draft
+  Scenario: Coach app v2: the card of a lesson whose recording is not kept any more opens with its scores, says so, and offers nothing to play
+    Given the teacher app v2 is off and the coach app v2 is on
+    And the coach disagreement card is on
+    And demo teacher 03000000911 disagreed with a DC report whose recording is not kept any more
+    And demo coach 03000000901 is signed in
+    When they open that request
+    Then the card opens with its scores, its sections and its lesson plan moves
+    And "Where to look" and the coaching suggestion say "The recording is not kept any more"
+    And there is no Listen button on it
+    And no page error or 5xx happened

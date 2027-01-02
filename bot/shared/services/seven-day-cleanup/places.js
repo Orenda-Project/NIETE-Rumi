@@ -10,6 +10,7 @@
  */
 const { filesOf, linksIn } = require('./files');
 const { read, clear } = require('./db');
+const { WAIT_DAYS } = require('./setting');
 
 const DAY = 86400000;
 const PAGE = 1000;
@@ -19,7 +20,7 @@ const NO_TABLE = ['PGRST205', '42P01'];
 // A child's recording that is still being marked. After 14 days nobody is marking it any more.
 const beingMarked = (r, now) => ['pending', 'scoring'].includes(r.ai_status) && now - Date.parse(r.created_at) < MARKING_DAYS * DAY;
 
-/** files: columns that link to a file. touched: has an updated_at, so a row changed meanwhile is noticed. */
+/** files: columns that link to a file. touched: has an updated_at, so a row changed meanwhile is noticed. days: kept longer than the set days. */
 const PLACES = [
   { table: 'audio_sessions', files: ['audio_url'], clear: { audio_url: null, transcript: null } },
   { table: 'child_test_blocks', files: ['audio_r2_key', 'audio_r2_keys', 'photo_r2_key'], clear: { audio_r2_key: null, audio_r2_keys: null, photo_r2_key: null, transcript: null },
@@ -34,6 +35,8 @@ const PLACES = [
   { table: 'attendance_sessions', files: ['audio_url'], clear: { audio_url: null, transcript: null } },
   // A form of a visit without a recording. Every other form goes with its lesson.
   { table: 'observation_field_forms', files: ['photos'], clear: { photos: [] }, touched: true, only: (q) => q.is('coaching_session_id', null) },
+  // A dispute's voice note stays as long as the dispute keeps its lesson (lessons.js).
+  { table: 'report_disputes', files: ['voice_note_key'], clear: { voice_note_key: null }, days: WAIT_DAYS },
 ];
 
 /** Words with no file: what was typed to the assistant and what it answered, and voice calls with it. */
@@ -48,8 +51,7 @@ const TEXTS = [
 const KEPT = {
   'has its own clean-up: gone when the visit is done, at the latest after 30 days (coach-voice-note-retention.service.js)': ['coach_visit_requests.voice_note_key'],
   'has its own clean-up, after 365 days (dashboard/lib/insights/purge.js); these pages are not open on production': ['coachip_moments.clip_r2_key'],
-  'belongs to a dispute, and nothing closes a dispute yet': ['report_disputes.voice_note_key'],
-  'a message to the team about the app': ['coach_feedback'],
+  'a message to the team about the app, or about a report': ['coach_feedback', 'report_disputes.reason_text', 'report_disputes.items'],
   'what a supervisor or a coach wrote down about the work': ['supervisor_remarks', 'nietemigrated_observation_answers', 'nietemigrated_school_visits', 'nietemigrated_teacher_visits'],
   'the older app, moved over once: its recordings lie in another bucket and no new ones come': ['nietemigrated_observations.audio_url'],
   'an answer that was marked, or a choice': ['quiz_attempts.answers', 'training_assessment_answers.answer_text', 'niete_lp612_own_plans.answers', 'reading_assessments.parent_message_generated'],
@@ -96,8 +98,8 @@ async function walk(page, one, { limit, stop = () => false, dry = false, waits =
 }
 
 /** One place with files. With `dry` it counts and changes nothing. Throws when the list cannot be read. */
-async function cleanPlace(place, { from, until, now, limit, stop, dry = false }, { supabase, r2 }) {
-  const files = filesOf(r2);
+async function cleanPlace(place, { from, until: set, now, limit, stop, dry = false }, { supabase, r2 }) {
+  const files = filesOf(r2); const until = place.days ? Math.min(set, now - place.days * DAY) : set;
   const columns = ['id', 'created_at', ...place.files || [], ...place.reads || [], ...(place.touched ? ['updated_at'] : [])].join(',');
   const page = (a, b) => {
     const q = made(supabase.from(place.table).select(columns), from, until).or(left(place));

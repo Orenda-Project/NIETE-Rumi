@@ -43,6 +43,16 @@ describe('a place with files', () => {
     expect(await run(w, 'child_test_blocks')).toMatchObject({ cleaned: 2, waiting: 1 });
     expect([...w.have.keys()]).toEqual(['child-test/production/s/1/ur.ogg']);
   });
+  test('a dispute\'s voice note stays 30 days, as long as the dispute keeps its lesson; then it goes, and what the teacher wrote stays', async () => {
+    const dispute = (n, days) => ({ id: uuid(n), created_at: ago(days), deleted_at: null, reason_text: 'I did ask them', items: [{ code: 'B2', note: 'At minute 12' }], voice_note_key: `report-dispute-notes/${uuid(n)}.m4a` });
+    const files = { [`report-dispute-notes/${uuid(1)}.m4a`]: 1, [`report-dispute-notes/${uuid(2)}.m4a`]: 1 };
+    const w = world({ tables: { report_disputes: [dispute(1, 31), dispute(2, 30)] }, files });
+    expect(await run(w, 'report_disputes', { from: null, dry: true })).toMatchObject({ due: 1, files: 1 });
+    expect(await run(w, 'report_disputes', { from: null, until: NOW - 60 * DAY })).toMatchObject({ cleaned: 0 }); // a clean-up set to 60 days is not cut short
+    expect(await run(w, 'report_disputes', { from: null })).toMatchObject({ cleaned: 1, failed: 0, files: 1 });
+    expect([...w.have.keys()]).toEqual([`report-dispute-notes/${uuid(2)}.m4a`]);
+    expect(w.t('report_disputes')).toEqual([{ ...dispute(1, 31), voice_note_key: null }, dispute(2, 30)]);
+  });
   test('a coach\'s form goes here only when it belongs to no lesson', async () => {
     const form = (n, lesson) => ({ id: uuid(n), created_at: ago(9), updated_at: ago(9), coaching_session_id: lesson, photos: [`observe2/${n}/p1.jpg`] });
     const w = world({ tables: { observation_field_forms: [form(1, null), form(2, uuid(7))] }, files: { 'observe2/1/p1.jpg': 1, 'observe2/2/p1.jpg': 1 } });

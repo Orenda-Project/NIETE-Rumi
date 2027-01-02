@@ -8,7 +8,7 @@
  */
 const PERSONAL = [
   'classroom_audio/', 'audio/', 'voice_debriefs/', 'reports/', 'images/', 'observe\\d*/', 'observe_debrief_audio/', 'observe-reports/',
-  'reflection_questions/', 'reflection_closers/', 'reflection_audio/', 'upload_pieces/', 'child-test/(?!stimulus/)[^/]+/[^/]+/',
+  'reflection_questions/', 'reflection_closers/', 'reflection_audio/', 'upload_pieces/', 'report-dispute-notes/', 'child-test/(?!stimulus/)[^/]+/[^/]+/',
 ].map((folder) => new RegExp(`^${folder}\\S`));
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const MAX_LINK = 1000;

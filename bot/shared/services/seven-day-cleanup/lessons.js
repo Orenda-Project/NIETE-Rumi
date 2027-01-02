@@ -13,6 +13,7 @@
 const { wordsOut } = require('./words-out');
 const { filesOf, linksIn } = require('./files');
 const { readAll, readIn, clear } = require('./db');
+const { WAIT_DAYS } = require('./setting');
 
 const DAY = 86400000;
 const CHUNK = 20;
@@ -31,10 +32,14 @@ const LEFT = [...[...LINKS, 'transcript_text'].map((c) => `${c}.not.is.null`), '
 
 const time = (v) => (v ? Date.parse(v) : NaN);
 
-/** Lessons nobody may clean yet, by id: an open dispute, or a visit asked for. For a copy, also the lesson it copies. */
-async function held(supabase) {
-  const disputes = await readAll((a, b) => supabase.from('report_disputes').select('id,coaching_session_id').is('deleted_at', null).order('id').range(a, b), 'report_disputes');
-  const visits = await readAll((a, b) => supabase.from('coach_visit_requests').select('id,coaching_session_id').in('status', OPEN_VISIT).order('id').range(a, b), 'coach_visit_requests');
+/**
+ * Lessons nobody may clean yet, by id: a dispute, or a visit asked for that has not happened, made in the last WAIT_DAYS.
+ * For a copy, also the lesson it copies.
+ */
+async function held(supabase, now) {
+  const since = new Date(now - WAIT_DAYS * DAY).toISOString();
+  const disputes = await readAll((a, b) => supabase.from('report_disputes').select('id,coaching_session_id').is('deleted_at', null).gte('created_at', since).order('id').range(a, b), 'report_disputes');
+  const visits = await readAll((a, b) => supabase.from('coach_visit_requests').select('id,coaching_session_id').in('status', OPEN_VISIT).gte('created_at', since).order('id').range(a, b), 'coach_visit_requests');
   const why = new Map([...visits.map((r) => [r.coaching_session_id, 'visit_asked']), ...disputes.map((r) => [r.coaching_session_id, 'disputed'])]);
   const copies = await readIn([...why.keys()], (ids) => supabase.from('coaching_sessions').select('id,duplicate_of_session_id').in('id', ids).not('duplicate_of_session_id', 'is', null), 'copies');
   for (const c of copies) if (!why.has(c.duplicate_of_session_id)) why.set(c.duplicate_of_session_id, why.get(c.id));
@@ -46,7 +51,7 @@ async function held(supabase) {
  * Nothing is changed while it lists. Throws when a hold cannot be read.
  */
 async function dueLessons({ from, until, now, days, limit }, { supabase }) {
-  const holds = await held(supabase);
+  const holds = await held(supabase, now);
   const rows = await readAll((a, b) => {
     const q = supabase.from('coaching_sessions').select(LISTED).lt('created_at', new Date(until).toISOString()).or(LEFT);
     return (from == null ? q : q.gte('created_at', new Date(from).toISOString())).order('created_at').order('id').range(a, b);

@@ -777,6 +777,9 @@ web:
       portal/src/portal/pages/PortalReadingAssessment*.tsx: [TA02]
     coach-portal:
       portal/src/portal/coach/home/**: [CP01]
+      portal/src/portal/coach/disagreements/**: [CP05, CP06, CP13]
+      dashboard/services/coach-disagreement*.js: [CP05, CP06, CP13]
+      dashboard/routes/coach-disagreements.routes.js: [CP05, CP06, CP13]
       portal/src/portal/coach/people/**: [CP02]
       portal/src/portal/coach/schedule/**: [CP02]
       portal/src/portal/coach/reports/**: [CP03]
@@ -907,6 +910,8 @@ web:
     coach-portal:
       - portal/src/portal/coach/**
       - dashboard/services/coach-v2.service.js
+      - dashboard/services/coach-disagreement*.js      # the card of a teacher who disagrees with a report (CP05, CP06, CP13)
+      - dashboard/routes/coach-disagreements.routes.js
       # bot services this area saves through (portal -> /api/internal -> bot); data E2E, bd-5b3u70.19
       - bot/shared/services/coaching/portal-coaching.service.js
       - bot/shared/services/observe/portal-observe.service.js

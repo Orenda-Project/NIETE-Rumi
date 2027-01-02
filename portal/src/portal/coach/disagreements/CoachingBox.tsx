@@ -44,6 +44,7 @@ function ListenStep({ card, C }: { card: Card; C: Words }) {
   const W = useCopy(DISAGREE).where;
   const { listenFor, part } = problemPart(card);
   const dur = card.durationSec ?? null;
+  if (card.recordingGone) return <Step n={1} title={C.s1}><p className={ROW_SUB}>{W.gone}</p></Step>;
   return (
     <Step n={1} title={C.s1} hint={C.s1h}>
       {part === "notRecorded" ? (
@@ -137,7 +138,7 @@ export function CoachingBox({ card }: { card: Card }) {
 
       <ListenStep card={card} C={C} />
 
-      <Step n={2} title={C.s2} hint={C.s2h}>
+      <Step n={2} title={C.s2} hint={card.recordingGone ? undefined : C.s2h}>
         <div className="flex flex-col gap-2">
           {opts.map((o, i) => {
             const sub = i === 3 ? (min ? C.found.notRec.sub(min) : C.found.notRec.subNoLen) : (o as { sub: string }).sub;

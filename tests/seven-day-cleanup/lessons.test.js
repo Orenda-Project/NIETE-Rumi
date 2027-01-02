@@ -20,12 +20,25 @@ describe('which lessons are due', () => {
   test('never a disputed lesson, or one a teacher asked her coach to visit about; a withdrawn dispute or a visit that happened no longer holds it', async () => {
     const w = world({ tables: {
       coaching_sessions: [1, 2, 3, 4].map((n) => lesson(n)),
-      report_disputes: [{ id: 'd1', coaching_session_id: uuid(1), deleted_at: null }, { id: 'd3', coaching_session_id: uuid(3), deleted_at: ago(1) }],
-      coach_visit_requests: [{ id: 'v2', coaching_session_id: uuid(2), status: 'sent' }, { id: 'v4', coaching_session_id: uuid(4), status: 'visited' }],
+      report_disputes: [{ id: 'd1', coaching_session_id: uuid(1), deleted_at: null, created_at: ago(8) }, { id: 'd3', coaching_session_id: uuid(3), deleted_at: ago(1), created_at: ago(8) }],
+      coach_visit_requests: [{ id: 'v2', coaching_session_id: uuid(2), status: 'sent', created_at: ago(8) }, { id: 'v4', coaching_session_id: uuid(4), status: 'visited', created_at: ago(8) }],
     } });
     const got = await due(w);
     expect(ids(got)).toEqual([uuid(3), uuid(4)]);
     expect(got.waiting).toMatchObject({ disputed: 1, visit_asked: 1 });
+  });
+  test('a dispute or a visit asked for keeps its lesson 30 days from when it was made; after that it goes, though nobody closed it', async () => {
+    const old = { created_at: ago(45), completed_at: ago(45), updated_at: ago(45) };
+    const dispute = (n, days) => ({ id: `d${n}`, coaching_session_id: uuid(n), deleted_at: null, created_at: ago(days) });
+    const visit = (n, status, days) => ({ id: `v${n}`, coaching_session_id: uuid(n), status, created_at: ago(days) });
+    const w = world({ tables: {
+      coaching_sessions: [1, 2, 3, 4, 5, 6, 7].map((n) => lesson(n, old)),
+      report_disputes: [dispute(1, 30), dispute(2, 31), dispute(7, 31)],
+      coach_visit_requests: [visit(3, 'sent', 30), visit(4, 'sent', 31), visit(5, 'pending', 31), visit(6, 'failed', 31), visit(7, 'sent', 2)],
+    } });
+    const got = await due(w, { from: null });
+    expect(ids(got)).toEqual([uuid(2), uuid(4), uuid(5), uuid(6)]); // the seventh: its dispute is old, its visit was asked for two days ago
+    expect(got.waiting).toEqual({ disputed: 1, visit_asked: 2 });
   });
   test('a lesson is asked for its small columns first: opening the big one for every lesson takes longer than the database allows', async () => {
     const w = world({ tables: { coaching_sessions: [lesson(1)] } }); const asked = []; const from = w.db.from.bind(w.db);
@@ -112,12 +125,12 @@ describe('cleaning one lesson', () => {
     await clean(w, { until: NOW - 4 * DAY });
     expect(w.have.size).toBe(0);
   });
-  test('the same recording sent twice: the copy of its report goes with the lesson, and a disputed copy holds both', async () => {
+  test('the same recording sent twice: the copy of its report goes with the lesson, and a dispute of the copy holds both, for its 30 days', async () => {
     const copy = lesson(2, { duplicate_of_session_id: uuid(1), created_at: ago(3), completed_at: ago(3), transcript_text: null, audio_url: null, voice_debrief_url: null, classroom_photos: [],
       report_pdf_url: url(`reports/${uuid(900)}/${uuid(1)}_report.png`), analysis_data: { overall: 78, summary: 'You said books and open page twelve to all.' }, conversation_state: null });
-    const w = world({ tables: { coaching_sessions: [lesson(1), copy], report_disputes: [{ id: 'd', coaching_session_id: uuid(2), deleted_at: null }] }, files: filesOfLesson(1) });
+    const w = world({ tables: { coaching_sessions: [lesson(1), copy], report_disputes: [{ id: 'd', coaching_session_id: uuid(2), deleted_at: null, created_at: ago(2) }] }, files: filesOfLesson(1) });
     expect(await due(w)).toMatchObject({ lessons: [], waiting: { disputed: 1 } });
-    w.t('report_disputes').length = 0;
+    w.t('report_disputes')[0].created_at = ago(31);
     expect(await clean(w)).toMatchObject({ cleaned: 1 });
     expect(w.have.size).toBe(0);
     expect(w.t('coaching_sessions')[1]).toMatchObject({ report_pdf_url: null, analysis_data: { overall: 78, summary: '' }, diarization_data: { removed_at: expect.any(String) } });

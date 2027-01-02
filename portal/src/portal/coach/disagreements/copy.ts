@@ -98,6 +98,7 @@ const EN = {
     listenPart: (from: string, to: string) => `▶ Listen · ${from} – ${to}`,
     listenFor: (what: string) => `Listen for: ${what}`,
     notInRecording: (t: string) => `This part is not in the recording. The recording stopped at ${t}.`,
+    gone: "The recording is not kept any more. Use the report and what the teacher tells you.",
     short: (min: number, t: string) => `🎙 Short recording: only ${min} minutes were recorded (less than 15). Nothing after ${t} is in the report.`,
     sections: "Performance by section",
     sectionsHint: "Tap a section to see its details",
@@ -202,6 +203,7 @@ const UR: Words<typeof EN> = {
     listenPart: (from: string, to: string) => `▶ سنیں · ${from} – ${to}`,
     listenFor: (what: string) => `یہ سنیں: ${what}`,
     notInRecording: (t: string) => `یہ حصہ ریکارڈنگ میں نہیں۔ ریکارڈنگ ${t} پر رک گئی۔`,
+    gone: "یہ ریکارڈنگ اب محفوظ نہیں۔ رپورٹ دیکھیں اور ٹیچر سے پوچھیں۔", // machine-drafted, awaiting a native check
     short: (min: number, t: string) => `🎙 مختصر ریکارڈنگ: صرف ${min} منٹ ریکارڈ ہوئے (15 سے کم)۔ ${t} کے بعد کا کچھ رپورٹ میں نہیں۔`,
     sections: "حصہ وار کارکردگی",
     sectionsHint: "تفصیل دیکھنے کے لیے کسی حصے پر ٹیپ کریں",

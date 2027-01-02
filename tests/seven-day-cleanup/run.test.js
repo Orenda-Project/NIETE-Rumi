@@ -89,7 +89,7 @@ describe('on', () => {
   test('a recording a held lesson links to stays, also when the link was saved under another address', async () => {
     const key = `classroom_audio/${uuid(900)}/2027-03/portal_held.ogg`;
     const w = night(ON, { files: { [key]: NOW - 9 * DAY }, tables: { coaching_sessions: [lesson(1, { audio_url: `https://old.example/b/${key}?sig=1` })],
-      report_disputes: [{ id: 'd', coaching_session_id: uuid(1), deleted_at: null }], audio_sessions: [] } });
+      report_disputes: [{ id: 'd', coaching_session_id: uuid(1), deleted_at: null, created_at: ago(8) }], audio_sessions: [] } });
     await run({ now: NOW }, w.deps);
     expect([...w.have.keys()]).toEqual([key]);
   });

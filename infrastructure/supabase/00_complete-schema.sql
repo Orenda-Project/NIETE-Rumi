@@ -10882,7 +10882,8 @@ DECLARE
     "image_analysis_requests": {"image_url": "empty", "analysis_result": "null"},
     "reading_assessments": {"audio_url": "null", "transcript_text": "null", "word_timestamps": "null",
       "pronunciation_data": "null", "errors": "null", "comprehension_answers": "null", "voice_feedback_url": "null"},
-    "attendance_sessions": {"audio_url": "null", "transcript": "null"}
+    "attendance_sessions": {"audio_url": "null", "transcript": "null"},
+    "report_disputes": {"voice_note_key": "null"}
   }';
   columns jsonb := allowed -> p_table;
   col text;
