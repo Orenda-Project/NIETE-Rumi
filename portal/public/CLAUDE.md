@@ -15,8 +15,7 @@
 | `v9h-b17a6a909a0664e9/` | Hosted v9 G1-5 lesson pages (73 chapter dirs, 1,084 pages) linked from v10 cards → `v9h-b17a6a909a0664e9/CLAUDE.md` |
 | `assess-sw.js` | Offline service worker for the leader assessment at /portal/leader/assess: caches shell, assets, GET /api/portal reads |
 | `favicon.ico` | (unmapped) |
-| `favicon-64.png` | The page icon (64 px, under 1 KB); Android WebViews fetch it over and over, so keep it small (bd-ehz254.70) |
-| `favicon.png` | (unmapped) |
+| `favicon.png` | The link-preview picture (og:image); the page icon itself is inside `portal/index.html` (bd-aye7st.6) |
 | `iab-pdf-go.html` | bd-fmf24g.58 throwaway page, path without .pdf; forwards Chrome to a sample PDF to dodge WhatsApp in-app browser crash |
 | `iab-pdf-handoff-sample.pdf` | (unmapped) |
 | `iab-pdf-handoff.html` | bd-fmf24g.58 throwaway phone test page: can WhatsApp's Android in-app browser hand a PDF to another app without crashing |

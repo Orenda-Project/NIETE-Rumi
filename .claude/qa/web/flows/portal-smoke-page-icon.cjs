@@ -1,6 +1,7 @@
-// portal-smoke-page-icon — portal-smoke PS06 (bd-ehz254.70): the page's tab icon is a small picture. Some Android phones
-// in WhatsApp's in-app browser ask for it thousands of times a day, so every byte of it is paid for again and again.
-// It reads the icon the served page names, fetches it from the portal, and checks it is a PNG under 2 KB.
+// portal-smoke-page-icon — portal-smoke PS06 (bd-ehz254.70, bd-aye7st.6): the page's icon is inside the page. WhatsApp's
+// browser on Android downloads the icon again each time the page's size changes (its bar slides as she scrolls), so an
+// icon with an address is paid for thousands of times a day. It reads the icon the served page names, draws it, and
+// changes the page's height in small steps: the portal must not be asked for an icon.
 'use strict';
 const { expect, visit } = require('../lib.cjs');
 
@@ -8,16 +9,22 @@ const MAX_BYTES = 2048;
 
 module.exports = [{
   id: 'PS06',
-  title: 'The page icon a phone downloads is a small picture',
+  title: 'The page icon is inside the page, so a phone never downloads it',
   run: async (page, ctx) => {
+    const asked = [];
+    page.on('request', (r) => { if (/favicon/i.test(r.url())) asked.push(new URL(r.url()).pathname); });
     await visit(page, ctx, '/portal/login', { heading: /\S/ });
     const icons = await page.evaluate(() => [...document.querySelectorAll('link[rel~="icon"]')].map((l) => l.href));
     expect(icons.length === 1, `the page names ${icons.length} icons, not 1`);
-    const r = await page.request.get(icons[0]);
-    const type = r.headers()['content-type'] || '';
-    const bytes = (await r.body()).length;
-    expect(r.status() === 200 && /^image\/png/.test(type), `icon answered ${r.status()} ${type}`);
+    expect(icons[0].startsWith('data:image/png;base64,'), `the icon has an address to download: ${icons[0].slice(0, 80)}`);
+    const bytes = Buffer.from(icons[0].split(',')[1], 'base64').length;
     expect(bytes < MAX_BYTES, `icon is ${bytes} bytes, not under ${MAX_BYTES}`);
-    return { icon: new URL(icons[0]).pathname, bytes };
+    const width = await page.evaluate(async (src) => { const i = new Image(); i.src = src; await i.decode(); return i.naturalWidth; }, icons[0]);
+    expect(width >= 48, `icon draws ${width} px wide, not at least 48`);
+    const size = page.viewportSize();
+    for (let i = 1; size && i <= 10; i += 1) await page.setViewportSize({ width: size.width, height: size.height + i * 4 });
+    await page.waitForTimeout(300);
+    expect(!asked.length, `the portal was asked for an icon: ${asked.join(' ')}`);
+    return { icon: 'in the page', bytes, width };
   },
 }];

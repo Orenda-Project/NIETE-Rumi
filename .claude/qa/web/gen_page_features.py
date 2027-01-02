@@ -739,7 +739,7 @@ EXTRA['portal-smoke'] = [('../flows/portal-smoke-leader-lessons.cjs', [
     "    Then it opens healthy",
     "",
 ])]
-# bd-ehz254.70 PS06 (the page icon stays small). Gherkin by hand in the spec.
+# bd-ehz254.70, bd-aye7st.6 PS06 (the page icon is inside the page). Gherkin by hand in the spec.
 EXTRA['portal-smoke'].append(('../flows/portal-smoke-page-icon.cjs', []))
 
 # teacher-assessment TA03–TA17 and TA23–TA29 (bd-q8wt5e.6.5): hand-written flows. Their Gherkin, and TA18–TA22's driver code,

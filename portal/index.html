@@ -49,9 +49,10 @@
         } catch (e) { /* the app reads as before */ }
       })();
     </script>
-    <!-- bd-ehz254.70: the small file. Android phones in WhatsApp fetch the page icon over and over (bd-aye7st.6), often in
-         full, and favicon.png (20 KB) is for link previews. -->
-    <link rel="icon" href="/favicon-64.png" type="image/png">
+    <!-- bd-ehz254.70, bd-aye7st.6: the icon is IN the page (64 px), never a file address. WhatsApp's browser on Android
+         downloads a page's icon again each time the page's size changes, which its sliding bar does on every frame as she
+         scrolls (about 80 MB on one phone in a day). favicon.png (20 KB) is for link previews. -->
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAA/1BMVEUzNkhKtnz9/f0AAAAwLUNElm9MwIFAhGdLvYAzN0gmKjwyNkjY19tGqXY1RU04V1XLyM87aVwyNUU9dWE/Pz8zNkkAAH9/f39VVVVCV1tlaHXs7O1ESFe7ucGjpayGiJLd3OBdYG5aXWubnaU8cF9xc3+0tbvAusR4e4agnKgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACo6C76AAAAQHRSTlP+//8A///////K/0z///////8s/wSRAgID//////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAm1ya1wAAAfxJREFUeNq9l4mSgjAMhltboBTLKd6u7r37/i+4ablRoSUzG0fHGfg/0z+xNITp2MI7KkNiGWEZ1SLGiP7Yg9xaXTMiI6sAG5Y7yg0iB6EBbFhEFkWkCYTtWE4WRg5isl2u14Qt2bFwOSBkO7LUgMYGsg8xgHBPUAlACqTEAUoS4gBIuWPEJqbvKWL+/KJHlVK04FMAjybPr3uCUuoHk4DAp9kEHUIEMxnAT0wCZjLQWfrqiRG2AIiMIwGiQAKo7yEBVKj7ejoBHhnhCrirpysAjBjW0xlAxbCx7QGe5zeMYgkAFt8S+kZYA/T/pWiN6BrbPgPoIp5QMa6nLaCyjsftMkTgBAD95SjN5iC6eloDtD5drV41gWd00NhWAF9pfUNIVGeEbQYHo1+tjg2xq6fNngiA2wBAis4IRW02VXVYa/2bsZH3jWgymTNRwSJOoJfXVMeZx8p3AAhN+NZllC9mKedqs3cAAME0r3xvASRzWEK7IfYBvXrO9oGAVwUwZp6aB2tTzxlAUmQfWZHor5UFaXt73djTAP6bpusqTlU7XGV7LbMAyLoN2zj16aaeM4DLCPApxw9v4QS4yvEBxGkJt6O8Mymh0ya+3NZNfP0Q+eCOOLM9Ukn5T2c39EETfdRFH7bRx330wIEeedBDF3rsww+e+NEXP3yjxv8/4O8bKweuC0YAAAAASUVORK5CYII=">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#333748" />
     <title>NIETE Portal</title>
