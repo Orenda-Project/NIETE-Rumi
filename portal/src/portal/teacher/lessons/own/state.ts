@@ -1,6 +1,6 @@
 import { LESSONS_NEW, LESSONS_OWN } from '../paths';
 import {
-  FOCI, LEVELS, RESOURCES, SIZES, isSecondary, purposesFor, waysFor, type Focus, type Level, type Purpose, type Resource, type Size, type Way,
+  FOCI, LEVELS, SIZES, isSecondary, purposesFor, resourcesFor, waysFor, type Focus, type Level, type Purpose, type Resource, type Size, type Way,
 } from './rules';
 import { EXTENDS, type Extend } from './extend';
 import { fmtPg, parsePg, type PageRange } from './pages';
@@ -89,7 +89,7 @@ export function readOwn(search: string): OwnAt | null {
   const chapter = q.get('chapter') ?? '';
   if (!Number.isInteger(grade) || grade < 1 || grade > 12 || !subject || (!chapter && q.get('start') !== 'goal')) return null;
   const pg = parsePg(q.get('pg'));
-  const res = (q.get('res') ?? '').split(',').map((r) => pick(RESOURCES, r)).filter((r): r is Resource => !!r && r !== 'textbook');
+  const res = (q.get('res') ?? '').split(',').map((r) => pick(resourcesFor({ grade, subject }), r)).filter((r): r is Resource => !!r && r !== 'textbook');
   // the band decides what survives: a way off her list, exam practice below Grade 8, the outcomes focus
   // below 9 or on exam practice, and adding the next lesson at 1–5 are all dropped (codes only, never trusted).
   const purpose = pick(purposesFor(grade), q.get('purpose'));

@@ -1504,6 +1504,16 @@ board grid (ICT feedback sheet, Lesson Plans (6 - 12) row 10). The auto legend i
 an author's own `legend` is always printed. Test: `tests/lp-v9/grid-word-cells-legend.test.js` (5; red on
 the old file for the two word grids). Not yet upstream: a re-vendor must carry it.
 
+### 3.48 LABELACT knows the verbs of a computer lesson — `lint_lp.js` `LABELACT_EN` (2027-01-02, bd-zrdvmi.135)
+
+A board step must open with an instruction, and the English list had no word for using a computer. 26 of
+175 stored Computer Science plans (grades 6-12, English) carried a refused step, most of them real
+instructions: "Press Step to run one line.", "Open the table and set its border attribute.", "Indent, then
+write: num = 1". Added: press, open, close, click, type, choose, select, save, run, drag, define, set,
+indent, attach, call, print. Several are nouns too, so one followed by "=", ":", "→" or "of" is still
+refused as a label. ICT feedback sheet, Lesson Plan row 858. Test: `tests/lp612/labelact.test.js`. Not
+yet upstream: a re-vendor must carry it.
+
 ## 4 · What was ported (not vendored) from the Python
 
 `bot/shared/services/lp612-author.service.js` ports the control flow of

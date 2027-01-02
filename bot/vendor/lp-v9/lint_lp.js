@@ -270,7 +270,9 @@ const WARMUP_ICEBREAKERS = [
 // "rule" (draw a straight line with a ruler) was missing from both the upstream and prior vendored
 // lists — found during false-positive validation against a real corpus (bd-i2udq); applied
 // identically in both trees to keep this list non-divergent.
-const LABELACT_EN = /^(draw|label|write|circle|underline|point|number|box|show|add|mark|list|copy|balance|highlight|shade|colour|color|trace|outline|fill|complete|solve|count|check|compare|match|sort|arrange|record|note|state|name|identify|explain|describe|calculate|measure|rule)\b/i;
+// VENDOR DIVERGENCE (SYNC.md §3.48): the verbs of a computer lesson (bd-zrdvmi.135). Several are nouns too, so one followed
+// by a label's "=", ":", "→" or "of" is still a label ("Set = a collection", "Type of memory").
+const LABELACT_EN = /^(?:(?:draw|label|write|circle|underline|point|number|box|show|add|mark|list|copy|balance|highlight|shade|colour|color|trace|outline|fill|complete|solve|count|check|compare|match|sort|arrange|record|note|state|name|identify|explain|describe|calculate|measure|rule)\b|(?:press|open|close|click|type|choose|select|save|run|drag|define|set|indent|attach|call|print)\b(?!\s*(?:=|:|→|->|of\b)))/i;
 // Merge, not a straight swap: try upstream's exact conjugated forms first; anything that misses
 // (an informal or otherwise-inflected verb upstream's list doesn't spell out) falls back to this
 // copy's original loose stem match, so the wider net this copy already cast isn't lost.

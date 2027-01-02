@@ -44,7 +44,12 @@ const RESOURCES_612 = {
   charts: 'charts or diagrams',
   objects: 'lab things or models (magnets, beakers, a globe, a ruler)',
   audio: 'a phone (video or audio)',
+  computers: 'computers in the school computer lab', // Computer Science only: see hasComputers
 };
+/** bd-zrdvmi.135 — grades 6–12 Computer Science (or Computer Studies) is the one subject taught in the computer lab. */
+const hasComputers = (ctx) => !!secondaryBand(ctx) && /computer/i.test(`${ctx.subject || ''} ${String(ctx.segmentId || '').split('.')[0]}`);
+const resourcesOf = (ctx) => Object.keys(hasComputers(ctx) ? RESOURCES_612 : RESOURCES);
+const LAB_LINE = 'Computer lab: this lesson is taught in the school computer lab. In I do she shows each step on one computer and says it aloud. In We do the students do the same steps at the computers in pairs or small groups; they share a computer and take turns at the keyboard and mouse. You do stays each student working alone: some do the task at a computer while the rest write the steps in their notebooks, then they swap. Use only what the lesson teaches and programs that come with the computer; never need the internet. Add one short line for a power cut: the same task on paper.';
 
 /**
  * bd-snkn32.27 — the plan being rewritten was written for a class with more (a board, a chart, a plant to show).
@@ -108,9 +113,10 @@ function parseOwnAnswers(body, ctx) {
   if (!picked.length || picked.some((w) => !ways.includes(w))) return bad('way is not one of the choices');
   const given = b.resources == null ? [] : b.resources;
   if (!Array.isArray(given)) return bad('resources must be a list');
-  if (given.some((r) => !Object.prototype.hasOwnProperty.call(RESOURCES, r))) return bad('resources has an unknown item');
+  const known = resourcesOf(ctx);
+  if (given.some((r) => !known.includes(r))) return bad('resources has an unknown item');
   // The textbook is always there; the rest in the list's own order, once each.
-  const resources = Object.keys(RESOURCES).filter((r) => r === 'textbook' || given.includes(r));
+  const resources = known.filter((r) => r === 'textbook' || given.includes(r));
   const raw = typeof b.note === 'string'
     ? b.note.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX)
     : '';
@@ -207,6 +213,7 @@ function buildOwnInstruction(answers, ctx) {
     loadLine612(a.size), // bd-ehz254.29: the warm-up and diagrams are gated in 6–12, never cut
     `What she has: ${have || 'nothing but the children'}. Do not use anything else (no slates, printing or electricity unless listed).`,
     ...(goal ? goalLines(goal) : [MATERIALS_LINE]),
+    ...(a.resources.includes('computers') ? [LAB_LINE] : []), // bd-zrdvmi.135
     way.length > 1 ? `Teaching ways (combine them): ${way.join(' ')}` : `Teaching way: ${way[0]}`,
     goal ? 'Every part has a quick check for understanding.' : 'Every part still names the book page it uses. Every part has a quick check for understanding.',
     ...(goal ? [] : ['Activities may go beyond the book but stay rooted in the page.']),

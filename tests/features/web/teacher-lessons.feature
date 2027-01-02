@@ -338,6 +338,22 @@ Feature: Teacher lesson plans
     When she opens Make my own on a day where no version has a stored plan script
     Then the could-not-make screen shows, as before
 
+  # bd-zrdvmi.135 (ICT feedback sheet, Lesson Plan row 858) — a Computer Science teacher in the computer lab could not say
+  # so, and the plan was written with no computer in it. Pinned by computerLab.test.tsx (portal) and
+  # tests/lp612/own-computer-lab.test.js.
+  # parked: the web driver has no code for it yet, and lessons-seed.cjs has no Computer Science chapter.
+  @OWN20 @draft @config-gated
+  Scenario: Make my own for grades 6–12 Computer Science: she can say her class is in the computer lab
+    Given Make my own is on for demo teacher 03000000911
+    And she is signed in
+    When she opens Make my own on a Grade 6 Computer Science lesson and reaches "What you have"
+    Then "Computers (computer lab)" is offered, not ticked
+    When she ticks it, answers the rest and reaches the check screen
+    Then the check screen lists Computers under what she has, and her request is accepted
+    And her plan has the students using the computers in We do, sharing, with a line for a power cut
+    When she opens Make my own on a Grade 7 General Science lesson and reaches "What you have"
+    Then no computers are offered
+
   # bd-snkn32.61 — operator, 20 Nov: "doesnt make sense to show chapters, we can focus on FLN related skills and if
   # teachers want something else, they are free to add those". Written by hand like the blocks above (@draft): the demo
   # stack cannot turn portal_lp_own_goal_start on. Pinned by GoalStep.test.tsx (portal) and tests/lp612/own-goal*.test.js.

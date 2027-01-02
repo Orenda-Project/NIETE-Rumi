@@ -1290,6 +1290,22 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     Then the lesson screen shows the lessons exactly as before, with no "Make my own" row
     And a "Make my own" row left in my scrollback from before is refused and sends nothing
 
+  # bd-zrdvmi.135 (ICT feedback sheet, Lesson Plan row 858) — a Computer Science teacher in the computer lab can say so.
+  # The portal's half is teacher-lessons @OWN20 (parked, no driver yet).
+  # parked: needs a real phone for the Flow and a model-written own plan.
+  # @no-mock-driver: the mock lane never renders the Flow, and the choice itself is on the portal's screen, not in chat.
+  # Unit: tests/lp612/own-computer-lab.test.js
+  @e2e @config-gated @flow @draft @no-mock-driver @P2 @L165
+  Scenario: From a Computer Science chapter, Make my own lets me say my class is in the computer lab
+    Given "portal_lp_make_own" is true, "teachers", or lists me, and I am on the teacher app
+    When I open the lesson-plan Flow, pick Grade 6 Computer Science and a chapter, and tap "Make my own"
+    And I tap the button and reach "What you have"
+    Then "Computers (computer lab)" is offered, not ticked
+    When I tick it and make my plan
+    Then the plan I get has the students sharing the computers in We do, with a line for a power cut
+    When I do the same from a Grade 7 General Science chapter
+    Then no computers are offered
+
   # bd-2zopnc — operator, 16 Nov: Make my own is not live for GB. "teachers" checks the role only, so the region is
   # checked too (users.source / users.region / school region); a failed region read is off. Unit: bd-iceyyu-own-offer.test.js.
   @e2e @config-gated @negative @flow @P1 @L147
@@ -1595,6 +1611,17 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     When the plan is read
     Then its activities and its assessment are kept along with its objectives
     And the reader still says whether the document is a lesson plan
+
+  # @unit-only: the board steps are checked while the plan is written, before any message; no WhatsApp lane sees a refusal.
+  # Unit: tests/lp612/labelact.test.js
+  @e2e @content-driven @coverage @unit-only @P2 @L167
+  Scenario: A Computer Science plan keeps board steps that say what to do on the computer
+    Given a Grades 6-12 Computer Science plan whose board steps read "Press Delete", "Open the Recycle Bin" and "Choose Restore"
+    When the plan is checked before it is sent
+    Then those steps are accepted as instructions, so the plan is not rejected for them
+    But a board line that only names a thing, such as "Loop = repeats" or "Type: integer", is still rejected
+    # ICT feedback sheet, Lesson Plan row 858 (Grade 6 Computer Science, the Recycle Bin lesson), bd-zrdvmi.135.
+    # @coverage, not a live drive. Executed by tests/lp612/labelact.test.js.
 
   # @unit-only: the board grid is drawn inside the plan PDF; no WhatsApp lane can read a figure in a PDF.
   # Unit: bot/tests/lp-v9/grid-word-cells-legend.test.js
