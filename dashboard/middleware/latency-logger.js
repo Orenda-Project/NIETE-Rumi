@@ -26,28 +26,9 @@
 // visible in the portal" could not be diagnosed, because no record of the
 // teacher's request survived. The platform log buffer keeps only minutes.
 const telemetry = require('../services/telemetry.service');
+const { loggedAddress } = require('../lib/logged-address');
 
 /** Emit a semantic event. Instrumentation must never break a response. */
-// A path that IS a credential is logged by its shape, never its value: the link on the
-// template (/t/<token>) logs a teacher into a portal area for 24 hours (routes/portal-link.routes.js).
-// The teacher's quiz report (/r/<token>, routes/teacher-report.routes.js) is the same kind of
-// credential: it opens a page with children's names.
-const CREDENTIAL_PATHS = [
-  [/^\/t\/[^/]+$/, '/t/:token'],
-  // The phone test page (routes/iab-probe.routes.js): the token opens it and accepts uploads.
-  [/^\/iab\/[^/]+$/, '/iab/:token'],
-  [/^\/r\/[^/]+$/, '/r/:token'],
-  [/^\/r\/[^/]+\/pdf$/, '/r/:token/pdf'],
-  [/^\/r\/[^/]+\/remind$/, '/r/:token/remind'],
-  [/^\/r\/[^/]+\/class$/, '/r/:token/class'],
-  [/^\/r\/[^/]+\/fix$/, '/r/:token/fix'],
-];
-function loggedPath(path) {
-  const p = String(path || '');
-  const hit = CREDENTIAL_PATHS.find(([rx]) => rx.test(p));
-  return hit ? hit[1] : p;
-}
-
 function emit(event, data) {
   try {
     telemetry.logEvent(event, data);
@@ -110,7 +91,7 @@ function createLatencyLogger(options = {}) {
       const preciseMs = (seconds * 1000 + nanoseconds / 1000000).toFixed(2);
 
       const isStatic = isStaticFile(req.path);
-      const path = loggedPath(req.path);
+      const path = loggedAddress(req.path);
 
       // Skip static file logging if disabled
       if (isStatic && !config.logStaticFiles) {
@@ -171,7 +152,7 @@ function createLatencyLogger(options = {}) {
 const latencyLogger = createLatencyLogger();
 
 module.exports = {
-  loggedPath,
+  loggedPath: loggedAddress,
   latencyLogger,
   createLatencyLogger,
   SLOW_REQUEST_THRESHOLD
