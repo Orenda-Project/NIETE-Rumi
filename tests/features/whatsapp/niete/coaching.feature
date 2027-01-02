@@ -1612,7 +1612,7 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     # A worker that is killed cannot hand anything back: its job returns when its window ends, 15 minutes on the main
     # queue, which is too long to wait for here. Unit: tests/queue/bullmq-redelivery.test.js.
 
-  @e2e @P1 @COA152
+  @e2e @P1 @COA154
   Scenario: A week after my report the recording and my words are gone, and the scores stay
     Given the NIETE bot chat is open
     And the seven-day clean-up is switched on
