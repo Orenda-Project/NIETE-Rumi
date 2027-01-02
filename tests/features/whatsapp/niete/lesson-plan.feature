@@ -1654,6 +1654,17 @@ Feature: NIETE (ICT) WhatsApp bot — Lesson Plans
     Then its activities and its assessment are kept along with its objectives
     And the reader still says whether the document is a lesson plan
 
+  # @unit-only: the board steps are checked while the plan is written, before any message; no WhatsApp lane sees a refusal.
+  # Unit: tests/lp612/labelact.test.js
+  @e2e @content-driven @coverage @unit-only @P2 @L167
+  Scenario: A Computer Science plan keeps board steps that say what to do on the computer
+    Given a Grades 6-12 Computer Science plan whose board steps read "Press Delete", "Open the Recycle Bin" and "Choose Restore"
+    When the plan is checked before it is sent
+    Then those steps are accepted as instructions, so the plan is not rejected for them
+    But a board line that only names a thing, such as "Loop = repeats" or "Type: integer", is still rejected
+    # ICT feedback sheet, Lesson Plan row 858 (Grade 6 Computer Science, the Recycle Bin lesson), bd-zrdvmi.135.
+    # @coverage, not a live drive. Executed by tests/lp612/labelact.test.js.
+
   # @unit-only: the board grid is drawn inside the plan PDF; no WhatsApp lane can read a figure in a PDF.
   # Unit: bot/tests/lp-v9/grid-word-cells-legend.test.js
   @e2e @content-driven @coverage @unit-only @P2 @L163
