@@ -111,11 +111,11 @@ Feature: Portal-wide smoke — every main page, every role
   Scenario: The page icon is inside the page, so a phone never downloads it
     Given nobody is signed in
     When she opens /portal/login
+    And the page grows taller and shorter again in small steps, as it does when WhatsApp's bar slides
     Then it opens healthy
     And the page names one icon for the browser tab
     And that icon is a PNG picture under 2 KB carried in the page itself
-    When the page's height changes in small steps
-    Then the portal is not asked for an icon
+    And the portal is never asked for an icon
 
   # bd-4joiqz — the leader family on the Lesson Plans pages. Written by hand; driven by
   # .claude/qa/web/flows/portal-smoke-leader-lessons.cjs (bd-q8wt5e.6.5).

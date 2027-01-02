@@ -22,7 +22,7 @@ module.exports = [{
     const width = await page.evaluate(async (src) => { const i = new Image(); i.src = src; await i.decode(); return i.naturalWidth; }, icons[0]);
     expect(width >= 48, `icon draws ${width} px wide, not at least 48`);
     const size = page.viewportSize();
-    for (let i = 1; size && i <= 10; i += 1) await page.setViewportSize({ width: size.width, height: size.height + i * 4 });
+    for (const i of size ? [1, 2, 3, 4, 5, 4, 3, 2, 1, 0] : []) await page.setViewportSize({ width: size.width, height: size.height + i * 8 });
     await page.waitForTimeout(300);
     expect(!asked.length, `the portal was asked for an icon: ${asked.join(' ')}`);
     return { icon: 'in the page', bytes, width };
