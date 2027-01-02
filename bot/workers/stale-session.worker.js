@@ -27,7 +27,7 @@ const { logToFile } = require('../shared/utils/logger');
 const WhatsAppService = require('../shared/services/whatsapp.service');
 const CoachingJobQueueService = require('../shared/services/coaching/coaching-job-queue.service');
 const { runSonioxCleanup } = require('../shared/services/soniox-cleanup.service');
-const { classifyStuckInitiatedSession, classifyStuckMidFlightSession } = require('../shared/services/coaching/coaching-stale-recovery');
+const { classifyStuckInitiatedSession, classifyStuckMidFlightSession, MIDFLIGHT_MAX_AGE_MS } = require('../shared/services/coaching/coaching-stale-recovery');
 const IabUnreflectedSwitch = require('../shared/services/coaching/iab-unreflected-switch');
 
 // Coaching thresholds (in milliseconds).
@@ -64,6 +64,9 @@ const USER_ACTIVE_THRESHOLD_MS = _minutesFromEnv('COACHING_USER_ACTIVE_MINUTES',
 // after 24 hours, not 12, while app_settings dc_iab_unreflected_report_24h is on (iab-unreflected-switch.js). Off, or
 // for any other lesson, the 12 hours above stand. Overridable in minutes like the others, for a short test run.
 const IAB_AUTO_COMPLETE_THRESHOLD_MS = _minutesFromEnv('COACHING_IAB_AUTO_COMPLETE_MINUTES', 24 * 60 * MINUTE_MS);  // default 24 hours
+// bd-ehz254.69: a lesson nobody has touched for this long gets no reminder and no automatic report — weeks late, both
+// confuse more than they help. The photo gate draws the same line (PHOTO_GATE_SWEEP_MAX_AGE_DAYS).
+const COACHING_SWEEP_MAX_IDLE_MS = 7 * 24 * 60 * MINUTE_MS;
 // bd-j3j4b: how long a session may sit at the photo / lesson-plan gate before we
 // auto-advance it to a report (default 60 min). The photo/LP is optional.
 const PHOTO_GATE_THRESHOLD_MS = _minutesFromEnv('COACHING_PHOTO_GATE_MINUTES', 60 * MINUTE_MS);
@@ -165,6 +168,12 @@ async function processStaleCoachingSessions() {
     const idleHours = (idleTime / (1000 * 60 * 60)).toFixed(1);
 
     console.log(`  → Session ${session.id.substring(0, 8)}... idle for ${idleHours}h`);
+
+    if (idleTime > COACHING_SWEEP_MAX_IDLE_MS) {
+      console.log('    🗃 Too old to chase, left as it is');
+      skipped++;
+      continue;
+    }
 
     // Check if user is currently active (don't interrupt)
     const isUserBusy = await checkUserActivity(session.user_id);
@@ -291,12 +300,14 @@ async function checkUserActivity(userId) {
     return true;
   }
 
-  // Check 3: Another coaching session in active state
+  // Check 3: Another coaching session in active state. A row untouched for longer than the mid-flight watchdog's
+  // ceiling is dead, not active (bd-ehz254.69): counting it silenced every later lesson of that teacher for good.
   const { data: activeCoaching } = await supabase
     .from('coaching_sessions')
     .select('id, status')
     .eq('user_id', userId)
     .in('status', ['transcribing', 'analyzing', 'awaiting_lesson_plan', 'generating_report'])
+    .gt('updated_at', new Date(now - MIDFLIGHT_MAX_AGE_MS).toISOString())
     .limit(1)
     .single();
 

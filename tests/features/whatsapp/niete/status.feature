@@ -253,6 +253,20 @@ Feature: NIETE (ICT) WhatsApp bot — /status (what's running + cancel)
     # confirmation-gate notice). Staging must run 2+ worker replicas for this to be a
     # real test; with one copy it passes either way.
 
+  # ADDED 2027-01-02 (bd-ehz254.69): a lesson that died mid-processing counted as "active" for ever, so the sweep skipped every
+  # later lesson of that teacher. The report half is coaching COA151.
+  @e2e @config-gated @P2 @STA17
+  Scenario: An old lesson that got stuck does not hold back the reminder on my newer lesson
+    Given the NIETE bot chat is open
+    And the runtime has COACHING_REMINDER_MINUTES=2
+    And my newer lesson has asked me its reflection question
+    And another lesson of mine is being processed right now
+    When I do not answer for the reminder window and the recovery sweep runs
+    Then I receive no reminder
+    But if that other lesson has been stuck for 40 days and the recovery sweep runs
+    Then I receive exactly one "You have an incomplete coaching session" message, for the newer lesson
+    And the stuck lesson brings no message
+
   # ── The stuck-session watchdog and portal observations (bd-5rz1v.6) ────────
 
   @e2e @config-gated @negative @P2 @STA16

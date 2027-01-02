@@ -1273,6 +1273,18 @@ Feature: NIETE (ICT) WhatsApp bot — Classroom Coaching
     And the report image's caption carries one line saying the session was not finished, so the report is based on my classroom audio
     # reportCaption_autoCompletedAudioOnly / reportCaption_autoCompletedWithReflections (en/ur).
 
+  # ADDED 2027-01-02 (bd-ehz254.69): a session that died weeks ago counted as "active" for ever, so the sweep skipped
+  # every later lesson of that teacher. Unit: bot/tests/workers/stale-session-dead-sibling.test.js.
+  # parked: the report needs a lesson with a real analysis behind it; the reminder half is driven as status STA17.
+  @e2e @wip @draft @unit-only @P2 @COA151
+  Scenario: An old session that never finished does not hold back the report on my newer lesson
+    Given the NIETE bot chat is open
+    And one of my coaching sessions stopped while it was being processed more than 24 hours ago
+    And I left a newer coaching session at the reflective step for more than 12 hours
+    When the stale-session sweep runs
+    Then the report on my newer lesson arrives
+    And a lesson I left at the reflective step more than 7 days ago brings no reminder and no report
+
   @e2e @P2 @COA70
   Scenario: Each report piece arrives once even if the report job runs twice
     # Verified on mock (2026-12-09, run 20261208-112256-8d4a761-mock, commit 8d4a761) — promoted by promote-auto
