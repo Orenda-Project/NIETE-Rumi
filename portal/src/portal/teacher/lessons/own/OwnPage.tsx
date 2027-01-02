@@ -12,7 +12,7 @@ import { LESSONS } from '../copy';
 import { lessonsUrl } from '../paths';
 import { OWN } from './copy';
 import {
-  FOCI, LEVELS, RESOURCES, SIZES, isComplete, isSecondary, purposesFor, suggestWay, waysFor, type Resource, type Way,
+  FOCI, LEVELS, SIZES, isComplete, isSecondary, purposesFor, resourcesFor, suggestWay, waysFor, type Resource, type Way,
 } from './rules';
 import { OWN_START, nextStep, ownUrl, prevStep, readOwn, stepsFor, toAnswers, type OwnAt } from './state';
 import { fetchSloMix, makeOwnPlan, ownable, useLpMakeOwn } from './api';
@@ -189,7 +189,7 @@ function Own({ s, on }: { s: OwnAt; on: boolean | null }) {
       {s.step === 'resources' ? (
         <TickList
           label={C.resources} allLabel={C.tickAll} locked={goal ? [] : ['textbook']} chosen={goal ? s.res : ['textbook', ...s.res]}
-          items={RESOURCES.filter((k) => !goal || k !== 'textbook').map((k) => ({ key: k, label: w.resource(k), subtitle: k === 'objects' ? w.objectsHint : undefined }))}
+          items={resourcesFor(s).filter((k) => !goal || k !== 'textbook').map((k) => ({ key: k, label: w.resource(k), subtitle: k === 'objects' ? w.objectsHint : undefined }))}
           onChange={(keys) => go({ res: keys.filter((k) => k !== 'textbook') as Resource[] })}
         />
       ) : null}

@@ -96,3 +96,21 @@ describe('LABELACT — a draw_order line must open with an imperative, not just 
     expect(codes(doc)).not.toContain('LABELACT');
   });
 });
+
+/**
+ * bd-zrdvmi.135 (ICT sheet, Lesson Plan row 858) — 26 of 175 live Computer Science plans carried a board step the list
+ * refused though it tells the teacher what to do. A lab lesson is written in these verbs, so the gate must know them.
+ */
+describe('LABELACT knows the verbs of a computer lesson', () => {
+  const refused = (line) => codes(docWithDrawOrderLine(0, line)).includes('LABELACT');
+  it.each([
+    "Open the Recycle Bin to see what's inside.", 'Press Step to run one line.', 'Choose Restore.', 'Click Save.',
+    'Type your name.', 'Select the file.', 'Close the if-block', 'Indent, then write: num = 1',
+    'Call plt.scatter() for dots showing a relationship', "Print '*' on each row", 'Set Timer to 10',
+  ])('takes "%s"', (line) => expect(refused(line)).toBe(false));
+
+  it.each([
+    'Set = a collection of objects', 'Type: integer', 'Type of memory', 'Select → the chosen cell', 'Loop = repeats',
+    'AI mimics behaviour', 'Opening a file',
+  ])('still refuses the label "%s"', (line) => expect(refused(line)).toBe(true));
+});
