@@ -198,8 +198,9 @@ function spokenOption(text) {
 // any [..] that is not a voice direction as a stage direction and removes it, so an option written
 // "[ 4 × { 18 − 8 } ]" left nothing to say and its clip failed. Only brackets holding numbers and operators
 // (no letters) change, innermost first; a [direction] or a [placeholder] keeps the voice's own rules. Inside
-// a group it changes, a spaced hyphen between two operands is the minus sign it was written as.
-const MATHS_INNER = /^[\s\d.,+\-−×÷*/=<>()%^:]*\d[\s\d.,+\-−×÷*/=<>()%^:]*$/u;
+// a group it changes, a spaced hyphen between two operands is the minus sign it was written as. Greek letters and ∞
+// count as numbers: the interval "[0, π]" was left out of its clip (bd-ehz254.67).
+const MATHS_INNER = /^(?=.*[\d\p{Script=Greek}∞])[\s\d\p{Script=Greek}∞√.,+\-−×÷*/=<>()%^:]*$/su;
 function speakableMaths(text) {
   let out = String(text == null ? '' : text);
   for (let i = 0; i < 8; i += 1) {
