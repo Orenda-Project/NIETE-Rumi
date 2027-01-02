@@ -105,6 +105,10 @@ whose furthest step is **exactly** this one ("Stopped here"), `user_ids` = those
 - **Replica only:** `bot/shared/config/supabase-replica-only.js` — `NIETE_SUPABASE_REPLICA_URL` + the service key; no
   URL = the job is off on that tier. Every hourly tick first calls `rpc('db_is_replica')`, before any other read, and
   refuses unless it answers true. A slot is at most 22:30, so its 90-minute window ends by midnight.
+- **One database, no read copy:** put `teacher_activity_slots` in the list `app_settings` `jobs_read_main_database`, e.g.
+  `["quiz_key_review_job","teacher_activity_slots"]` (each job by its own settings key), and the job reads the server's
+  own database. No row or anything that is not such a list = off. The list is not read where a replica URL is set.
+  One run reads for a few minutes, so on a database that also serves the bot and the portal keep to the night slot.
   The switch, the region registry and every count are read on the replica; the primary is never read by the job.
   Every replica rpc goes as GET (`rpc(name, args, { get: true })`): the Supabase read replica refuses POST with HTTP 400.
 - **Reads (migration V1.10.5):** `teacher_activity_teachers()` once (active teachers: role teacher, not deleted or

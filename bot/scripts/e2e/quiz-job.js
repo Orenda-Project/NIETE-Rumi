@@ -50,6 +50,10 @@ const payload = payloadJson ? JSON.parse(payloadJson) : {};
     } else if (jobType === 'quiz_video_report') {
       result = await require(path.join(root, 'bot', 'shared', 'services', 'quiz', 'video-quiz-report.service'))
         .generate(payload.shareCodeId || groupId, { reason: payload.reason || 'scheduled', force: !!payload.force });
+    } else if (jobType === 'quiz_key_review') {
+      // the nightly answer-key check at payload.now: it works only from 02:00 to 03:30 Pakistan time
+      result = await require(path.join(root, 'bot', 'shared', 'services', 'quiz', 'quiz-key-review.service'))
+        .run(payload.now ? { now: new Date(payload.now) } : {});
     } else {
       console.error('quiz-job run: no direct handler for ' + jobType + ' (use enqueue)');
       process.exit(2);

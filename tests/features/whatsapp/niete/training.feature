@@ -2963,3 +2963,20 @@ Feature: NIETE (ICT) Teacher Training
     And a teacher with more than 300 quizzes of their own still sees them
     # maker.bank.js loadTree, teacher-home.data.js sendableOwn / sendableRows: 150 ids a request.
     # Unit, with the real database client behind that limit: bot/tests/first-touch/id-list-request-size.test.js.
+
+  # The nightly answer-key check reads a read copy of the database, and stays off on a server that has none. The setting
+  # "jobs_read_main_database" lists the jobs that may read the server's own database instead
+  # (bot/shared/config/supabase-replica-only.js readerFor). No row, or anything that is not such a list, changes nothing;
+  # where a read copy is set the list is not read. Nothing a teacher or a child sees changes.
+  # Driven by .claude/qa/shared/niete_key_review.cjs. Unit, with the teacher activity job and the wrong values:
+  # tests/config/jobs-read-main-database.test.js.
+  @e2e @quiz @data @config-gated @P2 @T958
+  Scenario: On a server with one database, the nightly answer-key check runs only when the list names it
+    Given the server has one database and no read copy, and the answer-key check is switched on
+    And 25 children answered the first question of my class quiz, 16 of them with the same wrong option
+    When the check is due and app_settings "jobs_read_main_database" does not name it
+    Then it stays off and the question is not in the review queue
+    When "jobs_read_main_database" is ["quiz_key_review_job"] and the check is due
+    Then the question is in the review queue once, open, with its 25 answers and the 16 on the wrong option
+    When the check is taken off the list and the next night comes
+    Then it stays off and the question's row in the queue is as it was

@@ -13,7 +13,8 @@
  * and ordered items are skipped: "one wrong option" is not defined for them.
  *
  * In order, each step a way out (the pattern of ab-tracker-rollup.service.js):
- *   1. The read replica (config/supabase-replica-only.js). None configured on this tier → off.
+ *   1. The read replica (config/supabase-replica-only.js). None configured on this tier → off, unless app_settings
+ *      jobs_read_main_database names this job: then "the replica" below is the server's own database.
  *   2. The server must say it is a replica (rpc db_is_replica) — the FIRST call, before any other read.
  *   3. app_settings quiz_key_review_job, read on the replica: true (02:00 PKT) or
  *      {"at":"HH:MM","min_answers":20,"min_share":0.6,"recent_days":3,"page_rows":1000}. No row, a malformed value or a
@@ -221,19 +222,19 @@ async function tick({ now, redis, reader, writer }) {
 
 /**
  * @param {{ now?: Date, redis?: object, reader?: object|null, writer?: () => object }} deps all injectable; reader
- *   defaults to the replica client (null when none is configured), writer to a loader of the primary client (called
+ *   defaults to what supabase-replica-only gives this job (null: off), writer to a loader of the primary client (called
  *   only after the replica check, the switch and a suspect).
  */
 async function run(deps = {}) {
   const {
     now = new Date(),
     redis = require('../cache/railway-redis.service'),
-    reader = require('../../config/supabase-replica-only').replicaClient(),
     writer = () => require('../../config/supabase'),
   } = deps;
   return runWithCorrelation(generateCorrelationId(), async () => {
     let out;
     try {
+      const reader = deps.reader === undefined ? await require('../../config/supabase-replica-only').readerFor(SWITCH_KEY) : deps.reader;
       out = await tick({ now, redis, reader, writer });
     } catch (err) {
       logToFile('❌ Answer-key review: the nightly flag stopped', { error: err && err.message }, 'error');

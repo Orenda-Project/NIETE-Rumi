@@ -5,8 +5,9 @@
  *
  * In order, each step a way out:
  *   1. The read replica (config/supabase-replica-only.js). None configured on this tier → off. The job never reads
- *      the primary: the switch, the region registry and every count are read on the replica. Test sites (staging,
- *      sandbox) have no paid replica and read their own database instead (supabase-replica-only.js says how).
+ *      the primary: the switch, the region registry and every count are read on the replica. Two exceptions, both in
+ *      supabase-replica-only.js: test sites (staging, sandbox) have no paid replica and read their own database, and so
+ *      does a server whose app_settings jobs_read_main_database names this job.
  *   2. app_settings teacher_activity_slots, e.g. {"day":"14:30","night":"01:30"} (Pakistan times). No row, a
  *      malformed value or a failed read → off.
  *   3. A slot is due from its time for DUE_WINDOW_MIN minutes (an hourly tick always lands inside it once).
@@ -159,19 +160,19 @@ async function tick({ now, redis, db, sleep, batchSize, pauseMs }) {
 
 /**
  * @param {{ now?: Date, redis?: object, db?: object|null, sleep?: (ms:number)=>Promise<void>, batchSize?: number,
- *   pauseMs?: number }} deps all injectable; db defaults to the replica client (null when none is configured).
+ *   pauseMs?: number }} deps all injectable; db defaults to what supabase-replica-only gives this job (null: off).
  */
 async function run(deps = {}) {
   const {
     now = new Date(),
     redis = require('../cache/railway-redis.service'),
-    db = require('../../config/supabase-replica-only').replicaClient(),
     sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }),
     batchSize = BATCH_SIZE,
     pauseMs = PAUSE_MS,
   } = deps;
   return runWithCorrelation(generateCorrelationId(), async () => {
     try {
+      const db = deps.db === undefined ? await require('../../config/supabase-replica-only').readerFor(SLOTS_KEY) : deps.db;
       return await tick({ now, redis, db, sleep, batchSize, pauseMs });
     } catch (err) {
       logToFile('❌ Teacher activity: the run stopped', { error: err && err.message }, 'error');

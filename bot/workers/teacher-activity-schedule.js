@@ -2,8 +2,9 @@
 /**
  * Ticks the twice-a-day teacher activity job (shared/services/teacher-activity/teacher-activity-run.service.js) on the
  * worker. Main-queue replicas only; a boot tick FIRST_MS after boot, then hourly from that tick (the pattern of
- * quiz-retest-schedule.js). Every tick asks the run whether a slot is due: off unless a read replica is configured and
- * app_settings teacher_activity_slots names the slots; one worker runs a slot once per Pakistan date (claim + marker).
+ * quiz-retest-schedule.js). Every tick asks the run whether a slot is due: off unless a read replica is configured (or
+ * app_settings jobs_read_main_database names the job) and app_settings teacher_activity_slots names the slots; one
+ * worker runs a slot once per Pakistan date (claim + marker).
  */
 const { logToFile } = require('../shared/utils/logger');
 
@@ -34,7 +35,7 @@ function scheduleTeacherActivity({
     return tick();
   }, FIRST_MS);
   if (first && typeof first.unref === 'function') first.unref();
-  logToFile('Teacher activity job scheduled (hourly + boot, main-queue replicas; a no-op until teacher_activity_slots is set and a replica is configured)');
+  logToFile('Teacher activity job scheduled (hourly + boot, main-queue replicas; a no-op until teacher_activity_slots is set and a replica is configured or jobs_read_main_database names the job)');
   return { tick, get timer() { return timer; } };
 }
 
