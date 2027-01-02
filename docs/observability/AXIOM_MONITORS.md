@@ -14,6 +14,18 @@
 
 ---
 
+## Searching the logs when `LOG_PRIVACY` is on
+
+With `LOG_PRIVACY=on` no line holds a phone number, a name or what somebody said or typed. Searching still works:
+
+- **One person:** `node bot/scripts/log-ref.js <number>`, run where `WEB_QUIZ_KID_KEY` is set, prints that number's
+  reference (`ph_` and 12 characters). Search for the reference, or for the person's `users.id`, which is not hidden.
+- **What was said:** not in the logs any more. It is in the database, on the lesson or the conversation.
+- **Alarms and monitors** read events, counts and the error texts of the model providers. None of these is hidden.
+- A new key means new references: lines from before it can't be matched with lines after it.
+
+---
+
 ## Monitor 1 — NIETE bot silent for 5 min
 
 Fires when the NIETE bot service produces zero logs in the past 5 minutes — a strong proxy for "service is down."
