@@ -3,7 +3,8 @@
  * Ticks the nightly answer-key review flag (shared/services/quiz/quiz-key-review.service.js) on the worker.
  * Main-queue replicas only; a boot tick FIRST_MS after boot, then hourly from that tick (the pattern of
  * teacher-activity-schedule.js). Every tick asks the run whether tonight's run is due: off unless a read replica is
- * configured and app_settings quiz_key_review_job is set; one worker runs it once per Pakistan date.
+ * configured (or app_settings jobs_read_main_database names the job) and app_settings quiz_key_review_job is set; one
+ * worker runs it once per Pakistan date.
  */
 const { logToFile } = require('../shared/utils/logger');
 
@@ -34,7 +35,7 @@ function scheduleQuizKeyReview({
     return tick();
   }, FIRST_MS);
   if (first && typeof first.unref === 'function') first.unref();
-  logToFile('Answer-key review scheduled (hourly + boot, main-queue replicas; a no-op until quiz_key_review_job is set and a replica is configured)');
+  logToFile('Answer-key review scheduled (hourly + boot, main-queue replicas; a no-op until quiz_key_review_job is set and a replica is configured or jobs_read_main_database names the job)');
   return { tick, get timer() { return timer; } };
 }
 
